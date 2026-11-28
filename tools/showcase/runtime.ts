@@ -10,6 +10,8 @@ import { NO_META } from '../../src/sim/stats';
 import type { Command } from '../../src/sim/types';
 import { World } from '../../src/sim/World';
 import type { InputPattern } from '../../src/data/combineV2';
+import { fuseId } from '../../src/data/combineV4';
+import type { SimEvent } from '../../src/sim/events';
 import { InputDriver } from '../carry/input';
 
 export interface Scene {
@@ -61,6 +63,12 @@ export interface Scene {
   levels?: Record<string, number>;
   /** 다듬기 전 모습 (RunConfig.fxOld): 미사일 일자 · 연사 같은 각도 · 포격 동시 · 합성 상태 다리 · 안에 든 무기 표시 없음 */
   old?: boolean;
+  /** 체감 F: 이 초에 합성 카드 [A, B] 를 고른 것처럼 (Chaos.applyFuse: 시연 · 변신 장면 · 조용한 창) */
+  pick?: { at: number; a: string; b: string }[];
+  /** 체감 F: 이 초에 그림 쪽에만 이벤트를 더 보낸다 (WAVE · BOSS · 마법 배너가 겹치는지 보기) */
+  cue?: { at: number; ev: SimEvent }[];
+  /** 체감 F: 피버를 켠 채로 (FEVER 글이 다른 글과 겹치는지 보기) */
+  fever?: boolean;
 }
 
 export interface Section {
@@ -192,10 +200,14 @@ class Stage {
       }
     }
     skipOffers(w);
+    if (sc.fever && w.chaos) w.chaos.fever = Math.max(w.chaos.fever, 5);
     w.step(FIXED_DT, cmds);
     skipOffers(w);
     if (sc.select && w.chaos) w.chaos.selected = { id: sc.select, until: w.time + 1 };
+    const t1 = this.t + FIXED_DT;
+    for (const p of sc.pick ?? []) if (this.t < p.at && t1 >= p.at && !w.chaos!.applyFuse(fuseId(p.a, p.b))) throw new Error(`못 합침: ${p.a} > ${p.b}`);
     const evs = w.drainEvents();
+    for (const c of sc.cue ?? []) if (this.t < c.at && t1 >= c.at) evs.push(c.ev);
     for (const e of evs) if (e.type === 'leak') this.leaks++;
     if (evs.length) this.r!.consume(evs);
     // 판이 끝나지 않게 (놓친 수만 센다)

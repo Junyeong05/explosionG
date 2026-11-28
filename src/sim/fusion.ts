@@ -4,6 +4,7 @@ import { V2, rulesV2 } from '../data/combineV2';
 import { V3, keepOf, rulesV3 } from '../data/combineV3';
 import { CEIL } from '../data/combineCeil';
 import { CAT4, ST_COLOR, V4, V4D, V5, fuseName, reactName, rulesV4, traitOf, type St } from '../data/combineV4';
+import { FEEL_F } from '../data/feel-f';
 
 /** 짝 이름 (갈래 A>B → 이름) */
 const NAME = new Map(rulesV2().map((r) => [r.key, r.name] as const));
@@ -265,7 +266,7 @@ export class Fusion {
     this.announced.add(k);
     const m = this.mount(a);
     const name = this.v5 ? fuseName(a, b) : (this.mode === 4 ? NAME4 : NAME3).get(`${ARMS[a]?.cat}>${ARMS[b]?.cat}`) ?? '';
-    this.c.w.emit({ type: 'fusion', name, a, b, x: m.x, y: m.y - 40 });
+    this.c.w.emit({ type: 'fusion', name, a, b, x: m.x, y: m.y - 40, pick: true });
   }
 
   private bump(k: string): void {
@@ -2420,6 +2421,77 @@ export class Fusion {
   }
   col(B: WeaponSpec): string {
     return CATEGORY_COLOR[B.cat];
+  }
+
+  // ─── 체감 F: 합성 순간 (src/data/feel-f.ts, 11-28 체감 회의) ───────────
+
+  /** 합성 카드를 고른 뒤 조용한 창이 끝나는 때 (sim 시각) */
+  private fzQuiet = -1;
+  /** 조용한 창: 합성 카드를 고른 뒤 다음 카드 창을 미루는 중인가 (World 가 본다, 줄은 그대로) */
+  quiet5(): boolean {
+    return this.fzQuiet > this.now();
+  }
+
+  /**
+   * 합성 시연: 합성 카드를 고른 순간 (Chaos.applyFuse) 몸 쿨다운 0 → 바로 쏜다, 몸 둘레 가까운 적 3~5 에 안에 든 무기가 노리는 상태
+   * (반응을 고르는 표시만: 실제 묶임 · 약화는 안 건다). demoBackup 초 안에 그 짝 반응이 안 났으면 (함정 · 손처럼 늦게 작용하는 몸,
+   * 무리를 노리는 B) 몸이 가장 가까운 적에 한 번 작용한다 (B 한 번 몫). 반응 이름은 그리는 쪽이 위 칸에 크게.
+   */
+  demo5(a: string, b: string): void {
+    const c = this.c;
+    if (c.w.config.fxOld || !this.v5 || this.mode !== 4 || !this.kids.get(a)?.includes(b)) return;
+    const F = FEEL_F;
+    const r = this.root(a);
+    this.fzQuiet = this.now() + F.quietSec;
+    if ((c.cooldowns.get(r) ?? 0) > 0) c.cooldowns.set(r, 0);
+    const seek = CAT4[ARMS[b]?.cat as keyof typeof CAT4]?.seeks;
+    const m = this.mount(r);
+    let es = this.near(m.x, m.y, Math.max(V4.reach, c.rangeOf(ARMS[r])), F.demoMax);
+    if (es.length < F.demoMin) es = this.near(m.x, m.y, 9999, F.demoMin);
+    if (seek && seek !== 'crowd') {
+      for (const e of es) {
+        this.fzMark(seek, e, F.demoSt);
+        this.ring(e.x, e.y, 14, ST_COLOR[seek], 0.5);
+      }
+    }
+    const key = `${a}>${b}`;
+    const n0 = this.stat4.get(key)?.drama ?? 0;
+    // 늦으면 몸이 한 번 작용 (무리를 노리는 B 는 무리가 생길 때까지 한 번 더)
+    const backup = (left: number): void => {
+      if ((this.stat4.get(key)?.drama ?? 0) > n0 || !this.kids.get(a)?.includes(b)) return;
+      const live = es.filter((e) => !e.dead && c.visible(e));
+      // 넓게 치는 B · 무리를 노리는 B 는 가장 몰린 곳 (상태도 그 둘레에): 넓게 치는 B 는 몰린 곳부터 고르기 때문
+      const crowd = seek === 'crowd' || AREA4.has(ARMS[b].cat);
+      const score = (q: Enemy) => this.near(q.x, q.y, 60, 8).length;
+      let e: Enemy | null = live.length ? live.reduce((p, q) => (crowd && score(q) > score(p) ? q : p)) : null;
+      if (crowd) {
+        const d = this.dense();
+        if (d && (!e || score(d) > score(e))) e = d;
+      }
+      if (!e) e = this.nearest(m.x, m.y, 9999);
+      if (!e) return;
+      if (seek && seek !== 'crowd') for (const q of crowd ? this.near(e.x, e.y, 60, 8) : [e]) this.fzMark(seek, q, F.demoSt);
+      if (seek === 'crowd' && score(e) < 3 && left > 0) {
+        this.later(0.6, () => backup(left - 1));
+        return;
+      }
+      this.energy4.set(key, Math.max(1, this.energy4.get(key) ?? 0));
+      this.act4(a, e.x, e.y, e, null);
+    };
+    this.later(F.demoBackup, () => backup(1));
+  }
+
+  /** 시연용 상태 (반응을 고르는 표시만, has4 가 본다) */
+  private fzMark(st: St, e: Enemy, sec: number): void {
+    const t = this.now();
+    let m = this.st4.get(e.id);
+    if (!m) {
+      m = { hold: 0, mark: 0, weak: 0 };
+      this.st4.set(e.id, m);
+    }
+    if (st === 'hold') m.hold = Math.max(m.hold, t + sec);
+    else if (st === 'mark') m.mark = Math.max(m.mark, t + sec);
+    else if (st === 'weak') m.weak = Math.max(m.weak, t + sec);
   }
 }
 

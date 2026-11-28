@@ -15,6 +15,7 @@ import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } fro
 import { SKY, type SkyFall } from '../sim/sky';
 import { RAIN, SKY_LOOK } from '../data/fx-sky';
 import { STAMP, SWEEP_COLOR, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
+import { FEEL_F } from '../data/feel-f';
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -159,6 +160,7 @@ export class ChaosDraw {
     this.flash = 0;
     this.flashes = [];
     this.casings = [];
+    this.fzReset();
   }
 
   consume(e: SimEvent): void {
@@ -192,6 +194,8 @@ export class ChaosDraw {
         break;
       }
       case 'fusion':
+        // 체감 F: 고른 순간 변신 장면 + 위 칸 (전 모습이면 아래 그대로)
+        if (this.fzFusion(e)) break;
         // 합성 v2: 처음 해낸 짝은 이름만 (규칙은 직접 보고 알아낸다)
         this.banner(`새 합성 · ${e.name}`, `${ARMS[e.a]?.name ?? ''} + ${ARMS[e.b]?.name ?? ''}`, '#7dff9a');
         // 처음 해낸 그 자리에 이름이 떠오른다 (두 갈래 색)
@@ -201,6 +205,8 @@ export class ChaosDraw {
         this.pop(e.x, e.y - 16, '저항', '#cfd8dc');
         break;
       case 'react':
+        // 체감 F: 셋까지 · 같은 이름 ×N · 몸마다 0.35초 · 합성 뒤 3초는 그 몸만 (전 모습이면 아래 그대로)
+        if (this.fzReact(e)) break;
         this.pops.push({ x: e.x, y: e.y - 22, text: e.text, color: this.srcCol(e.src, e.color), t: 0, big: true, huge: e.text.endsWith('공명!') });
         if (this.pops.length > 16) this.pops.shift();
         break;
@@ -231,6 +237,8 @@ export class ChaosDraw {
   }
 
   private banner(text: string, sub: string, color: string): void {
+    // 체감 F: 위 칸 하나 (난입 · 마법 · 피버 · 보급은 1, 옛 융합은 합성 급)
+    if (this.fzSlotOn()) return this.fzSlot(text.startsWith('융합!') ? 4 : 1, text, sub, color);
     this.banners.push({ text, sub, color, t: 0 });
     if (this.banners.length > 3) this.banners.shift();
   }
@@ -311,6 +319,9 @@ export class ChaosDraw {
         ctx.stroke();
         ctx.restore();
       }
+      // 체감 F 변신 장면: 1 = 합치기 전 모습을 그렸다 (넘어감), 2 = 눌렸다 튀는 변환을 걸었다 (끝에서 되돌림)
+      const fz = this.fzMount(w, id, m);
+      if (fz === 1) continue;
       const L = w.augments.stacks(id);
       const glowCol = this.srcCol(root, spec.fusion ? '#ff3cc8' : CATEGORY_COLOR[spec.cat]);
       // 고유 색: 자리 밑에 그 무기 색 받침 고리 (이 색 = 이 무기, 판 위에 같은 색이 보이면 이 무기가 낸 것)
@@ -402,6 +413,7 @@ export class ChaosDraw {
         }
       }
       this.pips(m.x, m.y + 12, L);
+      if (fz === 2) ctx.restore();
     }
     const g = c.gate;
     if (g) {
@@ -700,6 +712,7 @@ export class ChaosDraw {
     ctx.globalAlpha = 1;
     this.drawSelected(w);
     this.drawUpPops(w);
+    this.fzDraw(w);
     for (const p of this.pops) {
       const k = p.t / (p.huge ? 1.6 : 0.8);
       // 공명은 오래 또렷하게 (끝 30% 에서만 사라진다)
@@ -1794,6 +1807,7 @@ export class ChaosDraw {
       }
       ctx.restore();
     }
+    this.fzSlotDraw();
     if (this.flash > 0) {
       ctx.fillStyle = rgba('#ffffff', 0.85 * this.flash);
       ctx.fillRect(0, 0, FW, FH);
@@ -3107,6 +3121,462 @@ export class ChaosDraw {
     }
     this.sprite(key, FW / 2, a.y + sweepWave(FW / 2, a.t) - 3 + Math.sin(this.time * 6) * 2, 28, Math.sin(this.time * 3) * 0.12);
   }
+
+  // ─── 체감 F: 합성 순간 · 글 한 줄 (src/data/feel-f.ts, 11-28 체감 회의) ───────────
+  //
+  // 변신 장면 (가운데 "새 합성" 배너 대신): 합성 카드를 고르면 B 받침이 호를 그리며 A 로 날아들고 (0.35초) A 가 눌렸다 튀며
+  // 몸 색 고리가 번진 뒤 합친 받침이 된다. 자리는 합치기 전 프레임의 것. 그 짝의 첫 반응 이름은 위 칸에 크게 (몸 색, 합성 급).
+  // 글 한 줄: 배너는 위 칸 (판 위 12%) 하나, 우선순위 합성 > 보스 > 웨이브 > 마법 · 난입. 반응 이름은 동시에 셋까지,
+  // 같은 이름은 ×N 으로 묶고, 몸마다 0.35초 간격, 위 칸 · FEVER · 버프 줄 · 무기 줄 아래에. 합성 뒤 3초는 다른 몸 반응 이름을 숨긴다.
+  // 합친 무기는 메인 색만 (B 색 테 없음). 전 모습(RunConfig.fxOld)이면 전과 같다.
+
+  /** 지난 프레임 무기 자리 (변신 장면이 합치기 전 자리에서 시작한다) */
+  private fzSnap = new Map<string, { x: number; y: number; wall: number }>();
+  private fzScenes: FzScene[] = [];
+  /** 위 칸 · 밀려 기다리는 것 (보스 · 웨이브만) */
+  private fzCur: FzBanner | null = null;
+  private fzNext: FzBanner | null = null;
+  /** 합성 시연: 고른 짝의 첫 반응 이름을 기다린다 (위 칸에 크게) */
+  private fzWant: { a: string; text: string; sub: string; name: string; pair: string; col: string; at: number } | null = null;
+  /** 조용한 창: 이 몸 말고 다른 몸 반응 이름을 숨긴다 */
+  private fzHide: { root: string; until: number } | null = null;
+  /** 몸마다 마지막 반응 이름 시각 · 기다리는 반응 이름 · 이름마다 마지막으로 띄운 글 (×N 으로 묶는다) */
+  private fzLast = new Map<string, number>();
+  private fzQueue: FzPend[] = [];
+  private fzRecent = new Map<string, { pop: Pop; n: number; at: number }>();
+  /** 반응 이름이 내려올 수 있는 가장 위 (위 칸 · FEVER · 버프 줄 · 무기 줄 아래) */
+  private fzTop: number = FEEL_F.pops.minY;
+
+  /** 지난 프레임이 도파민 모드 · 지금 모습이었나 (판이 바뀌면 끔: 고전 모드 배너는 예전 자리) */
+  private fzOn = false;
+
+  private fzReset(): void {
+    this.fzOn = false;
+    this.fzSnap.clear();
+    this.fzScenes = [];
+    this.fzCur = this.fzNext = null;
+    this.fzWant = null;
+    this.fzHide = null;
+    this.fzLast.clear();
+    this.fzQueue = [];
+    this.fzRecent.clear();
+  }
+
+  /** 도파민 모드 · 지금 모습이면 배너는 위 칸 하나로 (Renderer 의 WAVE · BOSS 도 여기로) */
+  fzSlotOn(): boolean {
+    return this.fzOn && !!this.lnChaos;
+  }
+
+  /** 위 칸에 올린다: 높은 급은 바꾸고, 같은 급은 먼저 것이 0.4초 넘게 떴으면 바꾸고, 낮은 보스 · 웨이브는 잠깐 기다린다 */
+  fzSlot(prio: number, text: string, sub: string, color: string): void {
+    const now = this.time;
+    const b: FzBanner = { prio, text, sub, color, t0: now, life: FEEL_F.slot.life[prio] ?? 1.2 };
+    const cur = this.fzCur && now - this.fzCur.t0 < this.fzCur.life ? this.fzCur : null;
+    if (!cur) {
+      this.fzCur = b;
+      return;
+    }
+    if (cur.text === text && cur.sub === sub) {
+      // 같은 글이 또: 사라지지 않게만
+      cur.t0 = Math.max(cur.t0, now - 0.15);
+      return;
+    }
+    if (prio > cur.prio || (prio === cur.prio && (prio === 4 || now - cur.t0 > 0.4))) {
+      // 막 뜬 보스 · 웨이브가 밀려나면 뒤에 다시
+      if (cur.prio >= 2 && prio > cur.prio && now - cur.t0 < 0.5 && (!this.fzNext || cur.prio >= this.fzNext.prio)) this.fzNext = { ...cur, t0: now };
+      this.fzCur = b;
+      return;
+    }
+    if (prio >= 2 && (!this.fzNext || prio >= this.fzNext.prio)) this.fzNext = b;
+  }
+
+  /** 합성 이벤트. 그렸으면 true (전 모습이면 false → 예전 배너 · 이름) */
+  private fzFusion(e: Extract<SimEvent, { type: 'fusion' }>): boolean {
+    if (!this.fzSlotOn()) return false;
+    const c = this.lnChaos!;
+    const A = ARMS[e.a];
+    const B = ARMS[e.b];
+    const col = this.srcCol(e.a, CATEGORY_COLOR[A?.cat ?? 'gun']);
+    const pair = `${A?.name ?? ''} + ${B?.name ?? ''}`;
+    if (!e.pick) {
+      // 카드 없이 처음 해낸 짝 (미리 합친 미리보기 · 겹친 합성): 위 칸 + 그 자리 이름
+      this.fzSlot(4, `새 합성 · ${e.name}`, pair, col);
+      this.pop(e.x, e.y - 18, e.name, col);
+      return true;
+    }
+    const am = this.fzSnap.get(e.a) ?? c.mountOf(e.a);
+    // 받침이 없던 무기 (손공격) 는 날아들지 않고 A 만 튄다
+    const bm = this.fzSnap.get(e.b);
+    this.fzScenes = this.fzScenes.filter((s) => s.a !== e.a);
+    if (am) {
+      this.fzScenes.push({
+        a: e.a,
+        b: e.b,
+        t0: this.time,
+        ax: am.x,
+        ay: am.y,
+        bx: bm?.x,
+        by: bm?.y,
+        bCol: this.srcCol(e.b, CATEGORY_COLOR[B?.cat ?? 'gun']),
+        col,
+        fresh: (c.fusion.kids.get(e.a)?.length ?? 0) <= 1,
+        bits: [],
+      });
+    }
+    this.fzWant = { a: e.a, text: `${reactName(e.b)}!`, sub: `새 합성 · ${e.name}`, name: e.name, pair, col, at: this.time };
+    this.fzHide = { root: c.rootOf(e.a), until: this.time + FEEL_F.hideOthers };
+    return true;
+  }
+
+  /** 반응 이벤트. 다뤘으면 true (전 모습이면 false) */
+  private fzReact(e: Extract<SimEvent, { type: 'react' }>): boolean {
+    if (!this.fzSlotOn()) return false;
+    const c = this.lnChaos!;
+    const root = e.src ? c.rootOf(e.src) : '';
+    const W = this.fzWant;
+    if (W && e.src === W.a && e.text === W.text) {
+      // 합성 시연: 고른 짝의 첫 반응은 위 칸에 크게 (몸 색)
+      this.fzSlot(4, W.text, W.sub, W.col);
+      this.fzWant = null;
+      this.fzLast.set(root, this.time);
+      return true;
+    }
+    if (this.fzHidden(root)) return true;
+    if (this.fzQueue.length >= 12) this.fzQueue.shift();
+    this.fzQueue.push({ root, text: e.text, col: this.srcCol(e.src, e.color), x: e.x, y: e.y - 22, huge: e.text.endsWith('공명!'), at: this.time });
+    this.fzFlush();
+    return true;
+  }
+
+  private fzHidden(root: string): boolean {
+    const H = this.fzHide;
+    return !!H && H.until > this.time && root !== H.root;
+  }
+
+  private fzAlive(q: Pop): boolean {
+    return !!q.big && q.t < (q.huge ? 1.6 : 0.8);
+  }
+
+  /** 기다리는 반응 이름을 띄울 수 있는 만큼 */
+  private fzFlush(): void {
+    const P = FEEL_F.pops;
+    const now = this.time;
+    for (let i = 0; i < this.fzQueue.length; i++) {
+      const p = this.fzQueue[i];
+      let done = now - p.at > P.wait || this.fzHidden(p.root);
+      if (!done) {
+        // 같은 이름이 떠 있거나 방금 (P.merge 초 안) 떴으면 그 자리에 ×N 으로 다시 튄다 (새 자리를 안 쓴다)
+        const rec = this.fzRecent.get(p.text);
+        const on = !!rec && this.pops.includes(rec.pop) && this.fzAlive(rec.pop);
+        if (rec && now - rec.at < P.merge && (on || this.pops.filter((q) => this.fzAlive(q)).length < P.max)) {
+          rec.n++;
+          rec.at = now;
+          rec.pop.text = `${p.text} ×${rec.n}`;
+          rec.pop.t = 0.05;
+          if (!on) {
+            const j = this.pops.indexOf(rec.pop);
+            if (j >= 0) this.pops.splice(j, 1);
+            this.pops.push(rec.pop);
+          }
+          done = true;
+        } else if (now - (this.fzLast.get(p.root) ?? -9) >= P.gap) {
+          const vis = this.pops.filter((q) => this.fzAlive(q));
+          if (vis.length >= P.max && p.huge) {
+            // 공명은 가장 오래된 보통 반응 이름을 밀어낸다
+            const old = vis.find((q) => !q.huge);
+            if (old) this.pops.splice(this.pops.indexOf(old), 1);
+          }
+          if (this.pops.filter((q) => this.fzAlive(q)).length < P.max) {
+            this.fzShow(p);
+            done = true;
+          }
+        }
+      }
+      if (done) {
+        this.fzQueue.splice(i, 1);
+        i--;
+      }
+    }
+  }
+
+  /** 반응 이름 하나를 띄운다: 위 칸 · FEVER 아래로, 떠 있는 이름과 겹치지 않게 아래위로 비킨다 */
+  private fzShow(p: FzPend): void {
+    const ctx = this.ctx;
+    const size = p.huge ? 22 : 17;
+    const rise = p.huge ? 14 : 22;
+    const box = (text: string, x: number, sz: number) => {
+      ctx.font = `900 ${sz}px ${FONT}`;
+      const half = ctx.measureText(text).width / 2 + 6;
+      return { half, x: half * 2 >= FW ? FW / 2 : clamp(x, half, FW - half) };
+    };
+    const me = box(`${p.text} ×9`, p.x, size);
+    const lo = this.fzTop + size + rise;
+    const hi = LINE_Y - 30;
+    const others = this.pops
+      .filter((q) => this.fzAlive(q))
+      .map((q) => {
+        const sz = q.huge ? 22 : 17;
+        const b = box(q.text, q.x, sz);
+        return { x: b.x, half: b.half, y0: q.y - (q.huge ? 14 : 22) - sz, y1: q.y + 4 };
+      });
+    const hits = (y: number) => others.some((o) => Math.abs(o.x - me.x) < o.half + me.half && y - rise - size < o.y1 && y + 4 > o.y0);
+    const y0 = clamp(p.y, lo, Math.max(lo, hi));
+    let y = y0;
+    for (const dy of [0, 28, -28, 56, -56, 84]) {
+      const yy = y0 + dy;
+      if (yy < lo || yy > Math.max(lo, hi)) continue;
+      if (!hits(yy)) {
+        y = yy;
+        break;
+      }
+    }
+    const pop: Pop = { x: me.x, y, text: p.text, color: p.col, t: 0, big: true, huge: p.huge };
+    this.pops.push(pop);
+    if (this.pops.length > 16) this.pops.shift();
+    if (this.fzRecent.size > 40) for (const [k, v] of this.fzRecent) if (this.time - v.at > FEEL_F.pops.merge) this.fzRecent.delete(k);
+    this.fzRecent.set(p.text, { pop, n: 1, at: this.time });
+    this.fzLast.set(p.root, this.time);
+  }
+
+  /** drawUnder 의 무기 자리마다: 자리를 기억하고, 변신 장면이면 A 를 눌렀다 튀게 (0 그대로 · 1 그렸음 · 2 변환 걸었음) */
+  private fzMount(w: World, id: string, m: { x: number; y: number; wall: number }): number {
+    const sn = this.fzSnap.get(id);
+    if (sn) {
+      sn.x = m.x;
+      sn.y = m.y;
+      sn.wall = m.wall;
+    } else this.fzSnap.set(id, { x: m.x, y: m.y, wall: m.wall });
+    if (w.config.fxOld || this.fzScenes.length === 0) return 0;
+    const s = this.fzScenes.find((q) => q.a === id);
+    if (!s) return 0;
+    const S = FEEL_F.scene;
+    const t = this.time - s.t0;
+    if (t >= S.total) return 0;
+    let sx: number;
+    let sy: number;
+    if (t < S.fly) {
+      // B 가 다가오면 살짝 부푼다
+      const u = t / S.fly;
+      sx = sy = 1 + 0.08 * u * u;
+    } else if (t < S.fly + S.squash) {
+      // 눌림
+      const p = (t - S.fly) / S.squash;
+      sx = 1.08 + 0.3 * p;
+      sy = 1.08 - 0.43 * p;
+    } else if (t < S.fly + S.squash + S.pop) {
+      // 튐
+      const p = (t - S.fly - S.squash) / S.pop;
+      sx = 1.38 - 0.58 * p;
+      sy = 0.65 + 0.7 * p;
+    } else {
+      // 출렁이다 멈춤
+      const d = t - S.fly - S.squash - S.pop;
+      const k = Math.exp(-d * 7) * Math.cos(d * 20);
+      sx = 1 - 0.2 * k;
+      sy = 1 + 0.35 * k;
+    }
+    const ctx = this.ctx;
+    const foot = m.y + 10;
+    ctx.save();
+    ctx.translate(m.x, foot);
+    ctx.scale(sx, sy);
+    ctx.translate(-m.x, -foot);
+    if (t < S.fly && s.fresh) {
+      // 처음 합치는 무기는 B 가 닿기 전까지 합치기 전 모습 (안에 든 무기 표시 없이)
+      this.fzPlain(w, id, m);
+      ctx.restore();
+      return 1;
+    }
+    return 2;
+  }
+
+  /** 합치기 전 받침 (고유 색 고리 · 그림 · 레벨 점) */
+  private fzPlain(w: World, id: string, m: { x: number; y: number; wall: number }): void {
+    const c = w.chaos!;
+    const spec = ARMS[id];
+    const ctx = this.ctx;
+    const col = this.srcCol(id, CATEGORY_COLOR[spec.cat]);
+    if (this.srcColors) {
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 14.5, 0, TAU);
+      ctx.fillStyle = rgba(col, 0.16);
+      ctx.fill();
+      ctx.strokeStyle = rgba(col, 0.95);
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+    if (m.wall !== 0 && spec.p.look) this.gun(spec.p.look, m.x, m.y, c.aim.get(id) ?? -Math.PI / 2, 0, w.time - (c.firedAt.get(id) ?? -9));
+    else {
+      this.tint = LOOK.flat && this.srcColors ? this.colors.of(id) : null;
+      this.icon(spec.emoji, m.x, m.y, 19);
+      this.tint = null;
+    }
+    this.pips(m.x, m.y + 12, w.augments.stacks(id));
+  }
+
+  /** drawActors 에서 (적 위): 날아드는 B · 몸 색 고리 · 파편, 기다리는 반응 이름 띄우기, 시연 반응이 늦으면 합친 이름 */
+  private fzDraw(w: World): void {
+    this.fzOn = !w.config.fxOld;
+    if (!this.fzOn) return;
+    const c = w.chaos!;
+    const now = this.time;
+    // 반응 이름이 내려올 수 있는 가장 위
+    let top: number = FEEL_F.pops.minY;
+    if (c.fever > 0) top = Math.max(top, 106);
+    const bars = (c.frenzy > 0 ? 1 : 0) + (c.clickFrenzy > 0 ? 1 : 0);
+    if (bars) top = Math.max(top, 112 + 18 * bars);
+    const nW = c.owned().filter((id) => ARMS[id].cat !== 'passive' && !(c.fusion.mode === 4 && c.fusion.isKid(id))).length;
+    top = Math.max(top, 58 + Math.ceil(nW / 9) * 22);
+    this.fzTop = top;
+    if (this.fzQueue.length) this.fzFlush();
+    const W = this.fzWant;
+    if (W && now - W.at > FEEL_F.slot.wantSec) {
+      this.fzSlot(4, W.name, W.pair, W.col);
+      this.fzWant = null;
+    }
+    if (this.fzScenes.length === 0) return;
+    const S = FEEL_F.scene;
+    const ctx = this.ctx;
+    for (const s of this.fzScenes) {
+      const t = now - s.t0;
+      if (t < S.fly && s.bx !== undefined && s.by !== undefined) {
+        // B 받침이 호를 그리며 A 로 (점점 빨라지며 빨려 든다, 몸 색으로 물든다)
+        const bx = s.bx;
+        const by = s.by;
+        const H = 30 + Math.abs(s.ax - bx) * 0.25;
+        const at = (k: number): [number, number] => [bx + (s.ax - bx) * k, by + (s.ay - by) * k - H * Math.sin(Math.PI * k)];
+        const u = t / S.fly;
+        for (let g = 3; g >= 1; g--) {
+          const k = Math.max(0, u - g * 0.09);
+          const [x, y] = at(k * k);
+          ctx.globalAlpha = (0.22 * (4 - g)) / 3;
+          ctx.beginPath();
+          ctx.arc(x, y, 7 - g, 0, TAU);
+          ctx.fillStyle = s.bCol;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        const e = u * u;
+        const [x, y] = at(e);
+        const size = 19 * (1 - 0.3 * e);
+        const col = mixHex(s.bCol, s.col, Math.round(e * 4) / 4);
+        ctx.beginPath();
+        ctx.arc(x, y, size * 0.62, 0, TAU);
+        ctx.fillStyle = '#161922';
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        this.tint = LOOK.flat ? col : null;
+        this.icon(ARMS[s.b]?.emoji ?? '', x, y, size, false, (s.ax >= bx ? 1 : -1) * e * 2.4);
+        this.tint = null;
+      }
+      if (t >= S.fly) {
+        const d = t - S.fly;
+        // 몸 색 고리 둘 (단단한 색 + 어두운 테두리)
+        const ring = (q: number, r0: number, r1: number, wMax: number) => {
+          if (q <= 0 || q >= 1) return;
+          const r = r0 + (r1 - r0) * easeOutCubic(q);
+          ctx.globalAlpha = 1 - q;
+          ctx.beginPath();
+          ctx.arc(s.ax, s.ay, r, 0, TAU);
+          ctx.strokeStyle = shade(s.col, 0.35);
+          ctx.lineWidth = wMax * (1 - q) + 3;
+          ctx.stroke();
+          ctx.strokeStyle = s.col;
+          ctx.lineWidth = wMax * (1 - q) + 1;
+          ctx.stroke();
+        };
+        ring(d / 0.55, 10, 52, 6);
+        ring((d - 0.12) / 0.5, 8, 32, 3);
+        // 파편: 위쪽으로 튀어 떨어진다
+        if (s.bits.length === 0) for (let i = 0; i < 9; i++) s.bits.push({ a: -Math.PI * (0.08 + 0.84 * Math.random()), v: 90 + Math.random() * 90, r: Math.random() * 6 });
+        const L = 0.6;
+        if (d < L) {
+          for (const b of s.bits) {
+            const x = s.ax + Math.cos(b.a) * b.v * d;
+            const y = s.ay + Math.sin(b.a) * b.v * d + 260 * d * d;
+            const z = 3.6 * (1 - d / L) + 0.8;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(b.r + d * 9);
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = shade(s.col, 0.35);
+            ctx.fillRect(-z / 2 - 1, -z / 2 - 1, z + 2, z + 2);
+            ctx.fillStyle = s.col;
+            ctx.fillRect(-z / 2, -z / 2, z, z);
+            ctx.restore();
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+    this.fzScenes = this.fzScenes.filter((s) => now - s.t0 < S.total);
+  }
+
+  /** drawHud 에서: 위 칸 하나 (판 위 41~77px, 단단한 짙은 판 + 그 색 테두리) */
+  private fzSlotDraw(): void {
+    if (!this.fzSlotOn()) return;
+    const now = this.time;
+    const S = FEEL_F.slot;
+    let b = this.fzCur;
+    if (b && now - b.t0 >= b.life) b = this.fzCur = null;
+    if (!b && this.fzNext) {
+      if (now - this.fzNext.t0 <= S.wait) b = this.fzCur = { ...this.fzNext, t0: now };
+      this.fzNext = null;
+    }
+    if (!b) return;
+    const k = now - b.t0;
+    const ctx = this.ctx;
+    const size = b.prio === 4 ? 20 : b.prio === 3 ? 19 : 17;
+    const mainF = (sz: number) => `900 ${sz}px ${FONT}, ${EMOJI_FONT}`;
+    ctx.save();
+    ctx.font = mainF(size);
+    const mw = ctx.measureText(b.text).width;
+    const fit = Math.min(1, (FW - 40) / Math.max(1, mw));
+    const sz = Math.floor(size * fit);
+    ctx.font = `800 10px ${FONT}`;
+    const sw = b.sub ? Math.min(FW - 40, ctx.measureText(b.sub).width) : 0;
+    const wd = Math.min(FW - 12, Math.max(mw * fit, sw) + 28);
+    const h = b.sub ? S.bottom - S.top : 30;
+    const cy = (S.top + S.bottom) / 2;
+    const pop = k < 0.15 ? 1 + (0.15 - k) * 1.6 : 1;
+    ctx.globalAlpha = clamp(Math.min(k / 0.1, (b.life - k) / 0.3), 0, 1);
+    ctx.translate(FW / 2, cy);
+    ctx.scale(pop, pop);
+    const x0 = -wd / 2;
+    const y0 = -h / 2;
+    const r = 7;
+    ctx.beginPath();
+    ctx.moveTo(x0 + r, y0);
+    ctx.arcTo(x0 + wd, y0, x0 + wd, y0 + h, r);
+    ctx.arcTo(x0 + wd, y0 + h, x0, y0 + h, r);
+    ctx.arcTo(x0, y0 + h, x0, y0, r);
+    ctx.arcTo(x0, y0, x0 + wd, y0, r);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(13, 15, 21, 0.92)';
+    ctx.fill();
+    ctx.strokeStyle = rgba(b.color, 0.95);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = mainF(sz);
+    // 한글은 아래로 거의 안 내려간다: 큰 글 바닥 · 작은 글 바닥 (판 안)
+    const ty = b.sub ? y0 + 21 : sz * 0.36;
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
+    ctx.strokeText(b.text, 0, ty);
+    ctx.fillStyle = b.color;
+    ctx.fillText(b.text, 0, ty);
+    if (b.sub) {
+      ctx.font = `800 10px ${FONT}`;
+      ctx.fillStyle = COLORS.text;
+      ctx.fillText(b.sub, 0, -y0 - 4, FW - 40);
+    }
+    ctx.restore();
+  }
 }
 
 /** 다듬은 낙하물 · 벼락을 지난 그림에서 본 모습 (look 0 = 벼락) */
@@ -3124,4 +3594,39 @@ interface SkySeen {
 interface SkyFx extends SkySeen {
   t0: number;
   dust: { a: number; s: number }[];
+}
+
+/** 체감 F: 변신 장면 하나 (A · B 자리는 합치기 전 프레임, bCol = 합치기 전 B 색, col = 몸 색) */
+interface FzScene {
+  a: string;
+  b: string;
+  t0: number;
+  ax: number;
+  ay: number;
+  bx?: number;
+  by?: number;
+  bCol: string;
+  col: string;
+  /** 처음 합치는 무기 (B 가 닿기 전까지 합치기 전 모습) */
+  fresh: boolean;
+  bits: { a: number; v: number; r: number }[];
+}
+/** 체감 F: 위 칸 글 (prio 합성 4 > 보스 3 > 웨이브 2 > 마법 · 난입 1) */
+interface FzBanner {
+  prio: number;
+  text: string;
+  sub: string;
+  color: string;
+  t0: number;
+  life: number;
+}
+/** 체감 F: 기다리는 반응 이름 */
+interface FzPend {
+  root: string;
+  text: string;
+  col: string;
+  x: number;
+  y: number;
+  huge: boolean;
+  at: number;
 }

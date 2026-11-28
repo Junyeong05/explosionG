@@ -1097,6 +1097,8 @@ export class Chaos {
     this.fusion.drama = true;
     this.fusion.v5 = true;
     this.fusion.announce(p[0], p[1]);
+    // 체감 F: 합성 시연 (몸 쿨 0 · 가까운 적에 상태 · 늦으면 한 번 작용) + 조용한 창
+    this.fusion.demo5(p[0], p[1]);
     if (!this.w.config.fusionLab && !gated(this.fuseRule)) this.fuseRest = OFFER5.rest;
     // 호흡: 그 짝은 비우고, 다른 짝은 절반, 안에 든 무기의 호흡은 사라짐
     if (this.fuseRule === 'breath') {
