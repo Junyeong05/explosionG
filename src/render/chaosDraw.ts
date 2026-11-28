@@ -10,6 +10,7 @@ import type { World } from '../sim/World';
 import type { GlowCache } from './fx/effects';
 import { COLORS, rgba } from './palette';
 import { WeaponColors } from './weaponColors';
+import { STAMP, SWEEP_COLOR, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -502,6 +503,11 @@ export class ChaosDraw {
     const c = w.chaos;
     if (!c) return;
     const ctx = this.ctx;
+    this.fxOld = !!w.config.fxOld;
+    // 다듬기 2차 (돌격 · 소환수 · 쓸기 · 정령): 움직임 상태와 sim 시각, 발밑 먼지
+    this.ufx = this.fxOld ? null : c.unitFx;
+    this.simT = w.time;
+    if (!this.fxOld) this.drawDust(ctx);
     // 합성 v5 한 몸: 합친 무기가 낸 것은 안에 든 무기의 갈래 색으로 빛난다 (공명 중엔 더 크게)
     if (this.srcColors) {
       // 고유 색: 무기가 낸 것은 모두 그 몸의 색으로 은은히 (공명 중엔 더 크게)
@@ -1076,7 +1082,8 @@ export class ChaosDraw {
           ctx.lineWidth = 1.5;
           ctx.stroke();
         }
-        this.icon(a.emoji ?? '💂', a.x, a.y + Math.abs(Math.sin(a.t * 12)) * -4, a.p?.size ?? 20, a.dir > 0);
+        if (this.ufx?.has(a.id)) this.drawWalker(a, this.ufx.get(a.id)!, ctx);
+        else this.icon(a.emoji ?? '💂', a.x, a.y + Math.abs(Math.sin(a.t * 12)) * -4, a.p?.size ?? 20, a.dir > 0);
         break;
       case 'tether': {
         // 합성: 두 점을 잇는 줄 (줄기·사슬·철조망)
@@ -1114,7 +1121,8 @@ export class ChaosDraw {
         break;
       }
       case 'stamp':
-        this.icon(a.emoji ?? '🦖', a.x, a.y + Math.abs(Math.sin(a.t * 14)) * -3, a.p?.size ? a.p.size + 8 : 30, a.dir > 0, a.vy < 0 ? 0 : 0);
+        if (this.ufx?.has(a.id)) this.drawStamp(a, this.ufx.get(a.id)!, ctx);
+        else this.icon(a.emoji ?? '🦖', a.x, a.y + Math.abs(Math.sin(a.t * 14)) * -3, a.p?.size ? a.p.size + 8 : 30, a.dir > 0, a.vy < 0 ? 0 : 0);
         break;
       case 'saw':
         this.icon(a.p?.emoji ?? '⚙️', a.x, a.y, 24, false, a.t * 18);
@@ -1352,7 +1360,8 @@ export class ChaosDraw {
           ctx.globalAlpha = 1;
           ctx.globalCompositeOperation = 'source-over';
         }
-        this.icon(a.p?.emoji ?? '🚁', a.x, a.y, 20 * (1 + 0.7 * full), Math.cos(this.time * 2 + a.n) > 0);
+        if (this.ufx?.has(a.id)) this.drawDrone(a, this.ufx.get(a.id)!, full, ctx);
+        else this.icon(a.p?.emoji ?? '🚁', a.x, a.y, 20 * (1 + 0.7 * full), Math.cos(this.time * 2 + a.n) > 0);
         break;
       }
       case 'storm':
@@ -1360,7 +1369,8 @@ export class ChaosDraw {
         break;
       case 'sweep': {
         const wide = a.r >= 50;
-        if (wide) {
+        if (this.ufx?.has(a.id)) this.drawSweep(a, wide, ctx);
+        else if (wide) {
           for (let x = 16; x < FW; x += 34) this.icon(a.emoji ?? '🌊', x, a.y + Math.sin(this.time * 8 + x) * 4, 34);
         } else this.icon(a.emoji ?? '🎳', a.x, a.y, a.p?.size ?? 34, false, a.t * 10);
         break;
@@ -1654,5 +1664,204 @@ export class ChaosDraw {
       ctx.fillStyle = rgba('#ffffff', 0.85 * this.flash);
       ctx.fillRect(0, 0, FW, FH);
     }
+  }
+
+  // ─── 다듬기 2차: 돌격 · 소환수 · 쓸기 · 정령 그림 (data/fx-units.ts, fxOld 면 전 그림) ──────
+
+  private fxOld = false;
+  /** sim 의 움직임 상태 (Chaos.unitFx), sim 시각 */
+  private ufx: ReadonlyMap<number, UnitFx> | null = null;
+  private simT = 0;
+  /** 발밑 먼지 · 물보라 (그림만, Math.random) */
+  private dust: { x: number; y: number; vx: number; vy: number; t0: number; life: number; r: number; col: string }[] = [];
+
+  private puff(x: number, y: number, vx: number, vy: number, life: number, r: number, col: string): void {
+    if (this.dust.length < 320) this.dust.push({ x, y, vx, vy, t0: this.time, life, r, col });
+  }
+
+  private drawDust(ctx: CanvasRenderingContext2D): void {
+    const now = this.time;
+    if (this.dust.length) this.dust = this.dust.filter((d) => now - d.t0 < d.life && now >= d.t0);
+    for (const d of this.dust) {
+      const age = now - d.t0;
+      const f = age / d.life;
+      ctx.globalAlpha = 0.45 * (1 - f);
+      ctx.fillStyle = d.col;
+      ctx.beginPath();
+      ctx.arc(d.x + d.vx * age, d.y + d.vy * age, d.r * (0.6 + 1.3 * f), 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /** 그림 하나를 돌리고 늘리거나 눌러서 (forward = 그림의 위쪽) */
+  private sprite(e: string, x: number, y: number, size: number, rot: number, sx = 1, sy = 1, alpha = 1): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(sx, sy);
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(this.emoji.get(e), -size / 2, -size / 2, size, size);
+    ctx.restore();
+  }
+
+  private flare(col: string, x: number, y: number, s: number, alpha: number): void {
+    const ctx = this.ctx;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = clamp(alpha, 0, 1);
+    ctx.drawImage(this.glow.get(col), x - s / 2, y - s / 2, s, s);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /** 돌격: 발 구르며 먼지 → 달리는 쪽으로 머리를 두고 늘어남, 밟는 순간 납작 + 섬광, 뒤로 먼지 꼬리 */
+  private drawStamp(a: Actor, s: UnitFx, _ctx: CanvasRenderingContext2D): void {
+    const size = a.p?.size ? a.p.size + 8 : 30;
+    const ux = Math.cos(s.head);
+    const uy = Math.sin(s.head);
+    const col = mixHex('#b9ad92', this.srcCol(a.src, '#b9ad92'), 0.3);
+    const rnd = () => Math.random() - 0.5;
+    let x = a.x;
+    let y = a.y;
+    let sx = 1;
+    let sy = 1;
+    if (a.t < STAMP.windup) {
+      // 발 구르기: 뒤로 살짝 물러서며 세 번 구른다, 구를 때마다 먼지
+      const f = a.t / STAMP.windup;
+      const stomp = Math.abs(Math.sin(f * Math.PI * 3));
+      x -= ux * 4 * f;
+      y -= uy * 4 * f + stomp * 2.5;
+      sx = 1 + 0.08 * stomp;
+      sy = 1 - 0.08 * stomp;
+      if (Math.random() < 0.6) this.puff(a.x - ux * size * 0.3 + rnd() * size * 0.7, a.y - uy * size * 0.3 + rnd() * size * 0.7, -ux * 24 + rnd() * 40, -uy * 24 + rnd() * 40 - 8, 0.45, 2.2 + Math.random() * 2.2, col);
+    } else {
+      const sp = clamp(Math.hypot(a.vx, a.vy) / Math.max(1, s.speed) - STAMP.start, 0, 1);
+      if (a.cd > 0) {
+        // 히트스톱: 앞뒤로 납작
+        sx = 1.18;
+        sy = 0.84;
+      } else {
+        sx = 1 - 0.06 * sp;
+        sy = 1 + 0.12 * sp;
+        y -= Math.abs(Math.sin(a.t * 15)) * 2;
+      }
+      if (Math.random() < 0.2 + 0.45 * sp) {
+        const sd = Math.random() < 0.5 ? -1 : 1;
+        this.puff(a.x - ux * size * 0.42 - uy * sd * size * 0.22, a.y - uy * size * 0.42 + ux * sd * size * 0.22, -ux * 30 * sp + rnd() * 24, -uy * 30 * sp + rnd() * 24 - 6, 0.42, 1.6 + Math.random() * 2.2, col);
+      }
+    }
+    if (a.cd > 0) this.flare('#ffffff', a.x + ux * size * 0.4, a.y + uy * size * 0.4, size * 1.1, 0.75);
+    this.sprite(a.emoji ?? '🦖', x, y, size, s.head + Math.PI / 2, sx, sy);
+  }
+
+  /** 소환수: 가는 쪽으로 머리, 통통 걷고, 튀어나가거나 돌진할 땐 늘어나며 먼지. 근접은 들이받는 모션, 자폭은 부풀며 깜빡 */
+  private drawWalker(a: Actor, s: UnitFx, ctx: CanvasRenderingContext2D): void {
+    const size = a.p?.size ?? 20;
+    const ux = Math.cos(s.head);
+    const uy = Math.sin(s.head);
+    const v = Math.hypot(a.vx, a.vy);
+    const base = a.p?.speed ?? 100;
+    let x = a.x;
+    let y = a.y;
+    let sx = 1;
+    let sy = 1;
+    if (a.n > 0) {
+      // 자폭: 부풀며 떨고 빨갛게 깜빡
+      const f = clamp(a.n / WALKER.swell, 0, 1);
+      sx = sy = 1 + 0.7 * f;
+      x += (Math.random() - 0.5) * 2.4 * f;
+      y += (Math.random() - 0.5) * 2.4 * f;
+      this.flare(Math.sin(this.time * 40) > 0 ? '#ff5a3c' : '#ffffff', a.x, a.y, size * (1.4 + 1.2 * f), 0.35 + 0.5 * f);
+    } else if (v > 0) {
+      y -= Math.abs(Math.sin(a.t * 13)) * 3;
+      if (v > base * 1.3) {
+        // 튀어나감 · 돌진: 앞으로 늘어나며 먼지
+        sx = 0.9;
+        sy = 1.14;
+        if (Math.random() < 0.45) this.puff(a.x - ux * size * 0.45, a.y - uy * size * 0.45 + 3, -ux * 24 + (Math.random() - 0.5) * 16, -uy * 24 - 4, 0.35, 1.4 + Math.random() * 1.6, '#a7a291');
+      }
+    } else if (a.p?.melee && a.cd > 0) {
+      // 들이받기: 맞힌 순간 앞으로 확 붙었다가 물러난다, 맞힌 자리에 충격 호
+      const f = clamp(1 - a.cd / 0.35, 0, 1);
+      const lunge = (1 - f) * (1 - f);
+      x += ux * 7 * lunge;
+      y += uy * 7 * lunge;
+      sx = 1 + 0.16 * lunge;
+      sy = 1 - 0.14 * lunge;
+      if (f < 0.4) {
+        const k = f / 0.4;
+        ctx.beginPath();
+        ctx.arc(a.x + ux * (size * 0.5 + 7), a.y + uy * (size * 0.5 + 7), 3 + 9 * k, s.head - 1.1, s.head + 1.1);
+        ctx.strokeStyle = rgba('#ffffff', 0.85 * (1 - k));
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    } else y -= Math.abs(Math.sin(a.t * 6)) * 1.5;
+    this.sprite(a.emoji ?? '💂', x, y, size, s.head + Math.PI / 2, sx, sy);
+  }
+
+  /** 정령: 겨눈 쪽으로 살짝 기울고, 쏜 순간 커졌다 돌아오며 총구 빛 */
+  private drawDrone(a: Actor, s: UnitFx, full: number, _ctx: CanvasRenderingContext2D): void {
+    const age = this.simT - s.shot;
+    const kick = age >= 0 && age < 0.16 ? 1 - age / 0.16 : 0;
+    const size = 20 * (1 + 0.7 * full) * (1 + 0.14 * kick);
+    const col = this.tone(a.src, a.p?.color ?? '#b4a0ff');
+    if (kick > 0) this.flare(col, a.x + Math.cos(s.aim) * size * 0.55, a.y + Math.sin(s.aim) * size * 0.55, 10 + 12 * kick, kick);
+    const tilt = clamp(angDiff(s.aim, -Math.PI / 2), -0.7, 0.7) * 0.4;
+    this.sprite(a.p?.emoji ?? '🚁', a.x, a.y, size, tilt, Math.cos(this.time * 2 + a.n) > 0 ? -1 : 1, 1);
+  }
+
+  /** 쓸기: 넓은 것은 물결치는 띠 하나 (앞머리 거품 · 물보라, 무기 그림 하나가 탄다), 좁은 공은 구른 자국 */
+  private drawSweep(a: Actor, wide: boolean, ctx: CanvasRenderingContext2D): void {
+    const key = a.emoji ?? (wide ? '🌊' : '🎳');
+    const col = this.tone(a.src, SWEEP_COLOR[key] ?? '#4dd2ff');
+    if (!wide) {
+      const size = a.p?.size ?? 34;
+      const len = Math.min(80, a.t * 180);
+      const g = ctx.createLinearGradient(0, a.y, 0, a.y + len);
+      g.addColorStop(0, rgba(col, 0.32));
+      g.addColorStop(1, rgba(col, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(a.x - size * 0.32, a.y, size * 0.64, len);
+      if (Math.random() < 0.5) this.puff(a.x + (Math.random() < 0.5 ? -1 : 1) * size * 0.4, a.y + size * 0.3, (Math.random() - 0.5) * 30, 20, 0.4, 1.6 + Math.random() * 1.8, '#a7a291');
+      // 구른 거리만큼 돈다
+      this.sprite(key, a.x, a.y, size, -(BALANCE.field.defenseLineY + 20 - a.y) / (size * 0.5));
+      return;
+    }
+    const rise = clamp(a.t / 0.3, 0, 1);
+    const depth = 14 + 30 * rise;
+    const front: number[] = [];
+    for (let x = -10; x <= FW + 10; x += 10) front.push(a.y + sweepWave(x, a.t));
+    const path = () => {
+      ctx.beginPath();
+      front.forEach((y, i) => (i ? ctx.lineTo(-10 + i * 10, y) : ctx.moveTo(-10, y)));
+    };
+    path();
+    ctx.lineTo(FW + 10, a.y + depth + 24);
+    ctx.lineTo(-10, a.y + depth + 24);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(0, a.y - 8, 0, a.y + depth + 24);
+    g.addColorStop(0, rgba(col, 0.5));
+    g.addColorStop(0.4, rgba(col, 0.22));
+    g.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+    path();
+    ctx.strokeStyle = rgba(col, 0.55);
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.strokeStyle = rgba('#ffffff', 0.7);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+    const spray = mixHex(col, '#ffffff', 0.5);
+    for (let i = 0; i < 2; i++) {
+      if (Math.random() > 0.7) continue;
+      const x = Math.random() * FW;
+      this.puff(x, a.y + sweepWave(x, a.t) - 2, (Math.random() - 0.5) * 30, -30 - Math.random() * 50, 0.35, 1.1 + Math.random() * 1.3, spray);
+    }
+    this.sprite(key, FW / 2, a.y + sweepWave(FW / 2, a.t) - 3 + Math.sin(this.time * 6) * 2, 28, Math.sin(this.time * 3) * 0.12);
   }
 }
