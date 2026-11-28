@@ -13,6 +13,8 @@ import { GATE, GRADE_MUL, gated, type FuseRule } from '../data/fuseRules';
 import { clamp, dist2 } from '../core/math';
 import { BEAM, SAW, SPELL, SWARM, ZAP, type BeamCharge, type BeamSweep, type Flock, type FlockMember, type SawSeek, type SpellFx } from '../data/fx-lines';
 import { QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
+import { COLUMN, STORM, STRIKE } from '../data/fx-sky';
+import { SKY, dropFire, meteorFire, rainFire, skyMove } from './sky';
 import type { Shot } from './exp';
 import type { Enemy, OfferKind } from './types';
 import type { World } from './World';
@@ -1601,10 +1603,31 @@ export class Chaos {
       case 'column': {
         const t = this.pickTarget('dense', undefined, range);
         if (!t) return false;
-        this.add('laser', t.x, 0, { ttl: 0.5, r: p.width ?? 20, dmg: (p.dmg ?? 4) * D, ty: this.LINE - range });
+        const old = !!w.config.fxOld;
+        // 조준선을 COLUMN.aim 초 띄운 뒤 내리꽂는다 (cd = 조준 시간, 0 이면 예전)
+        const col = this.add('laser', t.x, 0, { ttl: old ? 0.5 : COLUMN.aim + COLUMN.hold, r: p.width ?? 20, dmg: (p.dmg ?? 4) * D, ty: this.LINE - range });
+        if (col && !old) col.cd = COLUMN.aim;
         return true;
       }
       case 'strikes': {
+        if (!w.config.fxOld) {
+          // 한 줄기씩 시차를 두고, 떨어지기 전 맡은 적 발밑에 예고점 (storm n=1 이 따라가다 STRIKE.warn 뒤 내리친다)
+          const pool = this.inZone(mount, range);
+          if (!pool.length) return false;
+          const n = (p.count ?? 2) + this.extra;
+          const left = [...pool];
+          let delay = 0;
+          for (let i = 0; i < n; i++) {
+            const e = left.length ? left.splice(w.rng.int(left.length), 1)[0] : pool[w.rng.int(pool.length)];
+            if (i > 0) delay += STRIKE.gap * w.rng.range(STRIKE.jitMin, STRIKE.jitMax);
+            const s = this.add('storm', e.x, e.y, { ttl: STRIKE.warn, n: 1, p, dmg: (p.dmg ?? 2) * D, r: (p.width ?? 14) + 2 });
+            if (s) {
+              s.target = e;
+              s.t = -delay;
+            }
+          }
+          return true;
+        }
         let any = false;
         const chainId = w.newChain(1);
         for (let i = 0; i < (p.count ?? 2) + this.extra; i++) {
@@ -1903,7 +1926,9 @@ export class Chaos {
       case 'drop': {
         const t = this.pickTarget(p.target ?? 'dense', undefined, range);
         if (!t) return false;
-        for (let i = 0; i < (p.count ?? 1) + this.extra; i++) {
+        // 다듬은 낙하: 천천히 나와 가속 · 시차 · x 흩음, 작은 것은 옆에서 급강하 (sky.ts)
+        if (!w.config.fxOld) dropFire(this, spec.id, p, t, (p.count ?? 1) + this.extra, range, (p.dmg ?? 6) * D);
+        else for (let i = 0; i < (p.count ?? 1) + this.extra; i++) {
           const tt = i === 0 ? t : this.pickTarget('random', undefined, range) ?? t;
           const fa = this.add('faller', tt.x + 40, -60 - i * 80, { tx: tt.x, ty: tt.y, ttl: 5, p, emoji: p.emoji ?? '🔨', dmg: (p.dmg ?? 6) * D, r: (p.radius ?? 80) + (p.boom ?? 0) });
           if (fa && this.fusion.active && this.fusion.has(spec.id)) this.fusion.shot(spec.id, fa);
@@ -1915,7 +1940,9 @@ export class Chaos {
         if (!this.pickTarget('front', undefined, range)) return false;
         const n = (p.count ?? 10) + 2 * this.extra;
         const blast = (p.radius ?? 30) + (p.boom ?? 0);
-        for (let i = 0; i < n; i++) {
+        // 다듬은 비: 흩어 출발 · 같은 바람에 기울어 · 가속 · 적 하나에 둘 · 28px 띄움 · 그림자 예고 (sky.ts)
+        if (!w.config.fxOld) rainFire(this, spec.id, p, n, blast, range, (p.dmg ?? 2) * D);
+        else for (let i = 0; i < n; i++) {
           const t = this.pickTarget('random', undefined, range) ?? this.randomPoint(range);
           if (p.fromBottom) {
             const a = this.lob('thrown', clamp(t.x + w.rng.range(-30, 30), 10, w.field.width - 10), this.LINE + 20, t.x, t.y, 420);
@@ -1947,6 +1974,49 @@ export class Chaos {
       }
       case 'columns': {
         if (!this.pickTarget('front', undefined, range)) return false;
+        if (!w.config.fxOld) {
+          // 조준선 COLUMN.aim 초 → 내리꽂힘. 줄끼리 x 를 COLUMN.gap 띄우고, 한 줄씩 흔들린 시차로
+          const xs: number[] = [];
+          const n = (p.count ?? 5) + this.extra;
+          const W = w.field.width;
+          const wd = p.width ?? 20;
+          const pool = this.inZone(undefined, range);
+          const clash = (x: number): boolean => xs.some((o) => Math.abs(o - x) < COLUMN.gap);
+          // 그 x 에 기둥을 세우면 맞는 적 수 (몰린 줄을 고른다)
+          const line = (x: number): number => pool.reduce((s, e) => s + (Math.abs(e.x - x) <= wd + e.radius ? 1 : 0), 0);
+          let delay = 0;
+          const first = this.pickTarget('dense', undefined, range)!.x;
+          for (let i = 0; i < n; i++) {
+            let x = first;
+            if (i > 0) {
+              // 안 겹치는 x 가운데 많이 꿰는 줄 (가장 많이 꿰는 줄의 COLUMN.pick 이상인 것 중 아무거나)
+              const cand: { x: number; s: number }[] = [];
+              for (let cx = 12; cx <= W - 12; cx += 6) if (!clash(cx)) cand.push({ x: cx, s: line(cx) });
+              const top = cand.reduce((m, o) => Math.max(m, o.s), 0);
+              const ok = cand.filter((o) => o.s >= top * COLUMN.pick);
+              if (ok.length) x = ok[w.rng.int(ok.length)].x;
+            }
+            if (clash(x)) {
+              // 그래도 겹치면 가장 가까운 빈 x 로 민다
+              let best = x;
+              let bd = Infinity;
+              for (let cx = 12; cx <= W - 12; cx += 4) {
+                if (xs.some((o) => Math.abs(o - cx) < COLUMN.gap)) continue;
+                if (Math.abs(cx - x) < bd) ((bd = Math.abs(cx - x)), (best = cx));
+              }
+              x = best;
+            }
+            xs.push(x);
+            if (i > 0) delay += COLUMN.stagger * w.rng.range(COLUMN.jitMin, COLUMN.jitMax);
+            const col = this.add('laser', x, 0, { ttl: COLUMN.aim + COLUMN.hold, r: p.width ?? 20, dmg: (p.dmg ?? 4) * D, ty: this.LINE - range });
+            if (col) {
+              col.cd = COLUMN.aim;
+              col.t = -delay;
+            }
+          }
+          w.emit({ type: 'magic', id: spec.id, x: w.field.width / 2, y: 120 });
+          return true;
+        }
         for (let i = 0; i < (p.count ?? 5) + this.extra; i++) {
           const t = i === 0 ? this.pickTarget('dense', undefined, range)! : this.pickTarget('random', undefined, range) ?? this.randomPoint(range);
           this.add('laser', t.x, 0, { ttl: 0.5, r: p.width ?? 20, dmg: (p.dmg ?? 4) * D, ty: this.LINE - range });
@@ -2074,6 +2144,11 @@ export class Chaos {
     if (!quiet && !p?.emoji) w.emit({ type: 'chaos', id, x: spot.x, y: spot.y });
     switch (id) {
       case 'meteor':
+        // 다듬은 운석: 비 규칙 (흩어 출발 · 기울기 · 가속 · 적 하나에 둘 · 28px · 그림자 예고, sky.ts)
+        if (!w.config.fxOld) {
+          meteorFire(this, 5 + 2 * more, this.curRange);
+          break;
+        }
         for (let i = 0; i < 5 + 2 * more; i++) {
           const t = this.pickTarget('random', undefined, this.curRange) ?? this.randomPoint(this.curRange);
           this.add('meteor', t.x + 90, -40 - i * 60, { tx: t.x, ty: t.y, ttl: 5 });
@@ -2303,6 +2378,8 @@ export class Chaos {
       }
       case 'faller': {
         // 위에서 떨어져 목표 높이에 닿으면 쾅 (운석·별·피자·고래·망치·독수리·동전)
+        // 다듬은 비 · 낙하: 가속 · 맡은 적 따라가기 · 급강하 (sky.ts). 닿으면 아래 예전 착지로 터진다
+        if (SKY.has(a) && skyMove(this, a, dt)) return true;
         if (a.y < -20) {
           a.y += 400 * dt;
           return true;
@@ -2769,9 +2846,22 @@ export class Chaos {
         return true;
       }
       case 'storm': {
+        if (a.n === 1) {
+          // 벼락 한 줄기 (strikes): 예고점이 맡은 적을 따라가다 ttl 에 내리친다
+          const e = a.target;
+          if (e && !e.dead) {
+            a.x = e.x;
+            a.y = e.y;
+          }
+          if (a.t < a.ttl) return true;
+          w.emit({ type: 'bolt', kind: 'lightning', x1: a.x + w.rng.range(-15, 15), y1: 0, x2: a.x, y2: a.y });
+          this.boom(a.x, a.y, a.r, a.dmg, a.p ?? undefined, false, w.newChain(1));
+          return false;
+        }
         a.cd -= dt;
         if (a.cd <= 0) {
-          a.cd = 0.15;
+          // 간격을 흔든다: 가끔 연달아, 보통은 0.1~0.27초 (평균은 예전 0.15 그대로)
+          a.cd = w.config.fxOld ? 0.15 : w.rng.chance(STORM.burst) ? w.rng.range(STORM.burstMin, STORM.burstMax) : w.rng.range(STORM.min, STORM.max);
           const e = this.pickTarget('random', undefined, a.r);
           if (e) {
             w.emit({ type: 'bolt', kind: 'lightning', x1: e.x + w.rng.range(-20, 20), y1: 30, x2: e.x, y2: e.y });
@@ -2797,6 +2887,8 @@ export class Chaos {
         return true;
       }
       case 'meteor': {
+        // 다듬은 운석 (비 규칙, sky.ts). 닿으면 아래 예전 착지로 터진다
+        if (SKY.has(a) && skyMove(this, a, dt)) return true;
         if (a.y < -20) {
           a.y += 400 * dt;
           return true;
@@ -3005,8 +3097,9 @@ export class Chaos {
         return true;
       }
       case 'laser': {
-        // 기둥: n = -1 이면 그림만 (낙뢰 손은 이미 맞힘)
-        if (a.n >= 0 && a.t < 0.15 && a.t + dt >= 0.15) {
+        // 기둥: n = -1 이면 그림만 (낙뢰 손은 이미 맞힘). cd = 조준선 시간 (다듬은 기둥: 조준이 끝나는 순간 맞힌다)
+        const at = a.cd > 0 ? a.cd : 0.15;
+        if (a.n >= 0 && a.t < at && a.t + dt >= at) {
           const chainId = w.newChain(1);
           const top = a.ty < a.y ? 0 : a.ty;
           const dmg = a.dmg || 4 * D;

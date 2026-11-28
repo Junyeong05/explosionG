@@ -12,6 +12,8 @@ import type { GlowCache } from './fx/effects';
 import { COLORS, rgba } from './palette';
 import { WeaponColors } from './weaponColors';
 import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
+import { SKY, type SkyFall } from '../sim/sky';
+import { RAIN, SKY_LOOK } from '../data/fx-sky';
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -395,6 +397,8 @@ export class ChaosDraw {
     }
     // 다듬은 범위 공격: 끌려가는 적 꼬리 · 땅 갈라짐 (적 아래)
     if (!w.config.fxOld) this.areaUnder(w);
+    // 무기 다듬기 2차 (sky): 떨어질 자리 그림자 예고 (적 아래)
+    if (!w.config.fxOld) this.skyUnder(w);
   }
 
   private pips(x: number, y: number, n: number): void {
@@ -588,6 +592,8 @@ export class ChaosDraw {
     }
     // 다듬기 2차: 불똥 · 주문 빛줄기 · 시간 정지
     if (!this.fxOld) this.lnDraw(w);
+    // 무기 다듬기 2차 (sky): 떨어진 자리 섬광 · 먼지 · 납작, 벼락 섬광
+    if (!w.config.fxOld) this.skyAfter(w);
     // 주문: 변이된 적은 보라 덩어리, 매혹된 적은 분홍 테두리 + 위 화살
     for (const e of w.enemies) {
       if (e.dead) continue;
@@ -845,6 +851,11 @@ export class ChaosDraw {
     const k = clamp(a.t / a.ttl, 0, 1);
     switch (a.kind) {
       case 'meteor': {
+        const sky = SKY.get(a);
+        if (sky) {
+          this.skyFaller(a, sky, ctx);
+          break;
+        }
         const ang = Math.atan2(a.ty - a.y, a.tx - a.x);
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = 0.7;
@@ -996,8 +1007,12 @@ export class ChaosDraw {
         break;
       }
       case 'laser': {
-        // 기둥 (위성 레이저·궤도 폭격·낙뢰 손). ty 가 있으면 그 높이부터
-        const f = 1 - k;
+        // 기둥 (위성 레이저·궤도 폭격·낙뢰 손). ty 가 있으면 그 높이부터. cd = 조준선 시간 (다듬은 기둥)
+        if (a.cd > 0 && a.t < a.cd) {
+          this.columnAim(a, ctx, a.t / a.cd);
+          break;
+        }
+        const f = 1 - (a.cd > 0 ? clamp((a.t - a.cd) / Math.max(0.01, a.ttl - a.cd), 0, 1) : k);
         const wdt = a.r || 20;
         const top = a.ty > a.y ? a.ty : 0;
         const col = this.tone(a.src, a.emoji ?? '#ff3cc8');
@@ -1007,6 +1022,7 @@ export class ChaosDraw {
         ctx.fillStyle = rgba('#ffffff', 0.8 * f);
         ctx.fillRect(a.x - wdt / 5, top, (wdt * 2) / 5, LINE_Y - top);
         ctx.globalCompositeOperation = 'source-over';
+        if (a.cd > 0) this.columnFlash(a, ctx, a.t - a.cd, col);
         break;
       }
       case 'bullet':
@@ -1059,6 +1075,11 @@ export class ChaosDraw {
         break;
       }
       case 'faller': {
+        const sky = SKY.get(a);
+        if (sky) {
+          this.skyFaller(a, sky, ctx);
+          break;
+        }
         const size = a.p?.size ?? 26;
         // 떨어질 자리에 그림자: 가까워질수록 짙고 커진다 (공중 갈래의 예고)
         {
@@ -1378,6 +1399,10 @@ export class ChaosDraw {
         break;
       }
       case 'storm':
+        if (a.n === 1) {
+          this.strikeMark(a, ctx);
+          break;
+        }
         this.icon('⛈️', a.x + Math.sin(this.time * 2) * 80, 36, 54);
         break;
       case 'sweep': {
@@ -2510,4 +2535,303 @@ export class ChaosDraw {
       }
     }
   }
+  // ─── 무기 다듬기 2차 · 하늘 (sky): 비 · 낙하 · 운석 · 기둥 · 벼락 ─────────────────
+  /** 지난 그림에 있던 다듬은 낙하물 · 벼락 (사라지면 그 자리에 섬광 · 먼지 · 납작) */
+  private skyWorld: World | null = null;
+  private readonly skySeen = new Map<number, SkySeen>();
+  private skyFx: SkyFx[] = [];
+
+  /** 떨어질 자리 그림자 예고 (적 아래): 가까워질수록 커지고 짙어지며 터질 고리가 조여 든다 */
+  private skyUnder(w: World): void {
+    const c = w.chaos!;
+    const ctx = this.ctx;
+    const area = c.areaMul;
+    for (const a of c.actors) {
+      if (a.t < 0) continue;
+      if (a.kind === 'thrown' && a.p?.fromBottom) {
+        // 바닥에서 솟는 비 (화산): 떨어질 자리가 달아오른다
+        const rem = a.ttl - a.t;
+        if (rem > RAIN.warn) continue;
+        const f = clamp(1 - rem / RAIN.warn, 0, 1);
+        const r = (a.p.boom ?? 40) * area * (0.3 + 0.5 * f);
+        ctx.beginPath();
+        ctx.ellipse(a.tx, a.ty + 2, r, r * 0.5, 0, 0, TAU);
+        ctx.fillStyle = rgba(this.tone(a.src, '#ff5a1f'), 0.12 + 0.3 * f);
+        ctx.fill();
+        continue;
+      }
+      if (a.kind !== 'faller' && a.kind !== 'meteor') continue;
+      const s = SKY.get(a);
+      if (!s || s.eta > s.warn) continue;
+      const f = clamp(1 - s.eta / s.warn, 0, 1);
+      const R = (a.kind === 'meteor' ? 48 : a.r || a.p?.radius || 30) * area;
+      const light = s.look === SKY_LOOK.drizzle ? 0.55 : 1;
+      // 물체 그림자 (물체 크기만큼): 가까워질수록 커지고 짙게
+      const rx = (a.kind === 'meteor' ? 30 : a.p?.size ?? 26) * (0.3 + 0.32 * f);
+      ctx.beginPath();
+      ctx.ellipse(a.tx, a.ty + 3, rx, rx * 0.45, 0, 0, TAU);
+      ctx.fillStyle = rgba('#000000', (0.2 + 0.35 * f) * light);
+      ctx.fill();
+      // 터질 자리: 옅은 고리가 폭발 반경으로 조여 든다
+      ctx.beginPath();
+      ctx.arc(a.tx, a.ty, R * (1.12 - 0.12 * f), 0, TAU);
+      ctx.strokeStyle = rgba(this.tone(a.src, a.kind === 'meteor' ? '#ff7a3c' : CATEGORY_COLOR.air), (0.08 + 0.34 * f) * light);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
+  /** 다듬은 낙하물 하나: 빠를수록 긴 꼬리, 모양마다 도는 · 흔들리는 · 기우는 방식이 다르다 */
+  private skyFaller(a: Actor, s: SkyFall, ctx: CanvasRenderingContext2D): void {
+    const look = s.look;
+    const meteor = look === SKY_LOOK.meteor;
+    const sp = Math.hypot(a.vx, a.vy);
+    const ux = sp > 1 ? a.vx / sp : 0;
+    const uy = sp > 1 ? a.vy / sp : 1;
+    const base = meteor ? 30 : a.p?.size ?? 26;
+    const size = look === SKY_LOOK.drizzle ? base * 0.72 : look === SKY_LOOK.tumble ? base * 0.92 : base;
+    // 보통: 좌우로 흔들리다 닿을 때쯤 곧게
+    const sway = look === SKY_LOOK.tumble ? Math.sin(a.t * 7 + a.id) * 9 * clamp(s.eta / 0.5, 0, 1) : 0;
+    const x = a.x - uy * sway;
+    const y = a.y + ux * sway;
+    const col = this.tone(a.src, meteor ? '#ff7a3c' : '#d8e6ff');
+    const len = Math.min(sp * (look === SKY_LOOK.drizzle ? 0.05 : meteor ? 0.07 : 0.035), meteor ? 70 : 52);
+    if (len > 4 && look !== SKY_LOOK.swoop) {
+      const g = ctx.createLinearGradient(x, y, x - ux * len, y - uy * len);
+      g.addColorStop(0, rgba(col, meteor ? 0.75 : 0.5));
+      g.addColorStop(1, rgba(col, 0));
+      ctx.strokeStyle = g;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = meteor ? 7 : look === SKY_LOOK.drizzle ? 2 : look === SKY_LOOK.tumble ? 2.5 : Math.max(3, size * 0.16);
+      if (meteor) ctx.globalCompositeOperation = 'lighter';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - ux * len, y - uy * len);
+      ctx.stroke();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.lineCap = 'butt';
+    }
+    if (meteor) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.7;
+      ctx.drawImage(this.glow.get('#ff7a3c'), x - 22, y - 22, 44, 44);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      this.icon('☄️', x, y, size, false, Math.atan2(uy, ux) - Math.PI * 0.75);
+      return;
+    }
+    const emoji = a.emoji ?? '☄️';
+    if (look === SKY_LOOK.swoop) {
+      // 급강하: 들어온 쪽을 보고, 꺾여 내리꽂힐수록 머리를 숙인다
+      const right = a.vx > 0;
+      const dive = clamp(Math.atan2(a.vy, Math.abs(a.vx) + 1), -0.3, 1) * 0.8;
+      this.icon(emoji, x, y, size, right, right ? dive : -dive);
+      return;
+    }
+    const rot =
+      look === SKY_LOOK.drizzle ? Math.atan2(uy, ux) - Math.PI / 2
+      : look === SKY_LOOK.tumble ? a.t * 5 * (a.id % 2 ? 1 : -1)
+      : look === SKY_LOOK.slam ? Math.sin(a.t * 6) * 0.12
+      : Math.sin(a.t * 5 + a.id) * 0.25;
+    this.icon(emoji, x, y, size, false, rot);
+  }
+
+  /** 사라진 다듬은 낙하물 · 벼락 자리에 섬광 · 먼지 (낙하 무기는 납작, 급강하는 박고 날아오른다) */
+  private skyAfter(w: World): void {
+    const c = w.chaos!;
+    const ctx = this.ctx;
+    if (this.skyWorld !== w) {
+      this.skyWorld = w;
+      this.skySeen.clear();
+      this.skyFx = [];
+    }
+    const area = c.areaMul;
+    const live = new Set<number>();
+    for (const a of c.actors) {
+      if (a.t < 0) continue;
+      const s = a.kind === 'faller' || a.kind === 'meteor' ? SKY.get(a) : undefined;
+      if (s) {
+        live.add(a.id);
+        this.skySeen.set(a.id, {
+          x: a.tx, y: a.ty, r: (a.kind === 'meteor' ? 48 : a.r || a.p?.radius || 30) * area, look: s.look,
+          emoji: a.emoji ?? '☄️', size: a.p?.size ?? 26, col: this.tone(a.src, s.look === SKY_LOOK.meteor ? '#ff8a3c' : '#fff1cf'), eta: s.eta, vx: a.vx,
+        });
+      } else if (a.kind === 'storm' && a.n === 1) {
+        live.add(a.id);
+        this.skySeen.set(a.id, { x: a.x, y: a.y, r: a.r, look: 0, emoji: '', size: 0, col: this.tone(a.src, '#9fe8ff'), eta: a.ttl - a.t, vx: 0 });
+      }
+    }
+    for (const [id, v] of this.skySeen) {
+      if (live.has(id)) continue;
+      this.skySeen.delete(id);
+      if (v.eta > 0.25 || this.skyFx.length > 90) continue;
+      const nd = v.look === SKY_LOOK.drizzle ? 3 : v.look === 0 ? 5 : 7;
+      this.skyFx.push({ ...v, t0: this.time, dust: Array.from({ length: nd }, (_, i) => ({ a: (i / nd) * TAU + Math.random() * 0.9, s: 0.6 + Math.random() * 0.8 })) });
+    }
+    for (const f of this.skyFx) {
+      const age = this.time - f.t0;
+      if (f.look === 0) {
+        // 벼락이 떨어진 자리: 번쩍 + 짧은 불꽃 가지
+        const k = age / 0.2;
+        if (k >= 1) continue;
+        ctx.globalCompositeOperation = 'lighter';
+        const g = f.r * 3.2 * (1 - 0.3 * k);
+        ctx.globalAlpha = 0.9 * (1 - k);
+        ctx.drawImage(this.glow.get(f.col), f.x - g / 2, f.y - g / 2, g, g);
+        ctx.strokeStyle = rgba('#effcff', 0.9 * (1 - k));
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (const d of f.dust) {
+          const r0 = 4 + k * 6;
+          const r1 = 8 + k * 16 * d.s;
+          ctx.moveTo(f.x + Math.cos(d.a) * r0, f.y + Math.sin(d.a) * r0);
+          ctx.lineTo(f.x + Math.cos(d.a) * r1, f.y + Math.sin(d.a) * r1);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        continue;
+      }
+      const drizzle = f.look === SKY_LOOK.drizzle;
+      // 닿는 순간 섬광
+      if (age < 0.14) {
+        const k = age / 0.14;
+        const g = f.r * (drizzle ? 1.5 : 2.3) * (0.7 + 0.3 * k);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.85 * (1 - k);
+        ctx.drawImage(this.glow.get(f.col), f.x - g / 2, f.y - g / 2, g, g);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      // 먼지: 바닥을 따라 옆으로 퍼지며 피어오른다 (빗발은 작은 물보라)
+      const life = drizzle ? 0.3 : 0.5;
+      if (age < life) {
+        const k = age / life;
+        ctx.fillStyle = f.look === SKY_LOOK.meteor ? '#ffb27a' : drizzle ? f.col : '#b9ad9e';
+        for (const d of f.dust) {
+          const dd = f.r * (0.25 + 0.85 * k * d.s);
+          ctx.globalAlpha = (drizzle ? 0.5 : 0.3) * (1 - k);
+          ctx.beginPath();
+          ctx.arc(f.x + Math.cos(d.a) * dd, f.y + 3 + Math.sin(d.a) * dd * 0.42 - k * 6, (drizzle ? 1.2 : 2) + k * (drizzle ? 1.5 : 6) * d.s, 0, TAU);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (f.look === SKY_LOOK.slam && age < 0.28) {
+        // 착지에 납작: 옆으로 퍼졌다가 돌아오며 사라진다
+        const k = age / 0.28;
+        ctx.save();
+        ctx.translate(f.x, f.y + f.size * 0.18);
+        ctx.scale(1.4 - 0.3 * k, 0.45 + 0.3 * k);
+        ctx.globalAlpha = 1 - k * k;
+        ctx.drawImage(this.emoji.get(f.emoji), -f.size / 2, -f.size / 2, f.size, f.size);
+        ctx.restore();
+      }
+      if (f.look === SKY_LOOK.swoop && age < 0.42) {
+        // 급강하: 박고 나서 가던 쪽으로 날아오른다
+        const k = age / 0.42;
+        const dir = f.vx >= 0 ? 1 : -1;
+        this.icon(f.emoji, f.x + dir * k * 80, f.y - k * 120 + 30 * k * (1 - k), f.size, dir > 0, -dir * 0.5, 1 - k);
+      }
+    }
+    this.skyFx = this.skyFx.filter((f) => this.time - f.t0 < 0.5);
+  }
+
+  /** 기둥 조준선: 옅은 띠가 차오르고 가운데 점선이 흘러내리며 바닥 표시가 기둥 굵기로 조여 든다 */
+  private columnAim(a: Actor, ctx: CanvasRenderingContext2D, prog: number): void {
+    const wdt = a.r || 20;
+    const top = a.ty > a.y ? a.ty : 0;
+    const col = this.tone(a.src, a.emoji ?? '#ff3cc8');
+    ctx.fillStyle = rgba(col, 0.03 + 0.1 * prog);
+    ctx.fillRect(a.x - wdt, top, wdt * 2, LINE_Y - top);
+    ctx.save();
+    ctx.strokeStyle = rgba(col, 0.4 + 0.5 * prog);
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 5]);
+    ctx.lineDashOffset = -this.time * 90;
+    ctx.beginPath();
+    ctx.moveTo(a.x, top);
+    ctx.lineTo(a.x, LINE_Y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const sx = wdt * (1.9 - 0.9 * prog);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(a.x, LINE_Y - 3, sx, Math.max(2, sx * 0.3), 0, 0, TAU);
+    ctx.moveTo(a.x - sx, top + 8);
+    ctx.lineTo(a.x - sx, top);
+    ctx.lineTo(a.x + sx, top);
+    ctx.lineTo(a.x + sx, top + 8);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** 기둥이 내리꽂히는 순간 하얗게 번쩍, 바닥에 납작한 섬광이 번진다 */
+  private columnFlash(a: Actor, ctx: CanvasRenderingContext2D, age: number, col: string): void {
+    const wdt = a.r || 20;
+    const top = a.ty > a.y ? a.ty : 0;
+    ctx.globalCompositeOperation = 'lighter';
+    if (age < 0.08) {
+      const k = 1 - age / 0.08;
+      ctx.fillStyle = rgba('#ffffff', 0.5 * k);
+      ctx.fillRect(a.x - wdt * (1 + 0.4 * k), top, wdt * 2 * (1 + 0.4 * k), LINE_Y - top);
+    }
+    if (age < 0.3) {
+      const k = age / 0.3;
+      const s = wdt * (2.4 + 2.2 * k);
+      ctx.save();
+      ctx.translate(a.x, LINE_Y - 2);
+      ctx.scale(1, 0.32);
+      ctx.globalAlpha = 0.9 * (1 - k);
+      ctx.drawImage(this.glow.get(col), -s, -s, s * 2, s * 2);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /** 벼락 예고점: 맡은 적 둘레 고리가 조여 들고, 떨어지기 직전 하늘에서 가는 선이 먼저 내려온다 */
+  private strikeMark(a: Actor, ctx: CanvasRenderingContext2D): void {
+    const prog = clamp(a.t / a.ttl, 0, 1);
+    const col = this.tone(a.src, '#9fe8ff');
+    const R = (a.r + 8) * (1.5 - 0.7 * prog);
+    ctx.strokeStyle = rgba(col, 0.35 + 0.55 * prog);
+    ctx.lineWidth = 1.2 + prog;
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, R, 0, TAU);
+    for (let i = 0; i < 4; i++) {
+      const g = i * (TAU / 4) + this.time * 4 + a.id;
+      ctx.moveTo(a.x + Math.cos(g) * (R + 2), a.y + Math.sin(g) * (R + 2));
+      ctx.lineTo(a.x + Math.cos(g) * (R + 6), a.y + Math.sin(g) * (R + 6));
+    }
+    ctx.stroke();
+    if (prog > 0.55) {
+      const k = (prog - 0.55) / 0.45;
+      const yb = a.y * k;
+      ctx.strokeStyle = rgba(col, 0.15 + 0.35 * k);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(a.x + Math.sin(a.id) * 12, 0);
+      ctx.lineTo(a.x + (Math.random() - 0.5) * 10, yb * 0.5);
+      ctx.lineTo(a.x + (Math.random() - 0.5) * 6, yb);
+      ctx.stroke();
+    }
+  }
+}
+
+/** 다듬은 낙하물 · 벼락을 지난 그림에서 본 모습 (look 0 = 벼락) */
+interface SkySeen {
+  x: number;
+  y: number;
+  r: number;
+  look: number;
+  emoji: string;
+  size: number;
+  col: string;
+  eta: number;
+  vx: number;
+}
+interface SkyFx extends SkySeen {
+  t0: number;
+  dust: { a: number; s: number }[];
 }
