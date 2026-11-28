@@ -11,15 +11,15 @@ const base: Omit<Scene, 'title' | 'desc'> = { weapons, levels, fuse, fuse4: true
 const page: Page = {
   name: '판 덮임 점검',
   title: '합친 무기가 판을 덮나',
-  lead: '봇 판 6분 그대로 (무기 10, 합친 몸 둘). 전 · 지금 · 지금 + 집중 보기.',
+  lead: '봇 판 6분 그대로 (무기 10, 합친 몸 둘). 네온 · 네온 뺌 · 네온 뺌 + 집중 보기.',
   sections: [
     {
       id: 'scene',
       title: '같은 판',
       scenes: [
-        { ...base, title: '전 (다듬기 전 · 갈래 색)', old: true, desc: '' },
-        { ...base, title: '지금', colors: true, desc: '' },
-        { ...base, title: '지금 · 권총(따로 가진 무기)만 집중', colors: true, select: 'arm_pistol', desc: '' },
+        { ...base, title: '네온 (오늘 아침까지)', colors: true, neon: true, desc: '빛 번짐 · 더해 밝히기 · 흰 심 · 테두리만 있는 적.' },
+        { ...base, title: '네온 뺌 (지금)', colors: true, desc: '단단한 색 + 어두운 테두리, 속이 찬 적, 무기 색이 그대로.' },
+        { ...base, title: '네온 뺌 · 권총(따로 가진 무기)만 집중', colors: true, select: 'arm_pistol', desc: '' },
       ],
     },
   ],

@@ -37,3 +37,17 @@ export function rgba(hex: string, alpha: number): string {
   }
   return v;
 }
+
+/**
+ * 그림 결 (11-28 유저: "색감도 확실하게, 네온 느낌 싹 빼 버리자. 레이저 같은 것도 테두리 네온 느낌 때문에 너무 그렇다").
+ * flat: 빛 번짐(둘레 빛 · 더해 밝히기 · 흰 심)을 빼고, 단단한 색 + 어두운 테두리. 렌더러가 그리기 직전에 맞춘다 (미리보기 카드마다 다를 수 있어서)
+ */
+export const LOOK = { flat: true };
+
+/** 색을 어둡게 (k = 남길 밝기, 0~1) */
+export function shade(hex: string, k: number): string {
+  if (hex[0] !== '#' || hex.length !== 7) return hex;
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (sh: number) => Math.round(((n >> sh) & 255) * k);
+  return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
+}

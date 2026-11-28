@@ -55,6 +55,8 @@ export interface Scene {
   input?: InputPattern;
   /** 무기마다 고유 색 (src/render/weaponColors.ts): 그 무기 · 그 몸이 낸 것 모두 그 색 톤 */
   colors?: boolean;
+  /** 예전 네온 그림 (Renderer.flat = false) */
+  neon?: boolean;
   /** 무기마다 레벨 (없으면 level) */
   levels?: Record<string, number>;
   /** 다듬기 전 모습 (RunConfig.fxOld): 미사일 일자 · 연사 같은 각도 · 포격 동시 · 합성 상태 다리 · 안에 든 무기 표시 없음 */
@@ -152,6 +154,7 @@ class Stage {
     this.w = w;
     this.r.reset();
     this.r.srcColors = !!this.scene.colors;
+    this.r.flat = !this.scene.neon;
     this.t = 0;
     this.spawnT = 0;
     this.tapT = 1;

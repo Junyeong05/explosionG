@@ -1,4 +1,13 @@
 import { ARMS, CATEGORY_COLOR, type ArmCategory } from '../data/chaos';
+import { LOOK, shade } from './palette';
+
+/** 색을 밝게 (흰색 쪽으로 반) */
+function lighten(hex: string): string {
+  if (hex[0] !== '#' || hex.length !== 7) return '#ffffff';
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (sh: number) => Math.round(((n >> sh) & 255) * 0.5 + 127.5);
+  return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
+}
 
 /**
  * 도파민 모드 무기·물체 그림 (11-09 "유아틱하다" 피드백으로 이모지 대신).
@@ -87,16 +96,22 @@ export function glyphFor(key: string): Glyph {
 /** 72×72 캔버스 가운데에 그린다 */
 export function paintGlyph(g: CanvasRenderingContext2D, gl: Glyph): void {
   const c = gl.color;
+  const flat = LOOK.flat;
+  // 네온 빼기 (palette.ts LOOK.flat): 그림자 빛을 끄고, 어두운 속 + 빛나는 선 대신 속이 그 색 + 어두운 테두리 + 옅은 심
+  if (flat) {
+    const sb = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+    if (sb?.set) Object.defineProperty(g, 'shadowBlur', { get: () => 0, set: () => sb.set!.call(g, 0) });
+  }
   g.save();
   g.translate(36, 36);
   g.lineJoin = 'round';
   g.lineCap = 'round';
-  const body = 'rgba(12, 14, 24, 0.82)';
+  const body = flat ? c : 'rgba(12, 14, 24, 0.82)';
   const line = (w = 4) => {
     g.shadowColor = c;
     g.shadowBlur = 10;
-    g.strokeStyle = c;
-    g.lineWidth = w;
+    g.strokeStyle = flat ? shade(c, 0.32) : c;
+    g.lineWidth = flat ? w + 0.5 : w;
     g.stroke();
     g.shadowBlur = 0;
   };
@@ -109,7 +124,7 @@ export function paintGlyph(g: CanvasRenderingContext2D, gl: Glyph): void {
     g.arc(x, y, r, 0, Math.PI * 2);
     g.shadowColor = c;
     g.shadowBlur = 14;
-    g.fillStyle = '#ffffff';
+    g.fillStyle = flat ? lighten(c) : '#ffffff';
     g.fill();
     g.shadowBlur = 0;
   };

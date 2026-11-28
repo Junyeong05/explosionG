@@ -9,7 +9,7 @@ import { fuseName, reactName } from '../data/combineV4';
 import type { SimEvent } from '../sim/events';
 import type { World } from '../sim/World';
 import type { GlowCache } from './fx/effects';
-import { COLORS, rgba } from './palette';
+import { COLORS, LOOK, rgba, shade } from './palette';
 import { WeaponColors } from './weaponColors';
 import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
 import { SKY, type SkyFall } from '../sim/sky';
@@ -36,13 +36,16 @@ const BUFF_TEXT: Record<string, string> = {
 class EmojiCache {
   private readonly map = new Map<string, HTMLCanvasElement>();
 
-  get(e: string): HTMLCanvasElement {
-    let c = this.map.get(e);
+  /** tint: 무기 고유 색으로 칠할 때 (없으면 데이터 색) */
+  get(e: string, tint?: string | null): HTMLCanvasElement {
+    const key = `${LOOK.flat ? 'f' : ''}${e}${tint ?? ''}`;
+    let c = this.map.get(key);
     if (!c) {
       c = document.createElement('canvas');
       c.width = c.height = 72;
-      paintGlyph(c.getContext('2d')!, glyphFor(e));
-      this.map.set(e, c);
+      const gl = glyphFor(e);
+      paintGlyph(c.getContext('2d')!, tint ? { ...gl, color: tint } : gl);
+      this.map.set(key, c);
     }
     return c;
   }
@@ -123,10 +126,29 @@ export class ChaosDraw {
   srcCol(id: string | undefined | null, fallback: string): string {
     return (this.srcColors && this.colors.of(id)) || fallback;
   }
-  /** 탄 · 빛줄기처럼 제 색이 있는 것: 고유 색을 켜면 제 색을 무기 색 쪽으로 70% 끌어온다 (그 톤을 띠게) */
+  /** 탄 · 빛줄기처럼 제 색이 있는 것: 고유 색을 켜면 제 색을 무기 색 쪽으로 끌어온다 (네온을 뺀 판은 거의 무기 색 그대로) */
   tone(id: string | undefined | null, own: string): string {
     const c = this.srcColors ? this.colors.of(id) : null;
-    return c ? mixHex(own, c, 0.7) : own;
+    return c ? mixHex(own, c, LOOK.flat ? 0.9 : 0.7) : own;
+  }
+
+  /** 네온 빼기 줄: 어두운 테두리 + 단단한 색 + 옅은 속 (흰 심 · 번지는 빛 없이) */
+  private flatLine(x1: number, y1: number, x2: number, y2: number, w: number, col: string, alpha: number): void {
+    const ctx = this.ctx;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = rgba(shade(col, 0.38), 0.9 * alpha);
+    ctx.lineWidth = w + 2.5;
+    ctx.stroke();
+    ctx.strokeStyle = rgba(col, 0.95 * alpha);
+    ctx.lineWidth = w;
+    ctx.stroke();
+    ctx.strokeStyle = rgba(mixHex(col, '#ffffff', 0.35), 0.9 * alpha);
+    ctx.lineWidth = Math.max(0.8, w * 0.3);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
   }
 
   reset(): void {
@@ -248,9 +270,11 @@ export class ChaosDraw {
     if (rot) ctx.rotate(rot);
     if (flip) ctx.scale(-1, 1);
     ctx.globalAlpha = alpha;
-    ctx.drawImage(this.emoji.get(e), -size / 2, -size / 2, size, size);
+    ctx.drawImage(this.emoji.get(e, this.tint), -size / 2, -size / 2, size, size);
     ctx.restore();
   }
+  /** 지금 그리는 무기의 고유 색 (네온 뺀 판에서 그림을 그 색으로 칠한다). actor() · 받침이 잠깐 정한다 */
+  private tint: string | null = null;
 
   /** 적 아래: 설치물·대포·게이트 */
   drawUnder(w: World): void {
@@ -341,7 +365,9 @@ export class ChaosDraw {
           ctx.lineWidth = this.srcColors ? 1.5 : 2;
           ctx.stroke();
         });
+        this.tint = LOOK.flat && this.srcColors ? this.colors.of(root) : null;
         this.icon(spec.emoji, m.x, m.y + bob, 19);
+        this.tint = null;
       }
       // 합친 무기: 안에 든 무기를 자리 위에 작게 (무엇이 들었는지 · 합치면 자리 모습이 바뀐다). 총 모양 자리도
       if (c.fusion.v5 && !w.config.fxOld && root === id)
@@ -853,6 +879,13 @@ export class ChaosDraw {
   }
 
   private actor(a: Actor, ctx: CanvasRenderingContext2D): void {
+    // 네온 뺀 판 + 고유 색: 그 무기가 낸 그림은 그 무기 색으로 칠한다 (색감 또렷하게)
+    this.tint = LOOK.flat && this.srcColors ? this.colors.of(a.src) : null;
+    this.actorBody(a, ctx);
+    this.tint = null;
+  }
+
+  private actorBody(a: Actor, ctx: CanvasRenderingContext2D): void {
     const k = clamp(a.t / a.ttl, 0, 1);
     switch (a.kind) {
       case 'meteor': {
@@ -1021,6 +1054,16 @@ export class ChaosDraw {
         const wdt = a.r || 20;
         const top = a.ty > a.y ? a.ty : 0;
         const col = this.tone(a.src, a.emoji ?? '#ff3cc8');
+        if (LOOK.flat) {
+          // 기둥: 단단한 색 띠 + 어두운 가장자리 + 옅은 속 (빛 번짐 없이)
+          ctx.fillStyle = rgba(shade(col, 0.4), 0.85 * f);
+          ctx.fillRect(a.x - wdt * 0.62, top, wdt * 1.24, LINE_Y - top);
+          ctx.fillStyle = rgba(col, 0.9 * f);
+          ctx.fillRect(a.x - wdt * 0.5, top, wdt, LINE_Y - top);
+          ctx.fillStyle = rgba(mixHex(col, '#ffffff', 0.35), 0.9 * f);
+          ctx.fillRect(a.x - wdt * 0.14, top, wdt * 0.28, LINE_Y - top);
+          break;
+        }
         ctx.globalCompositeOperation = 'lighter';
         ctx.fillStyle = rgba(col, 0.45 * f);
         ctx.fillRect(a.x - wdt, top, wdt * 2, LINE_Y - top);
@@ -1036,6 +1079,10 @@ export class ChaosDraw {
       case 'beam': {
         const f = 1 - k;
         const col = this.tone(a.src, a.emoji ?? '#ff3cc8');
+        if (LOOK.flat) {
+          this.flatLine(a.x, a.y, a.tx, a.ty, Math.max(2, a.r * 1.4), col, f);
+          break;
+        }
         ctx.globalCompositeOperation = 'lighter';
         ctx.lineCap = 'round';
         ctx.strokeStyle = rgba(col, 0.5 * f);
@@ -1117,6 +1164,10 @@ export class ChaosDraw {
         // 합성: 두 점을 잇는 줄 (줄기·사슬·철조망)
         const fade = Math.min(1, (a.ttl - a.t) / 0.15) * Math.min(1, a.t / 0.05 + 0.3);
         const col = this.tone(a.src, a.emoji ?? '#9fe8ff');
+        if (LOOK.flat) {
+          this.flatLine(a.x, a.y, a.tx, a.ty, Math.max(1.5, a.r * 1.1), col, fade * 0.9);
+          break;
+        }
         ctx.globalCompositeOperation = 'lighter';
         ctx.lineCap = 'round';
         ctx.strokeStyle = rgba(col, 0.55 * fade);
@@ -1300,6 +1351,12 @@ export class ChaosDraw {
         } else {
           // 빛줄기: 굵은 빛 + 하얀 심, 살짝 떨린다
           const wob = (1 + 0.15 * Math.sin(this.time * 50 + a.id)) * (0.7 + 0.35 * ramp);
+          if (LOOK.flat) {
+            this.flatLine(a.x, a.y, a.tx, a.ty, Math.max(2, a.r * 1.6 * wob), col, fade);
+            ctx.lineCap = 'butt';
+            ctx.globalCompositeOperation = 'source-over';
+            break;
+          }
           ctx.strokeStyle = rgba(col, 0.45 * fade);
           ctx.lineWidth = a.r * 3 * wob;
           ctx.beginPath();
@@ -1470,10 +1527,20 @@ export class ChaosDraw {
         ctx.save();
         ctx.translate(a.x, a.y);
         ctx.rotate(Math.atan2(a.vy, a.vx));
-        ctx.fillStyle = '#c8d0e8';
-        ctx.fillRect(-5, -1.8, 9, 3.6);
-        ctx.fillStyle = '#ff3c6e';
-        ctx.fillRect(3, -1.8, 2.5, 3.6);
+        if (LOOK.flat) {
+          // 네온 빼기: 몸은 그 무기 색, 어두운 테두리, 머리는 밝게
+          ctx.fillStyle = shade(col, 0.35);
+          ctx.fillRect(-6, -2.8, 12, 5.6);
+          ctx.fillStyle = col;
+          ctx.fillRect(-5, -1.8, 9, 3.6);
+          ctx.fillStyle = '#f4f1e8';
+          ctx.fillRect(3, -1.8, 2.5, 3.6);
+        } else {
+          ctx.fillStyle = '#c8d0e8';
+          ctx.fillRect(-5, -1.8, 9, 3.6);
+          ctx.fillStyle = '#ff3c6e';
+          ctx.fillRect(3, -1.8, 2.5, 3.6);
+        }
         ctx.restore();
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = 0.7;
@@ -1504,6 +1571,22 @@ export class ChaosDraw {
       default: {
         // 예광탄: 진행 방향으로 짧은 빛줄기
         const len = Math.min(16, sp * 0.02);
+        if (LOOK.flat) {
+          // 네온 빼기: 그 무기 색 탄 + 어두운 테두리 (작은 무기도 보이게 조금 굵게)
+          const wd = (p.dmg ?? 1) >= 3 ? 3.2 : 2.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(a.x - ux * len, a.y - uy * len);
+          ctx.lineTo(a.x, a.y);
+          ctx.strokeStyle = shade(col, 0.35);
+          ctx.lineWidth = wd + 2;
+          ctx.stroke();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = wd;
+          ctx.stroke();
+          ctx.lineCap = 'butt';
+          break;
+        }
         ctx.globalCompositeOperation = 'lighter';
         ctx.strokeStyle = rgba(col, 0.9);
         ctx.lineWidth = (p.dmg ?? 1) >= 3 ? 2.2 : 1.4;
@@ -2862,7 +2945,7 @@ export class ChaosDraw {
     ctx.rotate(rot);
     ctx.scale(sx, sy);
     ctx.globalAlpha = alpha;
-    ctx.drawImage(this.emoji.get(e), -size / 2, -size / 2, size, size);
+    ctx.drawImage(this.emoji.get(e, this.tint), -size / 2, -size / 2, size, size);
     ctx.restore();
   }
 

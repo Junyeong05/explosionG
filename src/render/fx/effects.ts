@@ -1,6 +1,6 @@
 import { CappedList } from '../../core/pool';
 import { TAU, easeOutCubic } from '../../core/math';
-import { rgba } from '../palette';
+import { LOOK, rgba, shade } from '../palette';
 
 /**
  * 연출 전용 효과들. 전부 고정 용량(CappedList)이라 후반에 폭발이 수백 개 터져도 메모리·그리기 비용이 상한을 넘지 않는다.
@@ -12,18 +12,30 @@ export class GlowCache {
   private readonly cache = new Map<string, HTMLCanvasElement>();
 
   get(color: string): HTMLCanvasElement {
-    let c = this.cache.get(color);
+    const key = LOOK.flat ? `f${color}` : color;
+    let c = this.cache.get(key);
     if (!c) {
       c = document.createElement('canvas');
       c.width = c.height = 64;
       const g = c.getContext('2d')!;
-      const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-      grad.addColorStop(0, rgba(color, 1));
-      grad.addColorStop(0.25, rgba(color, 0.5));
-      grad.addColorStop(1, rgba(color, 0));
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 64, 64);
-      this.cache.set(color, c);
+      if (LOOK.flat) {
+        // 네온 빼기: 번지는 빛 대신 작고 단단한 색 원 + 어두운 테두리 (그 무기 색이 또렷하게)
+        g.beginPath();
+        g.arc(32, 32, 12, 0, Math.PI * 2);
+        g.fillStyle = rgba(color, 0.9);
+        g.fill();
+        g.lineWidth = 2.5;
+        g.strokeStyle = rgba(shade(color, 0.45), 0.9);
+        g.stroke();
+      } else {
+        const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, rgba(color, 1));
+        grad.addColorStop(0.25, rgba(color, 0.5));
+        grad.addColorStop(1, rgba(color, 0));
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 64, 64);
+      }
+      this.cache.set(key, c);
     }
     return c;
   }
@@ -66,6 +78,19 @@ export class Rings {
       if (!r.alive) continue;
       const p = r.t / r.life;
       const rr = r.r0 + (r.r1 - r.r0) * easeOutCubic(p);
+      if (LOOK.flat) {
+        // 네온 빼기: 빛나는 고리 대신 옅게 찬 원 + 그 색 테두리 (터진 자리 크기가 그대로 보이게)
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, rr, 0, TAU);
+        ctx.globalAlpha = 0.22 * (1 - p);
+        ctx.fillStyle = r.color;
+        ctx.fill();
+        ctx.globalAlpha = 0.9 * (1 - p);
+        ctx.strokeStyle = shade(r.color, 0.75);
+        ctx.lineWidth = Math.max(1.5, r.width * (1 - p * 0.6));
+        ctx.stroke();
+        continue;
+      }
       if (p < 0.45) {
         ctx.globalAlpha = (1 - p / 0.45) * 0.85;
         const s = rr * 2.4;

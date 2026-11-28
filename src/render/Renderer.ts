@@ -9,7 +9,7 @@ import type { World } from '../sim/World';
 import { Bolts, DamageNumbers, GlowCache, Particles, Rings, Shake } from './fx/effects';
 import { ExpDraw } from './expDraw';
 import { ChaosDraw } from './chaosDraw';
-import { CHAIN_COLORS, COLORS, PAIR_COLORS, chainColor, rgba } from './palette';
+import { CHAIN_COLORS, COLORS, PAIR_COLORS, chainColor, rgba, LOOK, shade } from './palette';
 import { NUMS, ZONE } from '../data/fx-area';
 import type { Zone } from '../sim/types';
 
@@ -59,6 +59,9 @@ export class Renderer {
     this.chaosFx.srcColors = on;
   }
   private particleBudget = PARTICLE_BUDGET_PER_FRAME;
+  /** 네온 빼기 (palette.ts LOOK.flat). 끄면 예전 네온 */
+  flat = true;
+  private bgFlat: boolean | null = null;
 
   private edge = 0;
   private edgeColor: string = CHAIN_COLORS[CHAIN_COLORS.length - 1];
@@ -86,6 +89,21 @@ export class Renderer {
   ) {
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Canvas2D 를 쓸 수 없습니다');
+    // 네온 빼기: 더해 밝히기('lighter')를 보통 겹치기로 (그리는 곳 수십 군데를 한 곳에서). LOOK.flat 일 때만
+    const gco = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'globalCompositeOperation');
+    if (gco?.get && gco.set) {
+      Object.defineProperty(ctx, 'globalCompositeOperation', {
+        get: () => gco.get!.call(ctx),
+        set: (v: GlobalCompositeOperation) => gco.set!.call(ctx, LOOK.flat && v === 'lighter' ? 'source-over' : v),
+      });
+    }
+    const sb = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+    if (sb?.get && sb.set) {
+      Object.defineProperty(ctx, 'shadowBlur', {
+        get: () => sb.get!.call(ctx),
+        set: (v: number) => sb.set!.call(ctx, LOOK.flat ? 0 : v),
+      });
+    }
     this.ctx = ctx;
     this.expFx = new ExpDraw(ctx, this.glow);
     this.chaosFx = new ChaosDraw(ctx, this.glow);
@@ -283,6 +301,11 @@ export class Renderer {
     this.chainResult.t = Math.max(0, this.chainResult.t - dt);
     if (!world) this.ambient(dt);
 
+    LOOK.flat = this.flat;
+    if (this.bgFlat !== this.flat) {
+      this.bg = null;
+      this.bgFlat = this.flat;
+    }
     const ctx = this.ctx;
     const k = this.dpr * this.scale;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -344,6 +367,20 @@ export class Renderer {
     c.height = Math.max(1, Math.ceil(FH * k));
     const g = c.getContext('2d')!;
     g.scale(k, k);
+    if (LOOK.flat) {
+      // 네온 빼기: 보랏빛 번짐 · 격자 빛 없이, 무기 색이 잘 서는 차분한 짙은 회청 + 아주 옅은 격자
+      g.fillStyle = '#1a1d25';
+      g.fillRect(0, 0, FW, FH);
+      g.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+      g.lineWidth = 1;
+      g.beginPath();
+      for (let x = 0; x <= FW; x += 30) ((g.moveTo(x, 0), g.lineTo(x, LINE_Y)));
+      for (let y = 0; y <= LINE_Y; y += 30) ((g.moveTo(0, y), g.lineTo(FW, y)));
+      g.stroke();
+      g.fillStyle = '#12141a';
+      g.fillRect(0, LINE_Y, FW, FH - LINE_Y);
+      return c;
+    }
     g.fillStyle = COLORS.bg;
     g.fillRect(0, 0, FW, FH);
     const rad = g.createRadialGradient(FW / 2, FH * 0.38, 30, FW / 2, FH * 0.45, FH * 0.75);
@@ -459,6 +496,18 @@ export class Renderer {
 
   private drawDefenseLine(): void {
     const ctx = this.ctx;
+    if (LOOK.flat) {
+      // 네온 빼기: 번지는 띠 없이 단단한 선 (새면 굵게 번쩍)
+      ctx.fillStyle = rgba('#c9455f', 0.12 + this.leakFlash * 0.3);
+      ctx.fillRect(0, LINE_Y - 3, FW, 3);
+      ctx.strokeStyle = this.leakFlash > 0.05 ? '#ff6b81' : '#c9455f';
+      ctx.lineWidth = 3 + this.leakFlash * 2;
+      ctx.beginPath();
+      ctx.moveTo(0, LINE_Y);
+      ctx.lineTo(FW, LINE_Y);
+      ctx.stroke();
+      return;
+    }
     const a = 0.55 + this.leakFlash * 0.45;
     const grad = ctx.createLinearGradient(0, LINE_Y - 60, 0, LINE_Y);
     grad.addColorStop(0, rgba(COLORS.line, 0));
@@ -528,16 +577,25 @@ export class Renderer {
     ctx.translate(e.x, e.y);
     if (d.boss) ctx.rotate(t * 0.4);
     shapePath(ctx, d.shape, r);
-    // 쌓인 블록은 속을 더 채워서 굳은 것처럼
-    ctx.fillStyle = rgba(d.color, flash ? 0.65 : e.pileCol >= 0 ? 0.42 : 0.16);
-    ctx.fill();
-    ctx.lineWidth = d.mark === 'thick' ? 3.2 : 1.6;
-    ctx.strokeStyle = flash ? '#ffffff' : d.color;
-    ctx.stroke();
+    if (LOOK.flat) {
+      // 네온 빼기: 속이 찬 단단한 몸 + 어두운 테두리 (맞으면 하얗게)
+      ctx.fillStyle = flash ? '#ffffff' : rgba(d.color, e.pileCol >= 0 ? 1 : 0.88);
+      ctx.fill();
+      ctx.lineWidth = d.mark === 'thick' ? 3.4 : 2;
+      ctx.strokeStyle = shade(d.color, 0.38);
+      ctx.stroke();
+    } else {
+      // 쌓인 블록은 속을 더 채워서 굳은 것처럼
+      ctx.fillStyle = rgba(d.color, flash ? 0.65 : e.pileCol >= 0 ? 0.42 : 0.16);
+      ctx.fill();
+      ctx.lineWidth = d.mark === 'thick' ? 3.2 : 1.6;
+      ctx.strokeStyle = flash ? '#ffffff' : d.color;
+      ctx.stroke();
+    }
     if (d.mark === 'dot') {
       ctx.beginPath();
       ctx.arc(0, 0, r * 0.32, 0, TAU);
-      ctx.fillStyle = d.color;
+      ctx.fillStyle = LOOK.flat ? shade(d.color, 0.38) : d.color;
       ctx.fill();
     }
     if (d.boss) {
