@@ -334,6 +334,7 @@ export class Renderer {
       this.drawMines(world);
       this.expFx.drawUnder(world);
       this.chaosFx.drawUnder(world);
+      this.chaosFx.drawSpill(world);
       if (world.rules.pairs) this.drawPairLinks(world);
       for (const e of world.enemies) {
         if (e.dead) continue;

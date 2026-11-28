@@ -17,6 +17,7 @@ import { QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../
 import { COLUMN, STORM, STRIKE } from '../data/fx-sky';
 import { SKY, dropFire, meteorFire, rainFire, skyMove } from './sky';
 import type { Shot } from './exp';
+import { FeelG } from './feelG';
 import type { Enemy, OfferKind } from './types';
 import type { World } from './World';
 
@@ -764,6 +765,8 @@ export class Chaos {
       out.push(c.id);
       cand.splice(cand.indexOf(c), 1);
     }
+    // 체감 (G): +3% 도 못 올리는 카드는 다른 후보로 (feelG.ts)
+    this.feelG.filter(out, cand);
     for (const fb of FALLBACK_AUGMENTS) {
       if (out.length >= 3) break;
       out.push(fb.id);
@@ -4364,4 +4367,7 @@ export class Chaos {
     a.y += a.vy * dt + Math.cos(head) * dw;
     return true;
   }
+
+  // ─── 체감 (G · 성장): 몫 상한 + 넘침 나눔 · 새 무기 따라잡기 · 카드 값 (sim/feelG.ts, data/feel-g.ts) ───
+  readonly feelG = new FeelG(this);
 }

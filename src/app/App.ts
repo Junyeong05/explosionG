@@ -157,6 +157,8 @@ export class App {
         rerollsLeft: w.rerollsLeft,
         // 도파민 모드: 합성 카드가 새 합성 무기인지 몸에 더하는지, 레벨 업할 무기가 어느 합친 무기 안에 있는지, 처음 보는 반응인지
         note: (id) => this.cardNote(w, id),
+        // 체감 (G): 카드마다 판 화력이 얼마나 오르나 (sim/feelG.ts)
+        chip: (id) => (w.config.fxOld ? null : w.chaos?.feelG.chipInfo(id) ?? null),
         newReact: (id) => {
           const p = parseFuse(id);
           return !!p && !this.saves.data.reacts.includes(reactName(p[1]));

@@ -228,6 +228,8 @@ export interface PickerProps {
   note?: (id: string) => string | null;
   /** 합성 카드가 처음 보는 반응인가 (반응 도감) */
   newReact?: (id: string) => boolean;
+  /** 체감 (G): 카드 값 칩 "화력 +N%" · 합성 "이 몸 ×a~b · 판 +N%" (sim/feelG.ts) */
+  chip?: (id: string) => { text: string; tier: number } | null;
   onPick(index: number): void;
   onReroll(): void;
 }
@@ -252,6 +254,7 @@ export function augmentPicker(p: PickerProps): HTMLElement {
             return h('button', { class: 'card fuse', dataset: { rarity: 'fuse' }, onClick: () => pick(i) },
               h('div', { class: 'meta' }, h('span', { text: fc.tag }), h('span', { class: fresh ? 'new-react' : '', text: fresh ? '새 반응!' : '합성' })),
               h('div', { class: 'name', text: fc.name }),
+              gainChip(p, id),
               h('div', { class: 'fuse-sub', text: note ? `${fc.sub} · ${note}` : fc.sub }),
               h('div', { class: 'desc', text: fc.desc }),
             );
@@ -266,6 +269,7 @@ export function augmentPicker(p: PickerProps): HTMLElement {
               h('span', { text: level }),
             ),
             h('div', { class: 'name', text: def.name }),
+            gainChip(p, id),
             p.note?.(id) ? h('div', { class: 'fuse-sub', text: p.note(id)! }) : null,
             h('div', { class: 'desc', text: n > 0 && def.levelDesc ? def.levelDesc(n + 1) : def.desc }),
           );
@@ -278,6 +282,12 @@ export function augmentPicker(p: PickerProps): HTMLElement {
       }, '리롤', h('small', { text: p.rerollsLeft > 0 ? `${p.rerollsLeft}회 남음` : '영구 강화로 획득' })),
     ),
   );
+}
+
+/** 체감 (G): 카드 값 칩 (없으면 null) */
+function gainChip(p: PickerProps, id: string): HTMLElement | null {
+  const c = p.chip?.(id);
+  return c ? h('div', { class: 'gain-chip', dataset: { tier: String(c.tier) }, text: c.text }) : null;
 }
 
 export interface PauseProps {

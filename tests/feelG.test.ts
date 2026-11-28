@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import { BALANCE, FIXED_DT } from '../src/data/balance';
+import { FEEL_G } from '../src/data/feel-g';
+import { ARMS } from '../src/data/chaos';
+import { levelStep } from '../src/sim/feelG';
+import { NO_META } from '../src/sim/stats';
+import { World } from '../src/sim/World';
+
+/** 체감 (G · 성장): 몫 상한 + 넘침 나눔 · 새 무기 따라잡기 · 죽은 카드 거르기 · 카드 칩 (src/sim/feelG.ts) */
+function sand(weapons: Record<string, number>, fuse: [string, string][] = []): World {
+  const w = new World({ seed: 12, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: false });
+  for (const [id, L] of Object.entries(weapons)) for (let i = 0; i < L; i++) w.augments.acquire(id, w);
+  for (const [a, b] of fuse) w.chaos!.fuse4(a, b);
+  w.chaos!.fusion.drama = true;
+  w.chaos!.fusion.v5 = true;
+  return w;
+}
+function run(w: World, seconds: number): void {
+  let spawnT = 0;
+  for (let i = 0; i < Math.round(seconds / FIXED_DT); i++) {
+    spawnT -= FIXED_DT;
+    if (spawnT <= 0 && w.enemies.filter((e) => !e.dead).length < 14) {
+      spawnT = 1 / 8;
+      w.spawnEnemy('normal', w.rng.range(30, BALANCE.field.width - 30), w.rng.range(90, BALANCE.field.height * 0.52), 3);
+    }
+    const a = w as unknown as { offerQueue: unknown[]; offer: unknown; phase: string };
+    a.offerQueue.length = 0;
+    if (a.phase === 'choosing') ((a.offer = null), (a.phase = 'playing'));
+    w.step(FIXED_DT, []);
+    (w as unknown as { life: number }).life = w.stats.maxLife;
+  }
+}
+function topShare(w: World): number {
+  const c = w.chaos!;
+  const by = new Map<string, number>();
+  let tot = 0;
+  for (const [k, v] of c.dmgBy) {
+    if (!ARMS[k]) continue;
+    by.set(c.rootOf(k), (by.get(c.rootOf(k)) ?? 0) + v);
+    tot += v;
+  }
+  return Math.max(...by.values()) / tot;
+}
+
+describe('체감 G (성장)', () => {
+  const BODY = { arm_mlrs: 4, arm_su_tiger: 4, arm_pistol: 2, arm_cannon: 2, arm_soldier: 2 };
+  const F: [string, string][] = [['arm_mlrs', 'arm_su_tiger']];
+
+  it('몫 상한: 한 몸이 50% 를 넘으면 그 몸을 깎고 따로 무기에 넘침을 준다 → 1등 몸 몫이 내려간다', () => {
+    const on = sand(BODY, F);
+    run(on, 24);
+    const f = on.chaos!.feelG;
+    expect(f.capped).toBe('arm_mlrs');
+    expect(f.capF).toBeLessThan(1);
+    expect(f.boost).toBeGreaterThan(1);
+    expect(f.spill()?.to.length).toBeGreaterThan(0);
+    (FEEL_G as { on: boolean }).on = false;
+    try {
+      const off = sand(BODY, F);
+      run(off, 24);
+      expect(topShare(on)).toBeLessThan(topShare(off));
+      expect(topShare(on)).toBeLessThan(0.53);
+    } finally {
+      (FEEL_G as { on: boolean }).on = true;
+    }
+  });
+
+  it('새 무기 따라잡기: 가진 몸 레벨 가운데 − 1 에서 시작', () => {
+    const w = new World({ seed: 4, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: false });
+    const c = w.chaos!;
+    for (const id of ['arm_pistol', 'arm_cannon', 'arm_bees']) for (let i = 0; i < 4; i++) w.augments.acquire(id, w);
+    expect(c.feelG.catchUpLevel()).toBe(3);
+    const a = w as unknown as { offer: { kind: string; choices: string[] } | null; phase: string };
+    a.offer = { kind: 'level', choices: ['arm_mortar', 'arm_rifle', 'arm_power'] };
+    a.phase = 'choosing';
+    w.step(FIXED_DT, [{ t: 'choose', index: 0 }]);
+    expect(c.lv('arm_mortar')).toBe(3);
+  });
+
+  it('죽은 카드 거르기 · 칩: 카드는 늘 셋, 칩 글은 "화력 +N%" 또는 합성 "이 몸 ×…"', () => {
+    const w = new World({ seed: 7, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: false });
+    let offers = 0;
+    for (let i = 0; i < 60 * 240 && w.phase !== 'ended'; i++) {
+      if (w.phase === 'choosing' && w.offer) {
+        expect(w.offer.choices.length).toBe(w.offer.kind === 'starter' ? w.offer.choices.length : 3);
+        if (w.offer.kind !== 'starter') {
+          offers++;
+          for (const id of w.offer.choices) {
+            const t = w.chaos!.feelG.chip(id);
+            if (t) expect(t).toMatch(id.startsWith('fuse:') ? /^이 몸 ×[\d.~]+ · 판 \+\d+%$/ : /^화력 \+\d+%$/);
+          }
+        }
+        w.step(FIXED_DT, [{ t: 'choose', index: 0 }]);
+      } else w.step(FIXED_DT, []);
+    }
+    expect(offers).toBeGreaterThan(5);
+  });
+
+  it('레벨 걸음 어림: 피해 +30% 는 +30%, 마리 +1 (1 → 2) 은 크게, 관통은 0', () => {
+    expect(levelStep({ ...ARMS.arm_pistol, up: [{ label: '', d: { dmg: 0.3 } }] }, 1)).toBeCloseTo(0.3);
+    expect(levelStep({ ...ARMS.arm_pistol, up: [{ label: '', d: { count: 1 } }] }, 1)).toBeGreaterThan(0.5);
+    expect(levelStep({ ...ARMS.arm_pistol, up: [{ label: '', d: { pierce: 1 } }] }, 1)).toBe(0);
+  });
+});

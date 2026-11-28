@@ -3107,6 +3107,43 @@ export class ChaosDraw {
     }
     this.sprite(key, FW / 2, a.y + sweepWave(FW / 2, a.t) - 3 + Math.sin(this.time * 6) * 2, 28, Math.sin(this.time * 3) * 0.12);
   }
+
+  // ─── 체감 (G · 성장): 넘침 선 (sim/feelG.ts) ───
+  /** 몫 상한에 걸린 몸의 자리 → 넘침을 받는 무기 자리: 그 몸 색 가는 점선 (몸에서 받는 쪽으로 흐른다), 걸린 동안만 */
+  drawSpill(w: World): void {
+    const c = w.chaos;
+    if (!c || w.config.fxOld) return;
+    const s = c.feelG.spill();
+    if (!s) return;
+    const from = c.mountOf(s.from);
+    const spec = ARMS[s.from];
+    if (!from || !spec) return;
+    const ctx = this.ctx;
+    const col = this.srcCol(s.from, CATEGORY_COLOR[spec.cat]);
+    const a = Math.min(0.9, 0.55 + s.k);
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.lineDashOffset = -this.time * 16;
+    ctx.lineCap = 'round';
+    for (const id of s.to) {
+      const m = c.mountOf(id);
+      if (!m || m === from) continue;
+      // 방어선 위로 둥글게 (받침끼리 붙어 있어도 보이게)
+      const lift = 26 + Math.min(30, Math.abs(m.x - from.x) * 0.15);
+      const y0 = from.y - 15;
+      const y1 = m.y - 15;
+      ctx.beginPath();
+      ctx.moveTo(from.x, y0);
+      ctx.quadraticCurveTo((from.x + m.x) / 2, Math.min(y0, y1) - lift, m.x, y1);
+      ctx.strokeStyle = rgba(shade(col, 0.38), 0.6 * a);
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.strokeStyle = rgba(col, a);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 }
 
 /** 다듬은 낙하물 · 벼락을 지난 그림에서 본 모습 (look 0 = 벼락) */
