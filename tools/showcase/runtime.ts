@@ -55,6 +55,8 @@ export interface Scene {
   input?: InputPattern;
   /** 무기마다 고유 색 (src/render/weaponColors.ts): 그 무기 · 그 몸이 낸 것 모두 그 색 톤 */
   colors?: boolean;
+  /** 다듬기 전 모습 (RunConfig.fxOld): 미사일 일자 · 연사 같은 각도 · 포격 동시 · 합성 상태 다리 · 안에 든 무기 표시 없음 */
+  old?: boolean;
 }
 
 export interface Section {
@@ -133,7 +135,7 @@ class Stage {
   reset(): void {
     if (!this.r) return;
     this.runs++;
-    const w = new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true });
+    const w = new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fxOld: !!this.scene.old });
     skipOffers(w);
     for (const id of this.scene.weapons) {
       if (!ARMS[id]) throw new Error(`무기 없음: ${id}`);

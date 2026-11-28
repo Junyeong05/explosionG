@@ -81,6 +81,8 @@ export interface Actor {
   tag: number;
   /** 돌격이 달린 거리 / 광선이 ×4 로 붙어 있던 시간 */
   trail: number;
+  /** 미사일: 유도 없이 뻗어 나가는 시간 (0/없음 = 보통 유도탄) */
+  boost?: number;
 }
 
 /** 실려서 열린 작은 판 (정령·광선·마법진이 자리에 머문다) */
@@ -121,6 +123,15 @@ const TRAMPLE_R = 18;
 const PROJECTILE_KINDS: ReadonlySet<ActorKind> = new Set(['shell', 'fireball', 'soldier', 'sheep', 'bananaBit', 'bullet', 'thrown', 'walker']);
 const SLOT_EMOJI = ['🦖', '🐄', '☄️', '🛸', '🐑', '🍌', '7️⃣'];
 const BURST_GAP = 0.07;
+/**
+ * 미사일 (11-28 유저: "다연발 미사일이 일자로 쭉 → 탁 쏠 때 -30~30도 랜덤 · 발사 시간 차 · 뻗어 나가다 사거리 안 가장 가까운 적을 찾아 날아가 터지게").
+ * 유도(homing) 있는 총 · 미사일 손: 부채꼴로 흩어 쏘고 느리게 나가 가속, boost 동안은 유도 없이 뻗고, 그 뒤 가장 가까운 적을 잡아 점점 세게 꺾는다.
+ */
+export const MISSILE = { fan: 0.52, fanSingle: 0.17, jitter: 0.05, gapMin: 0.6, gapMax: 1.4, boostMin: 0.16, boostMax: 0.3, start: 0.45, top: 1.15, turnMin: 5, turnGrow: 2.5, ttlMul: 1.9 } as const;
+/** 포격 · 투척 여러 발: 한 발씩 늦게 (초) */
+const VOLLEY_GAP = 0.09;
+/** 총 연사: 한 줄로 겹치지 않게 각도 · 빠르기를 조금씩 흔든다 */
+const BURST_JIT = { ang: 0.045, speed: 0.06 } as const;
 /** 화면에 동시에 깔리는 함정 수 (넘으면 오래된 것부터 걷는다) */
 const MAX_TRAPS = 36;
 /** 함정이 자리에서 던져져 바닥에 꽂히기까지 (그리기도 씀) */
@@ -1213,15 +1224,22 @@ export class Chaos {
         w.emit({ type: 'bolt', kind: 'lightning', x1: x, y1: 0, x2: x, y2: y });
         break;
       }
-      case 'tapMissiles':
-        for (let i = 0; i < (p.count ?? 3) + this.extra; i++) {
-          const a = this.bullet(id, w.field.width / 2 + (i - 1) * 30, this.LINE + 10, -Math.PI / 2 + (i - 1) * 0.5, p, (p.dmg ?? 2) * D, 600, 0);
+      case 'tapMissiles': {
+        const n = (p.count ?? 3) + this.extra;
+        for (let i = 0; i < n; i++) {
+          const old = !!w.config.fxOld;
+          // 미사일 손: 방어선 아래에서 위로 부채꼴, 조금씩 늦게 → 뻗다가 누른 자리 가까운 적에게
+          const ang = old ? -Math.PI / 2 + (i - 1) * 0.5 : -Math.PI / 2 + w.rng.range(-MISSILE.fan, MISSILE.fan);
+          const delay = old ? 0 : i * 0.05 * w.rng.range(MISSILE.gapMin, MISSILE.gapMax) + w.rng.range(0, MISSILE.jitter);
+          const a = this.bullet(id, w.field.width / 2 + (i - (n - 1) / 2) * 22, this.LINE + 10, ang, p, (p.dmg ?? 2) * D, 600, delay);
           if (a) {
             a.tx = x;
             a.ty = y;
+            if (!old) this.launchMissile(a, 600);
           }
         }
         break;
+      }
       case 'tapPull':
         this.add('vortex', x, y, { ttl: p.ttl ?? 1.2, r: p.radius ?? 90, p, dmg: (p.dmg ?? 3) * D });
         break;
@@ -1524,11 +1542,26 @@ export class Chaos {
         const my = from.y + Math.sin(ang) * muzzle;
         const shots = p.burst ?? 1;
         const count = (p.count ?? 1) + ((p.count ?? 1) > 1 ? this.extra : 0);
-        for (let b = 0; b < shots + (shots > 1 ? this.extra : 0); b++) {
+        const nShots = shots + (shots > 1 ? this.extra : 0);
+        const missile = !!p.homing && !w.config.fxOld;
+        for (let b = 0; b < nShots; b++) {
           for (let i = 0; i < count; i++) {
-            const a = ang + (p.spread ?? 0) * (count > 1 ? i / (count - 1) - 0.5 : w.rng.range(-0.5, 0.5));
-            const bl = this.bullet(spec.id, mx, my, a, p, (p.dmg ?? 1) * D, range, b * BURST_GAP);
-            if (bl && p.homing) bl.target = t;
+            let a = ang + (p.spread ?? 0) * (count > 1 ? i / (count - 1) - 0.5 : w.rng.range(-0.5, 0.5));
+            let delay = b * BURST_GAP;
+            if (missile) {
+              // 미사일: 부채꼴 안 아무 방향 · 발사 시간도 조금씩 다르게
+              const fan = nShots * count > 1 ? MISSILE.fan : MISSILE.fanSingle;
+              a = ang + w.rng.range(-fan, fan);
+              delay = b * BURST_GAP * w.rng.range(MISSILE.gapMin, MISSILE.gapMax) + w.rng.range(0, MISSILE.jitter);
+            } else if (nShots > 1 && !w.config.fxOld) a += w.rng.range(-BURST_JIT.ang, BURST_JIT.ang);
+            const bl = this.bullet(spec.id, mx, my, a, p, (p.dmg ?? 1) * D, range, delay);
+            if (bl && missile) this.launchMissile(bl, range);
+            else if (bl && p.homing) bl.target = t;
+            if (bl && !missile && nShots > 1 && !w.config.fxOld) {
+              const k = 1 + w.rng.range(-BURST_JIT.speed, BURST_JIT.speed);
+              bl.vx *= k;
+              bl.vy *= k;
+            }
             if (bl && this.fusion.active && this.fusion.has(spec.id)) this.fusion.shot(spec.id, bl);
             if (bl && m3) this.fusion.shape3(spec.id, bl);
           }
@@ -1545,7 +1578,10 @@ export class Chaos {
         const n = (p.count ?? 1) + this.extra;
         for (let i = 0; i < n; i++) {
           const tt = i === 0 ? t : this.pickTarget('random', mount, range, min) ?? t;
-          const a = this.lob('thrown', from.x, from.y - 8, tt.x, tt.y, p.speed ?? 480);
+          // 여러 발: 한꺼번에 말고 조금씩 늦게 · 빠르기(포물선 높이)도 조금씩 다르게
+          const old = !!w.config.fxOld;
+          const a = this.lob('thrown', from.x, from.y - 8, tt.x, tt.y, (p.speed ?? 480) * (old || n < 2 ? 1 : w.rng.range(0.88, 1.12)));
+          if (a && !old && i > 0) a.t = -i * VOLLEY_GAP * w.rng.range(0.7, 1.3);
           if (a) {
             a.p = p;
             a.emoji = p.emoji ?? null;
@@ -1736,9 +1772,12 @@ export class Chaos {
         // 투척: 던진 물건이 적에 맞고 통통 튕겨 다음 적으로 옮겨 간다 (포탑처럼 한 점에서 터지지 않는다)
         const t = this.pickTarget(p.target ?? 'front', mount, range);
         if (!t) return false;
-        for (let i = 0; i < (p.count ?? 1) + this.extra; i++) {
+        const nToss = (p.count ?? 1) + this.extra;
+        for (let i = 0; i < nToss; i++) {
           const tt = i === 0 ? t : this.pickTarget('random', mount, range) ?? t;
-          const a = this.lob('tossed', from.x, from.y - 8, tt.x, tt.y, p.speed ?? 440);
+          const old = !!w.config.fxOld;
+          const a = this.lob('tossed', from.x, from.y - 8, tt.x, tt.y, (p.speed ?? 440) * (old || nToss < 2 ? 1 : w.rng.range(0.88, 1.12)));
+          if (a && !old && i > 0) a.t = -i * VOLLEY_GAP * w.rng.range(0.7, 1.3);
           if (a) {
             a.p = p;
             a.emoji = p.emoji ?? null;
@@ -2088,6 +2127,17 @@ export class Chaos {
       a.vy = (ty - y) / dur;
     }
     return a;
+  }
+
+  /** 미사일로: 느리게 나가 boost 동안 유도 없이 뻗고, 수명은 돌아 들어갈 만큼 길게 */
+  private launchMissile(a: Actor, range: number): void {
+    const rng = this.w.rng;
+    a.boost = rng.range(MISSILE.boostMin, MISSILE.boostMax);
+    a.target = null;
+    a.vx *= MISSILE.start;
+    a.vy *= MISSILE.start;
+    const speed = (a.p?.speed ?? 800) * (1 + 0.15 * this.lv('arm_velocity'));
+    a.ttl = Math.min(6, (range / speed) * MISSILE.ttlMul + a.boost + 0.4);
   }
 
   /** 총알 하나 */
@@ -2883,8 +2933,45 @@ export class Chaos {
     const w = this.w;
     const p = a.p ?? {};
     const W = w.field.width;
-    // 유도: 목표(없으면 사거리 안 가장 앞)를 향해 돈다
-    if (p.homing) {
+    // 미사일: 뻗어 나가며 가속 → boost 뒤 가장 가까운 적을 잡아 점점 세게 꺾는다 (잡은 적이 죽으면 다시 찾는다)
+    if (p.homing && a.boost) {
+      const full = (p.speed ?? 800) * (1 + 0.15 * this.lv('arm_velocity'));
+      const sp0 = Math.hypot(a.vx, a.vy) || 1;
+      const want = full * clamp(MISSILE.start + a.t / (a.boost + 0.35), MISSILE.start, MISSILE.top);
+      a.vx *= want / sp0;
+      a.vy *= want / sp0;
+      if (a.t >= a.boost) {
+        let t = a.target && !a.target.dead ? a.target : null;
+        if (!t) {
+          // 누른 자리가 있으면(미사일 손) 그 둘레 먼저, 아니면 미사일에서 가장 가까운 적 (사거리 안)
+          const near = (x: number, y: number, r: number): Enemy | null => {
+            let best: Enemy | null = null;
+            let bd = r * r;
+            for (const e of w.enemiesNear(x, y, r)) {
+              if (e.dead) continue;
+              const d = (e.x - x) ** 2 + (e.y - y) ** 2;
+              if (d < bd) ((bd = d), (best = e));
+            }
+            return best;
+          };
+          t = (a.tx !== a.x || a.ty !== a.y) && a.r >= 600 ? near(a.tx, a.ty, 80) : null;
+          t ??= near(a.x, a.y, Math.max(160, a.r));
+          a.target = t;
+        }
+        if (t) {
+          const wantA = Math.atan2(t.y - a.y, t.x - a.x);
+          const cur = Math.atan2(a.vy, a.vx);
+          let dA = wantA - cur;
+          while (dA > Math.PI) dA -= Math.PI * 2;
+          while (dA < -Math.PI) dA += Math.PI * 2;
+          const rate = Math.max(p.homing, MISSILE.turnMin) * (1 + MISSILE.turnGrow * (a.t - a.boost));
+          const turn = clamp(dA, -rate * dt, rate * dt);
+          a.vx = Math.cos(cur + turn) * want;
+          a.vy = Math.sin(cur + turn) * want;
+        }
+      }
+    } else if (p.homing) {
+      // 유도: 목표(없으면 사거리 안 가장 앞)를 향해 돈다
       let t = a.target && !a.target.dead ? a.target : null;
       if (!t && a.tx !== a.x) {
         const near = w.enemiesNear(a.tx, a.ty, 60)[0];

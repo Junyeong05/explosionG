@@ -83,6 +83,10 @@ function mixHex(a: string, b: string, t: number): string {
   }
   return v;
 }
+/** 합친 몸이 낸 것 중 안에 든 무기를 태워 보일 것 (움직이는 탄 · 소환수 · 낙하물) */
+const RIDE_KINDS: ReadonlySet<string> = new Set(['bullet', 'thrown', 'tossed', 'walker', 'stamp', 'saw', 'drone', 'faller', 'swarm', 'soul', 'shell', 'banana', 'fireball', 'rocket', 'arrow', 'ball', 'sweep', 'cow', 'dino', 'sheep', 'soldier', 'plane', 'bomb']);
+/** 미사일 연기 한 줌이 사라지는 시간 (초) */
+const PUFF_LIFE = 0.5;
 const HALO_SKIP: ReadonlySet<string> = new Set(['open', 'post', 'czone', 'tether', 'mark', 'fzone', 'ring']);
 
 export class ChaosDraw {
@@ -98,6 +102,8 @@ export class ChaosDraw {
   /** 총구 불꽃·탄피 */
   private flashes: { x: number; y: number; a: number; t: number; big: boolean }[] = [];
   private casings: { x: number; y: number; vx: number; vy: number; r: number; t: number }[] = [];
+  /** 미사일 연기 (11-28: 흩어져 뻗었다 꺾어 들어가는 길이 보이게) */
+  private puffs: { x: number; y: number; t: number; col: string }[] = [];
 
   /** 무기마다 고유 색 (켜면 그 무기 · 그 몸이 낸 것 모두 그 색 톤, weaponColors.ts). 끄면 예전처럼 갈래 색 */
   readonly colors = new WeaponColors();
@@ -120,6 +126,7 @@ export class ChaosDraw {
 
   reset(): void {
     this.colors.reset();
+    this.puffs = [];
     this.banners = [];
     this.pops = [];
     this.flash = 0;
@@ -225,6 +232,8 @@ export class ChaosDraw {
       c.r += dt * 12;
     }
     this.casings = this.casings.filter((c) => c.t < 0.5);
+    for (const p of this.puffs) p.t += dt;
+    this.puffs = this.puffs.filter((p) => p.t < PUFF_LIFE);
   }
 
   private icon(e: string, x: number, y: number, size: number, flip = false, rot = 0, alpha = 1): void {
@@ -329,6 +338,12 @@ export class ChaosDraw {
         });
         this.icon(spec.emoji, m.x, m.y + bob, 19);
       }
+      // 합친 무기: 안에 든 무기를 자리 위에 작게 (무엇이 들었는지 · 합치면 자리 모습이 바뀐다). 총 모양 자리도
+      if (c.fusion.v5 && !w.config.fxOld && root === id)
+        (c.fusion.kids.get(id) ?? []).slice(0, 3).forEach((k, i) => {
+          const e = ARMS[k]?.emoji;
+          if (e) this.icon(e, m.x + 11 - i * 9, m.y - 14, 11);
+        });
       // 합성 v5 공명: 반응이 쌓이는 게이지 (안에 든 무기 색), 공명 중엔 번쩍이며 남은 시간
       if (c.fusion.v5 && c.fusion.has(id) && !c.fusion.isKid(id)) {
         const kid = c.fusion.kids.get(id)?.[0];
@@ -520,6 +535,23 @@ export class ChaosDraw {
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
     }
+    // 미사일 연기: 꼬리에 한 줌씩 → 흩어져 뻗었다 꺾어 들어가는 길이 남는다
+    if (!w.config.fxOld) {
+      for (const a of c.actors) {
+        if (a.t < 0 || a.kind !== 'bullet' || a.p?.tracer !== 'rocket' || this.puffs.length >= 360) continue;
+        const sp = Math.hypot(a.vx, a.vy) || 1;
+        this.puffs.push({ x: a.x - (a.vx / sp) * 6, y: a.y - (a.vy / sp) * 6, t: 0, col: this.srcCol(a.src, '#c8d0e8') });
+      }
+      for (const p of this.puffs) {
+        const f = p.t / PUFF_LIFE;
+        ctx.globalAlpha = 0.32 * (1 - f);
+        ctx.fillStyle = rgba(mixHex('#9aa3b8', p.col, 0.35), 1);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y - f * 6, 1.6 + f * 4.5, 0, TAU);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
     // 무기를 눌러 고른 동안: 그 무기(합친 무기면 안에 든 무기까지)가 낸 것만 밝게, 나머지는 어둡게 (어느 무기가 무슨 공격인지)
     const sel = this.selectedTeam(w);
     const team = sel ?? this.upFocusTeam(w);
@@ -538,6 +570,16 @@ export class ChaosDraw {
       ctx.globalCompositeOperation = 'source-over';
       for (const a of c.actors) if (a.t >= 0 && team.has(a.src)) this.actor(a, ctx);
     } else for (const a of c.actors) if (a.t >= 0) this.actor(a, ctx);
+    // 합친 몸이 낸 탄 · 소환수에 안에 든 무기를 태운다 (11-28 유저 "합성하면 확실하게 체감돼야 하는데 뭐가 달라졌는지 모르겠다")
+    if (c.fusion.v5 && c.fusion.kids.size > 0 && !w.config.fxOld) {
+      for (const a of c.actors) {
+        if (a.t < 0 || !RIDE_KINDS.has(a.kind) || (a.kind === 'bullet' && a.id % 2)) continue;
+        const kid = c.fusion.kids.get(a.src)?.[0];
+        if (!kid) continue;
+        const e = ARMS[kid]?.emoji;
+        if (e) this.icon(e, a.x + 7, a.y - 7, a.kind === 'bullet' ? 9 : 11, false, 0, 0.95);
+      }
+    }
     // 주문: 변이된 적은 보라 덩어리, 매혹된 적은 분홍 테두리 + 위 화살
     for (const e of w.enemies) {
       if (e.dead) continue;

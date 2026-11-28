@@ -36,7 +36,7 @@ const seeds = mine(Array.from({ length: runs }, (_, k) => k + 1));
 const rows: unknown[] = [];
 const t0 = Date.now();
 for (const s of seeds) {
-  const w = new World({ ...createRunConfig(defaultSave(), 'endless', s), recordEvents: false, rules: { chaos: true } });
+  const w = new World({ ...createRunConfig(defaultSave(), 'endless', s), recordEvents: false, rules: { chaos: true }, fxOld: !!process.env.FXOLD });
   const bot = new Bot({ seed: s, pressDelay: [0.12, 0.28] });
   let offersWithFuse = 0;
   let last: unknown = null;
@@ -51,5 +51,5 @@ for (const s of seeds) {
   const owned = (w.augments as unknown as { owned: Map<string, unknown> }).owned.size;
   rows.push({ seed: s, wave: w.wave, min: +(w.time / 60).toFixed(2), fused: c.parent.size, offersWithFuse, owned });
 }
-writeFileSync(`${OUT}/policy-${POLICY}-${shard}.json`, JSON.stringify(rows));
+writeFileSync(`${OUT}/policy-${POLICY}${process.env.FXOLD ? '-old' : ''}-${shard}.json`, JSON.stringify(rows));
 console.log(`${POLICY} shard ${shard}: ${rows.length} runs, ${((Date.now() - t0) / 1000).toFixed(0)}s`);

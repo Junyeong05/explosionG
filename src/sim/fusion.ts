@@ -89,6 +89,11 @@ interface H {
   tick?(x: Ctx, dt: number): void;
 }
 
+/** 상태 다리: 합친 몸이 맞힌 적에 안에 든 무기가 노리는 상태를 남기는 시간 (묶임은 짧게: 제어가 너무 세지지 않게) */
+const BRIDGE_SEC: Record<string, number> = { hold: 0.45, mark: 1.5, weak: 1.5 };
+/** 상태 다리는 짝마다 이 간격에 한 번 (반응이 보일 만큼만, 세기는 크게 안 바뀌게) */
+const BRIDGE_GAP = 1.2;
+
 export class Fusion {
   /** A id → 안에 합친 B id 들 */
   readonly kids = new Map<string, string[]>();
@@ -1242,6 +1247,24 @@ export class Fusion {
     }
   }
 
+  /** 상태 다리: 적에게 상태 하나를 sec 초 (묶임은 보스 빼고) */
+  private leaveSt(st: St, e: Enemy, sec: number): void {
+    const t = this.now();
+    let m = this.st4.get(e.id);
+    if (!m) {
+      m = { hold: 0, mark: 0, weak: 0 };
+      this.st4.set(e.id, m);
+    }
+    if (st === 'hold') {
+      if (!e.def.boss) e.held = Math.max(e.held, sec);
+      m.hold = Math.max(m.hold, t + sec);
+    } else if (st === 'mark') m.mark = Math.max(m.mark, t + sec);
+    else if (st === 'weak') {
+      e.infest = Math.max(e.infest, sec);
+      m.weak = Math.max(m.weak, t + sec);
+    }
+  }
+
   /** A 가 작용한 적에게 A 의 상태를 남긴다 */
   private leave4(cat: string, e: Enemy): void {
     const L = CAT4[cat as keyof typeof CAT4];
@@ -1285,7 +1308,18 @@ export class Fusion {
     const c = this.c;
     if (c.curDepth >= V4.maxDepth) return;
     const A = ARMS[src];
-    if (e && !e.dead) this.leave4(A.cat, e);
+    if (e && !e.dead) {
+      this.leave4(A.cat, e);
+      // 상태 다리 (11-28 유저 "다연장 로켓 + 호랑이 합쳤는데 뭐가 달라졌는지 모르겠다": 총은 표식을 남기는데 호랑이는 묶인 적만 노려서
+      // 반응이 한 번도 안 떴다). 합친 몸이 맞힌 적에는 안에 든 무기가 노리는 상태도 잠깐 남긴다 → 어느 짝이든 반응이 뜬다
+      if (this.v5 && !c.w.config.fxOld) {
+        const own = CAT4[A.cat as keyof typeof CAT4]?.leaves;
+        for (const b of kids) {
+          const seek = CAT4[ARMS[b]?.cat as keyof typeof CAT4]?.seeks;
+          if (seek && seek !== own && seek !== 'crowd' && this.every(`bridge:${src}>${b}`, BRIDGE_GAP)) this.leaveSt(seek, e, BRIDGE_SEC[seek]);
+        }
+      }
+    }
     const sh = shape;
     const resOn = this.resonating(src);
     for (const b of kids) {
