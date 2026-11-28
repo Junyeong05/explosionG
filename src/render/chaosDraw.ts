@@ -3165,7 +3165,7 @@ export class ChaosDraw {
   }
 
   /**
-   * 받침 레벨 고리 (1.6px 점 대신): 무기 색 고리를 레벨 수만큼 칸으로 나눈다, Lv5 는 바깥 고리 한 겹 더.
+   * 받침 레벨 고리 (1.6px 점 대신): 무기 색 고리를 레벨 수만큼 칸으로 나눈다, Lv5 는 안쪽 고리 한 겹 더.
    * 합친 몸은 안에 든 무기 수만큼 칸 (등급 5 면 겹고리)
    */
   private lvRing(w: World, id: string, x: number, y: number, col: string): void {
@@ -3192,10 +3192,10 @@ export class ChaosDraw {
         ctx.stroke();
       }
       if (L >= 5) {
+        // 겹고리는 안쪽에 (바깥은 옆 받침 · 공명 게이지와 겹친다)
         ctx.lineWidth = lw - 1;
         ctx.beginPath();
-        // 합친 몸은 공명 게이지(반지름 18) 바깥에
-        ctx.arc(x, y, R.r + R.outer + (body ? R.bodyOuter : 0), 0, TAU);
+        ctx.arc(x, y, R.r - R.inner, 0, TAU);
         ctx.stroke();
       }
     }
