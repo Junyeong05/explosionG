@@ -168,7 +168,8 @@ export class World implements SimApi {
     for (const c of commands) this.applyCommand(c);
     if (this.phase !== 'playing') return;
 
-    if (this.offerQueue.length > 0) {
+    // 체감 F 조용한 창: 합성 카드를 고른 뒤 5초는 다음 카드 창을 미룬다 (줄은 그대로)
+    if (this.offerQueue.length > 0 && !this.chaos?.fusion.quiet5()) {
       this.offerWait += dt;
       // 연쇄가 터지는 도중에 선택창이 뜨면 손맛이 끊기므로, 연쇄가 끝날 때까지 기다린다
       if (this.explosions.length === 0 || this.offerWait >= BALANCE.augment.offerMaxWaitSec) {

@@ -281,6 +281,8 @@ export class Renderer {
   }
 
   private showBanner(text: string, sub: string, color: string): void {
+    // 체감 F: 도파민 모드는 위 칸 하나 (보스 3 > 웨이브 2, chaosDraw.fzSlot). 전 모습이면 그대로
+    if (this.chaosFx.fzSlotOn()) return this.chaosFx.fzSlot(/BOSS|CLEAR/.test(text) ? 3 : 2, text, sub, color);
     this.banner = { text, sub, color, t: 0, life: 1.4 };
   }
 
