@@ -67,7 +67,7 @@ function paletteRow(host: HTMLElement, label: string, pal: readonly string[], di
   host.append(row);
 }
 
-const sections: Section[] = [
+export const sections: Section[] = [
   {
     id: 'rule',
     title: '바뀐 것',
@@ -162,4 +162,5 @@ const page: Page = {
   sections,
 };
 
-mount(page);
+// 묶음 페이지(feel.ts)에서 불러올 땐 따로 띄우지 않는다
+if (!(globalThis as { __combo?: boolean }).__combo) mount(page);
