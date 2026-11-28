@@ -12,6 +12,8 @@ import { ChaosDraw } from './chaosDraw';
 import { CHAIN_COLORS, COLORS, PAIR_COLORS, chainColor, rgba, LOOK, shade } from './palette';
 import { NUMS, ZONE } from '../data/fx-area';
 import type { Zone } from '../sim/types';
+// 체감 (V)
+import { FEEL_V } from '../data/feel-v';
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -167,11 +169,12 @@ export class Renderer {
           this.onExplosion(e);
           break;
         case 'hit': {
+          this.feelNoteHit(e);
           // 도파민 모드: 낸 무기 갈래 색 (흰색과 반쯤 섞어 읽히게). 합친 무기는 안에 든 무기의 피해가 그 갈래 색으로
           const col = e.src && ARMS[e.src] ? tint(this.chaosFx.srcCol(e.src, CATEGORY_COLOR[ARMS[e.src].cat])) : '';
           // 작은 피해 (장판 · 줄기 · 떼 …) 는 같은 무기 · 거의 같은 자리끼리 모아 NUMS.window 초에 숫자 하나 (무기 다듬기 2차)
           if (this.smallHit > 0 && e.src && !e.crit && e.amount < this.smallHit) this.addSmall(e.src, e.x, e.y - 8, e.amount, col);
-          else this.numbers.add(e.x, e.y - 8, e.amount, e.crit, col);
+          else this.numbers.add(e.x, e.y - 8, e.amount, e.crit, col, this.feelNumSize(e.amount, e.src));
           break;
         }
         case 'kill': {
@@ -290,6 +293,7 @@ export class Renderer {
     this.particles.update(dt);
     this.numbers.update(dt);
     this.updateSmall(dt, world);
+    this.feelFrame(world);
     this.bolts.update(dt);
     this.expFx.update(dt);
     this.chaosFx.update(dt);
@@ -575,14 +579,15 @@ export class Renderer {
     const ctx = this.ctx;
     const d = e.def;
     const r = e.radius;
-    const flash = t - e.lastHitAt < 0.06;
+    const flashCol = this.feelHitFlash(e, t);
+    const flash = flashCol !== '';
     ctx.save();
     ctx.translate(e.x, e.y);
     if (d.boss) ctx.rotate(t * 0.4);
     shapePath(ctx, d.shape, r);
     if (LOOK.flat) {
       // 네온 빼기: 속이 찬 단단한 몸 + 어두운 테두리 (맞으면 하얗게)
-      ctx.fillStyle = flash ? '#ffffff' : rgba(d.color, e.pileCol >= 0 ? 1 : 0.88);
+      ctx.fillStyle = flash ? flashCol : rgba(d.color, e.pileCol >= 0 ? 1 : 0.88);
       ctx.fill();
       ctx.lineWidth = d.mark === 'thick' ? 3.4 : 2;
       ctx.strokeStyle = shade(d.color, 0.38);
@@ -1021,6 +1026,73 @@ export class Renderer {
       ctx.fillRect(z.x + Math.cos(ang) * rr - sz / 2, z.y + Math.sin(ang) * rr * 0.75 - ph * 16 - sz / 2, sz, sz);
     }
   }
+
+  // ─── 체감 (V): 맞은 적 번쩍 · 피해 숫자 크기 (data/feel-v.ts). 전 모습(fxOld) · 도파민 모드 아님이면 예전 그대로 ─────
+
+  /** 예전 모습으로 그리나 · 탭 기준 피해 D · 지금 판 시각 (draw 맨 앞에서) */
+  private feelOld = true;
+  private feelD = 0;
+  private feelNow = 0;
+  /** 적마다 번쩍 시작 시각 · 색 */
+  private readonly feelFlash = new Map<number, { at: number; col: string }>();
+  /** 최근에 맞힌 자리 · 무기 (번쩍 색을 고르려고, 0.2초 남김) */
+  private feelHits: { x: number; y: number; src: string; at: number }[] = [];
+
+  private feelFrame(w: World | null): void {
+    this.feelOld = !w?.chaos || !!w.config.fxOld;
+    this.feelD = w?.stats.tapDamage ?? 0;
+    this.feelNow = w?.time ?? 0;
+    if (this.feelHits.length) this.feelHits = this.feelHits.filter((h) => this.feelNow - h.at < 0.2);
+    if (this.feelFlash.size > 400) for (const [id, f] of this.feelFlash) if (this.feelNow - f.at > 1) this.feelFlash.delete(id);
+  }
+
+  private feelNoteHit(e: Extract<SimEvent, { type: 'hit' }>): void {
+    if (this.feelOld || !e.src || this.feelHits.length >= 240) return;
+    this.feelHits.push({ x: e.x, y: e.y, src: e.src, at: this.feelNow });
+  }
+
+  /**
+   * 맞은 적 번쩍 (D3): 순백 대신 적 색과 맞힌 무기 색을 반반 (무기를 모르면 흰빛과 반반), 같은 적은 0.15초에 한 번까지
+   * (광선 · 번개가 지지는 동안 내내 하얗지 않게). 번쩍이 아니면 ''
+   */
+  private feelHitFlash(e: Enemy, t: number): string {
+    if (this.feelOld || !LOOK.flat) return t - e.lastHitAt < 0.06 ? '#ffffff' : '';
+    const F = FEEL_V.flash;
+    let f = this.feelFlash.get(e.id);
+    if (e.lastHitAt >= 0 && t - e.lastHitAt < F.len && (!f || e.lastHitAt >= f.at + F.gap)) {
+      let src = '';
+      let best = (e.radius + 14) ** 2;
+      for (const h of this.feelHits) {
+        const d = (h.x - e.x) ** 2 + (h.y - e.y) ** 2;
+        if (d <= best) {
+          best = d;
+          src = h.src;
+        }
+      }
+      // 무기 색은 옅게 (번쩍이 어둡게 가라앉지 않게)
+      const wc = src && ARMS[src] ? feelMix(this.chaosFx.srcCol(src, CATEGORY_COLOR[ARMS[src].cat]), '#ffffff', F.light) : '#ffffff';
+      f = { at: e.lastHitAt, col: feelMix(e.def.color, wc, F.mix) };
+      this.feelFlash.set(e.id, f);
+    }
+    return f && t - f.at < F.len ? f.col : '';
+  }
+
+  /** 피해 숫자 크기 (px) = 11 + 3·log2(한 방 ÷ 그 무기 기본 한 방), 11~22. 0 = 예전 크기 */
+  private feelNumSize(amount: number, src: string | undefined): number {
+    const spec = src ? ARMS[src] : undefined;
+    if (this.feelOld || !spec || this.feelD <= 0) return 0;
+    const N = FEEL_V.num;
+    const base = (spec.p.dmg ?? spec.p.dps ?? 1) * this.feelD;
+    return clamp(N.base + N.perDouble * Math.log2(Math.max(1e-6, amount / base)), N.min, N.max);
+  }
+}
+
+/** 체감 (V): 두 색을 t 만큼 섞는다 (#rrggbb) */
+function feelMix(a: string, b: string, t: number): string {
+  const x = parseInt(a.slice(1, 7), 16);
+  const y = parseInt(b.slice(1, 7), 16);
+  const ch = (sh: number) => Math.round(((x >> sh) & 255) * (1 - t) + ((y >> sh) & 255) * t);
+  return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
 }
 
 // ─── 도형 ────────────────────────────────────────────────────

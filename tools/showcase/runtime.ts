@@ -61,6 +61,8 @@ export interface Scene {
   levels?: Record<string, number>;
   /** 다듬기 전 모습 (RunConfig.fxOld): 미사일 일자 · 연사 같은 각도 · 포격 동시 · 합성 상태 다리 · 안에 든 무기 표시 없음 */
   old?: boolean;
+  /** 체감 (V): [초, 무기] 그때 그 무기 레벨 업 카드를 고른다 (World.choose 흐름 그대로: 바로 쏘기 · 전 → 후 글) */
+  levelUps?: [number, string][];
 }
 
 export interface Section {
@@ -192,6 +194,7 @@ class Stage {
       }
     }
     skipOffers(w);
+    this.feelPick(w, cmds);
     w.step(FIXED_DT, cmds);
     skipOffers(w);
     if (sc.select && w.chaos) w.chaos.selected = { id: sc.select, until: w.time + 1 };
@@ -228,6 +231,17 @@ class Stage {
     }
     const pre = this.scene.attach ? `열림 ${opens} · ` : this.scene.fuse ? `합성 ${fired} · ` : '';
     this.stat.textContent = `${pre}처치 ${this.w.kills} · 놓침 ${this.leaks} · 다시 시작까지 ${left.toFixed(0)}초`;
+  }
+
+  /** 체감 (V): Scene.levelUps 때가 되면 레벨 업 카드 한 장을 띄우고 고른다 */
+  private feelPick(w: World, cmds: Command[]): void {
+    for (const [at, id] of this.scene.levelUps ?? []) {
+      if (this.t < at || this.t - FIXED_DT >= at) continue;
+      const a = w as unknown as { offer: unknown; phase: string };
+      a.offer = { kind: 'level', choices: [id] };
+      a.phase = 'choosing';
+      cmds.unshift({ t: 'choose', index: 0 });
+    }
   }
 }
 

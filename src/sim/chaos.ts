@@ -2121,8 +2121,10 @@ export class Chaos {
     const want = spec.kind === 'zap' ? (this.eff(spec).p.count ?? 3) + this.extra : 1;
     let have = 0;
     for (const a of this.actors) if (a.kind === 'ray' && a.src === spec.id) have++;
+    // 체감 (V) D1: 줄기 굵기 = 지금 레벨 수치 (레벨이 오르면 있던 줄기도)
+    const width = this.feelRays(spec);
     for (let i = have; i < want; i++) {
-      const a = this.add('ray', this.w.field.width / 2, this.LINE, { ttl: Number.POSITIVE_INFINITY, r: spec.p.width ?? 3 });
+      const a = this.add('ray', this.w.field.width / 2, this.LINE, { ttl: Number.POSITIVE_INFINITY, r: width });
       if (a) {
         a.src = spec.id;
         a.dir = spec.kind === 'zap' ? -1 : 1;
@@ -4363,5 +4365,26 @@ export class Chaos {
     a.x += a.vx * dt - Math.sin(head) * dw;
     a.y += a.vy * dt + Math.cos(head) * dw;
     return true;
+  }
+
+  // ─── 체감 (V): 세진 게 눈에 보이게 (docs/design/feel-meeting.md) ─────────────
+
+  /** 광선 · 번개 줄기 굵기: 지금 레벨 수치 (전 모습은 Lv1 그대로). 이 무기의 줄기(실린 작은 줄기 빼고)도 맞춘다. 그림만 (피해는 eff 로 따로) */
+  private feelRays(spec: WeaponSpec): number {
+    const width = (this.w.config.fxOld ? spec.p.width : this.eff(spec).p.width) ?? 3;
+    for (const a of this.actors) if (a.kind === 'ray' && a.src === spec.id && !(a.tag & TAG_MINI)) a.r = width;
+    return width;
+  }
+
+  /**
+   * 레벨 업 카드를 고른 순간 (World.choose): 그 무기(합친 몸 안이면 몸)의 쿨을 0 으로 → 바로 쏜다.
+   * 다음 카드가 기다리면(queued) 안 한다 (곧 덮이니까). 새 무기 · 패시브 · 합성 카드 · 전 모습은 그대로
+   */
+  feelPicked(id: string, queued: boolean): void {
+    if (queued || this.w.config.fxOld) return;
+    const spec = ARMS[id];
+    if (!spec || spec.cat === 'passive' || this.lv(id) < 2) return;
+    const root = this.rootOf(id);
+    if (this.cooldowns.has(root)) this.cooldowns.set(root, 0);
   }
 }

@@ -15,6 +15,9 @@ import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } fro
 import { SKY, type SkyFall } from '../sim/sky';
 import { RAIN, SKY_LOOK } from '../data/fx-sky';
 import { STAMP, SWEEP_COLOR, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
+// 체감 (V)
+import { effective, type WeaponSpec } from '../data/chaos';
+import { FEEL_V } from '../data/feel-v';
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -270,6 +273,7 @@ export class ChaosDraw {
     if (rot) ctx.rotate(rot);
     if (flip) ctx.scale(-1, 1);
     ctx.globalAlpha = alpha;
+    size *= this.lvK;
     ctx.drawImage(this.emoji.get(e, this.tint), -size / 2, -size / 2, size, size);
     ctx.restore();
   }
@@ -314,7 +318,7 @@ export class ChaosDraw {
       const L = w.augments.stacks(id);
       const glowCol = this.srcCol(root, spec.fusion ? '#ff3cc8' : CATEGORY_COLOR[spec.cat]);
       // 고유 색: 자리 밑에 그 무기 색 받침 고리 (이 색 = 이 무기, 판 위에 같은 색이 보이면 이 무기가 낸 것)
-      if (this.srcColors && root === id) {
+      if (this.srcColors && root === id && w.config.fxOld) {
         ctx.beginPath();
         ctx.arc(m.x, m.y, 14.5, 0, TAU);
         ctx.fillStyle = rgba(glowCol, 0.16);
@@ -342,7 +346,7 @@ export class ChaosDraw {
       if ((c.cloned.get(id) ?? -1) > w.time) {
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = 0.5 + 0.2 * Math.sin(this.time * 12);
-        ctx.drawImage(this.glow.get('#e0b8ff'), m.x - 20, m.y - 20, 40, 40);
+        if (!this.feelFlatW(w)) ctx.drawImage(this.glow.get('#e0b8ff'), m.x - 20, m.y - 20, 40, 40);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
         this.icon(spec.emoji, m.x + 5, m.y - 5, 17, false, 0, 0.35);
@@ -353,11 +357,11 @@ export class ChaosDraw {
         const bob = spec.cat === 'magic' ? Math.sin(this.time * 2 + m.x) * 2 : 0;
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = 0.22;
-        ctx.drawImage(this.glow.get(glowCol), m.x - 14, m.y - 14 + bob, 28, 28);
+        if (!this.feelFlatW(w)) ctx.drawImage(this.glow.get(glowCol), m.x - 14, m.y - 14 + bob, 28, 28);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
-        // 합친 무기: 안에 든 갈래 색 고리를 겹쳐 그린다 (무엇을 합쳤는지 한눈에)
-        (c.fusion.kids.get(id) ?? []).forEach((k, i) => {
+        // 합친 무기: 안에 든 갈래 색 고리를 겹쳐 그린다 (무엇을 합쳤는지 한눈에). 체감 (V): 지금은 받침 레벨 고리 칸 수가 대신
+        if (w.config.fxOld) (c.fusion.kids.get(id) ?? []).forEach((k, i) => {
           ctx.beginPath();
           ctx.arc(m.x, m.y + bob, (this.srcColors ? 17.5 : 12) + i * 3, 0, TAU);
           // 고유 색을 켜면 안에 든 무기는 몸 색 그대로 (메인 색만 유지), 겹친 고리 수 = 안에 든 무기 수
@@ -384,7 +388,7 @@ export class ChaosDraw {
         if (on) {
           ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = 0.55 + 0.25 * Math.sin(this.time * 16);
-          ctx.drawImage(this.glow.get(col), m.x - 30, m.y - 30, 60, 60);
+          if (!this.feelFlatW(w)) ctx.drawImage(this.glow.get(col), m.x - 30, m.y - 30, 60, 60);
           ctx.globalAlpha = 1;
           ctx.globalCompositeOperation = 'source-over';
         }
@@ -396,12 +400,13 @@ export class ChaosDraw {
         if (lv > 0) {
           ctx.beginPath();
           ctx.arc(m.x, m.y, 18, -Math.PI / 2, -Math.PI / 2 + TAU * lv);
-          ctx.strokeStyle = on ? '#ffffff' : rgba(col, 0.95);
+          ctx.strokeStyle = on ? (this.feelFlatW(w) ? mixHex(col, '#ffffff', 0.35) : '#ffffff') : rgba(col, 0.95);
           ctx.lineWidth = on ? 3.5 : 2.5;
           ctx.stroke();
         }
       }
-      this.pips(m.x, m.y + 12, L);
+      if (!w.config.fxOld && root === id) this.lvRing(w, id, m.x, m.y, glowCol);
+      else this.pips(m.x, m.y + 12, L);
     }
     const g = c.gate;
     if (g) {
@@ -539,12 +544,13 @@ export class ChaosDraw {
     if (!c) return;
     const ctx = this.ctx;
     this.lnChaos = c;
+    this.lvKs.clear();
     // 다듬기 2차 (돌격 · 소환수 · 쓸기 · 정령): 움직임 상태와 sim 시각, 발밑 먼지
     this.ufx = this.fxOld ? null : c.unitFx;
     this.simT = w.time;
     if (!this.fxOld) this.drawDust(ctx);
     // 합성 v5 한 몸: 합친 무기가 낸 것은 안에 든 무기의 갈래 색으로 빛난다 (공명 중엔 더 크게)
-    if (this.srcColors) {
+    if (this.srcColors && !this.feelFlat) {
       // 고유 색: 무기가 낸 것은 모두 그 몸의 색으로 은은히 (공명 중엔 더 크게)
       ctx.globalCompositeOperation = 'lighter';
       for (const a of c.actors) {
@@ -558,7 +564,7 @@ export class ChaosDraw {
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
-    } else if (c.fusion.v5 && c.fusion.kids.size > 0) {
+    } else if (c.fusion.v5 && c.fusion.kids.size > 0 && !this.feelFlat) {
       const halo = new Map<string, { col: string; res: boolean }>();
       for (const [r, ks] of c.fusion.kids) {
         if (c.fusion.isKid(r) || ks.length === 0) continue;
@@ -602,7 +608,7 @@ export class ChaosDraw {
       ctx.fillStyle = sel ? 'rgba(5, 6, 12, 0.72)' : `rgba(5, 6, 12, ${0.4 * clamp((this.upFocus!.until - this.time) / 0.4, 0, 1)})`;
       ctx.fillRect(0, 0, FW, LINE_Y);
       ctx.globalCompositeOperation = 'lighter';
-      for (const a of c.actors) {
+      if (!this.feelFlat) for (const a of c.actors) {
         if (a.t < 0 || !team.has(a.src) || HALO_SKIP.has(a.kind)) continue;
         ctx.globalAlpha = 0.45;
         ctx.drawImage(this.glow.get(this.srcCol(a.src, CATEGORY_COLOR[ARMS[a.src]?.cat ?? 'gun'])), a.x - 16, a.y - 16, 32, 32);
@@ -745,19 +751,20 @@ export class ChaosDraw {
   private drawUpPops(w: World): void {
     const c = w.chaos!;
     const ctx = this.ctx;
+    if (!this.fxOld) this.feelUpQueued(w);
     for (const u of this.upPops) {
       const spec = ARMS[u.id];
       const root = c.rootOf(u.id);
-      const m = c.mountOf(root);
+      const m = c.mountOf(root) ?? (this.fxOld ? undefined : this.feelHandAt(spec));
       if (!spec || !m) continue;
       const L = w.augments.stacks(u.id);
       const k = u.t / 1.8;
-      const col = CATEGORY_COLOR[spec.cat];
+      const col = this.fxOld ? CATEGORY_COLOR[spec.cat] : this.srcCol(root, CATEGORY_COLOR[spec.cat]);
       // 고리 두 겹
       ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 2; i++) {
         const q = clamp(u.t / 0.6 - i * 0.35, 0, 1);
-        if (q <= 0 || q >= 1) continue;
+        if (q <= 0 || q >= 1 || !c.mountOf(root)) continue;
         ctx.beginPath();
         ctx.arc(m.x, m.y, 12 + q * 34, 0, TAU);
         ctx.strokeStyle = rgba(col, 0.9 * (1 - q));
@@ -765,7 +772,7 @@ export class ChaosDraw {
         ctx.stroke();
       }
       ctx.globalAlpha = 0.6 * (1 - k);
-      ctx.drawImage(this.glow.get(col), m.x - 26, m.y - 26, 52, 52);
+      if (!this.feelFlat) ctx.drawImage(this.glow.get(col), m.x - 26, m.y - 26, 52, 52);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       // 글
@@ -773,12 +780,12 @@ export class ChaosDraw {
       const first = c.fusion.kids.get(root)?.[0];
       const title = L <= 1 ? `NEW · ${spec.name}` : `${kid && first ? `${fuseName(root, first)} · ` : ''}${spec.name} Lv ${L - 1} → ${L}`;
       const grade = kid && c.fuseRule !== 'now' ? `등급 ${c.gradeOf(root)}` : '';
-      const eff = L >= 2 ? spec.up[L - 2]?.label ?? '' : '';
+      const eff = L >= 2 ? (this.fxOld ? spec.up[L - 2]?.label ?? '' : this.feelUpText(w, u.id, L)) : '';
       const sub = [eff, grade].filter(Boolean).join(' · ');
       const y = m.y - 34 - easeOutCubic(Math.min(1, u.t / 0.3)) * 12 - k * 10;
       ctx.globalAlpha = k < 0.75 ? 1 : (1 - k) / 0.25;
       ctx.textAlign = 'center';
-      ctx.font = `900 12px ${FONT}, ${EMOJI_FONT}`;
+      ctx.font = `900 ${this.fxOld ? 12 : 13}px ${FONT}, ${EMOJI_FONT}`;
       const half = Math.max(ctx.measureText(`${spec.emoji} ${title}`).width, sub ? ctx.measureText(sub).width : 0) / 2 + 8;
       const x = clamp(m.x, half, FW - half);
       ctx.lineWidth = 4;
@@ -787,7 +794,7 @@ export class ChaosDraw {
       ctx.fillStyle = '#ffffff';
       ctx.fillText(`${spec.emoji} ${title}`, x, y);
       if (sub) {
-        ctx.font = `800 10px ${FONT}`;
+        ctx.font = `${this.fxOld ? 800 : 900} ${this.fxOld ? 10 : 12}px ${FONT}`;
         ctx.strokeText(sub, x, y + 14);
         ctx.fillStyle = rgba(col, 1);
         ctx.fillText(sub, x, y + 14);
@@ -881,7 +888,9 @@ export class ChaosDraw {
   private actor(a: Actor, ctx: CanvasRenderingContext2D): void {
     // 네온 뺀 판 + 고유 색: 그 무기가 낸 그림은 그 무기 색으로 칠한다 (색감 또렷하게)
     this.tint = LOOK.flat && this.srcColors ? this.colors.of(a.src) : null;
+    this.lvK = this.lvScale(a);
     this.actorBody(a, ctx);
+    this.lvK = 1;
     this.tint = null;
   }
 
@@ -941,7 +950,7 @@ export class ChaosDraw {
         const y = a.y - Math.sin(Math.PI * k) * h;
         if (a.kind === 'shell') {
           ctx.beginPath();
-          ctx.arc(a.x, y, 4.5, 0, TAU);
+          ctx.arc(a.x, y, 4.5 * this.lvK, 0, TAU);
           ctx.fillStyle = '#20232f';
           ctx.fill();
           ctx.strokeStyle = '#ffb347';
@@ -1117,7 +1126,7 @@ export class ChaosDraw {
         if (a.emoji) this.icon(a.emoji, a.x, y, 18, false, a.t * 10);
         else {
           ctx.beginPath();
-          ctx.arc(a.x, y, 5, 0, TAU);
+          ctx.arc(a.x, y, 5 * this.lvK, 0, TAU);
           ctx.fillStyle = '#20232f';
           ctx.fill();
           ctx.strokeStyle = '#ffb347';
@@ -1261,7 +1270,7 @@ export class ChaosDraw {
         ctx.stroke();
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = 0.8 * f;
-        ctx.drawImage(this.glow.get(inner), a.x - a.r * 1.4, a.y - a.r * 1.4, a.r * 2.8, a.r * 2.8);
+        if (!this.feelFlat) ctx.drawImage(this.glow.get(inner), a.x - a.r * 1.4, a.y - a.r * 1.4, a.r * 2.8, a.r * 2.8);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
         break;
@@ -1291,7 +1300,7 @@ export class ChaosDraw {
         ctx.translate(a.x, a.y);
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = 0.35 + 0.5 * f;
-        ctx.drawImage(this.glow.get('#c77dff'), -R * 1.3, -R * 1.3, R * 2.6, R * 2.6);
+        if (!this.feelFlat) ctx.drawImage(this.glow.get('#c77dff'), -R * 1.3, -R * 1.3, R * 2.6, R * 2.6);
         ctx.globalAlpha = 1;
         ctx.strokeStyle = rgba('#e0b8ff', 0.5 + 0.5 * f);
         ctx.lineWidth = 1.6;
@@ -1409,11 +1418,11 @@ export class ChaosDraw {
         const col = a.emoji ?? '#b4a0ff';
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = 0.9;
-        ctx.drawImage(this.glow.get(col), a.x - 9, a.y - 9, 18, 18);
+        ctx.drawImage(this.glow.get(col), a.x - 9 * this.lvK, a.y - 9 * this.lvK, 18 * this.lvK, 18 * this.lvK);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
         ctx.beginPath();
-        ctx.arc(a.x, a.y, 2.2, 0, TAU);
+        ctx.arc(a.x, a.y, 2.2 * this.lvK, 0, TAU);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
         break;
@@ -1451,7 +1460,7 @@ export class ChaosDraw {
         break;
       case 'drone': {
         const full = clamp(a.left / (a.tag & TAG_MINI ? SOUL_BURST / 2 : SOUL_BURST), 0, 1);
-        if (full > 0) {
+        if (full > 0 && !this.feelFlat) {
           ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = 0.25 + 0.5 * full + 0.15 * Math.sin(this.time * (6 + 10 * full));
           const gr = 16 + 22 * full;
@@ -1488,7 +1497,7 @@ export class ChaosDraw {
         ctx.beginPath();
         ctx.arc(a.x, a.y, a.r * (0.7 + 0.3 * k), 0, TAU);
         ctx.strokeStyle = rgba(a.emoji ?? '#ffffff', 0.7 * f);
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2 * this.lvK;
         ctx.stroke();
         break;
       }
@@ -1504,7 +1513,7 @@ export class ChaosDraw {
     switch (p.tracer) {
       case 'flame': {
         const f = clamp(a.t / a.ttl, 0, 1);
-        const s = 8 + f * 18;
+        const s = (8 + f * 18) * this.lvK;
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = 0.6 * (1 - f);
         ctx.drawImage(this.glow.get(f < 0.4 ? '#ffd36b' : '#ff7a3c'), a.x - s / 2, a.y - s / 2, s, s);
@@ -1513,7 +1522,7 @@ export class ChaosDraw {
         break;
       }
       case 'ball': {
-        const r = p.size ?? 3;
+        const r = (p.size ?? 3) * this.lvK;
         ctx.globalCompositeOperation = 'lighter';
         ctx.drawImage(this.glow.get(col), a.x - r * 3, a.y - r * 3, r * 6, r * 6);
         ctx.globalCompositeOperation = 'source-over';
@@ -1527,6 +1536,7 @@ export class ChaosDraw {
         ctx.save();
         ctx.translate(a.x, a.y);
         ctx.rotate(Math.atan2(a.vy, a.vx));
+        ctx.scale(this.lvK, this.lvK);
         if (LOOK.flat) {
           // 네온 빼기: 몸은 그 무기 색, 어두운 테두리, 머리는 밝게
           ctx.fillStyle = shade(col, 0.35);
@@ -1551,7 +1561,7 @@ export class ChaosDraw {
       }
       case 'arrow': {
         ctx.strokeStyle = col;
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.5 * this.lvK;
         ctx.beginPath();
         ctx.moveTo(a.x - ux * 12, a.y - uy * 12);
         ctx.lineTo(a.x, a.y);
@@ -1573,7 +1583,7 @@ export class ChaosDraw {
         const len = Math.min(16, sp * 0.02);
         if (LOOK.flat) {
           // 네온 빼기: 그 무기 색 탄 + 어두운 테두리 (작은 무기도 보이게 조금 굵게)
-          const wd = (p.dmg ?? 1) >= 3 ? 3.2 : 2.4;
+          const wd = ((p.dmg ?? 1) >= 3 ? 3.2 : 2.4) * this.lvK;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(a.x - ux * len, a.y - uy * len);
@@ -1589,7 +1599,7 @@ export class ChaosDraw {
         }
         ctx.globalCompositeOperation = 'lighter';
         ctx.strokeStyle = rgba(col, 0.9);
-        ctx.lineWidth = (p.dmg ?? 1) >= 3 ? 2.2 : 1.4;
+        ctx.lineWidth = ((p.dmg ?? 1) >= 3 ? 2.2 : 1.4) * this.lvK;
         ctx.beginPath();
         ctx.moveTo(a.x - ux * len, a.y - uy * len);
         ctx.lineTo(a.x, a.y);
@@ -1837,13 +1847,13 @@ export class ChaosDraw {
         const f = clamp((now - s.t0) / BEAM.charge, 0, 1);
         const g = 14 + 40 * f;
         ctx.globalAlpha = 0.45 + 0.55 * f;
-        ctx.drawImage(this.glow.get(col), a.x - g / 2, a.y - g / 2, g, g);
+        if (!this.feelFlat) ctx.drawImage(this.glow.get(col), a.x - g / 2, a.y - g / 2, g, g);
         ctx.globalAlpha = 1;
         for (let i = 0; i < 7; i++) {
           const ph = (this.time * 2.6 + i / 7) % 1;
           const rr = 40 * (1 - ph) * (1 - 0.4 * f) + 3;
           const ang = i * 0.898 + this.time * 3;
-          ctx.fillStyle = rgba(i % 2 ? '#ffffff' : col, 0.9 * ph);
+          ctx.fillStyle = rgba(i % 2 ? this.feelWhite(col) : col, 0.9 * ph);
           ctx.beginPath();
           ctx.arc(a.x + Math.cos(ang) * rr, a.y + Math.sin(ang) * rr, 1.3 + ph, 0, TAU);
           ctx.fill();
@@ -1873,18 +1883,22 @@ export class ChaosDraw {
         // 한 방: 굵게 번쩍이고 금방 가늘어진다. 화면 끝까지
         const f = clamp((now - s.t0) / BEAM.fire, 0, 1);
         const wd = a.r * (3.6 - 2.2 * f);
-        ctx.strokeStyle = rgba(col, 0.75 * (1 - 0.6 * f));
-        ctx.lineWidth = wd;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(s.ex, s.ey);
-        ctx.stroke();
-        ctx.strokeStyle = rgba('#ffffff', 0.95 * (1 - 0.5 * f));
-        ctx.lineWidth = Math.max(1.2, wd * 0.32);
-        ctx.stroke();
+        // 체감 (V) D4: 네온 뺀 판은 흰 심 없이 flatLine
+        if (this.feelFlat) this.flatLine(a.x, a.y, s.ex, s.ey, wd, col, 1 - 0.5 * f);
+        else {
+          ctx.strokeStyle = rgba(col, 0.75 * (1 - 0.6 * f));
+          ctx.lineWidth = wd;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(s.ex, s.ey);
+          ctx.stroke();
+          ctx.strokeStyle = rgba('#ffffff', 0.95 * (1 - 0.5 * f));
+          ctx.lineWidth = Math.max(1.2, wd * 0.32);
+          ctx.stroke();
+        }
         const g = 46 * (1 - 0.5 * f);
         ctx.globalAlpha = 0.9 * (1 - f);
-        ctx.drawImage(this.glow.get(col), a.x - g / 2, a.y - g / 2, g, g);
+        if (!this.feelFlat) ctx.drawImage(this.glow.get(col), a.x - g / 2, a.y - g / 2, g, g);
         ctx.globalAlpha = 1;
         if (now - s.t0 < 0.03) for (let i = 0; i < 10; i++) {
           const k = Math.random();
@@ -1915,14 +1929,14 @@ export class ChaosDraw {
         for (let i = 0; i < 6; i++) pts.push((Math.random() - 0.5) * 2);
         if (this.lnZap.size > 64) this.lnZap.clear();
         this.lnZap.set(a.id, { cd: a.cd, pts, fork: Math.floor(Math.random() * 3) + 2 });
-        if (z) for (let i = 0; i < 6; i++) this.lnSpark(a.tx, a.ty, Math.random() * TAU, TAU, 120, '#e8fbff', 0.22);
+        if (z) for (let i = 0; i < 6; i++) this.lnSpark(a.tx, a.ty, Math.random() * TAU, TAU, 120, this.feelFlat ? col : '#e8fbff', 0.22);
       } else z.cd = a.cd;
       const since = ZAP.tick - a.cd;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       const charge = clamp(since / ZAP.tick, 0, 1);
       ctx.globalAlpha = 0.25 + 0.5 * charge;
-      ctx.drawImage(this.glow.get(col), a.x - 10, a.y - 10, 20, 20);
+      if (!this.feelFlat) ctx.drawImage(this.glow.get(col), a.x - 10, a.y - 10, 20, 20);
       ctx.globalAlpha = 1;
       if (since < ZAP.show) {
         const zz = this.lnZap.get(a.id)!;
@@ -1940,7 +1954,7 @@ export class ChaosDraw {
         };
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        for (const [wd, cc, al] of [[5, col, 0.35], [2.2, col, 0.9], [1, '#ffffff', 1]] as const) {
+        for (const [wd, cc, al] of this.feelFlat ? this.feelLayers(col, 2.2) : ([[5, col, 0.35], [2.2, col, 0.9], [1, '#ffffff', 1]] as const)) {
           ctx.strokeStyle = rgba(cc, al * (1 - f));
           ctx.lineWidth = wd;
           ctx.beginPath();
@@ -1956,7 +1970,7 @@ export class ChaosDraw {
           ctx.stroke();
         }
         ctx.globalAlpha = 0.9 * (1 - f);
-        ctx.drawImage(this.glow.get(col), a.tx - 14, a.ty - 14, 28, 28);
+        if (!this.feelFlat) ctx.drawImage(this.glow.get(col), a.tx - 14, a.ty - 14, 28, 28);
         ctx.globalAlpha = 1;
         // 오래 붙어 세진 배율 (예전처럼)
         if (a.m >= 2) {
@@ -2118,7 +2132,7 @@ export class ChaosDraw {
         const cx = s.x + dx / 2 - dy * bend;
         const cy = s.y + dy / 2 + dx * bend;
         const at = (k: number) => [(1 - k) * (1 - k) * s.x + 2 * (1 - k) * k * cx + k * k * p.x, (1 - k) * (1 - k) * s.y + 2 * (1 - k) * k * cy + k * k * p.y];
-        for (const [wd, cc, al] of [[4, col, 0.3], [1.4, '#ffffff', 0.85]] as const) {
+        for (const [wd, cc, al] of this.feelFlat ? this.feelLayers(col, 1.8) : ([[4, col, 0.3], [1.4, '#ffffff', 0.85]] as const)) {
           ctx.strokeStyle = rgba(cc, al * fade * thin);
           ctx.lineWidth = wd * thin;
           ctx.beginPath();
@@ -2132,7 +2146,7 @@ export class ChaosDraw {
         const [hx, hy] = at(reach);
         const g = reach < 1 ? 14 : 22 * fade;
         ctx.globalAlpha = 0.9 * fade;
-        ctx.drawImage(this.glow.get(col), hx - g / 2, hy - g / 2, g, g);
+        if (!this.feelFlat) ctx.drawImage(this.glow.get(col), hx - g / 2, hy - g / 2, g, g);
         ctx.globalAlpha = 1;
       });
     }
@@ -2147,7 +2161,7 @@ export class ChaosDraw {
     this.lnSparks = this.lnSparks.filter((p) => p.t < p.life);
     for (const p of this.lnSparks) {
       const k = 1 - p.t / p.life;
-      ctx.strokeStyle = rgba(k > 0.6 ? '#ffffff' : p.col, 0.95 * k);
+      ctx.strokeStyle = rgba(k > 0.6 ? this.feelWhite(p.col) : p.col, 0.95 * k);
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
@@ -2220,13 +2234,13 @@ export class ChaosDraw {
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = on ? 0.95 : 0.4;
       const s = 26 + 22 * g;
-      ctx.drawImage(this.glow.get(on ? '#ffffff' : col), a.x - s / 2, a.y - s / 2, s, s);
+      if (!this.feelFlat) ctx.drawImage(this.glow.get(on ? '#ffffff' : col), a.x - s / 2, a.y - s / 2, s, s);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       ctx.beginPath();
       ctx.arc(a.x, a.y, Math.max(8, a.r * (0.35 + 0.65 * g)), 0, TAU);
-      ctx.strokeStyle = rgba(on ? '#ffffff' : col, 0.85);
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = this.fxOld ? rgba(on ? '#ffffff' : col, 0.85) : rgba(col, on ? 0.95 : 0.5);
+      ctx.lineWidth = this.fxOld ? 2 : on ? 3 : 2;
       ctx.stroke();
       this.icon(em, a.x, a.y, 19 * (1 + 0.35 * g), false, (on ? 1 : -1) * 0.12 * g);
       return;
@@ -2260,7 +2274,7 @@ export class ChaosDraw {
     const rot = this.time * 5 + a.id;
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 0.18 + 0.12 * k;
-    ctx.drawImage(this.glow.get(col), a.x - a.r, a.y - a.r, a.r * 2, a.r * 2);
+    if (!this.feelFlat) ctx.drawImage(this.glow.get(col), a.x - a.r, a.y - a.r, a.r * 2, a.r * 2);
     ctx.globalAlpha = 1;
     // 나선 팔: 바깥에서 안으로 감긴다
     for (let i = 0; i < 3; i++) {
@@ -2299,7 +2313,7 @@ export class ChaosDraw {
     ctx.strokeStyle = hot > 0 ? rgba('#ffffff', 0.6 + 0.4 * hot) : rgba(col, 0.9);
     ctx.lineWidth = 2 + 2 * hot;
     ctx.stroke();
-    if (hot > 0) {
+    if (hot > 0 && !this.feelFlat) {
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.7 * hot;
       const s = 30 + 30 * hot;
@@ -2316,7 +2330,7 @@ export class ChaosDraw {
       case RING.wave: {
         // 음파 3겹: 맞히는 고리(굵게 · 물결) 뒤로 메아리 둘. 처음엔 울림통에서 번쩍
         ctx.globalCompositeOperation = 'lighter';
-        if (a.t < 0.09) {
+        if (a.t < 0.09 && !this.feelFlat) {
           ctx.globalAlpha = 0.8 * (1 - a.t / 0.09);
           ctx.drawImage(this.glow.get(col), a.x - 22, a.y - 22, 44, 44);
         }
@@ -2329,7 +2343,7 @@ export class ChaosDraw {
           const lead = i === 0;
           ctx.globalAlpha = (lead ? 0.95 : i === 1 ? 0.5 : 0.28) * fade;
           ctx.strokeStyle = col;
-          ctx.lineWidth = lead ? 3.2 : 1.8;
+          ctx.lineWidth = (lead ? 3.2 : 1.8) * this.lvK;
           ctx.beginPath();
           if (lead) {
             const amp = 1.6 * (1 - waveFront(ti) * 0.5);
@@ -2401,10 +2415,10 @@ export class ChaosDraw {
         const hx = a.x;
         const hy = a.y - Math.sin(Math.PI * k) * H;
         ctx.beginPath();
-        ctx.arc(hx, hy, 4, 0, TAU);
+        ctx.arc(hx, hy, 4 * this.lvK, 0, TAU);
         ctx.fillStyle = rgba(col, 1);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+        ctx.strokeStyle = this.feelFlat ? rgba(shade(col, 0.38), 0.9) : 'rgba(255,255,255,0.8)';
         ctx.lineWidth = 1;
         ctx.stroke();
         break;
@@ -2416,7 +2430,7 @@ export class ChaosDraw {
           const f = 1 - a.t / 0.08;
           ctx.globalAlpha = 0.75 * f;
           const s = a.r * 1.4;
-          ctx.drawImage(this.glow.get('#ffffff'), a.x - s / 2, a.y - s / 2, s, s);
+          if (!this.feelFlat) ctx.drawImage(this.glow.get('#ffffff'), a.x - s / 2, a.y - s / 2, s, s);
           ctx.strokeStyle = rgba(col, 0.9 * f);
           ctx.lineWidth = 2;
           ctx.beginPath();
@@ -2434,7 +2448,7 @@ export class ChaosDraw {
           const R = a.r * (0.25 + 0.95 * easeOutCubic(u));
           ctx.globalAlpha = (j ? 0.6 : 0.95) * (1 - u);
           ctx.strokeStyle = col;
-          ctx.lineWidth = (j ? 2 : 4.5) * (1 - u) + 0.8;
+          ctx.lineWidth = ((j ? 2 : 4.5) * (1 - u) + 0.8) * this.lvK;
           ctx.beginPath();
           ctx.arc(a.x, a.y, R, 0, TAU);
           ctx.stroke();
@@ -2469,17 +2483,18 @@ export class ChaosDraw {
         ctx.fill();
         const open = a.t > TAPFX.sweep ? (a.t - TAPFX.sweep) * 26 : 0;
         const core = ctx.createLinearGradient(x0, 0, tip, 0);
-        core.addColorStop(0, rgba('#ffffff', 0.15 * fade));
-        core.addColorStop(1, rgba('#ffffff', 0.95 * fade));
+        const cw = this.feelFlat ? col : '#ffffff';
+        core.addColorStop(0, rgba(cw, 0.15 * fade));
+        core.addColorStop(1, rgba(cw, 0.95 * fade));
         ctx.strokeStyle = core;
-        ctx.lineWidth = open > 0 ? 1.4 : 2.2;
+        ctx.lineWidth = (open > 0 ? 1.4 : 2.2) * this.lvK;
         ctx.beginPath();
         for (const off of open > 0 ? [-open, open] : [0]) {
           ctx.moveTo(x0, yAt(x0) + off);
           ctx.lineTo(tip, yAt(tip) + off);
         }
         ctx.stroke();
-        if (u < 1) {
+        if (u < 1 && !this.feelFlat) {
           ctx.globalAlpha = 0.9;
           ctx.drawImage(this.glow.get(col), tip - 16, yAt(tip) - 16, 32, 32);
           ctx.globalAlpha = 1;
@@ -2943,7 +2958,7 @@ export class ChaosDraw {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(rot);
-    ctx.scale(sx, sy);
+    ctx.scale(sx * this.lvK, sy * this.lvK);
     ctx.globalAlpha = alpha;
     ctx.drawImage(this.emoji.get(e, this.tint), -size / 2, -size / 2, size, size);
     ctx.restore();
@@ -3107,7 +3122,139 @@ export class ChaosDraw {
     }
     this.sprite(key, FW / 2, a.y + sweepWave(FW / 2, a.t) - 3 + Math.sin(this.time * 6) * 2, 28, Math.sin(this.time * 3) * 0.12);
   }
+
+  // ─── 체감 (V): 세진 게 눈에 보이게 (docs/design/feel-meeting.md · data/feel-v.ts). 전 모습(fxOld)이면 예전 그대로 ─────────
+
+  /** 네온 뺀 판의 지금 모습: 둘레 빛 원판 · 흰 심 · 흰 번쩍을 안 그린다 (fxOld 는 drawActors 가 정함) */
+  private get feelFlat(): boolean {
+    return LOOK.flat && !this.fxOld;
+  }
+  /** drawUnder 처럼 drawActors 보다 먼저 그리는 곳 */
+  private feelFlatW(w: World): boolean {
+    return LOOK.flat && !w.config.fxOld;
+  }
+  /** 흰 심 · 흰 불똥 대신: 네온 뺀 판은 그 색을 옅게 (흰색 아님) */
+  private feelWhite(col: string): string {
+    return this.feelFlat ? mixHex(col, '#ffffff', 0.35) : '#ffffff';
+  }
+  /** 흰 심 줄 대신 flatLine 결 (어두운 테두리 + 그 색 + 옅은 속): [굵기, 색, 알파] */
+  private feelLayers(col: string, w: number): [number, string, number][] {
+    return [[w + 2.4, shade(col, 0.38), 0.85], [w, col, 0.95], [Math.max(0.8, w * 0.35), mixHex(col, '#ffffff', 0.35), 0.9]];
+  }
+
+  /** 지금 그리는 물체의 레벨 크기 (actor() 가 잠깐 정하고 icon · sprite · 탄 굵기 · 고리 굵기가 곱한다, 밖에선 1) */
+  private lvK = 1;
+  /** 이번 그림에서 무기(몸)마다 레벨 크기 */
+  private readonly lvKs = new Map<string, number>();
+
+  /**
+   * 레벨 = 크기 ×(1 + 0.1·(L−1)): 점 같은 탄 · 소환수 · 던진 것 · 회전체 · 낙하물 그림과 예광탄 · 고리 굵기 (판정 크기는 그대로).
+   * 장판 · 소용돌이 · 기둥 · 줄기 · 넓은 물결은 뺀다. 합친 몸은 등급 (안에 든 무기 중 가장 낮은 레벨)
+   */
+  private lvScale(a: Actor): number {
+    if (this.fxOld || !a.src || !LV_KINDS.has(a.kind) || (a.kind === 'sweep' && a.r >= 50)) return 1;
+    let k = this.lvKs.get(a.src);
+    if (k === undefined) {
+      const c = this.lnChaos!;
+      const root = c.rootOf(a.src);
+      const L = c.fusion.kids.has(root) ? c.gradeOf(root) : c.lv(a.src);
+      k = 1 + FEEL_V.lvSize * (Math.max(1, L) - 1);
+      this.lvKs.set(a.src, k);
+    }
+    return k;
+  }
+
+  /**
+   * 받침 레벨 고리 (1.6px 점 대신): 무기 색 고리를 레벨 수만큼 칸으로 나눈다, Lv5 는 바깥 고리 한 겹 더.
+   * 합친 몸은 안에 든 무기 수만큼 칸 (등급 5 면 겹고리)
+   */
+  private lvRing(w: World, id: string, x: number, y: number, col: string): void {
+    const c = w.chaos!;
+    const ctx = this.ctx;
+    const R = FEEL_V.ring;
+    const body = c.fusion.kids.has(id);
+    const L = body ? c.gradeOf(id) : w.augments.stacks(id);
+    const n = Math.max(1, body ? c.bodyMembers(id).length : L);
+    ctx.beginPath();
+    ctx.arc(x, y, R.r, 0, TAU);
+    ctx.fillStyle = rgba(col, 0.16);
+    ctx.fill();
+    const seg = TAU / n;
+    const gap = n > 1 ? Math.min(R.gap, seg * 0.35) : 0;
+    ctx.lineCap = 'butt';
+    for (const [lw, cc] of [[R.w + 2, shade(col, 0.38)], [R.w, col]] as const) {
+      ctx.strokeStyle = cc;
+      ctx.lineWidth = lw;
+      for (let i = 0; i < n; i++) {
+        const a0 = -Math.PI / 2 + i * seg + gap / 2;
+        ctx.beginPath();
+        ctx.arc(x, y, R.r, a0, a0 + seg - gap);
+        ctx.stroke();
+      }
+      if (L >= 5) {
+        ctx.lineWidth = lw - 1;
+        ctx.beginPath();
+        // 합친 몸은 공명 게이지(반지름 18) 바깥에
+        ctx.arc(x, y, R.r + R.outer + (body ? R.bodyOuter : 0), 0, TAU);
+        ctx.stroke();
+      }
+    }
+  }
+
+  /** 레벨 업 글: 다음 카드가 기다리면(고르자마자 또 카드) 띄우지 않는다 (곧 덮이니까) */
+  private readonly feelSeen = new WeakSet<object>();
+  private feelUpQueued(w: World): void {
+    const queued = w.phase === 'choosing' || w.pendingOffers > 0;
+    for (const u of this.upPops) {
+      if (this.feelSeen.has(u)) continue;
+      this.feelSeen.add(u);
+      if (!queued) continue;
+      u.t = 99;
+      if (this.upFocus?.id === u.id) this.upFocus = null;
+    }
+    this.upPops = this.upPops.filter((u) => u.t < 1.8);
+  }
+
+  /** 받침이 없는 손공격: 탭 안내 위에 */
+  private feelHandAt(spec: WeaponSpec | undefined): { x: number; y: number; wall: number } | undefined {
+    return spec?.cat === 'hand' ? { x: FW / 2, y: FEEL_V.handMountY, wall: 0 } : undefined;
+  }
+
+  /** 레벨 업 효과를 전 → 후 수치로 ("한 방 22 → 28", "한 번에 탄 1 → 2", "쿨다운 0.80 → 0.70초") */
+  private feelUpText(w: World, id: string, L: number): string {
+    const spec = ARMS[id];
+    const step = spec?.up[L - 2];
+    if (!spec || !step) return '';
+    const keys = Object.keys(step.d) as (keyof typeof step.d)[];
+    if (keys.length === 0) return step.label;
+    const c = w.chaos!;
+    const now = effective(spec, L).p as Record<string, number | undefined>;
+    const parts = step.label.split(' · ');
+    const num = (v: number) => (Math.abs(v) >= 10 || Number.isInteger(v) ? String(Math.round(v)) : v.toFixed(1));
+    const out = keys.map((k, i) => {
+      const part = parts[Math.min(i, parts.length - 1)];
+      const name = part.replace(/ [+-][^ ]*$/, '');
+      const v = step.d[k]!;
+      if (k === 'dmg') {
+        const hit = (spec.p.dmg ?? spec.p.dps ?? 1) * w.stats.tapDamage * c.dmgMul(spec);
+        return `${name === '피해' ? '한 방' : name} ${num(hit / (1 + v))} → ${num(hit)}`;
+      }
+      if (k === 'cd') {
+        const cd = c.cooldownOf(id);
+        return `쿨다운 ${(cd / v).toFixed(2)} → ${cd.toFixed(2)}초`;
+      }
+      if (k === 'spread' || k === 'speed' || name === part) return part;
+      const after = now[k] ?? 0;
+      if (after >= 99) return part;
+      const unit = k === 'ttl' || k === 'freeze' ? '초' : '';
+      return `${name} ${num(after - v)} → ${num(after)}${unit}`;
+    });
+    return out.join(' · ');
+  }
 }
+
+/** 체감 (V): 레벨 = 크기에 드는 물체 (data/feel-v.ts lvSize) */
+const LV_KINDS: ReadonlySet<string> = new Set(['bullet', 'thrown', 'tossed', 'shell', 'banana', 'bananaBit', 'fireball', 'walker', 'stamp', 'drone', 'saw', 'swarm', 'soul', 'faller', 'meteor', 'sweep', 'trap', 'post', 'ring']);
 
 /** 다듬은 낙하물 · 벼락을 지난 그림에서 본 모습 (look 0 = 벼락) */
 interface SkySeen {

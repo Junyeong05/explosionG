@@ -1,6 +1,7 @@
 import { CappedList } from '../../core/pool';
 import { TAU, easeOutCubic } from '../../core/math';
 import { LOOK, rgba, shade } from '../palette';
+import { FEEL_V } from '../../data/feel-v';
 
 /**
  * 연출 전용 효과들. 전부 고정 용량(CappedList)이라 후반에 폭발이 수백 개 터져도 메모리·그리기 비용이 상한을 넘지 않는다.
@@ -200,10 +201,15 @@ interface DamageNumber {
   t: number;
   crit: boolean;
   color: string;
+  /** 글자 크기 (px). 0 = 예전 (11 · 치명 15) — 체감 (V): 한 방이 클수록 크게 */
+  size: number;
 }
 
 const NUMBER_LIFE = 0.65;
 const MERGE_WINDOW = 0.15;
+/** 체감 (V): 이 크기(px)보다 큰 숫자는 동시에 BIG_MAX 개까지 (data/feel-v.ts num) */
+const BIG_MIN = FEEL_V.num.min;
+const BIG_MAX = FEEL_V.num.big;
 const MERGE_DIST2 = 26 * 26;
 
 /** 피해 숫자 합치기: 가까운 곳에서 짧은 시간 안에 난 피해는 숫자 하나로 (기획서 성능 항목) */
@@ -211,11 +217,19 @@ export class DamageNumbers {
   private readonly list: CappedList<DamageNumber>;
 
   constructor(capacity: number) {
-    this.list = new CappedList(capacity, () => ({ alive: false, x: 0, y: 0, value: 0, t: 0, crit: false, color: '' }));
+    this.list = new CappedList(capacity, () => ({ alive: false, x: 0, y: 0, value: 0, t: 0, crit: false, color: '', size: 0 }));
   }
 
-  /** color: 낸 무기 갈래 색 (도파민 모드, 비면 흰색). 색이 다른 숫자끼리는 안 합친다 */
-  add(x: number, y: number, value: number, crit: boolean, color = ''): void {
+  /**
+   * color: 낸 무기 갈래 색 (도파민 모드, 비면 흰색). 색이 다른 숫자끼리는 안 합친다.
+   * size: 글자 크기 (0 = 예전). 큰 숫자(BIG_MIN 보다 큰 것)는 동시에 BIG_MAX 개까지, 넘치면 작게
+   */
+  add(x: number, y: number, value: number, crit: boolean, color = '', size = 0): void {
+    if (size > BIG_MIN) {
+      let big = 0;
+      for (const n of this.list.items) if (n.alive && n.size > BIG_MIN) big++;
+      if (big >= BIG_MAX) size = BIG_MIN;
+    }
     for (const n of this.list.items) {
       if (!n.alive || n.t > MERGE_WINDOW || n.color !== color) continue;
       const dx = n.x - x;
@@ -223,11 +237,12 @@ export class DamageNumbers {
       if (dx * dx + dy * dy <= MERGE_DIST2) {
         n.value += value;
         n.crit ||= crit;
+        n.size = Math.max(n.size, size);
         return;
       }
     }
     const n = this.list.spawn();
-    n.x = x; n.y = y; n.value = value; n.t = 0; n.crit = crit; n.color = color;
+    n.x = x; n.y = y; n.value = value; n.t = 0; n.crit = crit; n.color = color; n.size = size;
   }
 
   update(dt: number): void {
@@ -247,7 +262,7 @@ export class DamageNumbers {
       if (!n.alive) continue;
       const p = n.t / NUMBER_LIFE;
       ctx.globalAlpha = p < 0.7 ? 1 : 1 - (p - 0.7) / 0.3;
-      ctx.font = n.crit ? `900 15px ${font}` : `800 11px ${font}`;
+      ctx.font = n.size > 0 ? `${n.crit || n.size > BIG_MIN ? 900 : 800} ${Math.round(n.crit ? Math.max(15, n.size) : n.size)}px ${font}` : n.crit ? `900 15px ${font}` : `800 11px ${font}`;
       const y = n.y - 22 * easeOutCubic(p);
       const text = String(Math.max(1, Math.round(n.value)));
       ctx.strokeText(text, n.x, y);

@@ -399,6 +399,8 @@ export class World implements SimApi {
     this.offer = null;
     this.phase = 'playing';
     this.emit({ type: 'augment', id, rarity: def.rarity });
+    // 체감 (V): 레벨 업한 무기는 바로 쏜다 (다음 카드가 기다리면 안 함)
+    this.chaos?.feelPicked(id, this.offerQueue.length > 0);
   }
 
   private reroll(): void {
