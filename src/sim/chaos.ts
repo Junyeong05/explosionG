@@ -11,6 +11,7 @@ import { V3, keepOf } from '../data/combineV3';
 import { CAT4, OFFER5, V5, fuseId, fuseName, kind4, parseFuse, reactName } from '../data/combineV4';
 import { GATE, GRADE_MUL, gated, type FuseRule } from '../data/fuseRules';
 import { clamp, dist2 } from '../core/math';
+import { BEAM, SAW, SPELL, SWARM, ZAP, type BeamCharge, type BeamSweep, type Flock, type FlockMember, type SawSeek, type SpellFx } from '../data/fx-lines';
 import type { Shot } from './exp';
 import type { Enemy, OfferKind } from './types';
 import type { World } from './World';
@@ -1640,10 +1641,16 @@ export class Chaos {
       case 'saw': {
         const t = this.pickTarget('random', mount, range);
         if (!t) return false;
+        const old = !!w.config.fxOld;
         for (let i = 0; i < (p.count ?? 1) + this.extra; i++) {
-          const ang = Math.atan2(t.y - from.y, t.x - from.x) + i * 0.6;
+          // 다듬기 2차: 0.1초 간격 · ±20° 로 흩어 던지고, 날며 안 벤 가까운 적을 쫓다 끝에 돌아온다 (sawSteer)
+          const ang = Math.atan2(t.y - from.y, t.x - from.x) + (old ? i * 0.6 : w.rng.range(-SAW.spread, SAW.spread));
           const speed = p.speed ?? 260;
           const sw = this.add('saw', from.x, from.y - 10, { vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, ttl: (p.ttl ?? 5) * this.durMul, p, dmg: (p.dmg ?? 1.5) * D, hits: true, r: range });
+          if (sw && !old) {
+            sw.t = -i * SAW.gap;
+            this.sawLaunch(sw);
+          }
           if (sw && this.fusion.active && this.fusion.has(spec.id)) this.fusion.shot(spec.id, sw);
         }
         return true;
@@ -1715,6 +1722,7 @@ export class Chaos {
             }
             this.lastSpell = pool;
             w.emit({ type: 'shake', power: 0.2 });
+            if (!w.config.fxOld) this.noteSpell('stop', pool, [], dur, range);
             break;
           case 'poly':
           case 'charm': {
@@ -1728,6 +1736,7 @@ export class Chaos {
               else e.charm = dur;
               this.add('ring', e.x, e.y, { ttl: 0.4, r: 16, emoji: p.spell === 'poly' ? '#b4a0ff' : '#ff6fb5' });
             }
+            if (!w.config.fxOld) this.noteSpell(p.spell, picks, [], dur, range);
             break;
           }
           case 'recall': {
@@ -1742,6 +1751,7 @@ export class Chaos {
               e.y = w.rng.range(40, 120);
               this.add('ring', e.x, e.y, { ttl: 0.4, r: 18, emoji: '#9fd8ff' });
             }
+            if (!w.config.fxOld) this.noteSpell('recall', picks, [], dur, range);
             break;
           }
           case 'clone': {
@@ -1751,16 +1761,20 @@ export class Chaos {
               return c !== 'passive' && c !== 'magic' && c !== 'hand' && !this.parent.has(id) && (this.cloned.get(id) ?? -1) < w.time;
             });
             if (mine.length === 0) return false;
+            const got: string[] = [];
             for (let i = 0; i < n && mine.length > 0; i++) {
               const id = mine.splice(w.rng.int(mine.length), 1)[0];
               this.cloned.set(id, w.time + dur);
               this.cooldowns.set(id, 0);
+              got.push(id);
             }
+            if (!w.config.fxOld) this.noteSpell('clone', [], got, dur, range);
             break;
           }
           case 'haste':
             // 가속: dur 초 동안 모든 무기 쿨다운 ×0.6
             this.hasteUntil = w.time + dur;
+            if (!w.config.fxOld) this.noteSpell('haste', [], [...this.mounts.keys()].filter((id) => ARMS[id]?.cat !== 'magic'), dur, range);
             break;
           default:
             return false;
@@ -1800,6 +1814,8 @@ export class Chaos {
         if (a) {
           a.target = t;
           a.src = spec.id;
+          // 다듬기 2차: k 마리가 시차 · 부채꼴로 흩어져 각자 쫓고, 적 위에서 구름이 된다 (stepFlock)
+          if (!w.config.fxOld) this.flockLaunch(a, k, p, t);
           if (this.fusion.active && this.fusion.has(spec.id)) this.fusion.shot(spec.id, a);
         }
         return true;
@@ -2365,6 +2381,9 @@ export class Chaos {
           a.y = m.y - (a.dir === -1 ? 10 : 0);
         }
         const mini = (a.tag & TAG_MINI) !== 0;
+        const old = !!w.config.fxOld;
+        // 다듬기 2차: 쿨 2초+ 광선은 충전 → 화면 끝까지 꿰뚫는 한 방
+        if (!old && !mini && a.dir !== -1 && spec.kind === 'beam' && spec.cd >= BEAM.chargeCd) return this.stepChargeBeam(a, spec, m);
         // 실린 줄기는 열린 자리에 머물러 그 둘레(160)만 본다
         const from = m ?? { x: a.x, y: a.y, wall: 0 };
         const range = mini ? 160 : this.rangeOf(spec);
@@ -2382,10 +2401,14 @@ export class Chaos {
           } else t = this.pickTarget('strong', from, range);
           a.target = t;
           if (t && this.fusion.active && this.fusion.has(a.src)) this.fusion.rayRetarget(a.src, a);
+          // 다듬기 2차: 빛은 끝점이 새 표적으로 쓸고 가고, 번개는 방전 박자를 줄기마다 조금씩 어긋나게
+          if (t && !old && a.dir !== -1) this.beamSweepStart(a);
+          if (t && !old && a.dir === -1 && a.cd <= 0) a.cd = w.rng.range(0, ZAP.phase);
         }
         if (!t) return true;
         a.tx = t.x;
         a.ty = t.y;
+        if (!old && a.dir !== -1) this.beamSweepStep(a, t);
         a.n += dt;
         if (a.dir !== -1) {
           this.aim.set(a.src, Math.atan2(t.y - a.y, t.x - a.x));
@@ -2393,11 +2416,13 @@ export class Chaos {
         }
         a.cd -= dt;
         if (a.cd <= 0) {
-          a.cd = 0.1;
+          // 다듬기 2차: 번개는 늘 붙은 촉수 대신 ZAP.tick 마다 한 번 방전 (그동안 피해를 모아서)
+          const tick = !old && a.dir === -1 ? ZAP.tick : 0.1;
+          a.cd = tick;
           const p = this.eff(spec).p;
           const ramp = Math.min(C.rayRampMax, 1 + C.rayRampPerSec * a.n);
           a.m = ramp;
-          const dmg = ((p.dmg ?? 2) * this.D * this.dmgMul(spec) / Math.max(0.3, this.cooldownOf(a.src))) * 0.1 * 0.5 * ramp * (mini ? a.dmg : 1);
+          const dmg = ((p.dmg ?? 2) * this.D * this.dmgMul(spec) / Math.max(0.3, this.cooldownOf(a.src))) * tick * 0.5 * ramp * (mini ? a.dmg : 1);
           if (this.fusion.mode === 3 && this.fusion.has(a.src)) {
             this.hit(t, dmg * V3.keepA, p, w.newChain(1));
             if (!t.dead) this.fusion.act3(a.src, t.x, t.y, t, null, ramp);
@@ -2405,7 +2430,7 @@ export class Chaos {
             this.hit(t, dmg, p, w.newChain(1));
             if (this.fusion.mode === 4 && this.fusion.has(a.src) && !t.dead) this.fusion.act4(a.src, t.x, t.y, t, a, { kind: 'line', x1: a.x, y1: a.y, x2: t.x, y2: t.y });
           }
-          if (p.chain && a.n < 0.1) this.chainZap(t, p.chain, dmg);
+          if (p.chain && a.n < tick) this.chainZap(t, p.chain, dmg);
           if (this.fusion.active && this.fusion.has(a.src) && !t.dead) this.fusion.ray(a.src, a, t, ramp);
           // 나르는 줄기 (특수): 같은 적에 붙어 배율이 0.5 오를 때마다 (×1.5·×2·…·×4), ×4 뒤로는 1.2초마다 붙은 적 자리에서 연다
           if (this.carried.has(a.src)) {
@@ -2414,7 +2439,7 @@ export class Chaos {
               a.left = lvl;
               this.carry(a.src, t.x, t.y);
             } else if (ramp >= C.rayRampMax) {
-              a.trail += 0.1;
+              a.trail += tick;
               if (a.trail >= 1.2) {
                 a.trail = 0;
                 this.carry(a.src, t.x, t.y);
@@ -2474,6 +2499,12 @@ export class Chaos {
         return false;
       }
       case 'swarm': {
+        // 다듬기 2차: 무기 자리에서 막 나온 떼는 한 마리씩 날아가는 중 (다 닿으면 구름)
+        const fl = this.fxLines.flock.get(a.id);
+        if (fl && fl.formed < 0) {
+          this.stepFlock(a, fl, dt);
+          return true;
+        }
         // 구름: 몰린 곳으로 흘러가 덮은 적을 0.25초마다 갉는다
         const p = a.p ?? {};
         let t = a.target && !a.target.dead && this.visible(a.target) ? a.target : null;
@@ -2565,15 +2596,18 @@ export class Chaos {
         return inside;
       }
       case 'saw': {
+        // 다듬기 2차: 던진 회전체는 쫓고 돌아온다 (합성이 궤도에 묶은 것 · v2 짝 규칙이 모는 것은 빼고)
+        const sv = a.tag & TAG_ORBIT || (this.fusion.mode === 2 && this.fusion.has(a.src)) ? undefined : this.fxLines.saw.get(a.id);
+        if (sv) this.sawSteer(a, sv, dt);
         a.x += a.vx * dt;
         a.y += a.vy * dt;
         let bounced = false;
-        if ((a.x < 10 && a.vx < 0) || (a.x > W - 10 && a.vx > 0)) {
+        if (!sv?.back && ((a.x < 10 && a.vx < 0) || (a.x > W - 10 && a.vx > 0))) {
           a.vx = -a.vx;
           bounced = true;
         }
         const top = LINE - a.r;
-        if ((a.y < top && a.vy < 0) || (a.y > LINE - 10 && a.vy > 0)) {
+        if (!sv?.back && ((a.y < top && a.vy < 0) || (a.y > LINE - 10 && a.vy > 0))) {
           a.vy = -a.vy;
           bounced = true;
         }
@@ -2585,7 +2619,10 @@ export class Chaos {
         }
         for (const e of w.enemiesNear(a.x, a.y, 14)) {
           if (a.hits!.has(e.id)) continue;
+          // 쫓는 회전체는 벤 적을 SAW.recut 초 동안 다시 안 벤다 (한 적 둘레를 맴돌며 갈지 않게)
+          if (sv && w.time - (sv.cut.get(e.id) ?? -99) < SAW.recut) continue;
           a.hits!.add(e.id);
+          sv?.cut.set(e.id, w.time);
           if (this.fusion.mode === 3 && this.fusion.has(a.src)) {
             this.fusion.act3(a.src, e.x, e.y, e, a);
             continue;
@@ -2595,6 +2632,8 @@ export class Chaos {
           this.carry(a.src, e.x, e.y);
           if (this.fusion.active && this.fusion.has(a.src)) this.fusion.hit(a.src, e, e.x, e.y, a);
         }
+        // 돌아와 자리에 닿으면 끝
+        if (sv?.back && dist2(a.x, a.y, sv.hx, sv.hy) < 14 * 14) return false;
         return true;
       }
       case 'vortex': {
@@ -3394,5 +3433,308 @@ export class Chaos {
 
   private randomPoint(range: number): { x: number; y: number } {
     return { x: this.w.rng.range(40, this.w.field.width - 40), y: this.w.rng.range(this.LINE - range, this.LINE - 30) };
+  }
+
+  // ─── 무기 다듬기 2차 (줄 · 날붙이 · 떼 · 주문, data/fx-lines.ts) ──────────────
+  // 물체 id 별 상태 (그리기도 읽는다). fxOld 면 비어 있다
+
+  readonly fxLines = {
+    charge: new Map<number, BeamCharge>(),
+    sweep: new Map<number, BeamSweep>(),
+    saw: new Map<number, SawSeek>(),
+    flock: new Map<number, Flock>(),
+    spells: [] as SpellFx[],
+  };
+
+  /** 사라진 물체의 상태를 걷는다 (새로 넣을 때 가끔) */
+  private fxLinesGc(map: Map<number, unknown>): void {
+    if (map.size < 48) return;
+    const live = new Set<number>();
+    for (const a of this.actors) live.add(a.id);
+    for (const id of [...map.keys()]) if (!live.has(id)) map.delete(id);
+  }
+
+  /** 쿨 2초+ 광선: 쉼 → 충전 (빛이 모이고 조준선이 깜박) → 화면 끝까지 한 방 → 쉼 */
+  private stepChargeBeam(a: Actor, spec: WeaponSpec, m: Mount | undefined): boolean {
+    const w = this.w;
+    let s = this.fxLines.charge.get(a.id);
+    if (!s) {
+      this.fxLinesGc(this.fxLines.charge);
+      s = { ph: 0, t0: w.time, next: w.time, ang: -Math.PI / 2, ex: a.x, ey: a.y };
+      this.fxLines.charge.set(a.id, s);
+    }
+    a.m = 1;
+    const from = m ?? { x: a.x, y: a.y, wall: 0 };
+    const range = this.rangeOf(spec);
+    const ok = (e: Enemy | null): e is Enemy => !!e && !e.dead && this.visible(e) && dist2(a.x, a.y, e.x, e.y) <= range * range;
+    if (s.ph === 0) {
+      // 쉬는 동안도 표적을 겨누고 있다 (무기가 따라 돈다)
+      const t = ok(a.target) ? a.target : this.pickTarget('strong', from, range);
+      a.target = t;
+      if (t) this.aim.set(a.src, Math.atan2(t.y - a.y, t.x - a.x));
+      if (w.time < s.next) return true;
+      if (!t) {
+        s.next = w.time + 0.1;
+        return true;
+      }
+      s.ph = 1;
+      s.t0 = w.time;
+      if (this.fusion.active && this.fusion.has(a.src)) this.fusion.rayRetarget(a.src, a);
+    }
+    if (s.ph === 1) {
+      const t = ok(a.target) ? a.target : this.pickTarget('strong', from, range);
+      a.target = t;
+      if (!t) {
+        s.ph = 0;
+        s.next = w.time + 0.1;
+        return true;
+      }
+      a.tx = t.x;
+      a.ty = t.y;
+      s.ang = Math.atan2(t.y - a.y, t.x - a.x);
+      this.aim.set(a.src, s.ang);
+      this.firedAt.set(a.src, w.time);
+      if (w.time - s.t0 >= BEAM.charge) {
+        this.fireChargeBeam(a, spec, s);
+        s.ph = 2;
+        s.t0 = w.time;
+      }
+      return true;
+    }
+    // 발사 중: 그리기만 (피해는 쏜 순간)
+    this.aim.set(a.src, s.ang);
+    this.firedAt.set(a.src, w.time);
+    if (w.time - s.t0 >= BEAM.fire) s.ph = 0;
+    return true;
+  }
+
+  /** 화면 끝까지 꿰뚫는 한 방: 줄 위 적마다 한 번 (가까운 순서로, 꿰뚫을수록 약하게), 밀어낸다 */
+  private fireChargeBeam(a: Actor, spec: WeaponSpec, s: BeamCharge): void {
+    const w = this.w;
+    const p = this.eff(spec).p;
+    const ca = Math.cos(s.ang);
+    const sa = Math.sin(s.ang);
+    // 화면(0..W, 0..방어선) 끝까지의 길이
+    const W = w.field.width;
+    let len = 900;
+    if (ca > 1e-6) len = Math.min(len, (W - a.x) / ca);
+    else if (ca < -1e-6) len = Math.min(len, -a.x / ca);
+    if (sa < -1e-6) len = Math.min(len, -a.y / sa);
+    else if (sa > 1e-6) len = Math.min(len, (this.LINE - a.y) / sa);
+    const half = (p.width ?? 3) * BEAM.hitW;
+    const on: { e: Enemy; d: number }[] = [];
+    for (const e of w.enemies) {
+      if (!this.visible(e)) continue;
+      const dx = e.x - a.x;
+      const dy = e.y - a.y;
+      const along = dx * ca + dy * sa;
+      if (along < 0 || along > len + e.radius) continue;
+      if (Math.abs(dy * ca - dx * sa) > half + e.radius) continue;
+      on.push({ e, d: along });
+    }
+    on.sort((x, y) => x.d - y.d);
+    // 화면 끝까지 전부 (관통 수는 줄기 때도 안 썼다)
+    const hits = on.map((h) => h.e);
+    const dmg0 = (p.dmg ?? 2) * this.D * this.dmgMul(spec) * BEAM.dmgMul;
+    const m3 = this.fusion.mode === 3 && this.fusion.has(a.src);
+    const m4 = this.fusion.mode === 4 && this.fusion.has(a.src);
+    let fall = 1;
+    for (const e of hits) {
+      // 꿰뚫을수록 조금씩 약해진다
+      const dmg = dmg0 * fall;
+      fall *= BEAM.falloff;
+      if (m3) {
+        this.hit(e, dmg * V3.keepA, p, w.newChain(1));
+        if (!e.dead) this.fusion.act3(a.src, e.x, e.y, e, null, BEAM.fuseRamp);
+      } else {
+        this.hit(e, dmg, p, w.newChain(1));
+        if (m4 && !e.dead) this.fusion.act4(a.src, e.x, e.y, e, a, { kind: 'line', x1: a.x, y1: a.y, x2: a.x + ca * len, y2: a.y + sa * len });
+      }
+      if (!e.dead) this.push(e, e.x - ca * 20, e.y - sa * 20, BEAM.knock);
+      this.add('ring', e.x, e.y, { ttl: 0.22, r: 12 + (p.width ?? 3), emoji: p.color ?? '#ff3cc8' });
+    }
+    const first = hits.find((e) => !e.dead) ?? null;
+    if (first && p.chain) this.chainZap(first, p.chain, dmg0 * 0.3);
+    if (first && this.fusion.active && this.fusion.has(a.src)) this.fusion.ray(a.src, a, first, BEAM.fuseRamp);
+    if (hits.length && this.carried.has(a.src)) this.carry(a.src, hits[0].x, hits[0].y);
+    s.ex = a.x + ca * len;
+    s.ey = a.y + sa * len;
+    a.tx = s.ex;
+    a.ty = s.ey;
+    s.next = w.time + Math.max(BEAM.rest, this.cooldownOf(a.src) - BEAM.charge);
+  }
+
+  /** 줄기가 새 표적을 잡았다: 끝점이 전 끝점(오래 쉬었으면 무기 자리)에서 쓸고 간다 */
+  private beamSweepStart(a: Actor): void {
+    const w = this.w;
+    const s = this.fxLines.sweep.get(a.id);
+    const recent = !!s && w.time - s.on <= BEAM.idle;
+    if (!s) this.fxLinesGc(this.fxLines.sweep);
+    this.fxLines.sweep.set(a.id, { fx: recent ? s.ex : a.x, fy: recent ? s.ey : a.y, t0: w.time, on: w.time, ex: a.x, ey: a.y });
+  }
+
+  private beamSweepStep(a: Actor, t: Enemy): void {
+    const s = this.fxLines.sweep.get(a.id);
+    if (!s) return;
+    const k = (this.w.time - s.t0) / BEAM.sweep;
+    if (k < 1) {
+      const e = 1 - (1 - k) * (1 - k);
+      a.tx = s.fx + (t.x - s.fx) * e;
+      a.ty = s.fy + (t.y - s.fy) * e;
+    }
+    s.on = this.w.time;
+    s.ex = a.tx;
+    s.ey = a.ty;
+  }
+
+  /** 회전체: 나간 자리를 기억한다 (돌아올 곳) */
+  private sawLaunch(a: Actor): void {
+    this.fxLinesGc(this.fxLines.saw);
+    this.fxLines.saw.set(a.id, { hx: a.x, hy: a.y, sp: Math.hypot(a.vx, a.vy), cut: new Map(), tgt: null, back: false });
+  }
+
+  /** 회전체 조향: seekAfter 뒤 안 벤 가장 가까운 적으로 꺾고, 끝 back 초는 자리로 */
+  private sawSteer(a: Actor, s: SawSeek, dt: number): void {
+    const turnTo = (gx: number, gy: number, rate: number, sp: number) => {
+      const want = Math.atan2(gy - a.y, gx - a.x);
+      const cur = Math.atan2(a.vy, a.vx);
+      let d = want - cur;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      const g = cur + clamp(d, -rate * dt, rate * dt);
+      a.vx = Math.cos(g) * sp;
+      a.vy = Math.sin(g) * sp;
+    };
+    if (!s.back && a.t >= a.ttl - SAW.back) s.back = true;
+    if (s.back) {
+      const d = Math.hypot(s.hx - a.x, s.hy - a.y);
+      turnTo(s.hx, s.hy, SAW.backTurn, Math.max(s.sp, d / Math.max(0.05, a.ttl - a.t)));
+      return;
+    }
+    if (a.t < SAW.seekAfter) return;
+    let t = s.tgt && !s.tgt.dead && !s.cut.has(s.tgt.id) && this.visible(s.tgt) ? s.tgt : null;
+    if (!t) {
+      // 같은 무기의 다른 날이 쫓는 적은 뒤로 (각자 다른 적에게)
+      const taken = new Set<number>();
+      for (const o of this.actors) {
+        const st = o !== a && o.kind === 'saw' && o.src === a.src ? this.fxLines.saw.get(o.id)?.tgt : null;
+        if (st) taken.add(st.id);
+      }
+      const top = this.LINE - a.r;
+      let bd = Infinity;
+      for (const e of this.w.enemiesNear(a.x, a.y, SAW.seekR)) {
+        if (s.cut.has(e.id) || !this.visible(e) || e.y < top) continue;
+        const d = dist2(a.x, a.y, e.x, e.y) + (taken.has(e.id) ? 1e6 : 0);
+        if (d < bd) ((bd = d), (t = e));
+      }
+      s.tgt = t;
+    }
+    if (t) turnTo(t.x, t.y, SAW.turn, s.sp);
+  }
+
+  /** 떼: k 마리가 시차 · 부채꼴로 흩어져 나간다 */
+  private flockLaunch(a: Actor, k: number, p: WeaponParams, t: Enemy): void {
+    const rng = this.w.rng;
+    const base = Math.atan2(t.y - a.y, t.x - a.x);
+    const spread = p.spread ?? SWARM.spread;
+    const m: FlockMember[] = [];
+    for (let i = 0; i < k; i++) {
+      const g = base + rng.range(-spread / 2, spread / 2);
+      const sp = (p.speed ?? 220) * SWARM.speed * rng.range(0.85, 1.15);
+      const rr = a.r * SWARM.spot * Math.sqrt(rng.next());
+      const og = rng.range(0, Math.PI * 2);
+      m.push({ x: a.x, y: a.y, vx: Math.cos(g) * sp, vy: Math.sin(g) * sp, d: i * SWARM.gap * rng.range(0.6, 1.4), sp, ox: Math.cos(og) * rr, oy: Math.sin(og) * rr * 0.8, on: false });
+    }
+    this.fxLinesGc(this.fxLines.flock);
+    this.fxLines.flock.set(a.id, { m, t0: this.w.time, formed: -1, homing: p.homing ?? SWARM.homing });
+  }
+
+  /** 떼가 날아가는 중: 한 마리씩 쫓고, 다 닿으면(또는 maxFly) 구름. 구름 가운데 = 나간 것들 가운데 */
+  private stepFlock(a: Actor, f: Flock, dt: number): void {
+    const w = this.w;
+    let t = a.target && !a.target.dead && this.visible(a.target) ? a.target : null;
+    if (!t) {
+      t = this.pickTarget('dense', { x: a.x, y: a.y, wall: 0 }, 220) ?? this.pickTarget('dense', undefined, this.LINE - 50);
+      a.target = t;
+    }
+    const age = w.time - f.t0;
+    let cx = 0;
+    let cy = 0;
+    let out = 0;
+    let on = 0;
+    let lead: FlockMember | null = null;
+    for (const m of f.m) {
+      if (age < m.d) continue;
+      lead ??= m;
+      if (m.on && t) {
+        m.x = t.x + m.ox;
+        m.y = t.y + m.oy;
+      } else if (t) {
+        const gx = t.x + m.ox;
+        const gy = t.y + m.oy;
+        const want = Math.atan2(gy - m.y, gx - m.x);
+        const cur = Math.atan2(m.vy, m.vx);
+        let d = want - cur;
+        while (d > Math.PI) d -= Math.PI * 2;
+        while (d < -Math.PI) d += Math.PI * 2;
+        // 처음 boost 초는 부채꼴 그대로 뻗고, 그 뒤 점점 세게 꺾는다
+        const fly = age - m.d;
+        const rate = fly < SWARM.boost ? 0 : f.homing * SWARM.turn * (1 + 2.5 * (fly - SWARM.boost));
+        const g = cur + clamp(d, -rate * dt, rate * dt);
+        m.vx = Math.cos(g) * m.sp;
+        m.vy = Math.sin(g) * m.sp;
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+        if (Math.hypot(gx - m.x, gy - m.y) <= Math.max(8, m.sp * dt * 1.5)) m.on = true;
+      } else {
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+      }
+      if (m.on) on++;
+      cx += m.x;
+      cy += m.y;
+      out++;
+    }
+    // 나는 동안 떼의 자리 = 맨 앞 한 마리 (구름이 되면 가운데)
+    if (lead) {
+      a.x = lead.x;
+      a.y = lead.y;
+    }
+    // 날아가는 동안에도 한 마리 한 마리가 닿은 적을 갉는다 (구름이 흩어져 있을 뿐)
+    a.cd -= dt;
+    if (a.cd <= 0 && out) {
+      a.cd = 0.25;
+      const p = a.p ?? {};
+      const chainId = w.newChain(1);
+      const seen = new Set<number>();
+      for (const m of f.m) {
+        if (age < m.d) continue;
+        for (const e of w.enemiesNear(m.x, m.y, SWARM.bite)) {
+          if (e.dead || seen.has(e.id)) continue;
+          seen.add(e.id);
+          e.infest = Math.max(e.infest, BALANCE.chaos.infestSec);
+          e.pack = null;
+          this.hit(e, a.dmg * 0.5, p, chainId);
+        }
+      }
+    }
+    if (on === f.m.length || age >= SWARM.maxFly) {
+      f.formed = w.time;
+      if (out) {
+        a.x = cx / out;
+        a.y = cy / out;
+      }
+    }
+  }
+
+  /** 주문이 걸린 순간 (그리기: 마법진 → 걸린 적 빛줄기, 시간 정지 구역) */
+  private noteSpell(spell: string, targets: Enemy[], mounts: string[], dur: number, range: number): void {
+    const w = this.w;
+    const at = this.curActor?.kind === 'cast' ? this.curActor : null;
+    const x = at?.x ?? w.field.width / 2;
+    const y = at?.y ?? this.LINE - range / 2;
+    const now = w.time;
+    this.fxLines.spells = this.fxLines.spells.filter((s) => s.t + SPELL.thread > now || s.until > now);
+    this.fxLines.spells.push({ spell, x, y, t: now, targets: targets.slice(0, SPELL.maxThreads), mounts: mounts.slice(0, SPELL.maxThreads), until: spell === 'stop' ? now + dur : 0, top: this.LINE - range });
   }
 }

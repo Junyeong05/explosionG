@@ -1,7 +1,8 @@
 import { BALANCE } from '../data/balance';
 import { ARMS, CATEGORY_COLOR, chaosEvent, hasRange, type ChaosEventId, type GunLook } from '../data/chaos';
 import { TAU, clamp, easeOutCubic } from '../core/math';
-import { CAST_SEC, SOUL_BURST, TAG_MINI, TRAP_FLY_SEC, type Actor } from '../sim/chaos';
+import { CAST_SEC, SOUL_BURST, TAG_MINI, TRAP_FLY_SEC, type Actor, type Chaos } from '../sim/chaos';
+import { BEAM, SPELL, SWARM, ZAP } from '../data/fx-lines';
 import { TAG_ALLY } from '../sim/fusion';
 import { glyphFor, paintGlyph } from './glyphs';
 import { fuseName, reactName } from '../data/combineV4';
@@ -502,6 +503,8 @@ export class ChaosDraw {
     const c = w.chaos;
     if (!c) return;
     const ctx = this.ctx;
+    this.fxOld = !!w.config.fxOld;
+    this.lnChaos = c;
     // 합성 v5 한 몸: 합친 무기가 낸 것은 안에 든 무기의 갈래 색으로 빛난다 (공명 중엔 더 크게)
     if (this.srcColors) {
       // 고유 색: 무기가 낸 것은 모두 그 몸의 색으로 은은히 (공명 중엔 더 크게)
@@ -580,6 +583,8 @@ export class ChaosDraw {
         if (e) this.icon(e, a.x + 7, a.y - 7, a.kind === 'bullet' ? 9 : 11, false, 0, 0.95);
       }
     }
+    // 다듬기 2차: 불똥 · 주문 빛줄기 · 시간 정지
+    if (!this.fxOld) this.lnDraw(w);
     // 주문: 변이된 적은 보라 덩어리, 매혹된 적은 분홍 테두리 + 위 화살
     for (const e of w.enemies) {
       if (e.dead) continue;
@@ -1117,6 +1122,7 @@ export class ChaosDraw {
         this.icon(a.emoji ?? '🦖', a.x, a.y + Math.abs(Math.sin(a.t * 14)) * -3, a.p?.size ? a.p.size + 8 : 30, a.dir > 0, a.vy < 0 ? 0 : 0);
         break;
       case 'saw':
+        if (!this.fxOld) this.lnSawTrail(a);
         this.icon(a.p?.emoji ?? '⚙️', a.x, a.y, 24, false, a.t * 18);
         break;
       case 'trap': {
@@ -1234,6 +1240,8 @@ export class ChaosDraw {
         break;
       }
       case 'ray': {
+        // 다듬기 2차: 충전 광선 · 번개 방전 · 줄기 끝 불똥
+        if (!this.fxOld && this.lnRay(a)) break;
         if (!a.target) break;
         const col = this.tone(a.src, a.emoji ?? '#ff3cc8');
         const ramp = Math.max(1, a.m);
@@ -1287,8 +1295,11 @@ export class ChaosDraw {
         break;
       }
       case 'swarm': {
+        // 다듬기 2차: 막 나온 떼는 한 마리씩 날아가다 적 위에서 구름이 된다
+        const form = this.fxOld ? 1 : this.lnFlock(a);
+        if (form <= 0) break;
         // 구름: 옅은 그늘 + 작은 것들이 제멋대로 맴돈다
-        const fade = Math.min(1, (a.ttl - a.t) / 0.4) * Math.min(1, a.t / 0.2);
+        const fade = Math.min(1, (a.ttl - a.t) / 0.4) * Math.min(1, a.t / 0.2) * form;
         ctx.beginPath();
         ctx.arc(a.x, a.y, a.r, 0, TAU);
         ctx.fillStyle = rgba('#000000', 0.16 * fade);
@@ -1654,5 +1665,362 @@ export class ChaosDraw {
       ctx.fillStyle = rgba('#ffffff', 0.85 * this.flash);
       ctx.fillRect(0, 0, FW, FH);
     }
+  }
+
+  // ─── 무기 다듬기 2차 (줄 · 날붙이 · 떼 · 주문, data/fx-lines.ts) ───────────────
+
+  /** 전 모습(RunConfig.fxOld)인가 · 지금 그리는 판 (drawActors 맨 위에서) */
+  private fxOld = false;
+  private lnChaos: Chaos | null = null;
+  /** 줄기 끝 · 번개 · 충전 불똥 (그림만) */
+  private lnSparks: { x: number; y: number; vx: number; vy: number; t: number; life: number; col: string }[] = [];
+  private lnSparkT = 0;
+  /** 번개 방전마다 새 모양 (물체 id → 지난 cd · 꺾인 점) */
+  private lnZap = new Map<number, { cd: number; pts: number[]; fork: number }>();
+
+  private lnSpark(x: number, y: number, ang: number, spread: number, sp: number, col: string, life = 0.28): void {
+    if (this.lnSparks.length >= 160) return;
+    const g = ang + (Math.random() - 0.5) * spread;
+    const v = sp * (0.5 + Math.random() * 0.7);
+    this.lnSparks.push({ x, y, vx: Math.cos(g) * v, vy: Math.sin(g) * v, t: 0, life: life * (0.6 + Math.random() * 0.6), col });
+  }
+
+  /** 광선 물체 그리기 (새 모습). 그렸으면 true (아니면 예전 줄기 그림이 이어서 그린다) */
+  private lnRay(a: Actor): boolean {
+    const c = this.lnChaos;
+    if (!c) return false;
+    const ctx = this.ctx;
+    const now = c.w.time;
+    const col = this.tone(a.src, a.emoji ?? '#ff3cc8');
+    const s = c.fxLines.charge.get(a.id);
+    if (s && a.dir !== -1) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      const ca = Math.cos(s.ang);
+      const sa = Math.sin(s.ang);
+      if (s.ph === 1) {
+        // 충전: 무기 끝에 빛이 모이고 (작은 빛이 빨려 든다), 쏠 줄이 점점 빨리 깜박인다
+        const f = clamp((now - s.t0) / BEAM.charge, 0, 1);
+        const g = 14 + 40 * f;
+        ctx.globalAlpha = 0.45 + 0.55 * f;
+        ctx.drawImage(this.glow.get(col), a.x - g / 2, a.y - g / 2, g, g);
+        ctx.globalAlpha = 1;
+        for (let i = 0; i < 7; i++) {
+          const ph = (this.time * 2.6 + i / 7) % 1;
+          const rr = 40 * (1 - ph) * (1 - 0.4 * f) + 3;
+          const ang = i * 0.898 + this.time * 3;
+          ctx.fillStyle = rgba(i % 2 ? '#ffffff' : col, 0.9 * ph);
+          ctx.beginPath();
+          ctx.arc(a.x + Math.cos(ang) * rr, a.y + Math.sin(ang) * rr, 1.3 + ph, 0, TAU);
+          ctx.fill();
+        }
+        // 쏠 줄: 옅게 깔리고, 점점 빨리 깜박이며 진해진다
+        const len = this.lnEdge(a.x, a.y, ca, sa);
+        const on = Math.sin(this.time * (14 + 46 * f)) > -0.1;
+        ctx.strokeStyle = rgba(col, on ? 0.35 + 0.5 * f : 0.12);
+        ctx.lineWidth = on ? 1.2 + 1.2 * f : 1;
+        ctx.setLineDash([8, 5]);
+        ctx.lineDashOffset = -this.time * 60;
+        ctx.beginPath();
+        ctx.moveTo(a.x + ca * 8, a.y + sa * 8);
+        ctx.lineTo(a.x + ca * len, a.y + sa * len);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // 표적 위 조준 고리가 좁혀 든다
+        if (a.target) {
+          const rr = 18 - 9 * f;
+          ctx.strokeStyle = rgba(col, 0.5 + 0.4 * f);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(a.tx, a.ty, rr, 0, TAU);
+          ctx.stroke();
+        }
+      } else if (s.ph === 2) {
+        // 한 방: 굵게 번쩍이고 금방 가늘어진다. 화면 끝까지
+        const f = clamp((now - s.t0) / BEAM.fire, 0, 1);
+        const wd = a.r * (3.6 - 2.2 * f);
+        ctx.strokeStyle = rgba(col, 0.75 * (1 - 0.6 * f));
+        ctx.lineWidth = wd;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(s.ex, s.ey);
+        ctx.stroke();
+        ctx.strokeStyle = rgba('#ffffff', 0.95 * (1 - 0.5 * f));
+        ctx.lineWidth = Math.max(1.2, wd * 0.32);
+        ctx.stroke();
+        const g = 46 * (1 - 0.5 * f);
+        ctx.globalAlpha = 0.9 * (1 - f);
+        ctx.drawImage(this.glow.get(col), a.x - g / 2, a.y - g / 2, g, g);
+        ctx.globalAlpha = 1;
+        if (now - s.t0 < 0.03) for (let i = 0; i < 10; i++) {
+          const k = Math.random();
+          this.lnSpark(a.x + (s.ex - a.x) * k, a.y + (s.ey - a.y) * k, s.ang + (Math.random() < 0.5 ? 1.57 : -1.57), 0.9, 160, col);
+        }
+      } else {
+        // 쏜 뒤 잔광: 지나간 줄이 잠깐 남아 사라진다
+        const g = now - s.t0 - BEAM.fire;
+        if (g >= 0 && g < BEAM.after && (s.ex !== a.x || s.ey !== a.y)) {
+          const f = g / BEAM.after;
+          ctx.strokeStyle = rgba(col, 0.45 * (1 - f));
+          ctx.lineWidth = a.r * (1.4 - f);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(s.ex, s.ey);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      return true;
+    }
+    if (a.dir === -1) {
+      // 번개: 늘 붙은 촉수 대신 방전할 때만 번쩍 (방전마다 새 모양), 그 사이엔 코일 끝에 빛이 다시 찬다
+      if (!a.target) return true;
+      const z = this.lnZap.get(a.id);
+      if (!z || a.cd > z.cd + 0.05) {
+        const pts: number[] = [];
+        for (let i = 0; i < 6; i++) pts.push((Math.random() - 0.5) * 2);
+        if (this.lnZap.size > 64) this.lnZap.clear();
+        this.lnZap.set(a.id, { cd: a.cd, pts, fork: Math.floor(Math.random() * 3) + 2 });
+        if (z) for (let i = 0; i < 6; i++) this.lnSpark(a.tx, a.ty, Math.random() * TAU, TAU, 120, '#e8fbff', 0.22);
+      } else z.cd = a.cd;
+      const since = ZAP.tick - a.cd;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const charge = clamp(since / ZAP.tick, 0, 1);
+      ctx.globalAlpha = 0.25 + 0.5 * charge;
+      ctx.drawImage(this.glow.get(col), a.x - 10, a.y - 10, 20, 20);
+      ctx.globalAlpha = 1;
+      if (since < ZAP.show) {
+        const zz = this.lnZap.get(a.id)!;
+        const f = since / ZAP.show;
+        const dx = a.tx - a.x;
+        const dy = a.ty - a.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const nx = -dy / d;
+        const ny = dx / d;
+        const amp = Math.min(16, d * 0.12);
+        const pt = (i: number) => {
+          const k = i / 7;
+          const o = i === 0 || i === 7 ? 0 : zz.pts[i - 1] * amp * Math.sin(Math.PI * k);
+          return [a.x + dx * k + nx * o, a.y + dy * k + ny * o];
+        };
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (const [wd, cc, al] of [[5, col, 0.35], [2.2, col, 0.9], [1, '#ffffff', 1]] as const) {
+          ctx.strokeStyle = rgba(cc, al * (1 - f));
+          ctx.lineWidth = wd;
+          ctx.beginPath();
+          for (let i = 0; i <= 7; i++) {
+            const [x, y] = pt(i);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          // 곁가지 하나
+          const [fx, fy] = pt(zz.fork);
+          ctx.moveTo(fx, fy);
+          ctx.lineTo(fx + nx * amp * 1.4 * zz.pts[zz.fork] + dx * 0.08, fy + ny * amp * 1.4 * zz.pts[zz.fork] + dy * 0.08);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 0.9 * (1 - f);
+        ctx.drawImage(this.glow.get(col), a.tx - 14, a.ty - 14, 28, 28);
+        ctx.globalAlpha = 1;
+        // 오래 붙어 세진 배율 (예전처럼)
+        if (a.m >= 2) {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.font = `900 9px ${FONT}`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = rgba('#ffffff', 0.85 * (1 - f));
+          ctx.fillText(`×${a.m.toFixed(1)}`, a.tx, a.ty - 14);
+        }
+      }
+      ctx.restore();
+      return true;
+    }
+    // 빛줄기: 예전 그림 + 끝점 불똥 (쓸고 가는 끝점은 sim 이 옮긴다)
+    if (a.target && Math.random() < 0.6) this.lnSpark(a.tx, a.ty, Math.atan2(a.y - a.ty, a.x - a.tx), 2.2, 110, col, 0.22);
+    return false;
+  }
+
+  /** 화면(0..폭, 0..방어선) 끝까지의 길이 */
+  private lnEdge(x: number, y: number, ca: number, sa: number): number {
+    let len = 900;
+    if (ca > 1e-6) len = Math.min(len, (FW - x) / ca);
+    else if (ca < -1e-6) len = Math.min(len, -x / ca);
+    if (sa < -1e-6) len = Math.min(len, -y / sa);
+    else if (sa > 1e-6) len = Math.min(len, (LINE_Y - y) / sa);
+    return len;
+  }
+
+  /** 회전체: 지나온 길에 옅은 호, 돌아올 땐 진하게 */
+  private lnSawTrail(a: Actor): void {
+    const sv = this.lnChaos?.fxLines.saw.get(a.id);
+    if (!sv) return;
+    const ctx = this.ctx;
+    const col = this.srcCol(a.src, CATEGORY_COLOR.spinner);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for (let i = 1; i <= 4; i++) {
+      ctx.strokeStyle = rgba(col, (sv.back ? 0.32 : 0.2) * (1 - i / 5));
+      ctx.lineWidth = 9 - i * 1.5;
+      ctx.beginPath();
+      ctx.moveTo(a.x - a.vx * 0.02 * (i - 1), a.y - a.vy * 0.02 * (i - 1));
+      ctx.lineTo(a.x - a.vx * 0.02 * i, a.y - a.vy * 0.02 * i);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /** 떼가 날아가는 동안 한 마리씩. 돌려주는 값 = 구름을 얼마나 그릴지 (0..1) */
+  private lnFlock(a: Actor): number {
+    const c = this.lnChaos;
+    const f = c?.fxLines.flock.get(a.id);
+    if (!c || !f) return 1;
+    const now = c.w.time;
+    const form = f.formed < 0 ? 0 : clamp((now - f.formed) / SWARM.formFade, 0, 1);
+    if (form >= 1) return 1;
+    const ctx = this.ctx;
+    const size = a.p?.size ?? 10;
+    const age = now - f.t0;
+    const col = this.srcCol(a.src, CATEGORY_COLOR.swarm);
+    f.m.forEach((m, i) => {
+      if (age < m.d) return;
+      const al = 1 - form;
+      if (!m.on) {
+        // 나는 중: 날갯짓처럼 흔들리고 짧은 꼬리
+        const sp = Math.hypot(m.vx, m.vy) || 1;
+        ctx.strokeStyle = rgba(col, 0.35 * al);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x - (m.vx / sp) * 9, m.y - (m.vy / sp) * 9);
+        ctx.stroke();
+      }
+      const wob = m.on ? 3 : 1.5;
+      const x = m.x + Math.sin(this.time * 9 + i * 1.7) * wob;
+      const y = m.y + Math.cos(this.time * 11 + i * 2.3) * wob;
+      // 나는 한 마리는 조금 크게 (몇 마리가 나갔는지 보이게)
+      this.icon(a.emoji ?? '🦟', x, y, m.on ? size : size * 1.35, m.vx > 0, 0, al);
+    });
+    return form;
+  }
+
+  /** 불똥 · 주문 빛줄기 · 시간 정지 (적 · 물체 위) */
+  private lnDraw(w: World): void {
+    const c = w.chaos!;
+    const ctx = this.ctx;
+    const dt = clamp(this.time - this.lnSparkT, 0, 0.1);
+    this.lnSparkT = this.time;
+    const now = w.time;
+    ctx.save();
+    // 시간 정지: 멈춘 동안 그 구역이 옅게 푸르고, 마법진 자리에 시계 고리 · 멈춘 적마다 남은 시간 고리
+    for (const s of c.fxLines.spells) {
+      if (s.spell !== 'stop' || s.until <= now) continue;
+      const dur = Math.max(0.1, s.until - s.t);
+      const rem = (s.until - now) / dur;
+      const fin = clamp((now - s.t) / 0.25, 0, 1) * clamp((s.until - now) / 0.3, 0, 1);
+      const g = ctx.createLinearGradient(0, s.top, 0, LINE_Y);
+      g.addColorStop(0, rgba('#6fb8ff', 0));
+      g.addColorStop(0.3, rgba('#6fb8ff', 0.06 * fin));
+      g.addColorStop(1, rgba('#6fb8ff', 0.09 * fin));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, s.top, FW, LINE_Y - s.top);
+      ctx.lineWidth = 1.5;
+      for (const e of s.targets) {
+        if (e.dead || e.held <= 0) continue;
+        ctx.fillStyle = rgba('#9fd8ff', 0.22 * fin);
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.radius + 2, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = rgba('#d8f0ff', 0.8 * fin);
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.radius + 4, -Math.PI / 2, -Math.PI / 2 + TAU * rem);
+        ctx.stroke();
+      }
+      // 큰 시계: 눈금 12 + 거꾸로 도는 바늘 + 남은 시간 호
+      const R = 24;
+      ctx.strokeStyle = rgba('#d8f0ff', 0.75 * fin);
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 12; i++) {
+        const q = (i / 12) * TAU;
+        ctx.beginPath();
+        ctx.moveTo(s.x + Math.cos(q) * R * 0.8, s.y + Math.sin(q) * R * 0.8);
+        ctx.lineTo(s.x + Math.cos(q) * R, s.y + Math.sin(q) * R);
+        ctx.stroke();
+      }
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, R + 5, -Math.PI / 2, -Math.PI / 2 + TAU * rem);
+      ctx.stroke();
+      const hand = -Math.PI / 2 + TAU * rem;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(s.x + Math.cos(hand) * R * 0.75, s.y + Math.sin(hand) * R * 0.75);
+      ctx.stroke();
+    }
+    // 주문 빛줄기: 마법진 → 걸린 적 (분신 · 가속은 무기 자리) 으로 휘어진 빛이 뻗어 닿고 사라진다
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    const SPELL_COL: Record<string, string> = { stop: '#9fd8ff', poly: '#b4a0ff', charm: '#ff6fb5', recall: '#9fe8ff', clone: '#ffd36b', haste: '#e0b8ff' };
+    for (const s of c.fxLines.spells) {
+      const age = now - s.t;
+      if (age >= SPELL.thread) continue;
+      const col = SPELL_COL[s.spell] ?? '#e0b8ff';
+      const reach = clamp(age / SPELL.reach, 0, 1);
+      const fade = 1 - clamp((age - 0.35) / (SPELL.thread - 0.35), 0, 1);
+      const ends: { x: number; y: number }[] = [];
+      for (const e of s.targets) if (!e.dead) ends.push({ x: e.x, y: e.y });
+      for (const id of s.mounts) {
+        const m = c.mountOf(id);
+        if (m) ends.push({ x: m.x, y: m.y });
+      }
+      // 많이 걸리면 (시간 정지) 가늘고 옅게
+      const thin = ends.length > 5 ? 0.6 : 1;
+      ends.forEach((p, i) => {
+        const dx = p.x - s.x;
+        const dy = p.y - s.y;
+        const bend = (i % 2 ? 1 : -1) * 0.22;
+        const cx = s.x + dx / 2 - dy * bend;
+        const cy = s.y + dy / 2 + dx * bend;
+        const at = (k: number) => [(1 - k) * (1 - k) * s.x + 2 * (1 - k) * k * cx + k * k * p.x, (1 - k) * (1 - k) * s.y + 2 * (1 - k) * k * cy + k * k * p.y];
+        for (const [wd, cc, al] of [[4, col, 0.3], [1.4, '#ffffff', 0.85]] as const) {
+          ctx.strokeStyle = rgba(cc, al * fade * thin);
+          ctx.lineWidth = wd * thin;
+          ctx.beginPath();
+          for (let j = 0; j <= 14; j++) {
+            const [x, y] = at((j / 14) * reach);
+            if (j === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        const [hx, hy] = at(reach);
+        const g = reach < 1 ? 14 : 22 * fade;
+        ctx.globalAlpha = 0.9 * fade;
+        ctx.drawImage(this.glow.get(col), hx - g / 2, hy - g / 2, g, g);
+        ctx.globalAlpha = 1;
+      });
+    }
+    // 불똥
+    for (const p of this.lnSparks) {
+      p.t += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.9;
+      p.vy *= 0.9;
+    }
+    this.lnSparks = this.lnSparks.filter((p) => p.t < p.life);
+    for (const p of this.lnSparks) {
+      const k = 1 - p.t / p.life;
+      ctx.strokeStyle = rgba(k > 0.6 ? '#ffffff' : p.col, 0.95 * k);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx * 0.04, p.y - p.vy * 0.04);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 }
