@@ -10,6 +10,7 @@ import { Fusion, TAG_BURSTB, TAG_HOP, TAG_HOPTOSS, TAG_ORBIT, TAG_RAMP, TAG_RICO
 import { V3, keepOf } from '../data/combineV3';
 import { CAT4, OFFER5, V5, fuseId, fuseName, kind4, parseFuse, reactName } from '../data/combineV4';
 import { GATE, GRADE_MUL, gated, type FuseRule } from '../data/fuseRules';
+import { DRONE, STAMP, SWEEP, UFX0, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
 import { clamp, dist2 } from '../core/math';
 import { BEAM, SAW, SPELL, SWARM, ZAP, type BeamCharge, type BeamSweep, type Flock, type FlockMember, type SawSeek, type SpellFx } from '../data/fx-lines';
 import { QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
@@ -1885,11 +1886,19 @@ export class Chaos {
         if (!this.pickTarget('front', undefined, range)) return false;
         // 소환수: 방어선 여기저기에서 하나씩 나와 (한 자리에서 우르르 나오지 않게) 각자 다른 적을 맡는다 (stepWalker)
         const n = (p.count ?? 1) + this.extra;
+        const old = !!w.config.fxOld;
         for (let i = 0; i < n; i++) {
           const x = w.rng.range(20, w.field.width - 20);
           const y = this.LINE - 4;
           const wk = this.add('walker', x, y, { ttl: 12 * this.durMul, p, emoji: p.emoji ?? '💂', dmg: (p.dmg ?? 2) * D, r: range, left: p.melee ?? 0 });
-          this.add('ring', x, y, { ttl: 0.35, r: 14, emoji: '#7dff9a' });
+          const ring = this.add('ring', x, y, { ttl: 0.35, r: 14, emoji: '#7dff9a' });
+          // 다듬기 2차: 하나씩 늦게 ±30° 로 튀어나간다 (빠르기도 저마다, stepWalker)
+          if (wk && !old) {
+            const g = -Math.PI / 2 + w.rng.range(-WALKER.pop, WALKER.pop);
+            this.unitFx.set(wk.id, { ...UFX0, mul: 1 + w.rng.range(-WALKER.speedJit, WALKER.speedJit), ph: w.rng.range(0, Math.PI * 2), base: g, head: g, gap: WALKER.popSec });
+            if (i > 0) wk.t = -i * WALKER.gap * w.rng.range(0.6, 1.4);
+            if (ring) ring.t = wk.t;
+          }
           if (wk && this.fusion.active && this.fusion.has(spec.id)) this.fusion.unitSpawn(spec.id, wk);
         }
         return true;
@@ -1900,6 +1909,10 @@ export class Chaos {
         const n = (p.count ?? 2) + this.extra;
         const W = w.field.width;
         const speed = p.speed ?? 230;
+        if (!w.config.fxOld) {
+          this.launchStamps(spec, p, t, n, speed, D, range);
+          return true;
+        }
         if (p.dir === 'side') {
           const dir = w.rng.chance(0.5) ? 1 : -1;
           for (let i = 0; i < n; i++) {
@@ -1963,6 +1976,11 @@ export class Chaos {
       case 'sweep': {
         if (!this.pickTarget('front', undefined, range)) return false;
         const lane = p.width ?? 50;
+        if (!w.config.fxOld) {
+          this.launchSweep(p, lane, D, range);
+          w.emit({ type: 'magic', id: spec.id, x: w.field.width / 2, y: this.LINE - 40 });
+          return true;
+        }
         if (lane >= 50) {
           this.add('sweep', w.field.width / 2, this.LINE + 20, { vy: -220, ttl: (range + 40) / 220, p, emoji: p.emoji ?? '🌊', dmg: (p.dmg ?? 4) * D, r: lane, hits: true });
         } else {
@@ -2708,6 +2726,8 @@ export class Chaos {
         return true;
       }
       case 'stamp': {
+        const sf = w.config.fxOld ? undefined : this.unitFx.get(a.id);
+        if (sf) return this.stepStamp(a, sf, dt);
         a.x += a.vx * dt;
         a.y += a.vy * dt;
         const reach = a.p?.size ?? TRAMPLE_R;
@@ -2807,11 +2827,13 @@ export class Chaos {
         // 화면 가운데 아래쪽을 돌며 사거리 안 가장 앞의 적을 쏜다
         if (this.lv(a.src) <= 0) return false;
         const mini = (a.tag & TAG_MINI) !== 0;
+        const df = mini || w.config.fxOld ? undefined : this.droneFx(a);
         if (mini) {
           // 실린 정령: 열린 자리에 떠서 머문다
           a.x = a.tx + Math.cos(a.t * 2.2) * 14;
           a.y = a.ty + Math.sin(a.t * 3.1) * 8;
-        } else {
+        } else if (df) this.moveDrone(a, df, dt);
+        else {
           const k = a.n * 1.7 + w.time * 1.2;
           a.x = W / 2 + Math.cos(k) * 120;
           a.y = LINE - 110 + Math.sin(k * 1.3) * 40;
@@ -2824,7 +2846,14 @@ export class Chaos {
           if (!mini) a.dmg = (p.dmg ?? 0.6) * this.D * this.dmgMul(spec);
           const t = this.pickTarget('front', { x: a.x, y: a.y, wall: 0 }, a.r);
           a.cd = this.cooldownOf(a.src) * (this.fusion.active ? this.fusion.droneRate(a) : 1);
-          if (t) this.bullet(a.src, a.x, a.y, Math.atan2(t.y - a.y, t.x - a.x), p, a.dmg, a.r, 0);
+          // 다듬기 2차: 정령마다 리듬이 조금씩 다르다
+          if (df) a.cd *= 1 + w.rng.range(-DRONE.cdJit, DRONE.cdJit);
+          if (t) {
+            const g = Math.atan2(t.y - a.y, t.x - a.x);
+            this.bullet(a.src, a.x, a.y, g, p, a.dmg, a.r, 0);
+            // 쏠 때 뒤로 밀림 (반동)
+            if (df) ((df.aim = g), (df.shot = w.time), (a.vx -= Math.cos(g) * DRONE.recoil), (a.vy -= Math.sin(g) * DRONE.recoil));
+          }
         }
         // 혼을 SOUL_BURST 개 모으면 터진다: 사방으로 혼탄 열여섯 발 (실린 정령은 다섯 개에 여덟 발, 터지면 끝)
         if (a.left >= (mini ? SOUL_BURST / 2 : this.fusion.has(a.src) ? V2.spiritBurst : SOUL_BURST)) {
@@ -2871,6 +2900,8 @@ export class Chaos {
         return true;
       }
       case 'sweep': {
+        const sf = w.config.fxOld ? undefined : this.unitFx.get(a.id);
+        if (sf) return this.stepSweep(a, sf, dt);
         a.y += a.vy * dt;
         const half = a.r;
         const wide = half >= 50;
@@ -3260,6 +3291,7 @@ export class Chaos {
   /** 소환수: 사거리 안 가장 가까운 적에게 가서 자폭하거나, 여러 번 때린다 */
   private stepWalker(a: Actor, dt: number): boolean {
     const w = this.w;
+    if (!w.config.fxOld) return this.stepWalker2(a, dt);
     const p = a.p ?? {};
     const speed = p.speed ?? 100;
     let t = a.target && !a.target.dead && this.visible(a.target) ? a.target : null;
@@ -4016,5 +4048,320 @@ export class Chaos {
     if (i > 0) a.t = -i * TRAP.gap * rng.range(0.75, 1.25);
     a.n = rng.range(TRAP.hMin, TRAP.hMax);
     a.dir = Math.tan(rng.range(-TRAP.spread, TRAP.spread)) * Math.hypot(a.tx - a.vx, a.ty - a.vy) * 0.5;
+  }
+
+  // ─── 다듬기 2차: 돌격 · 소환수 · 쓸기 · 정령 (data/fx-units.ts, fxOld 면 안 씀) ──────
+
+  /** 움직임 상태 (actor id 별). 그리기도 읽는다 */
+  readonly unitFx = new Map<number, UnitFx>();
+
+  private ufxPrune(): void {
+    if (this.unitFx.size < 96) return;
+    const live = new Set<number>();
+    for (const a of this.actors) live.add(a.id);
+    for (const id of this.unitFx.keys()) if (!live.has(id)) this.unitFx.delete(id);
+  }
+
+  /** 돌격: 한 마리씩 늦게 나와 발 구르고 (STAMP.windup) 느리게 출발해 가속. 위로 달리기는 줄 간격을 흔들고, 가로지르기는 화면 끝에서 */
+  private launchStamps(spec: WeaponSpec, p: WeaponParams, t: Enemy, n: number, speed: number, D: number, range: number): void {
+    const rng = this.w.rng;
+    const W = this.w.field.width;
+    const side = p.dir === 'side';
+    const dir = side ? (rng.chance(0.5) ? 1 : -1) : 1;
+    this.ufxPrune();
+    let delay = 0;
+    for (let i = 0; i < n; i++) {
+      if (i > 0) delay += STAMP.gap * rng.range(0.6, 1.4);
+      const sp = speed * (1 + rng.range(-STAMP.speedJit, STAMP.speedJit));
+      const g = side ? (dir > 0 ? 0 : Math.PI) : -Math.PI / 2;
+      const x = side ? (dir > 0 ? 14 : W - 14) : clamp(t.x + (i - (n - 1) / 2) * STAMP.laneGap + rng.range(-STAMP.laneJit, STAMP.laneJit), 20, W - 20);
+      const y = side ? clamp(t.y + rng.range(-40, 40), this.LINE - range, this.LINE - 20) : this.LINE + 12;
+      // 위로 달리기: 전처럼 사거리 끝(방어선 위 range + 30)까지 가는 시간 (가속 구간을 넣어서)
+      const dist = range + 42;
+      const rampD = (sp * STAMP.ramp * (STAMP.start + STAMP.top)) / 2;
+      const ttl = side ? 5 : STAMP.windup + STAMP.ramp + Math.max(0, dist - rampD) / (sp * STAMP.top);
+      // 처음엔 데이터 빠르기로 둔다 (합성이 이 순간 베끼는 분신은 전처럼 달린다). 출발 · 가속은 stepStamp 가
+      const st = this.add('stamp', x, y, { vx: Math.cos(g) * sp, vy: Math.sin(g) * sp, dir, ttl, p, emoji: p.emoji ?? (side ? '🦖' : '🐄'), dmg: (p.dmg ?? (side ? 3 : 2.5)) * D, hits: true });
+      if (!st) continue;
+      st.t = -delay;
+      this.unitFx.set(st.id, { ...UFX0, base: g, head: g, sp, speed: sp });
+      if (this.fusion.active && this.fusion.has(spec.id)) this.fusion.shot(spec.id, st);
+    }
+  }
+
+  /** 돌격 한 마리: 발 구르기 → 가속하며 앞쪽 가까운 안 밟은 적으로 꺾고, 밟으면 옆으로 밀치며 잠깐 멈칫 (히트스톱) */
+  private stepStamp(a: Actor, s: UnitFx, dt: number): boolean {
+    const w = this.w;
+    const W = w.field.width;
+    // 합성(핀볼 · 핸들 · 혼 먹기)이 방향 · 빠르기를 바꿨으면 그것을 새 기준으로
+    const cur = Math.atan2(a.vy, a.vx);
+    const spNow = Math.hypot(a.vx, a.vy);
+    if (spNow > 1e-6 && Math.abs(angDiff(cur, s.head)) > 1e-3) {
+      s.base = s.head = cur;
+      a.tx = a.x;
+      a.ty = a.y;
+    }
+    if (s.sp > 1e-6 && Math.abs(spNow - s.sp) > 1e-3 * s.sp) s.speed *= spNow / s.sp;
+    s.gap -= dt;
+    if (a.cd > 0) {
+      // 히트스톱: 멈춘 만큼 수명을 늘린다 (가는 거리는 그대로)
+      a.cd -= dt;
+      a.ttl += dt;
+      return true;
+    }
+    if (a.t < STAMP.windup) return true;
+    const side = Math.abs(Math.cos(s.base)) > 0.7;
+    const cone = side ? STAMP.coneSide : STAMP.coneUp;
+    let best: Enemy | null = null;
+    let bd = STAMP.look * STAMP.look;
+    const hx = Math.cos(s.head);
+    const hy = Math.sin(s.head);
+    for (const e of w.enemiesNear(a.x, a.y, STAMP.look)) {
+      if (e.dead || e.pileCol >= 0 || a.hits!.has(e.id)) continue;
+      const dx = e.x - a.x;
+      const dy = e.y - a.y;
+      if (dx * hx + dy * hy < 8 || Math.abs(angDiff(Math.atan2(dy, dx), s.base)) > cone) continue;
+      const d = dx * dx + dy * dy;
+      if (d < bd) ((bd = d), (best = e));
+    }
+    const rate = (side ? STAMP.steerSide : STAMP.steerUp) * dt;
+    let head = s.head + (best ? clamp(angDiff(Math.atan2(best.y - a.y, best.x - a.x), s.head), -rate, rate) : clamp(angDiff(s.base, s.head), -rate * 0.5, rate * 0.5));
+    head = s.base + clamp(angDiff(head, s.base), -cone, cone);
+    const k = clamp((a.t - STAMP.windup) / STAMP.ramp, 0, 1);
+    const want = s.speed * (STAMP.start + (STAMP.top - STAMP.start) * k);
+    a.vx = Math.cos(head) * want;
+    a.vy = Math.sin(head) * want;
+    s.head = head;
+    s.sp = want;
+    if (side) a.dir = a.vx >= 0 ? 1 : -1;
+    a.x += a.vx * dt;
+    a.y += a.vy * dt;
+    // 제 줄(나온 자리 tx · ty 에서 처음 방향)에서 옆으로 lane 까지만 (옆 줄과 겹쳐 같은 적을 두 번 밟지 않게)
+    const bx = Math.cos(s.base);
+    const by = Math.sin(s.base);
+    const lat = bx * (a.y - a.ty) - by * (a.x - a.tx);
+    const L = side ? STAMP.laneSide : STAMP.laneUp;
+    if (Math.abs(lat) > L) {
+      const over = lat - Math.sign(lat) * L;
+      a.x += by * over;
+      a.y -= bx * over;
+      s.head = head = s.base + clamp(angDiff(head, s.base), -cone * 0.3, cone * 0.3);
+      a.vx = Math.cos(head) * want;
+      a.vy = Math.sin(head) * want;
+    }
+    if (side) a.y = clamp(a.y, 16, this.LINE - 12);
+    const reach = a.p?.size ?? TRAMPLE_R;
+    const ux = Math.cos(head);
+    const uy = Math.sin(head);
+    for (const e of w.enemiesNear(a.x, a.y, reach)) {
+      if (a.hits!.has(e.id) || e.pileCol >= 0) continue;
+      a.hits!.add(e.id);
+      if (this.fusion.mode === 3 && this.fusion.has(a.src)) {
+        this.fusion.act3(a.src, e.x, e.y, e, a);
+        continue;
+      }
+      if (this.fusion.mode === 4 && this.fusion.has(a.src)) this.fusion.act4(a.src, e.x, e.y, e, a);
+      this.hit(e, a.dmg, a.p ?? {}, w.newChain(1));
+      this.add('ring', e.x, e.y, { ttl: 0.25, r: 14, emoji: '#ffd36b' });
+      // 옆으로 밀친다 (달리는 줄의 어느 쪽에 있었나로, 앞으로 조금 섞어서) + 적은 잠깐 굳었다 날아간다
+      if (!e.dead && !e.def.boss && e.ccImmune <= 0) {
+        const cross = ux * (e.y - a.y) - uy * (e.x - a.x);
+        const sg = cross > 0 ? 1 : cross < 0 ? -1 : e.id & 1 ? 1 : -1;
+        let nx = -uy * sg + ux * STAMP.knockFwd;
+        let ny = ux * sg + uy * STAMP.knockFwd;
+        const nl = Math.hypot(nx, ny) || 1;
+        nx /= nl;
+        ny /= nl;
+        // 방어선 쪽(아래)으로는 반만
+        if (ny > 0) ny *= 0.5;
+        const f0 = a.p?.knock ?? STAMP.knock;
+        const f = f0 * w.knockScale(e, f0);
+        e.kx += nx * f;
+        e.ky += ny * f;
+        e.pack = null;
+        e.held = Math.max(e.held, STAMP.held);
+      }
+      if (s.gap <= 0) {
+        a.cd = STAMP.stop;
+        s.gap = STAMP.stopGap;
+      }
+    }
+    const inside = side ? a.x > -40 && a.x < W + 40 : a.y > -40 && a.y < w.field.height;
+    if (this.fusion.active && this.fusion.has(a.src) && a.t > 0.3 + STAMP.windup && ((a.vx > 0 && a.x > W) || (a.vx < 0 && a.x < 0) || (a.vy < 0 && a.y < 0)) && this.fusion.edge(a.src, a)) return true;
+    return inside;
+  }
+
+  /** 쓸기: 띠 하나(넓은 것) · 공 하나(좁은 것)가 방어선 아래에서 차오르다 가속. 가는 거리는 전과 같다 */
+  private launchSweep(p: WeaponParams, lane: number, D: number, range: number): void {
+    const wide = lane >= 50;
+    const x = wide ? this.w.field.width / 2 : this.pickTarget('dense', undefined, range)!.x;
+    const v = wide ? 220 : 300;
+    const dist = range + 40;
+    const riseD = SWEEP.riseSpeed * SWEEP.rise;
+    const rampD = (SWEEP.ramp * (SWEEP.riseSpeed + v * SWEEP.top)) / 2;
+    const ttl = SWEEP.rise + SWEEP.ramp + Math.max(0, dist - riseD - rampD) / (v * SWEEP.top);
+    this.ufxPrune();
+    const a = this.add('sweep', x, this.LINE + 20, { vy: -SWEEP.riseSpeed, ttl, p, emoji: p.emoji ?? (wide ? '🌊' : '🎳'), dmg: (p.dmg ?? 4) * D, r: lane, hits: true });
+    if (a) this.unitFx.set(a.id, { ...UFX0, speed: v });
+  }
+
+  /** 쓸기 한 번: 물결치는 앞머리에 닿은 적은 밀려 올라갔다 옆으로 튕긴다 (좁은 공은 핀처럼 양옆으로) */
+  private stepSweep(a: Actor, s: UnitFx, dt: number): boolean {
+    const w = this.w;
+    const top = s.speed * SWEEP.top;
+    const v = a.t < SWEEP.rise ? SWEEP.riseSpeed : SWEEP.riseSpeed + (top - SWEEP.riseSpeed) * clamp((a.t - SWEEP.rise) / SWEEP.ramp, 0, 1);
+    a.vy = -v;
+    a.y += a.vy * dt;
+    const half = a.r;
+    const wide = half >= 50;
+    const p = a.p ?? {};
+    for (const e of w.enemies) {
+      if (e.dead || a.hits!.has(e.id)) continue;
+      const front = wide ? a.y + sweepWave(e.x, a.t) : a.y;
+      if (Math.abs(e.y - front) > 16 + e.radius) continue;
+      if (!wide && Math.abs(e.x - a.x) > half + e.radius) continue;
+      a.hits!.add(e.id);
+      if (!e.def.boss && e.pileCol < 0 && e.ccImmune <= 0) {
+        const up = p.knock ?? SWEEP.lift;
+        const k = w.knockScale(e, up);
+        const sg = wide ? (w.rng.chance(0.5) ? 1 : -1) : e.x >= a.x ? 1 : -1;
+        e.ky -= up * k;
+        e.kx += sg * (wide ? SWEEP.bounce * w.rng.range(0.4, 1) : SWEEP.pinBounce) * k;
+        e.pack = null;
+      }
+      this.hit(e, a.dmg, p, w.newChain(1));
+    }
+    return true;
+  }
+
+  /** 정령 상태 (처음 볼 때 만든다): 도는 빠르기가 저마다 */
+  private droneFx(a: Actor): UnitFx {
+    let s = this.unitFx.get(a.id);
+    if (!s) {
+      this.ufxPrune();
+      s = { ...UFX0, mul: 1 + this.w.rng.range(-DRONE.spinJit, DRONE.spinJit), ph: a.n * 1.7 };
+      a.tx = a.x;
+      a.ty = a.y;
+      a.vx = a.vy = 0;
+      this.unitFx.set(a.id, s);
+    }
+    return s;
+  }
+
+  /** 정령: 도는 자리(tx, ty)가 가장 가까운 적 아래쪽으로 옮겨 가고, 그 둘레를 저마다의 빠르기로 돈다. vx · vy 는 쏠 때 반동 (px) */
+  private moveDrone(a: Actor, s: UnitFx, dt: number): void {
+    const W = this.w.field.width;
+    const LINE = this.LINE;
+    const off = Math.cos(a.n * 2.4) * 34;
+    const e = this.pickTarget('near', { x: a.tx, y: a.ty, wall: 0 }, a.r + 60);
+    const gx = clamp((e ? e.x : W / 2 + Math.cos(a.n * 1.7) * 90) + off, 34, W - 34);
+    const gy = clamp(e ? e.y + DRONE.below : LINE - 110, LINE - DRONE.farY, LINE - DRONE.nearY);
+    const f = 1 - Math.exp(-DRONE.follow * dt);
+    a.tx += (gx - a.tx) * f;
+    a.ty += (gy - a.ty) * f;
+    const g = s.ph + a.t * DRONE.spin * s.mul;
+    const r = Math.exp(-DRONE.recoilDecay * dt);
+    a.vx *= r;
+    a.vy *= r;
+    a.x = a.tx + Math.cos(g) * DRONE.rx + a.vx;
+    a.y = a.ty + Math.sin(g * (s.mul > 1 ? 2 : 1)) * DRONE.ry + a.vy;
+  }
+
+  /** 다듬기 2차 소환수: 튀어나가 꺾어 가고 흔들리며, 가까우면 돌진. 근접은 들이받고 물러나고, 자폭은 부풀었다 터진다 (a.n = 부푼 시간) */
+  private stepWalker2(a: Actor, dt: number): boolean {
+    const w = this.w;
+    const p = a.p ?? {};
+    let s = this.unitFx.get(a.id);
+    if (!s) {
+      // 합성 · 실어 나르기로 생긴 소환수: 튀어나가지 않고 바로 맡은 적에게
+      this.ufxPrune();
+      s = { ...UFX0, ph: (a.id * 2.399) % (Math.PI * 2) };
+      this.unitFx.set(a.id, s);
+    }
+    a.cd -= dt;
+    if (a.n > 0) {
+      // 자폭: 맡은 적에 붙어 부풀었다 터진다
+      const e = a.target && !a.target.dead ? a.target : null;
+      if (e) {
+        a.x += (e.x - a.x) * Math.min(1, dt * 12);
+        a.y += (e.y - a.y) * Math.min(1, dt * 12);
+      }
+      a.n += dt;
+      if (a.n < WALKER.swell && a.t + dt < a.ttl) return true;
+      if (this.fusion.mode === 4 && this.fusion.has(a.src)) this.fusion.act4(a.src, e?.x ?? a.x, e?.y ?? a.y, e, a);
+      this.boom(a.x, a.y, (p.boom ?? 40) * this.areaMul, a.dmg, p);
+      return false;
+    }
+    const speed = (p.speed ?? 100) * s.mul;
+    let t = a.target && !a.target.dead && this.visible(a.target) ? a.target : null;
+    if (!t) {
+      t = this.walkerTarget(a);
+      a.target = t;
+      a.tag &= ~TAG_REACHED;
+    }
+    if (!t) {
+      // 사거리 안에 적이 없으면 사거리 가운데쯤에서 기다린다
+      const guardY = this.LINE - a.r * 0.4;
+      if (a.y > guardY) a.y -= speed * 0.5 * dt;
+      a.vx = a.vy = 0;
+      s.gap = 0;
+      return true;
+    }
+    const dx = t.x - a.x;
+    const dy = t.y - a.y;
+    const d = Math.hypot(dx, dy) || 1;
+    a.dir = dx >= 0 ? 1 : -1;
+    const reach = t.radius + (p.size ?? 20) * 0.4;
+    if (d < reach) {
+      a.vx = a.vy = 0;
+      s.head = Math.atan2(dy, dx);
+      if (this.fusion.mode === 3 && this.fusion.has(a.src)) {
+        if (a.cd <= 0) {
+          a.cd = 0.5;
+          this.fusion.act3(a.src, t.x, t.y, t, a);
+        }
+        return true;
+      }
+      if (!(a.tag & TAG_REACHED)) {
+        a.tag |= TAG_REACHED;
+        this.carry(a.src, a.x, a.y);
+        if (this.fusion.active && this.fusion.has(a.src)) this.fusion.unitReach(a.src, a, t);
+      }
+      if (!p.melee) {
+        a.n = 1e-4;
+        return true;
+      }
+      if (a.cd <= 0) {
+        a.cd = 0.35;
+        if (this.fusion.mode === 4 && this.fusion.has(a.src)) this.fusion.act4(a.src, t.x, t.y, t, a);
+        this.hit(t, a.dmg, p, w.newChain(1));
+        a.left--;
+        if (a.left <= 0) {
+          if (p.boom) this.boom(a.x, a.y, p.boom * this.areaMul, a.dmg * 1.5, p);
+          return false;
+        }
+        // 들이받고 물러난다 (다시 달려들어 다음 한 대)
+        a.x -= (dx / d) * WALKER.recoil;
+        a.y -= (dy / d) * WALKER.recoil;
+      }
+      return true;
+    }
+    // 튀어나가는 동안은 그 방향 그대로, 그 뒤 맡은 적으로 꺾는다 (가까우면 곧장)
+    const want = Math.atan2(dy, dx);
+    let head = s.head;
+    if (s.gap > 0) s.gap -= dt;
+    else if (d < WALKER.direct) head = want;
+    else head += clamp(angDiff(want, head), -WALKER.turn * dt, WALKER.turn * dt);
+    s.head = head;
+    const sp = speed * (s.gap > 0 ? WALKER.popSpeed : d < WALKER.dashR ? WALKER.dash : 1);
+    a.vx = Math.cos(head) * sp;
+    a.vy = Math.sin(head) * sp;
+    // 흔들림: 가는 방향 옆으로 (평균 0, 돌진할 땐 작게)
+    const wob = Math.sin(a.t * WALKER.wobbleHz * Math.PI * 2 + s.ph) * WALKER.wobble * (d < WALKER.dashR ? 0.3 : 1);
+    const dw = wob - s.wob;
+    s.wob = wob;
+    a.x += a.vx * dt - Math.sin(head) * dw;
+    a.y += a.vy * dt + Math.cos(head) * dw;
+    return true;
   }
 }
