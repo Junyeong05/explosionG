@@ -11,6 +11,7 @@ import type { World } from '../sim/World';
 import type { GlowCache } from './fx/effects';
 import { COLORS, rgba } from './palette';
 import { WeaponColors } from './weaponColors';
+import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -392,6 +393,8 @@ export class ChaosDraw {
       ctx.fillText(`×${g.mult}`, g.x, g.y + 1);
       ctx.textBaseline = 'alphabetic';
     }
+    // 다듬은 범위 공격: 끌려가는 적 꼬리 · 땅 갈라짐 (적 아래)
+    if (!w.config.fxOld) this.areaUnder(w);
   }
 
   private pips(x: number, y: number, n: number): void {
@@ -500,10 +503,10 @@ export class ChaosDraw {
 
   /** 적 위: 난입 물체 */
   drawActors(w: World): void {
+    this.fxOld = !!w.config.fxOld;
     const c = w.chaos;
     if (!c) return;
     const ctx = this.ctx;
-    this.fxOld = !!w.config.fxOld;
     this.lnChaos = c;
     // 합성 v5 한 몸: 합친 무기가 낸 것은 안에 든 무기의 갈래 색으로 빛난다 (공명 중엔 더 크게)
     if (this.srcColors) {
@@ -1126,6 +1129,10 @@ export class ChaosDraw {
         this.icon(a.p?.emoji ?? '⚙️', a.x, a.y, 24, false, a.t * 18);
         break;
       case 'trap': {
+        if (!this.fxOld) {
+          this.trapFx(a, ctx);
+          break;
+        }
         const col = a.p?.color ?? '#ff8a3c';
         if (a.t < TRAP_FLY_SEC) {
           // 자리에서 포물선으로 던져진다
@@ -1327,6 +1334,10 @@ export class ChaosDraw {
         break;
       }
       case 'vortex': {
+        if (!this.fxOld) {
+          this.vortexFx(a, ctx);
+          break;
+        }
         ctx.strokeStyle = rgba('#b54dff', 0.5);
         ctx.lineWidth = 2;
         for (let i = 0; i < 3; i++) {
@@ -1377,6 +1388,11 @@ export class ChaosDraw {
         break;
       }
       case 'ring': {
+        // 다듬은 음파 · 지진 · 장판 탄 · 충격 · 칼선 (a.n = RING.*)
+        if (a.n) {
+          this.areaRing(a, ctx);
+          break;
+        }
         const f = 1 - k;
         ctx.beginPath();
         ctx.arc(a.x, a.y, a.r * (0.7 + 0.3 * k), 0, TAU);
@@ -2022,5 +2038,476 @@ export class ChaosDraw {
       ctx.stroke();
     }
     ctx.restore();
+  }
+
+  // ─── 무기 다듬기 2차 · 범위 공격 (data/fx-area.ts). fxOld 면 안 씀 ─────────
+
+  // (전 모습 여부 fxOld 는 위 줄 · 날붙이 블록에 하나로)
+
+  /** 무기 데이터 색 (없으면 갈래 색). 고유 색을 켜면 그 무기 색 쪽으로 */
+  private armCol(src: string, own?: string | null): string {
+    const spec = ARMS[src];
+    return this.tone(src, own ?? spec?.p.color ?? (spec ? CATEGORY_COLOR[spec.cat] : '#ffffff'));
+  }
+
+  /** 함정이 날아가는 곡선 위 k (0~1) 자리 (sim step 'trap' 과 같은 식) */
+  private trapAt(a: Actor, k: number): [number, number] {
+    const d = Math.hypot(a.tx - a.vx, a.ty - a.vy) || 1;
+    const cx = (a.vx + a.tx) / 2 - ((a.ty - a.vy) / d) * a.dir;
+    const cy = (a.vy + a.ty) / 2 + ((a.tx - a.vx) / d) * a.dir;
+    const u = 1 - k;
+    return [u * u * a.vx + 2 * u * k * cx + k * k * a.tx, u * u * a.vy + 2 * u * k * cy + k * k * a.ty];
+  }
+
+  /** 함정: 휘어 날아가는 궤적 · 착지 통 튐 · 장전 깜빡임 · 밟히면 빠르게 깜박이며 부풂 */
+  private trapFx(a: Actor, ctx: CanvasRenderingContext2D): void {
+    const col = this.armCol(a.src, a.p?.color ?? '#ff8a3c');
+    const em = a.emoji ?? '🪤';
+    const H = a.n || 46;
+    if (a.t < TRAP_FLY_SEC) {
+      const f = a.t / TRAP_FLY_SEC;
+      // 지나온 길: 옅은 점 셋
+      ctx.globalCompositeOperation = 'lighter';
+      for (let j = 1; j <= 3; j++) {
+        const g = f - j * 0.07;
+        if (g <= 0) break;
+        const [gx, gy] = this.trapAt(a, g);
+        ctx.globalAlpha = 0.4 - j * 0.1;
+        ctx.drawImage(this.glow.get(col), gx - 5, gy - Math.sin(Math.PI * g) * H - 5, 10, 10);
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      this.icon(em, a.x, a.y - Math.sin(Math.PI * f) * H, 16, false, a.t * 12 * (a.dir < 0 ? -1 : 1));
+      // 떨어질 자리: 그림자가 짙어진다
+      ctx.beginPath();
+      ctx.ellipse(a.tx, a.ty + 3, 9 * f, 4 * f, 0, 0, TAU);
+      ctx.fillStyle = rgba('#000000', 0.3 * f);
+      ctx.fill();
+      return;
+    }
+    const since = a.t - TRAP_FLY_SEC;
+    // 착지: 한 번 통 튀었다가 앉는다 (닿는 순간 납작)
+    const u = since / TRAP.bounce;
+    const hop = u < 1 ? Math.sin(Math.PI * u) * 8 * (1 - 0.4 * u) : 0;
+    const squash = u < 1 ? 1 - 0.25 * Math.max(0, 1 - Math.abs(u - 1) * 6) - 0.25 * Math.max(0, 1 - u * 6) : 1;
+    const fuse = a.boost ?? 0;
+    const pulse = 0.5 + 0.5 * Math.sin(this.time * 7 + a.id);
+    ctx.beginPath();
+    ctx.ellipse(a.x, a.y + 4, 13 * (1 - hop / 20), 5 * (1 - hop / 20), 0, 0, TAU);
+    ctx.fillStyle = rgba('#000000', 0.35);
+    ctx.fill();
+    if (fuse > 0) {
+      // 밟혔다: 빠르게 깜박이며 부풀고 터질 범위가 차오른다
+      const g = 1 - fuse / TRAP.fuse;
+      const on = Math.floor(fuse / 0.045) % 2 === 0;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = on ? 0.95 : 0.4;
+      const s = 26 + 22 * g;
+      ctx.drawImage(this.glow.get(on ? '#ffffff' : col), a.x - s / 2, a.y - s / 2, s, s);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, Math.max(8, a.r * (0.35 + 0.65 * g)), 0, TAU);
+      ctx.strokeStyle = rgba(on ? '#ffffff' : col, 0.85);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      this.icon(em, a.x, a.y, 19 * (1 + 0.35 * g), false, (on ? 1 : -1) * 0.12 * g);
+      return;
+    }
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, Math.min(a.r, 40), 0, TAU);
+    ctx.strokeStyle = rgba(col, 0.18 + 0.12 * pulse);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(a.x, a.y - hop, 11 + 2 * pulse, 0, TAU);
+    ctx.strokeStyle = rgba(col, 0.55 + 0.35 * pulse);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (squash !== 1) {
+      ctx.save();
+      ctx.translate(a.x, a.y - hop + 9);
+      ctx.scale(1 + (1 - squash) * 0.8, squash);
+      this.icon(em, 0, -9, 19);
+      ctx.restore();
+    } else this.icon(em, a.x, a.y - hop, 19);
+  }
+
+  /** 끌어모으기: 무기 색 나선 팔 셋이 안으로 감기고, 가운데가 점점 조여 들다 터지기 직전 번쩍 */
+  private vortexFx(a: Actor, ctx: CanvasRenderingContext2D): void {
+    const col = this.armCol(a.src);
+    const k = clamp(a.t / a.ttl, 0, 1);
+    const shrink = 1 - 0.35 * k;
+    const rot = this.time * 5 + a.id;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.18 + 0.12 * k;
+    ctx.drawImage(this.glow.get(col), a.x - a.r, a.y - a.r, a.r * 2, a.r * 2);
+    ctx.globalAlpha = 1;
+    // 나선 팔: 바깥에서 안으로 감긴다
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      for (let s = 0; s <= 16; s++) {
+        const q = s / 16;
+        const ang = rot + (i * TAU) / 3 + q * 2.6;
+        const rr = a.r * shrink * (1 - q) * 0.95 + 4;
+        const px = a.x + Math.cos(ang) * rr;
+        const py = a.y + Math.sin(ang) * rr;
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = rgba(col, 0.5);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    // 바깥 경계 (끌리는 범위)
+    ctx.setLineDash([4, 6]);
+    ctx.lineDashOffset = -this.time * 30;
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, a.r * shrink, 0, TAU);
+    ctx.strokeStyle = rgba(col, 0.3);
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineDashOffset = 0;
+    ctx.globalCompositeOperation = 'source-over';
+    // 가운데: 어두운 구멍 + 무기 색 테 (터지기 직전 하얗게)
+    const core = 7 + 6 * k;
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, core, 0, TAU);
+    ctx.fillStyle = 'rgba(4, 4, 10, 0.85)';
+    ctx.fill();
+    const hot = k > 0.82 ? (k - 0.82) / 0.18 : 0;
+    ctx.strokeStyle = hot > 0 ? rgba('#ffffff', 0.6 + 0.4 * hot) : rgba(col, 0.9);
+    ctx.lineWidth = 2 + 2 * hot;
+    ctx.stroke();
+    if (hot > 0) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.7 * hot;
+      const s = 30 + 30 * hot;
+      ctx.drawImage(this.glow.get('#ffffff'), a.x - s / 2, a.y - s / 2, s, s);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  /** 다듬은 'ring' 물체 (a.n = RING.*) */
+  private areaRing(a: Actor, ctx: CanvasRenderingContext2D): void {
+    const col = this.tone(a.src, a.emoji ?? '#ffffff');
+    switch (a.n) {
+      case RING.wave: {
+        // 음파 3겹: 맞히는 고리(굵게 · 물결) 뒤로 메아리 둘. 처음엔 울림통에서 번쩍
+        ctx.globalCompositeOperation = 'lighter';
+        if (a.t < 0.09) {
+          ctx.globalAlpha = 0.8 * (1 - a.t / 0.09);
+          ctx.drawImage(this.glow.get(col), a.x - 22, a.y - 22, 44, 44);
+        }
+        for (let i = 0; i < 3; i++) {
+          const ti = a.t - i * WAVE.echo;
+          if (ti <= 0) continue;
+          const R = a.r * waveFront(ti);
+          const fade = ti > WAVE.grow ? Math.max(0, 1 - (ti - WAVE.grow) / WAVE.tail) : 1;
+          if (fade <= 0 || R < 2) continue;
+          const lead = i === 0;
+          ctx.globalAlpha = (lead ? 0.95 : i === 1 ? 0.5 : 0.28) * fade;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lead ? 3.2 : 1.8;
+          ctx.beginPath();
+          if (lead) {
+            const amp = 1.6 * (1 - waveFront(ti) * 0.5);
+            for (let s = 0; s <= 48; s++) {
+              const th = (s / 48) * TAU;
+              const rr = R + amp * Math.sin(th * 14 + ti * 50);
+              const px = a.x + Math.cos(th) * rr;
+              const py = a.y + Math.sin(th) * rr;
+              if (s === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+          } else ctx.arc(a.x, a.y, R, 0, TAU);
+          ctx.stroke();
+          if (lead) {
+            ctx.globalAlpha = 0.14 * fade;
+            ctx.lineWidth = 9;
+            ctx.beginPath();
+            ctx.arc(a.x, a.y, Math.max(1, R - 3), 0, TAU);
+            ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        break;
+      }
+      case RING.quake: {
+        // 갈라짐의 앞: 땅이 들려 올라가는 빛 띠 (갈라진 금은 areaUnder 가 적 아래에)
+        // 앞이 끝까지 가면 금방 사라진다. 앞을 따라 흙 알갱이가 튄다
+        const front = LINE_Y - a.r * quakeFront(a.t);
+        const fade = a.t > QUAKE.grow ? Math.max(0, 1 - (a.t - QUAKE.grow) / 0.15) : 1;
+        if (fade <= 0) break;
+        const g = ctx.createLinearGradient(0, front - 8, 0, front + 14);
+        g.addColorStop(0, rgba(col, 0));
+        g.addColorStop(0.4, rgba(col, 0.24 * fade));
+        g.addColorStop(1, rgba(col, 0));
+        ctx.fillStyle = g;
+        ctx.fillRect(0, front - 8, FW, 22);
+        ctx.fillStyle = rgba('#c8bfa8', 0.75 * fade);
+        for (let x = 6 + (a.id % 7) * 3; x < FW; x += 19) {
+          const h = Math.abs(Math.sin(x * 0.37 + a.t * 22)) * 7;
+          ctx.fillRect(x, front - h - 1.5, 2, 2);
+        }
+        break;
+      }
+      case RING.shell: {
+        // 장판 탄: 탑에서 포물선으로 (꼬리 점 넷), 떨어질 자리에 점선 고리가 차오른다
+        const k = clamp(a.t / a.ttl, 0, 1);
+        const d = Math.hypot(a.tx - a.vx, a.ty - a.vy);
+        const H = 18 + ZONE.arc * d;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.arc(a.tx, a.ty, Math.max(4, a.r * (0.25 + 0.4 * k)), 0, TAU);
+        ctx.strokeStyle = rgba(col, 0.25 + 0.35 * k);
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalCompositeOperation = 'lighter';
+        for (let j = 4; j >= 0; j--) {
+          const g = k - j * 0.06;
+          if (g < 0) continue;
+          const px = a.vx + (a.tx - a.vx) * g;
+          const py = a.vy + (a.ty - a.vy) * g - Math.sin(Math.PI * g) * H;
+          const s = j === 0 ? 20 : 12 - j * 1.6;
+          ctx.globalAlpha = j === 0 ? 0.95 : 0.5 - j * 0.09;
+          ctx.drawImage(this.glow.get(col), px - s / 2, py - s / 2, s, s);
+        }
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        const hx = a.x;
+        const hy = a.y - Math.sin(Math.PI * k) * H;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 4, 0, TAU);
+        ctx.fillStyle = rgba(col, 1);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        break;
+      }
+      case RING.shock: {
+        // 충격: 맞은 순간 번쩍 + 가시 여덟, 고리 두 겹이 TAPFX.gap 차로 퍼진다
+        ctx.globalCompositeOperation = 'lighter';
+        if (a.t < 0.08) {
+          const f = 1 - a.t / 0.08;
+          ctx.globalAlpha = 0.75 * f;
+          const s = a.r * 1.4;
+          ctx.drawImage(this.glow.get('#ffffff'), a.x - s / 2, a.y - s / 2, s, s);
+          ctx.strokeStyle = rgba(col, 0.9 * f);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const th = (i / 8) * TAU + a.id;
+            ctx.moveTo(a.x + Math.cos(th) * a.r * 0.3, a.y + Math.sin(th) * a.r * 0.3);
+            ctx.lineTo(a.x + Math.cos(th) * a.r * (0.55 + 0.5 * (1 - f)), a.y + Math.sin(th) * a.r * (0.55 + 0.5 * (1 - f)));
+          }
+          ctx.stroke();
+        }
+        for (let j = 0; j < 2; j++) {
+          const tj = a.t - j * TAPFX.gap;
+          if (tj < 0) continue;
+          const u = clamp(tj / (TAPFX.ring - TAPFX.gap), 0, 1);
+          const R = a.r * (0.25 + 0.95 * easeOutCubic(u));
+          ctx.globalAlpha = (j ? 0.6 : 0.95) * (1 - u);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = (j ? 2 : 4.5) * (1 - u) + 0.8;
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, R, 0, TAU);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        break;
+      }
+      case RING.slash: {
+        // 칼선: 화면 끝에서 끝까지 TAPFX.sweep 초에 쓸고 간다 → 지나간 자리는 위아래로 벌어지며 사라진다
+        const dir = a.dir >= 0 ? 1 : -1;
+        const u = clamp(a.t / TAPFX.sweep, 0, 1);
+        const e = easeOutCubic(u);
+        const x0 = dir > 0 ? -12 : FW + 12;
+        const tip = x0 + dir * (FW + 24) * e;
+        const fade = a.t < TAPFX.sweep ? 1 : Math.max(0, 1 - (a.t - TAPFX.sweep) / (TAPFX.slash - TAPFX.sweep));
+        const tilt = -dir * 7;
+        const yAt = (x: number) => a.y + (x / FW - 0.5) * tilt * 2;
+        const half = Math.max(3, a.r * 0.6);
+        ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createLinearGradient(x0, 0, tip, 0);
+        g.addColorStop(0, rgba(col, 0));
+        g.addColorStop(1, rgba(col, 0.32 * fade));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(x0, yAt(x0) - half * 0.3);
+        ctx.lineTo(tip, yAt(tip) - half);
+        ctx.lineTo(tip + dir * 8, yAt(tip));
+        ctx.lineTo(tip, yAt(tip) + half);
+        ctx.lineTo(x0, yAt(x0) + half * 0.3);
+        ctx.closePath();
+        ctx.fill();
+        const open = a.t > TAPFX.sweep ? (a.t - TAPFX.sweep) * 26 : 0;
+        const core = ctx.createLinearGradient(x0, 0, tip, 0);
+        core.addColorStop(0, rgba('#ffffff', 0.15 * fade));
+        core.addColorStop(1, rgba('#ffffff', 0.95 * fade));
+        ctx.strokeStyle = core;
+        ctx.lineWidth = open > 0 ? 1.4 : 2.2;
+        ctx.beginPath();
+        for (const off of open > 0 ? [-open, open] : [0]) {
+          ctx.moveTo(x0, yAt(x0) + off);
+          ctx.lineTo(tip, yAt(tip) + off);
+        }
+        ctx.stroke();
+        if (u < 1) {
+          ctx.globalAlpha = 0.9;
+          ctx.drawImage(this.glow.get(col), tip - 16, yAt(tip) - 16, 32, 32);
+          ctx.globalAlpha = 1;
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        break;
+      }
+    }
+  }
+
+  /** 적 아래: 끌려가는 적의 무기 색 꼬리 · 빨려 드는 알갱이, 지진 갈라진 금 · 지나간 적 발밑 먼지 */
+  private areaUnder(w: World): void {
+    const c = w.chaos;
+    if (!c) return;
+    const ctx = this.ctx;
+    const pm = BALANCE.chaos.pullMul;
+    for (const a of c.actors) {
+      if (a.t < 0) continue;
+      if (a.kind === 'vortex') {
+        const col = this.armCol(a.src);
+        ctx.globalCompositeOperation = 'lighter';
+        // 빨려 드는 알갱이 (가장자리 → 가운데)
+        for (let i = 0; i < PULL.motes; i++) {
+          const ph = (this.time * 0.9 + i / PULL.motes + a.id * 0.13) % 1;
+          const ang = a.id * 1.7 + i * 2.39996 + ph * 2.4;
+          const rr = a.r * (1 - ph) * 0.95;
+          ctx.globalAlpha = 0.65 * Math.sin(Math.PI * ph);
+          ctx.fillStyle = col;
+          ctx.fillRect(a.x + Math.cos(ang) * rr - 1.2, a.y + Math.sin(ang) * rr - 1.2, 2.4, 2.4);
+        }
+        // 끌려가는 적: 움직이는 반대쪽으로 꼬리 (sim vortex 와 같은 끌림 + 맴돎 방향)
+        ctx.lineCap = 'round';
+        for (const e of w.enemiesNear(a.x, a.y, a.r)) {
+          if (e.dead || e.def.boss || e.pileCol >= 0 || e.ccImmune > 0) continue;
+          const dx = a.x - e.x;
+          const dy = a.y - e.y;
+          const d = Math.hypot(dx, dy) || 1;
+          if (d < e.radius + 2) continue;
+          const mx = (dx / d) * 160 * pm - (dy / d) * 60 * pm;
+          const my = (dy / d) * 160 * pm + (dx / d) * 60 * pm;
+          const ml = Math.hypot(mx, my) || 1;
+          const len = PULL.tail * Math.min(1, d / (e.radius * 3)) + e.radius * 0.6;
+          for (let j = 0; j < 3; j++) {
+            ctx.globalAlpha = 0.42 - j * 0.12;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = Math.max(1, e.radius * (0.9 - j * 0.28));
+            ctx.beginPath();
+            ctx.moveTo(e.x - (mx / ml) * e.radius * 0.4, e.y - (my / ml) * e.radius * 0.4);
+            ctx.lineTo(e.x - (mx / ml) * (len * (1 - j * 0.15)), e.y - (my / ml) * (len * (1 - j * 0.15)));
+            ctx.stroke();
+          }
+        }
+        ctx.lineCap = 'butt';
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+      } else if (a.kind === 'ring' && a.n === RING.quake) this.quakeUnder(w, a, ctx);
+    }
+  }
+
+  /** 지진: 방어선에서 위로 갈라져 올라가는 금 (갈래 QUAKE.cracks · 가지) + 갈라짐이 지나간 적 발밑이 들썩 */
+  private quakeUnder(w: World, a: Actor, ctx: CanvasRenderingContext2D): void {
+    const col = this.tone(a.src, a.emoji ?? '#ffb347');
+    const reach = a.r * quakeFront(a.t);
+    const fade = a.t > QUAKE.grow ? Math.max(0, 1 - (a.t - QUAKE.grow) / QUAKE.tail) : 1;
+    if (fade <= 0) return;
+    // 금 모양은 물체마다 고정 (깜박이지 않게): 작은 씨앗 난수
+    let seed = (a.id * 2654435761) >>> 0;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const n = QUAKE.cracks;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    for (let i = 0; i < n; i++) {
+      // 금 하나 전체 모양을 먼저 정하고 (자라도 모양이 안 바뀌게) 갈라짐이 올라온 데까지만 그린다
+      let x = ((i + 0.5) / n) * FW + (rnd() - 0.5) * (FW / n) * 0.7;
+      const len = a.r * (0.4 + 0.6 * rnd());
+      const steps = 10;
+      // 가운데에서 먼 금일수록 바깥으로 기운다 (방어선 한가운데서 갈라져 퍼지는 느낌)
+      const drift = ((x - FW / 2) / (FW / 2)) * (len / steps) * 0.55 + (rnd() - 0.5) * 3;
+      const pts: [number, number][] = [[x, LINE_Y]];
+      for (let s = 1; s <= steps; s++) {
+        x += (s % 2 ? 1 : -1) * (3 + rnd() * 9) + drift;
+        pts.push([x, LINE_Y - (len * s) / steps]);
+      }
+      const forks = [2 + Math.floor(rnd() * 3), 5 + Math.floor(rnd() * 3)].map((j) => ({ j, dx: (rnd() < 0.5 ? -1 : 1) * (10 + rnd() * 16), dy: 8 + rnd() * 14 }));
+      // 마디마다: 아래는 굵고 위로 갈수록 가늘게 (검은 틈 + 빛나는 속)
+      for (let s = 1; s < pts.length; s++) {
+        const [x0, y0] = pts[s - 1];
+        let [x1, y1] = pts[s];
+        if (LINE_Y - y0 >= reach) break;
+        if (LINE_Y - y1 > reach) {
+          const f = (reach - (LINE_Y - y0)) / (y0 - y1);
+          x1 = x0 + (x1 - x0) * f;
+          y1 = y0 + (y1 - y0) * f;
+        }
+        const wdt = 3.4 * (1 - s / (steps + 2)) + 0.6;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.strokeStyle = rgba('#000000', 0.6 * fade);
+        ctx.lineWidth = wdt + 2.5;
+        ctx.stroke();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = rgba(col, 0.9 * fade);
+        ctx.lineWidth = wdt * 0.55;
+        ctx.stroke();
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      // 가지 둘
+      for (const fk of forks) {
+        const b = pts[fk.j];
+        if (!b || LINE_Y - b[1] + fk.dy > reach) continue;
+        ctx.beginPath();
+        ctx.moveTo(b[0], b[1]);
+        ctx.lineTo(b[0] + fk.dx, b[1] - fk.dy);
+        ctx.strokeStyle = rgba('#000000', 0.5 * fade);
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = rgba(col, 0.6 * fade);
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+    ctx.lineCap = 'butt';
+    // 들썩: 갈라짐이 지나간 지 QUAKE.heave 초 안 적 발밑에 먼지 고리 + 흙 튐
+    const front = LINE_Y - reach;
+    for (const e of w.enemies) {
+      if (e.dead || e.y < LINE_Y - a.r || e.y > LINE_Y) continue;
+      if (e.y + e.radius < front) continue;
+      // 지나간 시각 (앞이 e.y 에 닿은 때): quakeFront 역함수
+      const q = clamp((LINE_Y - e.y - e.radius) / a.r, 0, 1);
+      const tp = QUAKE.grow * (1 - Math.cbrt(1 - q));
+      const s = (a.t - tp) / QUAKE.heave;
+      if (s < 0 || s > 1) continue;
+      ctx.beginPath();
+      ctx.ellipse(e.x, e.y + e.radius * 0.8, e.radius * (0.9 + 0.8 * s), e.radius * (0.35 + 0.25 * s), 0, 0, TAU);
+      ctx.strokeStyle = rgba(col, 0.7 * (1 - s));
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = rgba('#a7a291', 0.6 * (1 - s));
+      for (let j = 0; j < 3; j++) {
+        const ox = (j - 1) * e.radius * 0.9;
+        ctx.fillRect(e.x + ox - 1, e.y + e.radius * 0.6 - Math.sin(Math.PI * s) * (6 + j * 3), 2, 2);
+      }
+    }
   }
 }

@@ -12,6 +12,7 @@ import { CAT4, OFFER5, V5, fuseId, fuseName, kind4, parseFuse, reactName } from 
 import { GATE, GRADE_MUL, gated, type FuseRule } from '../data/fuseRules';
 import { clamp, dist2 } from '../core/math';
 import { BEAM, SAW, SPELL, SWARM, ZAP, type BeamCharge, type BeamSweep, type Flock, type FlockMember, type SawSeek, type SpellFx } from '../data/fx-lines';
+import { QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
 import type { Shot } from './exp';
 import type { Enemy, OfferKind } from './types';
 import type { World } from './World';
@@ -1179,6 +1180,8 @@ export class Chaos {
       }
       case 'tapSlash':
         w.spawnExplosion({ x, y, radius: p.width ?? 12, damage: (p.dmg ?? 2.5) * D, chainId: w.newChain(1), source: 'tap', tag: { row: true } });
+        // 칼선이 화면을 가로질러 쓸고 간다 · 베인 적은 멈칫 (히트스톱)
+        if (!w.config.fxOld) this.tapImpact(p, x, y, p.width ?? 12, true);
         break;
       case 'tapZone':
         w.addZone({ x, y, radius: (p.radius ?? 36) * this.areaMul, dps: (p.dps ?? 1) * D, ttl: (p.ttl ?? 2) * this.durMul, chainId: w.newChain(1), source: 'exp' });
@@ -1205,7 +1208,9 @@ export class Chaos {
           }
         }
         this.boom(x, y, r, (p.dmg ?? 1) * D, p, true);
-        this.add('ring', x, y, { ttl: 0.35, r, emoji: p.freeze ? '#9fe8ff' : '#ffffff' });
+        // 충격 고리 두 겹 · 맞은 적은 멈칫했다가 (히트스톱) 날아간다 · 세게 칠수록 흔들림
+        if (!w.config.fxOld) this.tapImpact(p, x, y, r, false);
+        else this.add('ring', x, y, { ttl: 0.35, r, emoji: p.freeze ? '#9fe8ff' : '#ffffff' });
         break;
       }
       case 'tapThrow': {
@@ -1632,6 +1637,8 @@ export class Chaos {
         const t = this.pickTarget('dense', mount, range);
         if (!t) return false;
         const r = (p.radius ?? 40) * this.areaMul;
+        // 탑에서 포물선 탄이 날아가 떨어진 자리에서 퍼진다 (step 'ring' · stepShell)
+        if (!w.config.fxOld && this.zoneShell(spec.id, p, from, t, r, (p.dps ?? 1) * D * (m3 ? keepOf(spec.cat) : 1), (p.ttl ?? 3) * this.durMul)) return true;
         w.addZone({ x: t.x, y: t.y, radius: r, dps: (p.dps ?? 1) * D * (m3 ? keepOf(spec.cat) : 1), ttl: (p.ttl ?? 3) * this.durMul, chainId: w.newChain(1), source: 'exp' });
         this.add('ring', t.x, t.y, { ttl: 0.4, r, emoji: p.color ?? '#ff8a3c' });
         this.fieldMark(spec.id, t.x, t.y, r, (p.ttl ?? 3) * this.durMul);
@@ -1688,16 +1695,21 @@ export class Chaos {
             this.hit(e, (p.dmg ?? 0.8) * D * keepOf('sound'), p, chainId3);
             if (p.knock && !e.dead) this.push(e, from.x, from.y, p.knock * 0.6);
           }
-          this.add('ring', from.x, from.y, { ttl: 0.5, r, emoji: p.color ?? '#ffd36b' });
+          if (w.config.fxOld) this.add('ring', from.x, from.y, { ttl: 0.5, r, emoji: p.color ?? '#ffd36b' });
+          else this.add('ring', from.x, from.y, { ttl: WAVE.grow + 2 * WAVE.echo + WAVE.tail, r, emoji: p.color ?? '#ffd36b', n: RING.wave, p });
           return true;
         }
-        const chainId = w.newChain(1);
-        for (const e of near) {
-          if (p.freeze && !e.def.boss) e.frozen = Math.max(e.frozen, p.freeze);
-          this.hit(e, (p.dmg ?? 0.8) * D, p, chainId);
-          if (p.knock && !e.dead) this.push(e, from.x, from.y, p.knock);
+        // 퍼지는 고리가 닿는 순간 맞는다 (step 'ring' · stepWave). 물체가 꽉 차서 못 만들면 예전처럼 한꺼번에
+        const wave = w.config.fxOld ? null : this.add('ring', from.x, from.y, { ttl: WAVE.grow + 2 * WAVE.echo + WAVE.tail, r, emoji: p.color ?? '#ffd36b', n: RING.wave, p, dmg: (p.dmg ?? 0.8) * D, hits: true });
+        if (!wave) {
+          const chainId = w.newChain(1);
+          for (const e of near) {
+            if (p.freeze && !e.def.boss) e.frozen = Math.max(e.frozen, p.freeze);
+            this.hit(e, (p.dmg ?? 0.8) * D, p, chainId);
+            if (p.knock && !e.dead) this.push(e, from.x, from.y, p.knock);
+          }
+          this.add('ring', from.x, from.y, { ttl: 0.5, r, emoji: p.color ?? '#ffd36b' });
         }
-        this.add('ring', from.x, from.y, { ttl: 0.5, r, emoji: p.color ?? '#ffd36b' });
         if (this.carried.has(spec.id)) {
           const first = [...near].sort((a, b) => dist2(a.x, a.y, from.x, from.y) - dist2(b.x, b.y, from.x, from.y)).slice(0, 2);
           for (const e of first) this.carry(spec.id, e.x, e.y);
@@ -1828,14 +1840,19 @@ export class Chaos {
           const traps = this.actors.filter((a) => a.kind === 'trap');
           if (traps.length >= MAX_TRAPS) this.actors.splice(this.actors.indexOf(traps[0]), 1);
           // 적이 걸어올 길 위 (적보다 조금 아래). 깔린 게 보이게 바로 밑이 아니라 한 걸음 앞
-          const x = clamp(t.x + w.rng.range(-12, 12), 12, w.field.width - 12);
-          const y = clamp(t.y + w.rng.range(45, 90), 40, this.LINE - 16);
+          // 다듬은 뒤: 다른 함정과 TRAP.space 넘게 떨어진 자리
+          const old = !!w.config.fxOld;
+          const spot = old ? null : this.trapSpot(t.x, t.y);
+          const x = spot ? spot[0] : clamp(t.x + w.rng.range(-12, 12), 12, w.field.width - 12);
+          const y = spot ? spot[1] : clamp(t.y + w.rng.range(45, 90), 40, this.LINE - 16);
           const a = this.add('trap', from.x, from.y - 6, { ttl: (p.ttl ?? BALANCE.chaos.trapSec) * this.durMul + TRAP_FLY_SEC, p, emoji: p.emoji ?? '🪤', dmg: (p.dmg ?? 3) * D, r: (p.boom ?? 40) * this.areaMul, left: p.melee ?? 1, tx: x, ty: y });
           if (a) {
             a.src = spec.id;
             // 던진 자리 (날아가는 동안 쓴다)
             a.vx = from.x;
             a.vy = from.y - 6;
+            // 다듬은 뒤: 하나씩 늦게 · 휘어 날아가고 · 높이도 제각각
+            if (!old) this.trapThrow(a, i);
             if (this.fusion.active) this.fusion.trapPlace(spec.id, a);
           }
         }
@@ -1950,9 +1967,15 @@ export class Chaos {
         const targets = this.inZone(undefined, range);
         if (targets.length === 0) return false;
         const chainId = w.newChain(1);
+        const quake = spec.kind === 'quake' && !w.config.fxOld ? this.add('ring', w.field.width / 2, this.LINE, { ttl: QUAKE.grow + QUAKE.tail, r: range, emoji: p.color ?? '#ffb347', n: RING.quake, dmg: (p.dmg ?? 1) * D, hits: true, grabbed: true }) : null;
         for (const e of targets) {
           if (spec.kind === 'nuke') {
             w.spawnExplosion({ x: e.x, y: e.y, radius: 24, damage: (e.def.boss ? 2 : 1) * (p.dmg ?? 8) * D, chainId, source: 'exp', delay: w.rng.range(0, 0.4) });
+            continue;
+          }
+          // 지진 (다듬은 뒤): 지금 사거리 안 적을 잡아 두고, 갈라짐이 닿을 때 맞는다
+          if (quake) {
+            quake.grabbed!.push(e);
             continue;
           }
           if (p.freeze && !e.def.boss) {
@@ -1961,6 +1984,8 @@ export class Chaos {
           }
           this.hit(e, (p.dmg ?? 1) * D, p, chainId);
         }
+        // 지진 (다듬은 뒤): 방어선에서 땅이 갈라지며 올라가고 갈라짐이 지나는 적이 그때 맞는다 (step 'ring' · stepQuake)
+        if (quake) quake.p = p;
         if (this.fusion.active && this.fusion.has(spec.id)) {
           if (spec.kind === 'nuke') for (const e of targets.slice(0, 3)) this.fusion.impact(spec.id, e.x, e.y, 40, (p.dmg ?? 8) * D);
           else if (spec.kind === 'quake') this.fusion.pulse(spec.id, w.field.width / 2, this.LINE, range, targets);
@@ -1969,7 +1994,7 @@ export class Chaos {
         if (spec.kind === 'nuke') w.emit({ type: 'nuke' });
         else w.emit({ type: 'shake', power: spec.kind === 'quake' ? 0.8 : 0.3 });
         w.emit({ type: 'magic', id: spec.id, x: w.field.width / 2, y: this.LINE - range / 2 });
-        this.add('ring', w.field.width / 2, this.LINE, { ttl: 0.6, r: range, emoji: spec.kind === 'freezeAll' ? '#9fe8ff' : '#ffb347' });
+        if (!quake) this.add('ring', w.field.width / 2, this.LINE, { ttl: 0.6, r: range, emoji: spec.kind === 'freezeAll' ? '#9fe8ff' : '#ffb347' });
         return true;
       }
     }
@@ -2183,8 +2208,10 @@ export class Chaos {
     switch (a.kind) {
       case 'bullet':
         return this.stepBullet(a, dt);
-      case 'beam':
       case 'ring':
+        // 다듬은 뒤의 음파 · 지진 · 장판 탄 (a.n = RING.*). 그냥 고리는 그리기만
+        return a.n === RING.plain || this.stepRing(a, dt);
+      case 'beam':
       case 'frost':
       case 'open':
         return true;
@@ -2299,10 +2326,21 @@ export class Chaos {
       }
       case 'trap': {
         // 날아가는 중: 자리에서 꽂힐 곳까지 (그리기가 포물선으로 띄운다). 꽂히면 "착"
+        const fx = !w.config.fxOld;
         if (a.t < TRAP_FLY_SEC) {
           const k = Math.min(1, (a.t + dt) / TRAP_FLY_SEC);
-          a.x = a.vx + (a.tx - a.vx) * k;
-          a.y = a.vy + (a.ty - a.vy) * k;
+          if (fx) {
+            // 다듬은 뒤: 옆으로 a.dir 만큼 부푼 곡선으로 휘어 날아간다 (높이 a.n 은 그리기가 띄운다)
+            const d = Math.hypot(a.tx - a.vx, a.ty - a.vy) || 1;
+            const cx = (a.vx + a.tx) / 2 - ((a.ty - a.vy) / d) * a.dir;
+            const cy = (a.vy + a.ty) / 2 + ((a.tx - a.vx) / d) * a.dir;
+            const u = 1 - k;
+            a.x = u * u * a.vx + 2 * u * k * cx + k * k * a.tx;
+            a.y = u * u * a.vy + 2 * u * k * cy + k * k * a.ty;
+          } else {
+            a.x = a.vx + (a.tx - a.vx) * k;
+            a.y = a.vy + (a.ty - a.vy) * k;
+          }
           if (k >= 1) this.add('ring', a.tx, a.ty, { ttl: 0.3, r: Math.min(a.r, 30), emoji: a.p?.color ?? '#ff8a3c' });
           return true;
         }
@@ -2311,7 +2349,25 @@ export class Chaos {
           a.cd -= dt;
           return true;
         }
-        if (w.enemiesNear(a.x, a.y, 16).length === 0) return true;
+        if (fx && (a.boost ?? 0) > 0) {
+          // 밟힌 뒤 깜박이는 중 (TRAP.fuse 초): 다 깜박이면 아래에서 터진다
+          a.boost = (a.boost ?? 0) - dt;
+          if (a.boost > 0) return true;
+          a.boost = 0;
+        } else {
+          const on = w.enemiesNear(a.x, a.y, 16);
+          if (on.length === 0) return true;
+          if (fx) {
+            // 다듬은 뒤: 밟히면 바로 말고 깜박인 뒤 터진다. 밟은 적은 그동안 묶인다 (날리는 함정은 터질 때까지만)
+            a.boost = TRAP.fuse;
+            for (const e of on) {
+              if (e.def.boss) continue;
+              e.held = Math.max(e.held, a.p?.knock ? TRAP.fuse + 0.05 : BALANCE.chaos.trapRootSec);
+              e.pack = null;
+            }
+            return true;
+          }
+        }
         if (this.fusion.mode === 3 && this.fusion.has(a.src)) {
           // v3: 밟히는 순간 터지는 대신 그것이 B 가 된다
           this.fusion.act3(a.src, a.x, a.y, w.enemiesNear(a.x, a.y, 16)[0] ?? null, a);
@@ -3736,5 +3792,136 @@ export class Chaos {
     const now = w.time;
     this.fxLines.spells = this.fxLines.spells.filter((s) => s.t + SPELL.thread > now || s.until > now);
     this.fxLines.spells.push({ spell, x, y, t: now, targets: targets.slice(0, SPELL.maxThreads), mounts: mounts.slice(0, SPELL.maxThreads), until: spell === 'stop' ? now + dur : 0, top: this.LINE - range });
+  }
+
+  // ─── 무기 다듬기 2차 · 범위 공격 (data/fx-area.ts, fxOld 면 안 씀) ─────────
+
+  /** 'ring' 물체 중 다듬은 것: 음파 고리 · 지진 갈라짐 · 장판 탄 (false = 사라짐) */
+  private stepRing(a: Actor, _dt: number): boolean {
+    switch (a.n) {
+      case RING.wave:
+        return this.stepWave(a);
+      case RING.quake:
+        return this.stepQuake(a);
+      case RING.shell:
+        return this.stepShell(a);
+    }
+    return true;
+  }
+
+  /** 음파: 퍼지는 고리가 닿은 적이 그때 맞는다 (얼림 → 피해 → 고리 밖으로 밀기, 전과 같은 순서) */
+  private stepWave(a: Actor): boolean {
+    const hits = a.hits;
+    if (!hits || a.t > WAVE.grow + 0.05) return true;
+    const w = this.w;
+    const p = a.p ?? {};
+    const R = a.r * waveFront(a.t);
+    let chainId = -1;
+    for (const e of w.enemiesNear(a.x, a.y, R)) {
+      if (hits.has(e.id)) continue;
+      hits.add(e.id);
+      if (chainId < 0) chainId = w.newChain(1);
+      if (p.freeze && !e.def.boss) e.frozen = Math.max(e.frozen, p.freeze);
+      this.hit(e, a.dmg, p, chainId);
+      if (p.knock && !e.dead) this.push(e, a.x, a.y, p.knock);
+    }
+    return true;
+  }
+
+  /** 지진: 울린 순간 사거리 안에 있던 적(a.grabbed)이 방어선에서 올라가는 갈라짐이 닿을 때 맞고 멈칫한다 */
+  private stepQuake(a: Actor): boolean {
+    const hits = a.hits;
+    if (!hits || !a.grabbed) return true;
+    const w = this.w;
+    const p = a.p ?? {};
+    const front = a.t > QUAKE.grow ? -1e9 : this.LINE - a.r * quakeFront(a.t);
+    let chainId = -1;
+    for (const e of a.grabbed) {
+      if (e.dead || hits.has(e.id) || e.y + e.radius < front) continue;
+      hits.add(e.id);
+      if (chainId < 0) chainId = w.newChain(1);
+      if (p.freeze && !e.def.boss) {
+        e.frozen = Math.max(e.frozen, p.freeze);
+        e.pack = null;
+      }
+      this.hit(e, a.dmg, p, chainId);
+    }
+    return true;
+  }
+
+  /** 장판 탄: 던진 자리(vx, vy) → 떨어질 곳(tx, ty) 을 a.ttl 초에 (높이는 그리기가 띄운다). 떨어지면 장판 */
+  private stepShell(a: Actor): boolean {
+    const k = Math.min(1, a.t / a.ttl);
+    a.x = a.vx + (a.tx - a.vx) * k;
+    a.y = a.vy + (a.ty - a.vy) * k;
+    if (k < 1) return true;
+    const w = this.w;
+    const r = a.r;
+    const ttl = a.cd;
+    w.addZone({ x: a.tx, y: a.ty, radius: r, dps: a.dmg, ttl, chainId: w.newChain(1), source: 'exp' });
+    this.add('ring', a.tx, a.ty, { ttl: 0.4, r, emoji: a.emoji ?? '#ff8a3c' });
+    this.fieldMark(a.src, a.tx, a.ty, r, ttl);
+    if (this.fusion.active) this.fusion.zone(a.src, a.tx, a.ty, r, ttl);
+    return false;
+  }
+
+  /** 장판 무기: 탑에서 표적이 걸어 내려올 자리로 탄을 쏜다. 물체가 꽉 차서 못 만들면 false (그 자리에 바로) */
+  private zoneShell(id: string, p: WeaponParams, from: { x: number; y: number }, t: Enemy, r: number, dps: number, ttl: number): boolean {
+    const sx = from.x;
+    const sy = from.y - 8;
+    const fly = clamp(Math.hypot(t.x - sx, t.y - sy) / ZONE.speed, ZONE.minFly, ZONE.maxFly);
+    // 걸어 내려오는 빠르기 (무리면 무리 빠르기, 멈춘 적은 0)
+    const still = t.frozen > 0 || t.held > 0;
+    const vy = still ? 0 : t.pack ? t.pack.dy * t.pack.speed : t.dy * t.speed;
+    const vx = still ? 0 : t.pack ? t.pack.dx * t.pack.speed : t.dx * t.speed;
+    const tx = clamp(t.x + vx * fly * ZONE.lead, 12, this.w.field.width - 12);
+    const ty = clamp(t.y + vy * fly * ZONE.lead, 20, this.LINE - 8);
+    const a = this.add('ring', sx, sy, { ttl: fly, r, dmg: dps, p, n: RING.shell, tx, ty, emoji: p.color ?? CATEGORY_COLOR[ARMS[id]?.cat ?? 'field'] });
+    if (!a) return false;
+    a.src = id;
+    a.vx = sx;
+    a.vy = sy;
+    a.cd = ttl;
+    return true;
+  }
+
+  /** 손 한 방의 손맛: 맞은 적 멈칫 (히트스톱) · 세기만큼 흔들림 · 충격 고리 두 겹 또는 칼선 (row = 베기: 탭한 높이 한 줄) */
+  private tapImpact(p: WeaponParams, x: number, y: number, r: number, row: boolean): void {
+    const w = this.w;
+    const hit = row ? w.enemies.filter((e) => !e.dead && Math.abs(e.y - y) <= r + e.radius) : w.enemiesNear(x, y, r);
+    for (const e of hit) if (!e.def.boss) e.held = Math.max(e.held, TAPFX.stop);
+    w.emit({ type: 'shake', power: clamp(TAPFX.shakeK * (p.dmg ?? 1) + (p.knock ? 0.08 : 0), TAPFX.shakeMin, TAPFX.shakeMax) });
+    const col = p.color ?? (p.freeze ? '#9fe8ff' : '#ffffff');
+    const a = this.add('ring', x, y, { ttl: row ? TAPFX.slash : TAPFX.ring, r, emoji: col, n: row ? RING.slash : RING.shock, p });
+    // 칼선 방향: 탭한 자리에서 먼 쪽 끝에서 들어와 가로지른다
+    if (a && row) a.dir = x < w.field.width / 2 ? 1 : -1;
+  }
+
+  /** 함정 깔 자리: 표적이 걸어올 길 위, 다른 함정과 TRAP.space 넘게 (자리가 차 있으면 길을 따라 더 앞으로. 안 되면 가장 떨어진 곳) */
+  private trapSpot(cx: number, cy: number): [number, number] {
+    const w = this.w;
+    let best: [number, number] = [cx, cy];
+    let bestD = -1;
+    for (let k = 0; k < TRAP.tries; k++) {
+      const jx = 12 + k * 3;
+      const x = clamp(cx + w.rng.range(-jx, jx), 12, w.field.width - 12);
+      const y = clamp(cy + w.rng.range(45, 90) + k * 14 * (k % 2 ? 1 : -0.6), 40, this.LINE - 16);
+      let dmin = Infinity;
+      for (const o of this.actors) if (o.kind === 'trap') dmin = Math.min(dmin, dist2(o.tx, o.ty, x, y));
+      if (dmin >= TRAP.space * TRAP.space) return [x, y];
+      if (dmin > bestD) {
+        bestD = dmin;
+        best = [x, y];
+      }
+    }
+    return best;
+  }
+
+  /** 함정 던지기 (i 번째): TRAP.gap 초씩 늦게 · ±25° 로 휘어 (a.dir) · 높이 a.n */
+  private trapThrow(a: Actor, i: number): void {
+    const rng = this.w.rng;
+    if (i > 0) a.t = -i * TRAP.gap * rng.range(0.75, 1.25);
+    a.n = rng.range(TRAP.hMin, TRAP.hMax);
+    a.dir = Math.tan(rng.range(-TRAP.spread, TRAP.spread)) * Math.hypot(a.tx - a.vx, a.ty - a.vy) * 0.5;
   }
 }

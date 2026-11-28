@@ -318,7 +318,8 @@ export class ExpDraw {
       ctx.lineWidth = 1;
       ctx.stroke();
     }
-    for (const rw of this.rows) {
+    // 도파민 모드 베기 손은 칼선을 따로 그린다 (무기 다듬기 2차, chaosDraw RING.slash). 실험 규칙 한 줄 폭발은 그대로
+    for (const rw of !w.chaos || w.config.fxOld || w.rules.row ? this.rows : []) {
       const k = 1 - rw.t / 0.35;
       ctx.fillStyle = rgba('#e8fbff', 0.35 * k);
       ctx.fillRect(0, rw.y - rw.half, FW, rw.half * 2);
