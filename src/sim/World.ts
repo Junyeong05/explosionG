@@ -396,6 +396,8 @@ export class World implements SimApi {
       return;
     }
     const def = this.augments.acquire(id, this);
+    // 체감 (G): 새 무기는 가진 몸 레벨 가운데 − 1 에서 시작
+    this.chaos?.feelG.caughtUp(id);
     this.recomputeStats();
     this.offer = null;
     this.phase = 'playing';
@@ -1026,6 +1028,8 @@ export class World implements SimApi {
     if (e.charm > 0) return;
     if (e.infest > 0) dmg *= BALANCE.chaos.infestDamageMul;
     if (e.poly > 0) dmg *= BALANCE.chaos.polyDamageMul;
+    // 체감 (G): 몫 상한 50% — 넘친 몸은 깎고 같은 양을 따로 무기에 (sim/feelG.ts)
+    if (this.chaos) dmg = this.chaos.feelG.hit(this.chainSrc.get(chainId) ?? '', dmg, e.hp);
     const hpBefore = e.hp;
     e.hp -= dmg;
     // 어느 무기의 피해인가 (도파민 모드): 숫자 색 · 판 끝 무기별 피해
