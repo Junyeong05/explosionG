@@ -15,7 +15,7 @@ function pair(base: Omit<Scene, 'title' | 'desc' | 'old'>, title: string, before
   ];
 }
 
-const sections: Section[] = [
+export const sections: Section[] = [
   {
     id: 'rule',
     title: '바뀐 것',
@@ -108,4 +108,5 @@ const page: Page = {
   sections,
 };
 
-mount(page);
+// 묶음 페이지(polish2.ts)에서 불러올 땐 따로 띄우지 않는다
+if (!(globalThis as { __combo?: boolean }).__combo) mount(page);
