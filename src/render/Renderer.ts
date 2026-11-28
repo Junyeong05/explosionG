@@ -91,15 +91,18 @@ export class Renderer {
     if (!ctx) throw new Error('Canvas2D 를 쓸 수 없습니다');
     // 네온 빼기: 더해 밝히기('lighter')를 보통 겹치기로 (그리는 곳 수십 군데를 한 곳에서). LOOK.flat 일 때만
     const gco = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'globalCompositeOperation');
-    if (gco?.get && gco.set) {
+    // 같은 캔버스에 렌더러를 다시 만들면(미리보기 카드가 화면 밖에 나갔다 돌아옴) 이미 걸려 있다 → 다시 걸지 않는다
+    if (gco?.get && gco.set && !Object.getOwnPropertyDescriptor(ctx, 'globalCompositeOperation')) {
       Object.defineProperty(ctx, 'globalCompositeOperation', {
+        configurable: true,
         get: () => gco.get!.call(ctx),
         set: (v: GlobalCompositeOperation) => gco.set!.call(ctx, LOOK.flat && v === 'lighter' ? 'source-over' : v),
       });
     }
     const sb = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
-    if (sb?.get && sb.set) {
+    if (sb?.get && sb.set && !Object.getOwnPropertyDescriptor(ctx, 'shadowBlur')) {
       Object.defineProperty(ctx, 'shadowBlur', {
+        configurable: true,
         get: () => sb.get!.call(ctx),
         set: (v: number) => sb.set!.call(ctx, LOOK.flat ? 0 : v),
       });
