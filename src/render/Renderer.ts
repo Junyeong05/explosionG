@@ -2,7 +2,7 @@ import { BALANCE } from '../data/balance';
 import { ARMS, CATEGORY_COLOR } from '../data/chaos';
 import { getEnemyDef } from '../data/lookup';
 import type { EnemyShape } from '../data/enemies';
-import { TAU, clamp } from '../core/math';
+import { TAU, clamp, easeOutCubic } from '../core/math';
 import type { SimEvent } from '../sim/events';
 import type { Enemy } from '../sim/types';
 import type { World } from '../sim/World';
@@ -10,6 +10,8 @@ import { Bolts, DamageNumbers, GlowCache, Particles, Rings, Shake } from './fx/e
 import { ExpDraw } from './expDraw';
 import { ChaosDraw } from './chaosDraw';
 import { CHAIN_COLORS, COLORS, PAIR_COLORS, chainColor, rgba } from './palette';
+import { NUMS, ZONE } from '../data/fx-area';
+import type { Zone } from '../sim/types';
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -116,6 +118,7 @@ export class Renderer {
     this.rings.clear();
     this.particles.clear();
     this.numbers.clear();
+    this.small.length = 0;
     this.bolts.clear();
     this.expFx.reset();
     this.chaosFx.reset();
@@ -142,10 +145,14 @@ export class Renderer {
         case 'explosion':
           this.onExplosion(e);
           break;
-        case 'hit':
+        case 'hit': {
           // 도파민 모드: 낸 무기 갈래 색 (흰색과 반쯤 섞어 읽히게). 합친 무기는 안에 든 무기의 피해가 그 갈래 색으로
-          this.numbers.add(e.x, e.y - 8, e.amount, e.crit, e.src && ARMS[e.src] ? tint(this.chaosFx.srcCol(e.src, CATEGORY_COLOR[ARMS[e.src].cat])) : '');
+          const col = e.src && ARMS[e.src] ? tint(this.chaosFx.srcCol(e.src, CATEGORY_COLOR[ARMS[e.src].cat])) : '';
+          // 작은 피해 (장판 · 줄기 · 떼 …) 는 같은 무기 · 거의 같은 자리끼리 모아 NUMS.window 초에 숫자 하나 (무기 다듬기 2차)
+          if (this.smallHit > 0 && e.src && !e.crit && e.amount < this.smallHit) this.addSmall(e.src, e.x, e.y - 8, e.amount, col);
+          else this.numbers.add(e.x, e.y - 8, e.amount, e.crit, col);
           break;
+        }
         case 'kill': {
           const def = getEnemyDef(e.kind);
           this.burst(e.x, e.y, e.boss ? 40 : 6, def.color, 40, e.boss ? 260 : 150, 0.45);
@@ -261,6 +268,7 @@ export class Renderer {
     this.rings.update(dt);
     this.particles.update(dt);
     this.numbers.update(dt);
+    this.updateSmall(dt, world);
     this.bolts.update(dt);
     this.expFx.update(dt);
     this.chaosFx.update(dt);
@@ -480,6 +488,11 @@ export class Renderer {
     const sprite = this.glow.get('#ff7a3c');
     for (const z of w.zones) {
       const k = clamp(z.ttl / z.maxTtl, 0, 1);
+      // 도파민 모드 다듬은 뒤: 낸 무기 색 (데이터 색, 없으면 갈래 색) · 떨어진 자리에서 퍼진다 · 입자가 피어오른다
+      if (w.chaos && !w.config.fxOld) {
+        this.drawZone(w, z, k);
+        continue;
+      }
       ctx.globalAlpha = 0.25 + 0.35 * k;
       const s = z.radius * 2.4;
       ctx.drawImage(sprite, z.x - s / 2, z.y - s / 2, s, s);
@@ -867,6 +880,85 @@ export class Renderer {
     const step = Math.floor(Math.random() * 28);
     this.rings.add(x, y, 10, 30 + Math.random() * 40, chainColor(step), 0.6, 1.5);
     this.burst(x, y, 4, chainColor(step), 20, 90, 0.6);
+  }
+
+  // ─── 무기 다듬기 2차 (data/fx-area.ts) ─────────────────────
+
+  /** 작은 피해 숫자 모으는 중 (같은 무기 · 거의 같은 자리) */
+  private readonly small: { src: string; x: number; y: number; sum: number; t: number; color: string }[] = [];
+  /** 이 피해보다 작으면 모은다 (0 = 안 모음: 전 모습 · 도파민 모드 아님) */
+  private smallHit = 0;
+
+  private addSmall(src: string, x: number, y: number, amount: number, color: string): void {
+    for (const b of this.small) {
+      if (b.src !== src || b.color !== color) continue;
+      const dx = b.x - x;
+      const dy = b.y - y;
+      if (dx * dx + dy * dy > NUMS.dist * NUMS.dist) continue;
+      b.sum += amount;
+      b.x = x;
+      b.y = y;
+      return;
+    }
+    if (this.small.length >= 96) this.flushSmall(0);
+    this.small.push({ src, x, y, sum: amount, t: 0, color });
+  }
+
+  /** 모은 지 NUMS.window 초가 된 것을 숫자 하나로 띄운다 */
+  private updateSmall(dt: number, w: World | null): void {
+    this.smallHit = w?.chaos && !w.config.fxOld ? w.stats.tapDamage * NUMS.small : 0;
+    for (const b of this.small) b.t += dt;
+    let write = 0;
+    for (let i = 0; i < this.small.length; i++) {
+      const b = this.small[i];
+      if (b.t >= NUMS.window) this.numbers.add(b.x, b.y, b.sum, false, b.color);
+      else this.small[write++] = b;
+    }
+    this.small.length = write;
+  }
+
+  private flushSmall(i: number): void {
+    const b = this.small[i];
+    if (!b) return;
+    this.numbers.add(b.x, b.y, b.sum, false, b.color);
+    this.small.splice(i, 1);
+  }
+
+  /** 장판 하나: 낸 무기 색으로 퍼지고 (ZONE.spread 초), 가장자리 고리 · 피어오르는 입자, 끝날 때 옅어진다 */
+  private drawZone(w: World, z: Zone, k: number): void {
+    const ctx = this.ctx;
+    const src = w.srcOfChain(z.chainId);
+    const spec = src ? ARMS[src] : undefined;
+    const base = spec ? spec.p.color ?? CATEGORY_COLOR[spec.cat] : '#ff7a3c';
+    const col = spec ? this.chaosFx.tone(src, base) : base;
+    const age = z.maxTtl - z.ttl;
+    const R = z.radius * (0.3 + 0.7 * easeOutCubic(clamp(age / ZONE.spread, 0, 1)));
+    const end = clamp(z.ttl / 0.35, 0, 1);
+    ctx.globalAlpha = (0.2 + 0.3 * k) * end;
+    const s = R * 2.4;
+    ctx.drawImage(this.glow.get(col), z.x - s / 2, z.y - s / 2, s, s);
+    ctx.globalAlpha = 0.45 * end;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const th = (i / 40) * TAU;
+      const rr = R * (1 + 0.04 * Math.sin(th * 5 + w.time * 3 + z.id));
+      if (i === 0) ctx.moveTo(z.x + Math.cos(th) * rr, z.y + Math.sin(th) * rr);
+      else ctx.lineTo(z.x + Math.cos(th) * rr, z.y + Math.sin(th) * rr);
+    }
+    ctx.stroke();
+    // 피어오르는 입자 (장판마다 같은 자리에서 반복, 깜박이지 않게)
+    ctx.fillStyle = col;
+    const n = 4 + Math.min(6, Math.floor(z.radius / 14));
+    for (let i = 0; i < n; i++) {
+      const ph = (w.time * 0.8 + i / n + z.id * 0.37) % 1;
+      const ang = z.id * 2.1 + i * 2.39996;
+      const rr = R * 0.8 * Math.sqrt(((i * 0.618 + z.id * 0.29) % 1) * 0.85 + 0.15);
+      ctx.globalAlpha = 0.75 * Math.sin(Math.PI * ph) * end;
+      const sz = 1.4 + 1.6 * ph;
+      ctx.fillRect(z.x + Math.cos(ang) * rr - sz / 2, z.y + Math.sin(ang) * rr * 0.75 - ph * 16 - sz / 2, sz, sz);
+    }
   }
 }
 

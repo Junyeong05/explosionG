@@ -1400,5 +1400,10 @@ export class World implements SimApi {
     }
     return `${(h >>> 0).toString(16)}:${this.enemies.length}:${this.kills}`;
   }
+
+  /** 이 연쇄를 낸 무기 id (도파민 모드). 그리기가 장판 색을 고를 때 쓴다 (무기 다듬기 2차) */
+  srcOfChain(chainId: number): string | undefined {
+    return this.chainSrc.get(chainId);
+  }
 }
 
