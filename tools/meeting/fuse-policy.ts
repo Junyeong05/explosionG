@@ -16,6 +16,11 @@ import { World } from '../../src/sim/World';
 import { OUT, shardArgs } from './common';
 
 const POLICY = process.env.POLICY ?? 'bot';
+// 체력 실험 (11-28): HPW = 웨이브당 더하기, HPG = 웨이브당 복리
+import { BALANCE as B0 } from '../../src/data/balance';
+const C0 = B0.chaos as unknown as { enemyHpPerWave: number; enemyHpGrowth: number };
+if (process.env.HPW) C0.enemyHpPerWave = Number(process.env.HPW);
+if (process.env.HPG) C0.enemyHpGrowth = Number(process.env.HPG);
 const proto = Bot.prototype as unknown as { pickIndex: (choices: readonly string[]) => number };
 const orig = proto.pickIndex;
 proto.pickIndex = function (this: unknown, choices: readonly string[]) {
@@ -51,5 +56,5 @@ for (const s of seeds) {
   const owned = (w.augments as unknown as { owned: Map<string, unknown> }).owned.size;
   rows.push({ seed: s, wave: w.wave, min: +(w.time / 60).toFixed(2), fused: c.parent.size, offersWithFuse, owned });
 }
-writeFileSync(`${OUT}/policy-${POLICY}${process.env.FXOLD ? '-old' : ''}-${shard}.json`, JSON.stringify(rows));
+writeFileSync(`${OUT}/policy-${POLICY}${process.env.FXOLD ? '-old' : ''}${process.env.HPW ? `-w${process.env.HPW}` : ''}${process.env.HPG ? `-g${process.env.HPG}` : ''}-${shard}.json`, JSON.stringify(rows));
 console.log(`${POLICY} shard ${shard}: ${rows.length} runs, ${((Date.now() - t0) / 1000).toFixed(0)}s`);

@@ -1215,7 +1215,8 @@ export class World implements SimApi {
     const pileMul = this.rules.pile ? BALANCE.experiment.pile.enemyHpMul : 1;
     const C = BALANCE.chaos;
     const chaosMul = this.rules.chaos
-      ? C.enemyHpMul + C.enemyHpPerWave * (this.wave - 1) + (this.chaos?.fusion.active ? this.chaos.lateHpTerm(this.wave) : 0)
+      ? (C.enemyHpMul + C.enemyHpPerWave * (this.wave - 1) + (this.chaos?.fusion.active ? this.chaos.lateHpTerm(this.wave) : 0)) *
+        Math.pow(C.enemyHpGrowth, this.wave - 1)
       : 1;
     const hp = enemyHp(this.wave) * this.chapter.hpMul * def.hpMul * hpMul * pileMul * chaosMul;
     const e: Enemy = {
