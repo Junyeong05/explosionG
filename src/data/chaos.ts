@@ -238,6 +238,8 @@ const RANGED: ReadonlySet<ArmCategory> = new Set<ArmCategory>(['gun', 'turret', 
 
 /** 수치가 비어 있을 때 레벨 업 효과를 더하는 기준값 (한 번에 1발, 사거리 기본값 등) */
 const UP_BASE: Partial<Record<UpKey, number>> = { count: 1, burst: 1, range: DEFAULT_RANGE, speed: 100 };
+/** 투척 기본 튕김 (수치에 bounce 가 없을 때). 11-30 밸런스 측정: 이 기본값을 레벨 업이 몰라 "튕김 +1" 이 3 → 1 로 줄였다 (석상 투척 Lv1→5 피해 ×0.73) */
+export const TOSS_BOUNCE = 3;
 
 /** 레벨 L 일 때 실제 수치: 기본 p 에 Lv2~L 효과를 쌓은 것 + 피해·쿨다운 배율 */
 export function effective(spec: WeaponSpec, L: number): { p: WeaponParams; dmg: number; cd: number } {
@@ -249,7 +251,7 @@ export function effective(spec: WeaponSpec, L: number): { p: WeaponParams; dmg: 
       if (k === 'dmg') dmg *= 1 + v;
       else if (k === 'cd') cd *= v;
       else {
-        const cur = (p[k] as number | undefined) ?? UP_BASE[k] ?? 0;
+        const cur = (p[k] as number | undefined) ?? (k === 'bounce' && spec.kind === 'toss' ? TOSS_BOUNCE : UP_BASE[k]) ?? 0;
         p[k] = k === 'spread' || k === 'speed' ? cur * v : cur + v;
       }
     }

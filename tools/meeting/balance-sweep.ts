@@ -132,7 +132,10 @@ for (const [name, n, order] of SHAPES)
 const { i: shard, mine } = shardArgs();
 const rows: unknown[] = [];
 const t0 = Date.now();
-for (const j of mine(jobs)) {
+// ONLY=<갈래> 이면 그 갈래 무기의 혼자 일만 (고친 뒤 다시 재기)
+const ONLY = process.env.ONLY;
+const pick = ONLY ? jobs.filter((j) => j.kind === 'solo' && ARMS[j.w].cat === ONLY) : jobs;
+for (const j of mine(pick)) {
   if (j.kind === 'solo') {
     rows.push({ kind: 'solo', w: j.w, lv: j.lv, m: two([[j.w, j.lv!]], []) });
     continue;

@@ -3,6 +3,7 @@ import { AUGMENTS, FALLBACK_AUGMENTS } from '../data/augments';
 import {
   ARMS, ARSENAL, DEFAULT_RANGE, FUSE_LEVEL, FUSIONS, MAX_LEVEL, PASSIVE_SLOTS, WEAPON_SLOTS, effective, fusionsOf, hasRange,
   ATTACK_CATEGORIES, CATEGORY_COLOR, type ArmCategory, type ChaosEventId, type WeaponParams, type WeaponSpec,
+  TOSS_BOUNCE,
 } from '../data/chaos';
 import { CARRY, LINK } from '../data/links';
 import { V2 } from '../data/combineV2';
@@ -1838,7 +1839,7 @@ export class Chaos {
             a.emoji = p.emoji ?? null;
             a.dmg = (p.dmg ?? 2) * D;
             a.src = spec.id;
-            a.left = p.bounce ?? 3;
+            a.left = p.bounce ?? TOSS_BOUNCE;
             a.hits = new Set();
             a.dir = 1;
             if (this.fusion.active && this.fusion.has(spec.id)) this.fusion.shot(spec.id, a);
