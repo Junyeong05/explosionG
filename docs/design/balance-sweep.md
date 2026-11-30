@@ -45,3 +45,13 @@
 - `balance-sweep/throw-after-fix.json`: 투척 혼자 Lv1 · 3 · 5 고친 뒤 (`ONLY=throw`)
 - `balance-sweep/page-data.json`: 페이지 표 (투척은 고친 뒤)
 - 다시 재기: `MEET_OUT=<폴더> npx tsx tools/meeting/balance-sweep.ts <i> <n>` (샤드 n 개) → `python3 tools/meeting/balance-analyze.py <폴더> <names.json> <out.json>`
+
+## 레벨 업 카드 점검 (11-30 추가)
+> `ALLLV=1 npx tsx tools/meeting/balance-sweep.ts` — 공격 무기 342 (융합 포함) Lv1~5 혼자 1,710판 → `balance-sweep/levels/`. 판 결과가 한 자리도 안 바뀐 단계 107. 흔들림은 `SEEDS=12,31,47,58,71,93` 으로 다시
+
+- **버그** 줄기 광선 (beam, 쿨 < `BEAM.chargeCd` 2초) 11종 23단계: `case 'ray'` 이 표적 하나만 `hit`, 굵기는 `feelRays` 그림에만. 레이저 소총 4단계 중 3 헛것 (×1.15), 광선 갈래 성장 ×1.5. 안: 관통 = 표적 뒤 줄 위 적, 굵기 = 맞는 폭 (미리보기 먼저)
+- **버그** 빠른 총 연사: 쿨다운이 끝나면 `cooldowns.set(id, cooldownOf(id))` 로 남은 시간을 버려 1/60초 올림. 7종 10~32% 느림 (화염방사기 −25%), 미니건 Lv1→2 · 고압 수포 Lv2→3 · 미니건 요새 Lv2→3 통째로 먹힘 (`tools/meeting/fire-rate.ts`). 안: 남은 시간 넘기기
+- **버그** 도탄총 튕김 +1 · +2: 탄 수명 `min(4, range/speed + 0.05)` 가 먼저 끝남. 안: 수명을 튕김 수에 맞게
+- **헛카드** 끌어모으기 폭발 범위 + (블랙홀 · 중력장 · 소용돌이 · 웜홀): 다 모아서 터뜨림. 전체 쓸기 폭 + (불도저 · 해일 돌격 · 눈사태 · 홍수 · 해일): 이미 화면 전체
+- **약한 카드** 떼 크기 +1 (떼 14종): 씨앗 6개 평균 +5~10%, 가끔 −7%. 두 씨앗에서 보인 −10~20% 는 흔들림 (fxOld 도 같은 꼴)
+- **측정 한계** 나머지 ~70: 버프 주문 혼자 · 쿨 15초+ 는 18초 판 한 번 · 한 방 무기 피해 (적 체력 12) · 손 무기 탭 박자

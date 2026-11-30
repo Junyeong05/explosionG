@@ -114,7 +114,7 @@ td .tg.g { color: var(--limit); }
 
 <div class="wrap">
   <header style="display:grid;gap:10px">
-    <div class="eyebrow">연쇄 폭발 · 11-30 · 무기 327 · 4,851판 · 오류 0</div>
+    <div class="eyebrow">연쇄 폭발 · 11-30 · 무기 327 · 4,851판 + 레벨 단계 1,710판 · 오류 0</div>
     <h1>합성 밸런스 점검</h1>
     <p class="lead">무기마다 혼자(Lv1·3·5), 몸일 때, 재료일 때를 재고 합성 모양 다섯을 120판씩 돌렸다. 숫자는 모두 <b>같은 무기를 따로 둔 판 대비</b> 합친 판의 피해.</p>
   </header>
@@ -127,6 +127,7 @@ td .tg.g { color: var(--limit); }
       <li><b>3</b><span>CC는 합쳐도 거의 그대로 (멈춤 시간 +0~2%p). 잠금이 의심되는 무기는 셋.</span></li>
       <li><b>4</b><span>버그 하나는 이미 고쳤다: 투척 무기는 레벨을 올리면 오히려 약해졌다 (19종).</span></li>
       <li><b>5</b><span>손볼 규칙은 넷: 음파를 재료로 넣을 때, 장판을 재료로 넣을 때, 버프 주문이 몸일 때, 주문이 재료일 때.</span></li>
+      <li><b>6</b><span>레벨 업 카드도 버그가 셋: 줄기 광선의 관통 · 굵기, 빠른 총의 연사, 도탄총의 튕김은 카드를 골라도 실제로 안 바뀐다. 의미 없는 카드도 둘.</span></li>
     </ul>
   </section>
 
@@ -199,6 +200,49 @@ td .tg.g { color: var(--limit); }
       <div class="panel issue limit">
         <div class="hd"><span class="st limit">측정 빈틈</span><h3>피해에 무기 이름이 안 붙는 무기</h3></div>
         <p>지뢰 손 · 폭탄 탭 (손 무기 폭발), 매혹 · 집단 매혹 (우리 편이 된 적이 친 피해). 혼자 피해가 0으로 보이고 몸 점수가 부풀었다 (지뢰 손 ×19, 20배 넘는 짝 중 6개). 게임 버그는 아니고 표에서 흐리게 표시.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>레벨 업 카드 점검</h2>
+    <p class="lead">공격 무기 342개 (융합 포함)를 Lv1~5 한 단계씩 쟀다. 카드를 골랐는데 판 결과가 한 자리도 안 바뀐 단계가 107개. 원인별로 나눴다.</p>
+    <div class="issues">
+      <div class="panel issue">
+        <div class="hd"><span class="st prop">버그</span><h3>줄기 광선: 관통 · 굵기가 안 먹는다</h3></div>
+        <p>줄기는 표적 하나만 치고, 굵기는 그림에만 쓴다. 레이저 소총 · 펄스 소총 · 감시 레이저 · 프리즘 등 11종, 23단계.</p>
+        <p class="ev">레이저 소총은 4단계 중 3단계가 헛것 (Lv1→5 <span class="num">×1.15</span>). 광선 갈래 성장 <span class="num">×1.5</span> (전체 ×2.2).</p>
+        <p class="fix"><b>안:</b> 관통 = 표적 뒤 줄에 선 적도 친다, 굵기 = 맞는 폭. 모습이 바뀌니 미리보기 먼저.</p>
+      </div>
+      <div class="panel issue">
+        <div class="hd"><span class="st prop">버그</span><h3>빠른 총: 연사가 프레임에 깎인다</h3></div>
+        <p>쿨다운이 1/60초 단위로 올림된다 (남은 시간을 버림). 기관단총 · 미니건 · 개틀링 · 화염방사기 · 고압 수포 · 경기관총 · 미니건 요새.</p>
+        <p class="ev">적힌 연사보다 <span class="num">10 ~ 32%</span> 느림 (화염방사기 늘 −25%). 연사 업 3단계는 통째로 먹힘: 미니건 Lv1→2, 고압 수포 Lv2→3, 미니건 요새 Lv2→3.</p>
+        <p class="fix"><b>안:</b> 남은 시간을 다음 쿨다운으로 넘긴다 (한 줄). 빠른 총 7종이 적힌 만큼 세진다.</p>
+      </div>
+      <div class="panel issue">
+        <div class="hd"><span class="st prop">버그</span><h3>도탄총: 튕김 +1 · +2가 안 먹는다</h3></div>
+        <p>탄 수명이 먼저 끝나서 셋째 튕김부터는 못 쓴다.</p>
+        <p class="fix"><b>안:</b> 탄 수명을 튕김 수에 맞게 늘린다.</p>
+      </div>
+      <div class="panel issue">
+        <div class="hd"><span class="st prop">헛카드</span><h3>끌어모으는 무기의 "폭발 범위 +"</h3></div>
+        <p>블랙홀 · 중력장 · 소용돌이 · 웜홀. 이미 가운데로 다 모아서 터뜨리니 범위가 의미 없다.</p>
+        <p class="fix"><b>안:</b> 모으는 범위나 지속으로 바꾼다.</p>
+      </div>
+      <div class="panel issue">
+        <div class="hd"><span class="st prop">헛카드</span><h3>화면 전체 쓸기의 "폭 +"</h3></div>
+        <p>불도저 · 해일 돌격 · 눈사태 · 홍수 · 해일. 이미 화면 전체를 쓸고 간다.</p>
+        <p class="fix"><b>안:</b> 피해 · 밀어내기 · 한 번 더 쓸기로 바꾼다.</p>
+      </div>
+      <div class="panel issue limit">
+        <div class="hd"><span class="st limit">약한 카드</span><h3>떼 크기 +1</h3></div>
+        <p>떼 14종. 씨앗 6개로 재면 평균 +5 ~ 10%, 가끔 −7% (다른 단계 "피해 +30%"는 +20%). 처음 두 씨앗에서 떨어져 보인 건 흔들림이었다.</p>
+        <p class="fix"><b>안:</b> 떼 크기 +2로 올리거나 피해를 같이 붙인다.</p>
+      </div>
+      <div class="panel issue limit">
+        <div class="hd"><span class="st limit">측정 한계</span><h3>나머지 약 70단계</h3></div>
+        <p>버프 주문은 혼자 재면 안 보이고, 쿨 15초 넘는 무기는 18초 판에 한 번, 한 방 무기의 피해 업은 적 체력이 낮아 이미 다 죽이고, 손 무기는 탭 박자에 묶였다. 실제 판에서는 먹는다.</p>
       </div>
     </div>
   </section>

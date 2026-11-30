@@ -23,7 +23,7 @@ const SEC = 18;
 type M = { dmg: number; kills: number; leaks: number; stop: number; slow: number; charm: number; push: number; alive: number; by: Record<string, number>; reacts: number; err?: string };
 
 function sim(arms: [string, number][], fuse: [string, string][], seed: number, hp: number): M {
-  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fuseRule: 'now' });
+  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fuseRule: 'now', fxOld: !!process.env.FXOLD });
   const ch = w.chaos!;
   const skip = () => {
     const a = w as unknown as { offerQueue: unknown[]; offer: unknown; phase: string };
@@ -90,8 +90,15 @@ function sim(arms: [string, number][], fuse: [string, string][], seed: number, h
 function two(arms: [string, number][], fuse: [string, string][]): M {
   const hp = 4 * 3 * arms.length;
   try {
-    const a = sim(arms, fuse, 12, hp);
-    const b = sim(arms, fuse, 31, hp);
+    // SEEDS=12,31,47,... 이면 씨앗 여럿 (앞 둘 a · b, 나머지는 a 에 더함)
+    const seeds = (process.env.SEEDS ?? '12,31').split(',').map(Number);
+    const a = sim(arms, fuse, seeds[0], hp);
+    const b = sim(arms, fuse, seeds[1], hp);
+    for (const sd of seeds.slice(2)) {
+      const x = sim(arms, fuse, sd, hp);
+      a.dmg += x.dmg; a.kills += x.kills; a.leaks += x.leaks; a.stop += x.stop; a.slow += x.slow; a.charm += x.charm; a.push += x.push; a.alive += x.alive; a.reacts += x.reacts;
+      for (const [k, v] of Object.entries(x.by)) a.by[k] = (a.by[k] ?? 0) + v;
+    }
     const out: M = { dmg: a.dmg + b.dmg, kills: a.kills + b.kills, leaks: a.leaks + b.leaks, stop: +(a.stop + b.stop).toFixed(1), slow: +(a.slow + b.slow).toFixed(1), charm: +(a.charm + b.charm).toFixed(1), push: Math.round(a.push + b.push), alive: +(a.alive + b.alive).toFixed(1), by: { ...a.by }, reacts: a.reacts + b.reacts };
     for (const [k, v] of Object.entries(b.by)) out.by[k] = (out.by[k] ?? 0) + v;
     return out;
@@ -134,7 +141,12 @@ const rows: unknown[] = [];
 const t0 = Date.now();
 // ONLY=<갈래> 이면 그 갈래 무기의 혼자 일만 (고친 뒤 다시 재기)
 const ONLY = process.env.ONLY;
-const pick = ONLY ? jobs.filter((j) => j.kind === 'solo' && ARMS[j.w].cat === ONLY) : jobs;
+// ALLLV=1 이면 레벨 한 단계씩: 융합 무기까지 모든 공격 무기 Lv1~5 혼자 (레벨 업 카드가 실제로 뭘 바꾸나)
+const ALLLV: Job[] = [];
+if (process.env.ALLLV)
+  for (const w of Object.values(ARMS).filter((x) => CATS.includes(x.cat) && (!ONLY || x.cat === ONLY)).map((x) => x.id).sort())
+    for (const lv of [1, 2, 3, 4, 5]) ALLLV.push({ kind: 'solo', w, ids: [w], fuse: [], lv });
+const pick = process.env.ALLLV ? ALLLV : ONLY ? jobs.filter((j) => j.kind === 'solo' && ARMS[j.w].cat === ONLY) : jobs;
 for (const j of mine(pick)) {
   if (j.kind === 'solo') {
     rows.push({ kind: 'solo', w: j.w, lv: j.lv, m: two([[j.w, j.lv!]], []) });
