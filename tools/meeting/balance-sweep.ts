@@ -5,7 +5,7 @@
  * 일: solo (무기 하나 Lv1·3·5) · asA (몸, 다른 갈래 B 다섯) · asB (재료, 다른 갈래 몸 다섯) · 구조 (2+1 몸에 더함 · 2+1 사슬 · 1+2 · 3+1 · 2+2).
  * 짝 · 구조는 같은 무기를 합치지 않고 따로 가진 판과 견준다. 손공격은 0.45초마다 맨 앞 적을 누른다. 판 운영 보정(몫 상한 feelG)은 끔.
  * 잰 것: 피해 · 처치 · 놓침 · 멈춤(얼림 · 붙잡힘) · 느림(떼 약화 · 변이) · 매혹 적-초, 위로 밀어낸 거리, 무기마다 피해 몫, 반응 수.
- *   MEET_OUT=<폴더> npx tsx tools/meeting/balance-sweep.ts <shard> <n> [짝 수=5] [구조 수=120]
+ *   MEET_OUT=<폴더> [SEEDS=..] [OLDS=<꼬리표>] [NOSOLO=1] npx tsx tools/meeting/balance-sweep.ts <shard> <n> [짝 수=5] [구조 수=120]
  */
 import { writeFileSync } from 'node:fs';
 import { ARMS, ATTACK_CATEGORIES } from '../../src/data/chaos';
@@ -20,7 +20,12 @@ import { rng } from './harness';
 (FEEL_G as { on: boolean }).on = false;
 const FW = BALANCE.field.width;
 const SEC = 18;
-type M = { dmg: number; kills: number; leaks: number; stop: number; slow: number; charm: number; push: number; alive: number; by: Record<string, number>; reacts: number; err?: string };
+type M = { dmg: number; kills: number; leaks: number; stop: number; slow: number; charm: number; push: number; alive: number; by: Record<string, number>; reacts: number; err?: string; lk?: Lk };
+/**
+ * 잠금 재기 (12-01 rulefix): 멈춤(stop) 은 판 끝에 held · frozen 이 켜진 적-초라, 제어 저항(ccImmune) 중인데 무기가 다시 켜 둔 것(실제로는 걷는다)과
+ * 금방 죽는 적의 첫 1.5초(저항이 차기 전)가 섞인다. stopNI = 저항 아닐 때만, oldA · oldStop = 3.5초 넘게 산 적만 (저항 한 바퀴 뒤), adv = 아래로 다가간 px
+ */
+type Lk = { stopNI: number; oldA: number; oldStop: number; adv: number };
 
 function sim(arms: [string, number][], fuse: [string, string][], seed: number, hp: number): M {
   const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fuseRule: 'now', fxOld: !!process.env.FXOLD, paceOld: !!process.env.PACEOLD, olds: (process.env.OLDS ?? '').split(',').filter(Boolean) });
@@ -36,7 +41,9 @@ function sim(arms: [string, number][], fuse: [string, string][], seed: number, h
   ch.fusion.drama = true;
   ch.fusion.v5 = true;
   const hand = arms.some(([id]) => ARMS[id].cat === 'hand');
-  const m: M = { dmg: 0, kills: 0, leaks: 0, stop: 0, slow: 0, charm: 0, push: 0, alive: 0, by: {}, reacts: 0 };
+  const m: M = { dmg: 0, kills: 0, leaks: 0, stop: 0, slow: 0, charm: 0, push: 0, alive: 0, by: {}, reacts: 0, lk: { stopNI: 0, oldA: 0, oldStop: 0, adv: 0 } };
+  const lk = m.lk!;
+  const born = new Map<number, number>();
   const lastY = new Map<number, number>();
   let spawnT = 0;
   let tapT = 0.3;
@@ -74,6 +81,17 @@ function sim(arms: [string, number][], fuse: [string, string][], seed: number, h
       if (e.dead) continue;
       m.alive += FIXED_DT;
       if (e.frozen > 0 || e.held > 0) m.stop += FIXED_DT;
+      {
+        const st = (e.frozen > 0 || e.held > 0) && e.ccImmune <= 0;
+        if (st) lk.stopNI += FIXED_DT;
+        if (!born.has(e.id)) born.set(e.id, w.time);
+        if (w.time - born.get(e.id)! > 3.5) {
+          lk.oldA += FIXED_DT;
+          if (st) lk.oldStop += FIXED_DT;
+        }
+        const py0 = lastY.get(e.id);
+        if (py0 !== undefined) lk.adv += e.y - py0;
+      }
       if (e.infest > 0 || e.poly > 0) m.slow += FIXED_DT;
       if (e.charm > 0) m.charm += FIXED_DT;
       const py = lastY.get(e.id);
@@ -97,9 +115,11 @@ function two(arms: [string, number][], fuse: [string, string][]): M {
     for (const sd of seeds.slice(2)) {
       const x = sim(arms, fuse, sd, hp);
       a.dmg += x.dmg; a.kills += x.kills; a.leaks += x.leaks; a.stop += x.stop; a.slow += x.slow; a.charm += x.charm; a.push += x.push; a.alive += x.alive; a.reacts += x.reacts;
+      for (const k of ['stopNI', 'oldA', 'oldStop', 'adv'] as const) a.lk![k] += x.lk![k];
       for (const [k, v] of Object.entries(x.by)) a.by[k] = (a.by[k] ?? 0) + v;
     }
     const out: M = { dmg: a.dmg + b.dmg, kills: a.kills + b.kills, leaks: a.leaks + b.leaks, stop: +(a.stop + b.stop).toFixed(1), slow: +(a.slow + b.slow).toFixed(1), charm: +(a.charm + b.charm).toFixed(1), push: Math.round(a.push + b.push), alive: +(a.alive + b.alive).toFixed(1), by: { ...a.by }, reacts: a.reacts + b.reacts };
+    out.lk = { stopNI: +(a.lk!.stopNI + b.lk!.stopNI).toFixed(1), oldA: +(a.lk!.oldA + b.lk!.oldA).toFixed(1), oldStop: +(a.lk!.oldStop + b.lk!.oldStop).toFixed(1), adv: Math.round(a.lk!.adv + b.lk!.adv) };
     for (const [k, v] of Object.entries(b.by)) out.by[k] = (out.by[k] ?? 0) + v;
     return out;
   } catch (e) {
@@ -146,7 +166,8 @@ const ALLLV: Job[] = [];
 if (process.env.ALLLV)
   for (const w of Object.values(ARMS).filter((x) => CATS.includes(x.cat) && (!ONLY || x.cat === ONLY)).map((x) => x.id).sort())
     for (const lv of (process.env.LVS ?? '1,2,3,4,5').split(',').map(Number)) ALLLV.push({ kind: 'solo', w, ids: [w], fuse: [], lv });
-const pick = process.env.ALLLV ? ALLLV : ONLY ? jobs.filter((j) => j.kind === 'solo' && ARMS[j.w].cat === ONLY) : jobs;
+// NOSOLO=1 이면 혼자 일은 뺀다 (합성만 바꾼 뒤 다시 잴 때: 혼자는 전 결과를 옮겨 쓴다)
+const pick = process.env.ALLLV ? ALLLV : ONLY ? jobs.filter((j) => j.kind === 'solo' && ARMS[j.w].cat === ONLY) : process.env.NOSOLO ? jobs.filter((j) => j.kind !== 'solo') : jobs;
 for (const j of mine(pick)) {
   if (j.kind === 'solo') {
     rows.push({ kind: 'solo', w: j.w, lv: j.lv, m: two([[j.w, j.lv!]], []) });

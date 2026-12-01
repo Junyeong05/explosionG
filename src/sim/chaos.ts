@@ -1074,6 +1074,8 @@ export class Chaos {
       const inA = catsIn(a);
       for (const b of ws) {
         if (a === b || this.fusion.kids.has(b) || inA.has(ARMS[b].cat)) continue;
+        // 개선 rulefix: 버프 주문은 몸이 안 된다 (짝의 무기가 몸인 카드로만 나온다)
+        if (this.fusion.order5(a, b)[0] !== a) continue;
         // 표와 그릇: 담을 레벨 합이 몸 용량(A 레벨 + 2)을 넘으면 안 됨
         if (rule === 'bowl' && this.bodyLoad(a) + this.lv(b) > this.bodyCap(a)) continue;
         out.push([a, b]);
@@ -1103,6 +1105,8 @@ export class Chaos {
   /** 합성 카드를 골랐다: B 를 A 안에 (v4 극적 반응). 이름이 바로 뜬다 */
   applyFuse(id: string): boolean {
     const p = parseFuse(id);
+    // 개선 rulefix: 버프 주문은 늘 재료 쪽 (이름 · 시연도 그 순서로)
+    if (p) [p[0], p[1]] = this.fusion.order5(p[0], p[1]);
     if (!p || !this.fuse4(p[0], p[1])) return false;
     this.fusion.drama = true;
     this.fusion.v5 = true;

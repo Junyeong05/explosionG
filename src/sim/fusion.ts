@@ -6,6 +6,7 @@ import { V3, keepOf, rulesV3 } from '../data/combineV3';
 import { CEIL } from '../data/combineCeil';
 import { CAT4, ST_COLOR, V4, V4D, V5, fuseName, reactName, rulesV4, traitOf, type St } from '../data/combineV4';
 import { FEEL_F } from '../data/feel-f';
+import { RULEFIX } from '../data/fix-rulefix';
 
 /** 짝 이름 (갈래 A>B → 이름) */
 const NAME = new Map(rulesV2().map((r) => [r.key, r.name] as const));
@@ -162,6 +163,8 @@ export class Fusion {
   /** v4 상태 반응으로 b 를 a 안에 (처음엔 한 번 쓸 만큼 차 있다) */
   fuse4(a: string, b: string): boolean {
     this.mode = 4;
+    // 개선 rulefix: 버프 주문은 늘 재료 쪽
+    [a, b] = this.order5(a, b);
     const ok = this.fuse(a, b);
     if (ok) this.energy4.set(`${a}>${b}`, 1);
     return ok;
@@ -793,7 +796,7 @@ export class Fusion {
         if (o === fl.e || fl.hit.has(o.id)) continue;
         fl.hit.add(o.id);
         c.hit(o, fl.dmg, {}, c.w.newChain(1));
-        c.push(o, fl.e.x, fl.e.y, 60);
+        this.push5(o, fl.e.x, fl.e.y, 60);
       }
     }
     this.flung = this.flung.filter((fl) => !fl.e.dead && fl.until >= t);
@@ -1326,6 +1329,8 @@ export class Fusion {
     const resOn = this.resonating(src);
     for (const b of kids) {
       const key = `${src}>${b}`;
+      // 개선 rulefix: 재료 주문 (spell 성질) 은 제 쿨다운 × spellGap 에 한 번 (몸마다)
+      if (this.spellWait5(b)) continue;
       const E = this.energy4.get(key) ?? 0;
       let n: number;
       if (E >= 1) {
@@ -1333,6 +1338,7 @@ export class Fusion {
         this.energy4.set(key, E - n);
       } else if (resOn && this.every(`res:${key}`, V5.resGap)) n = 1;
       else continue;
+      this.spellCast5(b);
       const B = ARMS[b];
       const sSrc = c.curSrc;
       const sDepth = c.curDepth;
@@ -1495,6 +1501,7 @@ export class Fusion {
       case 'magic': {
         const q = t0;
         const es = q ? this.near(q.x, q.y, 70, 6) : [];
+        this.spellOwn5(B);
         this.spellOn(B, es, (Bp.ttl ?? Bp.freeze ?? 2) * 0.6 * Math.min(n, 3), this.root(A.id));
         for (const r of es) c.hit(r, this.dmg(B, unit * shots * re(q)), {}, c.w.newChain(1));
         if (q) this.mark(q.x, q.y, 70, '#c77dff', 0.4);
@@ -1541,7 +1548,7 @@ export class Fusion {
       case 'sound': {
         const q = t0;
         const kn = (Bp.knock ?? 40) * Math.min(1.6, 0.7 + 0.15 * n);
-        this.shock(q?.x ?? x, q?.y ?? y, 50 + 8 * Math.min(n, 5), kn, 0.4, this.dmg(B, unit * shots * re(q)), this.col(B));
+        this.wave5(B, this.shock(q?.x ?? x, q?.y ?? y, this.waveR5(B, 50 + 8 * Math.min(n, 5), RULEFIX.waveR), kn, 0.4, this.dmg(B, unit * shots * re(q)), this.col(B)));
         break;
       }
       case 'spinner': {
@@ -1559,6 +1566,16 @@ export class Fusion {
       }
       case 'field': {
         const sp = this.spots4(sh, n);
+        // 개선 rulefix: 재료로 깐 장판도 제 장판 크기 · 지속 · 피해 (얼리는 장판도 제 피해를 낸다)
+        if (!c.w.isOld('rulefix')) {
+          if (sp.length) for (const s of sp) this.zone5(B, s.x, s.y, RULEFIX.spotR, RULEFIX.zoneT, ((shots * unit) / sp.length) * 2, 3);
+          else
+            for (let i = 0; i < cnt; i++) {
+              const q = tg(i);
+              this.zone5(B, q?.x ?? x, q?.y ?? y, RULEFIX.zoneR, RULEFIX.zoneT, per * unit * re(q), 2.5 + 0.5 * per);
+            }
+          break;
+        }
         if (sp.length) for (const s of sp) this.zoneAt(B, s.x, s.y, 28, 3, ((shots * unit) / sp.length) * 2);
         else
           for (let i = 0; i < cnt; i++) {
@@ -1618,7 +1635,7 @@ export class Fusion {
         if (!q.dead) c.chainZap(q, Math.max(3, Bp.chain ?? 3), this.dmg(B, m * 0.4));
         break;
       case 'knock':
-        for (const o of near) if (o !== q) c.push(o, q.x, q.y, (Bp.knock ?? 40) * 1.2);
+        for (const o of near) if (o !== q) this.push5(o, q.x, q.y, (Bp.knock ?? 40) * 1.2);
         this.ring(q.x, q.y, 60, '#ffd36b', 0.4);
         break;
       case 'pierce': {
@@ -1785,6 +1802,7 @@ export class Fusion {
         break;
       }
       case 'magic': {
+        this.spellOwn5(B);
         const cast = (cx: number, cy: number) => {
           const es = this.near(cx, cy, 100, 10);
           this.spellOn(B, es, (Bp.ttl ?? Bp.freeze ?? 2) * 0.8, this.root(A.id));
@@ -1833,12 +1851,15 @@ export class Fusion {
         break;
       }
       case 'sound': {
-        const es = this.near(q.x, q.y, 80, 10);
-        // 그 적 자리에서 사방으로 (위로만 날리면 공명 때 0.3초마다 터져 적이 못 다가왔다: 11-13 v5 잠금 검사)
+        // 개선 rulefix: 반경은 음파 제 파동 크기에 비례 (전 80 고정)
+        const rr = this.waveR5(B, 80, RULEFIX.flingR);
+        const es = this.near(q.x, q.y, rr, c.w.isOld('rulefix') ? 10 : RULEFIX.flingMax);
+        // 그 적 자리에서 사방으로 (위로만 날리면 공명 때 0.3초마다 터져 적이 못 다가왔다: 11-13 v5 잠금 검사). 개선 rulefix: 사방이되 선 쪽으로는 안 민다 (fling → push5)
         for (const o of es) if (!o.def.boss) this.fling(o, q.x, q.y, 260, this.dmg(B, m * 0.3), 0.5);
         for (const o of es) c.hit(o, this.dmg(B, pow * 0.25), {}, c.w.newChain(1));
-        this.ring(q.x, q.y, 80, this.col(B), 0.5);
-        this.ring(q.x, q.y, 120, this.col(B), 0.7);
+        this.wave5(B, es);
+        this.ring(q.x, q.y, rr, this.col(B), 0.5);
+        this.ring(q.x, q.y, rr * 1.5, this.col(B), 0.7);
         c.w.emit({ type: 'shake', power: 0.3 });
         break;
       }
@@ -1851,6 +1872,12 @@ export class Fusion {
       }
       case 'field': {
         const es = seekers(120, 5, 'hold');
+        // 개선 rulefix: 번지는 장판도 제 장판에 비례
+        if (!c.w.isOld('rulefix')) {
+          this.zone5(B, q.x, q.y, RULEFIX.dramaR, RULEFIX.dramaT, pow * 0.5, 4);
+          for (const o of es) if (o !== q) this.zone5(B, o.x, o.y, RULEFIX.spreadR, RULEFIX.dramaT, pow * 0.25, 3.5);
+          break;
+        }
         this.zoneAt(B, q.x, q.y, 60, 4, pow * 0.5);
         for (const o of es) if (o !== q) this.zoneAt(B, o.x, o.y, 36, 3.5, pow * 0.25);
         break;
@@ -1952,7 +1979,7 @@ export class Fusion {
           continue;
         }
         // 넘침: A 가 오래 쉬어 가득 찼으면 B 는 제 자리에서 한 번 (힘을 버리지 않는다. 방어선 가까이를 지킨다)
-        if (E >= cap && this.every(`ov4:${key}`, cd / gain)) {
+        if (E >= cap && !this.spellWait5(b) && this.every(`ov4:${key}`, cd / gain)) {
           // 합친 무기 자리에서 (안에 든 무기의 자리는 보이지 않는다)
           const m = c.mountOf(this.root(b)) ?? c.mountOf(b);
           if (!m) continue;
@@ -1962,6 +1989,7 @@ export class Fusion {
           // 방어선 가까이는 제 빠르기로, 멀리 있는 적에게는 절반만 (나머지는 A 의 순간을 위해: 함정이 밟힐 일이 있게)
           if (t.y < c.LINE - V2.guardRange && !this.every(`ov4far:${key}`, (2 * cd) / gain)) continue;
           this.energy4.set(key, E - 1);
+          this.spellCast5(b);
           {
             const st = this.stat4.get(`${a}>${b}`) ?? { fires: 0, matched: 0, drama: 0 };
             st.over = (st.over ?? 0) + 1;
@@ -2145,6 +2173,8 @@ export class Fusion {
     switch (kind) {
       case 'clone':
         c.cloned.set(rootId, Math.max(c.cloned.get(rootId) ?? 0, t + dur));
+        // 개선 rulefix: 제 분신처럼 그 무기가 바로 한 번 더 (쿨다운 0). 전: 다음 쿨다운부터라 쿨 긴 몸(화산 16초)엔 분신이 닿지 않았다
+        if (!c.w.isOld('rulefix') && (c.cooldowns.get(rootId) ?? 0) > 0) c.cooldowns.set(rootId, 0);
         return;
       case 'haste':
         c.hasteUntil = Math.max(c.hasteUntil, t + dur);
@@ -2228,7 +2258,7 @@ export class Fusion {
     for (const e of es) {
       if (dmg > 0) c.hit(e, dmg, {}, chain);
       if (e.dead || e.def.boss) continue;
-      if (knock) c.push(e, x, y, knock);
+      if (knock) this.push5(e, x, y, knock);
       if (stun) {
         e.held = Math.max(e.held, stun);
         e.pack = null;
@@ -2408,7 +2438,7 @@ export class Fusion {
     const t = this.now();
     if ((this.flungAt.get(e.id) ?? -9) + 2.5 > t) return;
     this.flungAt.set(e.id, t);
-    this.c.push(e, fromX, fromY, force);
+    this.push5(e, fromX, fromY, force);
     this.flung.push({ e, until: this.now() + sec, dmg, hit: new Set([e.id]) });
   }
   share(es: Enemy[], sec: number): void {
@@ -2511,6 +2541,137 @@ export class Fusion {
     if (st === 'hold') m.hold = Math.max(m.hold, t + sec);
     else if (st === 'mark') m.mark = Math.max(m.mark, t + sec);
     else if (st === 'weak') m.weak = Math.max(m.weak, t + sec);
+  }
+
+  // ─── 개선 rulefix ───
+  // 합성 규칙 넷 (src/data/fix-rulefix.ts, docs/design/balance-sweep.md 찾은 것 2~5). 모든 무기에 같다 (갈래 · 무기 성질로)
+
+  /**
+   * 합성이 미는 것: 방어선 쪽으로는 밀지 않는다. 미는 기준점을 적보다 아래(upBias)에 두어, 위 적은 위로 · 아래 적은 옆으로 (전: 그 자리에서 사방으로,
+   * 아래 적이 선 쪽으로). 위로 더 기울이면 (upBias 15) 제어가 세져 잠금 막기 시험(적이 다가오는 빠르기 25%)을 못 넘는다
+   */
+  push5(e: Enemy, x: number, y: number, force: number): void {
+    if (this.c.w.isOld('rulefix')) this.c.push(e, x, y, force);
+    else this.c.push(e, x, Math.max(y, e.y) + RULEFIX.upBias, force);
+  }
+
+  /** 음파 재료 반응의 반경: 음파 제 파동(사거리) × k, 예전 반경(r0)보다 작아지지 않게 (전: r0) */
+  waveR5(B: WeaponSpec, r0: number, k: number): number {
+    if (this.c.w.isOld('rulefix') || B.cat !== 'sound') return r0;
+    return Math.max(r0, this.c.rangeOf(B) * k);
+  }
+
+  /** 음파 재료가 맞힌 적에 음파 제 파동의 성질 (얼림 · 불): 따로 둘 때 얼려 두던 틈(언 적 피해 ×2.5)을 합쳐도 잃지 않게 (전: 없음) */
+  wave5(B: WeaponSpec, es: Enemy[]): void {
+    if (B.cat !== 'sound' || this.c.w.isOld('rulefix')) return;
+    const p = this.p(B);
+    if (!p.freeze && !p.ignite) return;
+    for (const e of es) {
+      if (e.dead) continue;
+      if (p.freeze && !e.def.boss) {
+        e.frozen = Math.max(e.frozen, p.freeze);
+        e.pack = null;
+      }
+      if (p.ignite) e.burn = Math.max(e.burn, 3);
+    }
+  }
+
+  /**
+   * 재료 장판: B 제 장판을 (x, y) 에 반경 × rMul · 지속 × tMul · 피해 × mul 로 (얼림 · 끌어모으기 · 거품 · 장판 모두 제 동작).
+   * 보통 장판의 지속은 minT 보다 짧지 않게 (전 규칙의 하한)
+   */
+  zone5(B: WeaponSpec, x: number, y: number, rMul: number, tMul: number, mul: number, minT = 0): void {
+    const c = this.c;
+    const p = this.p(B);
+    const D = c.D * c.dmgMul(B) * mul;
+    const r = (p.radius ?? 50) * rMul * c.areaMul;
+    let ttl: number;
+    switch (B.kind) {
+      case 'frostArea': {
+        ttl = (p.freeze ?? 2) * tMul;
+        const chain = c.w.newChain(1);
+        for (const e of this.near(x, y, r)) {
+          if (!e.def.boss) {
+            e.frozen = Math.max(e.frozen, ttl);
+            e.pack = null;
+          }
+          c.hit(e, (p.dmg ?? 0.5) * D, {}, chain);
+        }
+        this.ring(x, y, r, '#9fe8ff', 0.5);
+        break;
+      }
+      case 'pullAt':
+        ttl = (p.ttl ?? 1.2) * tMul;
+        c.add('vortex', x, y, { ttl, r, p, dmg: (p.dmg ?? 2) * D });
+        break;
+      case 'bubble': {
+        ttl = (p.ttl ?? 2) * tMul * c.durMul;
+        const a = c.add('bubble', x, y, { ttl, r, p, dmg: (p.dmg ?? 3) * D, grabbed: true });
+        if (a) for (const e of this.near(x, y, r)) if (!e.def.boss) a.grabbed!.push(e);
+        break;
+      }
+      default:
+        ttl = Math.max(minT, (p.ttl ?? 3) * tMul * c.durMul);
+        c.w.addZone({ x, y, radius: r, dps: (p.dps ?? 1) * D, ttl, chainId: c.w.newChain(1), source: 'exp' });
+        this.ring(x, y, r, p.color ?? '#ff8a3c', 0.35);
+    }
+    if (c.curSrc) this.credit.push({ x, y, r, src: c.curSrc, depth: c.curDepth, until: this.now() + ttl, actor: null });
+    // 이 장판도 그 장판이다 (겹친 합성)
+    if (B.cat === 'field' && c.curSrc === B.id && this.kids.has(B.id)) this.zone(B.id, x, y, r, Math.max(3, ttl));
+  }
+
+  /** 재료 주문이 마지막으로 나간 때 (재료 무기 id → sim 시각). 재료는 한 몸에만 들어 있으니 몸마다다 */
+  private spellAt5 = new Map<string, number>();
+  /**
+   * 주문 재료 (무기 성질 spell 이 있는 무기: 변이 · 되돌리기 · 매혹 · 시간 정지 · 분신 · 가속)가 아직 쉬는 중인가: 제 쿨다운 × spellGap 안에 이미 나갔다
+   * (전: 쉬지 않음. 처치마다 에너지가 차고 공명 땐 0.3초마다, 게다가 대상 수(count)가 쏜 수로 곱해져 피해가 ×count).
+   * 주문 갈래라도 spell 이 아닌 무기 (공중 부양 · 블랙홀 · 얼음 폭풍 …) 는 다른 갈래처럼 그대로 (튀지 않았다: 재료 점수 1.9 ~ 6.2)
+   */
+  spellWait5(b: string): boolean {
+    if (!ARMS[b]?.p.spell || this.c.w.isOld('rulefix')) return false;
+    const t = this.spellAt5.get(b);
+    return t !== undefined && this.now() - t < this.c.cooldownOf(b) * RULEFIX.spellGap;
+  }
+  spellCast5(b: string): void {
+    if (ARMS[b]?.p.spell) this.spellAt5.set(b, this.now());
+  }
+  /**
+   * 재료 주문이 나갈 때 (이제 제 쿨다운 절반에 한 번) 제 주문도 그대로 한 번: 변이 · 매혹 · 되돌리기 · 시간 정지는 제 대상(앞줄 n)에 제 수만큼.
+   * 반응(몸 둘레 무리에 주문 + 피해)은 그대로 더해진다. 전: 반응만 (되돌리기는 무리에서 둘만) → 쿨을 지키면 앞줄을 못 막아 따로보다 더 놓쳤다
+   */
+  private spellOwn5(B: WeaponSpec): void {
+    const c = this.c;
+    if (c.w.isOld('rulefix') || B.kind !== 'spell' || this.buff5(B.id)) return;
+    const sMul = c.curMul;
+    const sRange = c.curRange;
+    c.curMul = c.dmgMul(B);
+    c.curRange = c.rangeOf(B);
+    try {
+      c.fire(B);
+    } finally {
+      c.curMul = sMul;
+      c.curRange = sRange;
+    }
+  }
+
+  /** 버프 주문 (적에게 피해가 없는 주문: WeaponParams.spell 이 분신 · 가속 …) */
+  buff5(id: string): boolean {
+    const s = ARMS[id]?.p.spell;
+    return !!s && RULEFIX.buffSpells.includes(s);
+  }
+
+  /**
+   * 합칠 순서: 버프 주문은 늘 재료 쪽 (짝의 무기가 몸). 둘 다 버프 주문이거나, 버프 주문이 이미 무엇을 품었으면 그대로.
+   * 전 ('rulefix') 이면 그대로
+   */
+  order5(a: string, b: string): [string, string] {
+    const c = this.c;
+    if (c.w.isOld('rulefix')) return [a, b];
+    // 버프 주문이 이미 짝 안에 들었으면 그 짝이 대신 (몸에 더함 · 1+2 · 2+2 순서로 불러도 버프 주문은 몸이 안 된다)
+    if (this.buff5(a) && !this.kids.has(a) && c.parent.has(a)) a = c.parent.get(a)!;
+    if (this.buff5(b) && !this.kids.has(b) && c.parent.has(b)) b = this.root(b);
+    if (!this.buff5(a) || this.buff5(b) || this.kids.has(a) || c.parent.has(a)) return [a, b];
+    return [b, a];
   }
 }
 
