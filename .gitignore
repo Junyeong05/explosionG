@@ -7,3 +7,8 @@ autoplay-*.json
 dist-showcase/
 dist-play/
 .themes/
+tools/art-refs/steam/
+tools/art-refs/wiki/
+tools/art-refs/*.json
+tools/art-refs/*.log
+tools/art-refs/art-styles.html
