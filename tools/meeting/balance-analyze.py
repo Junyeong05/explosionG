@@ -17,6 +17,11 @@ def q(xs, p):
     return xs[min(len(xs) - 1, int(p * (len(xs) - 1)))] if xs else None
 def frac(m, k):
     return m[k] / m['alive'] if m['alive'] > 0 else 0
+def lock2(m):
+    # 12-01 rulefix: 잠금 = 3.5초 넘게 산 적이 저항 아닐 때 멈춘 몫 (적-초 20 넘을 때만). 예전 결과(lk 없음)면 None
+    lk = m.get('lk')
+    if not lk or lk['oldA'] < 20: return None
+    return lk['oldStop'] / lk['oldA']
 def ratio(r):
     return r['fu']['dmg'] / r['sep']['dmg'] if r['sep']['dmg'] > 0 else None
 
@@ -43,6 +48,7 @@ for w, d in W.items():
     ccB = [frac(r['fu'], 'stop') - frac(r['sep'], 'stop') for r in d['B']]
     lockA = max([frac(r['fu'], 'stop') for r in d['A']] or [0])
     lockB = max([frac(r['fu'], 'stop') for r in d['B']] or [0])
+    l2 = [x for x in (lock2(r['fu']) for r in d['A'] + d['B']) if x is not None]
     weapons.append({
         'id': w, 'name': names[w]['name'], 'cat': names[w]['cat'], 'kind': names[w]['kind'],
         'dps1': round(s1['dmg'] / SEC, 1) if s1 else None, 'dps3': round(s3['dmg'] / SEC, 1), 'dps5': round(s5['dmg'] / SEC, 1) if s5 else None,
@@ -52,7 +58,7 @@ for w, d in W.items():
         'body': round(med(A), 2) if med(A) else None, 'bodyLo': round(q(A, 0), 2) if A else None, 'bodyHi': round(q(A, 1), 2) if A else None,
         'mat': round(med(B), 2) if med(B) else None, 'matLo': round(q(B, 0), 2) if B else None, 'matHi': round(q(B, 1), 2) if B else None,
         'bShare': round(med(bshare), 3) if bshare else None, 'aShare': round(med(ashare), 3) if ashare else None,
-        'ccA': round(med(ccA), 3) if ccA else None, 'ccB': round(med(ccB), 3) if ccB else None, 'lock': round(max(lockA, lockB), 2),
+        'ccA': round(med(ccA), 3) if ccA else None, 'ccB': round(med(ccB), 3) if ccB else None, 'lock': round(max(lockA, lockB), 2), 'lock2': round(max(l2), 2) if l2 else None,
         'reactB': med([r['fu']['reacts'] for r in d['B']]),
     })
 
@@ -96,8 +102,10 @@ for w in weapons:
         anom.append({'kind': '혼자 아무것도 안 함', 'what': f"{w['name']} ({w['cat']})", 'detail': f"피해 0 · CC 0 (Lv3 18초 두 판)"})
     if w['grow'] is not None and w['grow'] < 1.1:
         anom.append({'kind': '레벨 올려도 안 셈', 'what': f"{w['name']} ({w['cat']})", 'detail': f"Lv1→5 피해 ×{w['grow']}"})
-    if w['lock'] >= 0.6:
-        anom.append({'kind': '잠금 의심 (적이 60% 넘게 멈춤)', 'what': f"{w['name']} ({w['cat']})", 'detail': f"합성 판 멈춤 몫 최대 {w['lock']}"})
+    # 잠금: 저항 중 · 금방 죽는 적을 뺀 몫 (lock2) 이 있으면 그것으로, 없으면 예전 몫
+    lk = w['lock2'] if w['lock2'] is not None else w['lock']
+    if lk >= 0.6:
+        anom.append({'kind': '잠금 의심 (적이 60% 넘게 멈춤)', 'what': f"{w['name']} ({w['cat']})", 'detail': f"합성 판 멈춤 몫 최대 {lk} (그냥 잰 몫 {w['lock']})"})
     if w['bShare'] is not None and w['bShare'] < 0.01 and w['stop'] < 0.02:
         anom.append({'kind': '재료로 넣으면 거의 안 일함', 'what': f"{w['name']} ({w['cat']})", 'detail': f"재료 피해 몫 {w['bShare']}"})
 pairs = [r for r in rows if r['kind'] in ('asA', 'asB')]
