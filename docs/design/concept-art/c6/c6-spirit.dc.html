@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>정령 · 테마 셋</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&amp;family=Gothic+A1:wght@300;700&amp;family=Hahmlet:wght@700&amp;family=Gowun+Batang:wght@700&amp;display=swap">
+<style>
+body{margin:0}
+.chip{display:inline-block;width:28px;height:14px;border-radius:3px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 900px; position: relative; overflow: hidden; background: #F3F1EC; color: #1C1B19; font-family: 'IBM Plex Sans KR', sans-serif; padding: 0 40px; box-sizing: border-box; display: flex; flex-direction: column;">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <!-- ===== A : 제품 렌더 ===== -->
+  <linearGradient id="pA-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F7F7F5"/><stop offset="1" stop-color="#E4E5E3"/>
+  </linearGradient>
+  <linearGradient id="pA-wall" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#E9EAE9"/><stop offset=".55" stop-color="#C3C6C7"/><stop offset="1" stop-color="#95999C"/>
+  </linearGradient>
+  <linearGradient id="pA-wall2" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#E4E5E4"/><stop offset=".6" stop-color="#BFC2C3"/><stop offset="1" stop-color="#8F9396"/>
+  </linearGradient>
+  <radialGradient id="pA-top" cx=".32" cy=".28" r=".85">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F3F3F2"/><stop offset="1" stop-color="#D9DBDB"/>
+  </radialGradient>
+  <linearGradient id="pA-hole" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#9DA1A4"/><stop offset=".55" stop-color="#C9CCCD"/><stop offset="1" stop-color="#E2E4E4"/>
+  </linearGradient>
+  <linearGradient id="pA-armT" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F6F6F5"/><stop offset="1" stop-color="#DADCDC"/>
+  </linearGradient>
+  <linearGradient id="pA-cyl" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#C9CCCD"/><stop offset=".24" stop-color="#FBFBFA"/><stop offset=".6" stop-color="#E1E2E2"/><stop offset="1" stop-color="#979B9E"/>
+  </linearGradient>
+  <radialGradient id="pA-sph" cx=".36" cy=".3" r=".78">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".38" stop-color="#F1F1F0"/><stop offset=".78" stop-color="#C6C9CB"/><stop offset="1" stop-color="#8C9094"/>
+  </radialGradient>
+  <radialGradient id="pA-glass" cx=".35" cy=".3" r=".8">
+    <stop offset="0" stop-color="#4A535B"/><stop offset=".5" stop-color="#1E2226"/><stop offset="1" stop-color="#0E1012"/>
+  </radialGradient>
+  <linearGradient id="pA-band" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#2C3136"/><stop offset=".3" stop-color="#4A535B"/><stop offset=".55" stop-color="#1C2024"/><stop offset="1" stop-color="#121417"/>
+  </linearGradient>
+  <filter id="pA-blur6" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="pA-blur2" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="2"/></filter>
+
+  <!-- 드론 편대 -->
+  <symbol id="pA-hero" viewBox="24 26 284 140">
+    <!-- back arms -->
+    <path d="M162.2,88.3 L123.8,58.9 L116.2,61.1 L154.5,90.4 Z" fill="url(#pA-armT)"/>
+    <path d="M116.2,61.1 L154.5,90.4 L154.5,95.4 L116.2,66.1 Z" fill="#A9ACAE"/>
+    <path d="M190.7,96.1 L261.5,83.9 L258.5,80.1 L187.6,92.3 Z" fill="url(#pA-armT)"/>
+    <path d="M190.7,96.1 L261.5,83.9 L261.5,88.9 L190.7,101.1 Z" fill="#A9ACAE"/>
+    <!-- back-left guard -->
+    <circle r="1" transform="matrix(40.6 6.38 -14.5 18.56 120 56)" fill="url(#pA-wall2)"/>
+    <path d="M163.1,48.8 L163.1,55.8 L76.9,56.2 L76.9,49.2 Z" fill="url(#pA-wall2)"/>
+    <circle r="1" transform="matrix(40.6 6.38 -14.5 18.56 120 49)" fill="url(#pA-top)"/>
+    <circle r="1" transform="matrix(36.4 5.72 -13 16.64 120 49)" fill="url(#pA-hole)"/>
+    <circle r="1" transform="matrix(33.6 5.28 -12 15.36 120 50)" fill="#4A4F54" opacity=".1"/>
+    <path d="M-0.92,-0.25 L0.92,0.25 M-0.3,0.9 L0.3,-0.9" transform="matrix(33.6 5.28 -12 15.36 120 50)" stroke="#3A3E42" stroke-width="3" vector-effect="non-scaling-stroke" opacity=".14"/>
+    <circle r="1" transform="matrix(5.6 .88 -2 2.56 120 48)" fill="url(#pA-top)" stroke="#A9ADB0" stroke-width=".6" vector-effect="non-scaling-stroke"/>
+    <circle r="1" transform="matrix(40.6 6.38 -14.5 18.56 120 49)" fill="none" stroke="#FFFFFF" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <!-- back-right guard -->
+    <circle r="1" transform="matrix(40.6 6.38 -14.5 18.56 260 78)" fill="url(#pA-wall2)"/>
+    <path d="M303.1,70.8 L303.1,77.8 L216.9,78.2 L216.9,71.2 Z" fill="url(#pA-wall2)"/>
+    <circle r="1" transform="matrix(40.6 6.38 -14.5 18.56 260 71)" fill="url(#pA-top)"/>
+    <circle r="1" transform="matrix(36.4 5.72 -13 16.64 260 71)" fill="url(#pA-hole)"/>
+    <circle r="1" transform="matrix(33.6 5.28 -12 15.36 260 72)" fill="#4A4F54" opacity=".1"/>
+    <path d="M-0.92,-0.25 L0.92,0.25 M-0.3,0.9 L0.3,-0.9" transform="matrix(33.6 5.28 -12 15.36 260 72)" stroke="#3A3E42" stroke-width="3" vector-effect="non-scaling-stroke" opacity=".14"/>
+    <circle r="1" transform="matrix(5.6 .88 -2 2.56 260 70)" fill="url(#pA-top)" stroke="#A9ADB0" stroke-width=".6" vector-effect="non-scaling-stroke"/>
+    <circle r="1" transform="matrix(40.6 6.38 -14.5 18.56 260 71)" fill="none" stroke="#FFFFFF" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <!-- shell -->
+    <circle r="1" transform="matrix(21 3.3 -13.75 17.6 165 107)" fill="#7E8286" opacity=".35"/>
+    <circle r="1" transform="matrix(21 3.3 -13.75 17.6 165 105)" fill="url(#pA-wall2)"/>
+    <path d="M190.1,84.1 L190.1,98.1 L139.9,111.9 L139.9,97.9 Z" fill="url(#pA-wall2)"/>
+    <circle r="1" transform="matrix(21 3.3 -13.75 17.6 165 91)" fill="url(#pA-top)"/>
+    <circle r="1" transform="matrix(14 2.2 -9 11.6 167 88.6)" fill="none" stroke="#B9BCBE" stroke-width=".8" vector-effect="non-scaling-stroke"/>
+    <circle r="1" transform="matrix(6.4 1 -3.2 4 155.6 101.2)" fill="url(#pA-glass)"/>
+    <path d="M182,80 L188,79 M183,83 L189,82 M184,86 L190,85" stroke="#A9ADB0" stroke-width="1" stroke-linecap="round"/>
+    <!-- front arms -->
+    <path d="M139.3,109.9 L68.5,122.1 L71.5,125.9 L142.4,113.7 Z" fill="url(#pA-armT)"/>
+    <path d="M71.5,125.9 L142.4,113.7 L142.4,118.7 L71.5,130.9 Z" fill="#A9ACAE"/>
+    <path d="M167.8,117.7 L206.2,147.1 L213.8,144.9 L175.5,115.6 Z" fill="url(#pA-armT)"/>
+    <path d="M167.8,117.7 L206.2,147.1 L206.2,152.1 L167.8,122.7 Z" fill="#A9ACAE"/>
+    <!-- gimbal -->
+    <path d="M144,124 L156,122 L155,128 L145,130 Z" fill="#5A5E62"/>
+    <circle cx="149.5" cy="133" r="9" fill="url(#pA-sph)"/>
+    <circle cx="145.6" cy="135.4" r="5.6" fill="none" stroke="#FF6A13" stroke-width="1.8"/>
+    <circle cx="145.6" cy="135.4" r="4.6" fill="url(#pA-glass)"/>
+    <circle cx="144.2" cy="134" r="1.1" fill="#FFFFFF" opacity=".8"/>
+    <!-- front-left guard -->
+    <circle r="1" transform="matrix(40.6 6.38 -14.5 18.56 70 120)" fill="url(#pA-wall2)"/>
+    <path d="M113.1,112.8 L113.1,119.8 L26.9,120.2 L26.9,113.2 Z" fill="url(#pA-wall2)"/>
+    <circle r="1" transform="matrix(40.6 6.38 -14.5 18.56 70 113)" fill="url(#pA-top)"/>
+    <circle r="1" transform="matrix(36.4 5.72 -13 16.64 70 113)" fill="url(#pA-hole)"/>
+    <circle r="1" transform="matrix(33.6 5.28 -12 15.36 70 114)" fill="#4A4F54" opacity=".1"/>
+    <path d="M-0.92,-0.25 L0.92,0.25 M-0.3,0.9 L0.3,-0.9" transform="matrix(33.6 5.28 -12 15.36 70 114)" stroke="#3A3E42" stroke-width="3" vector-effect="non-scaling-stroke" opacity=".14"/>
+    <circle r="1" transform="matrix(5.6 .88 -2 2.56 70 112)" fill="url(#pA-top)" stroke="#A9ADB0" stroke-width=".6" vector-effect="non-scaling-stroke"/>
+    <circle r="1" transform="matrix(40.6 6.38 -14.5 18.56 70 113)" fill="none" stroke="#FFFFFF" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <!-- front-right guard -->
+    <circle r="1" transform="matrix(40.6 6.38 -14.5 18.56 210 142)" fill="url(#pA-wall2)"/>
+    <path d="M253.1,134.8 L253.1,141.8 L166.9,142.2 L166.9,135.2 Z" fill="url(#pA-wall2)"/>
+    <circle r="1" transform="matrix(40.6 6.38 -14.5 18.56 210 135)" fill="url(#pA-top)"/>
+    <circle r="1" transform="matrix(36.4 5.72 -13 16.64 210 135)" fill="url(#pA-hole)"/>
+    <circle r="1" transform="matrix(33.6 5.28 -12 15.36 210 136)" fill="#4A4F54" opacity=".1"/>
+    <path d="M-0.92,-0.25 L0.92,0.25 M-0.3,0.9 L0.3,-0.9" transform="matrix(33.6 5.28 -12 15.36 210 136)" stroke="#3A3E42" stroke-width="3" vector-effect="non-scaling-stroke" opacity=".14"/>
+    <circle r="1" transform="matrix(5.6 .88 -2 2.56 210 134)" fill="url(#pA-top)" stroke="#A9ADB0" stroke-width=".6" vector-effect="non-scaling-stroke"/>
+    <circle r="1" transform="matrix(40.6 6.38 -14.5 18.56 210 135)" fill="none" stroke="#FFFFFF" stroke-width="1" vector-effect="non-scaling-stroke"/>
+  </symbol>
+
+  <!-- 탐사 드론 -->
+  <symbol id="pA-probe" viewBox="8 6 148 122">
+    <ellipse cx="82" cy="17" rx="72" ry="9" fill="#4A4F54" opacity=".1"/>
+    <path d="M14,15 L150,19 M40,24 L124,10" stroke="#3A3E42" stroke-width="2.4" opacity=".16" stroke-linecap="round"/>
+    <rect x="80" y="14" width="4" height="22" fill="#9DA1A4"/>
+    <ellipse cx="82" cy="27" rx="64" ry="8" fill="#4A4F54" opacity=".1"/>
+    <path d="M20,29 L144,25 M50,20 L114,34" stroke="#3A3E42" stroke-width="2.2" opacity=".16" stroke-linecap="round"/>
+    <ellipse cx="82" cy="16" rx="6" ry="2.4" fill="url(#pA-top)" stroke="#A9ADB0" stroke-width=".6"/>
+    <ellipse cx="82" cy="26.4" rx="6" ry="2.4" fill="url(#pA-top)" stroke="#A9ADB0" stroke-width=".6"/>
+    <!-- legs back -->
+    <path d="M98,96 L101,96 L112,121 L109,122 Z" fill="#B4B7B9"/>
+    <path d="M64,96 L67,96 L55,122 L52,121 Z" fill="#D3D5D6"/>
+    <!-- body -->
+    <path d="M60,38 L60,92 C60,106 70,116 82,116 C94,116 104,106 104,92 L104,38 Z" fill="url(#pA-cyl)"/>
+    <ellipse cx="82" cy="38" rx="22" ry="6" fill="url(#pA-top)"/>
+    <path d="M60,38 C62,42 102,42 104,38" fill="none" stroke="#B9BCBE" stroke-width=".8"/>
+    <path d="M60,60 C66,64 98,64 104,60 L104,73 C98,77 66,77 60,73 Z" fill="url(#pA-band)"/>
+    <path d="M64,62 C70,64.6 76,65 80,65 L80,66.4 C76,66.4 70,66 64,63.6 Z" fill="#FFFFFF" opacity=".35"/>
+    <circle cx="73" cy="68.6" r="4.4" fill="none" stroke="#FF6A13" stroke-width="1.6"/>
+    <circle cx="73" cy="68.6" r="3.4" fill="url(#pA-glass)"/>
+    <circle cx="72" cy="67.6" r=".8" fill="#FFFFFF"/>
+    <path d="M60,86 C66,89.4 98,89.4 104,86" fill="none" stroke="#B9BCBE" stroke-width=".8"/>
+    <path d="M60,92 C60,106 70,116 82,116" fill="none" stroke="#FFFFFF" stroke-width="1" opacity=".6"/>
+    <path d="M90,45 L98,45 M90,48.5 L98,48.5 M90,52 L98,52" stroke="#A9ADB0" stroke-width="1" stroke-linecap="round"/>
+    <!-- front leg -->
+    <path d="M80.6,114 L83.4,114 L83.6,126 L80.4,126 Z" fill="#C3C6C7"/>
+    <ellipse cx="82" cy="126.4" rx="3.6" ry="1.2" fill="#8F9396"/>
+    <ellipse cx="53.5" cy="122" rx="3.6" ry="1.2" fill="#A9ACAE"/>
+    <ellipse cx="110.5" cy="122" rx="3.6" ry="1.2" fill="#8F9396"/>
+  </symbol>
+
+  <!-- 감시의 눈 -->
+  <symbol id="pA-eye" viewBox="16 18 132 98">
+    <path d="M20,66 A62,13 0 0 1 144,66" fill="none" stroke="#B7BABC" stroke-width="5"/>
+    <circle cx="82" cy="64" r="40" fill="url(#pA-sph)"/>
+    <path d="M42,67 A40,9.5 0 0 0 122,67" fill="none" stroke="#A9ADB0" stroke-width=".8"/>
+    <path d="M100,28 C108,44 110,80 98,100" fill="none" stroke="#B9BCBE" stroke-width=".8"/>
+    <rect x="78" y="22" width="8" height="4" rx="1.4" fill="#C3C6C7"/>
+    <ellipse cx="65" cy="69" rx="20" ry="21" fill="#D6D8D9"/>
+    <ellipse cx="66" cy="68" rx="20" ry="21" fill="none" stroke="#FFFFFF" stroke-width="1" opacity=".8"/>
+    <ellipse cx="64" cy="69.5" rx="16.4" ry="17.4" fill="none" stroke="#FF6A13" stroke-width="1.8"/>
+    <ellipse cx="64" cy="69.5" rx="15.4" ry="16.4" fill="url(#pA-glass)"/>
+    <ellipse cx="63.4" cy="70" rx="10" ry="10.8" fill="none" stroke="#3C444B" stroke-width="1.4"/>
+    <ellipse cx="63" cy="70.4" rx="5.6" ry="6.2" fill="#2A3036"/>
+    <path d="M52,62 C54,56 60,53 66,53" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+    <circle cx="68" cy="66" r="1.4" fill="#FFFFFF" opacity=".7"/>
+    <path d="M20,66 A62,13 0 0 0 144,66" fill="none" stroke="#9EA2A5" stroke-width="5.6"/>
+    <path d="M20,66 A62,13 0 0 0 144,66" fill="none" stroke="#EDEEED" stroke-width="3.6"/>
+    <path d="M24,64.6 A58,11 0 0 0 140,64.6" fill="none" stroke="#FFFFFF" stroke-width=".8"/>
+  </symbol>
+
+  <!-- ===== B : 성당 석조 ===== -->
+  <filter id="pB-wall" x="0" y="0" width="1" height="1">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="17"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.3  0 0 0 0 0.29  0 0 0 0 0.26  1.6 0 0 0 -0.66"/>
+  </filter>
+  <filter id="pB-pit" x="0" y="0" width="1" height="1">
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="9"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.19  0 0 0 0 0.17  2.4 0 0 0 -1.3"/>
+  </filter>
+  <filter id="pB-stone" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="1" seed="3" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="8" result="n"/>
+    <feDiffuseLighting in="n" surfaceScale=".85" diffuseConstant="1" lighting-color="#FFFFFF" result="lit"><feDistantLight azimuth="270" elevation="58"/></feDiffuseLighting>
+    <feComposite in="lit" in2="d" operator="arithmetic" k1="1.07" k2="0" k3="0" k4="0" result="m"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.45 0.022" numOctaves="2" seed="5" result="s"/>
+    <feColorMatrix in="s" type="matrix" values="0 0 0 0 0.22  0 0 0 0 0.21  0 0 0 0 0.18  1.3 0 0 0 -0.68" result="sa"/>
+    <feComposite in="sa" in2="d" operator="in" result="streak"/>
+    <feMerge result="mm"><feMergeNode in="m"/><feMergeNode in="streak"/></feMerge>
+    <feComposite in="mm" in2="d" operator="in"/>
+  </filter>
+  <filter id="pB-moss" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="4" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="7" result="m"/>
+    <feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.2 0 0 0 -0.6" result="ma"/>
+    <feComposite in="d" in2="ma" operator="in"/>
+  </filter>
+  <filter id="pB-sh" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.2"/></filter>
+  <linearGradient id="pB-g" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F0ECE2"/><stop offset=".45" stop-color="#CEC8BB"/><stop offset="1" stop-color="#7A746A"/>
+  </linearGradient>
+  <linearGradient id="pB-gD" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#B6B0A3"/><stop offset="1" stop-color="#4E4A42"/>
+  </linearGradient>
+  <linearGradient id="pB-gF" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#E9E4D9"/><stop offset=".5" stop-color="#C6C0B3"/><stop offset="1" stop-color="#77716A"/>
+  </linearGradient>
+
+  <!-- 소악마 (가고일) -->
+  <symbol id="pB-hero" viewBox="36 6 238 224">
+    <g filter="url(#pB-stone)" stroke-linejoin="round">
+      <!-- far wing -->
+      <!-- ledge -->
+      <path d="M44,190 L64,200 L64,226 L44,214 Z" fill="#5A564E"/>
+      <path d="M64,200 L270,192 L270,216 L64,226 Z" fill="url(#pB-gD)"/>
+      <path d="M64,204 L270,196" fill="none" stroke="#3E3A34" stroke-width="1.2"/>
+      <path d="M64,202.6 L270,194.6" fill="none" stroke="#E4DFD4" stroke-width=".8"/>
+      <path d="M44,190 L250,182 L270,192 L64,200 Z" fill="#E2DDD1"/>
+      <path d="M64,200 L270,192" fill="none" stroke="#F6F2EA" stroke-width="1.2"/>
+      <path d="M150,196 L148,210 L154,218 M220,194 L224,206" fill="none" stroke="#3E3A34" stroke-width=".9"/>
+      <path d="M96,196 C130,186 200,182 252,186 L262,192 C210,194 140,198 104,202 Z" fill="#3E3A34" opacity=".55" filter="url(#pB-sh)"/>
+      <!-- tail -->
+      <path d="M212,150 C232,158 244,170 246,186 C247,194 254,198 262,196 L268,191 L266,202 C256,206 244,204 240,196 C236,186 228,174 210,164 Z" fill="url(#pB-g)"/>
+      <path d="M214,160 C230,170 238,180 242,192" fill="none" stroke="#5A564E" stroke-width="1.4"/>
+      <!-- near wing -->
+      <path d="M168,86 C186,60 206,40 226,22 C246,26 266,30 282,40 C272,52 276,66 286,82 C272,88 266,100 262,118 C246,112 228,112 208,118 C198,106 184,96 168,86 Z" fill="url(#pB-g)"/>
+      <path d="M226,22 C232,46 240,70 246,98 C238,94 224,96 212,104 C200,96 190,90 178,86 Z" fill="#9E988C" opacity=".55"/>
+      <path d="M226,22 C246,26 266,30 282,40 C268,40 252,40 240,44 Z" fill="#F2EEE5" opacity=".7"/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M168,86 C186,60 206,40 226,22" stroke="#6E695F" stroke-width="5"/>
+        <path d="M167,84 C185,58 205,38 225,20" stroke="#F6F2EA" stroke-width="1.6"/>
+        <path d="M226,22 C246,32 266,58 286,82" stroke="#6E695F" stroke-width="3"/>
+        <path d="M226,22 C238,56 252,86 262,118" stroke="#6E695F" stroke-width="3"/>
+        <path d="M226,22 C254,24 270,30 282,40" stroke="#6E695F" stroke-width="2.6"/>
+        <path d="M227,20 C246,30 266,56 285,80 M227,20 C240,54 253,84 263,116" stroke="#EAE5DA" stroke-width="1"/>
+        <path d="M282,40 C272,52 276,66 286,82 C272,88 266,100 262,118 C246,112 228,112 208,118" stroke="#4E4A42" stroke-width="1.4"/>
+      </g>
+      <!-- torso -->
+      <path d="M124,78 C138,76 152,76 166,82 C186,90 204,108 214,130 C220,144 220,160 214,176 L200,184 C188,176 176,168 166,160 C150,150 136,136 126,122 C118,110 116,94 124,78 Z" fill="url(#pB-g)"/>
+      <path d="M168,86 C184,96 198,108 208,120 C194,112 180,104 164,96 Z" fill="#3E3A34" opacity=".5" filter="url(#pB-sh)"/>
+      <path d="M180,104 C186,112 190,122 190,132 M192,112 C198,120 200,130 200,140" fill="none" stroke="#7A746A" stroke-width="1.2"/>
+      <path d="M128,80 C140,78 152,78 164,84 C180,90 194,102 206,118" fill="none" stroke="#F6F2EA" stroke-width="1.6"/>
+      <!-- thigh, shin, foot -->
+      <path d="M178,118 C198,116 214,130 214,150 C214,166 200,174 182,172 C168,168 160,154 164,138 C166,126 170,120 178,118 Z" fill="url(#pB-g)"/>
+      <path d="M164,148 C168,162 178,170 194,172 C204,170 212,162 214,150 C210,166 196,176 180,174 C170,170 164,160 164,148 Z" fill="#3E3A34" opacity=".6"/>
+      <path d="M170,126 C180,118 196,118 206,126" fill="none" stroke="#F6F2EA" stroke-width="1.6"/>
+      <path d="M163,140 C164,128 172,119 182,117" fill="none" stroke="#3E3A34" stroke-width="1.6"/>
+      <path d="M166,156 C174,168 184,176 196,182 L190,190 C180,184 170,176 160,166 Z" fill="url(#pB-gD)"/>
+      <path d="M196,178 C200,184 198,190 192,193 L154,195 L148,191 L156,186 L180,183 Z" fill="url(#pB-g)"/>
+      <path d="M148,191 L144,196 L152,195 Z M160,194 L157,199 L165,196 Z M172,194 L170,199 L177,196 Z" fill="#4E4A42"/>
+      <path d="M156,186 L180,183 L194,180" fill="none" stroke="#F6F2EA" stroke-width="1.2"/>
+      <!-- head -->
+      <path d="M114,70 C120,58 130,50 144,48 C138,54 134,60 130,70 Z" fill="url(#pB-gD)"/>
+      <path d="M58,98 C66,91 76,87 84,84 C88,79 93,75 99,73 C107,69 117,67 125,71 C133,75 137,84 135,94 C133,103 127,109 120,114 C112,120 104,124 96,124 C88,126 78,127 70,126 C66,125 64,123 66,120 C74,116 82,112 90,108 C80,106 70,105 61,104 C57,103 55,100 58,98 Z" fill="url(#pB-g)"/>
+      <path d="M61,104 L90,108 L66,120 Z" fill="#2E2B26"/>
+      <path d="M66,104.4 L68,110 L70,104.8 Z M76,105.6 L77.6,111 L79.4,106 Z M70,118 L71,112.6 L73.4,117 Z M80,114 L81,108.6 L83.4,113 Z" fill="#E4DFD4"/>
+      <path d="M96,124 C110,126 122,120 130,114 L134,128 C120,132 106,132 96,129 Z" fill="#3E3A34" opacity=".55" filter="url(#pB-sh)"/>
+      <path d="M78,86 C88,78 98,73 110,72 L109,79 C100,80 92,84 85,90 Z" fill="#EEE9DF"/>
+      <path d="M85,90 C91,84 99,81 107,81 C107,88 101,93 93,94 C89,94 86,92 85,90 Z" fill="#2E2B26"/>
+      <path d="M91,89 L100,86.4 L98.4,90 Z" fill="#B8B2A6"/>
+      <path d="M60,96.6 L64,95.4 L63,98 Z" fill="#2E2B26"/>
+      <path d="M64,94 C70,92 74,90 78,88 M66,99 C72,98 78,96 82,93" fill="none" stroke="#6E695F" stroke-width="1"/>
+      <path d="M60,97 C68,90 78,86 86,83 C92,77 100,72 110,70 C118,68 126,69 132,74" fill="none" stroke="#F6F2EA" stroke-width="1.6"/>
+      <path d="M104,74 C106,58 118,44 138,40 C132,46 126,54 122,70 Z" fill="url(#pB-g)"/>
+      <path d="M106,64 L116,62 M110,55 L120,55 M116,48 L124,49" fill="none" stroke="#6E695F" stroke-width="1.1"/>
+      <path d="M105,72 C107,58 118,45 136,41" fill="none" stroke="#F6F2EA" stroke-width="1.2"/>
+      <path d="M124,82 L146,70 L132,94 Z" fill="url(#pB-g)"/>
+      <path d="M130,84 L142,74 L133,90 Z" fill="#6E695F" opacity=".7"/>
+      <!-- arm -->
+      <path d="M132,90 C146,98 150,116 142,134 C138,142 128,146 120,142 C114,128 116,108 124,96 Z" fill="url(#pB-g)"/>
+      <path d="M142,134 C138,142 128,146 120,142 C128,140 136,134 140,124 Z" fill="#3E3A34" opacity=".55"/>
+      <path d="M126,96 C134,92 142,96 146,104" fill="none" stroke="#F6F2EA" stroke-width="1.4"/>
+      <path d="M146,104 C150,116 148,128 142,136" fill="none" stroke="#3E3A34" stroke-width="1.6"/>
+      <path d="M116,132 C131,142 131,162 123,180 L100,182 C102,164 104,148 108,136 Z" fill="url(#pB-gF)"/>
+      <path d="M123,180 C131,162 131,142 116,132 L120,132 C134,144 134,164 126,180 Z" fill="#3E3A34" opacity=".55"/>
+      <path d="M114,142 L110,170 M120,150 L116,172" fill="none" stroke="#7A746A" stroke-width="1"/>
+      <path d="M98,178 C106,173 118,172 126,178 L124,190 L121,204 L117,193 L114,206 L110,194 L106,205 L103,192 L98,202 L96,188 Z" fill="url(#pB-g)"/>
+      <path d="M121,204 L119,209 L123,206 Z M114,206 L112,211 L116,208 Z M106,205 L104,210 L108,207 Z M98,202 L96,207 L100,204 Z" fill="#4E4A42"/>
+      <path d="M100,180 C108,175 118,175 125,180" fill="none" stroke="#F6F2EA" stroke-width="1.2"/>
+      <!-- moss -->
+      <g filter="url(#pB-moss)">
+        <path d="M108,70 C114,66 124,66 130,70 L126,74 C120,72 114,72 108,74 Z" fill="#6E7A44"/>
+        <path d="M150,78 C156,76 164,78 170,82 L164,84 C158,82 154,82 150,82 Z" fill="#6E7A44"/>
+        <path d="M44,190 L90,188 L96,194 L60,196 Z" fill="#6E7A44"/>
+        <path d="M230,184 L262,184 L268,190 L240,190 Z" fill="#5E6A3A"/>
+        <path d="M210,114 C220,112 230,112 240,114 L236,118 C228,116 220,116 212,118 Z" fill="#5E6A3A"/>
+      </g>
+    </g>
+  </symbol>
+
+  <!-- 천사 -->
+  <symbol id="pB-angel" viewBox="4 2 156 130">
+    <g filter="url(#pB-stone)">
+      <path d="M56,74 C48,48 34,28 12,12 C16,32 16,54 24,74 C30,86 42,92 52,94 Z" fill="url(#pB-gD)"/>
+      <path d="M108,74 C116,48 130,28 152,12 C148,32 148,54 140,74 C134,86 122,92 112,94 Z" fill="url(#pB-g)"/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M20,30 q4,5 8,3 q4,5 8,3 M18,46 q4,5 8,3 q4,5 8,3 q4,5 8,3 M22,62 q4,5 8,3 q4,5 8,3 q4,5 8,3" stroke="#3E3A34" stroke-width="1.1"/>
+        <path d="M144,30 q-4,5 -8,3 q-4,5 -8,3 M146,46 q-4,5 -8,3 q-4,5 -8,3 q-4,5 -8,3 M142,62 q-4,5 -8,3 q-4,5 -8,3 q-4,5 -8,3" stroke="#5A564E" stroke-width="1.1"/>
+        <path d="M109,72 C117,47 131,28 151,13" stroke="#F6F2EA" stroke-width="1.4"/>
+        <path d="M14,14 C30,30 44,50 52,72" stroke="#D6D0C4" stroke-width="1"/>
+      </g>
+      <path d="M34,132 C36,100 50,78 74,70 L94,70 C118,78 130,100 132,132 Z" fill="url(#pB-g)"/>
+      <g fill="#3E3A34" opacity=".55">
+        <path d="M58,90 C55,104 54,118 54,132 L61,132 C60,118 61,104 64,92 Z"/>
+        <path d="M108,92 C111,104 113,118 114,132 L120,132 C118,118 116,104 112,90 Z"/>
+        <path d="M80,104 C80,114 80,124 80,132 L86,132 C86,124 86,114 86,106 Z"/>
+      </g>
+      <path d="M74,70 L84,82 L94,70" fill="none" stroke="#3E3A34" stroke-width="1.4"/>
+      <path d="M50,84 C58,76 66,72 74,70 M94,70 C104,72 114,78 120,86" fill="none" stroke="#F6F2EA" stroke-width="1.4"/>
+      <path d="M64,34 C60,18 70,6 84,6 C98,6 108,18 104,34 C108,44 110,56 106,68 L98,66 C96,54 96,44 96,36 L72,36 C72,46 72,56 70,66 L62,68 C58,56 60,44 64,34 Z" fill="url(#pB-gD)"/>
+      <path d="M76,56 L92,56 L94,70 L74,70 Z" fill="url(#pB-gF)"/>
+      <path d="M76,56 L92,56 L93,62 C88,63 80,63 75,62 Z" fill="#3E3A34" opacity=".6"/>
+      <path d="M71,30 C71,21 77,16 84,16 C91,16 97,21 97,30 C97,40 95,48 90,54 C87,57 81,57 78,54 C73,48 71,40 71,30 Z" fill="url(#pB-gF)"/>
+      <path d="M93,28 C96,38 94,48 89,54 L92,52 C97,44 98,36 96,28 Z" fill="#6E695F" opacity=".6"/>
+      <ellipse cx="78.4" cy="35.4" rx="4.4" ry="2.8" fill="#4E4A42" opacity=".5"/>
+      <ellipse cx="90" cy="35.4" rx="4.4" ry="2.8" fill="#4E4A42" opacity=".55"/>
+      <path d="M75,36 C77,37.6 80,37.6 82,36 M87,36 C89,37.6 92,37.6 94,36" fill="none" stroke="#2E2B26" stroke-width="1"/>
+      <path d="M74,32 C77,30 81,30 83,31.4 M86,31.4 C88,30 92,30 95,32" fill="none" stroke="#FAF7F0" stroke-width="1.1"/>
+      <path d="M84.6,33 L84,43" fill="none" stroke="#FAF7F0" stroke-width="1.1"/>
+      <path d="M85.4,34 L87.4,44 L84.4,45 Z" fill="#6E695F" opacity=".5"/>
+      <path d="M81,45.6 C83,47.2 86,47.2 88,45.6" fill="none" stroke="#3E3A34" stroke-width="1"/>
+      <path d="M80.5,50 C83,51.2 86,51.2 88.5,50" fill="none" stroke="#3E3A34" stroke-width="1"/>
+      <path d="M81,52.6 C84,54 86,54 88,52.6" fill="none" stroke="#6E695F" stroke-width="1" opacity=".6"/>
+      <path d="M70,30 C70,20 76,11 84,11 C92,11 98,20 98,30 C94,24 90,20 84,21 C78,20 74,24 70,30 Z" fill="url(#pB-g)"/>
+      <path d="M84,12 L84,21 M76,16 C74,22 72,26 71,30 M92,16 C94,22 96,26 97,30" fill="none" stroke="#6E695F" stroke-width=".9"/>
+      <path d="M64,40 c-3,4 -2,9 2,10 M66,52 c-3,4 -2,9 2,10 M104,40 c3,4 2,9 -2,10 M102,52 c3,4 2,9 -2,10" fill="none" stroke="#4E4A42" stroke-width="1.1"/>
+      <path d="M72,100 C76,96 92,96 96,100 L98,110 C88,106 80,106 70,110 Z" fill="url(#pB-gD)"/>
+      <path d="M78,98 C78,88 80,80 84,76 C88,80 90,88 90,98 C88,102 80,102 78,98 Z" fill="url(#pB-g)"/>
+      <path d="M84,76 L84,99" fill="none" stroke="#5A564E" stroke-width="1"/>
+      <path d="M84.6,78 C88,82 89.6,90 89.6,98 C88,101 86,102 84.6,101 Z" fill="#6E695F" opacity=".5"/>
+      <path d="M79,96 C79,88 81,81 84,77" fill="none" stroke="#FAF7F0" stroke-width="1"/>
+      <path d="M72,110 C80,106 88,106 98,110 L98,114 C88,111 80,111 72,114 Z" fill="#3E3A34" opacity=".45"/>
+      <g filter="url(#pB-moss)">
+        <path d="M70,12 C76,8 84,6 92,9 L88,12 C82,11 76,12 72,15 Z" fill="#6E7A44"/>
+        <path d="M120,76 C128,70 136,62 142,52 L144,58 C138,66 130,74 122,80 Z" fill="#5E6A3A"/>
+      </g>
+    </g>
+  </symbol>
+
+  <!-- 군주 정령 -->
+  <symbol id="pB-king" viewBox="30 2 104 128">
+    <g filter="url(#pB-stone)">
+      <path d="M60,104 L104,104 L110,126 L100,122 L92,128 L80,123 L70,128 L62,122 L54,126 Z" fill="url(#pB-gD)"/>
+      <path d="M48,46 C44,62 44,80 50,98 L60,100 C56,84 56,66 58,50 Z" fill="url(#pB-gD)"/>
+      <path d="M116,46 C120,62 120,80 114,98 L104,100 C108,84 108,66 106,50 Z" fill="url(#pB-gD)"/>
+      <path d="M50,60 c-2,6 -2,12 2,16 M52,80 c-2,6 -1,10 2,14 M114,60 c2,6 2,12 -2,16 M112,80 c2,6 1,10 -2,14" fill="none" stroke="#3E3A34" stroke-width="1.1"/>
+      <path d="M56,44 C56,36 64,32 82,32 C100,32 108,36 108,44 C110,56 108,68 104,76 L98,96 C92,102 72,102 66,96 L60,76 C56,68 54,56 56,44 Z" fill="url(#pB-gF)"/>
+      <path d="M100,44 C104,56 104,68 100,78 L96,94 C100,86 104,76 106,66 C108,56 106,48 100,44 Z" fill="#6E695F" opacity=".55"/>
+      <path d="M56,44 L108,44 L107,51 C96,49 68,49 57,51 Z" fill="#3E3A34" opacity=".6"/>
+      <path d="M60,52 C68,48 76,48 80,52 M84,52 C88,48 96,48 104,52" fill="none" stroke="#FAF7F0" stroke-width="1.6"/>
+      <ellipse cx="70" cy="58" rx="7.6" ry="4.4" fill="#3E3A34" opacity=".75"/>
+      <ellipse cx="94" cy="58" rx="7.6" ry="4.4" fill="#3E3A34" opacity=".8"/>
+      <path d="M64,58 C67,60 73,60 76,58 M88,58 C91,60 97,60 100,58" fill="none" stroke="#B8B2A6" stroke-width="1"/>
+      <circle cx="70" cy="59" r="1.1" fill="#1E1C19"/><circle cx="94" cy="59" r="1.1" fill="#1E1C19"/>
+      <path d="M82,52 L79,72 L86,72 Z" fill="url(#pB-gF)"/>
+      <path d="M82.4,53 L80,71" fill="none" stroke="#FAF7F0" stroke-width="1.1"/>
+      <path d="M79,72 L86,72 L84,74.6 L80.6,74.4 Z" fill="#3E3A34" opacity=".6"/>
+      <path d="M62,78 C62,92 70,106 82,114 C94,106 102,92 102,78 C96,84 88,86 82,86 C76,86 68,84 62,78 Z" fill="url(#pB-g)"/>
+      <g fill="none" stroke="#5A564E" stroke-width="1.1">
+        <path d="M68,86 c-2,6 2,10 0,16 M76,88 c-2,6 2,10 0,18 M88,88 c2,6 -2,10 0,18 M96,86 c2,6 -2,10 0,16 M82,88 c-1,8 1,14 0,22"/>
+      </g>
+      <path d="M66,80 C72,74 80,74 82,78 C84,74 92,74 98,80 C92,84 86,82 82,80 C78,82 72,84 66,80 Z" fill="url(#pB-g)"/>
+      <path d="M66,80 C72,84 78,82 82,80 C86,82 92,84 98,80" fill="none" stroke="#3E3A34" stroke-width="1.2"/>
+      <path d="M77,85 L87,85" stroke="#2E2B26" stroke-width="1.2"/>
+      <path d="M62,100 C70,108 94,108 102,100 L104,104 L60,104 Z" fill="#3E3A34" opacity=".55"/>
+      <!-- crown -->
+      <g fill="url(#pB-g)">
+        <path d="M49,34 L54,18 L59,33 Z M62,32 L67,11 L72,31 Z M77,31 L82,7 L87,31 Z M92,31 L97,11 L102,32 Z M105,33 L110,18 L115,34 Z"/>
+      </g>
+      <g fill="#E4DFD4"><circle cx="54" cy="17" r="2.4"/><circle cx="67" cy="10" r="2.4"/><circle cx="82" cy="5.4" r="2.6"/><circle cx="97" cy="10" r="2.4"/><circle cx="110" cy="17" r="2.4"/></g>
+      <g fill="none" stroke="#5A564E" stroke-width="1"><path d="M59,30 C60,26 62,25 64,27 M72,29 C74,25 76,25 77,28 M87,28 C88,25 90,25 92,29 M100,27 C102,25 104,26 105,30"/></g>
+      <path d="M67,12 L69,30 M82,8 L84,30 M97,12 L99,30" fill="none" stroke="#6E695F" stroke-width="1" opacity=".7"/>
+      <path d="M50,32 C70,28 94,28 114,32 L111,45 C92,42 72,42 53,45 Z" fill="url(#pB-g)"/>
+      <path d="M50,32 C70,28 94,28 114,32" fill="none" stroke="#FAF7F0" stroke-width="1.2"/>
+      <g fill="#4E4A42"><ellipse cx="62" cy="38" rx="2.6" ry="2"/><ellipse cx="82" cy="37" rx="3.2" ry="2.4"/><ellipse cx="102" cy="38" rx="2.6" ry="2"/></g>
+      <path d="M53,45 C72,42 92,42 111,45" stroke="#3E3A34" stroke-width="1.2" fill="none"/>
+      <path d="M100,40 L96,52 L100,58 L94,70" fill="none" stroke="#2E2B26" stroke-width="1"/>
+      <g filter="url(#pB-moss)">
+        <path d="M52,30 L70,30 L66,34 L54,34 Z" fill="#6E7A44"/>
+        <path d="M60,31 C66,29 70,29 74,30 L72,33 L62,34 Z" fill="#5E6A3A"/>
+        <path d="M46,84 C48,90 50,96 54,100 L50,100 C46,96 44,90 46,84 Z" fill="#5E6A3A"/>
+      </g>
+    </g>
+  </symbol>
+
+  <!-- ===== C : 수채 ===== -->
+  <filter id="pC-paper" x="0" y="0" width="1" height="1">
+    <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="3" seed="3" result="n"/>
+    <feDiffuseLighting in="n" surfaceScale="1.2" diffuseConstant="1" lighting-color="#FFFFFF"><feDistantLight azimuth="235" elevation="62"/></feDiffuseLighting>
+  </filter>
+  <filter id="pC-wc" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="2" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="1" result="b"/>
+    <feMorphology in="b" operator="erode" radius="2" result="er"/>
+    <feComposite in="b" in2="er" operator="out" result="rim"/>
+    <feColorMatrix in="rim" type="matrix" values=".55 0 0 0 0  0 .5 0 0 0  0 0 .55 0 0  0 0 0 .85 0" result="rimD"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="5" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1 0 0 0 1.32" result="ga"/>
+    <feComposite in="b" in2="ga" operator="in" result="bg"/>
+    <feMerge><feMergeNode in="bg"/><feMergeNode in="rimD"/></feMerge>
+  </filter>
+  <filter id="pC-wc2" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="11" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation=".7" result="b"/>
+    <feMorphology in="b" operator="erode" radius="1.4" result="er"/>
+    <feComposite in="b" in2="er" operator="out" result="rim"/>
+    <feColorMatrix in="rim" type="matrix" values=".5 0 0 0 0  0 .45 0 0 0  0 0 .5 0 0  0 0 0 .9 0" result="rimD"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="rimD"/></feMerge>
+  </filter>
+  <filter id="pC-wet" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="6" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="3"/>
+  </filter>
+  <filter id="pC-dry" x="-15%" y="-15%" width="130%" height="130%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="8" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2 0 0 0 1.7" result="ga"/>
+    <feComposite in="d" in2="ga" operator="in"/>
+  </filter>
+  <path id="pC-fire" d="M160,226 C146,210 140,192 142,174 C130,168 120,156 116,140 C108,134 96,130 84,124 C68,116 52,100 40,80 C34,70 30,58 24,46 C34,56 44,64 54,68 C46,58 42,46 42,32 C52,48 64,60 78,68 C88,76 100,86 112,94 C118,90 126,88 132,88 C126,80 124,70 128,60 C124,50 126,36 134,24 C134,36 136,42 140,46 C140,32 144,18 152,4 C154,18 158,30 162,40 C166,32 170,26 178,20 C174,32 174,44 170,56 C176,66 174,78 168,88 C176,88 184,90 190,94 C202,84 214,74 224,64 C236,52 246,40 252,26 C254,40 252,52 246,62 C256,58 264,50 270,40 C268,58 260,72 248,84 C236,96 222,108 208,116 C200,124 190,132 182,140 C180,156 172,168 160,174 C164,190 172,206 160,226 Z"/>
+
+  <!-- 화염 정령 -->
+  <symbol id="pC-hero" viewBox="14 0 266 230">
+    <use href="#pC-fire" fill="#F6CF5C" opacity=".92" filter="url(#pC-wet)"/>
+    <use href="#pC-fire" fill="#F3B23C" opacity=".75" filter="url(#pC-wc)"/>
+    <g filter="url(#pC-wc)">
+      <use href="#pC-fire" transform="translate(150 118) scale(.78 .8) translate(-150 -118)" fill="#EE8A2E" opacity=".85"/>
+    </g>
+    <g filter="url(#pC-wc)" fill="#D8492A" opacity=".74">
+      <path d="M140,46 C140,32 144,18 152,4 C154,18 158,30 162,40 C158,36 154,34 150,40 C146,36 142,40 140,46 Z"/>
+      <path d="M128,60 C124,50 126,36 134,24 C134,36 136,44 140,50 Z M170,56 C174,44 174,32 178,20 C172,28 166,36 164,46 Z"/>
+      <path d="M54,68 C46,58 42,46 42,32 C50,46 60,56 72,64 Z M40,80 C34,70 30,58 24,46 C32,56 42,64 54,70 Z"/>
+      <path d="M246,62 C252,52 254,40 252,26 C248,40 240,52 230,60 Z M248,84 C260,72 268,58 270,40 C264,50 256,58 244,68 Z"/>
+      <path d="M160,226 C150,212 146,198 148,184 C154,196 162,208 160,226 Z"/>
+      <path d="M116,140 C108,134 96,130 84,124 C96,126 108,128 120,132 Z M182,140 C190,132 200,124 208,116 C200,120 190,126 180,130 Z"/>
+    </g>
+    <path d="M150,48 C152,56 158,60 163,66 C168,74 168,86 160,94 C155,99 145,99 140,94 C132,86 132,74 137,66 C141,60 147,58 150,48 Z" fill="#D2452A" opacity=".72" filter="url(#pC-wc)"/>
+    <path d="M139,70 C143,68 147,70 149,73 M161,70 C157,68 153,70 151,73" fill="none" stroke="#8E1E22" stroke-width="2.4" stroke-linecap="round" opacity=".8" filter="url(#pC-dry)"/>
+    <path d="M140,74 L148.4,75.6 L141,77 Z M160,74 L151.6,75.6 L159,77 Z" fill="#FFF0B8"/>
+    <ellipse cx="151" cy="128" rx="17" ry="27" fill="#FFF3CF" opacity=".88" filter="url(#pC-wet)"/>
+    <g fill="none" stroke-linecap="round" filter="url(#pC-dry)">
+      <path d="M150,170 C144,152 156,138 150,118" stroke="#E0612A" stroke-width="2.6"/>
+      <path d="M126,106 C110,98 94,88 78,72" stroke="#D8492A" stroke-width="2.4"/>
+      <path d="M174,106 C192,96 210,84 228,66" stroke="#D8492A" stroke-width="2.4"/>
+      <path d="M118,124 C104,118 90,110 76,98" stroke="#A3242A" stroke-width="1.6"/>
+      <path d="M184,122 C198,114 214,104 230,88" stroke="#A3242A" stroke-width="1.6"/>
+      <path d="M158,180 C164,194 166,206 160,220" stroke="#A3242A" stroke-width="1.8"/>
+      <path d="M146,20 C144,30 146,40 150,50" stroke="#A3242A" stroke-width="1.4"/>
+    </g>
+    <g filter="url(#pC-wc2)">
+      <circle cx="40" cy="104" r="3" fill="#E0612A"/><circle cx="30" cy="94" r="1.6" fill="#D8492A"/><circle cx="62" cy="30" r="2.2" fill="#F3B23C"/>
+      <circle cx="262" cy="96" r="2.6" fill="#E0612A"/><circle cx="272" cy="84" r="1.5" fill="#D8492A"/><circle cx="236" cy="30" r="2" fill="#F3B23C"/>
+      <circle cx="178" cy="8" r="1.8" fill="#E0612A"/><circle cx="124" cy="14" r="1.4" fill="#D8492A"/><circle cx="182" cy="206" r="2" fill="#E0612A"/>
+    </g>
+  </symbol>
+
+  <!-- 얼음 정령 -->
+  <symbol id="pC-ice" viewBox="16 0 132 124">
+    <path d="M40,92 C28,70 38,40 60,28 C80,16 110,22 124,44 C136,64 130,92 112,108 C96,122 64,122 48,108 Z" fill="#A9CFE6" opacity=".6" filter="url(#pC-wet)"/>
+    <g filter="url(#pC-wc2)">
+      <path d="M36,48 L28,70 L38,96 L42,94 Z" fill="#BFDDF0"/>
+      <path d="M36,48 L42,94 L48,88 L46,66 Z" fill="#5C8DBE"/>
+      <path d="M130,42 L124,64 L126,92 L132,94 Z" fill="#BFDDF0"/>
+      <path d="M130,42 L132,94 L138,86 L140,62 Z" fill="#4A7DB2"/>
+      <path d="M58,22 L46,56 L56,98 L62,98 Z" fill="#B7D8EE"/>
+      <path d="M58,22 L62,98 L70,92 L68,52 Z" fill="#4C8CC0"/>
+      <path d="M108,18 L96,50 L98,94 L106,98 Z" fill="#B7D8EE"/>
+      <path d="M108,18 L106,98 L116,90 L118,52 Z" fill="#3E78AE"/>
+      <path d="M82,4 L70,40 L74,104 L82,108 Z" fill="#9CC6E6"/>
+      <path d="M82,4 L96,40 L90,104 L82,108 Z" fill="#2F6AA6"/>
+    </g>
+    <path d="M74,50 L81,53.4 L74.6,55 Z M90,50 L83,53.4 L89.4,55 Z" fill="#14325A"/>
+    <path d="M82,6 L82,106 M58,24 L61,96 M108,20 L106,96" fill="none" stroke="#EAF4FA" stroke-width="1" opacity=".8"/>
+    <path d="M46,100 C60,110 104,110 120,98" fill="none" stroke="#2F6AA6" stroke-width="3" opacity=".5" filter="url(#pC-dry)"/>
+    <g fill="#7FB3DA" filter="url(#pC-wc2)"><circle cx="30" cy="40" r="1.8"/><circle cx="140" cy="30" r="2.2"/><circle cx="146" cy="104" r="1.6"/><circle cx="22" cy="104" r="2"/></g>
+  </symbol>
+
+  <!-- 유령 -->
+  <symbol id="pC-ghost" viewBox="2 4 154 130">
+    <path d="M60,44 C58,24 70,10 86,10 C102,10 112,24 110,42 C116,54 120,70 122,86 C126,100 136,110 150,116 C138,118 128,114 120,108 C122,116 126,124 132,130 C120,128 112,120 106,112 C104,120 100,126 94,130 C94,120 96,112 94,104 C88,110 80,114 72,116 C78,108 80,100 78,92 C72,98 62,100 52,98 C60,92 64,84 64,74 C58,66 58,54 60,44 Z" fill="#B7B1D6" opacity=".85" filter="url(#pC-wet)"/>
+    <path d="M66,70 C54,74 40,78 26,76 C20,76 14,72 8,70 C16,70 22,70 28,68 C20,66 14,62 8,58 C18,60 26,62 34,62 C44,62 54,62 64,60 Z" fill="#8A84AC" opacity=".8" filter="url(#pC-wc)"/>
+    <path d="M62,46 C60,28 72,14 86,14 C100,14 110,26 108,44 C112,58 114,74 112,90 C104,96 92,98 82,96 C74,94 68,86 66,74 C62,66 61,56 62,46 Z" fill="#8A84AC" opacity=".72" filter="url(#pC-wc)"/>
+    <ellipse cx="85" cy="37" rx="15" ry="18" fill="#3E4A5C" opacity=".85" filter="url(#pC-wc2)"/>
+    <ellipse cx="78" cy="33" rx="4" ry="2.8" transform="rotate(14 78 33)" fill="#141A24"/>
+    <ellipse cx="92.5" cy="33" rx="4" ry="2.8" transform="rotate(-14 92.5 33)" fill="#141A24"/>
+    <ellipse cx="85.4" cy="46" rx="2.8" ry="6" fill="#141A24" opacity=".9"/>
+    <g fill="none" stroke-linecap="round" filter="url(#pC-dry)">
+      <path d="M70,24 C76,16 92,14 102,22" stroke="#3E4A5C" stroke-width="1.6"/>
+      <path d="M104,60 C112,80 124,100 146,114" stroke="#6E6A8E" stroke-width="2"/>
+      <path d="M94,80 C98,96 98,112 94,128" stroke="#6E6A8E" stroke-width="1.8"/>
+      <path d="M80,84 C78,96 74,106 70,114" stroke="#6E6A8E" stroke-width="1.6"/>
+      <path d="M60,66 C46,70 30,72 12,70" stroke="#3E4A5C" stroke-width="1.4"/>
+      <path d="M60,62 C46,62 30,62 12,58" stroke="#3E4A5C" stroke-width="1.2"/>
+    </g>
+  </symbol>
+</defs>
+</svg>
+
+<!-- 머리 -->
+<div style="height: 96px; display: flex; justify-content: space-between; align-items: flex-start; padding-top: 11px; box-sizing: border-box;">
+  <div>
+    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #5E5A52;">갈래 · 12-01 무기 테마</div>
+    <div style="font-size: 32px; font-weight: 700; line-height: 1.3; margin-top: 1px;">정령 13종</div>
+    <div style="font-size: 14px; color: #45413A; margin-top: 3px;">곁에 떠다니며 적을 쏘고, 쓰러진 적의 혼을 모아 두었다가 한꺼번에 터뜨린다.</div>
+  </div>
+  <div style="font-size: 12px; color: #5E5A52; padding-top: 2px;">A · B · C 그림체가 서로 다르게</div>
+</div>
+
+<!-- 패널 셋 -->
+<div style="margin-top: 16px; display: flex; gap: 24px;">
+
+  <!-- ========== A ========== -->
+  <div style="position: relative; width: 384px; height: 748px; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; background: #F1F1EF; color: #1E2124;">
+    <svg aria-hidden="true" width="384" height="748" style="position: absolute; left: 0; top: 0;">
+      <rect width="384" height="748" fill="url(#pA-bg)"/>
+    </svg>
+    <div style="position: relative; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 12px;">
+      <div>
+        <div style="font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; color: #5A5E62; display: flex; align-items: center; gap: 8px;"><span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #FF6A13;"></span>A · 산업 제품 디자인 렌더 PRODUCT RENDER</div>
+        <div style="font-family: 'Gothic A1', sans-serif; font-weight: 300; font-size: 28px; line-height: 1.2; margin-top: 5px; letter-spacing: 0.02em;">기계 정령</div>
+        <div style="font-size: 13px; line-height: 1.45; margin-top: 7px; color: #3A3E42;">쿼드 드론·탐사 드론·감시 구체. 무광 흰 플라스틱과 연회색, 주황은 한 점만. 부드러운 그림자, 군더더기 없는 형태.</div>
+      </div>
+      <div>
+        <svg width="344" height="232" viewBox="0 0 344 232" role="img" aria-label="드론 편대" style="display: block;">
+          <rect width="344" height="232" rx="10" fill="#FAFAF9"/>
+          <ellipse cx="174" cy="212" rx="124" ry="9" fill="#5A5E62" opacity=".22" filter="url(#pA-blur6)"/>
+          <use href="#pA-hero" x="8" y="14" width="328" height="161.7"/>
+          <g stroke="#9DA1A4" stroke-width=".8" fill="none">
+            <path d="M40,196 L310,196 M40,192 L40,200 M310,192 L310,200"/>
+            <path d="M222,62 L262,30 L300,30"/>
+          </g>
+          <circle cx="222" cy="62" r="1.8" fill="#9DA1A4"/>
+          <text x="175" y="210" text-anchor="middle" font-family="IBM Plex Sans KR, sans-serif" font-size="10" fill="#5A5E62">폭 520 mm · 2.1 kg</text>
+          <text x="300" y="25" text-anchor="end" font-family="IBM Plex Sans KR, sans-serif" font-size="10" fill="#5A5E62">가드 링 일체형</text>
+        </svg>
+        <div style="font-size: 12.5px; margin-top: 5px;"><b>드론 편대</b> — 가드 링 쿼드 드론 한 대, 주황 렌즈 링</div>
+      </div>
+      <div style="display: flex; gap: 16px;">
+        <div style="width: 164px;">
+          <svg width="164" height="132" viewBox="0 0 164 132" role="img" aria-label="탐사 드론" style="display: block;">
+            <rect width="164" height="132" rx="8" fill="#FAFAF9"/>
+            <ellipse cx="82" cy="126" rx="38" ry="3.4" fill="#5A5E62" opacity=".3" filter="url(#pA-blur2)"/>
+            <use href="#pA-probe" x="14" y="4" width="136" height="112"/>
+          </svg>
+          <div style="font-size: 12.5px; margin-top: 5px;"><b>탐사 드론</b> — 동축 로터 캡슐</div>
+        </div>
+        <div style="width: 164px;">
+          <svg width="164" height="132" viewBox="0 0 164 132" role="img" aria-label="감시의 눈" style="display: block;">
+            <rect width="164" height="132" rx="8" fill="#FAFAF9"/>
+            <ellipse cx="82" cy="122" rx="40" ry="4" fill="#5A5E62" opacity=".26" filter="url(#pA-blur6)"/>
+            <use href="#pA-eye" x="12" y="6" width="140" height="103.9"/>
+          </svg>
+          <div style="font-size: 12.5px; margin-top: 5px;"><b>감시의 눈</b> — 떠 있는 구형 카메라</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 6px;">
+        <span class="chip" style="background: #F7F7F6; box-shadow: inset 0 0 0 1px #9DA1A4;"></span><span class="chip" style="background: #C9CCCE;"></span><span class="chip" style="background: #8E9296;"></span><span class="chip" style="background: #FF6A13;"></span><span class="chip" style="background: #1E2226;"></span>
+      </div>
+      <div>
+        <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #5A5E62;">묶이는 무기</div>
+        <div style="font-size: 12.5px; line-height: 1.5; margin-top: 3px;">드론 편대 · 탐사 드론 · 감시의 눈</div>
+      </div>
+    </div>
+    <div style="position: relative; margin-top: auto; height: 56px; background: #3A3B40; display: flex; align-items: center; justify-content: space-between; padding: 0 20px;">
+      <span style="font-size: 11px; color: #E9E7E2;">게임 크기 40px</span>
+      <div style="display: flex; gap: 16px; align-items: center;">
+        <svg width="81" height="40" viewBox="24 26 284 140" role="img" aria-label="드론 편대 게임 크기"><use href="#pA-hero" x="24" y="26" width="284" height="140"/></svg>
+        <svg width="49" height="40" viewBox="8 6 148 122" role="img" aria-label="탐사 드론 게임 크기"><use href="#pA-probe" x="8" y="6" width="148" height="122"/></svg>
+        <svg width="54" height="40" viewBox="16 18 132 98" role="img" aria-label="감시의 눈 게임 크기"><use href="#pA-eye" x="16" y="18" width="132" height="98"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== B ========== -->
+  <div style="position: relative; width: 384px; height: 748px; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; background: #BEB9AE; color: #1E1C19;">
+    <svg aria-hidden="true" width="384" height="748" style="position: absolute; left: 0; top: 0;">
+      <rect width="384" height="748" filter="url(#pB-wall)"/>
+      <rect width="384" height="748" filter="url(#pB-pit)" opacity=".7"/>
+      <g stroke="#8E897E" stroke-width="1.2" fill="none" opacity=".75">
+        <path d="M0,104 L384,104 M0,374 L384,374 M0,560 L384,560"/>
+        <path d="M150,0 L150,104 M300,104 L300,374 M90,374 L90,560 M250,560 L250,748"/>
+      </g>
+      <g stroke="#DAD5CA" stroke-width="1" fill="none" opacity=".7">
+        <path d="M0,105.4 L384,105.4 M0,375.4 L384,375.4 M0,561.4 L384,561.4"/>
+      </g>
+    </svg>
+    <div style="position: relative; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 12px;">
+      <div>
+        <div style="font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; color: #2E2B26;">B · 고딕 성당 석조 GOTHIC STONE</div>
+        <div style="font-family: 'Hahmlet', serif; font-weight: 700; font-size: 27px; line-height: 1.2; margin-top: 4px;">석상 정령</div>
+        <div style="font-size: 13px; line-height: 1.45; margin-top: 7px; color: #24221E;">가고일·천사·왕의 두상을 석회암으로. 위에서 내리꽂는 빛에 깊은 그늘, 빗물 얼룩과 이끼, 돌 결.</div>
+      </div>
+      <div>
+        <svg width="344" height="232" viewBox="0 0 344 232" role="img" aria-label="소악마" style="display: block;">
+          <path d="M8,232 L8,70 C8,30 60,6 172,4 C284,6 336,30 336,70 L336,232 Z" fill="#8F8A80" opacity=".5"/>
+          <path d="M8,70 C8,30 60,6 172,4 C284,6 336,30 336,70" fill="none" stroke="#DAD5CA" stroke-width="1.2"/>
+          <path d="M8,232 L8,70 C8,40 40,18 100,10 C60,24 30,44 26,80 L26,232 Z" fill="#5A564E" opacity=".35"/>
+          <use href="#pB-hero" x="44" y="4" width="242.9" height="228.6"/>
+        </svg>
+        <div style="font-size: 12.5px; margin-top: 5px;"><b>소악마</b> — 처마 끝에 웅크린 가고일</div>
+      </div>
+      <div style="display: flex; gap: 16px;">
+        <div style="width: 164px;">
+          <svg width="164" height="132" viewBox="0 0 164 132" role="img" aria-label="천사" style="display: block;">
+            <path d="M4,132 L4,44 C4,18 40,4 82,3 C124,4 160,18 160,44 L160,132 Z" fill="#8F8A80" opacity=".5"/>
+            <path d="M4,44 C4,18 40,4 82,3 C124,4 160,18 160,44" fill="none" stroke="#DAD5CA" stroke-width="1"/>
+            <use href="#pB-angel" x="5" y="3" width="154" height="128.3"/>
+          </svg>
+          <div style="font-size: 12.5px; margin-top: 5px;"><b>천사</b> — 기도하는 상반신</div>
+        </div>
+        <div style="width: 164px;">
+          <svg width="164" height="132" viewBox="0 0 164 132" role="img" aria-label="군주 정령" style="display: block;">
+            <path d="M4,132 L4,44 C4,18 40,4 82,3 C124,4 160,18 160,44 L160,132 Z" fill="#8F8A80" opacity=".5"/>
+            <path d="M4,44 C4,18 40,4 82,3 C124,4 160,18 160,44" fill="none" stroke="#DAD5CA" stroke-width="1"/>
+            <use href="#pB-king" x="31" y="4" width="102" height="125.5"/>
+          </svg>
+          <div style="font-size: 12.5px; margin-top: 5px;"><b>군주 정령</b> — 왕관 쓴 두상</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 6px;">
+        <span class="chip" style="background: #EEE9DF;"></span><span class="chip" style="background: #B8B2A6; box-shadow: inset 0 0 0 1px #4E4A42;"></span><span class="chip" style="background: #6E695F;"></span><span class="chip" style="background: #2E2B26;"></span><span class="chip" style="background: #6E7A44;"></span>
+      </div>
+      <div>
+        <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #2E2B26;">묶이는 무기</div>
+        <div style="font-size: 12.5px; line-height: 1.5; margin-top: 3px;">소악마 · 천사 · 군주 정령 · 빛 정령</div>
+      </div>
+    </div>
+    <div style="position: relative; margin-top: auto; height: 56px; background: #3A3B40; display: flex; align-items: center; justify-content: space-between; padding: 0 20px;">
+      <span style="font-size: 11px; color: #E9E7E2;">게임 크기 40px</span>
+      <div style="display: flex; gap: 16px; align-items: center;">
+        <svg width="42" height="40" viewBox="36 6 238 224" role="img" aria-label="소악마 게임 크기"><use href="#pB-hero" x="36" y="6" width="238" height="224"/></svg>
+        <svg width="48" height="40" viewBox="4 2 156 130" role="img" aria-label="천사 게임 크기"><use href="#pB-angel" x="4" y="2" width="156" height="130"/></svg>
+        <svg width="33" height="40" viewBox="30 2 104 128" role="img" aria-label="군주 정령 게임 크기"><use href="#pB-king" x="30" y="2" width="104" height="128"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== C ========== -->
+  <div style="position: relative; width: 384px; height: 748px; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; background: #FBFAF5; color: #26262C;">
+    <svg aria-hidden="true" width="384" height="748" style="position: absolute; left: 0; top: 0;">
+      <rect width="384" height="748" filter="url(#pC-paper)" opacity=".1"/>
+      <path d="M300,40 C320,30 350,36 362,56 C370,70 360,84 344,86 C326,88 306,78 300,62 C297,54 297,46 300,40 Z" fill="#F3B23C" opacity=".25" filter="url(#pC-wet)"/>
+      <path d="M318,48 C330,44 344,50 348,62 C350,72 340,78 330,76 C320,74 312,66 314,56 Z" fill="#3C7DB4" opacity=".18" filter="url(#pC-wet)"/>
+    </svg>
+    <div style="position: relative; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 12px;">
+      <div>
+        <div style="font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; color: #2F5E86;">C · 수채 번짐 WATERCOLOR</div>
+        <div style="font-family: 'Gowun Batang', serif; font-weight: 700; font-size: 27px; line-height: 1.2; margin-top: 4px; color: #2A2A30;">원소 정령</div>
+        <div style="font-size: 13px; line-height: 1.45; margin-top: 7px; color: #34343A;">불·얼음·유령을 젖은 종이에. 물감이 번져 가장자리가 흩어지고, 마르며 고인 테가 진하게 남는다. 윤곽선 없음.</div>
+      </div>
+      <div>
+        <svg width="344" height="232" viewBox="0 0 344 232" role="img" aria-label="화염 정령" style="display: block;">
+          <use href="#pC-hero" x="41" y="3" width="261.4" height="226"/>
+        </svg>
+        <div style="font-size: 12.5px; margin-top: 5px;"><b>화염 정령</b> — 두 팔이 불꽃으로 번지는 형체</div>
+      </div>
+      <div style="display: flex; gap: 16px;">
+        <div style="width: 164px;">
+          <svg width="164" height="132" viewBox="0 0 164 132" role="img" aria-label="얼음 정령" style="display: block;">
+            <use href="#pC-ice" x="14" y="2" width="136" height="127.8"/>
+          </svg>
+          <div style="font-size: 12.5px; margin-top: 5px;"><b>얼음 정령</b> — 결정 조각 몸</div>
+        </div>
+        <div style="width: 164px;">
+          <svg width="164" height="132" viewBox="0 0 164 132" role="img" aria-label="유령" style="display: block;">
+            <use href="#pC-ghost" x="4" y="2" width="154" height="130"/>
+          </svg>
+          <div style="font-size: 12.5px; margin-top: 5px;"><b>유령</b> — 아래로 흩어지는 형체</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 6px;">
+        <span class="chip" style="background: #F3B23C;"></span><span class="chip" style="background: #E0612A;"></span><span class="chip" style="background: #A3242A;"></span><span class="chip" style="background: #3C7DB4;"></span><span class="chip" style="background: #6E6A8E;"></span>
+      </div>
+      <div>
+        <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #2F5E86;">묶이는 무기</div>
+        <div style="font-size: 12.5px; line-height: 1.5; margin-top: 3px;">화염 정령 · 얼음 정령 · 번개 정령 · 유령 · 마인 · 수정 정령</div>
+      </div>
+    </div>
+    <div style="position: relative; margin-top: auto; height: 56px; background: #3A3B40; display: flex; align-items: center; justify-content: space-between; padding: 0 20px;">
+      <span style="font-size: 11px; color: #E9E7E2;">게임 크기 40px</span>
+      <div style="display: flex; gap: 16px; align-items: center;">
+        <svg width="46" height="40" viewBox="14 0 266 230" role="img" aria-label="화염 정령 게임 크기"><use href="#pC-hero" x="14" y="0" width="266" height="230"/></svg>
+        <svg width="43" height="40" viewBox="16 0 132 124" role="img" aria-label="얼음 정령 게임 크기"><use href="#pC-ice" x="16" y="0" width="132" height="124"/></svg>
+        <svg width="47" height="40" viewBox="2 4 154 130" role="img" aria-label="유령 게임 크기"><use href="#pC-ghost" x="2" y="4" width="154" height="130"/></svg>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

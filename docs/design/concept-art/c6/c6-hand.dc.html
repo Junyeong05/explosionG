@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>손공격 · 테마 셋</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&amp;family=Black+Han+Sans&amp;family=Song+Myung&amp;family=Nanum+Myeongjo:wght@400;700&amp;family=Gowun+Batang:wght@400;700&amp;family=Chakra+Petch:wght@600&amp;family=Italiana&amp;display=swap">
+<style>
+body{margin:0}
+.chip{display:inline-block;width:28px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.strip{position:absolute;left:0;right:0;bottom:0;height:56px;background:#3A3B40;color:#E9E7E2;display:flex;align-items:center;justify-content:space-between;padding:0 20px;box-sizing:border-box;font:600 11px/1 'IBM Plex Sans KR',sans-serif;letter-spacing:.04em}
+</style>
+</helmet>
+<div style="width:1280px;height:900px;position:relative;overflow:hidden;background:#F3F1EC;color:#1C1B19;font-family:'IBM Plex Sans KR',sans-serif;">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <!-- ===== A: 사이버펑크 망가 ===== -->
+  <pattern id="hA-tone" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2" cy="2" r="0.85" fill="#141414"/></pattern>
+  <pattern id="hA-tone2" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="1.5" cy="1.5" r="1.05" fill="#141414"/></pattern>
+  <pattern id="hA-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-55)"><line x1="0" y1="0" x2="0" y2="2.6" stroke="#141414" stroke-width="0.6"/></pattern>
+  <g id="hA-fing" stroke="#141414" stroke-linejoin="round">
+    <path d="M-5.6,0 L-5.4,-17 Q0,-19.5 5.4,-17 L5.6,0 Z" fill="#fff" stroke-width="1.2"/>
+    <path d="M1.8,-1 L1.8,-16.5 L5.4,-17 L5.6,0 Z" fill="url(#hA-tone)" stroke="none"/>
+    <path d="M-5,-19.5 L-5,-32 Q0,-34.4 5,-32 L5,-19.5 Q0,-21.6 -5,-19.5 Z" fill="#fff" stroke-width="1.2"/>
+    <path d="M1.6,-20.4 L1.6,-32.6 L5,-32 L5,-19.5 Z" fill="url(#hA-tone)" stroke="none"/>
+    <path d="M-4.6,-34.4 L-4.6,-42 Q-4.6,-47.5 0,-47.5 Q4.6,-47.5 4.6,-42 L4.6,-34.4 Q0,-36.4 -4.6,-34.4 Z" fill="#fff" stroke-width="1.2"/>
+    <path d="M1.5,-35.2 L1.5,-46.6 Q4.6,-45.6 4.6,-42 L4.6,-34.4 Z" fill="url(#hA-tone2)" stroke="none"/>
+    <circle cx="0" cy="-18.3" r="1.5" fill="#141414" stroke="none"/>
+    <circle cx="0" cy="-33.2" r="1.3" fill="#141414" stroke="none"/>
+    <path d="M-3,-6 L-3,-13 M-1.2,-24 L-1.2,-29" stroke-width="0.6" fill="none"/>
+  </g>
+
+  <!-- ===== B: 수묵 무협 ===== -->
+  <filter id="hB-ink" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="hB-dry" x="-10%" y="-20%" width="120%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.018 0.55" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5.5 0 0 0 -2.15" result="m"/>
+    <feComposite in="SourceGraphic" in2="m" operator="in" result="c"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="1" seed="2" result="n2"/>
+    <feDisplacementMap in="c" in2="n2" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="hB-bleed" x="-15%" y="-15%" width="130%" height="130%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="5" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="0.9"/>
+  </filter>
+  <g id="hB-jian">
+    <!-- blade -->
+    <path d="M68,-6 L250,-4.6 L270,0 L250,4.6 L68,6 Z" fill="#F4EFE3"/>
+    <path d="M68,0.2 L268,0.2 L250,4.6 L68,6 Z" fill="#6E675D" opacity="0.42" filter="url(#hB-bleed)"/>
+    <path d="M70,1 L140,1 L70,5.4 Z" fill="#2E2A26" opacity="0.45"/>
+    <path d="M150,-3.6 L232,-3 M176,-2.6 L214,-2.4" stroke="#8C857B" stroke-width="0.6" opacity="0.8"/>
+    <path d="M70,0 L264,0" stroke="#3B3631" stroke-width="0.8"/>
+    <path d="M68,-6 L250,-4.6 L270,0 L250,4.6 L68,6" fill="none" stroke="#1A1714" stroke-width="1.3" filter="url(#hB-ink)"/>
+    <!-- guard -->
+    <path d="M57,-4.4 C54,-10 57,-15.5 62.5,-15.5 C66,-14.5 68,-11 68,-6.4 L68,6.4 C68,11 66,14.5 62.5,15.5 C57,15.5 54,10 57,4.4 Z" fill="#1A1714" filter="url(#hB-ink)"/>
+    <path d="M60,-11 C61,-13 63.5,-13.4 65,-12" stroke="#8C857B" stroke-width="0.8" fill="none"/>
+    <!-- grip + cord -->
+    <path d="M14,-4.2 C28,-5.4 44,-5.4 57,-4.6 L57,4.6 C44,5.4 28,5.4 14,4.2 Z" fill="#2E2A26" filter="url(#hB-ink)"/>
+    <path d="M18,-4.4 l4,8.8 M24,-4.8 l4,9.6 M30,-5 l4,10 M36,-5.1 l4,10.2 M42,-5.1 l4,10.2 M48,-5 l4,10" stroke="#A29B90" stroke-width="0.7" opacity="0.85"/>
+    <!-- pommel -->
+    <path d="M14,-4.2 C10,-7.6 4,-7.6 1.6,-4.4 C-0.4,-1.8 -0.4,1.8 1.6,4.4 C4,7.6 10,7.6 14,4.2 Z" fill="#1A1714" filter="url(#hB-ink)"/>
+    <circle cx="6.4" cy="0" r="1.7" fill="#EEE6D3"/>
+  </g>
+
+  <linearGradient id="hB-fadeG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="30" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  <mask id="hB-fadeL" maskUnits="userSpaceOnUse" x="-10" y="0" width="180" height="130"><rect x="-10" y="0" width="180" height="130" fill="url(#hB-fadeG)"/></mask>
+  <!-- ===== C: 아르누보 ===== -->
+  <linearGradient id="hC-skin" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F1DCBA"/><stop offset="1" stop-color="#E6CBA2"/>
+  </linearGradient>
+  <g id="hC-hand">
+    <!-- 손등 보기, 손가락 위로 (C 작은 그림 둘이 같이 씀) -->
+    <g stroke="#4E3322" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M49.5,70 C48.5,56 47,42 46.8,31 C46.6,25.4 54.2,25.4 54,31 C54.6,42 57,56 58.5,70 Z" fill="url(#hC-skin)" stroke-width="1.2"/>
+      <path d="M59,68 C59,52 59.5,38 60.3,24 C60.6,16.8 67.8,16.8 67.8,24 C68.4,38 69,52 69,68 Z" fill="url(#hC-skin)" stroke-width="1.2"/>
+      <path d="M69.5,69 C71,55 72.5,42 73.6,30 C74.2,23.4 81,24.4 80.6,31 C80,43 79,56 78.5,70 Z" fill="url(#hC-skin)" stroke-width="1.2"/>
+      <path d="M79.5,72 C82,62 84,52 86,43 C87.4,37.4 93,39 92,44.6 C90.5,54 88.5,64 87,73 Z" fill="url(#hC-skin)" stroke-width="1.2"/>
+      <path d="M52.6,31 C53.2,42 55,56 56.6,69 L58.5,70 C57,56 54.6,42 54,31 Z M66.4,24 C67,38 67.4,52 67.6,68 L69,68 C69,52 68.4,38 67.8,24 Z M79.4,31 C78.8,43 77.8,56 77.2,69.5 L78.5,70 C79,56 80,43 80.6,31 Z" fill="#D2AE80" stroke="none"/>
+      <path d="M47.9,33.5 C47.9,28.6 53.1,28.6 53,33.5 L52.8,36.4 L48.1,36.4 Z M61.3,26.6 C61.3,21.4 66.8,21.4 66.8,26.6 L66.8,29.6 L61.4,29.6 Z M74.7,33.2 C75,28.2 80,28.8 79.6,33.6 L79.2,36.4 L74.6,36 Z M86.9,46.4 C87.8,42 92.2,42.8 91.3,47 L90.6,49.6 L86.4,49 Z" fill="#F7E9CF" stroke-width="0.7"/>
+      <path d="M48.4,49 Q50.8,47.4 54,49 M61,45 Q64,43.4 67.6,45 M73,48.6 Q76,47.4 79.4,49 M84.4,58.6 Q87,57.8 89.4,59.4" fill="none" stroke-width="0.7"/>
+      <path d="M50,92 C44,88 38,82 33,74 C30,69 35,65 39,69 C44,74 49,79 54,84 Z" fill="url(#hC-skin)" stroke-width="1.2"/>
+      <path d="M33.6,72.4 C33.2,69.4 36.4,68.6 38,70.6 L39.8,73 L36.2,75.2 Z" fill="#F7E9CF" stroke-width="0.6"/>
+      <path d="M48,70 C50,66 60,64 70,64.5 C78,65 86,68 88,74 C89,84 87,96 84,106 L83,132 L57,132 L57,112 C54,104 50,92 48,80 Z" fill="url(#hC-skin)" stroke-width="1.3"/>
+      <path d="M84,76 C85,86 83,98 80,108 L80,132 L83,132 L84,106 C87,96 89,84 88,74 Z" fill="#D2AE80" stroke="none"/>
+      <path d="M62,104 C61,92 59,80 56,72 M70,104 C70,92 69,80 66,70 M77,104 C78,92 79,82 78,72" fill="none" stroke="#B88E5E" stroke-width="0.6"/>
+      <path d="M53,72 Q55,69.6 58,71 M63,69.4 Q66,67.6 69,69.4 M73,70.6 Q76,69.4 79,71.6" fill="none" stroke-width="0.7"/>
+      <!-- 소매 끝 -->
+      <path d="M54,114 C64,111 76,111 86,114 L87,132 L53,132 Z" fill="#C99A2E" stroke-width="1.2"/>
+      <path d="M54,118.6 C64,115.6 76,115.6 86.2,118.6" fill="none" stroke-width="0.8"/>
+      <circle cx="60" cy="125" r="1.8" fill="#7B2D3B" stroke-width="0.6"/><circle cx="70" cy="124.4" r="1.8" fill="#7B2D3B" stroke-width="0.6"/><circle cx="80" cy="125" r="1.8" fill="#7B2D3B" stroke-width="0.6"/>
+    </g>
+  </g>
+</defs>
+
+<!-- ============ A 큰: 미사일 손 ============ -->
+<symbol id="hA-hero" viewBox="-2 16 300 182">
+<g stroke="#141414" stroke-linejoin="round" stroke-linecap="round">
+  <!-- 케이블 -->
+  <path d="M30,108 C12,106 4,122 10,138 C15,150 6,162 0,172" fill="none" stroke-width="6"/>
+  <path d="M30,108 C12,106 4,122 10,138 C15,150 6,162 0,172" fill="none" stroke="#fff" stroke-width="3.2"/>
+  <path d="M32,138 C20,142 18,156 25,166 C31,175 26,186 18,196" fill="none" stroke-width="7.4"/>
+  <path d="M32,138 C20,142 18,156 25,166 C31,175 26,186 18,196" fill="none" stroke="url(#hA-tone2)" stroke-width="4.6"/>
+  <path d="M22,146 l5,2 M19,156 l6,1 M21,166 l6,-1" stroke-width="0.8"/>
+  <!-- 뒤로 젖혀진 장갑판 -->
+  <g transform="translate(94,95) rotate(-144)">
+    <path d="M0,0 L72,2 C75,0 75,-6 72,-9 L2,-8 C-1.4,-6 -1.4,-2 0,0 Z" fill="#fff" stroke-width="1.6"/>
+    <path d="M4,-1 L70,0.6 L71,-2.6 L4,-3.6 Z" fill="url(#hA-tone2)" stroke="none"/>
+    <path d="M8,-5.6 L66,-6" stroke-width="0.7" fill="none"/>
+    <circle cx="24" cy="-5.8" r="1.1" fill="#141414" stroke="none"/><circle cx="50" cy="-6" r="1.1" fill="#141414" stroke="none"/>
+    <circle cx="0" cy="-4" r="4.4" fill="#fff" stroke-width="1.4"/><circle cx="0" cy="-4" r="1.4" fill="#141414" stroke="none"/>
+  </g>
+  <!-- 팔뚝 -->
+  <path d="M34,91 C84,87 150,93 200,101 L200,143 C150,151 84,159 34,157 Z" fill="#fff" stroke-width="2.2"/>
+  <path d="M36,136 C90,140 150,138 200,131 L200,143 C150,151 84,159 34,157 Z" fill="url(#hA-tone)" stroke="none"/>
+  <path d="M36,149 C90,151 150,146 200,139 L200,143 C150,151 84,159 34,157 Z" fill="url(#hA-tone2)" stroke="none"/>
+  <path d="M44,103 C96,100 150,104 196,111 M48,107.5 C98,105 148,108.5 190,114.5" fill="none" stroke-width="0.55"/>
+  <path d="M98,92 Q106,124 98,155" fill="none" stroke-width="1.3"/>
+  <path d="M152,96 Q160,122 152,149" fill="none" stroke-width="1.3"/>
+  <path d="M46,122 C100,121 150,123 198,123" fill="none" stroke-width="0.8"/>
+  <path d="M58,128 l7,0 l-2,9 l-7,0 Z M68,128 l7,0 l-2,9 l-7,0 Z M78,128 l7,0 l-2,9 l-7,0 Z" fill="#141414" stroke="none"/>
+  <circle cx="103" cy="101" r="1.8" fill="#fff" stroke-width="0.9"/><circle cx="104" cy="146" r="1.8" fill="#fff" stroke-width="0.9"/>
+  <circle cx="157.5" cy="104" r="1.8" fill="#fff" stroke-width="0.9"/><circle cx="157.5" cy="142" r="1.8" fill="#fff" stroke-width="0.9"/>
+  <path d="M110,128 L144,128 L144,134 L110,134 Z" fill="none" stroke-width="0.8"/>
+  <path d="M113,130 L141,130 M113,132 L135,132" stroke-width="0.5"/>
+  <path d="M184,99.4 L192,100.4 L192,144.4 L184,145.6 Z" fill="#FF6A1A" stroke-width="1.1"/>
+  <path d="M188,100 L188,145" stroke-width="0.6"/>
+  <!-- 팔꿈치 소켓 -->
+  <ellipse cx="34" cy="124" rx="10" ry="33" fill="#fff" stroke-width="2.2"/>
+  <ellipse cx="33" cy="124" rx="6.6" ry="24" fill="url(#hA-tone2)" stroke-width="1"/>
+  <ellipse cx="33" cy="124" rx="3" ry="9" fill="#fff" stroke-width="1"/>
+  <!-- 손목 -->
+  <path d="M199,101 L209,103 L209,141 L199,143 Z" fill="url(#hA-tone)" stroke-width="1.5"/>
+  <path d="M203,102 L203,142 M206,102.5 L206,141.5" stroke-width="0.8"/>
+  <!-- 포드 지지 피스톤 -->
+  <path d="M172,99 L173,86 L182,86 L182,99 Z" fill="#fff" stroke-width="1.3"/>
+  <path d="M175.4,86 L176,74 L180.4,74 L180,86 Z" fill="url(#hA-tone2)" stroke-width="1"/>
+  <path d="M96,97 L112,97 L112,90 L98,88 Z" fill="#fff" stroke-width="1.3"/>
+  <!-- 미사일 포드 -->
+  <g transform="translate(100,95) rotate(-14)">
+    <rect x="0" y="-44" width="90" height="44" fill="url(#hA-tone2)" stroke-width="1.6"/>
+    <g>
+      <path d="M2,-41 L84,-41 L84,-31 L2,-31 Z" fill="#fff" stroke-width="1.1"/>
+      <path d="M8,-35 L84,-35 L84,-31 L8,-31 Z" fill="url(#hA-tone)" stroke="none"/>
+      <path d="M84,-41 C96,-41 104,-38 109,-36 C104,-34 96,-31 84,-31 Z" fill="#FF6A1A" stroke-width="1.1"/>
+      <path d="M2,-41 L-3,-43 L-3,-29 L2,-31 Z M74,-41 L74,-31 M78,-41 L78,-31" fill="#141414" stroke-width="0.8"/>
+      <path d="M30,-38.6 L44,-38.6" stroke-width="0.7"/>
+    </g>
+    <g>
+      <path d="M2,-27 L84,-27 L84,-17 L2,-17 Z" fill="#fff" stroke-width="1.1"/>
+      <path d="M8,-21 L84,-21 L84,-17 L8,-17 Z" fill="url(#hA-tone)" stroke="none"/>
+      <path d="M84,-27 C96,-27 104,-24 109,-22 C104,-20 96,-17 84,-17 Z" fill="#FF6A1A" stroke-width="1.1"/>
+      <path d="M2,-27 L-3,-29 L-3,-15 L2,-17 Z M74,-27 L74,-17 M78,-27 L78,-17" fill="#141414" stroke-width="0.8"/>
+      <path d="M30,-24.6 L44,-24.6" stroke-width="0.7"/>
+    </g>
+    <g>
+      <path d="M2,-13 L84,-13 L84,-3 L2,-3 Z" fill="#fff" stroke-width="1.1"/>
+      <path d="M8,-7 L84,-7 L84,-3 L8,-3 Z" fill="url(#hA-tone)" stroke="none"/>
+      <path d="M84,-13 C96,-13 104,-10 109,-8 C104,-6 96,-3 84,-3 Z" fill="#FF6A1A" stroke-width="1.1"/>
+      <path d="M2,-13 L-3,-15 L-3,-1 L2,-3 Z M74,-13 L74,-3 M78,-13 L78,-3" fill="#141414" stroke-width="0.8"/>
+      <path d="M30,-10.6 L44,-10.6" stroke-width="0.7"/>
+    </g>
+    <path d="M-4,-51 L93,-51 L96,-44 L-4,-44 Z" fill="#fff" stroke-width="1.6"/>
+    <path d="M10,-47.6 L84,-47.6" stroke-width="0.6"/>
+    <path d="M-4,0 L93,0 L96,6 L-4,6 Z" fill="#fff" stroke-width="1.6"/>
+    <path d="M0,3 L94,3 L96,6 L-4,6 Z" fill="url(#hA-tone)" stroke="none"/>
+    <rect x="-7" y="-53" width="9" height="61" rx="1.6" fill="#fff" stroke-width="1.7"/>
+    <path d="M-2.5,-48 L-2.5,4" stroke-width="0.6"/>
+  </g>
+  <!-- 주먹 -->
+  <path d="M258,95.6 L285,95 C289,95 291,97.4 291,100.4 L262,101 Z" fill="url(#hA-tone2)" stroke-width="1.1"/>
+  <path d="M209,104 L256,99 L262,152 C244,150 224,146 209,141 Z" fill="#fff" stroke-width="2"/>
+  <path d="M209,130 C228,134 246,138 260,138 L262,152 C244,150 224,146 209,141 Z" fill="url(#hA-tone)" stroke="none"/>
+  <path d="M211,106 L250,101 L252,119 L211,125 Z" fill="#fff" stroke-width="1.3"/>
+  <path d="M211,121 L251.6,115.6 L252,119 L211,125 Z" fill="url(#hA-tone2)" stroke="none"/>
+  <path d="M216,109 L246,105 M216,113 L234,110.6" stroke-width="0.6"/>
+  <circle cx="246" cy="111" r="1.5" fill="#141414" stroke="none"/><circle cx="216" cy="117" r="1.5" fill="#141414" stroke="none"/>
+  <path d="M264,141 L286,142 C290,142 291,145 291,148.4 C291,151.6 289,154 286,154 L265,154 C261.6,154 259.4,151.6 259.4,148.4 Z" fill="#fff" stroke-width="1.6"/>
+  <path d="M260,149 L291,149 C291,151.6 289,154 286,154 L265,154 C262,154 260,152 260,149 Z" fill="url(#hA-tone2)" stroke="none"/>
+  <path d="M279,115 L294,115 L295,142 C295,146 292,148.6 289,148.6 L280,148.6 Z" fill="#fff" stroke-width="1.7"/>
+  <path d="M289,116 L294,115 L295,142 C295,146 292,148.6 289,148.6 Z" fill="url(#hA-tone2)" stroke="none"/>
+  <path d="M283,124 L291,124 M283,128 L291,128" stroke-width="0.6"/>
+  <path d="M257,98.4 L287,99.4 C292,99.4 294.4,103 294.4,107 L294.4,113.6 C294.4,117 291.6,118.4 288,118.4 L260,117.4 Z" fill="#fff" stroke-width="1.7"/>
+  <path d="M262,111 L294.4,111.6 L294.4,113.6 C294.4,117 291.6,118.4 288,118.4 L260,117.4 Z" fill="url(#hA-tone)" stroke="none"/>
+  <path d="M266,103 L288,103.6" stroke-width="0.6"/>
+  <circle cx="257" cy="108.6" r="8.4" fill="#fff" stroke-width="1.6"/>
+  <circle cx="257" cy="108.6" r="4.4" fill="url(#hA-tone2)" stroke-width="0.9"/>
+  <circle cx="257" cy="108.6" r="1.4" fill="#141414" stroke="none"/>
+  <circle cx="287" cy="117" r="4.2" fill="#fff" stroke-width="1.2"/><circle cx="287" cy="117" r="1.3" fill="#141414" stroke="none"/>
+  <circle cx="286" cy="148" r="3.2" fill="#fff" stroke-width="1.1"/><circle cx="286" cy="148" r="1" fill="#141414" stroke="none"/>
+  <!-- 엄지 -->
+  <path d="M219,133 L253,123.6 L257.4,136.4 L223.6,146.4 C220,147.4 216.6,145 216.2,141.4 L215.8,138.4 C215.4,135.6 216.6,133.8 219,133 Z" fill="#fff" stroke-width="1.7"/>
+  <path d="M221,142.6 L256,132.6 L257.4,136.4 L223.6,146.4 C220,147.4 217,145.6 216.4,142.4 Z" fill="url(#hA-tone)" stroke="none"/>
+  <path d="M252.6,123.4 L277,121.4 C282,121 284.6,124.6 284,128.6 L283.4,132.4 C283,135.4 280.4,137 277.6,137 L257.6,136.6 Z" fill="#fff" stroke-width="1.7"/>
+  <path d="M257,133.4 L283.4,132 C283,135.4 280.4,137 277.6,137 L257.6,136.6 Z" fill="url(#hA-tone2)" stroke="none"/>
+  <path d="M268,122.6 L276,122 C279.6,121.8 281.4,124 281,127 L280.6,129.6 L268.6,130.2 Z" fill="#fff" stroke-width="0.9"/>
+  <circle cx="255" cy="130" r="3.4" fill="#fff" stroke-width="1.1"/><circle cx="255" cy="130" r="1.1" fill="#141414" stroke="none"/>
+  <path d="M224,137 L248,130" stroke-width="0.6"/>
+</g>
+</symbol>
+
+<!-- ============ A 작은: 중력 손 ============ -->
+<symbol id="hA-s1" viewBox="0 0 132 146">
+<g stroke="#141414" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="67" cy="90" rx="62" ry="54" fill="none" stroke-width="0.7" stroke-dasharray="2 4"/>
+  <ellipse cx="67" cy="90" rx="52" ry="45" fill="none" stroke-width="0.9" stroke-dasharray="7 3"/>
+  <path d="M8,62 l7,-4 l6,5 l-3,7 l-8,-1 Z" fill="url(#hA-tone2)" stroke-width="1"/>
+  <path d="M117,40 l6,1 l2,6 l-6,3 l-4,-5 Z" fill="#fff" stroke-width="1"/>
+  <path d="M114,120 l7,-2 l3,6 l-6,4 Z" fill="url(#hA-tone)" stroke-width="1"/>
+  <path d="M14,122 l5,-4 l5,3 l-3,6 Z" fill="#fff" stroke-width="1"/>
+  <path d="M24,68 l8,4 M112,48 l-8,5 M110,119 l-8,-3 M22,121 l8,-3" stroke-width="0.7"/>
+  <!-- 팔목 -->
+  <path d="M50,118 L84,118 L86,146 L48,146 Z" fill="#fff" stroke-width="1.6"/>
+  <path d="M74,120 L84,118 L86,146 L76,146 Z" fill="url(#hA-tone)" stroke="none"/>
+  <path d="M46,112 L88,112 L88,122 L46,122 Z" fill="url(#hA-tone2)" stroke-width="1.4"/>
+  <path d="M53,112 L53,122 M60,112 L60,122 M67,112 L67,122 M74,112 L74,122 M81,112 L81,122" stroke-width="0.7"/>
+  <!-- 손가락 -->
+  <use href="#hA-fing" transform="translate(51,66) rotate(-9) scale(1,0.92)"/>
+  <use href="#hA-fing" transform="translate(64,63.5) rotate(-2) scale(1.04,1.06)"/>
+  <use href="#hA-fing" transform="translate(77,64) rotate(5) scale(1,0.98)"/>
+  <use href="#hA-fing" transform="translate(89,67) rotate(13) scale(0.9,0.78)"/>
+  <use href="#hA-fing" transform="translate(42,100) rotate(-52) scale(1.08,0.74)"/>
+  <!-- 손바닥 -->
+  <path d="M43,114 C39,100 39,82 44,65 C58,61 76,61 93,64 C96,82 96,100 90,114 Z" fill="#fff" stroke-width="2"/>
+  <path d="M83,66 C88,82 89,100 85,114 L90,114 C96,100 96,82 93,64 Z" fill="url(#hA-tone)" stroke="none"/>
+  <path d="M43,94 C50,92 54,100 54,113" fill="none" stroke-width="0.9"/>
+  <path d="M47,70 L90,70" stroke-width="0.7"/>
+  <!-- 고리 방출기 -->
+  <circle cx="67" cy="92" r="17" fill="#fff" stroke-width="1.7"/>
+  <circle cx="67" cy="92" r="13" fill="url(#hA-tone2)" stroke-width="1"/>
+  <circle cx="67" cy="92" r="8.6" fill="#FF6A1A" stroke-width="1.2"/>
+  <circle cx="67" cy="92" r="4.6" fill="#fff" stroke-width="1"/>
+  <circle cx="67" cy="92" r="1.7" fill="#141414" stroke="none"/>
+  <g stroke-width="0.8">
+    <path d="M67,75 L67,79"/><path d="M67,75 L67,79" transform="rotate(30 67 92)"/><path d="M67,75 L67,79" transform="rotate(60 67 92)"/>
+    <path d="M67,75 L67,79" transform="rotate(90 67 92)"/><path d="M67,75 L67,79" transform="rotate(120 67 92)"/><path d="M67,75 L67,79" transform="rotate(150 67 92)"/>
+    <path d="M67,75 L67,79" transform="rotate(180 67 92)"/><path d="M67,75 L67,79" transform="rotate(210 67 92)"/><path d="M67,75 L67,79" transform="rotate(240 67 92)"/>
+    <path d="M67,75 L67,79" transform="rotate(270 67 92)"/><path d="M67,75 L67,79" transform="rotate(300 67 92)"/><path d="M67,75 L67,79" transform="rotate(330 67 92)"/>
+  </g>
+</g>
+</symbol>
+
+<!-- ============ A 작은: 조준 레이저 손 ============ -->
+<symbol id="hA-s2" viewBox="0 14 176 70">
+<g stroke="#141414" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M141,40 L176,40" stroke="#FF6A1A" stroke-width="1.4"/>
+  <path d="M146,37.5 L146,42.5 M154,37.5 L154,42.5 M162,37.5 L162,42.5" stroke="#FF6A1A" stroke-width="0.8"/>
+  <circle cx="168" cy="40" r="5" fill="none" stroke="#FF6A1A" stroke-width="1"/>
+  <!-- 팔뚝 -->
+  <path d="M0,46 C14,45 28,46 40,48 L40,78 C28,80 14,81 0,80 Z" fill="#fff" stroke-width="1.8"/>
+  <path d="M0,70 C14,71 28,70 40,69 L40,78 C28,80 14,81 0,80 Z" fill="url(#hA-tone)" stroke="none"/>
+  <path d="M20,46 Q24,62 20,80" fill="none" stroke-width="1"/>
+  <path d="M4,56 L36,57" stroke-width="0.6"/>
+  <path d="M40,48 L47,49 L47,77 L40,78 Z" fill="url(#hA-tone2)" stroke-width="1.3"/>
+  <!-- 접힌 세 손가락 -->
+  <path d="M84,74 L104,75 C107,75 108,77 108,79.4 C108,82 106,83.4 103.6,83.4 L86,83 Z" fill="url(#hA-tone2)" stroke-width="1.1"/>
+  <path d="M90,55 L106,56 C109.6,56 111,58.4 111,61 L111,64 C111,66.6 109,68 106.6,68 L92,67.6 Z" fill="#fff" stroke-width="1.4"/>
+  <path d="M101,66 L111,66 L111.6,77 C111.6,79.6 109.6,81 107.4,81 L102,81 Z" fill="#fff" stroke-width="1.4"/>
+  <path d="M106,67 L111,66 L111.6,77 C111.6,79.6 109.6,81 107.4,81 L106,81 Z" fill="url(#hA-tone)" stroke="none"/>
+  <path d="M86,76 L103,77 C106,77 107,79 107,81 C107,83 105.6,84.6 103,84.6 L86,84 Z" fill="#fff" stroke-width="1.3"/>
+  <circle cx="106" cy="66.6" r="2.2" fill="#fff" stroke-width="0.9"/>
+  <!-- 손등 -->
+  <path d="M47,49 C60,44 76,42 92,44 L96,52 L96,68 C86,75 66,78 47,77 Z" fill="#fff" stroke-width="1.8"/>
+  <path d="M47,68 C64,70 82,68 96,63 L96,68 C86,75 66,78 47,77 Z" fill="url(#hA-tone)" stroke="none"/>
+  <path d="M52,52 L88,48 M54,56 L80,53.6" stroke-width="0.6"/>
+  <!-- 검지 -->
+  <path d="M94,44 L112,45 L112,55 L94,56 Z" fill="#fff" stroke-width="1.3"/>
+  <path d="M113,45 L126,45.5 L126,54.5 L113,55 Z" fill="#fff" stroke-width="1.3"/>
+  <path d="M127,45.5 L136,46 Q141,46.5 141,50 Q141,54 136,54 L127,54.5 Z" fill="#fff" stroke-width="1.3"/>
+  <path d="M95,51.5 L141,51 Q140.6,54 136,54 L95,56 Z" fill="url(#hA-tone)" stroke="none"/>
+  <circle cx="112.5" cy="50" r="1.4" fill="#141414" stroke="none"/><circle cx="126.5" cy="50" r="1.3" fill="#141414" stroke="none"/>
+  <!-- 조준기 -->
+  <path d="M114,35.6 L136,35.6 L138.4,37.6 L138.4,44.4 L114,44.4 Z" fill="#fff" stroke-width="1.3"/>
+  <path d="M114,41.4 L138.4,41.4 L138.4,44.4 L114,44.4 Z" fill="url(#hA-tone2)" stroke="none"/>
+  <path d="M138.4,37 L142,37.6 L142,43 L138.4,43.6 Z" fill="#FF6A1A" stroke-width="1"/>
+  <path d="M118,38.4 L130,38.4" stroke-width="0.6"/>
+  <path d="M116,33.4 L124,33.4 L124,35.6 L116,35.6 Z" fill="#141414" stroke-width="0.6"/>
+  <!-- 엄지 -->
+  <path d="M59,47 L61.6,30.6 C62.2,24.6 64.8,21.4 68.8,21.4 C72.8,21.4 75,24.4 74.6,29.4 L72.4,47 Z" fill="#fff" stroke-width="1.6"/>
+  <path d="M69.6,23 C72.6,23.4 75,25.4 74.6,29.4 L72.4,47 L68,47 Z" fill="url(#hA-tone)" stroke="none"/>
+  <path d="M60.8,36 L73.8,36.6" stroke-width="1"/>
+  <path d="M63.6,25.4 C65.4,23.8 69,23.6 71,25" fill="none" stroke-width="0.6"/>
+  <circle cx="67.2" cy="36.3" r="1.4" fill="#141414" stroke="none"/>
+</g>
+</symbol>
+
+<!-- ============ B 큰: 쌍검 손 ============ -->
+<symbol id="hB-hero" viewBox="0 0 320 214">
+  <!-- 붓 한 획 베기 -->
+  <path d="M20,158 C66,90 150,52 236,42 C240,44 241,49 238,52 C160,60 84,106 34,168 C25,173 15,166 20,158 Z" fill="#3B3631" opacity="0.78" filter="url(#hB-ink)"/>
+  <path d="M22,156 C30,146 40,136 52,126 C46,140 40,152 34,164 C28,168 20,162 22,156 Z" fill="#1A1714" opacity="0.55" filter="url(#hB-bleed)"/>
+  <path d="M40,140 C80,96 140,64 220,50" fill="none" stroke="#8C857B" stroke-width="1.6" opacity="0.6"/>
+  <g fill="none" stroke="#2E2A26" stroke-linecap="round" opacity="0.82" filter="url(#hB-ink)">
+    <path d="M214,46 C250,40 282,38 312,39" stroke-width="2.2"/>
+    <path d="M216,50 C252,45 280,43 306,44.6" stroke-width="1.5"/>
+    <path d="M208,53 C246,49 270,48 297,49.6" stroke-width="2.6"/>
+    <path d="M222,44 C246,40.4 266,38.4 290,37" stroke-width="1.1"/>
+    <path d="M206,56 C234,53.4 254,53.4 276,55" stroke-width="1.3"/>
+  </g>
+  <circle cx="300" cy="60" r="1.6" fill="#1A1714" opacity="0.7"/><circle cx="288" cy="63" r="1" fill="#1A1714" opacity="0.6"/><circle cx="314" cy="52" r="1.1" fill="#1A1714" opacity="0.6"/>
+  <!-- 두 검 -->
+  <use href="#hB-jian" transform="translate(46,168) rotate(-36)"/>
+  <use href="#hB-jian" transform="translate(274,168) scale(-1,1) rotate(-36)"/>
+  <!-- 술 -->
+  <g filter="url(#hB-ink)">
+    <path d="M44,171 C40,176 37,180 35,184" fill="none" stroke="#1A1714" stroke-width="1.3"/>
+    <ellipse cx="34" cy="186.5" rx="3.6" ry="3" fill="#1A1714"/>
+    <path d="M276,171 C280,176 283,180 285,184" fill="none" stroke="#1A1714" stroke-width="1.3"/>
+    <ellipse cx="286" cy="186.5" rx="3.6" ry="3" fill="#1A1714"/>
+  </g>
+  <g filter="url(#hB-ink)" fill="none" stroke="#2E2A26" stroke-linecap="round">
+    <path d="M33,189 C30,196 26,203 22,211" stroke-width="1.6"/>
+    <path d="M34,189 C33,197 31,204 29,212" stroke-width="1.3"/>
+    <path d="M35,189 C35.6,197 36,204 35.4,212" stroke-width="1.1"/>
+    <path d="M32,189 C27,194 23,200 18,207" stroke-width="1"/>
+    <path d="M287,189 C290,196 294,203 298,211" stroke-width="1.6"/>
+    <path d="M286,189 C287,197 289,204 291,212" stroke-width="1.3"/>
+    <path d="M285,189 C284.4,197 284,204 284.6,212" stroke-width="1.1"/>
+    <path d="M288,189 C293,194 297,200 302,207" stroke-width="1"/>
+  </g>
+</symbol>
+
+<!-- ============ B 작은: 충격파 손 ============ -->
+<symbol id="hB-s1" viewBox="0 6 156 112">
+  <!-- 장풍 소용돌이 -->
+  <path d="M120,56 A4,4 0 0 1 128,56 A8,8 0 0 1 112,56 A12,12 0 0 1 136,56 A16,16 0 0 1 104,56 A20,20 0 0 1 144,56 A24,24 0 0 1 96,56" fill="none" stroke="#8C857B" stroke-width="11" opacity="0.3" filter="url(#hB-bleed)"/>
+  <g fill="none" stroke="#1A1714" stroke-linecap="round" filter="url(#hB-ink)">
+    <path d="M120,56 A4,4 0 0 1 128,56 A8,8 0 0 1 112,56" stroke-width="1.1"/>
+    <path d="M112,56 A12,12 0 0 1 136,56" stroke-width="1.7"/>
+    <path d="M136,56 A16,16 0 0 1 104,56" stroke-width="2.4"/>
+    <path d="M104,56 A20,20 0 0 1 144,56" stroke-width="3.2"/>
+    <path d="M144,56 A24,24 0 0 1 96,56" stroke-width="4.2"/>
+    <path d="M136.4,58 A16,16 0 0 1 106,62" stroke-width="1" stroke="#4B4640" transform="translate(1,2)"/>
+  </g>
+  <path d="M124,30 C140,30 152,42 152,58 C152,76 136,88 118,86" fill="none" stroke="#2E2A26" stroke-width="3.6" stroke-linecap="round" opacity="0.8" filter="url(#hB-dry)"/>
+  <path d="M90,36 C102,30 116,28 130,30 M92,78 C106,84 120,86 134,82" fill="none" stroke="#4B4640" stroke-width="1.4" stroke-linecap="round" filter="url(#hB-ink)"/>
+  <circle cx="150" cy="34" r="1.5" fill="#1A1714"/><circle cx="155" cy="70" r="1.1" fill="#1A1714"/><circle cx="142" cy="92" r="1.3" fill="#1A1714"/>
+  <!-- 소매 -->
+  <g mask="url(#hB-fadeL)">
+  <path d="M0,40 C18,36 38,44 52,58 C58,72 60,88 56,104 C48,112 40,118 30,120 C18,121 8,118 0,116 Z" fill="#8C857B" opacity="0.42" filter="url(#hB-bleed)"/>
+  <path d="M22,44 C34,52 44,64 48,80 C46,94 40,104 32,112 C24,98 22,80 22,64 Z" fill="#4B4640" opacity="0.35" filter="url(#hB-bleed)"/>
+  <g fill="none" stroke="#1A1714" stroke-linecap="round" filter="url(#hB-ink)">
+    <path d="M0,40 C18,36 38,44 52,58" stroke-width="2.6"/>
+    <path d="M52,58 C60,72 60,92 55,104" stroke-width="2"/>
+    <path d="M55,104 C46,113 34,120 18,120 C10,120 4,118 0,116" stroke-width="2.8"/>
+  </g>
+  <g fill="none" stroke="#2E2A26" stroke-linecap="round" filter="url(#hB-dry)">
+    <path d="M10,54 C24,60 36,72 42,90" stroke-width="2"/>
+    <path d="M4,82 C16,88 26,98 30,114" stroke-width="1.8"/>
+  </g>
+  </g>
+  <!-- 손 -->
+  <path d="M56,71 C62,70 64,62 66,54 C67,50 68,48 69,46 C69,38 70,28 73,19 C74,13 80,12 81,17 C83,28 85,40 85,50 C86,62 87,74 84,84 C82,90 76,94 68,94 L56,94 Z" fill="#F4EFE3"/>
+  <path d="M58,73 C63,67 65,58 68,50 L70,48 C69,58 67,68 64,76 Z" fill="#8C857B" opacity="0.45" filter="url(#hB-bleed)"/>
+  <path d="M56,71 C62,70 64,62 66,54 C67,50 68,48 69,46 C69,38 70,28 73,19 C74,13 80,12 81,17 C83,28 85,40 85,50 C86,62 87,74 84,84 C82,90 76,94 68,94 L56,94" fill="none" stroke="#1A1714" stroke-width="1.5" stroke-linejoin="round" filter="url(#hB-ink)"/>
+  <path d="M74,46 C74,38 75,29 77,21 M79,46 C80,38 80,30 79.6,23" fill="none" stroke="#4B4640" stroke-width="0.8" filter="url(#hB-ink)"/>
+  <path d="M81.6,30 Q84,30.6 84.4,32 M83.4,41 Q85.4,41.4 85.6,43" fill="none" stroke="#1A1714" stroke-width="0.9"/>
+  <path d="M74,78 C78,70 84,64 90,60 C93,58 95.4,61 93,64 C89,70 84,76 80,80 Z" fill="#F4EFE3" stroke="#1A1714" stroke-width="1.3" stroke-linejoin="round" filter="url(#hB-ink)"/>
+  <path d="M78,84 C80,80 83,78 85,77" fill="none" stroke="#4B4640" stroke-width="0.8"/>
+</symbol>
+
+<!-- ============ B 작은: 삼지창 손 ============ -->
+<symbol id="hB-s2" viewBox="0 0 160 120">
+  <g transform="translate(96,50) rotate(-32)">
+    <!-- 자루 -->
+    <path d="M-190,-2.8 L0,-3.2 L0,3.2 L-190,2.8 Z" fill="#6E675D" opacity="0.7" filter="url(#hB-bleed)"/>
+    <path d="M-190,-2.8 L0,-3.2 M-190,2.8 L0,3.2" fill="none" stroke="#1A1714" stroke-width="1.2" filter="url(#hB-ink)"/>
+    <path d="M-60,-3.1 L-60,3.1 M-120,-3 L-120,3" stroke="#1A1714" stroke-width="1.4"/>
+    <!-- 옆 날 -->
+    <path d="M13,-3 C15,-14 21,-21 30,-21 L50,-19.6 C54,-19.4 59,-19 64,-22 C60,-15 55,-14 50,-14.4 L31,-15.6 C25,-15.6 21,-10.6 19,-3 Z" fill="#F4EFE3"/>
+    <path d="M13,3 C15,14 21,21 30,21 L50,19.6 C54,19.4 59,19 64,22 C60,15 55,14 50,14.4 L31,15.6 C25,15.6 21,10.6 19,3 Z" fill="#F4EFE3"/>
+    <path d="M17,3 C19,12 24,17 31,17.6 L50,16.6 C55,16.6 59,17.6 62,20 C58,15.6 55,14.4 50,14.4 L31,15.6 C25,15.6 21,10.6 19,3 Z" fill="#6E675D" opacity="0.5"/>
+    <path d="M17,-14 C22,-18 26,-19 30,-19 L50,-17.8" fill="none" stroke="#8C857B" stroke-width="0.6"/>
+    <!-- 가운데 날 -->
+    <path d="M13,-3.2 L46,-3.4 C51,-5.6 56,-6.4 61,-3.6 L74,0 L61,3.6 C56,6.4 51,5.6 46,3.4 L13,3.2 Z" fill="#F4EFE3"/>
+    <path d="M13,0 L74,0 L61,3.6 C56,6.4 51,5.6 46,3.4 L13,3.2 Z" fill="#6E675D" opacity="0.48"/>
+    <path d="M46,0 L72,0" stroke="#3B3631" stroke-width="0.8"/>
+    <g fill="none" stroke="#1A1714" stroke-width="1.25" stroke-linejoin="round" filter="url(#hB-ink)">
+      <path d="M13,-3 C15,-14 21,-21 30,-21 L50,-19.6 C54,-19.4 59,-19 64,-22 C60,-15 55,-14 50,-14.4 L31,-15.6 C25,-15.6 21,-10.6 19,-3"/>
+      <path d="M13,3 C15,14 21,21 30,21 L50,19.6 C54,19.4 59,19 64,22 C60,15 55,14 50,14.4 L31,15.6 C25,15.6 21,10.6 19,3"/>
+      <path d="M19,-3.2 L46,-3.4 C51,-5.6 56,-6.4 61,-3.6 L74,0 L61,3.6 C56,6.4 51,5.6 46,3.4 L19,3.2"/>
+    </g>
+    <!-- 깃 고리 -->
+    <path d="M-2,-5 L3,-6.6 L11,-6.6 L14,-4.4 L14,4.4 L11,6.6 L3,6.6 L-2,5 Z" fill="#1A1714" filter="url(#hB-ink)"/>
+    <path d="M5,-6 L5,6 M9,-6.2 L9,6.2" stroke="#8C857B" stroke-width="0.7"/>
+    <path d="M-12,-3.6 L-2,-4.6 L-2,4.6 L-12,3.6 Z" fill="#2E2A26" filter="url(#hB-ink)"/>
+  </g>
+  <!-- 말총 술 -->
+  <g filter="url(#hB-ink)" fill="none" stroke="#1A1714" stroke-linecap="round">
+    <path d="M90,58 C86,70 80,82 71,94" stroke-width="1.8"/>
+    <path d="M91,58 C90,72 88,86 83,100" stroke-width="1.5"/>
+    <path d="M89,58 C83,68 75,76 64,84" stroke-width="1.3"/>
+    <path d="M92,58 C94,72 94,84 92,96" stroke-width="1.2"/>
+    <path d="M90,59 C85,74 77,88 66,103" stroke-width="1"/>
+    <path d="M91,59 C88,70 84,78 77,88" stroke-width="0.8"/>
+  </g>
+  <ellipse cx="90.5" cy="57" rx="4" ry="3.2" fill="#1A1714" filter="url(#hB-ink)"/>
+</symbol>
+
+<!-- ============ C 큰: 화염 손 ============ -->
+<symbol id="hC-hero" viewBox="0 0 300 230">
+<g stroke="#4E3322" stroke-linejoin="round" stroke-linecap="round">
+  <!-- 후광 -->
+  <circle cx="178" cy="88" r="82" fill="#D3A63E" stroke-width="1.3"/>
+  <circle cx="178" cy="88" r="76.5" fill="none" stroke="#F3E7C8" stroke-width="2"/>
+  <circle cx="178" cy="88" r="65" fill="none" stroke="#8FA58A" stroke-width="14" />
+  <circle cx="178" cy="88" r="65" fill="none" stroke="#F3E7C8" stroke-width="4.6" stroke-dasharray="0 17.017" stroke-linecap="round"/>
+  <circle cx="178" cy="88" r="72" fill="none" stroke-width="0.9"/>
+  <circle cx="178" cy="88" r="58" fill="#F0DFB6" stroke-width="0.9"/>
+  <circle cx="178" cy="88" r="40" fill="none" stroke="#C99A2E" stroke-width="36" stroke-dasharray="0.9 5.4" opacity="0.55"/>
+  <circle cx="178" cy="88" r="50" fill="none" stroke="#C99A2E" stroke-width="0.7"/>
+  <circle cx="178" cy="88" r="21" fill="none" stroke="#C99A2E" stroke-width="0.7"/>
+  <!-- 팔뚝 -->
+  <path d="M40,232 C62,212 90,190 116,172 L128,198 C108,210 92,222 80,232 Z" fill="url(#hC-skin)" stroke-width="1.4"/>
+  <path d="M80,232 C92,222 108,210 128,198 L124,190 C104,202 88,214 70,232 Z" fill="#D8B98D" stroke="none"/>
+  <path d="M58,216 C64,210 70,206 74,203 L88,222 C84,225 79,229 74,232 L66,232 Z" fill="#8FA58A" stroke-width="1.2"/>
+  <path d="M61,213 L78,232 M68,208 L84,226" fill="none" stroke="#5E7A5E" stroke-width="0.8"/>
+  <path d="M58,216 C64,210 70,206 74,203" fill="none" stroke="#C99A2E" stroke-width="2.4"/>
+  <!-- 뒤 손가락 -->
+  <path d="M200,163 C216,152 232,139 246,128 C251,124 256.4,127 253.4,132 C242,143 228,154 212,165 Z" fill="url(#hC-skin)" stroke-width="1.1"/>
+  <path d="M203,165 C222,153 242,139 258,127 C264,123 270,127 266,133 C254,143 238,155 217,167 Z" fill="url(#hC-skin)" stroke-width="1.1"/>
+  <path d="M205,166 C226,156 248,143 266,132 C272,128.6 278.4,132.6 274,138.6 C262,147 244,158 221,170 Z" fill="url(#hC-skin)" stroke-width="1.1"/>
+  <!-- 손 (손바닥 위) -->
+  <path d="M117,172 C134,168 148,167 160,167 C176,168 192,168 206,166 C224,160 244,150 262,140 C268,137 273.4,140 270,146 C258,156 236,170 206,184 C180,192 150,198 128,198 Z" fill="url(#hC-skin)" stroke-width="1.6"/>
+  <path d="M128,198 C150,198 180,192 206,184 C236,170 258,156 270,146 C266,152 256,158 244,166 C226,176 206,184 186,189 C164,194 144,197 128,198 Z" fill="#D8B98D" stroke="none"/>
+  <path d="M226,161 Q229,165 228,170 M247,151 Q250,154 249.6,158" fill="none" stroke-width="0.8"/>
+  <path d="M206,166 C200,170 192,172 184,171" fill="none" stroke-width="0.7"/>
+  <!-- 팔찌 -->
+  <path d="M106,178 C110,174 116,170 120,168 L132,194 C126,198 120,202 116,204 Z" fill="#C99A2E" stroke-width="1.3"/>
+  <path d="M110,180 L122,200 M114,176 L126,198" fill="none" stroke-width="0.7"/>
+  <circle cx="118" cy="186" r="3.4" fill="#7B2D3B" stroke-width="0.9"/>
+  <circle cx="118" cy="186" r="1.2" fill="#F3E7C8" stroke="none"/>
+  <!-- 불꽃 -->
+  <path d="M184,164 C164,154 152,134 158,112 C162,96 158,82 148,70 C166,74 176,88 176,104 C178,84 176,58 190,28 C192,50 202,64 204,82 C208,70 216,62 228,58 C216,76 220,96 212,118 C206,140 200,156 184,164 Z" fill="#7B2D3B" stroke-width="1.4"/>
+  <path d="M184,160 C170,152 164,136 168,118 C171,106 168,96 162,88 C172,94 180,104 180,118 C182,100 184,80 192,56 C194,76 202,90 200,108 C204,98 210,92 216,90 C208,104 210,122 204,136 C200,148 194,156 184,160 Z" fill="#D9A93A" stroke-width="1"/>
+  <path d="M184,156 C176,150 174,140 176,130 C178,122 182,116 184,108 C188,118 194,126 194,136 C194,146 190,152 184,156 Z" fill="#F6E8C4" stroke-width="0.9"/>
+  <path d="M186,148 C182,136 186,122 190,104 M176,140 C172,128 172,116 170,106 M196,140 C200,126 204,116 208,108" fill="none" stroke="#7B2D3B" stroke-width="0.9"/>
+  <!-- 엄지 -->
+  <path d="M142,172 C148,162 158,154 171,150 C180,147 188,143 195,141.6 C201,140.6 203.6,146.6 199.4,150.6 C193,156 185,158 179,161 C173,164 169,168 167,172 Z" fill="url(#hC-skin)" stroke-width="1.4"/>
+  <path d="M167,172 C169,168 173,164 179,161 C185,158 193,156 199.4,150.6 C197,155.6 190,159.6 183,162.6 C176,165.6 172,169 170,172 Z" fill="#D8B98D" stroke="none"/>
+  <path d="M194,143 C197.6,142 200.6,143.4 200,146.6 L196.6,148.6 C195,147 194,145 194,143 Z" fill="#F7E9CF" stroke-width="0.6"/>
+  <path d="M176,149 Q179.6,152 179.6,157" fill="none" stroke-width="0.7"/>
+  <!-- 휘감는 덩굴 -->
+  <path d="M204,82 C214,54 236,40 252,46 C260,50 258,61 249,61 C242,61 240,54 245,52" fill="none" stroke="#7B2D3B" stroke-width="2.2"/>
+  <path d="M148,70 C134,58 122,58 116,66 C112,72 118,80 124,76 C128,73 125,68 121,70" fill="none" stroke="#7B2D3B" stroke-width="2.2"/>
+</g>
+</symbol>
+
+<!-- ============ C 작은: 얼음 손 ============ -->
+<symbol id="hC-s1" viewBox="6 2 128 130">
+<g stroke="#4E3322" stroke-linejoin="round">
+  <circle cx="70" cy="64" r="56" fill="#8FA58A" stroke-width="1.2"/>
+  <circle cx="70" cy="64" r="50" fill="none" stroke="#F3E7C8" stroke-width="1.4"/>
+  <circle cx="70" cy="64" r="53" fill="none" stroke="#F3E7C8" stroke-width="3" stroke-dasharray="0 11.1" stroke-linecap="round"/>
+  <circle cx="70" cy="64" r="44" fill="#DCE3D2" stroke-width="0.9"/>
+  <!-- 얼음 결정 -->
+  <g>
+    <g transform="translate(70,76) rotate(-152) translate(30,0)"><path d="M0,-4.6 L26,-4.6 L34,0 L26,4.6 L0,4.6 L-4,0 Z" fill="#F4F2E4" stroke-width="1"/><path d="M-4,0 L34,0 L26,4.6 L0,4.6 Z" fill="#A9BDA6" stroke="none"/><path d="M-4,0 L34,0" stroke-width="0.6"/></g>
+    <g transform="translate(70,76) rotate(-124) translate(32,0)"><path d="M0,-5 L30,-5 L39,0 L30,5 L0,5 L-4,0 Z" fill="#F4F2E4" stroke-width="1"/><path d="M-4,0 L39,0 L30,5 L0,5 Z" fill="#A9BDA6" stroke="none"/><path d="M-4,0 L39,0" stroke-width="0.6"/></g>
+    <g transform="translate(70,76) rotate(-90) translate(34,0)"><path d="M0,-5.6 L32,-5.6 L42,0 L32,5.6 L0,5.6 L-4,0 Z" fill="#F4F2E4" stroke-width="1"/><path d="M-4,0 L42,0 L32,5.6 L0,5.6 Z" fill="#A9BDA6" stroke="none"/><path d="M-4,0 L42,0" stroke-width="0.6"/></g>
+    <g transform="translate(70,76) rotate(-56) translate(32,0)"><path d="M0,-5 L30,-5 L39,0 L30,5 L0,5 L-4,0 Z" fill="#F4F2E4" stroke-width="1"/><path d="M-4,0 L39,0 L30,5 L0,5 Z" fill="#A9BDA6" stroke="none"/><path d="M-4,0 L39,0" stroke-width="0.6"/></g>
+    <g transform="translate(70,76) rotate(-28) translate(30,0)"><path d="M0,-4.6 L26,-4.6 L34,0 L26,4.6 L0,4.6 L-4,0 Z" fill="#F4F2E4" stroke-width="1"/><path d="M-4,0 L34,0 L26,4.6 L0,4.6 Z" fill="#A9BDA6" stroke="none"/><path d="M-4,0 L34,0" stroke-width="0.6"/></g>
+  </g>
+  <use href="#hC-hand"/>
+</g>
+</symbol>
+
+<!-- ============ C 작은: 블랙홀 손 ============ -->
+<symbol id="hC-s2" viewBox="10 0 120 132">
+<g stroke="#4E3322" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="70" cy="102" r="29" fill="#7B2D3B" stroke-width="1.2"/>
+  <circle cx="70" cy="102" r="26" fill="none" stroke="#F3E7C8" stroke-width="2.4" stroke-dasharray="0 6.8"/>
+  <circle cx="70" cy="102" r="22" fill="#2A1216" stroke-width="1.3"/>
+  <g fill="none">
+    <path d="M90,94 C86,80 68,76 58,86 C51,93 55,105 66,104" stroke="#4E3322" stroke-width="4.6"/>
+    <path d="M90,94 C86,80 68,76 58,86 C51,93 55,105 66,104" stroke="#D3A63E" stroke-width="2.8"/>
+    <g transform="rotate(120 70 102)"><path d="M90,94 C86,80 68,76 58,86 C51,93 55,105 66,104" stroke="#4E3322" stroke-width="4.6"/><path d="M90,94 C86,80 68,76 58,86 C51,93 55,105 66,104" stroke="#8FA58A" stroke-width="2.8"/></g>
+    <g transform="rotate(240 70 102)"><path d="M90,94 C86,80 68,76 58,86 C51,93 55,105 66,104" stroke="#4E3322" stroke-width="4.6"/><path d="M90,94 C86,80 68,76 58,86 C51,93 55,105 66,104" stroke="#D3A63E" stroke-width="2.8"/></g>
+  </g>
+  <circle cx="70" cy="102" r="6" fill="#120709" stroke-width="1"/>
+  <path d="M34,120 C26,112 24,100 28,90 M106,84 C114,92 116,104 112,114" fill="none" stroke="#7B2D3B" stroke-width="1.6"/>
+  <use href="#hC-hand" transform="translate(25.4,95) scale(0.72,-0.72)"/>
+</g>
+</symbol>
+</svg>
+
+<!-- ================= 머리 ================= -->
+<div style="height:96px;display:flex;justify-content:space-between;align-items:flex-start;padding:16px 40px 0;box-sizing:border-box;">
+  <div>
+    <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#5E5A52;line-height:16px;">갈래 · 12-01 무기 테마</div>
+    <div style="font-size:32px;font-weight:700;line-height:38px;margin-top:2px;">손공격 26종</div>
+    <div style="font-size:14px;color:#45413A;line-height:20px;margin-top:1px;">탭한 자리에서 바로 터진다 — 무기는 손 그 자체, 의수·건틀릿·손에 깃든 힘</div>
+  </div>
+  <div style="font-size:12px;font-weight:600;color:#5E5A52;letter-spacing:0.04em;margin-top:4px;">A · B · C 그림체가 서로 다르게</div>
+</div>
+
+<!-- ================= 패널 ================= -->
+<div style="position:absolute;left:40px;top:112px;display:flex;gap:24px;">
+
+<!-- ===== A ===== -->
+<section style="width:384px;height:748px;position:relative;border-radius:8px;overflow:hidden;background:#FBFBF8;box-shadow:0 1px 3px rgba(0,0,0,.14);color:#141414;">
+  <svg aria-hidden="true" width="384" height="748" style="position:absolute;left:0;top:0">
+    <rect x="10" y="10" width="364" height="672" fill="none" stroke="#A9C8DC" stroke-width="1"/>
+    <rect x="14" y="14" width="356" height="664" fill="none" stroke="#A9C8DC" stroke-width="0.6"/>
+    <path d="M10,60 h-6 M10,110 h-6 M10,160 h-6 M10,210 h-6 M10,260 h-6 M10,310 h-6 M10,360 h-6 M10,410 h-6 M10,460 h-6 M10,510 h-6 M10,560 h-6 M10,610 h-6 M10,660 h-6 M374,60 h6 M374,110 h6 M374,160 h6 M374,210 h6 M374,260 h6 M374,310 h6 M374,360 h6 M374,410 h6 M374,460 h6 M374,510 h6 M374,560 h6 M374,610 h6 M374,660 h6 M60,10 v-6 M110,10 v-6 M160,10 v-6 M192,10 v-8 M224,10 v-6 M274,10 v-6 M324,10 v-6" stroke="#A9C8DC" stroke-width="0.8"/>
+  </svg>
+  <div style="position:relative;padding:18px 20px 0;">
+    <div style="font:600 11px/16px 'Chakra Petch','IBM Plex Sans KR',sans-serif;letter-spacing:0.16em;display:flex;align-items:center;gap:7px;"><span style="display:inline-block;width:9px;height:9px;background:#FF6A1A;"></span>A · 사이버펑크 망가 CYBER MANGA</div>
+    <div style="font:28px/34px 'Black Han Sans',sans-serif;margin-top:4px;letter-spacing:0.01em;">사이버 의수</div>
+    <div style="font-size:13px;line-height:18px;margin-top:4px;height:36px;color:#2A2A2A;">팔뚝과 손가락이 열리며 무기가 나오는 의수. 가는 펜 선, 망점 스크린톤 그림자, 흑백 위에 주황 한 색만.</div>
+    <div style="margin-top:10px;width:344px;height:232px;">
+      <svg width="344" height="232" role="img" aria-label="미사일 손">
+        <rect x="1.5" y="1.5" width="341" height="229" fill="#fff" stroke="#141414" stroke-width="3"/>
+        <use href="#hA-hero" x="12" y="12" width="320" height="208"/>
+      </svg>
+    </div>
+    <div style="font-size:12.5px;line-height:16px;margin-top:5px;"><b>미사일 손</b> — 팔뚝 장갑이 젖혀지고 소형 미사일 포드가 솟는다</div>
+    <div style="display:flex;gap:16px;margin-top:10px;">
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="중력 손">
+          <rect x="1" y="1" width="162" height="130" fill="#fff" stroke="#141414" stroke-width="2"/>
+          <use href="#hA-s1" x="8" y="6" width="148" height="120"/>
+        </svg>
+        <div style="font-size:12px;line-height:16px;margin-top:4px;"><b>중력 손</b> — 고리 방출기</div>
+      </div>
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="조준 레이저 손">
+          <rect x="1" y="1" width="162" height="130" fill="#fff" stroke="#141414" stroke-width="2"/>
+          <use href="#hA-s2" x="6" y="10" width="152" height="112"/>
+        </svg>
+        <div style="font-size:12px;line-height:16px;margin-top:4px;"><b>조준 레이저 손</b> — 조준기</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:12px;">
+      <span class="chip" style="background:#141414"></span><span class="chip" style="background:#FBFBF8"></span><span class="chip" style="background:#8E8E8E"></span><span class="chip" style="background:#FF6A1A"></span><span class="chip" style="background:#A9C8DC"></span>
+    </div>
+    <div style="margin-top:12px;font-size:11px;line-height:14px;font-weight:700;letter-spacing:0.12em;">묶이는 무기</div>
+    <div style="font-size:12.5px;line-height:17px;margin-top:3px;color:#262626;">미사일 손 · 소이 미사일 손 · 번개 손 · 사슬 번개 손 · 중력 손 · 조준 레이저 손 · 충격 발파 · 수류탄 손 · 지뢰 손 · 폭탄 탭</div>
+  </div>
+  <div class="strip">
+    <span>게임 크기 40px</span>
+    <div style="display:flex;gap:20px;align-items:center;">
+      <svg width="66" height="40" role="img" aria-label="미사일 손 (게임 크기)"><use href="#hA-hero"/></svg>
+      <svg width="37" height="40" role="img" aria-label="중력 손 (게임 크기)"><use href="#hA-s1"/></svg>
+      <svg width="80" height="40" role="img" aria-label="조준 레이저 손 (게임 크기)"><use href="#hA-s2"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ===== B ===== -->
+<section style="width:384px;height:748px;position:relative;border-radius:8px;overflow:hidden;background:#EEE6D3;box-shadow:0 1px 3px rgba(0,0,0,.14);color:#1E1A16;">
+  <svg aria-hidden="true" width="384" height="748" style="position:absolute;left:0;top:0">
+    <filter id="hB-paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="turbulence" baseFrequency="0.022 0.03" numOctaves="2" seed="4" result="a"/>
+      <feColorMatrix in="a" type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.37  0 0 0 0 0.29  -9 0 0 0 0.9"/>
+    </filter>
+    <filter id="hB-fleck" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="1" seed="12" result="b"/>
+      <feColorMatrix in="b" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.30  0 0 0 0 0.24  9 0 0 0 -5.9"/>
+    </filter>
+    <filter id="hB-cloud" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="3" seed="8" result="c"/>
+      <feColorMatrix in="c" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.54  0 0 0 0 0.44  2 0 0 0 -0.9"/>
+    </filter>
+    <rect width="384" height="692" filter="url(#hB-cloud)" opacity="0.35"/>
+    <rect width="384" height="692" filter="url(#hB-paper)" opacity="0.22"/>
+    <rect width="384" height="692" filter="url(#hB-fleck)" opacity="0.35"/>
+  </svg>
+  <div style="position:relative;padding:18px 20px 0;">
+    <div style="font:700 11px/16px 'Nanum Myeongjo',serif;letter-spacing:0.22em;color:#3B3631;">B · 수묵 무협 화보</div>
+    <div style="font:30px/34px 'Song Myung',serif;margin-top:4px;">무협 장법</div>
+    <div style="font:13px/18px 'Nanum Myeongjo',serif;margin-top:4px;height:36px;color:#2E2A26;">검·장풍·삼지창을 먹 한 자루로 친다. 먹 번짐과 마른 붓 갈필, 한지 결, 주홍 낙관 하나.</div>
+    <div style="margin-top:10px;width:344px;height:232px;">
+      <svg width="344" height="232" role="img" aria-label="쌍검 손">
+        <ellipse cx="172" cy="118" rx="150" ry="92" fill="#8C857B" opacity="0.12" filter="url(#hB-bleed)"/>
+        <use href="#hB-hero" x="6" y="8" width="332" height="220"/>
+        <g transform="translate(312,186) rotate(3)">
+          <rect x="-13" y="-17" width="26" height="34" rx="2" fill="#C8452B" filter="url(#hB-ink)"/>
+          <text x="0" y="-2" text-anchor="middle" font-family="Song Myung" font-size="12" fill="#F3E9DA">쌍</text>
+          <text x="0" y="12" text-anchor="middle" font-family="Song Myung" font-size="12" fill="#F3E9DA">검</text>
+        </g>
+      </svg>
+    </div>
+    <div style="font:12.5px/16px 'Nanum Myeongjo',serif;margin-top:5px;"><b>쌍검 손</b> — 교차한 두 자루 검과 붓 한 획의 베기</div>
+    <div style="display:flex;gap:16px;margin-top:10px;">
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="충격파 손"><use href="#hB-s1" x="2" y="6" width="160" height="120"/></svg>
+        <div style="font:12px/16px 'Nanum Myeongjo',serif;margin-top:4px;"><b>충격파 손</b> — 장풍 소용돌이</div>
+      </div>
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="삼지창 손"><use href="#hB-s2" x="2" y="6" width="160" height="120"/></svg>
+        <div style="font:12px/16px 'Nanum Myeongjo',serif;margin-top:4px;"><b>삼지창 손</b> — 세 갈래 날</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:12px;">
+      <span class="chip" style="background:#1A1714"></span><span class="chip" style="background:#4B4640"></span><span class="chip" style="background:#8C857B"></span><span class="chip" style="background:#EEE6D3"></span><span class="chip" style="background:#C8452B"></span>
+    </div>
+    <div style="margin-top:12px;font:700 11px/14px 'Nanum Myeongjo',serif;letter-spacing:0.16em;">묶이는 무기</div>
+    <div style="font:12.5px/17px 'Nanum Myeongjo',serif;margin-top:3px;color:#2A2622;">쌍검 손 · 베기 손 · 충격파 손 · 충격 타격 · 삼지창 손 · 바위 손 · 파편 비</div>
+  </div>
+  <div class="strip">
+    <span>게임 크기 40px</span>
+    <div style="display:flex;gap:20px;align-items:center;">
+      <svg width="60" height="40" role="img" aria-label="쌍검 손 (게임 크기)"><use href="#hB-hero"/></svg>
+      <svg width="56" height="40" role="img" aria-label="충격파 손 (게임 크기)"><use href="#hB-s1"/></svg>
+      <svg width="54" height="40" role="img" aria-label="삼지창 손 (게임 크기)"><use href="#hB-s2"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ===== C ===== -->
+<section style="width:384px;height:748px;position:relative;border-radius:8px;overflow:hidden;background:#F2E5C6;box-shadow:0 1px 3px rgba(0,0,0,.14);color:#3E2618;">
+  <svg aria-hidden="true" width="384" height="748" style="position:absolute;left:0;top:0">
+    <filter id="hC-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="21" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.42  0 0 0 0 0.25  0 0 0 0.9 -0.38"/>
+    </filter>
+    <rect width="384" height="692" filter="url(#hC-grain)" opacity="0.35"/>
+    <rect x="8" y="8" width="368" height="676" rx="4" fill="none" stroke="#4E3322" stroke-width="1"/>
+    <rect x="12" y="12" width="360" height="668" rx="3" fill="none" stroke="#C99A2E" stroke-width="1.6"/>
+    <path d="M12,40 C24,40 34,30 34,18 C34,14 30,12 26,14 C22,16 24,22 28,20" fill="none" stroke="#7B2D3B" stroke-width="1.2"/>
+    <path d="M372,40 C360,40 350,30 350,18 C350,14 354,12 358,14 C362,16 360,22 356,20" fill="none" stroke="#7B2D3B" stroke-width="1.2"/>
+    <circle cx="192" cy="12" r="3" fill="#7B2D3B"/><circle cx="182" cy="12" r="1.6" fill="#C99A2E"/><circle cx="202" cy="12" r="1.6" fill="#C99A2E"/>
+  </svg>
+  <div style="position:relative;padding:18px 20px 0;">
+    <div style="font:700 11px/16px 'Gowun Batang',serif;letter-spacing:0.16em;color:#6A2632;padding-left:24px;">C · 아르누보 장식화 <span style="font-family:'Italiana',serif;letter-spacing:0.12em;">ART NOUVEAU</span></div>
+    <div style="font:700 26px/34px 'Gowun Batang',serif;margin-top:4px;letter-spacing:0.04em;">원소 주술</div>
+    <div style="font:13px/18px 'Gowun Batang',serif;margin-top:4px;height:36px;color:#4A2E1E;">손끝에 깃든 불·얼음·어둠. 휘감는 곡선 테와 후광 원판, 가는 갈색 윤곽에 평면 채색.</div>
+    <div style="margin-top:10px;width:344px;height:232px;">
+      <svg width="344" height="232" role="img" aria-label="화염 손">
+        <path d="M4,230 L4,70 C4,32 70,4 172,4 C274,4 340,32 340,70 L340,230 Z" fill="#F6ECD3" stroke="#4E3322" stroke-width="1.2"/>
+        <path d="M9,230 L9,72 C9,38 72,9 172,9 C272,9 335,38 335,72 L335,230" fill="none" stroke="#C99A2E" stroke-width="1.4"/>
+        <use href="#hC-hero" x="22" y="10" width="300" height="220"/>
+      </svg>
+    </div>
+    <div style="font:12.5px/16px 'Gowun Batang',serif;margin-top:5px;"><b>화염 손</b> — 길고 우아한 손 위에 오른 불꽃, 장식 후광</div>
+    <div style="display:flex;gap:16px;margin-top:10px;">
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="얼음 손">
+          <rect x="0.5" y="0.5" width="163" height="131" rx="5" fill="#F6ECD3" stroke="#4E3322" stroke-width="1"/>
+          <use href="#hC-s1" x="16" y="2" width="132" height="128"/>
+        </svg>
+        <div style="font:12px/16px 'Gowun Batang',serif;margin-top:4px;"><b>얼음 손</b> — 손끝 얼음 결정</div>
+      </div>
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="블랙홀 손">
+          <rect x="0.5" y="0.5" width="163" height="131" rx="5" fill="#F6ECD3" stroke="#4E3322" stroke-width="1"/>
+          <use href="#hC-s2" x="16" y="2" width="132" height="128"/>
+        </svg>
+        <div style="font:12px/16px 'Gowun Batang',serif;margin-top:4px;"><b>블랙홀 손</b> — 검은 소용돌이</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:12px;">
+      <span class="chip" style="background:#C99A2E"></span><span class="chip" style="background:#8FA58A"></span><span class="chip" style="background:#7B2D3B"></span><span class="chip" style="background:#F6ECD3"></span><span class="chip" style="background:#4E3322"></span>
+    </div>
+    <div style="margin-top:12px;font:700 11px/14px 'Gowun Batang',serif;letter-spacing:0.14em;">묶이는 무기</div>
+    <div style="font:12.5px/17px 'Gowun Batang',serif;margin-top:3px;color:#4A2E1E;">화염 손 · 얼음 손 · 독 손 · 용암 손 · 점착 손 · 낙뢰 손 · 블랙홀 손 · 성광 투척 · 저격 손</div>
+  </div>
+  <div class="strip">
+    <span>게임 크기 40px</span>
+    <div style="display:flex;gap:20px;align-items:center;">
+      <svg width="52" height="40" role="img" aria-label="화염 손 (게임 크기)"><use href="#hC-hero"/></svg>
+      <svg width="40" height="40" role="img" aria-label="얼음 손 (게임 크기)"><use href="#hC-s1"/></svg>
+      <svg width="40" height="40" role="img" aria-label="블랙홀 손 (게임 크기)"><use href="#hC-s2"/></svg>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

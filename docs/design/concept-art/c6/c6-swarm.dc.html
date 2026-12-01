@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>떼 · 테마 셋</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&amp;family=Gowun+Batang:wght@400;700&amp;family=IM+Fell+English:ital@0;1&amp;family=Diphylleia&amp;family=UnifrakturMaguntia&amp;family=Do+Hyeon&amp;display=swap">
+<style>
+body{margin:0}
+.pn{position:absolute;top:112px;width:384px;height:748px;border-radius:8px;overflow:hidden}
+.strip{position:absolute;left:0;bottom:0;width:384px;height:56px;box-sizing:border-box;padding:0 14px 0 16px;background:#3A3B40;color:#E9E7E2;display:flex;align-items:center;justify-content:space-between;font:600 11px/1 'IBM Plex Sans KR',sans-serif;letter-spacing:.04em}
+.chip{width:28px;height:14px;border-radius:3px;display:inline-block}
+</style>
+</helmet>
+<div style="width:1280px;height:900px;position:relative;overflow:hidden;background:#F3F1EC;color:#1C1B19;font-family:'IBM Plex Sans KR',sans-serif;word-break:keep-all">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<!-- ===== A 박물학 도판 ===== -->
+<filter id="sA-paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3" seed="3" result="f"/><feColorMatrix in="f" values="0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .3 1.3 0 0 0 -.62" result="a"/><feTurbulence type="fractalNoise" baseFrequency=".01" numOctaves="3" seed="8" result="g"/><feColorMatrix in="g" values="0 0 0 0 .7 0 0 0 0 .56 0 0 0 0 .34 1.5 0 0 0 -.68" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="a"/></feMerge></filter>
+<filter id="sA-wc" x="-15%" y="-15%" width="130%" height="130%">
+<feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="7" result="t"/>
+<feDisplacementMap in="SourceGraphic" in2="t" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="2" result="g"/>
+<feColorMatrix in="g" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.9 1.25" result="ga"/>
+<feComposite in="d" in2="ga" operator="in" result="tex"/>
+<feMorphology in="d" operator="erode" radius="1.1" result="er"/>
+<feComposite in="d" in2="er" operator="out" result="edge"/>
+<feColorMatrix in="edge" values=".62 0 0 0 0 0 .62 0 0 0 0 0 .62 0 0 0 0 0 .7 0" result="edgeD"/>
+<feMerge><feMergeNode in="tex"/><feMergeNode in="edgeD"/></feMerge>
+</filter>
+<pattern id="sA-stip" width="3.2" height="3.2" patternUnits="userSpaceOnUse"><circle cx=".8" cy=".8" r=".38" fill="#2A2118"/><circle cx="2.4" cy="2.4" r=".32" fill="#2A2118"/></pattern>
+<g id="sA-bL">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#2A2118">
+<path d="M-13 -30L-31 -44M-19 -13L-43 -11M-15 3L-37 24" stroke-width="5.4"/>
+<path d="M-31 -44L-42 -63M-43 -11L-61 4M-37 24L-49 50" stroke-width="3.5"/>
+<path d="M-42 -63L-47 -80M-61 4L-71 19M-49 50L-55 73" stroke-width="2.6"/>
+<path d="M-7 -66Q-16 -84 -24 -96Q-31 -106 -40 -114" stroke-width="3"/>
+</g>
+<g opacity=".93" filter="url(#sA-wc)">
+<path d="M-13 -30L-31 -44M-19 -13L-43 -11M-15 3L-37 24" stroke="#C9742E" stroke-width="4.2"/>
+<path d="M-31 -44L-42 -63M-43 -11L-61 4M-37 24L-49 50" stroke="#C27030" stroke-width="2.4"/>
+<path d="M-42 -63L-47 -80M-61 4L-71 19M-49 50L-55 73" stroke="#B5662C" stroke-width="1.7" stroke-dasharray="3 .9"/>
+<path d="M-7 -66Q-16 -84 -24 -96Q-31 -106 -40 -114" stroke="#C27030" stroke-width="2" stroke-dasharray="5.2 1"/>
+</g>
+<path d="M-47 -80l-2.6 -3.4M-47 -80l1.4 -3.8M-71 19l-3.6 1.2M-71 19l-2 3.6M-55 73l-2.8 3.2M-55 73l1.2 4" stroke="#2A2118" stroke-width=".9"/>
+<path d="M-35.5 -50l-2.6 .6M-39 -57l-2.6 .4M-49 -6l1 2.6M-55 -1l1.2 2.6M-41 33l-2.6 .4M-45 41l-2.6 .2" stroke="#2A2118" stroke-width=".7"/>
+<path d="M-24 -42l2.4 -1M-38 -12l.4 -2.2M-30 16l2 -1.4" stroke="#FFF7E6" stroke-width=".9" stroke-opacity=".8"/>
+</g>
+<g filter="url(#sA-wc)" opacity=".93">
+<path d="M-1 -18Q-20 -22 -30 -12Q-35 10 -32 34Q-28 58 -3 73L-1 72Z" fill="#33406A"/>
+</g>
+<g filter="url(#sA-wc)"><ellipse cx="-19" cy="-5" rx="7.5" ry="4.6" transform="rotate(-12 -19 -5)" fill="#DB8430"/><ellipse cx="-15" cy="45" rx="8.5" ry="5.6" transform="rotate(22 -15 45)" fill="#DB8430"/></g>
+<path d="M-30 -12Q-35 10 -32 34Q-28 58 -3 73Q-22 56 -27.5 32Q-30.5 10 -27 -10Z" fill="url(#sA-stip)"/>
+<path d="M-25 -8Q-29.5 14 -26 36" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-opacity=".45" stroke-linecap="round"/>
+<g fill="none" stroke="#2A2118" stroke-linecap="round">
+<path d="M-1 -18Q-20 -22 -30 -12Q-35 10 -32 34Q-28 58 -3 73" stroke-width=".95"/>
+<path d="M-7 -15Q-8.5 30 -3.6 66M-13 -16.5Q-15.5 26 -8.5 61M-19 -16Q-22.5 22 -14.5 54M-25 -14Q-28.6 16 -21 45" stroke-width=".9" stroke-dasharray=".1 1.9"/>
+</g>
+<path d="M-15 -46Q-24 -44 -24 -34Q-23 -24 -14 -19L0 -17.4" fill="none" stroke="#2A2118" stroke-width=".95"/>
+<path d="M-24 -34Q-23 -24 -14 -19Q-19 -26 -20 -34Q-20 -40 -16 -45Q-24 -42 -24 -34Z" fill="url(#sA-stip)"/>
+<ellipse cx="-10.5" cy="-58" rx="2.8" ry="3.8" fill="#2A2118"/>
+
+<path d="M-4 -67Q-9 -74 -3 -80Q-4 -74 -.6 -69Z" fill="#6A3A1A" stroke="#2A2118" stroke-width=".7"/>
+<path d="M-9 -64l-5 -3.4l-1.6 1.4M-8 -50l-3 2" fill="none" stroke="#2A2118" stroke-width=".8"/>
+</g>
+
+<g id="sA-mL">
+<g filter="url(#sA-wc)" opacity=".93">
+<path d="M-5 -2Q-30 4 -48 18Q-54 34 -40 44Q-20 46 -6 22Z" fill="#D9925A"/>
+<path d="M-4 -16Q-26 -34 -62 -34Q-72 -33 -70 -25Q-62 -2 -44 12Q-24 10 -5 -2Z" fill="#D8B14E"/>
+</g>
+<g filter="url(#sA-wc)">
+<path d="M-62 -34Q-72 -33 -70 -25Q-62 -2 -44 12" fill="none" stroke="#7E5A2C" stroke-width="6" stroke-opacity=".8"/>
+<path d="M-15 -27Q-30 -20 -39 4" fill="none" stroke="#7A6A2C" stroke-width="4.5" stroke-opacity=".75"/>
+<circle cx="-34" cy="26" r="8.5" fill="#E7C255"/>
+<circle cx="-34" cy="26" r="6" fill="#2A2118"/>
+<circle cx="-34" cy="26" r="3.6" fill="#6A80A6"/>
+<circle cx="-35.2" cy="24.8" r="1.4" fill="#FFF7E6"/>
+<circle cx="-34" cy="-16" r="4.2" fill="#4A3A22"/>
+</g>
+<g fill="none" stroke="#2A2118" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-5 -2Q-30 4 -48 18Q-54 34 -40 44Q-20 46 -6 22" stroke-width=".85"/>
+<path d="M-4 -16Q-26 -34 -62 -34Q-72 -33 -70 -25Q-62 -2 -44 12Q-24 10 -5 -2" stroke-width=".9"/>
+<path d="M-6 -12L-64 -31M-6 -11L-68 -22M-6 -10L-60 -6M-6 -8L-48 7M-6 -6L-34 9M-6 4L-47 19M-6 6L-50 31M-6 8L-40 43M-6 10L-24 44" stroke-width=".4" stroke-opacity=".8"/>
+<path d="M-12 -24L-16 -19L-13.5 -14L-18 -9L-15 -3" stroke-width=".8"/>
+<path d="M-44 -30L-48 -24L-45 -18L-50 -11L-46 -5L-50 2" stroke-width=".7"/>
+<circle cx="-34" cy="-16" r="4.2" stroke-width=".7"/>
+<circle cx="-34" cy="26" r="8.5" stroke-width=".7"/>
+<path d="M-3 -21Q-10 -36 -22 -46" stroke="#2A2118" stroke-width="5" stroke-dasharray=".45 1.3" stroke-opacity=".7"/>
+<path d="M-3 -21Q-10 -36 -22 -46" stroke-width=".8"/>
+</g>
+<path d="M-62 -34Q-72 -33 -70 -25Q-66 -14 -60 -6Q-63 -18 -62 -34Z" fill="url(#sA-stip)"/>
+</g>
+
+<g id="sA-qL">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-3 -24L-18 -40L-30 -66L-34 -88M-4 -18L-30 -22L-56 -10L-70 6M-3 -12L-22 4L-40 34L-48 62" stroke="#2A2118" stroke-width="1.5"/>
+<path d="M-18 -40L-30 -66L-34 -88M-30 -22L-56 -10L-70 6M-22 4L-40 34L-48 62" stroke="#F7F0DE" stroke-width="1" stroke-dasharray="1.1 4.2"/>
+</g>
+<g filter="url(#sA-wc)" opacity=".93"><path d="M-3 -20Q-14 -16 -26 2Q-34 16 -30 23Q-24 20 -16 6Q-8 -6 -3 -12Z" fill="#B9C6CC" fill-opacity=".7"/></g>
+<g fill="none" stroke="#2A2118" stroke-linecap="round">
+<path d="M-3 -20Q-14 -16 -26 2Q-34 16 -30 23Q-24 20 -16 6Q-8 -6 -3 -12" stroke-width=".7"/>
+<path d="M-4 -17Q-16 -8 -28 16M-5 -15Q-14 -4 -22 14M-4 -16Q-18 -12 -27 4" stroke-width=".35"/>
+<path d="M-30 23Q-24 20 -16 6Q-8 -6 -3 -12" stroke-width="2.2" stroke-dasharray=".25 1.2" stroke-opacity=".6"/>
+<path d="M-2 -37Q-8 -50 -16 -66" stroke-width="6" stroke-dasharray=".3 2.8" stroke-opacity=".45"/>
+<path d="M-2 -37Q-8 -50 -16 -66" stroke-width=".8"/>
+<path d="M-2.4 -38L-3.4 -52" stroke-width="1.3"/>
+</g>
+</g>
+
+<!-- ===== B 고딕 종이 오리기 ===== -->
+<linearGradient id="sB-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A3866"/><stop offset="1" stop-color="#121935"/></linearGradient>
+<radialGradient id="sB-moon" cx=".42" cy=".4" r=".62"><stop offset="0" stop-color="#F6F0DA"/><stop offset=".8" stop-color="#E4DABA"/><stop offset="1" stop-color="#CFC39C"/></radialGradient>
+<filter id="sB-lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="2.2" dy="3.2" stdDeviation="2.2" flood-color="#04060E" flood-opacity=".7"/></filter>
+<filter id="sB-liftS" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1.4" dy="2" stdDeviation="1.4" flood-color="#04060E" flood-opacity=".6"/></filter>
+<filter id="sB-cut" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/><feFlood flood-color="#7A88BE"/><feComposite in2="d" operator="in" result="back"/><feGaussianBlur in="d" stdDeviation="2" result="b"/><feOffset in="b" dx="2.4" dy="3.4" result="o"/><feFlood flood-color="#03050C" flood-opacity=".75"/><feComposite in2="o" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="back"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<mask id="sB-crowMask" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="200"><rect width="300" height="200" fill="#FFFFFF"/>
+<g fill="#000000"><circle cx="92" cy="111" r="2.4"/><path d="M56 117.8L80 116.4L80 117.4L56 118.6Z"/>
+<ellipse cx="72" cy="70" rx="4.4" ry="1.7" transform="rotate(35 72 70)"/><ellipse cx="82" cy="77" rx="4.4" ry="1.7" transform="rotate(35 82 77)"/><ellipse cx="92" cy="84" rx="4.4" ry="1.7" transform="rotate(35 92 84)"/><ellipse cx="102" cy="91" rx="4" ry="1.6" transform="rotate(35 102 91)"/>
+<circle cx="60" cy="74" r="1.7"/><circle cx="70" cy="81" r="1.7"/><circle cx="80" cy="87" r="1.7"/><circle cx="90" cy="93" r="1.6"/>
+<ellipse cx="224" cy="60" rx="4.4" ry="1.7" transform="rotate(-35 224 60)"/><ellipse cx="212" cy="68" rx="4.4" ry="1.7" transform="rotate(-35 212 68)"/><ellipse cx="200" cy="76" rx="4.4" ry="1.7" transform="rotate(-35 200 76)"/><ellipse cx="188" cy="84" rx="4" ry="1.6" transform="rotate(-35 188 84)"/>
+<circle cx="232" cy="68" r="1.7"/><circle cx="220" cy="76" r="1.7"/><circle cx="208" cy="82" r="1.7"/><circle cx="196" cy="90" r="1.6"/>
+</g>
+<path d="M62 90Q68 85 75 87M80 98Q86 93 93 95M98 104Q104 99 111 101M228 74Q222 70 216 74M210 82Q204 78 198 82M192 90Q186 86 180 90M184 121L222 141M180 125L208 152M134 112l7 2.4M150 114l7 2.4" stroke="#000000" stroke-width="1.4" fill="none"/>
+</mask>
+<g id="sB-crowG" mask="url(#sB-crowMask)">
+<path d="M160 96Q192 62 226 46L284 22L262 40L290 36L264 48L288 52L262 57L280 67L256 63L266 79L246 69Q242 80 234 82Q230 76 222 78Q218 88 210 88Q206 82 198 86Q194 96 186 98Q182 92 174 96L166 104Z"/>
+<path d="M180 114L226 136L230 146L220 150L212 160L200 156L172 124Z"/>
+<path d="M118 98Q92 70 62 56L12 40L36 53L10 55L36 61L14 69L38 68L22 83L42 75L34 93L52 83Q56 94 62 97Q66 90 74 92Q78 102 84 104Q88 96 96 100Q100 108 108 110Q112 104 120 106L126 112Z"/>
+<path d="M92 112Q104 100 124 102Q150 104 170 106Q188 110 194 118Q188 130 170 130Q146 130 124 126Q104 124 92 112Z"/>
+<path d="M78 116Q80 104 94 103Q106 104 108 114Q104 124 92 125Q82 124 78 116Z"/>
+<path d="M81 108Q66 110 51 118Q66 121.5 82 121Z"/>
+<path d="M150 128L146 138L152 135L156 140L160 130Z"/>
+</g>
+<filter id="sB-tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 .7 0 0 0 0 .75 0 0 0 0 .9 1 0 0 0 -.5"/></filter>
+<path id="sB-miniCrow" d="M4 34L14 31Q20 26 28 27Q40 28 52 32L60 12Q66 2 80 0L72 8L84 4L76 12L88 10L78 18Q74 26 66 34L92 36Q100 40 94 44L84 42Q70 46 52 44Q38 44 26 40Q18 40 14 37Z"/>
+<path id="sB-miniBat" d="M50 16Q38 8 22 6Q12 6 2 14Q12 14 14 22Q22 18 26 26Q34 20 40 30Q45 24 48 28L46 20Q44 12 46 6Q48 9 50 11Q52 9 54 6Q56 12 54 20L52 28Q55 24 60 30Q66 20 74 26Q78 18 86 22Q88 14 98 14Q88 6 78 6Q62 8 50 16Z"/>
+<path id="sB-miniSwift" d="M50 10Q53 14 53 22Q52 30 51 34L54 42L50 38L46 42L49 34Q48 30 47 22Q47 14 50 10Z M48 19Q32 10 14 16Q6 20 0 30Q8 24 18 23Q34 22 48 26Z M52 19Q68 10 86 16Q94 20 100 30Q92 24 82 23Q66 22 52 26Z"/>
+
+<!-- ===== C 코덱스 ===== -->
+<filter id="sC-hide" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="4" seed="13" result="b"/><feColorMatrix in="b" values="0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .2 1.6 0 0 0 -.72" result="bl"/><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" result="f"/><feColorMatrix in="f" values="0 0 0 0 .98 0 0 0 0 .95 0 0 0 0 .88 1.2 0 0 0 -.6" result="w"/><feMerge><feMergeNode in="bl"/><feMergeNode in="w"/></feMerge></filter>
+<g id="sC-head" stroke="#1A120C" stroke-width="2.4" stroke-linejoin="round">
+<path d="M-4 -8Q-12 -26 -6 -40Q2 -28 5 -16Z" fill="#2FA39A"/>
+<path d="M2 -13Q1 -34 12 -44Q15 -30 12 -16Z" fill="#E8B630"/>
+<path d="M8 -15Q14 -32 28 -36Q26 -22 17 -14Z" fill="#2FA39A"/>
+<path d="M-7 -15H1V15H-7Z" fill="#2FA39A"/>
+<path d="M-7 -15H1V15H-7Z" fill="none" stroke-dasharray="3 3" stroke-width="1.2"/>
+<path d="M8 -1L40 -2Q34 8 26 12L8 4Z" fill="#7E1A16"/>
+<path d="M-2 13Q12 15 26 23Q35 27 41 22Q37 15 26 12L8 4Q2 4 -2 6Z"/>
+<path d="M-2 -14Q10 -21 26 -19Q38 -17 44 -11Q47 -16 49 -24Q57 -19 53 -8Q49 -2 40 -2L8 -1Q2 -2 -2 2Z"/>
+<path d="M30 -2L33 9L36 -2ZM20 -1.5L22.5 6L25 -1.5ZM25 12.5L27 4.5L30 13.5Z" fill="#FFF8E6" stroke-width="1.3"/>
+<path d="M14 4Q34 8 50 16L58 12M50 16L55 23" fill="none" stroke-width="4.2"/>
+<path d="M14 4Q34 8 50 16L58 12M50 16L55 23" fill="none" stroke="#C8322B" stroke-width="2"/>
+<path d="M12 -2.6Q28 -5 42 -4" fill="none" stroke="#E8B630" stroke-width="1.8"/>
+<circle cx="16" cy="-9" r="6" fill="#FFF8E6"/>
+<circle cx="18" cy="-9" r="3" fill="#1A120C" stroke="none"/>
+<path d="M5 -15Q14 -26 27 -17" fill="none" stroke-width="2.8"/>
+<path d="M50 -21Q53 -19 52 -14" fill="none" stroke-width="1.4"/>
+</g>
+<g id="sC-fish" stroke="#1A120C" stroke-width="2.4" stroke-linejoin="round">
+<path d="M58 22Q68 0 98 5Q92 14 96 24Z" fill="#E8B630"/>
+<path d="M66 10L70 21M76 5L78 21M87 4L87 22" fill="none" stroke-width="1.4"/>
+<path d="M70 78Q78 94 98 92Q94 84 94 76Z" fill="#E8B630"/>
+<path d="M80 80L82 90M88 79L90 91" fill="none" stroke-width="1.4"/>
+<path d="M116 44L140 24Q148 50 140 78L116 58Z" fill="#E8B630"/>
+<path d="M140 24L136 34L144 36L140 46L147 50L141 58L146 66L139 70L140 78" fill="none" stroke-width="1.4"/>
+<path d="M124 46L134 36M124 51L138 51M124 56L134 66" fill="none" stroke-width="1.4"/>
+<path d="M10 48Q16 20 56 18Q96 16 118 44L118 58Q100 84 60 84Q24 84 10 48Z" fill="#2FA39A"/>
+<path d="M13 58Q30 82 62 84Q100 84 118 58Q90 66 60 66Q32 66 13 58Z" fill="#C8322B"/>
+<path d="M52 34q5 5 10 0q5 5 10 0q5 5 10 0q5 5 10 0q5 5 10 0M56 44q5 5 10 0q5 5 10 0q5 5 10 0q5 5 10 0q5 5 10 0M60 54q5 5 10 0q5 5 10 0q5 5 10 0q5 5 10 0" fill="none" stroke-width="1.2"/>
+<path d="M66 70h4v-4h4v4h4v-4h4v4h4v-4h4v4h4v-4h4v4" fill="none" stroke="#E8B630" stroke-width="1.6"/>
+<path d="M42 26Q34 44 42 64" fill="none" stroke-width="2"/>
+<path d="M46 52Q58 46 68 56Q56 62 46 56Z" fill="#E8B630"/>
+<path d="M6 50Q4 62 16 67Q30 68 38 60L30 54Z" fill="#C8322B"/>
+<path d="M9 50L12 56L15 50L18 56L21 50L24 56L27 51Z" fill="#FFF8E6" stroke-width="1.2"/>
+<path d="M11 63L14 57L17 63L20 57L23 63L26 57L29 62Z" fill="#FFF8E6" stroke-width="1.2"/>
+<circle cx="28" cy="36" r="7" fill="#E8B630"/>
+<circle cx="26.5" cy="36" r="3.4" fill="#1A120C"/>
+<path d="M18 28Q28 20 38 28" fill="none" stroke-width="2.6"/>
+</g>
+<g id="sC-jellyG" stroke="#1A120C" stroke-linejoin="round">
+<g fill="none" stroke-linecap="round">
+<path d="M34 60Q22 80 32 92Q40 100 35 106Q30 108 29 102Q30 98 34 99M118 60Q130 80 120 92Q112 100 117 106Q122 108 123 102Q122 98 118 99M44 62Q38 84 46 98M108 62Q114 84 106 98" stroke-width="2"/>
+<path d="M58 62Q48 80 60 92Q70 104 60 116M94 62Q104 80 92 92Q82 104 92 116M76 62Q66 78 78 90Q88 102 76 116" stroke-width="9.5"/>
+<path d="M58 62Q48 80 60 92Q70 104 60 116M94 62Q104 80 92 92Q82 104 92 116M76 62Q66 78 78 90Q88 102 76 116" stroke="#C8322B" stroke-width="5.4"/>
+<path d="M58 62Q48 80 60 92Q70 104 60 116M94 62Q104 80 92 92Q82 104 92 116M76 62Q66 78 78 90Q88 102 76 116" stroke="#E8B630" stroke-width="2.4" stroke-dasharray=".1 6"/>
+</g>
+<path d="M30 58Q30 14 76 12Q122 14 122 58Q114 64 106 59Q98 66 90 60Q82 67 76 60Q70 67 62 60Q54 66 46 59Q38 64 30 58Z" stroke-width="2.6"/>
+<path d="M33 42Q76 32 119 42L121 52Q76 43 31 52Z" fill="#E8B630" stroke-width="2"/>
+<g fill="#C8322B" stroke-width="1.1"><rect x="38" y="42.8" width="6" height="5"/><rect x="50" y="41" width="6" height="5"/><rect x="62" y="40" width="6" height="5"/><rect x="74" y="39.8" width="6" height="5"/><rect x="86" y="40.1" width="6" height="5"/><rect x="98" y="41.1" width="6" height="5"/><rect x="110" y="42.9" width="6" height="5"/></g>
+<path d="M53 33V23H63V31H55V25H60V29M89 33V23H99V31H91V25H96V29" fill="none" stroke-width="1.8"/>
+<g fill="#FFF8E6" stroke-width="1"><circle cx="76" cy="22" r="2"/><circle cx="68" cy="17" r="1.6"/><circle cx="84" cy="17" r="1.6"/><circle cx="42" cy="36" r="1.6"/><circle cx="110" cy="36" r="1.6"/></g>
+<g fill="#1A120C" stroke="none"><circle cx="38" cy="60.5" r="1.5"/><circle cx="54" cy="62" r="1.5"/><circle cx="68" cy="63" r="1.5"/><circle cx="84" cy="63" r="1.5"/><circle cx="98" cy="62" r="1.5"/><circle cx="114" cy="60.5" r="1.5"/></g>
+</g>
+
+<!-- ===== 심볼: A 폭탄 딱정벌레 ===== -->
+<symbol id="sA-beetle" viewBox="-78 -120 156 200">
+<use href="#sA-bL"/>
+<use href="#sA-bL" transform="scale(-1 1)"/>
+<g filter="url(#sA-wc)" opacity=".93">
+<path d="M-15 -46Q-24 -44 -24 -34Q-23 -24 -14 -19Q0 -16 14 -19Q23 -24 24 -34Q24 -44 15 -46Q0 -49 -15 -46Z" fill="#D2762C"/>
+<path d="M-11 -47Q-13 -59 -8 -65Q0 -69 8 -65Q13 -59 11 -47Q0 -45 -11 -47Z" fill="#C46A28"/>
+</g>
+<g fill="none" stroke="#2A2118" stroke-linecap="round">
+<path d="M-11 -47Q-13 -59 -8 -65Q0 -69 8 -65Q13 -59 11 -47" stroke-width=".95"/>
+<path d="M15 -46Q0 -49 -15 -46" stroke-width=".95"/>
+<path d="M0 -46.5V-19.5" stroke-width=".6" stroke-dasharray="2 1.4"/>
+<path d="M0 -18V72.5" stroke-width="1"/>
+<path d="M-6 -64Q0 -66 6 -64" stroke-width=".6"/>
+</g>
+<path d="M-3 -18L3 -18L0 -13Z" fill="#2A2118"/>
+<path d="M-17 -43Q-21 -38 -20 -31M14 -44Q19 -42 20 -38" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<path d="M-5 -61Q-2 -65 3 -64" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+</symbol>
+
+<!-- ===== 심볼: A 독나방 ===== -->
+<symbol id="sA-moth" viewBox="-74 -50 148 98">
+<use href="#sA-mL"/>
+<use href="#sA-mL" transform="scale(-1 1)"/>
+<g filter="url(#sA-wc)" opacity=".93">
+<ellipse cx="0" cy="14" rx="4.6" ry="15" fill="#C9A14A"/>
+<ellipse cx="0" cy="-9" rx="5.8" ry="9" fill="#8A6A34"/>
+<circle cx="0" cy="-20.5" r="4" fill="#7A5A2C"/>
+</g>
+<g fill="none" stroke="#2A2118" stroke-linecap="round">
+<ellipse cx="0" cy="14" rx="4.6" ry="15" stroke-width=".8"/>
+<path d="M-4.3 6H4.3M-4.6 11H4.6M-4.6 16H4.6M-4.3 21H4.3M-3.6 26H3.6" stroke-width=".5"/>
+<ellipse cx="0" cy="-9" rx="5.8" ry="9" stroke-width=".8"/>
+<ellipse cx="0" cy="-9" rx="5.8" ry="9" stroke-width="2.6" stroke-dasharray=".3 1.1" stroke-opacity=".5"/>
+<circle cx="0" cy="-20.5" r="4" stroke-width=".8"/>
+</g>
+<circle cx="-2" cy="-21.5" r="1.3" fill="#2A2118"/><circle cx="2" cy="-21.5" r="1.3" fill="#2A2118"/>
+</symbol>
+
+<!-- ===== 심볼: A 모기 ===== -->
+<symbol id="sA-mosq" viewBox="-74 -92 148 158">
+<use href="#sA-qL"/>
+<use href="#sA-qL" transform="scale(-1 1)"/>
+<g filter="url(#sA-wc)" opacity=".93">
+<path d="M-4 -12Q-5 12 -2.4 34Q0 37 2.4 34Q5 12 4 -12Z" fill="#4A3E32"/>
+<ellipse cx="0" cy="-22" rx="6.6" ry="9.4" fill="#6B5A48"/>
+<circle cx="0" cy="-34" r="4.3" fill="#3E342A"/>
+</g>
+<g fill="#F7F0DE"><rect x="-4.2" y="-6" width="8.4" height="2" rx="1"/><rect x="-4.3" y="2" width="8.6" height="2" rx="1"/><rect x="-4" y="10" width="8" height="2" rx="1"/><rect x="-3.6" y="18" width="7.2" height="2" rx="1"/><rect x="-3" y="26" width="6" height="1.8" rx=".9"/></g>
+<g fill="none" stroke="#2A2118" stroke-linecap="round">
+<path d="M-4 -12Q-5 12 -2.4 34Q0 37 2.4 34Q5 12 4 -12" stroke-width=".8"/>
+<ellipse cx="0" cy="-22" rx="6.6" ry="9.4" stroke-width=".8"/>
+<circle cx="0" cy="-34" r="4.3" stroke-width=".8"/>
+<path d="M0 -38.4V-74" stroke-width="1.2"/>
+</g>
+<path d="M-3 -28Q-4.6 -22 -2 -15M3 -28Q4.6 -22 2 -15M0 -30V-16" fill="none" stroke="#F7F0DE" stroke-width=".9"/>
+<circle cx="-2.4" cy="-35" r="1.5" fill="#1A140E"/><circle cx="2.4" cy="-35" r="1.5" fill="#1A140E"/>
+</symbol>
+
+<!-- ===== 심볼: B 까마귀 떼 ===== -->
+<symbol id="sB-crow" viewBox="0 6 300 172">
+<g fill="#3C4A7C" filter="url(#sB-liftS)">
+<use href="#sB-crowG" transform="translate(8 10) scale(.3)"/>
+<use href="#sB-crowG" transform="translate(212 118) scale(.26)"/>
+<use href="#sB-crowG" transform="translate(236 6) scale(.2)"/>
+<use href="#sB-crowG" transform="translate(30 132) scale(.18)"/>
+</g>
+<g fill="#0C0E1B" filter="url(#sB-cut)"><use href="#sB-crowG"/></g>
+</symbol>
+
+<!-- ===== 심볼: B 박쥐 떼 ===== -->
+<symbol id="sB-bat" viewBox="0 2 164 120">
+<g fill="#3C4A7C" filter="url(#sB-liftS)">
+<use href="#sB-miniBat" transform="translate(8 92) scale(.3)"/>
+<use href="#sB-miniBat" transform="translate(120 6) scale(.28)"/>
+<use href="#sB-miniBat" transform="translate(128 98) scale(.22)"/>
+</g>
+<g filter="url(#sB-cut)">
+<g fill="#28325E">
+<path d="M74 50L58 42L40 31L14 27Q22 38 4 45Q22 52 12 70Q28 64 34 82Q50 72 70 84L74 70Z"/>
+<path d="M90 50L106 42L124 31L150 27Q142 38 160 45Q142 52 152 70Q136 64 130 82Q114 72 94 84L90 70Z"/>
+<path d="M74 72Q82 88 90 72L94 85Q82 93 70 85Z"/>
+</g>
+<g fill="none" stroke="#0C0E1B" stroke-linecap="round" stroke-linejoin="round">
+<path d="M74 50L58 42L40 31M90 50L106 42L124 31" stroke-width="3.4"/>
+<path d="M40 31L14 27M40 31L4 45M40 31L12 70M40 31L34 82M124 31L150 27M124 31L160 45M124 31L152 70M124 31L130 82" stroke-width="1.8"/>
+<path d="M40 31L36 23.5L38.6 21.6M124 31L128 23.5L125.4 21.6" stroke-width="2.2"/>
+<path d="M76 70L70 85M88 70L94 85" stroke-width="2.6"/>
+<path d="M70 85l-3 3M70 85l-1 4M70 85l2 3.4M94 85l3 3M94 85l1 4M94 85l-2 3.4" stroke-width="1.2"/>
+</g>
+<g fill="#0C0E1B">
+<path fill-rule="evenodd" d="M74 40Q71 30 69 18Q76 23 79 31Q82 29 85 31Q88 23 95 18Q93 30 90 40Q91 52 90 62Q88 76 82 78Q76 76 74 62Q73 52 74 40Z M76.2 36a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z M85 36a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z M81.3 41.4L82 37.4L82.7 41.4L82 42.6Z M78 51l2 2.6l2 -2.6l2 2.6l2 -2.6l-4 5.4Z M78 61l2 2.6l2 -2.6l2 2.6l2 -2.6l-4 5.4Z M72.4 26Q74 28 76 31L75.4 31.6Q73.6 29.4 72.4 26Z M91.6 26Q90 28 88 31L88.6 31.6Q90.4 29.4 91.6 26Z"/>
+</g>
+</g>
+</symbol>
+
+<!-- ===== 심볼: B 칼새 떼 ===== -->
+<symbol id="sB-swift" viewBox="0 0 164 120">
+<g fill="#3C4A7C" filter="url(#sB-liftS)">
+<use href="#sB-miniSwift" transform="translate(4 10) scale(.3) rotate(-18 50 25)"/>
+<use href="#sB-miniSwift" transform="translate(40 2) scale(.24) rotate(-8 50 25)"/>
+<use href="#sB-miniSwift" transform="translate(124 10) scale(.28) rotate(16 50 25)"/>
+<use href="#sB-miniSwift" transform="translate(128 92) scale(.3) rotate(24 50 25)"/>
+<use href="#sB-miniSwift" transform="translate(8 92) scale(.26) rotate(-26 50 25)"/>
+</g>
+<g fill="#0C0E1B" filter="url(#sB-cut)">
+<path fill-rule="evenodd" d="M82 32Q89 39 89 54Q88 68 85 77L91 94L82 86L73 94L79 77Q76 68 75 54Q75 39 82 32Z M78.4 41a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0Z M83 41a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0Z M80 57l2 2.4l2 -2.4l-2 4.4Z M80 65l2 2.4l2 -2.4l-2 4.4Z"/>
+<path fill-rule="evenodd" d="M77 47Q52 30 30 38Q14 44 14 84Q24 66 38 61Q58 56 77 62Z M70 52Q48 42 30 52L30.6 53.4Q48 45 70 53.6Z M64 57.5L42 59.6L42.2 61L64 59Z M30 60Q24 66 21 74L20 73.4Q22.6 65 29 59.4Z"/>
+<path fill-rule="evenodd" d="M87 47Q112 30 134 38Q150 44 150 84Q140 66 126 61Q106 56 87 62Z M94 52Q116 42 134 52L133.4 53.4Q116 45 94 53.6Z M100 57.5L122 59.6L121.8 61L100 59Z M134 60Q140 66 143 74L144 73.4Q141.4 65 135 59.4Z"/>
+</g>
+</symbol>
+
+<!-- ===== 심볼: C 뱀 떼 ===== -->
+<symbol id="sC-snake" viewBox="-16 -12 316 216">
+<g fill="none" stroke-linecap="round">
+<path d="M296 190C250 198 220 172 180 184S110 198 70 174S30 124 14 108" stroke="#1A120C" stroke-width="17"/>
+<path d="M296 190C250 198 220 172 180 184S110 198 70 174S30 124 14 108" stroke="#2FA39A" stroke-width="12"/>
+<path d="M296 190C250 198 220 172 180 184S110 198 70 174S30 124 14 108" stroke="#1A120C" stroke-width="12" stroke-dasharray="2.2 7.8" stroke-linecap="butt"/>
+<path d="M296 190C250 198 220 172 180 184S110 198 70 174S30 124 14 108" stroke="#E8B630" stroke-width="3.4" stroke-dasharray=".1 9.9" stroke-dashoffset="-5"/>
+<path d="M150 10C124 16 126 40 98 48S62 34 50 16" stroke="#1A120C" stroke-width="16"/>
+<path d="M150 10C124 16 126 40 98 48S62 34 50 16" stroke="#E8B630" stroke-width="11"/>
+<path d="M150 10C124 16 126 40 98 48S62 34 50 16" stroke="#C8322B" stroke-width="11" stroke-dasharray="3 6" stroke-linecap="butt"/>
+<path d="M150 10C124 16 126 40 98 48S62 34 50 16" stroke="#1A120C" stroke-width="11" stroke-dasharray="1 2 1 5" stroke-dashoffset=".5" stroke-linecap="butt"/>
+</g>
+<use href="#sC-head" fill="#2FA39A" transform="translate(14 108) rotate(-135) scale(.5 -.5)"/>
+<use href="#sC-head" fill="#E8B630" transform="translate(50 16) rotate(-123.7) scale(.44 -.44)"/>
+<g fill="none">
+<path d="M40 176C24 140 62 116 104 128S166 172 206 150S240 92 206 80S166 58 196 48" stroke="#1A120C" stroke-width="30"/>
+<path d="M40 176C24 140 62 116 104 128S166 172 206 150S240 92 206 80S166 58 196 48" stroke="#C8322B" stroke-width="24"/>
+<path d="M40 176C24 140 62 116 104 128S166 172 206 150S240 92 206 80S166 58 196 48" stroke="#E8B630" stroke-width="24" stroke-dasharray="6 10"/>
+<path d="M40 176C24 140 62 116 104 128S166 172 206 150S240 92 206 80S166 58 196 48" stroke="#1A120C" stroke-width="24" stroke-dasharray="1.2 4.8 1.2 8.8" stroke-dashoffset=".6"/>
+<path d="M40 176C24 140 62 116 104 128S166 172 206 150S240 92 206 80S166 58 196 48" stroke="#1A120C" stroke-width="6" stroke-linecap="round" stroke-dasharray=".1 15.9" stroke-dashoffset="-11"/>
+<path d="M40 176C24 140 62 116 104 128S166 172 206 150S240 92 206 80S166 58 196 48" stroke="#FFF8E6" stroke-width="2" stroke-linecap="round" stroke-dasharray=".1 15.9" stroke-dashoffset="-11"/>
+</g>
+<g stroke="#1A120C" stroke-width="2.4" fill="#E8B630">
+<ellipse cx="42" cy="180.6" rx="10" ry="4.6" transform="rotate(-24 42 180.6)"/>
+<ellipse cx="44.6" cy="186.4" rx="9" ry="4.2" transform="rotate(-24 44.6 186.4)"/>
+<ellipse cx="47" cy="191.8" rx="7.6" ry="3.8" transform="rotate(-24 47 191.8)"/>
+<ellipse cx="49.2" cy="196.6" rx="5.8" ry="3.2" transform="rotate(-24 49.2 196.6)"/>
+</g>
+<use href="#sC-head" fill="#C8322B" transform="translate(196 48) rotate(-18.4) scale(.95)"/>
+</symbol>
+
+<!-- ===== 심볼: C 피라냐 떼 ===== -->
+<symbol id="sC-pira" viewBox="2 0 160 128">
+<use href="#sC-fish" transform="translate(70 4) scale(.6)"/>
+<use href="#sC-fish" transform="translate(4 30) scale(1.04)"/>
+</symbol>
+
+<!-- ===== 심볼: C 해파리 떼 ===== -->
+<symbol id="sC-jelly" viewBox="18 2 140 126">
+<use href="#sC-jellyG" fill="#E8B630" transform="translate(96 0) scale(.46)"/>
+<use href="#sC-jellyG" fill="#2FA39A" transform="translate(0 6)"/>
+</symbol>
+</defs>
+</svg>
+
+<!-- ===== 머리 ===== -->
+<div style="position:absolute;left:40px;top:16px;width:1200px;height:80px">
+<div style="font-size:12px;font-weight:700;letter-spacing:.08em;line-height:16px;color:#5E5A52">갈래 · 12-01 무기 테마</div>
+<div style="font-size:32px;font-weight:700;line-height:38px;margin-top:2px">떼 14종</div>
+<div style="font-size:14px;line-height:20px;color:#45413A;margin-top:2px">작은 것 수십 마리가 한 구름으로 몰려간다 — 덮어쓴 적을 조금씩 갉아 먹는다.</div>
+<div style="position:absolute;right:0;top:0;font-size:12px;font-weight:600;letter-spacing:.06em;color:#5E5A52">A · B · C 그림체가 서로 다르게</div>
+</div>
+
+<!-- ===== 패널 A: 박물학 도판 ===== -->
+<section class="pn" style="left:40px;background:#F3EAD3">
+<svg aria-hidden="true" width="384" height="748" style="position:absolute;left:0;top:0">
+<rect width="384" height="748" fill="#F3EAD3"/>
+<rect width="384" height="748" filter="url(#sA-paper)" opacity=".45"/>
+<rect x="10.5" y="10.5" width="363" height="671" fill="none" stroke="#5A4A36" stroke-width="1"/>
+<rect x="14.5" y="14.5" width="355" height="663" fill="none" stroke="#5A4A36" stroke-width=".5"/>
+</svg>
+<div style="position:relative;padding:20px 20px 0">
+<div style="font:700 11.5px/16px 'Gowun Batang',serif;letter-spacing:.2em;color:#3A2E22">A · 박물학 도판 <span style="font-family:'IM Fell English',serif;font-style:italic;font-weight:400;font-size:13px;letter-spacing:.04em">Plate VII</span></div>
+<div style="margin-top:6px;font:700 27px/32px 'Gowun Batang',serif;color:#2A2118;letter-spacing:.02em">곤충 표본</div>
+<div style="margin-top:6px;height:38px;font:400 13px/19px 'Gowun Batang',serif;color:#3A2E22">핀에 꽂아 좌우 대칭으로 편 표본. 가는 펜 선과 점묘, 번진 수채, 번호 꼬리표.</div>
+<svg role="img" aria-label="폭탄 딱정벌레" width="344" height="232" viewBox="0 0 344 232" style="display:block;margin-top:10px">
+<rect width="344" height="232" fill="#FBF6E8"/>
+<rect x="6.5" y="6.5" width="331" height="219" fill="none" stroke="#5A4A36" stroke-width=".8"/>
+<rect x="9.5" y="9.5" width="325" height="213" fill="none" stroke="#5A4A36" stroke-width=".4"/>
+<use href="#sA-beetle" x="28" y="12" width="166" height="213"/>
+<ellipse cx="128" cy="138.4" rx="3.6" ry="1.4" fill="#2A2118" opacity=".28"/>
+<circle cx="123.8" cy="135.4" r="3.1" fill="#1E1A16"/><circle cx="122.8" cy="134.3" r=".9" fill="#FFFFFF"/>
+<g font-family="'Gowun Batang',serif" fill="#3A2E22">
+<text x="326" y="26" text-anchor="end" font-size="10.5" letter-spacing=".1em">도판 Ⅶ</text>
+<text x="20" y="214" font-size="11" font-style="italic">그림 1</text>
+</g>
+<g transform="translate(214 96)">
+<rect width="112" height="56" fill="#FFFDF6" stroke="#5A4A36" stroke-width=".8"/>
+<rect x="3" y="3" width="106" height="50" fill="none" stroke="#5A4A36" stroke-width=".35"/>
+<text x="9" y="19" font-family="'Gowun Batang',serif" font-size="12" font-weight="700" fill="#2A2118">폭탄딱정벌레</text>
+<text x="9" y="33" font-family="'Gowun Batang',serif" font-size="9.5" fill="#3A2E22">등면 · 실물의 세 배</text>
+<text x="9" y="46" font-family="'Gowun Batang',serif" font-size="9.5" fill="#3A2E22">채집 번호 017</text>
+</g>
+<path d="M120 135L214 118" stroke="#5A4A36" stroke-width=".5" stroke-dasharray="2 2"/>
+<g stroke="#3A2E22" fill="none"><path d="M232 176H292" stroke-width="1"/><path d="M232 172V180M262 174V178M292 172V180" stroke-width=".8"/></g>
+<text x="262" y="193" text-anchor="middle" font-family="'Gowun Batang',serif" font-size="9.5" fill="#3A2E22">10 mm</text>
+</svg>
+<div style="margin-top:6px;font:700 13px/18px 'Gowun Batang',serif;color:#2A2118">폭탄 딱정벌레 — 등면, 다리 펴 핀 꽂음</div>
+<div style="margin-top:12px;display:flex;gap:16px">
+<div style="width:164px">
+<svg role="img" aria-label="독나방" width="164" height="132" viewBox="0 0 164 132" style="display:block">
+<rect width="164" height="132" fill="#FBF6E8"/>
+<rect x="4.5" y="4.5" width="155" height="123" fill="none" stroke="#5A4A36" stroke-width=".7"/>
+<use href="#sA-moth" x="8" y="14" width="148" height="98"/>
+<ellipse cx="84.6" cy="57.6" rx="3" ry="1.2" fill="#2A2118" opacity=".28"/>
+<circle cx="82" cy="55" r="2.6" fill="#1E1A16"/><circle cx="81.2" cy="54.2" r=".8" fill="#FFFFFF"/>
+<text x="12" y="122" font-family="'Gowun Batang',serif" font-size="10" font-style="italic" fill="#3A2E22">그림 2</text>
+</svg>
+<div style="margin-top:5px;font:700 12px/17px 'Gowun Batang',serif;color:#2A2118">독나방 — 눈알 무늬 뒷날개</div>
+</div>
+<div style="width:164px">
+<svg role="img" aria-label="모기" width="164" height="132" viewBox="0 0 164 132" style="display:block">
+<rect width="164" height="132" fill="#FBF6E8"/>
+<rect x="4.5" y="4.5" width="155" height="123" fill="none" stroke="#5A4A36" stroke-width=".7"/>
+<use href="#sA-mosq" x="28" y="6" width="108" height="116"/>
+<ellipse cx="84.4" cy="60.6" rx="2.6" ry="1.1" fill="#2A2118" opacity=".28"/>
+<circle cx="82" cy="58.4" r="2.3" fill="#1E1A16"/><circle cx="81.3" cy="57.7" r=".7" fill="#FFFFFF"/>
+<text x="12" y="122" font-family="'Gowun Batang',serif" font-size="10" font-style="italic" fill="#3A2E22">그림 3</text>
+</svg>
+<div style="margin-top:5px;font:700 12px/17px 'Gowun Batang',serif;color:#2A2118">모기 — 흰 띠 다리, 깃털 더듬이</div>
+</div>
+</div>
+<div style="margin-top:12px;display:flex;align-items:center;gap:6px">
+<span style="font:700 11px/14px 'Gowun Batang',serif;color:#3A2E22;margin-right:4px">색</span>
+<span class="chip" style="background:#FBF6E8;box-shadow:inset 0 0 0 1px #5A4A36"></span><span class="chip" style="background:#2A2118"></span><span class="chip" style="background:#33406A"></span><span class="chip" style="background:#DB8430"></span><span class="chip" style="background:#D8B14E"></span>
+</div>
+<div style="margin-top:12px;font:700 11px/15px 'Gowun Batang',serif;letter-spacing:.14em;color:#3A2E22">묶이는 무기</div>
+<div style="margin-top:3px;font:400 12.5px/18px 'Gowun Batang',serif;color:#2A2118">폭탄 딱정벌레 · 불딱정벌레 · 독나방 떼 · 모기 떼 · 쇠파리 떼 · 개미 떼 · 거미 떼</div>
+</div>
+<div class="strip"><span>게임 크기 40px</span><div style="display:flex;align-items:center;gap:14px">
+<svg role="img" aria-label="폭탄 딱정벌레 40px" width="31" height="40" viewBox="0 0 31 40"><use href="#sA-beetle" width="31" height="40"/></svg>
+<svg role="img" aria-label="독나방 40px" width="60" height="40" viewBox="0 0 60 40"><use href="#sA-moth" width="60" height="40"/></svg>
+<svg role="img" aria-label="모기 40px" width="37" height="40" viewBox="0 0 37 40"><use href="#sA-mosq" width="37" height="40"/></svg>
+</div></div>
+</section>
+
+<!-- ===== 패널 B: 고딕 종이 오리기 ===== -->
+<section class="pn" style="left:448px;background:#1B2442">
+<svg aria-hidden="true" width="384" height="748" style="position:absolute;left:0;top:0">
+<rect width="384" height="748" fill="url(#sB-sky)"/>
+<rect width="384" height="748" filter="url(#sB-tex)" opacity=".16"/>
+<circle cx="336" cy="50" r="30" fill="#E4DABA" filter="url(#sB-liftS)"/>
+<circle cx="324" cy="44" r="27" fill="#1F2A50"/>
+<path d="M12 690V20Q12 12 20 12H364Q372 12 372 20V690" fill="none" stroke="#3C4A7C" stroke-width="1.2"/>
+<g fill="#3C4A7C"><circle cx="20" cy="20" r="2.4"/><circle cx="364" cy="20" r="2.4"/></g>
+</svg>
+<div style="position:relative;padding:20px 20px 0">
+<div style="font:600 11.5px/16px 'IBM Plex Sans KR',sans-serif;letter-spacing:.18em;color:#D9D2BC">B · 고딕 종이 오리기 <span style="font-family:'UnifrakturMaguntia',serif;font-weight:400;font-size:14px;letter-spacing:.04em">Scherenschnitt</span></div>
+<div style="margin-top:6px;font:400 28px/32px 'Diphylleia',serif;color:#F1EAD2;letter-spacing:.04em">밤의 날개</div>
+<div style="margin-top:6px;height:38px;font:400 13px/19px 'IBM Plex Sans KR',sans-serif;color:#D9D2BC">겹겹이 오린 종이 실루엣. 남색 달빛 바탕, 종이 층마다 지는 그림자, 깃 사이 칼집.</div>
+<svg role="img" aria-label="까마귀 떼" width="344" height="232" viewBox="0 0 344 232" style="display:block;margin-top:10px">
+<rect width="344" height="232" fill="url(#sB-sky)"/>
+<rect width="344" height="232" filter="url(#sB-tex)" opacity=".18"/>
+<circle cx="214" cy="100" r="82" fill="#33427A" opacity=".55"/>
+<circle cx="214" cy="100" r="66" fill="url(#sB-moon)" filter="url(#sB-liftS)"/>
+<use href="#sB-crow" x="20" y="24" width="304" height="174"/>
+<path fill-rule="evenodd" fill="#0A0C18" filter="url(#sB-lift)" d="M0 0H344V232H0Z M16 226V100Q16 34 172 10Q328 34 328 100V226Z M24 22a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0Z M32 22a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0Z M28 18a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0Z M28 26a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0Z M307.6 22a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0Z M315.6 22a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0Z M311.6 18a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0Z M311.6 26a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0Z M60 30Q66 34 70 30Q66 38 60 30Z M284 30Q278 34 274 30Q278 38 284 30Z"/>
+</svg>
+<div style="margin-top:6px;font:600 13px/18px 'IBM Plex Sans KR',sans-serif;color:#F1EAD2">까마귀 떼 — 날개 편 큰 까마귀와 뒤 겹의 무리</div>
+<div style="margin-top:12px;display:flex;gap:16px">
+<div style="width:164px">
+<svg role="img" aria-label="박쥐 떼" width="164" height="132" viewBox="0 0 164 132" style="display:block">
+<rect width="164" height="132" fill="url(#sB-sky)"/>
+<circle cx="82" cy="58" r="44" fill="#33427A" opacity=".6"/>
+<circle cx="82" cy="58" r="34" fill="url(#sB-moon)" filter="url(#sB-liftS)"/>
+<use href="#sB-bat" x="4" y="6" width="156" height="114"/>
+<path fill-rule="evenodd" fill="#0A0C18" filter="url(#sB-lift)" d="M0 0H164V132H0Z M10 126V60Q10 24 82 8Q154 24 154 60V126Z"/>
+</svg>
+<div style="margin-top:5px;font:600 12px/17px 'IBM Plex Sans KR',sans-serif;color:#F1EAD2">박쥐 떼 — 손가락뼈 날개막</div>
+</div>
+<div style="width:164px">
+<svg role="img" aria-label="칼새 떼" width="164" height="132" viewBox="0 0 164 132" style="display:block">
+<rect width="164" height="132" fill="url(#sB-sky)"/>
+<circle cx="82" cy="60" r="44" fill="#33427A" opacity=".6"/>
+<circle cx="82" cy="60" r="34" fill="url(#sB-moon)" filter="url(#sB-liftS)"/>
+<use href="#sB-swift" x="4" y="8" width="156" height="114"/>
+<path fill-rule="evenodd" fill="#0A0C18" filter="url(#sB-lift)" d="M0 0H164V132H0Z M10 126V60Q10 24 82 8Q154 24 154 60V126Z"/>
+</svg>
+<div style="margin-top:5px;font:600 12px/17px 'IBM Plex Sans KR',sans-serif;color:#F1EAD2">칼새 떼 — 낫 모양 날개 편대</div>
+</div>
+</div>
+<div style="margin-top:12px;display:flex;align-items:center;gap:6px">
+<span style="font:600 11px/14px 'IBM Plex Sans KR',sans-serif;color:#D9D2BC;margin-right:4px">색</span>
+<span class="chip" style="background:#0C0E1B;box-shadow:inset 0 0 0 1px #5A6AA0"></span><span class="chip" style="background:#121935;box-shadow:inset 0 0 0 1px #5A6AA0"></span><span class="chip" style="background:#2A3866"></span><span class="chip" style="background:#3C4A7C"></span><span class="chip" style="background:#E8E0C4"></span>
+</div>
+<div style="margin-top:12px;font:600 11px/15px 'IBM Plex Sans KR',sans-serif;letter-spacing:.14em;color:#D9D2BC">묶이는 무기</div>
+<div style="margin-top:3px;font:400 12.5px/18px 'IBM Plex Sans KR',sans-serif;color:#F1EAD2">까마귀 떼 · 박쥐 떼 · 칼새 떼</div>
+</div>
+<div class="strip"><span>게임 크기 40px</span><div style="display:flex;align-items:center;gap:12px">
+<svg role="img" aria-label="까마귀 떼 40px" width="70" height="40" viewBox="0 0 70 40"><use href="#sB-crow" width="70" height="40"/></svg>
+<svg role="img" aria-label="박쥐 떼 40px" width="55" height="40" viewBox="0 0 55 40"><use href="#sB-bat" width="55" height="40"/></svg>
+<svg role="img" aria-label="칼새 떼 40px" width="55" height="40" viewBox="0 0 55 40"><use href="#sB-swift" width="55" height="40"/></svg>
+</div></div>
+</section>
+
+<!-- ===== 패널 C: 코덱스 ===== -->
+<section class="pn" style="left:856px;background:#E5D2AB">
+<svg aria-hidden="true" width="384" height="748" style="position:absolute;left:0;top:0">
+<rect width="384" height="748" fill="#E5D2AB"/>
+<rect width="384" height="748" filter="url(#sC-hide)" opacity=".5"/>
+<path d="M8 8H376V684H8Z" fill="none" stroke="#B8322A" stroke-width="2.4"/>
+<path d="M12.5 12.5H371.5V679.5H12.5Z" fill="none" stroke="#B8322A" stroke-width=".9"/>
+</svg>
+<div style="position:relative;padding:20px 20px 0">
+<div style="font:700 11.5px/16px 'IBM Plex Sans KR',sans-serif;letter-spacing:.16em;color:#2A1A12">C · 메소아메리카 코덱스 <span style="font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:13px;letter-spacing:.12em">CODEX</span></div>
+<div style="margin-top:6px;font:400 30px/32px 'Do Hyeon',sans-serif;color:#7E1A16;letter-spacing:.02em">물과 뱀</div>
+<div style="margin-top:6px;height:38px;font:600 13px/19px 'IBM Plex Sans KR',sans-serif;color:#2A1A12">사슴 가죽 위 굵은 검은 테와 청록·적·황 평면 채색. 띠 무늬, 계단 문양, 깃 장식 머리.</div>
+<svg role="img" aria-label="뱀 떼" width="344" height="232" viewBox="0 0 344 232" style="display:block;margin-top:10px">
+<rect width="344" height="232" fill="#F2E6C8"/>
+<rect width="344" height="232" filter="url(#sC-hide)" opacity=".3"/>
+<rect x="2.5" y="2.5" width="339" height="227" fill="none" stroke="#B8322A" stroke-width="3"/>
+<rect x="8.5" y="8.5" width="327" height="215" fill="none" stroke="#B8322A" stroke-width="1"/>
+<use href="#sC-snake" x="14" y="10" width="316" height="216"/>
+</svg>
+<div style="margin-top:6px;font:700 13px/18px 'IBM Plex Sans KR',sans-serif;color:#2A1A12">뱀 떼 — 깃 장식 방울뱀과 따라붙는 두 마리</div>
+<div style="margin-top:12px;display:flex;gap:16px">
+<div style="width:164px">
+<svg role="img" aria-label="피라냐 떼" width="164" height="132" viewBox="0 0 164 132" style="display:block">
+<rect width="164" height="132" fill="#F2E6C8"/>
+<rect x="2" y="2" width="160" height="128" fill="none" stroke="#B8322A" stroke-width="2.6"/>
+<rect x="6.5" y="6.5" width="151" height="119" fill="none" stroke="#B8322A" stroke-width=".9"/>
+<use href="#sC-pira" x="10" y="10" width="144" height="115"/>
+</svg>
+<div style="margin-top:5px;font:700 12px/17px 'IBM Plex Sans KR',sans-serif;color:#2A1A12">피라냐 떼 — 톱니 이빨</div>
+</div>
+<div style="width:164px">
+<svg role="img" aria-label="해파리 떼" width="164" height="132" viewBox="0 0 164 132" style="display:block">
+<rect width="164" height="132" fill="#F2E6C8"/>
+<rect x="2" y="2" width="160" height="128" fill="none" stroke="#B8322A" stroke-width="2.6"/>
+<rect x="6.5" y="6.5" width="151" height="119" fill="none" stroke="#B8322A" stroke-width=".9"/>
+<use href="#sC-jelly" x="16" y="8" width="132" height="118"/>
+</svg>
+<div style="margin-top:5px;font:700 12px/17px 'IBM Plex Sans KR',sans-serif;color:#2A1A12">해파리 떼 — 계단 문양 갓</div>
+</div>
+</div>
+<div style="margin-top:12px;display:flex;align-items:center;gap:6px">
+<span style="font:700 11px/14px 'IBM Plex Sans KR',sans-serif;color:#2A1A12;margin-right:4px">색</span>
+<span class="chip" style="background:#2FA39A"></span><span class="chip" style="background:#C8322B"></span><span class="chip" style="background:#E8B630"></span><span class="chip" style="background:#1A120C"></span><span class="chip" style="background:#F2E6C8;box-shadow:inset 0 0 0 1px #7E1A16"></span>
+</div>
+<div style="margin-top:12px;font:700 11px/15px 'IBM Plex Sans KR',sans-serif;letter-spacing:.12em;color:#2A1A12">묶이는 무기</div>
+<div style="margin-top:3px;font:600 12.5px/18px 'IBM Plex Sans KR',sans-serif;color:#2A1A12">뱀 떼 · 피라냐 떼 · 해파리 떼 · 메뚜기 떼</div>
+</div>
+<div class="strip"><span>게임 크기 40px</span><div style="display:flex;align-items:center;gap:12px">
+<svg role="img" aria-label="뱀 떼 40px" width="59" height="40" viewBox="0 0 59 40"><use href="#sC-snake" width="59" height="40"/></svg>
+<svg role="img" aria-label="피라냐 떼 40px" width="50" height="40" viewBox="0 0 50 40"><use href="#sC-pira" width="50" height="40"/></svg>
+<svg role="img" aria-label="해파리 떼 40px" width="44" height="40" viewBox="0 0 44 40"><use href="#sC-jelly" width="44" height="40"/></svg>
+</div></div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

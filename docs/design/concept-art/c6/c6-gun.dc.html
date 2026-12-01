@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>총 · 테마 셋</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;family=Nanum+Myeongjo:wght@400;700;800&amp;family=IM+Fell+English:ital@0;1&amp;family=Do+Hyeon&amp;family=Righteous&amp;display=swap">
+<style>
+body{margin:0}
+.chip{display:inline-block;width:28px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.strip{position:absolute;left:0;right:0;bottom:0;height:56px;background:#3A3B40;color:#E9E7E2;display:flex;align-items:center;justify-content:space-between;padding:0 20px;box-sizing:border-box;font:600 11px/1 'IBM Plex Sans KR',sans-serif;letter-spacing:.04em}
+</style>
+</helmet>
+<div style="width:1280px;height:900px;position:relative;overflow:hidden;background:#F3F1EC;color:#1C1B19;font-family:'IBM Plex Sans KR',sans-serif;">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <!-- ===== A: 제품 렌더 ===== -->
+  <linearGradient id="gA-poly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55595E"/><stop offset="0.12" stop-color="#3B3E42"/><stop offset="0.55" stop-color="#242629"/><stop offset="1" stop-color="#121314"/></linearGradient>
+  <linearGradient id="gA-alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#727880"/><stop offset="0.14" stop-color="#4C5055"/><stop offset="0.6" stop-color="#2D3034"/><stop offset="1" stop-color="#18191B"/></linearGradient>
+  <linearGradient id="gA-tan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8C19B"/><stop offset="0.16" stop-color="#C1A67C"/><stop offset="0.65" stop-color="#9C8260"/><stop offset="1" stop-color="#6C583F"/></linearGradient>
+  <linearGradient id="gA-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34383C"/><stop offset="0.22" stop-color="#9BA1A7"/><stop offset="0.36" stop-color="#5E6369"/><stop offset="0.8" stop-color="#2A2D30"/><stop offset="1" stop-color="#18191B"/></linearGradient>
+  <linearGradient id="gA-tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2D30"/><stop offset="0.2" stop-color="#7C8288"/><stop offset="0.34" stop-color="#474B50"/><stop offset="0.85" stop-color="#1D1E20"/><stop offset="1" stop-color="#121314"/></linearGradient>
+  <linearGradient id="gA-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFD38A"/><stop offset="0.4" stop-color="#B58E3E"/><stop offset="1" stop-color="#6E5220"/></linearGradient>
+  <linearGradient id="gA-shell" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3F4330"/><stop offset="0.35" stop-color="#7C8160"/><stop offset="1" stop-color="#444834"/></linearGradient>
+  <linearGradient id="gA-lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8643A"/><stop offset="0.5" stop-color="#3B6A86"/><stop offset="1" stop-color="#1A2A36"/></linearGradient>
+  <pattern id="gA-rail" width="5" height="5" patternUnits="userSpaceOnUse"><rect x="0" y="0" width="3.2" height="5" fill="#4A4E53"/><rect x="0" y="0" width="3.2" height="0.8" fill="#8C9298"/><rect x="3.2" y="0" width="1.8" height="5" fill="#1A1B1D"/></pattern>
+  <pattern id="gA-stip" width="2.2" height="2.2" patternUnits="userSpaceOnUse"><circle cx="0.6" cy="0.6" r="0.45" fill="#000" opacity="0.55"/><circle cx="1.7" cy="1.7" r="0.4" fill="#6A6E73" opacity="0.5"/></pattern>
+
+  <!-- ===== B: 동판화 에칭 ===== -->
+  <pattern id="gB-h1" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="2.2" stroke="#3F2716" stroke-width="0.75"/></pattern>
+  <pattern id="gB-h2" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="2.6" stroke="#3F2716" stroke-width="0.6"/></pattern>
+  <pattern id="gB-hz" width="2" height="2" patternUnits="userSpaceOnUse"><line x1="0" y1="1" x2="2" y2="1" stroke="#3F2716" stroke-width="0.65"/></pattern>
+  <pattern id="gB-chk" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0 L2.4,0 M0,0 L0,2.4" stroke="#3F2716" stroke-width="0.55" fill="none"/></pattern>
+
+  <!-- ===== C: 펄프 SF ===== -->
+  <linearGradient id="gC-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.2" stop-color="#E4EFEC"/><stop offset="0.38" stop-color="#8CB2AF"/><stop offset="0.48" stop-color="#2E4D4E"/><stop offset="0.52" stop-color="#F4EEDA"/><stop offset="0.75" stop-color="#B8CEC9"/><stop offset="1" stop-color="#55777A"/></linearGradient>
+  <linearGradient id="gC-chromeV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#55777A"/><stop offset="0.3" stop-color="#F4EEDA"/><stop offset="0.46" stop-color="#FFFFFF"/><stop offset="0.56" stop-color="#2E4D4E"/><stop offset="0.8" stop-color="#9CBDB9"/><stop offset="1" stop-color="#E4EFEC"/></linearGradient>
+  <radialGradient id="gC-ball" cx="0.36" cy="0.32" r="0.75"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.25" stop-color="#E8F0EC"/><stop offset="0.55" stop-color="#8FB0AD"/><stop offset="0.62" stop-color="#2F4E50"/><stop offset="0.7" stop-color="#C9D9D3"/><stop offset="1" stop-color="#4F6F70"/></radialGradient>
+  <radialGradient id="gC-glass" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#F8FBF4"/><stop offset="0.6" stop-color="#BFE0DA"/><stop offset="1" stop-color="#6FB3AE"/></radialGradient>
+  <pattern id="gC-dotK" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2" cy="2" r="1.15" fill="#141210"/></pattern>
+  <pattern id="gC-dotK2" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="1.6" cy="1.6" r="1.25" fill="#141210"/></pattern>
+  <pattern id="gC-dotR" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2" cy="2" r="1.3" fill="#8E1C14"/></pattern>
+</defs>
+
+<!-- ============ A 큰: 돌격소총 ============ -->
+<symbol id="gA-hero" viewBox="0 -2 360 136">
+  <!-- 개머리 -->
+  <path d="M14,34 L66,39 L70,43 L70,55 L48,63 C41,66 35,72 31,81 L14,83 Z" fill="url(#gA-tan)"/>
+  <path d="M24,48 L56,51 C58,51 59,52.6 57.6,54 L44,60 C40,62 36,64.6 33.4,68 L26,68 C24.4,68 23.4,67 23.4,65.4 L23.4,49.4 C23.4,48.6 23.6,48 24,48 Z" fill="#2A2724"/>
+  <path d="M26,66 L33,66 C35,63 39,61 44,58.6 L56,53 L57.6,54 L44,60 C40,62 36,64.6 33.4,68 L26,68 Z" fill="#C9B08A" opacity="0.7"/>
+  <path d="M16,35 L64,39.6" stroke="#F3E6CF" stroke-width="1" opacity="0.7"/>
+  <path d="M15,82 L31,80.6" stroke="#4A3C2A" stroke-width="1.2"/>
+  <path d="M38,66 L54,59.4 L56,62 L40,68.6 Z" fill="#5E4C36"/>
+  <path d="M6,32.5 L14,34 L14,83 L6,84 C4,84 3,82.5 3,80.5 L3,36 C3,34 4.4,32.4 6,32.5 Z" fill="url(#gA-poly)"/>
+  <path d="M4,44 L13,44.4 M4,52 L13,52.4 M4,60 L13,60.4 M4,68 L13,68.4 M4,76 L13,76.4" stroke="#5B5F64" stroke-width="0.7"/>
+  <circle cx="62" cy="50" r="2.6" fill="url(#gA-steel)" stroke="#121314" stroke-width="0.6"/>
+  <!-- 버퍼 튜브 -->
+  <path d="M66,41 L96,41 L96,54 L66,54 Z" fill="url(#gA-alu)"/>
+  <path d="M72,52 L75,52 L75,54 L72,54 Z M78,52 L81,52 L81,54 L78,54 Z M84,52 L87,52 L87,54 L84,54 Z" fill="#0E0F10"/>
+  <path d="M90,39.6 L96,39.6 L96,55.6 L90,55.6 Z" fill="url(#gA-steel)"/>
+  <!-- 탄창 -->
+  <path d="M143,81 L171,81 L172,90 C174,102 179,113 186,124 L183,128 L160,132 C154,120 149,106 146,93 Z" fill="url(#gA-tan)"/>
+  <path d="M146,93 C149,106 154,120 160,132 L164,131.2 C158,119 153,105 150,92 L148,81 L143,81 Z" fill="#E2CDA8" opacity="0.55"/>
+  <path d="M151,106 L177,101 M153,111 L180,106 M155.6,116 L182.4,111 M158,121 L185,116" stroke="#5E4C36" stroke-width="0.9" opacity="0.7"/>
+  <path d="M160,128.6 L184,123 L187,126.4 L162,133 Z" fill="#7A6447"/>
+  <!-- 권총손잡이 -->
+  <path d="M102,66 L124,66 L121,72 L113,106 C112,110 108,112.6 104,112 L95,110 C91.6,109.4 90.4,106 91.4,103 L99,72 Z" fill="url(#gA-poly)"/>
+  <path d="M103,75 L117.4,75 L110.6,104 C110,106.4 108,107.6 105.4,107.2 L97.4,105.6 Z" fill="url(#gA-stip)"/>
+  <path d="M100,72 L92,103" stroke="#7A7F85" stroke-width="0.9" opacity="0.7"/>
+  <!-- 아래 리시버 -->
+  <path d="M92,52 L184,52 L184,62 L178,66 L174,66 L172,70 L140,70 L136,66 L106,66 L96,64 L92,60 Z" fill="url(#gA-alu)"/>
+  <path d="M140,64 L174,64 L172.4,82 L141.6,82 Z" fill="url(#gA-alu)"/>
+  <path d="M140.6,79 L173,79 L172.4,82.4 L141.4,82.4 Z" fill="#3B3F44"/>
+  <path d="M116,66 L146,66 L146,70 C144,78 136,84 126,84 L120,84 L120,80 L126,80 C133,80 140,77 141,70 L116,70 Z" fill="url(#gA-poly)"/>
+  <path d="M127.6,69 C129.6,73 130.4,77 128.4,80.4 L126.4,80 C127.6,77 127.4,73 125.6,69 Z" fill="#2B2E31"/>
+  <circle cx="110" cy="57.4" r="3.2" fill="url(#gA-steel)" stroke="#111" stroke-width="0.5"/>
+  <path d="M110,57.4 L102.4,55.6" stroke="#0F1011" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="176.4" cy="59.4" r="2.4" fill="#1E2023" stroke="#5A5F64" stroke-width="0.6"/>
+  <path d="M136,54 L140,54 L140,62 L136,62 Z" fill="#26282B"/>
+  <circle cx="97" cy="57" r="1.8" fill="url(#gA-steel)"/><circle cx="181" cy="56" r="1.8" fill="url(#gA-steel)"/>
+  <!-- 위 리시버 -->
+  <path d="M92,34 L188,34 L188,52 L92,52 Z" fill="url(#gA-alu)"/>
+  <path d="M138,39.4 L165,39.4 L165,48.4 L138,48.4 Z" fill="#202225"/>
+  <path d="M138,39.4 L165,39.4 L165,40.4 L138,40.4 Z" fill="#7B8187"/>
+  <path d="M138,48.4 L165,48.4" stroke="#0C0D0E" stroke-width="1"/>
+  <circle cx="160" cy="44" r="1.2" fill="#55595E"/>
+  <path d="M120,38 C124,36 130,36 132,40 L132,48 C130,50 124,50 120,48 Z" fill="url(#gA-steel)" opacity="0.85"/>
+  <path d="M82,35 L94,35 L94,40.4 L82,40.4 Z" fill="url(#gA-alu)"/>
+  <path d="M80,34 L84,34 L84,42 L80,42 Z" fill="url(#gA-poly)"/>
+  <path d="M93,35 L187,35" stroke="#B4BAC0" stroke-width="0.6" opacity="0.6"/>
+  <!-- 핸드가드 -->
+  <path d="M186,30 L298,30 L301,33 L301,57 L298,60 L186,60 Z" fill="url(#gA-poly)"/>
+  <path d="M199,43.6 L221,43.6 C223,43.6 224,45 224,47 C224,49 223,50.4 221,50.4 L199,50.4 C197,50.4 196,49 196,47 C196,45 197,43.6 199,43.6 Z M231,43.6 L253,43.6 C255,43.6 256,45 256,47 C256,49 255,50.4 253,50.4 L231,50.4 C229,50.4 228,49 228,47 C228,45 229,43.6 231,43.6 Z M263,43.6 L285,43.6 C287,43.6 288,45 288,47 C288,49 287,50.4 285,50.4 L263,50.4 C261,50.4 260,49 260,47 C260,45 261,43.6 263,43.6 Z" fill="#0B0C0D"/>
+  <path d="M199,50 L221,50 M231,50 L253,50 M263,50 L285,50" stroke="#5E6368" stroke-width="0.6"/>
+  <path d="M187,30.8 L297,30.8" stroke="#A9AFB5" stroke-width="0.7" opacity="0.7"/>
+  <path d="M187,59.4 L297,59.4" stroke="#6E7378" stroke-width="0.6" opacity="0.6"/>
+  <path d="M202,60 L224,60 L220,68.4 L208,68.4 Z" fill="url(#gA-poly)"/>
+  <!-- 레일 -->
+  <path d="M92,28 L298,28 L298,34 L92,34 Z" fill="url(#gA-alu)"/>
+  <rect x="94" y="25" width="203" height="4" fill="url(#gA-rail)"/>
+  <path d="M96,24 L106,24 L106,28 L96,28 Z M286,24 L296,24 L296,28 L286,28 Z" fill="url(#gA-poly)"/>
+  <!-- 총열 · 소염기 -->
+  <path d="M301,41 L332,41 L332,49 L301,49 Z" fill="url(#gA-steel)"/>
+  <path d="M330,37.6 L354,37.6 C356,37.6 357,39 357,41 L357,49 C357,51 356,52.4 354,52.4 L330,52.4 Z" fill="url(#gA-steel)"/>
+  <path d="M335,40.4 L338,40.4 L338,49.6 L335,49.6 Z M341,40.4 L344,40.4 L344,49.6 L341,49.6 Z M347,40.4 L350,40.4 L350,49.6 L347,49.6 Z" fill="#0E0F10"/>
+  <!-- 도트사이트 -->
+  <path d="M112,21.4 L150,21.4 L152.4,25.4 L109.6,25.4 Z" fill="url(#gA-alu)"/>
+  <path d="M141,22 L150,22 L151,25 L143,25 Z" fill="#111"/>
+  <path d="M114,6 L146,6 C150,6 152,9 152,15 C152,21 150,24 146,24 L114,24 C110,24 108,21 108,15 C108,9 110,6 114,6 Z" fill="url(#gA-tube)"/>
+  <path d="M150,5 L154.4,5 L154.4,25 L150,25 Z" fill="url(#gA-steel)"/>
+  <path d="M154.4,7.4 L156,7.4 L156,22.6 L154.4,22.6 Z" fill="url(#gA-lens)"/>
+  <path d="M105.6,6 L110,6 L110,24 L105.6,24 Z" fill="url(#gA-steel)"/>
+  <path d="M126,0 L136,0 L136,6.4 L126,6.4 Z" fill="url(#gA-tube)"/>
+  <path d="M127,1.6 L135,1.6 M127,3.4 L135,3.4" stroke="#0E0F10" stroke-width="0.5"/>
+  <circle cx="131" cy="15.4" r="4.2" fill="#1C1D1F" stroke="#62676C" stroke-width="0.8"/>
+  <circle cx="131" cy="15.4" r="1.6" fill="#3A3D41"/>
+  <path d="M112,7.2 L148,7.2" stroke="#C2C8CD" stroke-width="0.7" opacity="0.6"/>
+</symbol>
+
+<!-- ============ A 작은: 저격총 ============ -->
+<symbol id="gA-s1" viewBox="0 2 328 116">
+  <!-- 양각대 -->
+  <path d="M205,66 L195,112 L199,112.6 L208.6,66.4 Z" fill="url(#gA-alu)"/>
+  <path d="M197.4,98 L203.4,98.6 L202.6,102.4 L196.6,101.8 Z" fill="#111"/>
+  <ellipse cx="197.4" cy="113" rx="4" ry="2" fill="#151617"/>
+  <path d="M208.6,66 L222,110 L226,109.4 L212.4,65.6 Z" fill="url(#gA-alu)"/>
+  <path d="M217.4,94 L223,92.6 L224.2,96.4 L218.6,97.8 Z" fill="#111"/>
+  <ellipse cx="224.6" cy="110.6" rx="4" ry="2" fill="#151617"/>
+  <path d="M200,59.4 L216,59.4 L216,67 L200,67 Z" fill="url(#gA-alu)"/>
+  <!-- 개머리 -->
+  <path d="M10,37 L52,41 L98,47 L102,50 L102,60 L92,62 C86,65 84,74 86,90 C86,93 84,94.6 81,94.6 L74,94.6 C71,94.6 69.6,93 69.4,90 C68.6,80 66,72 60,70 L22,86 L10,90 Z" fill="url(#gA-tan)"/>
+  <path d="M86,64 C83,70 82,80 83,92 L81,94.6 C84,94.6 86,93 86,90 C84,74 86,65 92,62 Z" fill="#6C583F" opacity="0.6"/>
+  <path d="M11,38 L96,47.6" stroke="#F1E3C9" stroke-width="0.9" opacity="0.7"/>
+  <path d="M28,32 L72,36 L72,43 L28,39 Z" fill="url(#gA-tan)"/>
+  <path d="M28,32 L72,36" stroke="#F1E3C9" stroke-width="0.8" opacity="0.7"/>
+  <path d="M38,39.6 L40,39.6 L40,42 L38,42 Z M62,41.6 L64,41.6 L64,44 L62,44 Z" fill="#2B2E31"/>
+  <path d="M30,74 L52,65" stroke="#6C583F" stroke-width="1" opacity="0.6"/>
+  <path d="M4,36 L10,37 L10,90 L4,91 C2.6,91 2,90 2,88.6 L2,38.6 C2,37 2.6,36 4,36 Z" fill="url(#gA-poly)"/>
+  <!-- 앞 개머리 -->
+  <path d="M100,48 L218,50.6 L220,54 L218,60 L100,62 Z" fill="url(#gA-tan)"/>
+  <path d="M101,48.8 L216,51.2" stroke="#F1E3C9" stroke-width="0.8" opacity="0.7"/>
+  <path d="M150,57 L196,56.4" stroke="#6C583F" stroke-width="1"/>
+  <!-- 총열 -->
+  <path d="M170,44.6 L308,46 L308,53 L170,54.4 Z" fill="url(#gA-steel)"/>
+  <path d="M224,48.6 L300,49.2 M224,51.2 L300,51.6" stroke="#1D1F22" stroke-width="0.6"/>
+  <path d="M304,43 L322,43 C324,43 325,44.6 325,46 L325,53 C325,54.6 324,56 322,56 L304,56 Z" fill="url(#gA-steel)"/>
+  <path d="M308,45.4 L310.4,45.4 L310.4,53.6 L308,53.6 Z M313,45.4 L315.4,45.4 L315.4,53.6 L313,53.6 Z M318,45.4 L320.4,45.4 L320.4,53.6 L318,53.6 Z" fill="#0E0F10"/>
+  <!-- 기관부 -->
+  <path d="M100,43 L170,43 C172,43 173,45 173,49.6 C173,54 172,56 170,56 L100,56 Z" fill="url(#gA-steel)"/>
+  <path d="M92,44 L100,43 L100,56 L92,55 Z" fill="url(#gA-alu)"/>
+  <path d="M128,57.6 L146,57.6 L146,70 L128,70 Z" fill="url(#gA-poly)"/>
+  <path d="M104,59.6 L126,59.6 L126,62 C125,68 120,71 114,71 L110,71 L110,68 L114,68 C118,68 121,66 121.4,62 L104,62 Z" fill="url(#gA-poly)"/>
+  <path d="M113,61 C114.4,64 114.6,66 113.4,68 L112,67.6 C112.6,65.6 112.4,64 111.4,61 Z" fill="#2B2E31"/>
+  <path d="M112,50 L116,50 L122.4,62 L118.6,63.6 Z" fill="url(#gA-steel)"/>
+  <circle cx="122" cy="65" r="4.6" fill="url(#gA-poly)"/>
+  <path d="M119.6,62.4 C121,61.6 123,61.6 124.4,62.6" stroke="#80868B" stroke-width="0.7" fill="none"/>
+  <path d="M120,41 L178,41 L178,44 L120,44 Z" fill="url(#gA-alu)"/>
+  <!-- 스코프 -->
+  <path d="M128,31 L140,31 L142,43 L126,43 Z" fill="url(#gA-poly)"/>
+  <path d="M174,31 L186,31 L188,43 L172,43 Z" fill="url(#gA-poly)"/>
+  <path d="M94,17 L108,18.4 L122,21 L122,31 L108,33.6 L94,35 C92,35 91,33 91,26 C91,19 92,17 94,17 Z" fill="url(#gA-tube)"/>
+  <path d="M122,21 L188,21 L188,31 L122,31 Z" fill="url(#gA-tube)"/>
+  <path d="M188,21 L200,16 L226,16 C228,16 229,19 229,26 C229,33 228,36 226,36 L200,36 L188,31 Z" fill="url(#gA-tube)"/>
+  <path d="M226,16.6 L229.4,16.6 L229.4,35.4 L226,35.4 Z" fill="url(#gA-steel)"/>
+  <path d="M229.4,19 L230.8,19 L230.8,33 L229.4,33 Z" fill="url(#gA-lens)"/>
+  <path d="M90,18.6 L92.6,18.4 L92.6,33.6 L90,33.4 Z" fill="url(#gA-steel)"/>
+  <path d="M150,10 L162,10 L162,21 L150,21 Z" fill="url(#gA-tube)"/>
+  <path d="M149,7.6 L163,7.6 L163,11 L149,11 Z" fill="url(#gA-steel)"/>
+  <path d="M152,12 L152,20 M155,12 L155,20 M158,12 L158,20" stroke="#0E0F10" stroke-width="0.6"/>
+  <circle cx="156" cy="26" r="5.6" fill="#1C1D1F" stroke="#62676C" stroke-width="0.8"/>
+  <circle cx="156" cy="26" r="2" fill="#3A3D41"/>
+  <path d="M96,19 L120,21.8 M124,22.4 L186,22.4 M202,17.6 L224,17.6" stroke="#C2C8CD" stroke-width="0.7" opacity="0.55"/>
+</symbol>
+
+<!-- ============ A 작은: 산탄총 ============ -->
+<symbol id="gA-s2" viewBox="0 20 322 64">
+  <path d="M5,30 L94,41 L98,44 L98,57 L90,58 C82,60 76,64 72,70 L12,77 L5,78 Z" fill="url(#gA-poly)"/>
+  <path d="M6,31 L92,41.6" stroke="#9BA1A7" stroke-width="0.8" opacity="0.6"/>
+  <path d="M74,66 L86,59.6 M70,70 L80,64" stroke="#55595E" stroke-width="0.6"/>
+  <circle cx="40" cy="72.4" r="2" fill="url(#gA-steel)"/>
+  <path d="M1,29.4 L6,30 L6,78 L1,78.6 Z" fill="#141516"/>
+  <path d="M1.6,40 L5.4,40 M1.6,50 L5.4,50 M1.6,60 L5.4,60 M1.6,70 L5.4,70" stroke="#4A4E53" stroke-width="0.6"/>
+  <!-- 탄창관·총열 -->
+  <path d="M172,46 L296,46 L296,55 L172,55 Z" fill="url(#gA-steel)"/>
+  <path d="M292,45 L298,45 C300,45 301,47 301,50.4 C301,54 300,56 298,56 L292,56 Z" fill="url(#gA-alu)"/>
+  <path d="M172,36 L314,36 L314,44 L172,44 Z" fill="url(#gA-steel)"/>
+  <path d="M305.6,32.6 L309,32.6 L309,36 L305.6,36 Z" fill="url(#gA-brass)"/>
+  <path d="M286,35 L294,35 L294,56.6 L286,56.6 Z" fill="url(#gA-alu)"/>
+  <path d="M172,55 L194,55 L194,57.4 L172,57.4 Z" fill="url(#gA-steel)"/>
+  <!-- 펌프 -->
+  <path d="M196,42 L252,42 C254,42 256,44 256,46 L256,58 C256,60 254,62 252,62 L196,62 C194,62 192,60 192,58 L192,46 C192,44 194,42 196,42 Z" fill="url(#gA-poly)"/>
+  <path d="M200,44 L200,60 M204,44 L204,60 M208,44 L208,60 M212,44 L212,60 M216,44 L216,60 M220,44 L220,60 M224,44 L224,60 M228,44 L228,60 M232,44 L232,60 M236,44 L236,60 M240,44 L240,60 M244,44 L244,60 M248,44 L248,60" stroke="#0B0C0D" stroke-width="1.2"/>
+  <path d="M201,44 L201,60 M205,44 L205,60 M209,44 L209,60 M213,44 L213,60 M217,44 L217,60 M221,44 L221,60 M225,44 L225,60 M229,44 L229,60 M233,44 L233,60 M237,44 L237,60 M241,44 L241,60 M245,44 L245,60 M249,44 L249,60" stroke="#5E6368" stroke-width="0.5" opacity="0.7"/>
+  <!-- 기관부 -->
+  <path d="M96,34 L172,34 L172,58 L150,58 L146,62 L118,62 L112,58 L96,58 Z" fill="url(#gA-alu)"/>
+  <path d="M97,34.8 L171,34.8" stroke="#B4BAC0" stroke-width="0.6" opacity="0.6"/>
+  <path d="M160,34 L160,28 C160,26 162,25 164,25 C166,25 168,26 168,28 L168,34 Z" fill="url(#gA-alu)"/>
+  <circle cx="164" cy="29" r="1.6" fill="#0E0F10"/>
+  <path d="M118,62 L146,62 L146,64 C144,72 138,76 130,76 L124,76 L124,72 L130,72 C136,72 140,69 141,64 L118,64 Z" fill="url(#gA-poly)"/>
+  <path d="M129,63 C130.4,66.6 130.6,69 129.4,71.4 L127.8,71 C128.6,68.6 128.4,66.6 127.4,63 Z" fill="#2B2E31"/>
+  <!-- 탄 걸이 -->
+  <path d="M116,37 L160,37 L160,55 L116,55 Z" fill="url(#gA-poly)"/>
+  <g>
+    <rect x="119" y="35.4" width="8.2" height="14" rx="1" fill="url(#gA-shell)"/>
+    <rect x="129.2" y="35.4" width="8.2" height="14" rx="1" fill="url(#gA-shell)"/>
+    <rect x="139.4" y="35.4" width="8.2" height="14" rx="1" fill="url(#gA-shell)"/>
+    <rect x="149.6" y="35.4" width="8.2" height="14" rx="1" fill="url(#gA-shell)"/>
+    <rect x="118.6" y="49.4" width="9" height="5.4" fill="url(#gA-brass)"/>
+    <rect x="128.8" y="49.4" width="9" height="5.4" fill="url(#gA-brass)"/>
+    <rect x="139" y="49.4" width="9" height="5.4" fill="url(#gA-brass)"/>
+    <rect x="149.2" y="49.4" width="9" height="5.4" fill="url(#gA-brass)"/>
+    <path d="M116,44 L160,44 L160,47 L116,47 Z" fill="#1A1B1D" opacity="0.9"/>
+  </g>
+</symbol>
+
+<!-- ============ B 큰: 리볼버 ============ -->
+<symbol id="gB-hero" viewBox="62 52 270 118">
+<g stroke="#3F2716" stroke-linejoin="round" stroke-linecap="round">
+  <!-- 손잡이 (상아) -->
+  <path d="M106,90 C104,100 99,116 91,133 C87,142 83,152 80,161 C86,166 100,167 106,162 C108,152 112,142 116,132 C120,124 122,116 122,110 L110,110 C108,104 107,98 106,90 Z" fill="#F4EAD2" stroke-width="1.5"/>
+  <path d="M120,112 C118,122 114,132 110,142 C107,150 105.6,156 105.6,162 L101,164.6 C101.6,156 104,146 107.6,136 C111.6,126 114,118 115,112 Z" fill="url(#gB-h1)" stroke="none"/>
+  <path d="M84,156 C90,160 98,161 104,158 L105.6,162 C100,166.6 86,166 80.6,161 Z" fill="url(#gB-h2)" stroke="none"/>
+  <path d="M108,98 C105,114 98,130 90,148 M111,104 C108,118 102,134 95,152 M114,110 C111,124 106,140 99,158 M104,96 C101,110 95,126 86,146 M117,112 C115,124 110,138 104,154" fill="none" stroke-width="0.4" opacity="0.85"/>
+  <ellipse cx="100" cy="135" rx="5.4" ry="7" fill="#F4EAD2" stroke-width="0.9" transform="rotate(24 100 135)"/>
+  <path d="M100,130 C97.4,133 97.4,137 100,140 C102.6,137 102.6,133 100,130 Z M96,135 L104,135" fill="none" stroke-width="0.55"/>
+  <circle cx="107" cy="121" r="1.9" fill="#F4EAD2" stroke-width="0.8"/><path d="M105.7,121 L108.3,121" stroke-width="0.6"/>
+  <!-- 손잡이 등쇠 -->
+  <path d="M99,80 C97,96 92,114 84,132 C80,142 76,150 74,158 L80,161 C83,152 87,142 91,133 C99,116 104,100 106,90 Z" fill="#F4EAD2" stroke-width="1.4"/>
+  <path d="M102,86 C99,102 94,118 87,134 C83,143 79.6,151 77.4,159.4 L80,161 C83,152 87,142 91,133 C99,116 104,100 106,90 Z" fill="url(#gB-hz)" stroke="none"/>
+  <path d="M74,158 C80,166 100,168 108,162 L108.6,166 C100,172 78,171 71.6,162 Z" fill="url(#gB-h1)" stroke-width="1.2"/>
+  <!-- 방아쇠울 -->
+  <path d="M122,108 C120,122 126,131 138,133 C150,134 157,126 158,108" fill="none" stroke-width="5"/>
+  <path d="M122,108 C120,122 126,131 138,133 C150,134 157,126 158,108" fill="none" stroke="#F4EAD2" stroke-width="2.8"/>
+  <path d="M125,120 C128,127 133,130.4 140,130.6" fill="none" stroke-width="0.6"/>
+  <path d="M136,108 C138.6,114 138.6,120 134.6,126 L132.2,124.8 C135,120 134.6,114 133,108 Z" fill="#F4EAD2" stroke-width="1"/>
+  <path d="M136.6,110 C137.4,114 137,118 135.4,122" fill="none" stroke-width="0.5"/>
+  <!-- 공이치기 -->
+  <path d="M100,73 C97,68 92,63 85,61 C82,60.4 81,62.4 82.6,64 C86,66 90,69 92,74 L95,82 L102,82 Z" fill="#F4EAD2" stroke-width="1.3"/>
+  <path d="M83,62 C88,63 92,66 95,70 L92.4,72 C90,68 86,65.6 82.6,64 Z" fill="url(#gB-chk)" stroke="none"/>
+  <path d="M94,74 L101,73 L102,82 L95,82 Z" fill="url(#gB-h1)" stroke="none"/>
+  <!-- 틀 -->
+  <path d="M98,76 L101,70 L194,70 L194,98 L186,106 L184,110 L114,110 L108,104 C103,96 99,86 98,76 Z" fill="#F4EAD2" stroke-width="1.7"/>
+  <path d="M100,92 C102,98 105,102 108,104 L122,104 L122,92 Z" fill="url(#gB-h2)" stroke="none"/>
+  <path d="M108,104 L184,104 L184,110 L114,110 Z" fill="url(#gB-hz)" stroke="none"/>
+  <path d="M108,106.8 L184,106.8 L184,110 L114,110 Z" fill="url(#gB-h1)" stroke="none"/>
+  <path d="M102,72.4 L194,72.4" fill="none" stroke-width="0.45"/>
+  <g fill="none" stroke-width="0.6">
+    <path d="M104,90 c2,-6 8,-7 10,-3 c1.6,3.4 -2,6 -4.4,4 c-1.6,-1.4 -0.4,-3.6 1.4,-3"/>
+    <path d="M106,84 c0,-4 3,-7 7,-7.6 M112,82 c3,-2 6,-2 7,0 c-2,2 -5,2 -7,0 Z M104,98 c3,0 6,-1 7,-3"/>
+  </g>
+  <!-- 실린더 -->
+  <path d="M126,66 L170,66 C172.4,66 174,68 174,70.6 L174,103.4 C174,106 172.4,108 170,108 L126,108 C123.6,108 122,106 122,103.4 L122,70.6 C122,68 123.6,66 126,66 Z" fill="#F4EAD2" stroke-width="1.7"/>
+  <path d="M122,88 L174,88 L174,103.4 C174,106 172.4,108 170,108 L126,108 C123.6,108 122,106 122,103.4 Z" fill="url(#gB-hz)" stroke="none"/>
+  <path d="M122,100 L174,100 L174,103.4 C174,106 172.4,108 170,108 L126,108 C123.6,108 122,106 122,103.4 Z" fill="url(#gB-h1)" stroke="none"/>
+  <path d="M124.4,68 L124.4,106 M126.4,67 L126.4,107 M128.6,67 L128.6,107 M171.6,68 L171.6,106 M169.6,67 L169.6,107 M167.4,67 L167.4,107" fill="none" stroke-width="0.4"/>
+  <path d="M133,74.6 L163,74.6 C166,74.6 167.4,76.6 167.4,79 C167.4,81.4 166,83.4 163,83.4 L133,83.4 C130,83.4 128.6,81.4 128.6,79 C128.6,76.6 130,74.6 133,74.6 Z" fill="url(#gB-h2)" stroke-width="1.1"/>
+  <path d="M128.6,79 L167.4,79 C167.4,81.4 166,83.4 163,83.4 L133,83.4 C130,83.4 128.6,81.4 128.6,79 Z" fill="url(#gB-h1)" stroke="none"/>
+  <path d="M133,91.6 L163,91.6 C166,91.6 167.4,93.6 167.4,96 C167.4,98.4 166,100.4 163,100.4 L133,100.4 C130,100.4 128.6,98.4 128.6,96 C128.6,93.6 130,91.6 133,91.6 Z" fill="url(#gB-h1)" stroke-width="1.1"/>
+  <path d="M133,91.6 L163,91.6 C166,91.6 167.4,93.6 167.4,96 L128.6,96 C128.6,93.6 130,91.6 133,91.6 Z" fill="url(#gB-h2)" stroke="none"/>
+  <path d="M130,68.6 L166,68.6 M130,70.4 L166,70.4" fill="none" stroke-width="0.4"/>
+  <path d="M145,104.6 L151,104.6 L151,108 L145,108 Z" fill="#3F2716" stroke="none"/>
+  <!-- 총열 -->
+  <path d="M190,72 L326,72 L326,86 L190,86 Z" fill="#F4EAD2" stroke-width="1.6"/>
+  <path d="M190,78.6 L326,78.6 L326,86 L190,86 Z" fill="url(#gB-hz)" stroke="none"/>
+  <path d="M190,82.6 L326,82.6 L326,86 L190,86 Z" fill="url(#gB-h1)" stroke="none"/>
+  <path d="M252,73.8 L322,73.8 M262,75.4 L322,75.4" fill="none" stroke-width="0.4"/>
+  <path d="M318,72 L318,66 C318,65 319,64.4 320,64.4 L324,66 L324,72 Z" fill="#F4EAD2" stroke-width="1"/>
+  <path d="M320,66 L323,67 L323,72 L320,72 Z" fill="url(#gB-h1)" stroke="none"/>
+  <ellipse cx="326" cy="79" rx="2" ry="7" fill="#F4EAD2" stroke-width="1"/>
+  <ellipse cx="326.4" cy="79" rx="1" ry="3" fill="#3F2716" stroke="none"/>
+  <g fill="none" stroke-width="0.6">
+    <path d="M198,78 c3,-5 10,-5 11,0 c1,4 -4,6 -6,3 c-1.4,-2 0.6,-4 2,-3"/>
+    <path d="M209,78 c4,-3 8,-3 10,0 c-3,2 -7,2 -10,0 Z"/>
+    <path d="M219,78 c4,3 9,3 12,-1 c2,-3 0,-6 -3,-5 c-2,1 -1,3 1,3"/>
+    <path d="M231,77 c3,-3 7,-3 9,-1 c-2,2 -6,3 -9,1 Z M240,76 c4,0 7,2 8,4"/>
+    <path d="M194,73.6 L248,73.6 M194,76 L194,82"/>
+  </g>
+  <!-- 이젝터 -->
+  <path d="M190,86 L286,86 C290,86 292,88.6 292,91 C292,93.4 290,96 286,96 L190,96 Z" fill="#F4EAD2" stroke-width="1.4"/>
+  <path d="M190,90.6 L292,90.6 C292,93.4 290,96 286,96 L190,96 Z" fill="url(#gB-hz)" stroke="none"/>
+  <path d="M190,93.6 L291,93.6 C290,95 288.6,96 286,96 L190,96 Z" fill="url(#gB-h1)" stroke="none"/>
+  <path d="M270,88.4 C274,87 278,87 280,89 C278,91 274,91 270,89.6 Z" fill="url(#gB-h1)" stroke-width="0.7"/>
+  <circle cx="276" cy="93.2" r="1.4" fill="#F4EAD2" stroke-width="0.6"/>
+  <!-- 틀 앞 -->
+  <path d="M174,70 L194,70 L194,98 L186,106 L174,106 Z" fill="#F4EAD2" stroke-width="1.5"/>
+  <path d="M174,94 L194,94 L194,98 L186,106 L174,106 Z" fill="url(#gB-h1)" stroke="none"/>
+  <path d="M176,99 L190,99 L186,104 L176,104 Z" fill="url(#gB-h2)" stroke="none"/>
+  <g fill="none" stroke-width="0.55">
+    <path d="M178,82 c2,-5 8,-5 9,0 c0,3 -4,4 -5,2"/>
+    <path d="M177,90 c3,2 7,1 9,-2 M178,75 c3,1 6,1 9,-1"/>
+  </g>
+  <path d="M194,88.6 L200,88.6 L200,95.4 L194,95.4 Z" fill="#F4EAD2" stroke-width="1"/>
+  <circle cx="188" cy="101" r="1.8" fill="#F4EAD2" stroke-width="0.7"/>
+  <circle cx="110" cy="99" r="2" fill="#F4EAD2" stroke-width="0.7"/><path d="M108.6,99 L111.4,99" stroke-width="0.5"/>
+</g>
+</symbol>
+
+<!-- ============ B 작은: 더블배럴 ============ -->
+<symbol id="gB-s1" viewBox="0 26 322 66">
+<g stroke="#3F2716" stroke-linejoin="round" stroke-linecap="round">
+  <!-- 개머리 -->
+  <path d="M6,40 C30,42 62,46 96,50 L110,50 L112,64 L104,68 C84,72 50,78 20,86 L6,88 C4,88 3,86 3,84 L3,44 C3,42 4,40 6,40 Z" fill="#F4EAD2" stroke-width="1.4"/>
+  <path d="M6,76 C30,72 60,66 104,62 L104,68 C84,72 50,78 20,86 L6,88 C4,88 3,86 3,84 Z" fill="url(#gB-h1)" stroke="none"/>
+  <path d="M8,82 C40,76 70,70 104,66 L104,68 C84,72 50,78 20,86 L6,88 Z" fill="url(#gB-h2)" stroke="none"/>
+  <path d="M10,48 C30,49 50,53 70,54 C80,54.6 86,56 92,58 M12,56 C28,57 42,61 56,62 C66,63 74,64 82,66 M14,64 C26,64.6 36,67 46,68 M30,46 C44,47 58,50 72,50.4" fill="none" stroke-width="0.5"/>
+  <path d="M40,58 c4,-3 10,-3 12,1 c1,3 -3,5 -6,3 c-2,-1 -1,-3 1,-3" fill="none" stroke-width="0.45"/>
+  <path d="M80,52 L104,53 L104,64 L80,66 Z" fill="url(#gB-chk)" stroke-width="0.6"/>
+  <path d="M3,44 L7,44 L7,87 L3,86" fill="none" stroke-width="0.8"/>
+  <!-- 방아쇠울 -->
+  <path d="M120,72 C118,82 126,88 136,88 C146,88 150,80 150,72" fill="none" stroke-width="4.4"/>
+  <path d="M120,72 C118,82 126,88 136,88 C146,88 150,80 150,72" fill="none" stroke="#F4EAD2" stroke-width="2.4"/>
+  <path d="M128,72 C130,76 130,80 127,84 L125.6,83 C128,79 127.6,76 126.6,72 Z M137,72 C139,76 139,80 136,84 L134.6,83 C137,79 136.6,76 135.6,72 Z" fill="#F4EAD2" stroke-width="0.9"/>
+  <!-- 공이치기 둘 -->
+  <path d="M125,49 L128,40 C128,36 125,32.6 121,31.6 C119,31.4 118.4,33.4 120,34.4 C122.6,36 123.6,39 122.6,42 L119.6,49 Z" fill="url(#gB-h1)" stroke-width="1"/>
+  <path d="M119,50 L123,40 C123,36 119.6,32 115,31 C113,30.8 112.4,32.8 114,34 C117,35.6 118,38.6 117,42 L113.4,50 Z" fill="#F4EAD2" stroke-width="1.2"/>
+  <path d="M114,32.4 C117,33.4 119,35 120.4,37.4" fill="none" stroke-width="0.5"/>
+  <!-- 기관부 -->
+  <path d="M106,48 L164,48 L164,70 L150,72 L118,72 L108,66 Z" fill="#F4EAD2" stroke-width="1.4"/>
+  <path d="M108,64 L164,64 L164,70 L150,72 L118,72 L108,66 Z" fill="url(#gB-hz)" stroke="none"/>
+  <path d="M112,52 C130,50 150,50 160,54 C160,60 156,66 148,68 L118,68 C114,64 112,58 112,52 Z" fill="none" stroke-width="0.8"/>
+  <g fill="none" stroke-width="0.5">
+    <path d="M124,60 c2,-6 10,-7 12,-2 c1.4,4 -3,6 -5.4,4 c-1.6,-1.6 0,-3.4 1.6,-2.6"/>
+    <path d="M136,58 c4,-3 9,-3 11,0 c-3,2 -8,3 -11,0 Z M147,58 c3,2 6,4 8,2"/>
+    <path d="M118,62 c-1,-3 0,-6 3,-7 M140,64 c3,1 6,1 9,-1"/>
+  </g>
+  <!-- 총열 둘 -->
+  <path d="M162,44 L316,46 L316,54.4 L162,52.4 Z" fill="#F4EAD2" stroke-width="1.3"/>
+  <path d="M162,49.4 L316,51.4 L316,54.4 L162,52.4 Z" fill="url(#gB-hz)" stroke="none"/>
+  <path d="M162,52.4 L316,54.4 L316,64.6 L162,64.6 Z" fill="#F4EAD2" stroke-width="1.3"/>
+  <path d="M162,59.6 L316,60 L316,64.6 L162,64.6 Z" fill="url(#gB-hz)" stroke="none"/>
+  <path d="M162,62.4 L316,62.6 L316,64.6 L162,64.6 Z" fill="url(#gB-h1)" stroke="none"/>
+  <path d="M164,46.4 L312,48.2" fill="none" stroke-width="0.4"/>
+  <ellipse cx="316" cy="50.2" rx="2.2" ry="4.2" fill="#F4EAD2" stroke-width="1"/>
+  <ellipse cx="316.4" cy="50.2" rx="1.1" ry="2.4" fill="#3F2716" stroke="none"/>
+  <ellipse cx="316" cy="59.6" rx="2.6" ry="5" fill="#F4EAD2" stroke-width="1"/>
+  <ellipse cx="316.4" cy="59.6" rx="1.3" ry="2.9" fill="#3F2716" stroke="none"/>
+  <circle cx="311" cy="44.6" r="1.2" fill="#F4EAD2" stroke-width="0.7"/>
+  <path d="M168,49 c3,-3 7,-3 8,0 c-2,2 -6,2 -8,0 Z M178,49 c3,-2 6,-1 7,1" fill="none" stroke-width="0.45"/>
+  <!-- 앞 개머리 -->
+  <path d="M164,64.6 L214,64.6 C216,64.6 217,66.4 216,68 L212,72 L166,72 Z" fill="#F4EAD2" stroke-width="1.2"/>
+  <path d="M166,69 L214,68.4 L212,72 L166,72 Z" fill="url(#gB-h1)" stroke="none"/>
+  <path d="M170,67 C182,66 196,66.4 208,67" fill="none" stroke-width="0.45"/>
+</g>
+</symbol>
+
+<!-- ============ B 작은: 머스킷 ============ -->
+<symbol id="gB-s2" viewBox="0 26 330 64">
+<g stroke="#3F2716" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M6,40 C24,42 52,46 80,50 C92,51 102,50 112,48 L270,48 L272,56 L120,57 C108,57 98,60 88,64 C64,72 34,80 8,86 C5,86 3,84 3,82 L3,44 C3,42 4,40 6,40 Z" fill="#F4EAD2" stroke-width="1.4"/>
+  <path d="M8,76 C34,70 62,64 88,60 C98,57.4 108,56 120,55 L272,54 L272,56 L120,57 C108,57 98,60 88,64 C64,72 34,80 8,86 Z" fill="url(#gB-h1)" stroke="none"/>
+  <path d="M8,82 C34,76 62,69 88,63 L88,64 C64,72 34,80 8,86 Z" fill="url(#gB-h2)" stroke="none"/>
+  <path d="M10,48 C30,50 50,54 70,56 M12,58 C30,60 46,63 62,64 M14,68 C26,68 36,70 46,71 M120,52 C160,51.6 200,51.6 260,51.8" fill="none" stroke-width="0.45"/>
+  <path d="M3,44 L7,43.6 L7,85 L3,82" fill="#F4EAD2" stroke-width="0.9"/>
+  <path d="M3,44 L7,43.6 L7,85 L3,82 Z" fill="url(#gB-hz)" stroke="none"/>
+  <!-- 총열 -->
+  <path d="M108,44 L326,45.4 L326,49.6 L108,49 Z" fill="#F4EAD2" stroke-width="1.2"/>
+  <path d="M108,47 L326,47.8 L326,49.6 L108,49 Z" fill="url(#gB-hz)" stroke="none"/>
+  <circle cx="321" cy="44.4" r="1" fill="#F4EAD2" stroke-width="0.6"/>
+  <path d="M178,43 L184,43 L184,57 L178,57 Z M226,43.4 L231,43.4 L231,56.6 L226,56.6 Z M264,43.6 L269,43.6 L269,56.4 L264,56.4 Z" fill="#F4EAD2" stroke-width="0.9"/>
+  <path d="M178,50 L184,50 L184,57 L178,57 Z M226,50 L231,50 L231,56.6 L226,56.6 Z M264,50 L269,50 L269,56.4 L264,56.4 Z" fill="url(#gB-hz)" stroke="none"/>
+  <!-- 꽂을대 -->
+  <path d="M272,52.6 L318,52.4 L318,54.6 L272,54.8 Z" fill="#F4EAD2" stroke-width="0.8"/>
+  <path d="M318,52 L320.4,52 L320.4,55 L318,55 Z" fill="#F4EAD2" stroke-width="0.8"/>
+  <path d="M288,52 L292,52 L292,55.4 L288,55.4 Z M306,52 L310,52 L310,55.4 L306,55.4 Z" fill="url(#gB-h1)" stroke-width="0.6"/>
+  <!-- 방아쇠울 -->
+  <path d="M96,57 C94,64 100,70 110,70 C118,70 124,66 126,58" fill="none" stroke-width="3.8"/>
+  <path d="M96,57 C94,64 100,70 110,70 C118,70 124,66 126,58" fill="none" stroke="#F4EAD2" stroke-width="2"/>
+  <path d="M108,57 C110,60 110,63 108,66 L106.6,65.4 C108,62.6 107.6,60 106.6,57 Z" fill="#F4EAD2" stroke-width="0.8"/>
+  <!-- 부싯돌 장치 -->
+  <path d="M90,50 C96,46 120,46 132,48 C134,52 132,56 126,57 L96,57 C92,56 90,54 90,50 Z" fill="#F4EAD2" stroke-width="1.2"/>
+  <path d="M92,54 C100,55 116,55 130,54 C128,56 127,57 126,57 L96,57 C94,56.6 92.6,55.6 92,54 Z" fill="url(#gB-hz)" stroke="none"/>
+  <path d="M96,52 c3,-2 7,-2 9,0 M118,51 c2,1.6 5,1.6 8,0" fill="none" stroke-width="0.45"/>
+  <path d="M112,46.6 L123,46.6 L123,49 L112,49 Z" fill="#F4EAD2" stroke-width="0.8"/>
+  <path d="M116,47 L118,35.6 L120.4,35 L122,36.4 L120,47 Z" fill="#F4EAD2" stroke-width="1"/>
+  <path d="M118.6,36 L120.6,46.6" fill="none" stroke-width="0.4"/>
+  <path d="M99,49 C96,43 98,37 102,34 C104,32.4 107,32.6 108.4,34.6 L109.4,38 L105.4,39.6 L107,44 L103.6,48.6 Z" fill="#F4EAD2" stroke-width="1.1"/>
+  <path d="M99.6,46 C98.4,42 99.6,38 102.4,35.6 L104,37 C102,39 101,42 102,46 Z" fill="url(#gB-h1)" stroke="none"/>
+  <path d="M104.4,30.4 L112,30.4 L112,34.6 L104.4,34.6 Z" fill="url(#gB-h2)" stroke-width="0.9"/>
+  <path d="M110,34.4 L114.4,35 L114,37.6 L109.6,37.2 Z" fill="#3F2716" stroke-width="0.6"/>
+  <path d="M106.6,28 L109.6,28 L109.6,30.4 L106.6,30.4 Z" fill="#F4EAD2" stroke-width="0.7"/>
+  <!-- 멜빵 고리 -->
+  <path d="M60,72 C58,76 60,79 63,79 C66,79 67,76 65,72" fill="none" stroke-width="1"/>
+</g>
+</symbol>
+
+<!-- ============ C 큰: 플라즈마건 ============ -->
+<symbol id="gC-hero" viewBox="8 4 316 192">
+<g stroke="#141210" stroke-linejoin="round" stroke-linecap="round">
+  <!-- 등 지느러미 -->
+  <path d="M86,58 C78,40 64,24 44,12 C68,13 96,26 116,52 Z" fill="#D3372A" stroke-width="2.6"/>
+  <path d="M96,50 C88,36 76,26 62,19 C76,20 92,30 104,46 Z" fill="#2C8C8A" stroke-width="1.6"/>
+  <path d="M60,16 C74,18 86,24 96,32" fill="none" stroke="#F6E9C8" stroke-width="2" opacity="0.9"/>
+  <!-- 손잡이 -->
+  <path d="M90,118 L120,118 C120,126 116,130 116,136 C116,142 120,144 118,150 C116,156 112,158 112,164 C112,170 116,172 114,178 L112,182 L76,182 C72,182 70,178 71,174 L78,146 L86,124 Z" fill="#D3372A" stroke-width="2.6"/>
+  <path d="M80,146 L86,124 L94,124 L88,148 L82,178 L76,180 C73,179 72,176 72.6,173 Z" fill="url(#gC-dotR)" stroke="none"/>
+  <path d="M104,124 C104,140 100,160 98,178" fill="none" stroke="#F6E9C8" stroke-width="2.4" opacity="0.85"/>
+  <path d="M72,176 L114,176 L112,190 C112,192 110,193 108,193 L78,193 C76,193 74,192 74,190 Z" fill="url(#gC-chrome)" stroke-width="2.4"/>
+  <!-- 방아쇠울 -->
+  <path d="M118,124 C120,140 132,146 144,140 C150,136 152,128 151,120" fill="none" stroke-width="6.4"/>
+  <path d="M118,124 C120,140 132,146 144,140 C150,136 152,128 151,120" fill="none" stroke="#9FC2BE" stroke-width="3"/>
+  <path d="M130,118 C132,124 132,130 128,134 L125,132 C128,128 128,124 126,118 Z" fill="#2C8C8A" stroke-width="1.6"/>
+  <!-- 뒤 구 -->
+  <circle cx="54" cy="88" r="21" fill="url(#gC-ball)" stroke-width="2.6"/>
+  <ellipse cx="70" cy="88" rx="6" ry="24" fill="#2C8C8A" stroke-width="2.2"/>
+  <ellipse cx="70" cy="88" rx="2.6" ry="16" fill="none" stroke="#141210" stroke-width="1.2"/>
+  <!-- 몸통 -->
+  <ellipse cx="114" cy="88" rx="46" ry="38" fill="#D3372A" stroke-width="2.8"/>
+  <path d="M124,124 C146,118 160,102 160,84 C160,98 150,112 134,120 C126,124 116,126 104,126 Z" fill="url(#gC-dotK)" stroke="none" opacity="0.8"/>
+  <path d="M100,124 C120,128 146,120 156,100 C150,116 136,126 118,126 Z" fill="url(#gC-dotK2)" stroke="none"/>
+  <path d="M80,66 C88,56 100,52 112,52 C100,58 92,64 86,76 Z" fill="#FFF6E2" stroke="none"/>
+  <path d="M104,51 C99,70 99,106 104,125 L118,126 C113,106 113,70 118,50 Z" fill="#2C8C8A" stroke-width="2.2"/>
+  <path d="M108,56 C105,74 105,100 108,118" fill="none" stroke="#F6E9C8" stroke-width="1.6" opacity="0.9"/>
+  <path d="M110,92 C111,106 112,116 114,124" fill="none" stroke="url(#gC-dotK)" stroke-width="4"/>
+  <!-- 창 -->
+  <circle cx="137" cy="78" r="12" fill="url(#gC-chrome)" stroke-width="2.2"/>
+  <circle cx="137" cy="78" r="7.4" fill="url(#gC-glass)" stroke-width="1.6"/>
+  <path d="M133,74 C134.6,72.4 137,72 139,72.6" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+  <!-- 아래 지느러미 -->
+  <path d="M150,110 C158,124 168,132 182,136 C174,124 168,112 164,100 Z" fill="#2C8C8A" stroke-width="2.4"/>
+  <path d="M162,112 C166,122 172,128 178,132" fill="none" stroke="#141210" stroke-width="1"/>
+  <!-- 총열 -->
+  <path d="M156,80 L292,82 L292,94 L156,96 Z" fill="url(#gC-chrome)" stroke-width="2.4"/>
+  <ellipse cx="180" cy="88" rx="6" ry="33" fill="url(#gC-chromeV)" stroke-width="2.4"/>
+  <ellipse cx="180" cy="88" rx="2.4" ry="24" fill="#2C8C8A" stroke-width="1.2"/>
+  <ellipse cx="206" cy="88" rx="5.4" ry="27" fill="url(#gC-chromeV)" stroke-width="2.4"/>
+  <ellipse cx="206" cy="88" rx="2.2" ry="19" fill="#D3372A" stroke-width="1.2"/>
+  <ellipse cx="230" cy="88" rx="5" ry="21" fill="url(#gC-chromeV)" stroke-width="2.4"/>
+  <ellipse cx="230" cy="88" rx="2" ry="14" fill="#2C8C8A" stroke-width="1.2"/>
+  <!-- 방사구 -->
+  <path d="M260,82.6 L294,68 L294,108 L260,93.4 Z" fill="#D3372A" stroke-width="2.4"/>
+  <path d="M262,90.6 L294,100 L294,108 L260,93.4 Z" fill="url(#gC-dotK)" stroke="none"/>
+  <path d="M264,84 L290,72.6" fill="none" stroke="#F6E9C8" stroke-width="1.6"/>
+  <ellipse cx="295" cy="88" rx="7" ry="22" fill="url(#gC-chromeV)" stroke-width="2.4"/>
+  <ellipse cx="296" cy="88" rx="4.4" ry="15" fill="#2C8C8A" stroke-width="1.6"/>
+  <ellipse cx="297" cy="88" rx="2.6" ry="9" fill="#F6E9C8" stroke-width="1.4"/>
+  <circle cx="304" cy="88" r="6.4" fill="url(#gC-ball)" stroke-width="2.2"/>
+  <ellipse cx="313" cy="88" rx="3.4" ry="15" fill="none" stroke-width="2.2"/>
+  <ellipse cx="313" cy="88" rx="3.4" ry="15" fill="none" stroke="#D3372A" stroke-width="1"/>
+</g>
+</symbol>
+
+<!-- ============ C 작은: 냉동총 ============ -->
+<symbol id="gC-s1" viewBox="20 18 280 120">
+<g stroke="#141210" stroke-linejoin="round" stroke-linecap="round">
+  <!-- 손잡이 -->
+  <path d="M74,98 L104,98 C104,106 100,110 100,116 C100,122 104,124 102,130 L100,134 L66,134 C62,134 61,130 62,127 L68,108 Z" fill="#2C8C8A" stroke-width="2.4"/>
+  <path d="M70,108 L76,98 L84,98 L78,112 L72,132 L66,133 C63,132 62,129 62.6,127 Z" fill="url(#gC-dotK)" stroke="none" opacity="0.75"/>
+  <path d="M92,102 C91,112 89,122 87,130" fill="none" stroke="#F6E9C8" stroke-width="2" opacity="0.85"/>
+  <path d="M104,102 C106,112 116,116 126,110 C130,107 131,103 130,98" fill="none" stroke-width="5.4"/>
+  <path d="M104,102 C106,112 116,116 126,110 C130,107 131,103 130,98" fill="none" stroke="#9FC2BE" stroke-width="2.4"/>
+  <path d="M114,98 C116,103 115,107 112,110 L110,108.4 C112.6,105.6 112.6,102 111,98 Z" fill="#D3372A" stroke-width="1.4"/>
+  <!-- 몸통 -->
+  <path d="M58,62 L150,62 C158,62 164,70 164,80 C164,90 158,100 150,100 L58,100 C50,100 46,90 46,81 C46,72 50,62 58,62 Z" fill="#2C8C8A" stroke-width="2.6"/>
+  <path d="M50,90 C54,98 58,100 64,100 L150,100 C156,100 161,95 163,88 Z" fill="url(#gC-dotK)" stroke="none" opacity="0.8"/>
+  <path d="M60,67 L148,67" fill="none" stroke="#F6E9C8" stroke-width="2.2" opacity="0.9"/>
+  <path d="M84,62 L92,62 L92,100 L84,100 Z M124,62 L132,62 L132,100 L124,100 Z" fill="#D3372A" stroke-width="1.8"/>
+  <circle cx="42" cy="81" r="12" fill="url(#gC-ball)" stroke-width="2.4"/>
+  <!-- 냉각 탱크 -->
+  <path d="M74,34 L144,34 C148,34 150,40 150,48 C150,56 148,62 144,62 L74,62 C70,62 68,56 68,48 C68,40 70,34 74,34 Z" fill="url(#gC-glass)" stroke-width="2.4"/>
+  <path d="M78,38 L78,58" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+  <g fill="none" stroke="#1F6E6C" stroke-width="1.1">
+    <path d="M98,40 L98,56 M91,48 L105,48 M93,43 L103,53 M103,43 L93,53"/>
+    <path d="M124,42 L124,54 M118,48 L130,48 M120,44 L128,52 M128,44 L120,52"/>
+  </g>
+  <circle cx="112" cy="42" r="1.4" fill="#FFFFFF" stroke="none"/><circle cx="136" cy="55" r="1.2" fill="#FFFFFF" stroke="none"/><circle cx="88" cy="56" r="1.1" fill="#FFFFFF" stroke="none"/>
+  <path d="M66,32 L74,32 L74,64 L66,64 Z M144,32 L152,32 L152,64 L144,64 Z" fill="url(#gC-chrome)" stroke-width="2"/>
+  <!-- 총열 · 코일 -->
+  <path d="M164,74 L256,75 L256,87 L164,88 Z" fill="url(#gC-chrome)" stroke-width="2.4"/>
+  <g fill="none">
+    <path d="M176,66 C172,72 172,90 176,96" stroke-width="4"/><path d="M176,66 C172,72 172,90 176,96" stroke="#D3372A" stroke-width="2"/>
+    <path d="M188,66 C184,72 184,90 188,96" stroke-width="4"/><path d="M188,66 C184,72 184,90 188,96" stroke="#D3372A" stroke-width="2"/>
+    <path d="M200,66.6 C196,72 196,90 200,95.4" stroke-width="4"/><path d="M200,66.6 C196,72 196,90 200,95.4" stroke="#D3372A" stroke-width="2"/>
+    <path d="M212,67 C208,72 208,90 212,95" stroke-width="4"/><path d="M212,67 C208,72 208,90 212,95" stroke="#D3372A" stroke-width="2"/>
+    <path d="M224,67.6 C220,72 220,90 224,94.4" stroke-width="4"/><path d="M224,67.6 C220,72 220,90 224,94.4" stroke="#D3372A" stroke-width="2"/>
+    <path d="M236,68 C232,72 232,90 236,94" stroke-width="4"/><path d="M236,68 C232,72 232,90 236,94" stroke="#D3372A" stroke-width="2"/>
+  </g>
+  <!-- 눈꽃 방사구 -->
+  <path d="M256,78 L266,48 L272,52 L264,80 Z" fill="#D3372A" stroke-width="2"/>
+  <path d="M256,84 L266,114 L272,110 L264,82 Z" fill="#D3372A" stroke-width="2"/>
+  <path d="M262,80 L284,60 L288,66 L266,82 Z" fill="#2C8C8A" stroke-width="2"/>
+  <path d="M262,82 L284,102 L288,96 L266,80 Z" fill="#2C8C8A" stroke-width="2"/>
+  <path d="M262,76 L296,81 L262,86 Z" fill="url(#gC-chrome)" stroke-width="2.2"/>
+  <circle cx="262" cy="81" r="7" fill="url(#gC-ball)" stroke-width="2.2"/>
+  <circle cx="298" cy="81" r="2.4" fill="#F6E9C8" stroke-width="1.4"/>
+</g>
+</symbol>
+
+<!-- ============ C 작은: 블랙홀 건 ============ -->
+<symbol id="gC-s2" viewBox="20 14 282 124">
+<g stroke="#141210" stroke-linejoin="round" stroke-linecap="round">
+  <!-- 손잡이 -->
+  <path d="M68,98 L100,98 C100,106 96,110 96,116 C96,122 100,124 98,130 L96,134 L60,134 C56,134 55,130 56,127 L62,108 Z" fill="#D3372A" stroke-width="2.4"/>
+  <path d="M64,108 L70,98 L78,98 L72,112 L66,132 L60,133 C57,132 56,129 56.6,127 Z" fill="url(#gC-dotR)" stroke="none"/>
+  <path d="M100,102 C102,112 112,116 122,110 C126,107 127,103 126,98" fill="none" stroke-width="5.4"/>
+  <path d="M100,102 C102,112 112,116 122,110 C126,107 127,103 126,98" fill="none" stroke="#9FC2BE" stroke-width="2.4"/>
+  <path d="M110,98 C112,103 111,107 108,110 L106,108.4 C108.6,105.6 108.6,102 107,98 Z" fill="#2C8C8A" stroke-width="1.4"/>
+  <!-- 위 지느러미 -->
+  <path d="M70,58 C66,46 58,36 46,30 C62,30 80,38 92,56 Z" fill="#2C8C8A" stroke-width="2.4"/>
+  <path d="M108,58 C106,46 100,36 92,30 C104,30 116,40 122,56 Z" fill="#D3372A" stroke-width="2.4"/>
+  <!-- 몸통 -->
+  <path d="M50,56 L156,56 C164,56 170,66 170,78 C170,90 164,100 156,100 L50,100 C44,100 40,90 40,78 C40,66 44,56 50,56 Z" fill="#D3372A" stroke-width="2.6"/>
+  <path d="M44,90 C48,98 52,100 58,100 L156,100 C162,100 167,95 169,86 Z" fill="url(#gC-dotK)" stroke="none" opacity="0.8"/>
+  <path d="M54,61 L152,61" fill="none" stroke="#FFF6E2" stroke-width="2.4"/>
+  <path d="M74,56 L84,56 L84,100 L74,100 Z M128,56 L138,56 L138,100 L128,100 Z" fill="#2C8C8A" stroke-width="1.8"/>
+  <path d="M98,66 L116,66 L116,90 L98,90 Z" fill="url(#gC-chrome)" stroke-width="1.8"/>
+  <path d="M101,70 L113,70 M101,74 L113,74 M101,78 L113,78 M101,82 L113,82 M101,86 L113,86" fill="none" stroke-width="1"/>
+  <!-- 총열 -->
+  <path d="M168,68 L214,68 L214,88 L168,88 Z" fill="url(#gC-chrome)" stroke-width="2.4"/>
+  <ellipse cx="182" cy="78" rx="4.4" ry="16" fill="url(#gC-chromeV)" stroke-width="2.2"/>
+  <ellipse cx="198" cy="78" rx="4.4" ry="16" fill="url(#gC-chromeV)" stroke-width="2.2"/>
+  <!-- 짐벌 집게 -->
+  <path d="M212,70 C226,62 236,54 248,52 L250,56 C240,58 230,66 216,74 Z" fill="url(#gC-chrome)" stroke-width="2"/>
+  <path d="M212,86 C226,94 236,102 248,104 L250,100 C240,98 230,90 216,82 Z" fill="url(#gC-chrome)" stroke-width="2"/>
+  <ellipse cx="256" cy="78" rx="40" ry="11" fill="none" stroke-width="5.6" transform="rotate(-62 256 78)"/>
+  <ellipse cx="256" cy="78" rx="40" ry="11" fill="none" stroke="#2C8C8A" stroke-width="3" transform="rotate(-62 256 78)"/>
+  <circle cx="256" cy="78" r="22" fill="#141210" stroke-width="2.4"/>
+  <circle cx="256" cy="78" r="22" fill="url(#gC-dotR)" stroke="none" opacity="0.55"/>
+  <path d="M242,66 C246,60 252,58 258,58" fill="none" stroke="#F6E9C8" stroke-width="2.6"/>
+  <ellipse cx="256" cy="78" rx="38" ry="9" fill="none" stroke-width="5.6" transform="rotate(14 256 78)"/>
+  <ellipse cx="256" cy="78" rx="38" ry="9" fill="none" stroke="url(#gC-chrome)" stroke-width="3" transform="rotate(14 256 78)"/>
+  <path d="M220.4,72.4 A38,9 14 0 0 293.6,85.6" fill="none" stroke-width="5.6" transform="rotate(0)"/>
+  <path d="M220.4,72.4 A38,9 14 0 0 293.6,85.6" fill="none" stroke="#9FC2BE" stroke-width="3"/>
+</g>
+</symbol>
+</svg>
+
+<!-- ================= 머리 ================= -->
+<div style="height:96px;display:flex;justify-content:space-between;align-items:flex-start;padding:16px 40px 0;box-sizing:border-box;">
+  <div>
+    <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#5E5A52;line-height:16px;">갈래 · 12-01 무기 테마</div>
+    <div style="font-size:32px;font-weight:700;line-height:38px;margin-top:2px;">총 44종</div>
+    <div style="font-size:14px;color:#45413A;line-height:20px;margin-top:1px;">벽과 칸을 따라 곧게 쏘는 탄 — 권총·소총·산탄총에서 부싯돌 머스킷, 광선총까지</div>
+  </div>
+  <div style="font-size:12px;font-weight:600;color:#5E5A52;letter-spacing:0.04em;margin-top:4px;">A · B · C 그림체가 서로 다르게</div>
+</div>
+
+<div style="position:absolute;left:40px;top:112px;display:flex;gap:24px;">
+
+<!-- ===== A ===== -->
+<section style="width:384px;height:748px;position:relative;border-radius:8px;overflow:hidden;background:linear-gradient(180deg,#E9EAE8 0%,#D6D8D6 100%);box-shadow:0 1px 3px rgba(0,0,0,.14);color:#1B1C1E;">
+  <div style="position:relative;padding:18px 20px 0;">
+    <div style="font:500 11px/16px 'IBM Plex Mono','IBM Plex Sans KR',monospace;letter-spacing:0.12em;color:#2E3033;">A · 택티컬 실총 — PRODUCT RENDER</div>
+    <div style="font:700 26px/34px 'IBM Plex Sans KR',sans-serif;margin-top:4px;letter-spacing:-0.01em;">택티컬 실총</div>
+    <div style="font-size:13px;line-height:18px;margin-top:4px;height:36px;color:#2E3033;">실제 비례의 현대 화기. 무광 폴리머·탄색·건메탈, 위에서 내리는 스튜디오 조명과 바닥 반사.</div>
+    <div style="margin-top:10px;width:344px;height:232px;">
+      <svg width="344" height="232" role="img" aria-label="돌격소총">
+        <defs>
+          <radialGradient id="gA-sweep" cx="0.5" cy="0.35" r="0.75"><stop offset="0" stop-color="#FAFAF9"/><stop offset="0.7" stop-color="#E3E4E2"/><stop offset="1" stop-color="#CFD1CF"/></radialGradient>
+          <linearGradient id="gA-floorG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+          <mask id="gA-refl" maskUnits="userSpaceOnUse" x="0" y="160" width="344" height="72"><rect x="0" y="160" width="344" height="60" fill="url(#gA-floorG)"/></mask>
+          <linearGradient id="gA-floorShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9CBC9" stop-opacity="0"/><stop offset="0.2" stop-color="#C9CBC9" stop-opacity="0.5"/><stop offset="1" stop-color="#BDBFBD" stop-opacity="0.75"/></linearGradient>
+          <filter id="gA-blur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
+        </defs>
+        <rect x="0" y="0" width="344" height="232" rx="6" fill="url(#gA-sweep)"/>
+        <rect x="0" y="150" width="344" height="82" rx="6" fill="url(#gA-floorShade)"/>
+        <ellipse cx="176" cy="164" rx="150" ry="5" fill="#000" opacity="0.4" filter="url(#gA-blur)"/>
+        <g mask="url(#gA-refl)" opacity="0.28"><use href="#gA-hero" x="10" y="40" width="324" height="122" transform="translate(0,326) scale(1,-1)"/></g>
+        <use href="#gA-hero" x="10" y="40" width="324" height="122"/>
+        <text x="14" y="22" font-family="IBM Plex Mono" font-size="9.5" fill="#3E4145" letter-spacing="1">AR-17 · 5.56 · 30발</text>
+        <path d="M290,18 L330,18" stroke="#3E4145" stroke-width="0.8"/>
+      </svg>
+    </div>
+    <div style="font-size:12.5px;line-height:16px;margin-top:5px;"><b>돌격소총</b> — 레일·도트사이트·곡형 탄창, 옆모습</div>
+    <div style="display:flex;gap:16px;margin-top:10px;">
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="저격총">
+          <rect x="0" y="0" width="164" height="132" rx="5" fill="url(#gA-sweep)"/>
+          <ellipse cx="82" cy="98" rx="66" ry="3" fill="#000" opacity="0.35" filter="url(#gA-blur)"/>
+          <use href="#gA-s1" x="4" y="38" width="156" height="56"/>
+        </svg>
+        <div style="font-size:12px;line-height:16px;margin-top:4px;"><b>저격총</b> — 볼트액션·양각대</div>
+      </div>
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="산탄총">
+          <rect x="0" y="0" width="164" height="132" rx="5" fill="url(#gA-sweep)"/>
+          <ellipse cx="82" cy="90" rx="66" ry="3" fill="#000" opacity="0.35" filter="url(#gA-blur)"/>
+          <use href="#gA-s2" x="4" y="46" width="156" height="34"/>
+        </svg>
+        <div style="font-size:12px;line-height:16px;margin-top:4px;"><b>산탄총</b> — 펌프액션</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:12px;">
+      <span class="chip" style="background:#1B1C1E"></span><span class="chip" style="background:#3A3E42"></span><span class="chip" style="background:#B49A72"></span><span class="chip" style="background:#8E949A"></span><span class="chip" style="background:#E3E4E2"></span>
+    </div>
+    <div style="margin-top:12px;font:500 11px/14px 'IBM Plex Mono','IBM Plex Sans KR',monospace;letter-spacing:0.1em;font-weight:700;">묶이는 무기</div>
+    <div style="font-size:12.5px;line-height:17px;margin-top:3px;color:#26282B;">권총 · 3점사 권총 · 기관단총 · 돌격소총 · 카빈 · 지정사수 소총 · 저격총 · 대물저격총 · 산탄총 · 자동 산탄총 · 슬러그 산탄총 · 경기관총 · 미니건 · 개틀링 · 유탄발사기 · 로켓 런처 · 다연장 로켓 · 미사일 포대</div>
+  </div>
+  <div class="strip">
+    <span>게임 크기 40px</span>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <svg width="76" height="40" role="img" aria-label="돌격소총 (게임 크기)"><use href="#gA-hero"/></svg>
+      <svg width="76" height="40" role="img" aria-label="저격총 (게임 크기)"><use href="#gA-s1"/></svg>
+      <svg width="76" height="40" role="img" aria-label="산탄총 (게임 크기)"><use href="#gA-s2"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ===== B ===== -->
+<section style="width:384px;height:748px;position:relative;border-radius:8px;overflow:hidden;background:#EFE3C8;box-shadow:0 1px 3px rgba(0,0,0,.14);color:#2E1C10;">
+  <svg aria-hidden="true" width="384" height="748" style="position:absolute;left:0;top:0">
+    <filter id="gB-fox" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="4" seed="17" result="f"/>
+      <feColorMatrix in="f" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.38  0 0 0 0 0.2  3 0 0 0 -1.7"/>
+    </filter>
+    <filter id="gB-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="3" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.4  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 1.2 -0.5"/>
+    </filter>
+    <rect width="384" height="692" filter="url(#gB-fox)" opacity="0.4"/>
+    <rect width="384" height="692" filter="url(#gB-grain)" opacity="0.4"/>
+    <rect x="10" y="10" width="364" height="672" fill="none" stroke="#3F2716" stroke-width="1.4"/>
+    <rect x="14" y="14" width="356" height="664" fill="none" stroke="#3F2716" stroke-width="0.5"/>
+  </svg>
+  <div style="position:relative;padding:18px 20px 0;">
+    <div style="font:700 11px/16px 'Nanum Myeongjo',serif;letter-spacing:0.2em;color:#4A2E1C;">B · 동판화 에칭 <span style="font:italic 12px 'IM Fell English',serif;letter-spacing:0.04em;">Copperplate Etching</span></div>
+    <div style="font:800 26px/34px 'Nanum Myeongjo',serif;margin-top:4px;letter-spacing:0.02em;">개척 시대 화기</div>
+    <div style="font:13px/18px 'Nanum Myeongjo',serif;margin-top:4px;height:36px;color:#3B2414;">세피아 잉크 한 색, 교차 해칭으로만 명암을 낸다. 금속엔 덩굴 각인, 상아·나무 손잡이 결.</div>
+    <div style="margin-top:10px;width:344px;height:232px;">
+      <svg width="344" height="232" role="img" aria-label="리볼버">
+        <rect x="3" y="3" width="338" height="226" fill="#F3E9D2" stroke="#8C6E4E" stroke-width="1"/>
+        <rect x="6" y="6" width="332" height="220" fill="none" stroke="#C7AE88" stroke-width="2.4"/>
+        <use href="#gB-hero" x="12" y="10" width="320" height="200"/>
+        <text x="172" y="221" text-anchor="middle" font-family="IM Fell English" font-style="italic" font-size="10" fill="#4A2E1C">— 제 VII 도판 —</text>
+      </svg>
+    </div>
+    <div style="font:12.5px/16px 'Nanum Myeongjo',serif;margin-top:5px;"><b>리볼버</b> — 덩굴 각인 틀과 상아 손잡이</div>
+    <div style="display:flex;gap:16px;margin-top:10px;">
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="더블배럴">
+          <rect x="3" y="3" width="158" height="126" fill="#F3E9D2" stroke="#8C6E4E" stroke-width="1"/>
+          <use href="#gB-s1" x="4" y="8" width="156" height="64"/>
+          <g stroke="#3F2716" stroke-linejoin="round">
+            <path d="M154,46 L120,92" fill="none" stroke-width="0.5" stroke-dasharray="2 2"/>
+            <circle cx="104" cy="100" r="24" fill="#F3E9D2" stroke-width="0.9"/>
+            <path d="M92,90 C96,86 112,86 116,90 L116,112 C112,116 96,116 92,112 Z" fill="none" stroke-width="0.4"/>
+            <circle cx="95" cy="101" r="9.6" fill="#F4EAD2" stroke-width="1.3"/>
+            <circle cx="113" cy="101" r="9.6" fill="#F4EAD2" stroke-width="1.3"/>
+            <path d="M85.4,101 A9.6,9.6 0 0 0 104.6,101 Z M103.4,101 A9.6,9.6 0 0 0 122.6,101 Z" fill="url(#gB-hz)" stroke="none"/>
+            <circle cx="95" cy="101" r="5.8" fill="#3F2716" stroke-width="0.8"/>
+            <circle cx="113" cy="101" r="5.8" fill="#3F2716" stroke-width="0.8"/>
+            <path d="M104,92 L104,110" stroke-width="1"/>
+            <circle cx="104" cy="88.6" r="1.6" fill="#F4EAD2" stroke-width="0.7"/>
+          </g>
+          <text x="20" y="104" font-family="Nanum Myeongjo" font-size="10" fill="#4A2E1C">총구</text>
+          <text x="20" y="117" font-family="IM Fell English" font-style="italic" font-size="9.5" fill="#4A2E1C">Fig. 2</text>
+        </svg>
+        <div style="font:12px/16px 'Nanum Myeongjo',serif;margin-top:4px;"><b>더블배럴</b> — 나란한 두 총열</div>
+      </div>
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="머스킷">
+          <rect x="3" y="3" width="158" height="126" fill="#F3E9D2" stroke="#8C6E4E" stroke-width="1"/>
+          <use href="#gB-s2" x="4" y="12" width="156" height="30"/>
+          <path d="M56,28 L92,78" fill="none" stroke="#3F2716" stroke-width="0.5" stroke-dasharray="2 2"/>
+          <g stroke="#3F2716" stroke-linejoin="round" stroke-linecap="round">
+            <circle cx="108" cy="98" r="25" fill="#F3E9D2" stroke-width="0.9"/>
+            <path d="M86,104 C92,98 118,97 130,100 C132,106 128,112 120,113 L92,113 C88,112 85,109 86,104 Z" fill="#F4EAD2" stroke-width="1.1"/>
+            <path d="M87,108 C96,110 116,110 129,106 C127,110 124,112.4 120,113 L92,113 C89.6,112.4 87.6,110.6 87,108 Z" fill="url(#gB-hz)" stroke="none"/>
+            <path d="M92,106 c3,-2.4 8,-2.4 11,0 M117,105 c3,1.6 6,1.6 9,0" fill="none" stroke-width="0.45"/>
+            <path d="M112,97.4 L127,97.4 L127,100.6 L112,100.6 Z" fill="#F4EAD2" stroke-width="0.9"/>
+            <path d="M116.4,98 L119.4,80 L122.4,79 L125.4,81 L122.4,98 Z" fill="#F4EAD2" stroke-width="1"/>
+            <path d="M119.8,80.4 L121.2,97.4 L122.4,98 L125.4,81 Z" fill="url(#gB-h1)" stroke="none"/>
+            <path d="M96,104 C90,96 92,86 98,81 C101,78.6 105,79 107,82 L108.6,86.6 L102.6,89 L105,95 L101,103 Z" fill="#F4EAD2" stroke-width="1.1"/>
+            <path d="M96.6,101 C92.6,95 93.6,88 97.6,84 L99.6,86 C97,89 96.4,94 98.6,100 Z" fill="url(#gB-h1)" stroke="none"/>
+            <path d="M99.6,74.4 L111.6,74.4 L111.6,79.6 L99.6,79.6 Z" fill="url(#gB-h2)" stroke-width="0.9"/>
+            <path d="M110.6,79 L116.4,80 L115.8,84 L110,83 Z" fill="#3F2716" stroke-width="0.6"/>
+            <path d="M103.6,70.4 L107.6,70.4 L107.6,74.4 L103.6,74.4 Z" fill="#F4EAD2" stroke-width="0.8"/>
+            <circle cx="96" cy="108" r="1.4" fill="#F4EAD2" stroke-width="0.6"/>
+          </g>
+          <text x="20" y="104" font-family="Nanum Myeongjo" font-size="10" fill="#4A2E1C">부싯돌</text>
+          <text x="20" y="117" font-family="IM Fell English" font-style="italic" font-size="9.5" fill="#4A2E1C">Fig. 3</text>
+        </svg>
+        <div style="font:12px/16px 'Nanum Myeongjo',serif;margin-top:4px;"><b>머스킷</b> — 부싯돌식 장전</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:12px;">
+      <span class="chip" style="background:#3F2716"></span><span class="chip" style="background:#7A5636"></span><span class="chip" style="background:#C7AE88"></span><span class="chip" style="background:#F3E9D2"></span><span class="chip" style="background:#A98A62"></span>
+    </div>
+    <div style="margin-top:12px;font:800 11px/14px 'Nanum Myeongjo',serif;letter-spacing:0.16em;">묶이는 무기</div>
+    <div style="font:12.5px/17px 'Nanum Myeongjo',serif;margin-top:3px;color:#3B2414;">리볼버 · 쌍권총 · 매그넘 · 더블배럴 · 머스킷 · 석궁 · 작살총 · 노포 · 궁수 · 조명탄총</div>
+  </div>
+  <div class="strip">
+    <span>게임 크기 40px</span>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <svg width="76" height="40" role="img" aria-label="리볼버 (게임 크기)"><use href="#gB-hero"/></svg>
+      <svg width="76" height="40" role="img" aria-label="더블배럴 (게임 크기)"><use href="#gB-s1"/></svg>
+      <svg width="76" height="40" role="img" aria-label="머스킷 (게임 크기)"><use href="#gB-s2"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ===== C ===== -->
+<section style="width:384px;height:748px;position:relative;border-radius:8px;overflow:hidden;background:#F3E3BF;box-shadow:0 1px 3px rgba(0,0,0,.14);color:#141210;">
+  <svg aria-hidden="true" width="384" height="748" style="position:absolute;left:0;top:0">
+    <defs>
+      <pattern id="gC-bgdot" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3" cy="3" r="1.3" fill="#D3372A"/></pattern>
+      <linearGradient id="gC-fadeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset="0.9" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      <mask id="gC-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="384" height="692"><rect width="384" height="692" fill="url(#gC-fadeG)"/></mask>
+      <filter id="gC-age" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="6" result="a"/>
+        <feColorMatrix in="a" type="matrix" values="0 0 0 0 0.75  0 0 0 0 0.55  0 0 0 0 0.25  2 0 0 0 -1.05"/>
+      </filter>
+    </defs>
+    <rect width="384" height="692" filter="url(#gC-age)" opacity="0.35"/>
+    <rect width="384" height="692" fill="url(#gC-bgdot)" mask="url(#gC-fade)" opacity="0.35"/>
+    <path d="M0,0 L384,0 L384,8 L0,8 Z" fill="#D3372A"/>
+    <path d="M0,8 L384,8" stroke="#141210" stroke-width="2"/>
+  </svg>
+  <div style="position:relative;padding:20px 20px 0;">
+    <div style="font:11px/16px 'Righteous','IBM Plex Sans KR',sans-serif;letter-spacing:0.12em;color:#175856;">C · <span style="font-family:'Do Hyeon',sans-serif;font-size:12px;">1950년대 펄프 SF 표지</span> · PULP</div>
+    <div style="font:30px/34px 'Do Hyeon',sans-serif;margin-top:2px;color:#B8281D;text-shadow:2px 2px 0 #141210;letter-spacing:0.02em;">광선총</div>
+    <div style="font-size:13px;line-height:18px;margin-top:4px;height:36px;color:#2A2420;">크롬 지느러미·둥근 구·동심 고리. 빨강·청록·크림 위에 굵은 검은 윤곽, 하프톤 망점 그림자.</div>
+    <div style="margin-top:10px;width:344px;height:232px;">
+      <svg width="344" height="232" role="img" aria-label="플라즈마건">
+        <rect x="1.5" y="1.5" width="341" height="229" rx="6" fill="#F7EBD0" stroke="#141210" stroke-width="3"/>
+        <circle cx="236" cy="104" r="92" fill="#2C8C8A" opacity="0.9"/>
+        <circle cx="236" cy="104" r="92" fill="url(#gC-dotK)" opacity="0.18"/>
+        <circle cx="236" cy="104" r="92" fill="none" stroke="#141210" stroke-width="2"/>
+        <use href="#gC-hero" x="10" y="10" width="324" height="212"/>
+      </svg>
+    </div>
+    <div style="font-size:12.5px;line-height:16px;margin-top:5px;"><b>플라즈마건</b> — 냉각 원판 셋과 동심 고리 방사구</div>
+    <div style="display:flex;gap:16px;margin-top:10px;">
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="냉동총">
+          <rect x="1" y="1" width="162" height="130" rx="5" fill="#F7EBD0" stroke="#141210" stroke-width="2"/>
+          <use href="#gC-s1" x="4" y="10" width="156" height="112"/>
+        </svg>
+        <div style="font-size:12px;line-height:16px;margin-top:4px;"><b>냉동총</b> — 냉각 탱크·코일</div>
+      </div>
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="블랙홀 건">
+          <rect x="1" y="1" width="162" height="130" rx="5" fill="#F7EBD0" stroke="#141210" stroke-width="2"/>
+          <use href="#gC-s2" x="4" y="10" width="156" height="112"/>
+        </svg>
+        <div style="font-size:12px;line-height:16px;margin-top:4px;"><b>블랙홀 건</b> — 검은 구 짐벌</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:12px;">
+      <span class="chip" style="background:#D3372A"></span><span class="chip" style="background:#2C8C8A"></span><span class="chip" style="background:#F6E9C8"></span><span class="chip" style="background:#9FC2BE"></span><span class="chip" style="background:#141210"></span>
+    </div>
+    <div style="margin-top:12px;font:11px/14px 'Righteous','IBM Plex Sans KR',sans-serif;letter-spacing:0.12em;font-weight:700;">묶이는 무기</div>
+    <div style="font-size:12.5px;line-height:17px;margin-top:3px;color:#2A2420;">플라즈마건 · 번개총 · 아크 건 · 냉동총 · 냉기 소총 · 블랙홀 건 · 확산총 · 분열탄 권총 · 반사 권총 · 도탄총 · 파쇄 기관총</div>
+  </div>
+  <div class="strip">
+    <span>게임 크기 40px</span>
+    <div style="display:flex;gap:14px;align-items:center;">
+      <svg width="66" height="40" role="img" aria-label="플라즈마건 (게임 크기)"><use href="#gC-hero"/></svg>
+      <svg width="72" height="40" role="img" aria-label="냉동총 (게임 크기)"><use href="#gC-s1"/></svg>
+      <svg width="72" height="40" role="img" aria-label="블랙홀 건 (게임 크기)"><use href="#gC-s2"/></svg>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

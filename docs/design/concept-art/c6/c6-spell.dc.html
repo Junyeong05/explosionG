@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>주문 · 테마 셋</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&amp;family=Song+Myung&amp;family=Cinzel:wght@700&amp;family=Diphylleia&amp;family=Gasoek+One&amp;display=swap">
+<style>
+body{margin:0}
+.pn{position:relative;width:384px;height:748px;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;flex:none}
+.pn-bg{position:absolute;left:0;top:0}
+.pn-in{position:relative;padding:18px 20px 0;display:flex;flex-direction:column;word-break:keep-all}
+.strip{position:relative;margin-top:auto;height:56px;flex:none;background:#3A3B40;color:#E9E7E2;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:600 11px/1 'IBM Plex Sans KR',sans-serif;letter-spacing:.04em}
+.chip{width:28px;height:14px;border-radius:3px;flex:none}
+</style>
+</helmet>
+<div style="width:1280px;height:900px;position:relative;overflow:hidden;background:#F3F1EC;color:#1C1B19;font-family:'IBM Plex Sans KR',sans-serif;">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <!-- A · 타로 -->
+  <pattern id="sA-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="2.6" stroke="#1B1713" stroke-width=".7"/></pattern>
+  <pattern id="sA-lattice" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#2A4F82"/><path d="M7 0L14 7L7 14L0 7Z" fill="none" stroke="#D7A33A" stroke-width=".9"/><circle cx="7" cy="7" r="1.5" fill="#F1E3BE"/><circle cx="0" cy="0" r="1" fill="#B33A2B"/><circle cx="14" cy="0" r="1" fill="#B33A2B"/><circle cx="0" cy="14" r="1" fill="#B33A2B"/><circle cx="14" cy="14" r="1" fill="#B33A2B"/></pattern>
+  <filter id="sA-paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9 .55" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .3  0 0 0 0 .14  1.1 0 0 0 -.46"/></filter>
+  <clipPath id="sA-loupe"><circle cx="124" cy="62" r="35"/></clipPath>
+  <filter id="sA-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.5"/></filter>
+  <g id="sA-base">
+    <rect x="1.5" y="1.5" width="137" height="233" rx="9" fill="#F1E3BE" stroke="#1B1713" stroke-width="2.6"/>
+    <rect x="5.5" y="5.5" width="129" height="225" rx="6" fill="none" stroke="#B33A2B" stroke-width="1.2"/>
+    <rect x="8.5" y="8.5" width="123" height="219" rx="4" fill="none" stroke="#1B1713" stroke-width=".9"/>
+    <g stroke="#1B1713" stroke-width=".8">
+      <path d="M22 37C19 40 19 45 22 48C25 45 25 40 22 37ZM16.5 42.5C19.5 39.5 24.5 39.5 27.5 42.5C24.5 45.5 19.5 45.5 16.5 42.5Z" fill="#2E5A8E"/>
+      <circle cx="22" cy="42.5" r="2.2" fill="#D7A33A"/>
+      <path d="M118 37C115 40 115 45 118 48C121 45 121 40 118 37ZM112.5 42.5C115.5 39.5 120.5 39.5 123.5 42.5C120.5 45.5 115.5 45.5 112.5 42.5Z" fill="#2E5A8E"/>
+      <circle cx="118" cy="42.5" r="2.2" fill="#D7A33A"/>
+    </g>
+    <path d="M42 12.5H98L103 21L98 29.5H42L37 21Z" fill="#F1E3BE" stroke="#1B1713" stroke-width="1"/>
+    <path d="M33 21H37M103 21H107" stroke="#1B1713" stroke-width=".8"/>
+  </g>
+  <g id="sA-arch">
+    <path d="M16 198V86A54 54 0 0 1 124 86V198" fill="none" stroke="#1B1713" stroke-width="4.2"/>
+    <path d="M16 198V86A54 54 0 0 1 124 86V198" fill="none" stroke="#D7A33A" stroke-width="2"/>
+    <rect x="14.5" y="202" width="111" height="20" rx="2" fill="#F1E3BE" stroke="#1B1713" stroke-width="1"/>
+    <path d="M18 205.5H122M18 218.5H122" stroke="#B33A2B" stroke-width=".6"/>
+  </g>
+  <path id="sA-star" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z"/>
+
+  <!-- B · 천체 도해 -->
+  <filter id="sB-noise" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .62  0 0 0 0 .85  .9 0 0 0 -.38"/></filter>
+  <pattern id="sB-hatch" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="2.2" stroke="#D9B868" stroke-width=".45"/></pattern>
+
+  <!-- C · 사이키델릭 -->
+  <filter id="sC-wob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="1" seed="7"/><feDisplacementMap in="SourceGraphic" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="sC-melt" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <path id="sC-heartP" d="M130 52C136 36 152 20 176 18C208 16 236 40 236 74C236 104 218 124 202 140C198 146 200 156 199 164C198 172 188 174 187 165C186 158 188 152 184 152C176 160 166 168 156 178C152 182 154 196 153 206C152 216 140 217 140 207C140 198 142 192 138 192C136 194 134 196 130 200C126 196 124 192 120 190C118 196 120 204 119 210C118 218 106 218 106 210C106 202 110 192 108 184C100 176 90 170 82 162C80 168 82 178 80 184C78 190 68 190 68 182C68 172 72 162 68 150C46 130 24 106 24 74C24 40 52 16 84 18C108 20 124 36 130 52Z"/>
+  <path id="sC-capP" d="M16 92C12 46 54 10 86 10C120 10 160 44 156 92C150 98 146 92 140 96C136 100 138 110 132 112C126 114 124 104 120 100C114 98 110 104 104 100C98 98 96 96 90 99C86 101 88 116 80 118C72 120 72 104 66 100C60 98 56 104 50 101C44 98 44 110 38 110C32 110 32 98 28 96C22 94 20 98 16 92Z"/>
+  <path id="sC-profP" d="M98 12C116 12 132 22 136 38C138 46 140 50 140 56C139 59 137 60 138 64C142 70 150 76 152 80C152 84 146 84 143 85C142 88 146 90 146 93C145 95 141 96 142 97C145 99 145 102 141 104C139 106 141 110 142 114C142 120 136 124 128 125C124 125 121 126 120 130C119 140 120 152 124 164C112 170 104 162 96 172C88 180 76 168 66 174C54 180 44 166 34 168C24 170 16 158 22 150C10 140 14 128 20 120C8 106 16 92 22 84C14 66 28 52 34 46C36 30 56 18 70 18C80 12 90 12 98 12Z"/>
+  <clipPath id="sC-profClip"><use href="#sC-profP"/></clipPath>
+  <clipPath id="sC-irisClip"><circle cx="130" cy="98" r="23"/></clipPath>
+  <clipPath id="sC-stemClip"><path d="M72 104C70 124 66 140 60 156C56 166 46 168 40 172C34 176 40 182 50 180C60 179 66 184 78 183C92 182 98 186 112 182C124 179 132 182 134 176C136 170 124 168 116 160C108 150 102 130 100 104Z"/></clipPath>
+</defs>
+
+<!-- ===== A 운명: 운명의 수레바퀴 ===== -->
+<symbol id="sA-wheel" viewBox="0 0 140 236">
+  <use href="#sA-base"/>
+  <path d="M16 198V86A54 54 0 0 1 124 86V198Z" fill="#9CC0DD"/>
+  <path d="M16 96C40 92 100 92 124 96M16 106C36 103 104 103 124 106" fill="none" stroke="#2E5A8E" stroke-width=".6"/>
+  <g fill="#D7A33A" stroke="#1B1713" stroke-width=".6">
+    <use href="#sA-star" transform="translate(29 72)"/><use href="#sA-star" transform="translate(111 72)"/>
+    <use href="#sA-star" transform="translate(24 152) scale(.8)"/><use href="#sA-star" transform="translate(116 152) scale(.8)"/>
+    <use href="#sA-star" transform="translate(44 46) scale(.7)"/><use href="#sA-star" transform="translate(96 46) scale(.7)"/>
+  </g>
+  <path d="M112.2 116.4L120 117.9M105.8 131.9L109.9 134.7M93.9 143.8L98.3 150.4M46.1 143.8L43.3 147.9M34.2 131.9L27.6 136.3M27.8 116.4L22.9 117.4M27.8 99.6L20 98.1M34.2 84.1L30.1 81.3M46.1 72.2L41.7 65.6M93.9 72.2L96.7 68.1M105.8 84.1L112.4 79.7M112.2 99.6L117.1 98.6" stroke="#1B1713" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M112.2 116.4L120 117.9M105.8 131.9L109.9 134.7M93.9 143.8L98.3 150.4M46.1 143.8L43.3 147.9M34.2 131.9L27.6 136.3M27.8 116.4L22.9 117.4M27.8 99.6L20 98.1M34.2 84.1L30.1 81.3M46.1 72.2L41.7 65.6M93.9 72.2L96.7 68.1M105.8 84.1L112.4 79.7M112.2 99.6L117.1 98.6" stroke="#D7A33A" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- stand -->
+  <path d="M66 108L39 182H48L70 120L92 182H101L74 108Z" fill="#D7A33A" stroke="#1B1713" stroke-width="1"/>
+  <path d="M70 120L92 182H101L74 108Z" fill="url(#sA-hatch)"/>
+  <rect x="33" y="178" width="74" height="6" rx="1" fill="#B33A2B" stroke="#1B1713" stroke-width="1"/>
+  <!-- wheel -->
+  <circle cx="70" cy="108" r="40" fill="#D7A33A" stroke="#1B1713" stroke-width="1.6"/>
+  <path d="M107.6 94.3A40 40 0 0 1 56.3 145.6L58.7 139A33 33 0 0 0 101 96.7Z" fill="url(#sA-hatch)"/>
+  <g fill="#F1E3BE" stroke="#1B1713" stroke-width=".6"><circle cx="105.3" cy="98.6" r="1.5"/><circle cx="105.3" cy="117.4" r="1.5"/><circle cx="95.8" cy="133.8" r="1.5"/><circle cx="79.4" cy="143.3" r="1.5"/><circle cx="60.6" cy="143.3" r="1.5"/><circle cx="44.2" cy="133.8" r="1.5"/><circle cx="34.7" cy="117.4" r="1.5"/><circle cx="34.7" cy="98.6" r="1.5"/><circle cx="44.2" cy="82.2" r="1.5"/><circle cx="60.6" cy="72.7" r="1.5"/><circle cx="79.4" cy="72.7" r="1.5"/><circle cx="95.8" cy="82.2" r="1.5"/></g>
+  <g stroke="#1B1713" stroke-width=".9">
+    <path d="M70 108L57.4 77.5A33 33 0 0 1 82.6 77.5Z" fill="#F1E3BE"/>
+    <path d="M70 108L82.6 77.5A33 33 0 0 1 100.5 95.4Z" fill="#B33A2B"/>
+    <path d="M70 108L100.5 95.4A33 33 0 0 1 100.5 120.6Z" fill="#F1E3BE"/>
+    <path d="M70 108L100.5 120.6A33 33 0 0 1 82.6 138.5Z" fill="#B33A2B"/>
+    <path d="M70 108L82.6 138.5A33 33 0 0 1 57.4 138.5Z" fill="#F1E3BE"/>
+    <path d="M70 108L57.4 138.5A33 33 0 0 1 39.5 120.6Z" fill="#B33A2B"/>
+    <path d="M70 108L39.5 120.6A33 33 0 0 1 39.5 95.4Z" fill="#F1E3BE"/>
+    <path d="M70 108L39.5 95.4A33 33 0 0 1 57.4 77.5Z" fill="#B33A2B"/>
+  </g>
+  <path d="M83.8 136.2A33 33 0 0 1 56.2 136.2L64.6 120.9A14 14 0 0 0 75.4 120.9Z" fill="url(#sA-hatch)"/>
+  <g font-family="Cinzel, serif" font-weight="700" font-size="11" fill="#B33A2B" text-anchor="middle">
+    <text x="70" y="91">7</text>
+    <text x="70" y="91" transform="rotate(90 70 108)">7</text>
+    <text x="70" y="91" transform="rotate(-90 70 108)">7</text>
+  </g>
+  <use href="#sA-star" transform="translate(70 129) scale(.9)" fill="#D7A33A" stroke="#1B1713" stroke-width=".6"/>
+  <circle cx="70" cy="108" r="14" fill="#2E5A8E" stroke="#1B1713" stroke-width="1.1"/>
+  <circle cx="70" cy="108" r="11.5" fill="none" stroke="#F1E3BE" stroke-width=".6" stroke-dasharray="1.2 1.2"/>
+  <path d="M70 101L71.1 105.2L74.9 103.1L72.8 106.9L77 108L72.8 109.1L74.9 112.9L71.1 110.8L70 115L68.9 110.8L65.1 112.9L67.2 109.1L63 108L67.2 106.9L65.1 103.1L68.9 105.2Z" fill="#D7A33A" stroke="#1B1713" stroke-width=".7"/>
+  <circle cx="70" cy="108" r="1.8" fill="#B33A2B" stroke="#1B1713" stroke-width=".5"/>
+  <!-- pointer sword -->
+  <circle cx="70" cy="45.5" r="2.6" fill="#D7A33A" stroke="#1B1713" stroke-width=".8"/>
+  <rect x="68.4" y="47.8" width="3.2" height="6.4" fill="#B33A2B" stroke="#1B1713" stroke-width=".7"/>
+  <path d="M62 54.4H78L77 57H63Z" fill="#D7A33A" stroke="#1B1713" stroke-width=".8"/>
+  <path d="M67.4 57L70 69.5L72.6 57Z" fill="#F1E3BE" stroke="#1B1713" stroke-width=".8"/>
+  <path d="M70 57.5V66" stroke="#1B1713" stroke-width=".5"/>
+  <!-- clouds -->
+  <path d="M16 198V182C20 172 32 170 36 178C40 168 54 166 58 176C62 166 78 166 82 176C86 168 100 168 104 178C108 170 122 172 124 180V198Z" fill="#F6EEDA" stroke="#1B1713" stroke-width="1"/>
+  <path d="M16 191C40 187 100 187 124 191V198H16Z" fill="url(#sA-hatch)"/>
+  <path d="M27 186C30 182 36 182 38 186M50 184C54 180 60 180 62 184M75 184C79 180 85 180 87 184M98 186C101 182 107 182 109 186" fill="none" stroke="#2E5A8E" stroke-width=".8"/>
+  <use href="#sA-arch"/>
+  <text x="70" y="25.6" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="11.5" fill="#1B1713">X</text>
+  <text x="70" y="216.2" text-anchor="middle" font-family="'Song Myung', serif" font-size="11" fill="#1B1713">운명의 수레바퀴</text>
+</symbol>
+
+<symbol id="sA-cardback" viewBox="0 0 140 236">
+  <rect x="1.5" y="1.5" width="137" height="233" rx="9" fill="#2A4F82" stroke="#1B1713" stroke-width="2.6"/>
+  <rect x="7" y="7" width="126" height="222" rx="5" fill="#F1E3BE" stroke="#1B1713" stroke-width="1"/>
+  <rect x="11" y="11" width="118" height="214" rx="3" fill="url(#sA-lattice)" stroke="#1B1713" stroke-width="1"/>
+  <circle cx="70" cy="118" r="31" fill="#F1E3BE" stroke="#1B1713" stroke-width="1.2"/>
+  <circle cx="70" cy="118" r="26" fill="#B33A2B" stroke="#1B1713" stroke-width="1"/>
+  <path d="M70 98L73.1 110.6L84.1 103.9L77.4 114.9L90 118L77.4 121.1L84.1 132.1L73.1 125.4L70 138L66.9 125.4L55.9 132.1L62.6 121.1L50 118L62.6 114.9L55.9 103.9L66.9 110.6Z" fill="#D7A33A" stroke="#1B1713" stroke-width=".8"/>
+  <circle cx="70" cy="118" r="5" fill="#2A4F82" stroke="#1B1713" stroke-width=".8"/>
+  <rect x="48" y="16" width="44" height="12" rx="2" fill="#F1E3BE" stroke="#1B1713" stroke-width=".8"/>
+  <rect x="48" y="208" width="44" height="12" rx="2" fill="#F1E3BE" stroke="#1B1713" stroke-width=".8"/>
+  <path d="M54 22H86M54 214H86" stroke="#B33A2B" stroke-width="1.4" stroke-dasharray="3 2"/>
+</symbol>
+
+<!-- ===== A 운명: 시간 정지 ===== -->
+<symbol id="sA-stop" viewBox="0 0 140 236">
+  <use href="#sA-base"/>
+  <path d="M16 198V86A54 54 0 0 1 124 86V198Z" fill="#2E5A8E"/>
+  <path d="M30 66A10 10 0 1 0 30 86A13 13 0 0 1 30 66Z" fill="#F1E3BE" stroke="#1B1713" stroke-width=".8"/>
+  <g fill="#D7A33A" stroke="#1B1713" stroke-width=".6">
+    <use href="#sA-star" transform="translate(112 74)"/><use href="#sA-star" transform="translate(56 42) scale(.7)"/><use href="#sA-star" transform="translate(86 42) scale(.7)"/>
+    <use href="#sA-star" transform="translate(26 120) scale(.75)"/><use href="#sA-star" transform="translate(114 128) scale(.75)"/><use href="#sA-star" transform="translate(110 160) scale(.6)"/>
+  </g>
+  <!-- hourglass -->
+  <path d="M50 58C50 92 66 104 67.5 112C66 120 50 132 50 166H90C90 132 74 120 72.5 112C74 104 90 92 90 58Z" fill="#F6EEDA" stroke="#1B1713" stroke-width="1.2"/>
+  <path d="M53 84C58 98 66 106 67.6 111H72.4C74 106 82 98 87 84C80 89 60 89 53 84Z" fill="#B33A2B" stroke="#1B1713" stroke-width=".8"/>
+  <path d="M52 166C54 156 63 150 70 149.5C77 150 86 156 88 166Z" fill="#B33A2B" stroke="#1B1713" stroke-width=".8"/>
+  <path d="M86 60C86 88 75 102 72.6 111L72.5 112C74 104 90 92 90 58ZM72.5 112C74 120 90 132 90 166H86C86 138 75 122 72.6 113Z" fill="url(#sA-hatch)"/>
+  <path d="M55 64C55 80 58 90 63 98M55 160C55 146 58 136 63 128" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+  <g fill="#B33A2B" stroke="#1B1713" stroke-width=".4"><circle cx="70" cy="115.5" r="1.1"/><circle cx="70.3" cy="120.5" r="1.1"/><circle cx="69.7" cy="126" r="1.1"/><circle cx="70.2" cy="132" r="1.1"/><circle cx="69.8" cy="139" r="1.1"/></g>
+  <g fill="none" stroke="#D7A33A" stroke-width=".5"><circle cx="70" cy="115.5" r="2.4"/><circle cx="70.3" cy="120.5" r="2.4"/><circle cx="69.7" cy="126" r="2.4"/><circle cx="70.2" cy="132" r="2.4"/><circle cx="69.8" cy="139" r="2.4"/></g>
+  <!-- posts and plates -->
+  <g fill="#D7A33A" stroke="#1B1713" stroke-width=".8">
+    <path d="M42.5 58h3v4c1.5 2 1.5 4 0 6v30c2 2 2 6 0 8v30c1.5 2 1.5 4 0 6v24h-3v-24c-1.5-2-1.5-4 0-6v-30c-2-2-2-6 0-8v-30c-1.5-2-1.5-4 0-6z"/>
+    <path d="M94.5 58h3v4c1.5 2 1.5 4 0 6v30c2 2 2 6 0 8v30c1.5 2 1.5 4 0 6v24h-3v-24c-1.5-2-1.5-4 0-6v-30c-2-2-2-6 0-8v-30c-1.5-2-1.5-4 0-6z"/>
+    <rect x="36" y="50" width="68" height="8" rx="2"/>
+    <rect x="36" y="166" width="68" height="8" rx="2"/>
+    <circle cx="40" cy="47.5" r="2.4"/><circle cx="100" cy="47.5" r="2.4"/><circle cx="70" cy="47" r="3"/>
+  </g>
+  <path d="M38 54H102M38 170H102" stroke="#B33A2B" stroke-width="1"/>
+  <path d="M96 58h1.5v108H96Z" fill="url(#sA-hatch)"/>
+  <!-- chain and lock -->
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#1B1713" stroke-width="3.2">
+      <ellipse cx="44" cy="136" rx="3.8" ry="2.4" transform="rotate(20.8 44 136)"/><ellipse cx="50.5" cy="138.2" rx="3.8" ry=".9" transform="rotate(15.9 50.5 138.2)"/><ellipse cx="57" cy="139.8" rx="3.8" ry="2.4" transform="rotate(10.7 57 139.8)"/><ellipse cx="63.5" cy="140.7" rx="3.8" ry=".9" transform="rotate(5.3 63.5 140.7)"/><ellipse cx="76.5" cy="140.7" rx="3.8" ry=".9" transform="rotate(-5.7 76.5 140.7)"/><ellipse cx="83" cy="139.8" rx="3.8" ry="2.4" transform="rotate(-11.1 83 139.8)"/><ellipse cx="89.5" cy="138.2" rx="3.8" ry=".9" transform="rotate(-16.3 89.5 138.2)"/><ellipse cx="96" cy="136" rx="3.8" ry="2.4" transform="rotate(-21.2 96 136)"/>
+    </g>
+    <g stroke="#D7A33A" stroke-width="1.4">
+      <ellipse cx="44" cy="136" rx="3.8" ry="2.4" transform="rotate(20.8 44 136)"/><ellipse cx="50.5" cy="138.2" rx="3.8" ry=".9" transform="rotate(15.9 50.5 138.2)"/><ellipse cx="57" cy="139.8" rx="3.8" ry="2.4" transform="rotate(10.7 57 139.8)"/><ellipse cx="63.5" cy="140.7" rx="3.8" ry=".9" transform="rotate(5.3 63.5 140.7)"/><ellipse cx="76.5" cy="140.7" rx="3.8" ry=".9" transform="rotate(-5.7 76.5 140.7)"/><ellipse cx="83" cy="139.8" rx="3.8" ry="2.4" transform="rotate(-11.1 83 139.8)"/><ellipse cx="89.5" cy="138.2" rx="3.8" ry=".9" transform="rotate(-16.3 89.5 138.2)"/><ellipse cx="96" cy="136" rx="3.8" ry="2.4" transform="rotate(-21.2 96 136)"/>
+    </g>
+    <path d="M65.5 147V143.5A4.5 4.5 0 0 1 74.5 143.5V147" stroke="#1B1713" stroke-width="3.4"/>
+    <path d="M65.5 147V143.5A4.5 4.5 0 0 1 74.5 143.5V147" stroke="#D7A33A" stroke-width="1.6"/>
+  </g>
+  <rect x="61.5" y="146" width="17" height="14" rx="2" fill="#D7A33A" stroke="#1B1713" stroke-width="1"/>
+  <path d="M72.5 146.5H78V159.5H72.5Z" fill="url(#sA-hatch)"/>
+  <circle cx="70" cy="151.5" r="1.8" fill="#1B1713"/><path d="M69 152.5L68.4 156.5H71.6L71 152.5Z" fill="#1B1713"/>
+  <!-- clouds -->
+  <path d="M16 198V186C20 178 30 176 35 182C39 174 52 173 56 180C60 172 74 172 78 180C82 173 96 173 100 181C104 175 118 176 124 184V198Z" fill="#F6EEDA" stroke="#1B1713" stroke-width="1"/>
+  <path d="M16 193C40 190 100 190 124 193V198H16Z" fill="url(#sA-hatch)"/>
+  <use href="#sA-arch"/>
+  <text x="70" y="25.6" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="11.5" fill="#1B1713">XII</text>
+  <text x="70" y="216.2" text-anchor="middle" font-family="'Song Myung', serif" font-size="11" fill="#1B1713">시간 정지</text>
+</symbol>
+
+<!-- ===== A 운명: 되돌리기 ===== -->
+<symbol id="sA-rewind" viewBox="0 0 140 236">
+  <use href="#sA-base"/>
+  <path d="M16 198V86A54 54 0 0 1 124 86V198Z" fill="#9CC0DD"/>
+  <g fill="#D7A33A" stroke="#1B1713" stroke-width=".6">
+    <use href="#sA-star" transform="translate(28 66) scale(.8)"/><use href="#sA-star" transform="translate(112 64) scale(.8)"/><use href="#sA-star" transform="translate(70 44) scale(.9)"/>
+  </g>
+  <g stroke="#1B1713" stroke-width="2.6" stroke-linecap="round"><path d="M70 66V58M103 79L108 74M37 79L32 74M116 112H122M24 112H18M103 145L108 150M37 145L32 150"/></g>
+  <g stroke="#D7A33A" stroke-width="1.1" stroke-linecap="round"><path d="M70 66V58M103 79L108 74M37 79L32 74M116 112H122M24 112H18M103 145L108 150M37 145L32 150"/></g>
+  <!-- clock face -->
+  <circle cx="70" cy="112" r="30" fill="#F1E3BE" stroke="#1B1713" stroke-width="1.2"/>
+  <circle cx="70" cy="112" r="27.5" fill="none" stroke="#B33A2B" stroke-width=".6"/>
+  <path d="M97.5 112L93.5 112M93.8 125.8L91.7 124.5M83.8 135.8L82.5 133.7M70 139.5L70 135.5M56.3 135.8L57.5 133.7M46.2 125.8L48.3 124.5M42.5 112L46.5 112M46.2 98.3L48.3 99.5M56.2 88.2L57.5 90.3M70 84.5L70 88.5M83.8 88.2L82.5 90.3M93.8 98.2L91.7 99.5" stroke="#1B1713" stroke-width="1"/>
+  <path d="M87.9 105.5A19 19 0 0 0 52.1 105.5" fill="none" stroke="#2E5A8E" stroke-width="2.4"/>
+  <path d="M48.4 101.6L52.6 110L56.8 102.6Z" fill="#2E5A8E" stroke="#1B1713" stroke-width=".5"/>
+  <path d="M70 112L58 104" stroke="#1B1713" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M70 112L58 104" stroke="#D7A33A" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M70 112L70 92" stroke="#1B1713" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M70 112L70 92" stroke="#D7A33A" stroke-width="1" stroke-linecap="round"/>
+  <circle cx="70" cy="112" r="2.6" fill="#B33A2B" stroke="#1B1713" stroke-width=".7"/>
+  <path d="M84 132A26 26 0 0 1 56 132" fill="none" stroke="url(#sA-hatch)" stroke-width="5"/>
+  <!-- ouroboros -->
+  <path d="M92.75 83.61C90.62 80.17 87.77 77.31 85.09 75.22L83.4 79.98C86.04 81.16 89.16 82.84 92.75 83.61Z" fill="#5E1A14"/>
+  <path d="M102.2 85L105.4 89.6L108 94.5L109.9 99.7L111.1 105.2L111.6 110.7L111.3 116.2L110.3 121.6L108.6 126.9L106.2 131.8L103.2 136.4L99.6 140.6L95.5 144.2L90.9 147.2L86 149.6L80.9 151.3L75.5 152.3L70.1 152.6L64.7 152.2L59.5 151.1L54.4 149.3L49.6 146.8L45.2 143.7L41.3 140.1L37.9 136L35 131.5L32.8 126.6L31.3 121.5L30.5 116.3L30.3 111L30.9 105.7L32.1 100.6L34.1 95.7L36.6 91.1L39.7 86.9L43.4 83.2L47.5 80L52 77.3L56.8 75.3L61.8 74L66.9 73.3L72.1 73.3L77.2 74L82.2 75.4L86.9 77.4L87.9 79.6L85.6 80.1L81.2 78.4L76.6 77.3L71.9 76.8L67.2 76.9L62.6 77.7L58.1 79.1L53.9 81L50 83.5L46.4 86.4L43.3 89.9L40.6 93.7L38.5 97.7L37 102.1L36 106.6L35.7 111.1L36 115.7L36.8 120.2L38.3 124.5L40.3 128.5L42.8 132.3L45.8 135.7L49.2 138.6L53 141.1L57 143L61.3 144.4L65.7 145.1L70.1 145.4L74.5 145L78.8 144L83 142.5L86.9 140.4L90.5 137.8L93.6 134.8L96.4 131.4L98.7 127.7L100.5 123.7L101.7 119.6L102.3 115.3L102.4 111L101.9 106.7L100.8 102.5L99.2 98.5L97.1 94.8L94.5 91.4Z" fill="#B33A2B" stroke="#1B1713" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M96.8 89.5L99.6 93.2L101.8 97.3L103.5 101.7L104.7 106.2L105.1 110.9L105 115.6L104.3 120.2L102.9 124.7L100.9 129L98.4 132.9L95.4 136.6L92 139.7L88.1 142.4L83.9 144.6L79.5 146.2L74.8 147.2L70.1 147.5L65.4 147.3L60.7 146.4L56.2 144.9L52 142.8L48 140.1L44.5 137L41.3 133.4L38.7 129.4L36.7 125.1L35.2 120.6L34.3 115.9L34.1 111.1L34.5 106.3L35.5 101.6L37.2 97.1L39.4 92.9L42.2 89L45.5 85.5L49.2 82.4L53.3 79.9L57.7 77.9L62.4 76.6L67.1 75.8L72 75.7L76.8 76.3L81.5 77.5L86 79.3" fill="none" stroke="#D7A33A" stroke-width="2.2"/>
+  <path d="M105.4 89.6L97.1 94.8M109.9 99.7L100.8 102.5M111.6 110.7L102.4 111M110.3 121.6L101.7 119.6M106.2 131.8L98.7 127.7M99.6 140.6L93.6 134.8M90.9 147.2L86.9 140.4M80.9 151.3L78.8 144M70.1 152.6L70.1 145.4M59.5 151.1L61.3 144.4M49.6 146.8L53 141.1M41.3 140.1L45.8 135.7M35 131.5L40.3 128.5M31.3 121.5L36.8 120.2M30.3 111L35.7 111.1M32.1 100.6L37 102.1M36.6 91.1L40.6 93.7M43.4 83.2L46.4 86.4M52 77.3L53.9 81M61.8 74L62.6 77.7M72.1 73.3L71.9 76.8" stroke="#1B1713" stroke-width=".7"/>
+  <path d="M110.6 103A40 40 0 0 1 84 148.4L82 141A33 33 0 0 0 103 105Z" fill="url(#sA-hatch)"/>
+  <!-- serpent head -->
+  <path d="M103.99 85.79C101.58 82.38 98.92 79.29 95.64 76.99C92.24 74.84 88.62 73.79 85.82 73.63C84.76 73.69 84.37 74.52 85.09 75.22C87.77 77.31 90.62 80.17 92.75 83.61C89.16 82.84 86.04 81.16 83.4 79.98C82.43 79.61 81.69 80.55 82.39 81.6C84.49 84.77 87.93 88.48 92 91.4C94.48 93.09 96.31 94 97.46 94.14Z" fill="#B33A2B" stroke="#1B1713" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M82.39 81.6C84.49 84.77 87.93 88.48 92 91.4C94.48 93.09 96.31 94 97.46 94.14L98.45 92.88C94.02 90.44 88.38 86.28 83.76 81.15Z" fill="#D7A33A"/>
+  <path d="M103.99 85.79C101.58 82.38 98.92 79.29 95.64 76.99C92.24 74.84 88.62 73.79 85.82 73.63C84.76 73.69 84.37 74.52 85.09 75.22C87.77 77.31 90.62 80.17 92.75 83.61C89.16 82.84 86.04 81.16 83.4 79.98C82.43 79.61 81.69 80.55 82.39 81.6C84.49 84.77 87.93 88.48 92 91.4C94.48 93.09 96.31 94 97.46 94.14Z" fill="none" stroke="#1B1713" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M100.29 82.4C98.77 82.73 97.66 81.87 97.99 80.47M97.41 84.46C95.89 84.79 94.78 83.93 95.17 82.46M97.2 87.98C95.68 88.31 94.57 87.45 94.9 86.05M93.99 89.66C92.46 89.99 91.36 89.12 91.69 87.73" fill="none" stroke="#1B1713" stroke-width=".5"/>
+  <path d="M92.75 83.61C93.99 85.59 94.95 87.61 95.42 90.26" fill="none" stroke="#1B1713" stroke-width=".7"/>
+  <path d="M87.3 76.94L86.69 78.37L88.06 77.6ZM90.08 79.56L89.56 80.87L90.77 80.29Z" fill="#F6EEDA" stroke="#1B1713" stroke-width=".35"/>
+  <circle cx="92.79" cy="78.69" r="1.75" fill="#D7A33A" stroke="#1B1713" stroke-width=".6"/>
+  <ellipse cx="92.79" cy="78.69" rx=".42" ry="1.35" transform="rotate(38 92.79 78.69)" fill="#1B1713"/>
+  <path d="M95.79 79.39C95.27 77.46 93.22 75.86 91.32 76.02" fill="none" stroke="#1B1713" stroke-width=".8"/>
+  <circle cx="87.12" cy="74.9" r=".55" fill="#1B1713"/>
+  <!-- waves -->
+  <path d="M16 198V184C22 178 28 178 34 184C40 178 46 178 52 184C58 178 64 178 70 184C76 178 82 178 88 184C94 178 100 178 106 184C112 178 118 178 124 184V198Z" fill="#2E5A8E" stroke="#1B1713" stroke-width="1"/>
+  <path d="M19 192C24 188 29 188 34 192C39 188 44 188 49 192M58 192C63 188 68 188 73 192C78 188 83 188 88 192M97 192C102 188 107 188 112 192C117 188 120 188 122 190" fill="none" stroke="#F1E3BE" stroke-width=".9"/>
+  <use href="#sA-arch"/>
+  <text x="70" y="25.6" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="11.5" fill="#1B1713">XX</text>
+  <text x="70" y="216.2" text-anchor="middle" font-family="'Song Myung', serif" font-size="11" fill="#1B1713">되돌리기</text>
+</symbol>
+
+<!-- ===== B 공간 연금술: 웜홀 ===== -->
+<symbol id="sB-worm" viewBox="0 -6 320 194">
+  <path d="M81.1 76.6L83.3 62.4L87.3 49.3L92.9 37.6L99.9 27.3L108.1 18.6L117.4 11.3L127.4 5.7L137.9 1.7L148.9 -.7L160 -1.5L171.1 -.7L182.1 1.7L192.6 5.7L202.6 11.3L211.9 18.6L220.1 27.3L227.1 37.6L232.7 49.3L236.7 62.4L238.9 76.6L209.1 79.4L207.4 69.1L204.7 60.2L201.1 52.6L196.7 46.1L191.6 40.7L186 36.3L180 32.9L173.5 30.5L166.8 29L160 28.5L153.2 29L146.5 30.5L140 32.9L134 36.3L128.4 40.7L123.3 46.1L118.9 52.6L115.3 60.2L112.6 69.1L110.9 79.4Z" fill="#0F1A36" stroke="#D9B868" stroke-width="2"/>
+  <path d="M110.9 79.4L112.6 69.1L115.3 60.2L118.9 52.6L123.3 46.1L128.4 40.7L134 36.3L140 32.9L146.5 30.5L153.2 29L160 28.5L166.8 29L173.5 30.5L180 32.9L186 36.3L191.6 40.7L196.7 46.1L201.1 52.6L204.7 60.2L207.4 69.1L209.1 79.4L203 79.6L201.6 70L199 61.6L195.6 54.6L191.4 48.6L186.6 43.6L181.4 39.6L175.8 36.6L169.8 34.6L164 33.6L160 33.4L156 33.6L150.2 34.6L144.2 36.6L138.6 39.6L133.4 43.6L128.6 48.6L124.4 54.6L121 61.6L118.4 70L117 79.6Z" fill="url(#sB-hatch)"/>
+  <path d="M87.3 49.3Q103.5 49.2 115.3 60.2M99.9 27.3Q115.4 32 123.3 46.1M117.4 11.3Q130.7 20.5 134 36.3M137.9 1.7Q148 14.4 146.5 30.5M160 -1.5Q166 13.5 160 28.5M182.1 1.7Q183.5 17.8 173.5 30.5M202.6 11.3Q199.3 27.1 186 36.3M220.1 27.3Q212.1 41.4 196.7 46.1M232.7 49.3Q220.9 60.4 204.7 60.2" fill="none" stroke="#D9B868" stroke-width=".8"/>
+  <path d="M96 78L98 65.7L101.3 54.8L105.9 45.1L111.6 36.7L118.3 29.6L125.7 23.8L133.7 19.3L142.2 16.1L151 14.1L160 13.5L169 14.1L177.8 16.1L186.3 19.3L194.3 23.8L201.8 29.6L208.4 36.7L214.1 45.1L218.7 54.8L222 65.7L224 78" fill="none" stroke="#F0DFA8" stroke-width=".8" stroke-dasharray="2 2.6"/>
+  <path d="M155.5 10L160.5 13.5L155.5 17M119.5 26.4L124.6 24.6L123.6 29.8M196.4 21L201.4 24.8L196.6 27.2" fill="none" stroke="#F0DFA8" stroke-width="1"/>
+  <!-- left mouth -->
+  <circle cx="80" cy="122" r="62" fill="#0F1A36" stroke="#D9B868" stroke-width="2.4"/>
+  <circle cx="80" cy="122" r="58.5" fill="none" stroke="#D9B868" stroke-width="4.4" stroke-dasharray=".7 4.405"/>
+  <circle cx="80" cy="122" r="57.5" fill="none" stroke="#F0DFA8" stroke-width="7" stroke-dasharray="1 29.11"/>
+  <circle cx="80" cy="122" r="55" fill="none" stroke="#D9B868" stroke-width=".8"/>
+  <circle cx="80" cy="122" r="52" fill="#0A1128" stroke="#D9B868" stroke-width="1.2"/>
+  <path d="M132 122L103.6 107M128 141.9L102.9 110.2M116.8 158.8L101.1 113M99.9 170L98.3 114.8M80 174L95 115.5M60.1 170L91.8 114.8M43.2 158.8L89 113M32 141.9L87.2 110.2M28 122L86.5 107M32 102.1L87.2 103.7M43.2 85.2L89 100.9M60.1 74L91.8 99.1M80 70L95 98.4M99.9 74L98.3 99.1M116.8 85.2L101.1 100.9M128 102.1L102.9 103.7" stroke="#C9A75A" stroke-width=".5"/>
+  <g fill="none" stroke="#D9B868"><circle cx="84.7" cy="117.3" r="38.5" stroke-width="1"/><circle cx="88.1" cy="113.9" r="28.5" stroke-width=".9"/><circle cx="90.7" cy="111.3" r="21.1" stroke-width=".9"/><circle cx="92.6" cy="109.4" r="15.6" stroke-width=".8"/><circle cx="94" cy="108" r="11.5" stroke-width=".7"/><circle cx="95" cy="107" r="8.5" stroke-width=".6"/></g>
+  <path d="M41 142A44 44 0 0 0 98 158L95 150A36 36 0 0 1 49 137Z" fill="url(#sB-hatch)"/>
+  <circle cx="95" cy="107" r="4.2" fill="#F0DFA8"/>
+  <path d="M95 99.5V114.5M87.5 107H102.5M90 102L100 112M100 102L90 112" stroke="#F0DFA8" stroke-width=".5"/>
+  <g fill="#F0DFA8"><circle cx="58" cy="104" r=".9"/><circle cx="66" cy="146" r=".8"/><circle cx="108" cy="138" r=".9"/><circle cx="48" cy="126" r=".7"/><circle cx="112" cy="96" r=".7"/><circle cx="78" cy="88" r=".8"/></g>
+  <!-- right mouth -->
+  <circle cx="240" cy="122" r="62" fill="#0F1A36" stroke="#D9B868" stroke-width="2.4"/>
+  <circle cx="240" cy="122" r="58.5" fill="none" stroke="#D9B868" stroke-width="4.4" stroke-dasharray=".7 4.405"/>
+  <circle cx="240" cy="122" r="57.5" fill="none" stroke="#F0DFA8" stroke-width="7" stroke-dasharray="1 29.11"/>
+  <circle cx="240" cy="122" r="55" fill="none" stroke="#D9B868" stroke-width=".8"/>
+  <circle cx="240" cy="122" r="52" fill="#0A1128" stroke="#D9B868" stroke-width="1.2"/>
+  <path d="M292 122L233.5 107M288 141.9L232.8 110.2M276.8 158.8L231 113M259.9 170L228.2 114.8M240 174L225 115.5M220.1 170L221.7 114.8M203.2 158.8L218.9 113M192 141.9L217.1 110.2M188 122L216.4 107M192 102.1L217.1 103.7M203.2 85.2L218.9 100.9M220.1 74L221.7 99.1M240 70L225 98.4M259.9 74L228.2 99.1M276.8 85.2L231 100.9M288 102.1L232.8 103.7" stroke="#C9A75A" stroke-width=".5"/>
+  <g fill="none" stroke="#D9B868"><circle cx="235.3" cy="117.3" r="38.5" stroke-width="1"/><circle cx="231.9" cy="113.9" r="28.5" stroke-width=".9"/><circle cx="229.3" cy="111.3" r="21.1" stroke-width=".9"/><circle cx="227.4" cy="109.4" r="15.6" stroke-width=".8"/><circle cx="226" cy="108" r="11.5" stroke-width=".7"/><circle cx="225" cy="107" r="8.5" stroke-width=".6"/></g>
+  <path d="M279 142A44 44 0 0 1 222 158L225 150A36 36 0 0 0 271 137Z" fill="url(#sB-hatch)"/>
+  <circle cx="225" cy="107" r="4.2" fill="#F0DFA8"/>
+  <path d="M225 99.5V114.5M217.5 107H232.5M220 102L230 112M230 102L220 112" stroke="#F0DFA8" stroke-width=".5"/>
+  <g fill="#F0DFA8"><circle cx="262" cy="104" r=".9"/><circle cx="254" cy="146" r=".8"/><circle cx="212" cy="138" r=".9"/><circle cx="272" cy="126" r=".7"/><circle cx="208" cy="96" r=".7"/><circle cx="242" cy="88" r=".8"/></g>
+  <!-- rim glyphs -->
+  <g fill="none" stroke="#F0DFA8" stroke-width="1"><circle cx="80" cy="64" r="3.2"/><circle cx="240" cy="64" r="3.2"/></g>
+  <circle cx="80" cy="64" r=".9" fill="#F0DFA8"/>
+  <path d="M238.4 61.4A3.2 3.2 0 1 0 238.4 66.6A2.4 2.4 0 1 1 238.4 61.4Z" fill="#F0DFA8"/>
+</symbol>
+
+<!-- ===== B 블랙홀 ===== -->
+<symbol id="sB-hole" viewBox="8 12 184 106">
+  <path d="M38 80A62 62 0 0 1 162 80" fill="none" stroke="#D9B868" stroke-width=".9"/>
+  <path d="M42 80A58 58 0 0 1 158 80" fill="none" stroke="#D9B868" stroke-width="4" stroke-dasharray=".6 3.955"/>
+  <path d="M46.6 80A53.4 53.4 0 0 1 153.4 80" fill="none" stroke="#D9B868" stroke-width=".6"/>
+  <g fill="#F0DFA8"><circle cx="100" cy="18" r="1.6"/><circle cx="56.2" cy="36.2" r="1.2"/><circle cx="143.8" cy="36.2" r="1.2"/></g>
+  <ellipse cx="100" cy="84" rx="88" ry="20" fill="#0F1A36" stroke="#D9B868" stroke-width="1.6"/>
+  <path d="M62 84A38 8.4 0 0 1 138 84M53 84A47 10.3 0 0 1 147 84M44 84A56 12.3 0 0 1 156 84M35 84A65 14.3 0 0 1 165 84M26 84A74 16.3 0 0 1 174 84M16 84A84 18.5 0 0 1 184 84" fill="none" stroke="#D9B868" stroke-width=".7"/>
+  <path d="M56 84A44 46 0 0 1 144 84Z" fill="#0F1A36" stroke="#D9B868" stroke-width="1.5"/>
+  <path d="M62 84A38 40 0 0 1 138 84M67 84A33 35 0 0 1 133 84" fill="none" stroke="#D9B868" stroke-width=".7"/>
+  <path d="M60 84A40 42 0 0 1 80 47.6" fill="none" stroke="url(#sB-hatch)" stroke-width="4"/>
+  <circle cx="100" cy="80" r="25" fill="#03050C" stroke="#F0DFA8" stroke-width="1.8"/>
+  <circle cx="100" cy="80" r="28.2" fill="none" stroke="#D9B868" stroke-width=".7" stroke-dasharray="1 1.8"/>
+  <path d="M12 84A88 20 0 0 0 188 84L133 84A33 7.4 0 0 1 67 84Z" fill="#0F1A36" stroke="#D9B868" stroke-width="1.2"/>
+  <path d="M53 84A47 10.3 0 0 0 147 84M44 84A56 12.3 0 0 0 156 84M35 84A65 14.3 0 0 0 165 84M26 84A74 16.3 0 0 0 174 84M16 84A84 18.5 0 0 0 184 84" fill="none" stroke="#D9B868" stroke-width=".7"/>
+  <path d="M120 98A60 13 0 0 0 176 88L184 88A86 19 0 0 1 124 103Z" fill="url(#sB-hatch)"/>
+  <path d="M22 76C40 70 58 76 64 86M178 76C160 70 142 76 136 86M30 98C52 104 74 100 84 92" fill="none" stroke="#F0DFA8" stroke-width="1.3" stroke-dasharray=".1 3.2" stroke-linecap="round"/>
+  <path d="M84 84A16 3.4 0 0 0 116 84" fill="none" stroke="#F0DFA8" stroke-width="1.6"/>
+</symbol>
+
+<!-- ===== B 공중 부양 ===== -->
+<symbol id="sB-lift" viewBox="10 0 140 200">
+  <path d="M30 30L16 180A64 14 0 0 0 144 180L130 30Z" fill="#14234A"/>
+  <path d="M40 36L24 186M50 37L38 189M60 38L52 191M70 38L66 192M80 38L80 194M90 38L94 192M100 38L108 191M110 37L122 189M120 36L136 186" stroke="#D9B868" stroke-width=".45" opacity=".85"/>
+  <path d="M30 30L16 180M130 30L144 180" stroke="#D9B868" stroke-width="1.2"/>
+  <ellipse cx="80" cy="180" rx="64" ry="14" fill="#0F1A36" stroke="#D9B868" stroke-width="1.5"/>
+  <ellipse cx="80" cy="180" rx="52" ry="11" fill="none" stroke="#D9B868" stroke-width="3" stroke-dasharray=".5 3"/>
+  <ellipse cx="80" cy="180" rx="36" ry="7.5" fill="none" stroke="#D9B868" stroke-width=".7"/>
+  <ellipse cx="80" cy="180" rx="18" ry="3.8" fill="#F0DFA8"/>
+  <!-- emitter -->
+  <path d="M54 25A26 18 0 0 1 106 25Z" fill="#0F1A36" stroke="#D9B868" stroke-width="1.4"/>
+  <path d="M60 25A20 13 0 0 1 100 25M68 13.5L68 25M80 7L80 25M92 13.5L92 25" fill="none" stroke="#D9B868" stroke-width=".6"/>
+  <path d="M80 7V1" stroke="#D9B868" stroke-width="1.2"/>
+  <circle cx="80" cy="1.6" r="1.6" fill="#F0DFA8"/>
+  <ellipse cx="80" cy="28" rx="52" ry="13" fill="#0F1A36" stroke="#D9B868" stroke-width="2"/>
+  <ellipse cx="80" cy="28" rx="47" ry="11" fill="none" stroke="#D9B868" stroke-width="3" stroke-dasharray=".6 3.2"/>
+  <ellipse cx="80" cy="28.5" rx="38" ry="8" fill="#0A1128" stroke="#D9B868" stroke-width=".8"/>
+  <ellipse cx="80" cy="30" rx="15" ry="3.6" fill="#F0DFA8"/>
+  <path d="M33 34A52 13 0 0 0 127 34" fill="none" stroke="url(#sB-hatch)" stroke-width="4"/>
+  <!-- orb -->
+  <g transform="rotate(-16 80 108)">
+    <path d="M38 108A42 9.5 0 0 1 122 108" fill="none" stroke="#D9B868" stroke-width="1.6"/>
+    <circle cx="80" cy="108" r="25" fill="#0F1A36" stroke="#F0DFA8" stroke-width="1.7"/>
+    <path d="M86 84.5A25 25 0 0 1 86 131.5A30 30 0 0 0 86 84.5Z" fill="url(#sB-hatch)"/>
+    <path d="M80 83V133" stroke="#D9B868" stroke-width=".7"/>
+    <ellipse cx="80" cy="108" rx="9" ry="25" fill="none" stroke="#D9B868" stroke-width=".7"/>
+    <ellipse cx="80" cy="108" rx="17.5" ry="25" fill="none" stroke="#D9B868" stroke-width=".7"/>
+    <ellipse cx="80" cy="108" rx="25" ry="5" fill="none" stroke="#D9B868" stroke-width=".7"/>
+    <ellipse cx="80" cy="96" rx="21.6" ry="4.2" fill="none" stroke="#D9B868" stroke-width=".6"/>
+    <ellipse cx="80" cy="120" rx="21.6" ry="4.2" fill="none" stroke="#D9B868" stroke-width=".6"/>
+    <path d="M38 108A42 9.5 0 0 0 122 108" fill="none" stroke="#F0DFA8" stroke-width="2"/>
+    <path d="M45 108A35 7.5 0 0 0 115 108" fill="none" stroke="#D9B868" stroke-width=".6"/>
+  </g>
+  <path d="M71 162L80 155L89 162M71 150L80 143L89 150" fill="none" stroke="#F0DFA8" stroke-width="1.2"/>
+  <path d="M44 132L50 128L54 133L48 137Z" fill="#0F1A36" stroke="#D9B868" stroke-width=".9"/>
+  <path d="M112 146L119 144L120 150L113 151Z" fill="#0F1A36" stroke="#D9B868" stroke-width=".9"/>
+  <path d="M106 70L111 68L112 72L107 73Z" fill="#0F1A36" stroke="#D9B868" stroke-width=".8"/>
+</symbol>
+
+<!-- ===== C 환각: 매혹 ===== -->
+<symbol id="sC-charm" viewBox="10 4 240 222">
+  <g filter="url(#sC-melt)">
+    <use href="#sC-heartP" fill="none" stroke="#FFD23F" stroke-width="12" stroke-linejoin="round"/>
+    <use href="#sC-heartP" fill="#D6157C" stroke="#2A0838" stroke-width="5" stroke-linejoin="round"/>
+    <use href="#sC-heartP" fill="#8BD13E" stroke="#2A0838" stroke-width="2.4" transform="translate(130 104) scale(.8) translate(-130 -104)"/>
+    <use href="#sC-heartP" fill="#FFD23F" stroke="#2A0838" stroke-width="2.6" transform="translate(130 100) scale(.62) translate(-130 -100)"/>
+    <use href="#sC-heartP" fill="#D6157C" stroke="#2A0838" stroke-width="3" transform="translate(130 98) scale(.45) translate(-130 -98)"/>
+    <path d="M44 56C50 36 70 26 88 30C72 34 58 44 52 62Z" fill="#FFF0D4"/>
+    <path d="M190 32C206 34 220 46 222 62C214 50 204 42 190 38Z" fill="#FFF0D4"/>
+  </g>
+  <path d="M82.5 88.9C77.8 85.1 79.2 77.7 74.8 75.7C80.6 75.5 81.7 80.5 86.9 84.9ZM96.2 80.4C92.1 74.8 95.1 67.5 91 63.9C96.9 65.6 97.1 71.3 101.5 77.6ZM111.7 75.1C109 67.9 113.5 60.9 110.3 55.8C115.8 59.4 114.6 65.6 117.6 73.7ZM127 73C126 64.6 132 58.3 130 52C134.5 57.3 132 63.5 133 73ZM142.4 73.7C143.2 66 150.4 61.8 149.7 55.8C153 61.5 149.3 66.5 148.3 75.1ZM158.5 77.6C160.8 71.1 168.5 69.4 169 63.9C171.1 69.8 166.5 73.1 163.8 80.4ZM173.1 84.9C176.3 79.7 183.7 80.4 185.2 75.7C186.1 81.5 181.3 83.2 177.5 88.9Z" fill="#2A0838"/>
+  <path d="M95.7 115.9C94.7 119.7 88 119.2 88.3 122.7C85.6 118.3 89.2 117.1 90.5 112.9ZM113.8 121.6C113.6 126 107 127.6 108.1 131.3C104.4 127.5 107.7 125 108 120.1ZM133 123C134 127.8 128 131.4 130 135C125.5 132 128 128.4 127 123ZM152 120.1C154.1 124 149.1 128.7 151.9 131.3C146.9 129.8 148.4 126.1 146.2 121.6ZM169.5 112.9C172.2 115.7 168.5 121.2 171.7 122.7C166.6 122.8 167.3 119.1 164.3 115.9Z" fill="#2A0838"/>
+  <path d="M74 98C100 66 160 66 186 98C160 130 100 130 74 98Z" fill="#FFF0D4" stroke="#FFD23F" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M74 98C100 66 160 66 186 98C160 130 100 130 74 98Z" fill="#FFF0D4" stroke="#2A0838" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M84 98C106 76 154 76 176 98" fill="none" stroke="#D6157C" stroke-width="2"/>
+  <circle cx="130" cy="98" r="23" fill="#8BD13E"/>
+  <g clip-path="url(#sC-irisClip)"><path d="M130 98a3 3 0 0 1 6 0a6 6 0 0 1-12 0a9 9 0 0 1 18 0a12 12 0 0 1-24 0a15 15 0 0 1 30 0a18 18 0 0 1-36 0a21 21 0 0 1 42 0a24 24 0 0 1-48 0a27 27 0 0 1 54 0" fill="none" stroke="#D6157C" stroke-width="3.4"/></g>
+  <circle cx="130" cy="98" r="23" fill="none" stroke="#2A0838" stroke-width="3"/>
+  <circle cx="130" cy="98" r="4.6" fill="#2A0838"/>
+  <path d="M121 88C124 85 128 84 131 84.5" fill="none" stroke="#FFF0D4" stroke-width="2.4" stroke-linecap="round"/>
+</symbol>
+
+<!-- ===== C 변이 ===== -->
+<symbol id="sC-morph" viewBox="4 2 164 190">
+  <ellipse cx="86" cy="100" rx="62" ry="13" fill="#2A0838"/>
+  <path d="M30 100L40 108M44 101L50 110M58 102L62 112M72 102L74 113M86 102V113M100 102L98 113M114 102L110 112M128 101L122 110M142 100L132 108" stroke="#FFD23F" stroke-width="2"/>
+  <!-- stem -->
+  <path d="M72 104C70 124 66 140 60 156C56 166 46 168 40 172C34 176 40 182 50 180C60 179 66 184 78 183C92 182 98 186 112 182C124 179 132 182 134 176C136 170 124 168 116 160C108 150 102 130 100 104Z" fill="none" stroke="#FFD23F" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M72 104C70 124 66 140 60 156C56 166 46 168 40 172C34 176 40 182 50 180C60 179 66 184 78 183C92 182 98 186 112 182C124 179 132 182 134 176C136 170 124 168 116 160C108 150 102 130 100 104Z" fill="#FFF0D4"/>
+  <g clip-path="url(#sC-stemClip)" fill="none" stroke-width="4">
+    <path d="M78 104C76 120 82 136 72 150C66 160 64 170 58 186" stroke="#8BD13E"/>
+    <path d="M88 104C86 122 92 138 86 152C82 164 86 174 84 188" stroke="#D6157C"/>
+    <path d="M97 104C98 120 102 136 102 150C102 162 110 172 116 186" stroke="#8BD13E"/>
+  </g>
+  <path d="M72 104C70 124 66 140 60 156C56 166 46 168 40 172C34 176 40 182 50 180C60 179 66 184 78 183C92 182 98 186 112 182C124 179 132 182 134 176C136 170 124 168 116 160C108 150 102 130 100 104Z" fill="none" stroke="#2A0838" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M68 124C74 130 98 130 104 124C108 128 108 134 104 136C100 140 96 134 92 138C88 142 84 136 80 140C76 142 72 136 68 138C62 136 62 128 68 124Z" fill="#D6157C" stroke="#2A0838" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- cap -->
+  <g filter="url(#sC-melt)">
+    <use href="#sC-capP" fill="none" stroke="#FFD23F" stroke-width="11" stroke-linejoin="round"/>
+    <use href="#sC-capP" fill="#D6157C" stroke="#2A0838" stroke-width="4" stroke-linejoin="round"/>
+    <use href="#sC-capP" fill="#FFD23F" stroke="#2A0838" stroke-width="2.2" transform="translate(86 96) scale(.78) translate(-86 -96)"/>
+    <use href="#sC-capP" fill="#D6157C" stroke="#2A0838" stroke-width="2.2" transform="translate(86 92) scale(.56) translate(-86 -92)"/>
+    <use href="#sC-capP" fill="#8BD13E" stroke="#2A0838" stroke-width="2.2" transform="translate(86 86) scale(.34) translate(-86 -86)"/>
+  </g>
+  <g fill="#8BD13E" stroke="#2A0838" stroke-width="2.2">
+    <path d="M36 62C34 54 44 50 48 56C52 62 44 70 38 66Z"/>
+    <path d="M118 30C124 26 132 32 128 38C124 42 116 38 118 30Z"/>
+    <path d="M136 66C140 60 150 64 148 72C146 78 136 76 136 66Z"/>
+    <path d="M64 26C68 22 74 26 72 30C70 34 62 32 64 26Z"/>
+  </g>
+  <path d="M30 50C38 32 58 20 74 18" fill="none" stroke="#FFF0D4" stroke-width="3" stroke-linecap="round"/>
+  <!-- loose blobs -->
+  <g stroke="#2A0838" stroke-width="2.2">
+    <path d="M22 160C22 152 32 152 32 160C32 168 22 168 22 160Z" fill="#FFD23F"/>
+    <path d="M148 158C150 152 158 154 157 160C156 166 146 164 148 158Z" fill="#8BD13E"/>
+    <path d="M14 180C14 175 21 175 21 180C21 184 14 184 14 180Z" fill="#D6157C"/>
+    <path d="M150 176C150 172 156 172 156 176C156 180 150 180 150 176Z" fill="#FFD23F"/>
+  </g>
+</symbol>
+
+<!-- ===== C 분신 ===== -->
+<symbol id="sC-clone" viewBox="4 2 186 182">
+  <use href="#sC-profP" transform="translate(33 -3)" fill="#D6157C" stroke="#2A0838" stroke-width="2.6" stroke-linejoin="round"/>
+  <use href="#sC-profP" transform="translate(22 -2)" fill="#FFD23F" stroke="#2A0838" stroke-width="2.6" stroke-linejoin="round"/>
+  <use href="#sC-profP" transform="translate(11 -1)" fill="#8BD13E" stroke="#2A0838" stroke-width="2.6" stroke-linejoin="round"/>
+  <use href="#sC-profP" fill="none" stroke="#FFF0D4" stroke-width="8" stroke-linejoin="round"/>
+  <use href="#sC-profP" fill="#D6157C"/>
+  <g clip-path="url(#sC-profClip)" fill="none" stroke-width="4.4" stroke-linecap="round">
+    <path d="M104 14C80 22 58 44 54 74C50 104 66 128 56 160C52 172 46 178 40 184" stroke="#FFD23F"/>
+    <path d="M92 16C70 26 46 46 40 76C36 104 50 128 40 152C36 162 30 170 22 176" stroke="#8BD13E"/>
+    <path d="M116 22C96 32 74 54 72 82C70 108 86 132 80 160C78 170 82 176 84 186" stroke="#8BD13E"/>
+    <path d="M80 18C58 28 36 48 28 78C22 102 34 124 24 146" stroke="#FFD23F"/>
+    <path d="M126 32C110 44 92 62 92 90C92 112 102 136 100 166" stroke="#FFD23F"/>
+  </g>
+  <path d="M120 24C128 30 134 36 136 42C138 46 140 50 140 56C139 59 137 60 138 64C142 70 150 76 152 80C152 84 146 84 143 85C142 88 146 90 146 93C145 95 141 96 142 97C145 99 145 102 141 104C139 106 141 110 142 114C142 120 136 124 128 125C124 125 121 126 120 130C119 140 120 152 124 164C118 166 112 166 107 163C106 150 104 138 102 128C98 116 100 104 104 96C106 84 104 70 108 56C110 44 114 32 120 24Z" fill="#FFF0D4"/>
+  <path d="M104 96C106 84 104 70 108 56C110 44 114 32 120 24" fill="none" stroke="#2A0838" stroke-width="1.6"/>
+  <use href="#sC-profP" fill="none" stroke="#2A0838" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M118 52C124 47.5 132 48.5 136.5 52.5" fill="none" stroke="#2A0838" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M120 61C124 65.5 130 65.5 134.5 61.5" fill="none" stroke="#2A0838" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M122 64L120 68M126.5 65.5L125.5 70M131 64.5L131.5 69" stroke="#2A0838" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M136 96.4C138.5 96.8 140.4 96.8 142 97" fill="none" stroke="#2A0838" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M141 92C143 92.5 144.5 93.5 146 93.2C145 95 141.6 95.6 141.6 96.6C144.6 99 145 102 141 104C139 103 138.6 99.6 141 97Z" fill="#D6157C"/>
+  <path d="M110 140C114 146 118 150 123 152" fill="none" stroke="#D6157C" stroke-width="2" stroke-linecap="round"/>
+</symbol>
+</svg>
+
+<!-- ===== 머리 ===== -->
+<div style="position:absolute;left:40px;top:18px;right:40px;height:80px;display:flex;justify-content:space-between;align-items:flex-start;">
+  <div>
+    <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#5E5A52;line-height:16px;">갈래 · 12-01 무기 테마</div>
+    <div style="font-size:32px;font-weight:700;line-height:40px;margin-top:2px;">주문 15종</div>
+    <div style="font-size:14px;color:#45413A;line-height:20px;">피해가 아니라 규칙을 바꾼다 — 시간을 멈추고, 공간을 접고, 적의 마음을 돌려세운다.</div>
+  </div>
+  <div style="font-size:12px;font-weight:600;color:#5E5A52;letter-spacing:.06em;padding-top:2px;">A · B · C 그림체가 서로 다르게</div>
+</div>
+
+<div style="position:absolute;left:40px;top:112px;display:flex;gap:24px;">
+
+<!-- ===== 패널 A ===== -->
+<div class="pn" style="background:#ECE2C8;color:#1C1B19;">
+  <svg class="pn-bg" width="384" height="748" aria-hidden="true">
+    <rect width="384" height="748" filter="url(#sA-paper)"/>
+    <rect x="7.5" y="7.5" width="369" height="733" rx="4" fill="none" stroke="#B33A2B" stroke-width="1"/>
+    <rect x="10.5" y="10.5" width="363" height="727" rx="3" fill="none" stroke="#2E5A8E" stroke-width=".8"/>
+  </svg>
+  <div class="pn-in">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.16em;color:#7A2A1E;line-height:14px;">A · 타로 카드 <span style="font-family:Cinzel,serif;letter-spacing:.12em;">TAROT</span></div>
+    <div style="font-family:'Song Myung',serif;font-size:28px;line-height:34px;margin-top:4px;">운명</div>
+    <div style="font-size:13px;line-height:18px;color:#3D362B;margin-top:3px;height:36px;">무기는 카드 한 장. 아치 틀과 로마 숫자, 크림·청·금·적 평면 채색에 검은 윤곽과 성긴 판화 빗금.</div>
+    <svg width="344" height="232" viewBox="0 0 344 232" role="img" aria-label="운명의 수레바퀴" style="display:block;margin-top:14px;">
+      <rect x="0.5" y="0.5" width="343" height="231" rx="3" fill="none" stroke="#B9A57E" stroke-width="1" stroke-dasharray="2 3"/>
+      <rect x="86" y="18" width="124" height="208" rx="9" fill="#5A4628" opacity=".35" filter="url(#sA-soft)" transform="rotate(-10 148 122)"/>
+      <use href="#sA-cardback" x="82" y="12" width="124" height="210" transform="rotate(-10 144 117)"/>
+      <rect x="152" y="16" width="124" height="208" rx="9" fill="#5A4628" opacity=".4" filter="url(#sA-soft)" transform="rotate(4 214 120)"/>
+      <use href="#sA-wheel" x="148" y="10" width="124" height="210" transform="rotate(4 210 115)"/>
+      <g font-size="10" fill="#5E4A2A" font-weight="600"><text x="30" y="40">뒷면</text><text x="290" y="40">앞면</text></g>
+      <path d="M52 37H70M286 37H272" stroke="#8A7550" stroke-width=".8"/>
+    </svg>
+    <div style="font-size:12.5px;line-height:18px;margin-top:6px;color:#3D362B;"><b style="color:#1C1B19;">운명의 수레바퀴</b> — X번 카드 앞면·뒷면, 바퀴 칸에 777</div>
+    <div style="display:flex;gap:16px;margin-top:16px;">
+      <div>
+        <svg width="164" height="132" viewBox="0 0 164 132" role="img" aria-label="시간 정지" style="display:block;">
+          <rect x="0.5" y="0.5" width="163" height="131" rx="3" fill="none" stroke="#B9A57E" stroke-width="1" stroke-dasharray="2 3"/>
+          <rect x="11" y="9" width="72" height="122" rx="6" fill="#5A4628" opacity=".35" filter="url(#sA-soft)"/>
+          <use href="#sA-stop" x="8" y="5" width="74" height="125"/>
+          <circle cx="45" cy="72.7" r="7" fill="none" stroke="#1B1713" stroke-width="1"/>
+          <path d="M51.6 70.4L88 64" stroke="#1B1713" stroke-width="1"/>
+          <circle cx="124" cy="62" r="36" fill="#F1E3BE"/>
+          <g clip-path="url(#sA-loupe)"><use href="#sA-stop" x="19" y="-130" width="210" height="354"/></g>
+          <circle cx="124" cy="62" r="36" fill="none" stroke="#1B1713" stroke-width="1.8"/>
+          <circle cx="124" cy="62" r="33.5" fill="none" stroke="#D7A33A" stroke-width="1"/>
+        </svg>
+        <div style="font-size:12.5px;line-height:18px;margin-top:6px;color:#3D362B;"><b style="color:#1C1B19;">시간 정지</b> — XII번 카드</div>
+      </div>
+      <div>
+        <svg width="164" height="132" viewBox="0 0 164 132" role="img" aria-label="되돌리기" style="display:block;">
+          <rect x="0.5" y="0.5" width="163" height="131" rx="3" fill="none" stroke="#B9A57E" stroke-width="1" stroke-dasharray="2 3"/>
+          <rect x="11" y="9" width="72" height="122" rx="6" fill="#5A4628" opacity=".35" filter="url(#sA-soft)"/>
+          <use href="#sA-rewind" x="8" y="5" width="74" height="125"/>
+          <circle cx="55.6" cy="47.3" r="7" fill="none" stroke="#1B1713" stroke-width="1"/>
+          <path d="M62.4 46.2L88 54" stroke="#1B1713" stroke-width="1"/>
+          <circle cx="124" cy="62" r="36" fill="#F1E3BE"/>
+          <g clip-path="url(#sA-loupe)"><use href="#sA-rewind" x="-20" y="-66" width="224" height="378"/></g>
+          <circle cx="124" cy="62" r="36" fill="none" stroke="#1B1713" stroke-width="1.8"/>
+          <circle cx="124" cy="62" r="33.5" fill="none" stroke="#D7A33A" stroke-width="1"/>
+        </svg>
+        <div style="font-size:12.5px;line-height:18px;margin-top:6px;color:#3D362B;"><b style="color:#1C1B19;">되돌리기</b> — XX번 카드</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:18px;">
+      <div class="chip" style="background:#F1E3BE;box-shadow:inset 0 0 0 1px #1B1713;"></div><div class="chip" style="background:#2E5A8E;"></div><div class="chip" style="background:#D7A33A;"></div><div class="chip" style="background:#B33A2B;"></div><div class="chip" style="background:#1B1713;"></div>
+    </div>
+    <div style="margin-top:18px;font-size:11px;font-weight:700;letter-spacing:.12em;color:#7A2A1E;">묶이는 무기</div>
+    <div style="font-size:12.5px;line-height:18px;margin-top:3px;color:#2C261D;">운명의 수레바퀴 · 시간 정지 · 되돌리기 · 대되돌리기 · 가속</div>
+  </div>
+  <div class="strip">
+    <span>게임 크기 40px</span>
+    <div style="display:flex;gap:16px;align-items:center;">
+      <svg width="24" height="40" role="img" aria-label="운명의 수레바퀴"><use href="#sA-wheel"/></svg>
+      <svg width="24" height="40" role="img" aria-label="시간 정지"><use href="#sA-stop"/></svg>
+      <svg width="24" height="40" role="img" aria-label="되돌리기"><use href="#sA-rewind"/></svg>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 패널 B ===== -->
+<div class="pn" style="background:#131C38;color:#F1E8CF;">
+  <svg class="pn-bg" width="384" height="748" aria-hidden="true">
+    <rect width="384" height="748" filter="url(#sB-noise)" opacity=".5"/>
+    <g fill="none" stroke="#3A4A78" stroke-width=".7">
+      <circle cx="384" cy="0" r="180"/><circle cx="384" cy="0" r="300"/><circle cx="384" cy="0" r="420"/><circle cx="384" cy="0" r="560"/>
+      <path d="M384 0L0 520M384 0L120 748M384 0L300 748"/>
+    </g>
+    <g fill="#E8D9A8" opacity=".7"><circle cx="320" cy="30" r="1"/><circle cx="352" cy="78" r=".8"/><circle cx="290" cy="58" r="1.2"/><circle cx="24" cy="368" r=".8"/><circle cx="364" cy="370" r=".9"/><circle cx="16" cy="540" r="1"/><circle cx="370" cy="560" r=".8"/><circle cx="240" cy="22" r=".7"/></g>
+  </svg>
+  <div class="pn-in">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.16em;color:#D9B868;line-height:14px;">B · 천체 도해 <span style="font-family:Diphylleia,serif;letter-spacing:.1em;">URANOGRAPHIA</span></div>
+    <div style="font-family:Diphylleia,serif;font-size:28px;line-height:34px;margin-top:4px;color:#F0DFA8;">공간 연금술</div>
+    <div style="font-size:13px;line-height:18px;color:#E3DAC4;margin-top:3px;height:36px;">주문을 천체 도해판으로 새겼다. 남색 바탕에 가는 금선, 동심원·궤도·눈금·별점을 촘촘히.</div>
+    <svg width="344" height="232" viewBox="0 0 344 232" role="img" aria-label="웜홀" style="display:block;margin-top:14px;">
+      <rect x="0.5" y="0.5" width="343" height="231" fill="none" stroke="#D9B868" stroke-width="1"/>
+      <rect x="4.5" y="4.5" width="335" height="223" fill="none" stroke="#D9B868" stroke-width=".4"/>
+      <ellipse cx="172" cy="128" rx="160" ry="62" fill="none" stroke="#6F7BA6" stroke-width=".8" stroke-dasharray="1 4" stroke-linecap="round"/>
+      <g fill="#D9B868"><use href="#sA-star" transform="translate(4.5 4.5) scale(.8)"/><use href="#sA-star" transform="translate(339.5 4.5) scale(.8)"/><use href="#sA-star" transform="translate(4.5 227.5) scale(.8)"/><use href="#sA-star" transform="translate(339.5 227.5) scale(.8)"/></g>
+      <use href="#sB-worm" x="14" y="12" width="316" height="192"/>
+      <g font-family="Diphylleia, serif" font-size="10" fill="#D9B868" text-anchor="middle"><text x="47" y="222">첫 입구</text><text x="297" y="222">둘째 입구</text><text x="172" y="72">목</text></g>
+    </svg>
+    <div style="font-size:12.5px;line-height:18px;margin-top:6px;color:#E3DAC4;"><b style="color:#F0DFA8;">웜홀</b> — 눈금 테 두른 두 입구와 그 사이를 잇는 목</div>
+    <div style="display:flex;gap:16px;margin-top:16px;">
+      <div>
+        <svg width="164" height="132" viewBox="0 0 164 132" role="img" aria-label="블랙홀" style="display:block;">
+          <rect x="0.5" y="0.5" width="163" height="131" fill="none" stroke="#D9B868" stroke-width="1"/>
+          <use href="#sB-hole" x="6" y="14" width="152" height="88"/>
+          <text x="82" y="122" font-family="Diphylleia, serif" font-size="10" fill="#D9B868" text-anchor="middle">사건의 지평</text>
+        </svg>
+        <div style="font-size:12.5px;line-height:18px;margin-top:6px;color:#E3DAC4;"><b style="color:#F0DFA8;">블랙홀</b> — 휘어 오른 원반</div>
+      </div>
+      <div>
+        <svg width="164" height="132" viewBox="0 0 164 132" role="img" aria-label="공중 부양" style="display:block;">
+          <rect x="0.5" y="0.5" width="163" height="131" fill="none" stroke="#D9B868" stroke-width="1"/>
+          <path d="M22 108L36 84L50 108ZM29 98H43" fill="none" stroke="#D9B868" stroke-width=".9"/>
+          <use href="#sB-lift" x="52" y="6" width="84" height="120"/>
+          <text x="36" y="122" font-family="Diphylleia, serif" font-size="10" fill="#D9B868" text-anchor="middle">바람</text>
+        </svg>
+        <div style="font-size:12.5px;line-height:18px;margin-top:6px;color:#E3DAC4;"><b style="color:#F0DFA8;">공중 부양</b> — 빛 원뿔 속 구</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:18px;">
+      <div class="chip" style="background:#0F1A36;box-shadow:inset 0 0 0 1px #D9B868;"></div><div class="chip" style="background:#03050C;box-shadow:inset 0 0 0 1px #6F7BA6;"></div><div class="chip" style="background:#D9B868;"></div><div class="chip" style="background:#F0DFA8;"></div><div class="chip" style="background:#6F7BA6;"></div>
+    </div>
+    <div style="margin-top:18px;font-size:11px;font-weight:700;letter-spacing:.12em;color:#D9B868;">묶이는 무기</div>
+    <div style="font-size:12.5px;line-height:18px;margin-top:3px;color:#E3DAC4;">웜홀 · 블랙홀 · 공중 부양 · 얼음 폭풍</div>
+  </div>
+  <div class="strip">
+    <span>게임 크기 40px</span>
+    <div style="display:flex;gap:14px;align-items:center;">
+      <svg width="66" height="40" role="img" aria-label="웜홀"><use href="#sB-worm"/></svg>
+      <svg width="68" height="40" role="img" aria-label="블랙홀"><use href="#sB-hole"/></svg>
+      <svg width="28" height="40" role="img" aria-label="공중 부양"><use href="#sB-lift"/></svg>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 패널 C ===== -->
+<div class="pn" style="background:#F05A28;color:#2A0838;">
+  <svg class="pn-bg" width="384" height="748" aria-hidden="true">
+    <g fill="none" stroke="#E2471F" stroke-width="9" filter="url(#sC-wob)">
+      <circle cx="384" cy="748" r="60"/><circle cx="384" cy="748" r="90"/><circle cx="384" cy="748" r="120"/><circle cx="384" cy="748" r="150"/><circle cx="384" cy="748" r="180"/><circle cx="384" cy="748" r="210"/><circle cx="384" cy="748" r="240"/><circle cx="384" cy="748" r="270"/>
+      <circle cx="0" cy="0" r="60"/><circle cx="0" cy="0" r="90"/><circle cx="0" cy="0" r="120"/>
+    </g>
+  </svg>
+  <div class="pn-in">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.16em;color:#2A0838;line-height:14px;">C · 사이키델릭 포스터 <span style="letter-spacing:.1em;">PSYCHEDELIC</span></div>
+    <div style="font-family:'Gasoek One',sans-serif;font-size:28px;line-height:34px;margin-top:4px;color:#2A0838;text-shadow:2px 2px 0 #FFD23F;">환각</div>
+    <div style="font-size:13px;line-height:18px;color:#2A0838;margin-top:3px;height:36px;">녹아내리는 형태와 동심 물결 줄무늬. 주황·자홍·연두가 서로 떨리는 보색, 굵은 보라 테두리.</div>
+    <svg width="344" height="232" viewBox="0 0 344 232" role="img" aria-label="매혹" style="display:block;margin-top:14px;">
+      <rect x="0" y="0" width="344" height="232" rx="4" fill="#2A0838"/>
+      <g fill="none" stroke-width="7" filter="url(#sC-wob)">
+        <circle cx="172" cy="116" r="40" stroke="#F05A28"/><circle cx="172" cy="116" r="60" stroke="#D6157C"/><circle cx="172" cy="116" r="80" stroke="#F05A28"/><circle cx="172" cy="116" r="100" stroke="#8BD13E"/><circle cx="172" cy="116" r="120" stroke="#F05A28"/><circle cx="172" cy="116" r="140" stroke="#D6157C"/><circle cx="172" cy="116" r="160" stroke="#F05A28"/><circle cx="172" cy="116" r="180" stroke="#8BD13E"/><circle cx="172" cy="116" r="200" stroke="#F05A28"/>
+      </g>
+      <use href="#sC-charm" x="58" y="6" width="228" height="220"/>
+    </svg>
+    <div style="font-size:12.5px;line-height:18px;margin-top:6px;color:#2A0838;"><b>매혹</b> — 녹아 흐르는 하트 속 최면 소용돌이 눈</div>
+    <div style="display:flex;gap:16px;margin-top:16px;">
+      <div>
+        <svg width="164" height="132" viewBox="0 0 164 132" role="img" aria-label="변이" style="display:block;">
+          <rect x="0" y="0" width="164" height="132" rx="4" fill="#2A0838"/>
+          <g fill="none" stroke-width="5" filter="url(#sC-wob)"><circle cx="82" cy="66" r="30" stroke="#8BD13E"/><circle cx="82" cy="66" r="46" stroke="#F05A28"/><circle cx="82" cy="66" r="62" stroke="#D6157C"/><circle cx="82" cy="66" r="78" stroke="#F05A28"/><circle cx="82" cy="66" r="94" stroke="#8BD13E"/></g>
+          <use href="#sC-morph" x="26" y="4" width="112" height="124"/>
+        </svg>
+        <div style="font-size:12.5px;line-height:18px;margin-top:6px;color:#2A0838;"><b>변이</b> — 녹아 덩어리 지는 버섯</div>
+      </div>
+      <div>
+        <svg width="164" height="132" viewBox="0 0 164 132" role="img" aria-label="분신" style="display:block;">
+          <rect x="0" y="0" width="164" height="132" rx="4" fill="#2A0838"/>
+          <g fill="none" stroke-width="5" filter="url(#sC-wob)"><circle cx="82" cy="66" r="30" stroke="#D6157C"/><circle cx="82" cy="66" r="46" stroke="#F05A28"/><circle cx="82" cy="66" r="62" stroke="#8BD13E"/><circle cx="82" cy="66" r="78" stroke="#F05A28"/><circle cx="82" cy="66" r="94" stroke="#D6157C"/></g>
+          <use href="#sC-clone" x="14" y="4" width="136" height="124"/>
+        </svg>
+        <div style="font-size:12.5px;line-height:18px;margin-top:6px;color:#2A0838;"><b>분신</b> — 어긋나 겹치는 옆얼굴</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:18px;">
+      <div class="chip" style="background:#F05A28;box-shadow:inset 0 0 0 1px #2A0838;"></div><div class="chip" style="background:#D6157C;"></div><div class="chip" style="background:#8BD13E;"></div><div class="chip" style="background:#FFD23F;"></div><div class="chip" style="background:#2A0838;"></div>
+    </div>
+    <div style="margin-top:18px;font-size:11px;font-weight:700;letter-spacing:.12em;color:#2A0838;">묶이는 무기</div>
+    <div style="font-size:12.5px;line-height:18px;margin-top:3px;color:#2A0838;">매혹 · 집단 매혹 · 변이 · 대변이 · 분신 · 대분신</div>
+  </div>
+  <div class="strip">
+    <span>게임 크기 40px</span>
+    <div style="display:flex;gap:14px;align-items:center;">
+      <svg width="43" height="40" role="img" aria-label="매혹"><use href="#sC-charm"/></svg>
+      <svg width="34" height="40" role="img" aria-label="변이"><use href="#sC-morph"/></svg>
+      <svg width="43" height="40" role="img" aria-label="분신"><use href="#sC-clone"/></svg>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

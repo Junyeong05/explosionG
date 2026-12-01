@@ -13,6 +13,7 @@ import type { World } from '../sim/World';
 import type { GlowCache } from './fx/effects';
 import { COLORS, LOOK, rgba, shade } from './palette';
 import { WeaponColors } from './weaponColors';
+import { drawThemeSprite, type ThemeSet, type ThemeSprite } from './themeSprites';
 import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
 import { SKY, type SkyFall } from '../sim/sky';
 import { RAIN, SKY_LOOK } from '../data/fx-sky';
@@ -278,6 +279,17 @@ export class ChaosDraw {
 
   private icon(e: string, x: number, y: number, size: number, flip = false, rot = 0, alpha = 1): void {
     const ctx = this.ctx;
+    const th = this.themed(e);
+    if (th) {
+      ctx.save();
+      ctx.translate(x, y);
+      if (rot && !th.upright) ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      // flip 은 "왼쪽을 보는 그림을 오른쪽으로" (이모지 기준). 그림이 원래 보는 쪽에 맞춘다
+      drawThemeSprite(ctx, th, size * this.lvK * (this.themeMount ? this.theme!.mount : this.theme!.unit), th.upright && flip !== (th.face === 1));
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.translate(x, y);
     if (rot) ctx.rotate(rot);
@@ -289,6 +301,33 @@ export class ChaosDraw {
   }
   /** 지금 그리는 무기의 고유 색 (네온 뺀 판에서 그림을 그 색으로 칠한다). actor() · 받침이 잠깐 정한다 */
   private tint: string | null = null;
+
+  /** 무기 테마 그림 (12-01 시안 미리보기). null 이면 지금 그림 그대로 */
+  theme: ThemeSet | null = null;
+  /** 지금 그리는 것을 낸 무기 (테마 그림 찾기). actor() · 받침이 잠깐 정한다 */
+  private curSrc: string | null = null;
+  /** 받침 그림을 그리는 중 (테마 그림 크기 배율을 받침 쪽으로) */
+  private themeMount = false;
+
+  /** 그 무기 제 그림(데이터 이모지)일 때만 테마 그림으로 바꾼다 (탄 · 불꽃처럼 다른 그림은 그대로) */
+  private themed(e: string): ThemeSprite | null {
+    const id = this.curSrc;
+    if (!this.theme || !id) return null;
+    const t = this.theme.sprites.get(id);
+    return t && ARMS[id]?.emoji === e ? t : null;
+  }
+
+  /** 벽 총 테마 그림: 총구가 오른쪽인 옆모습을 겨누는 쪽으로 돌린다 (왼쪽을 겨누면 위아래 거울) + 반동 */
+  private themedGun(t: ThemeSprite, x: number, y: number, ang: number, since: number): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    if (Math.cos(ang) < 0) ctx.scale(1, -1);
+    ctx.translate(since < 0.06 ? -2.5 * (1 - since / 0.06) : 0, 0);
+    drawThemeSprite(ctx, { ...t, upright: false }, 30 * this.theme!.mount);
+    ctx.restore();
+  }
 
   /** 적 아래: 설치물·대포·게이트 */
   drawUnder(w: World): void {
@@ -364,7 +403,11 @@ export class ChaosDraw {
         ctx.globalCompositeOperation = 'source-over';
         this.icon(spec.emoji, m.x + 5, m.y - 5, 17, false, 0, 0.35);
       }
-      if (m.wall !== 0 && spec.p.look) {
+      this.curSrc = root;
+      const thGun = spec.p.look ? this.themed(spec.emoji) : null;
+      if (thGun) {
+        this.themedGun(thGun, m.x, m.y, c.aim.get(root) ?? -Math.PI / 2, w.time - (c.firedAt.get(root) ?? -9));
+      } else if (m.wall !== 0 && spec.p.look) {
         this.gun(spec.p.look, m.x, m.y, c.aim.get(root) ?? -Math.PI / 2, 0, w.time - (c.firedAt.get(root) ?? -9));
       } else {
         const bob = spec.cat === 'magic' ? Math.sin(this.time * 2 + m.x) * 2 : 0;
@@ -383,9 +426,12 @@ export class ChaosDraw {
           ctx.stroke();
         });
         this.tint = LOOK.flat && this.srcColors ? this.colors.of(root) : null;
+        this.themeMount = true;
         this.icon(spec.emoji, m.x, m.y + bob, 19);
+        this.themeMount = false;
         this.tint = null;
       }
+      this.curSrc = null;
       // 합친 무기: 안에 든 무기를 자리 위에 작게 (무엇이 들었는지 · 합치면 자리 모습이 바뀐다). 총 모양 자리도
       if (c.fusion.v5 && !w.config.fxOld && root === id)
         (c.fusion.kids.get(id) ?? []).slice(0, 3).forEach((k, i) => {
@@ -905,7 +951,9 @@ export class ChaosDraw {
     // 네온 뺀 판 + 고유 색: 그 무기가 낸 그림은 그 무기 색으로 칠한다 (색감 또렷하게)
     this.tint = LOOK.flat && this.srcColors ? this.colors.of(a.src) : null;
     this.lvK = this.lvScale(a);
+    this.curSrc = a.src ?? null;
     this.actorBody(a, ctx);
+    this.curSrc = null;
     this.lvK = 1;
     this.tint = null;
   }
@@ -2974,6 +3022,25 @@ export class ChaosDraw {
   /** 그림 하나를 돌리고 늘리거나 눌러서 (forward = 그림의 위쪽) */
   private sprite(e: string, x: number, y: number, size: number, rot: number, sx = 1, sy = 1, alpha = 1): void {
     const ctx = this.ctx;
+    const th = this.themed(e);
+    if (th) {
+      ctx.save();
+      ctx.translate(x, y);
+      // 옆모습은 세운 채로: 가는 쪽(좌우)을 보게 뒤집는다 (위아래로 갈 땐 그대로). 늘림 · 눌림은 그대로
+      if (th.upright) {
+        const d = Math.sin(rot);
+        const turn = Math.abs(d) > 0.3 && Math.sign(d) !== (th.face ?? -1);
+        ctx.scale(Math.abs(sx) * (turn ? -1 : 1), sy);
+      }
+      else {
+        ctx.rotate(rot);
+        ctx.scale(sx, sy);
+      }
+      ctx.globalAlpha = alpha;
+      drawThemeSprite(ctx, th, size * this.lvK * this.theme!.unit);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(rot);

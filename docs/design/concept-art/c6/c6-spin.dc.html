@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>회전체 · 테마 셋</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&amp;family=Nanum+Myeongjo:wght@800&amp;family=Diphylleia&amp;display=swap">
+<style>
+body{margin:0}
+.cap{font-size:12.5px;line-height:17px;margin-top:5px}
+.chip{width:28px;height:14px;border-radius:3px;display:block}
+</style>
+</helmet>
+<div style="width: 1280px; height: 900px; position: relative; overflow: hidden; background: #F3F1EC; color: #1C1B19; font-family: 'IBM Plex Sans KR', sans-serif; word-break: keep-all;">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<!-- ===== A · 흑칠 마키에 ===== -->
+<linearGradient id="pA-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7DE98"/><stop offset="0.45" stop-color="#D4A645"/><stop offset="0.8" stop-color="#9A6E26"/><stop offset="1" stop-color="#6B4A18"/></linearGradient>
+<linearGradient id="pA-goldU" gradientUnits="userSpaceOnUse" x1="-30" y1="-130" x2="30" y2="-10"><stop offset="0" stop-color="#F7DE98"/><stop offset="0.5" stop-color="#D4A645"/><stop offset="1" stop-color="#8A6122"/></linearGradient>
+<linearGradient id="pA-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A3A3C"/><stop offset="0.3" stop-color="#8C8B88"/><stop offset="0.55" stop-color="#F3F2EE"/><stop offset="0.75" stop-color="#B9B8B4"/><stop offset="1" stop-color="#4A4A4C"/></linearGradient>
+<linearGradient id="pA-steelV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F2EE"/><stop offset="0.4" stop-color="#A9A8A4"/><stop offset="1" stop-color="#3E3E40"/></linearGradient>
+<linearGradient id="pA-lac" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#2E2523"/><stop offset="0.5" stop-color="#100C0B"/><stop offset="1" stop-color="#050404"/></linearGradient>
+<linearGradient id="pA-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A5856"/><stop offset="1" stop-color="#121112"/></linearGradient>
+<radialGradient id="pA-verm" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#F08060"/><stop offset="0.35" stop-color="#C9381F"/><stop offset="1" stop-color="#6A160B"/></radialGradient>
+<radialGradient id="pA-rivet" cx="0.35" cy="0.3" r="0.7"><stop offset="0" stop-color="#FFF4CC"/><stop offset="0.4" stop-color="#E0B456"/><stop offset="1" stop-color="#5E4014"/></radialGradient>
+<linearGradient id="pA-sheen" gradientUnits="userSpaceOnUse" x1="-130" y1="-110" x2="110" y2="110"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.34" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.41" stop-color="#FFFFFF" stop-opacity="0.3"/><stop offset="0.46" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.64" stop-color="#FFFFFF" stop-opacity="0.13"/><stop offset="0.68" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<pattern id="pA-dust" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1.5" r="0.55" fill="#E9C46A"/><circle cx="4" cy="4.2" r="0.45" fill="#C9973F"/><circle cx="4.6" cy="0.8" r="0.3" fill="#F4DA8E"/><circle cx="2.2" cy="4.8" r="0.25" fill="#F4DA8E"/></pattern>
+<pattern id="pA-wave" width="16" height="8" patternUnits="userSpaceOnUse">
+<g fill="#0E0B0A" stroke="#D4A645" stroke-width="0.75"><circle cx="0" cy="4" r="7.5"/><circle cx="0" cy="4" r="5"/><circle cx="0" cy="4" r="2.5"/><circle cx="16" cy="4" r="7.5"/><circle cx="16" cy="4" r="5"/><circle cx="16" cy="4" r="2.5"/><circle cx="8" cy="8" r="7.5"/><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="2.5"/></g>
+</pattern>
+<filter id="pA-blur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="pA-flake" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="21" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.86  0 0 0 0 0.68  0 0 0 0 0.3  44 0 0 0 -33.4"/>
+</filter>
+
+<path id="pA-bladeShape" d="M-15 -18 C-15 -30 -17 -40 -19 -46 L-31 -52 L-17 -63 C-15 -80 -6 -104 14 -134 C26 -112 32 -84 30 -56 C29 -40 24 -26 16 -18 Z"/>
+<g id="pA-kiku"><g fill="url(#pA-gold)"><ellipse cx="0" cy="-4" rx="1.3" ry="3"/><ellipse cx="0" cy="-4" rx="1.3" ry="3" transform="rotate(30)"/><ellipse cx="0" cy="-4" rx="1.3" ry="3" transform="rotate(60)"/><ellipse cx="0" cy="-4" rx="1.3" ry="3" transform="rotate(90)"/><ellipse cx="0" cy="-4" rx="1.3" ry="3" transform="rotate(120)"/><ellipse cx="0" cy="-4" rx="1.3" ry="3" transform="rotate(150)"/><ellipse cx="0" cy="-4" rx="1.3" ry="3" transform="rotate(180)"/><ellipse cx="0" cy="-4" rx="1.3" ry="3" transform="rotate(210)"/><ellipse cx="0" cy="-4" rx="1.3" ry="3" transform="rotate(240)"/><ellipse cx="0" cy="-4" rx="1.3" ry="3" transform="rotate(270)"/><ellipse cx="0" cy="-4" rx="1.3" ry="3" transform="rotate(300)"/><ellipse cx="0" cy="-4" rx="1.3" ry="3" transform="rotate(330)"/></g><circle r="1.6" fill="#C9381F"/></g>
+<g id="pA-blade">
+<use href="#pA-bladeShape" fill="url(#pA-lac)"/>
+<path d="M14 -134 C24 -116 28 -100 29 -86 C16 -90 2 -96 -9 -100 C-3 -112 5 -124 14 -134 Z" fill="url(#pA-dust)"/>
+<path d="M18 -126 C22 -116 25 -106 27 -96 C20 -98 14 -100 8 -102 C11 -110 14 -118 18 -126 Z" fill="url(#pA-dust)"/>
+<g fill="none" stroke="url(#pA-goldU)" stroke-linecap="round">
+<path d="M-11 -28 C-5 -40 -13 -52 -6 -64 C-1 -74 -5 -86 2 -98" stroke-width="1.6"/>
+<path d="M-3 -24 C3 -36 -3 -50 5 -62 C10 -72 7 -84 12 -96" stroke-width="1.2"/>
+<path d="M7 -22 C12 -34 7 -48 14 -60 C18 -70 16 -80 19 -90" stroke-width="1.6"/>
+</g>
+<use href="#pA-kiku" transform="translate(2 -74) scale(1.2)"/>
+<use href="#pA-kiku" transform="translate(-7 -44) scale(0.8)"/>
+<path d="M-13 -22 C-13 -32 -15 -40 -16.6 -45" stroke="#C9381F" stroke-width="1.5" fill="none"/>
+<path d="M14 -134 C26 -112 32 -84 30 -56 C29 -40 24 -26 16 -18 L10 -20 C17 -30 21 -42 22 -56 C23 -82 20 -108 14 -134 Z" fill="url(#pA-steel)"/>
+<path d="M-19 -46 L-31 -52 L-17 -63 L-17.6 -57 L-24.6 -52.4 L-18 -49.6 Z" fill="url(#pA-steelV)"/>
+<path d="M-8 -34 C-8 -62 -2 -94 10 -122" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M-7 -42 C-6 -66 0 -92 8.6 -114" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+<use href="#pA-bladeShape" fill="none" stroke="#000000" stroke-width="1"/>
+<path d="M10 -20 C17 -30 21 -42 22 -56 C23 -82 20 -108 14 -134" stroke="#D9B46A" stroke-width="0.8" fill="none"/>
+</g>
+<g id="pA-hub">
+<path fill-rule="evenodd" d="M-30 0a30 30 0 1 0 60 0a30 30 0 1 0-60 0z M-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0z" fill="url(#pA-verm)"/>
+<circle r="29" fill="none" stroke="url(#pA-gold)" stroke-width="2.4"/>
+<path fill-rule="evenodd" d="M-18 0a18 18 0 1 0 36 0a18 18 0 1 0-36 0z M-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0z" fill="url(#pA-lac)"/>
+<circle r="18" fill="none" stroke="url(#pA-gold)" stroke-width="1.3"/>
+<circle r="12.6" fill="none" stroke="#D4A645" stroke-width="0.8" stroke-dasharray="2.2 1.4"/>
+<g fill="url(#pA-gold)"><path d="M0 -16.4 l1.6 2.6 l-1.6 2.6 l-1.6 -2.6z"/><path d="M0 16.4 l1.6 -2.6 l-1.6 -2.6 l-1.6 2.6z"/><path d="M16.4 0 l-2.6 1.6 l-2.6 -1.6 l2.6 -1.6z"/><path d="M-16.4 0 l2.6 1.6 l2.6 -1.6 l-2.6 -1.6z"/></g>
+<circle r="8" fill="none" stroke="url(#pA-steelV)" stroke-width="2.2"/>
+<g fill="url(#pA-rivet)" stroke="#3A2A10" stroke-width="0.5"><circle cx="0" cy="-23.5" r="3.6"/><circle cx="23.5" cy="0" r="3.6"/><circle cx="0" cy="23.5" r="3.6"/><circle cx="-23.5" cy="0" r="3.6"/></g>
+<path d="M-24 -12 A26.6 26.6 0 0 1 -11 -24" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2" fill="none" stroke-linecap="round"/>
+</g>
+<clipPath id="pA-clip">
+<use href="#pA-bladeShape" transform="scale(1 0.76) rotate(-14)"/><use href="#pA-bladeShape" transform="scale(1 0.76) rotate(76)"/><use href="#pA-bladeShape" transform="scale(1 0.76) rotate(166)"/><use href="#pA-bladeShape" transform="scale(1 0.76) rotate(256)"/><ellipse rx="30" ry="22.8"/>
+</clipPath>
+
+<!-- 대형 표창 -->
+<symbol id="pA-hero" viewBox="-142 -110 284 226">
+<ellipse cx="8" cy="104" rx="118" ry="7" fill="#000000" opacity="0.55" filter="url(#pA-blur)"/>
+<g transform="translate(0 7)"><g transform="scale(1 0.76) rotate(-14)" fill="url(#pA-edge)">
+<use href="#pA-bladeShape"/><use href="#pA-bladeShape" transform="rotate(90)"/><use href="#pA-bladeShape" transform="rotate(180)"/><use href="#pA-bladeShape" transform="rotate(270)"/><circle r="30"/>
+</g></g>
+<g transform="scale(1 0.76) rotate(-14)">
+<use href="#pA-blade"/><use href="#pA-blade" transform="rotate(90)"/><use href="#pA-blade" transform="rotate(180)"/><use href="#pA-blade" transform="rotate(270)"/>
+<use href="#pA-hub"/>
+</g>
+<rect x="-150" y="-120" width="300" height="240" fill="url(#pA-sheen)" clip-path="url(#pA-clip)"/>
+</symbol>
+
+<!-- 십자 칼날 -->
+<path id="pA-kite" d="M0 -100 L13 -42 L7 -17 L-7 -17 L-13 -42 Z"/>
+<g id="pA-kblade">
+<use href="#pA-kite" fill="url(#pA-steel)"/>
+<path d="M0 -84 L6.2 -42 L3.4 -20 L-3.4 -20 L-6.2 -42 Z" fill="url(#pA-lac)"/>
+<path d="M0 -78 C2.6 -68 -2.6 -60 0 -50 C2 -42 -2 -34 0 -26" stroke="url(#pA-goldU)" stroke-width="1.1" fill="none"/>
+<g fill="#D4A645"><ellipse cx="2.4" cy="-64" rx="1.1" ry="2.2" transform="rotate(30 2.4 -64)"/><ellipse cx="-2.4" cy="-54" rx="1.1" ry="2.2" transform="rotate(-30 -2.4 -54)"/><ellipse cx="2" cy="-40" rx="1" ry="2" transform="rotate(30 2 -40)"/></g>
+<path d="M0 -99 L0 -86" stroke="#FFFFFF" stroke-width="0.9" stroke-opacity="0.8"/>
+<path d="M-1.6 -76 L-4.2 -46" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="0.9" stroke-linecap="round"/>
+<path d="M0 -84 L6.2 -42 L3.4 -20" fill="none" stroke="#D9B46A" stroke-width="0.6"/>
+<use href="#pA-kite" fill="none" stroke="#000000" stroke-width="0.9"/>
+</g>
+<symbol id="pA-cross" viewBox="-86 -66 172 140">
+<ellipse cx="4" cy="64" rx="70" ry="5" fill="#000000" opacity="0.55" filter="url(#pA-blur)"/>
+<g transform="translate(0 6)"><g transform="scale(1 0.78) rotate(45)" fill="url(#pA-edge)"><use href="#pA-kite"/><use href="#pA-kite" transform="rotate(90)"/><use href="#pA-kite" transform="rotate(180)"/><use href="#pA-kite" transform="rotate(270)"/><circle r="22"/></g></g>
+<g transform="scale(1 0.78) rotate(45)">
+<use href="#pA-kblade"/><use href="#pA-kblade" transform="rotate(90)"/><use href="#pA-kblade" transform="rotate(180)"/><use href="#pA-kblade" transform="rotate(270)"/>
+<path fill-rule="evenodd" d="M-22 0a22 22 0 1 0 44 0a22 22 0 1 0-44 0z M-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0z" fill="url(#pA-lac)"/>
+<circle r="21" fill="none" stroke="url(#pA-gold)" stroke-width="1.6"/>
+<circle r="14" fill="none" stroke="url(#pA-verm)" stroke-width="5"/>
+<circle r="11" fill="none" stroke="#D4A645" stroke-width="0.7"/>
+<circle r="6" fill="none" stroke="url(#pA-steelV)" stroke-width="1.8"/>
+<g fill="url(#pA-rivet)"><circle cx="13" cy="13" r="2.4"/><circle cx="-13" cy="13" r="2.4"/><circle cx="13" cy="-13" r="2.4"/><circle cx="-13" cy="-13" r="2.4"/></g>
+<path d="M-17 -8 A19 19 0 0 1 -8 -17" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+</g>
+</symbol>
+
+<!-- 쌍날 원반 -->
+<path id="pA-sickle" d="M-12 -40 C-14 -62 -2 -84 22 -98 C14 -80 12 -60 14 -42 Z"/>
+<g id="pA-sblade">
+<use href="#pA-sickle" fill="url(#pA-steel)"/>
+<path d="M-6 -44 C-6 -62 2 -78 14 -88 C8 -74 6 -60 7 -44 Z" fill="url(#pA-lac)"/>
+<path d="M-2 -48 C-1 -62 4 -72 10 -80" stroke="url(#pA-goldU)" stroke-width="0.9" fill="none"/>
+<use href="#pA-sickle" fill="none" stroke="#000000" stroke-width="0.9"/>
+</g>
+<clipPath id="pA-dclip"><circle r="43"/></clipPath>
+<symbol id="pA-disc" viewBox="-104 -84 208 172">
+<ellipse cx="4" cy="76" rx="84" ry="6" fill="#000000" opacity="0.55" filter="url(#pA-blur)"/>
+<g transform="translate(0 6)"><g transform="scale(1 0.78) rotate(-20)" fill="url(#pA-edge)"><use href="#pA-sickle" transform="rotate(30)"/><use href="#pA-sickle" transform="rotate(210)"/><circle r="47"/></g></g>
+<g transform="scale(1 0.78) rotate(-20)">
+<use href="#pA-sblade" transform="rotate(30)"/><use href="#pA-sblade" transform="rotate(210)"/>
+<circle r="47" fill="url(#pA-steelV)"/>
+<circle r="47" fill="none" stroke="#000000" stroke-width="1"/>
+<circle r="43" fill="url(#pA-lac)"/>
+<g clip-path="url(#pA-dclip)">
+<rect x="-50" y="6" width="100" height="44" fill="url(#pA-wave)"/>
+<rect x="-50" y="-44" width="100" height="40" fill="url(#pA-dust)"/>
+<path d="M-50 6 C-30 2 -10 10 10 4 C24 0 36 6 50 2" fill="none" stroke="#D4A645" stroke-width="1.2"/>
+</g>
+<path d="M14 -30 A12 12 0 1 0 26 -14 A9 9 0 1 1 14 -30 Z" fill="url(#pA-gold)"/>
+<g fill="none" stroke="#E9C46A" stroke-width="1.3" stroke-linecap="round"><path d="M-30 -14 q4 -4 6 0 q3 -5 7 -2"/><path d="M-22 -26 q3 -3 5 0 q2.4 -4 5.6 -1.6"/><path d="M-12 -12 q3 -3 5 0 q2.4 -4 5.6 -1.6"/></g>
+<path fill-rule="evenodd" d="M-19 0a19 19 0 1 0 38 0a19 19 0 1 0-38 0z M-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0z" fill="url(#pA-verm)"/>
+<circle r="19" fill="none" stroke="url(#pA-gold)" stroke-width="1.4"/>
+<circle r="8" fill="none" stroke="url(#pA-steelV)" stroke-width="2"/>
+<circle r="43" fill="none" stroke="#D9B46A" stroke-width="0.8"/>
+<path d="M-38 -16 A41 41 0 0 1 -16 -38" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M-36 -20 A41 41 0 0 1 -20 -36" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1" fill="none" stroke-linecap="round"/>
+</g>
+</symbol>
+
+<!-- ===== B · 인도 세밀화 ===== -->
+<path id="pB-tooth" d="M0 -88 L22.9 -107.6 L22.8 -85 Z"/>
+<g id="pB-toothG"><use href="#pB-tooth" fill="#D9A93F" stroke="#3B2312" stroke-width="0.9" stroke-linejoin="round"/><path d="M2.6 -90 L19.8 -104.2" stroke="#F6E1A0" stroke-width="1.3"/><path d="M20.8 -102 L20.8 -87" stroke="#8A5A1C" stroke-width="1"/></g>
+<path id="pB-spoke" d="M-4 -34 C-10 -44 -3 -56 -6 -70 L6 -70 C3 -56 10 -44 4 -34 Z"/>
+<g id="pB-spokeG">
+<use href="#pB-spoke" fill="#D9A93F" stroke="#3B2312" stroke-width="0.9"/>
+<path d="M0 -36 V-68" stroke="#8A5A1C" stroke-width="0.7"/>
+<path d="M-2.6 -40 C-6 -46 -2 -54 -3.6 -64" stroke="#F6E1A0" stroke-width="0.9" fill="none"/>
+<circle cx="0" cy="-49" r="3.4" fill="#13785A" stroke="#3B2312" stroke-width="0.8"/>
+<circle cx="-1" cy="-50" r="0.9" fill="#F7F0E0"/>
+<path d="M-7 -70 C-7 -66 -3 -64 0 -66 C3 -64 7 -66 7 -70 Z" fill="#A3192B" stroke="#3B2312" stroke-width="0.7"/>
+</g>
+<g id="pB-petal"><path d="M0 -10 C6 -14 8 -22 0 -28 C-8 -22 -6 -14 0 -10 Z" fill="#A3192B" stroke="#D9A93F" stroke-width="1.1"/><path d="M0 -13 C3 -16 4 -21 0 -25" stroke="#E79AA2" stroke-width="0.9" fill="none"/></g>
+<g id="pB-sprig"><path d="M0 0 C1 -4 0 -8 2 -11" stroke="#D9A93F" stroke-width="0.8" fill="none"/><ellipse cx="-1.6" cy="-5" rx="1.3" ry="2.4" transform="rotate(-35 -1.6 -5)" fill="#39A97F" stroke="#3B2312" stroke-width="0.4"/><ellipse cx="2.4" cy="-7" rx="1.2" ry="2.2" transform="rotate(35 2.4 -7)" fill="#39A97F" stroke="#3B2312" stroke-width="0.4"/><circle cx="2" cy="-11.6" r="1.6" fill="#F7F0E0" stroke="#A3192B" stroke-width="0.5"/></g>
+<g id="pB-emerald"><ellipse rx="4.4" ry="5.4" fill="#13785A" stroke="#D9A93F" stroke-width="1.6"/><ellipse rx="4.4" ry="5.4" fill="none" stroke="#3B2312" stroke-width="0.5"/><path d="M-2 -2.6 Q-1 -3.8 0.6 -3.4" stroke="#B9F0D6" stroke-width="1" fill="none"/></g>
+
+<!-- 법륜 -->
+<symbol id="pB-hero" viewBox="-114 -114 228 228">
+<use href="#pB-toothG"/><use href="#pB-toothG" transform="rotate(15)"/><use href="#pB-toothG" transform="rotate(30)"/><use href="#pB-toothG" transform="rotate(45)"/><use href="#pB-toothG" transform="rotate(60)"/><use href="#pB-toothG" transform="rotate(75)"/><use href="#pB-toothG" transform="rotate(90)"/><use href="#pB-toothG" transform="rotate(105)"/><use href="#pB-toothG" transform="rotate(120)"/><use href="#pB-toothG" transform="rotate(135)"/><use href="#pB-toothG" transform="rotate(150)"/><use href="#pB-toothG" transform="rotate(165)"/><use href="#pB-toothG" transform="rotate(180)"/><use href="#pB-toothG" transform="rotate(195)"/><use href="#pB-toothG" transform="rotate(210)"/><use href="#pB-toothG" transform="rotate(225)"/><use href="#pB-toothG" transform="rotate(240)"/><use href="#pB-toothG" transform="rotate(255)"/><use href="#pB-toothG" transform="rotate(270)"/><use href="#pB-toothG" transform="rotate(285)"/><use href="#pB-toothG" transform="rotate(300)"/><use href="#pB-toothG" transform="rotate(315)"/><use href="#pB-toothG" transform="rotate(330)"/><use href="#pB-toothG" transform="rotate(345)"/>
+<circle r="81" fill="none" stroke="#A3192B" stroke-width="14"/>
+<circle r="81" fill="none" stroke="#6E0F1C" stroke-width="4" stroke-dasharray="6 4.6"/>
+<circle r="81" fill="none" stroke="#F7F0E0" stroke-width="3" stroke-dasharray="0 10.6" stroke-linecap="round"/>
+<circle r="86.4" fill="none" stroke="#D9A93F" stroke-width="1.6"/><circle r="75.6" fill="none" stroke="#D9A93F" stroke-width="1.6"/>
+<circle r="88" fill="none" stroke="#3B2312" stroke-width="1"/><circle r="74" fill="none" stroke="#3B2312" stroke-width="1"/>
+<circle r="70" fill="#23408F"/>
+<circle r="72" fill="none" stroke="#D9A93F" stroke-width="4.4"/>
+<circle r="72" fill="none" stroke="#8A5A1C" stroke-width="1.2" stroke-dasharray="1 2.6"/>
+<circle r="70" fill="none" stroke="#3B2312" stroke-width="0.8"/>
+<circle r="60" fill="none" stroke="#5579C6" stroke-width="0.8" stroke-dasharray="2 3"/>
+<g><use href="#pB-sprig" transform="rotate(22.5) translate(0 -46)"/><use href="#pB-sprig" transform="rotate(67.5) translate(0 -46)"/><use href="#pB-sprig" transform="rotate(112.5) translate(0 -46)"/><use href="#pB-sprig" transform="rotate(157.5) translate(0 -46)"/><use href="#pB-sprig" transform="rotate(202.5) translate(0 -46)"/><use href="#pB-sprig" transform="rotate(247.5) translate(0 -46)"/><use href="#pB-sprig" transform="rotate(292.5) translate(0 -46)"/><use href="#pB-sprig" transform="rotate(337.5) translate(0 -46)"/></g>
+<use href="#pB-spokeG"/><use href="#pB-spokeG" transform="rotate(45)"/><use href="#pB-spokeG" transform="rotate(90)"/><use href="#pB-spokeG" transform="rotate(135)"/><use href="#pB-spokeG" transform="rotate(180)"/><use href="#pB-spokeG" transform="rotate(225)"/><use href="#pB-spokeG" transform="rotate(270)"/><use href="#pB-spokeG" transform="rotate(315)"/>
+<circle r="33" fill="none" stroke="#D9A93F" stroke-width="6.4"/>
+<circle r="33" fill="none" stroke="#F7F0E0" stroke-width="2.2" stroke-dasharray="0 5.18" stroke-linecap="round"/>
+<circle r="36.2" fill="none" stroke="#3B2312" stroke-width="0.8"/><circle r="29.8" fill="none" stroke="#3B2312" stroke-width="0.8"/>
+<circle r="29.4" fill="#23408F"/>
+<use href="#pB-petal" transform="rotate(22.5)"/><use href="#pB-petal" transform="rotate(67.5)"/><use href="#pB-petal" transform="rotate(112.5)"/><use href="#pB-petal" transform="rotate(157.5)"/><use href="#pB-petal" transform="rotate(202.5)"/><use href="#pB-petal" transform="rotate(247.5)"/><use href="#pB-petal" transform="rotate(292.5)"/><use href="#pB-petal" transform="rotate(337.5)"/>
+<circle r="11" fill="#A3192B" stroke="#D9A93F" stroke-width="2.4"/>
+<circle r="11" fill="none" stroke="#3B2312" stroke-width="0.6"/>
+<path d="M8 3 A8.6 8.6 0 0 1 -3 8.2 A7 7 0 0 0 8 3 Z" fill="#6E0F1C"/>
+<circle cx="-3.4" cy="-3.6" r="2" fill="#F7F0E0"/>
+<g transform="rotate(22.5)"><use href="#pB-emerald" transform="translate(0 -81)"/><use href="#pB-emerald" transform="rotate(45) translate(0 -81)"/><use href="#pB-emerald" transform="rotate(90) translate(0 -81)"/><use href="#pB-emerald" transform="rotate(135) translate(0 -81)"/><use href="#pB-emerald" transform="rotate(180) translate(0 -81)"/><use href="#pB-emerald" transform="rotate(225) translate(0 -81)"/><use href="#pB-emerald" transform="rotate(270) translate(0 -81)"/><use href="#pB-emerald" transform="rotate(315) translate(0 -81)"/></g>
+</symbol>
+
+<!-- 화염륜 -->
+<g id="pB-flame">
+<path d="M-9 -38 C-17 -48 -6 -55 -9 -64 C-2 -59 5 -62 2 -72 C13 -62 15 -48 9 -38 Z" fill="#D4361F" stroke="#3B2312" stroke-width="0.9" stroke-linejoin="round"/>
+<path d="M-6 -38 C-11 -45 -4 -50 -6 -57 C-1 -53 4 -56 2 -63 C9 -56 10 -46 6 -38 Z" fill="#E8862A"/>
+<path d="M-3 -38 C-6 -43 -2 -46 -3 -50 C0 -48 3 -50 2 -54 C6 -49 6 -43 3 -38 Z" fill="#F4C542"/>
+<path d="M-7.6 -46 C-9 -50 -6 -53 -7 -58" stroke="#F6E1A0" stroke-width="0.7" fill="none"/>
+</g>
+<symbol id="pB-fire" viewBox="-74 -74 148 148">
+<use href="#pB-flame" transform="rotate(15)"/><use href="#pB-flame" transform="rotate(45)"/><use href="#pB-flame" transform="rotate(75)"/><use href="#pB-flame" transform="rotate(105)"/><use href="#pB-flame" transform="rotate(135)"/><use href="#pB-flame" transform="rotate(165)"/><use href="#pB-flame" transform="rotate(195)"/><use href="#pB-flame" transform="rotate(225)"/><use href="#pB-flame" transform="rotate(255)"/><use href="#pB-flame" transform="rotate(285)"/><use href="#pB-flame" transform="rotate(315)"/><use href="#pB-flame" transform="rotate(345)"/>
+<use href="#pB-flame" transform="rotate(0) scale(0.78)"/><use href="#pB-flame" transform="rotate(60) scale(0.78)"/><use href="#pB-flame" transform="rotate(120) scale(0.78)"/><use href="#pB-flame" transform="rotate(180) scale(0.78)"/><use href="#pB-flame" transform="rotate(240) scale(0.78)"/><use href="#pB-flame" transform="rotate(300) scale(0.78)"/>
+<circle r="35.5" fill="none" stroke="#D9A93F" stroke-width="9.6"/>
+<circle r="35.5" fill="none" stroke="#23408F" stroke-width="3.6"/>
+<circle r="35.5" fill="none" stroke="#F7F0E0" stroke-width="1.8" stroke-dasharray="0 4.65" stroke-linecap="round"/>
+<circle r="40.4" fill="none" stroke="#3B2312" stroke-width="0.9"/><circle r="30.6" fill="none" stroke="#3B2312" stroke-width="0.9"/>
+<circle r="39" fill="none" stroke="#F6E1A0" stroke-width="0.8" stroke-dasharray="5 2"/>
+<circle r="28.6" fill="none" stroke="#A3192B" stroke-width="2.2"/>
+<g fill="#13785A" stroke="#D9A93F" stroke-width="1.2"><circle cx="0" cy="-35.5" r="3.2"/><circle cx="35.5" cy="0" r="3.2"/><circle cx="0" cy="35.5" r="3.2"/><circle cx="-35.5" cy="0" r="3.2"/></g>
+</symbol>
+
+<!-- 황금 원반 -->
+<g id="pB-gpetal"><path d="M0 -26 C6 -31 6.4 -39 0 -45 C-6.4 -39 -6 -31 0 -26 Z" fill="#C38E2E" stroke="#8A5A1C" stroke-width="0.8"/><path d="M-2 -29 C-3.6 -33 -3.4 -38 0 -42" stroke="#F6E1A0" stroke-width="0.9" fill="none"/><circle cx="0" cy="-34" r="0.9" fill="#8A5A1C"/></g>
+<g id="pB-ipetal"><path d="M0 -10 C5 -13 5 -19 0 -22 C-5 -19 -5 -13 0 -10 Z" fill="#E7BD5C" stroke="#8A5A1C" stroke-width="0.7"/></g>
+<symbol id="pB-gold" viewBox="-56 -56 112 112">
+<circle r="53" fill="#B07E24"/>
+<circle r="52" fill="#D9A93F" stroke="#3B2312" stroke-width="1.2"/>
+<circle r="49" fill="none" stroke="#F7F0E0" stroke-width="2.4" stroke-dasharray="0 4.81" stroke-linecap="round"/>
+<circle r="46.4" fill="none" stroke="#8A5A1C" stroke-width="0.8"/>
+<circle r="51" fill="none" stroke="#F6E1A0" stroke-width="0.7"/>
+<use href="#pB-gpetal"/><use href="#pB-gpetal" transform="rotate(22.5)"/><use href="#pB-gpetal" transform="rotate(45)"/><use href="#pB-gpetal" transform="rotate(67.5)"/><use href="#pB-gpetal" transform="rotate(90)"/><use href="#pB-gpetal" transform="rotate(112.5)"/><use href="#pB-gpetal" transform="rotate(135)"/><use href="#pB-gpetal" transform="rotate(157.5)"/><use href="#pB-gpetal" transform="rotate(180)"/><use href="#pB-gpetal" transform="rotate(202.5)"/><use href="#pB-gpetal" transform="rotate(225)"/><use href="#pB-gpetal" transform="rotate(247.5)"/><use href="#pB-gpetal" transform="rotate(270)"/><use href="#pB-gpetal" transform="rotate(292.5)"/><use href="#pB-gpetal" transform="rotate(315)"/><use href="#pB-gpetal" transform="rotate(337.5)"/>
+<circle r="24" fill="#D9A93F" stroke="#8A5A1C" stroke-width="0.9"/>
+<circle r="23" fill="none" stroke="#A3192B" stroke-width="2.6" stroke-dasharray="0 6.02" stroke-linecap="round"/>
+<use href="#pB-ipetal" transform="rotate(22.5)"/><use href="#pB-ipetal" transform="rotate(67.5)"/><use href="#pB-ipetal" transform="rotate(112.5)"/><use href="#pB-ipetal" transform="rotate(157.5)"/><use href="#pB-ipetal" transform="rotate(202.5)"/><use href="#pB-ipetal" transform="rotate(247.5)"/><use href="#pB-ipetal" transform="rotate(292.5)"/><use href="#pB-ipetal" transform="rotate(337.5)"/>
+<circle r="9" fill="#13785A" stroke="#D9A93F" stroke-width="2"/>
+<circle r="9" fill="none" stroke="#3B2312" stroke-width="0.6"/>
+<path d="M-4 -4.6 Q-2 -6.4 1.4 -6" stroke="#B9F0D6" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<path d="M6.4 2 A7 7 0 0 1 -1 6.8" stroke="#0B4A37" stroke-width="1.6" fill="none"/>
+<path d="M-40 -24 A47 47 0 0 1 -24 -40" stroke="#F6E1A0" stroke-width="2" fill="none" stroke-linecap="round"/>
+</symbol>
+
+<!-- ===== C · 16비트 픽셀 ===== -->
+<pattern id="pC-check" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#E6E9EF"/><rect width="8" height="8" fill="#D9DDE5"/><rect x="8" y="8" width="8" height="8" fill="#D9DDE5"/></pattern>
+<pattern id="pC-dith" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#C6CBD7"/><rect width="2" height="2" fill="#BEC3D0"/><rect x="2" y="2" width="2" height="2" fill="#CDD2DD"/></pattern>
+<symbol id="pC-hero" viewBox="0 0 56 56" shape-rendering="crispEdges">
+<path fill="#14121C" d="M26 2h1v1h-1zM34 2h1v1h-1zM25 3h2v1h-2zM33 3h2v1h-2zM18 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM31 4h2v1h-2zM34 4h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM23 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM17 6h1v1h-1zM19 6h1v1h-1zM23 6h1v1h-1zM27 6h1v1h-1zM29 6h1v1h-1zM34 6h1v1h-1zM39 6h3v1h-3zM17 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM28 7h1v1h-1zM33 7h1v1h-1zM36 7h3v1h-3zM41 7h1v1h-1zM11 8h1v1h-1zM17 8h1v1h-1zM21 8h1v1h-1zM34 8h2v1h-2zM40 8h1v1h-1zM11 9h3v1h-3zM16 9h1v1h-1zM40 9h1v1h-1zM11 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM39 10h1v1h-1zM11 11h1v1h-1zM15 11h1v1h-1zM38 11h10v1h-10zM11 12h1v1h-1zM37 12h2v1h-2zM46 12h1v1h-1zM11 13h1v1h-1zM37 13h1v1h-1zM46 13h1v1h-1zM6 14h2v1h-2zM11 14h1v1h-1zM35 14h3v1h-3zM45 14h1v1h-1zM6 15h1v1h-1zM8 15h2v1h-2zM11 15h1v1h-1zM35 15h3v1h-3zM44 15h1v1h-1zM6 16h1v1h-1zM10 16h2v1h-2zM36 16h1v1h-1zM45 16h2v1h-2zM7 17h1v1h-1zM11 17h2v1h-2zM47 17h4v1h-4zM7 18h1v1h-1zM12 18h4v1h-4zM51 18h1v1h-1zM7 19h1v1h-1zM14 19h3v1h-3zM49 19h2v1h-2zM8 20h1v1h-1zM14 20h2v1h-2zM48 20h1v1h-1zM2 21h5v1h-5zM8 21h1v1h-1zM47 21h1v1h-1zM3 22h1v1h-1zM7 22h1v1h-1zM48 22h1v1h-1zM4 23h1v1h-1zM49 23h2v1h-2zM4 24h1v1h-1zM51 24h1v1h-1zM5 25h1v1h-1zM52 25h1v1h-1zM6 26h1v1h-1zM27 26h2v1h-2zM51 26h3v1h-3zM7 27h1v1h-1zM26 27h4v1h-4zM49 27h2v1h-2zM5 28h2v1h-2zM26 28h4v1h-4zM48 28h1v1h-1zM2 29h3v1h-3zM27 29h2v1h-2zM49 29h1v1h-1zM3 30h1v1h-1zM50 30h1v1h-1zM4 31h1v1h-1zM51 31h1v1h-1zM5 32h2v1h-2zM51 32h1v1h-1zM7 33h1v1h-1zM48 33h1v1h-1zM52 33h1v1h-1zM8 34h1v1h-1zM47 34h1v1h-1zM49 34h5v1h-5zM7 35h1v1h-1zM40 35h2v1h-2zM47 35h1v1h-1zM5 36h2v1h-2zM39 36h3v1h-3zM48 36h1v1h-1zM4 37h1v1h-1zM40 37h4v1h-4zM48 37h1v1h-1zM5 38h4v1h-4zM43 38h2v1h-2zM48 38h1v1h-1zM9 39h2v1h-2zM19 39h1v1h-1zM44 39h2v1h-2zM49 39h1v1h-1zM11 40h1v1h-1zM18 40h3v1h-3zM44 40h1v1h-1zM46 40h2v1h-2zM49 40h1v1h-1zM10 41h1v1h-1zM18 41h3v1h-3zM44 41h1v1h-1zM48 41h2v1h-2zM9 42h1v1h-1zM18 42h1v1h-1zM44 42h1v1h-1zM9 43h1v1h-1zM17 43h2v1h-2zM44 43h1v1h-1zM8 44h10v1h-10zM40 44h1v1h-1zM44 44h1v1h-1zM16 45h1v1h-1zM39 45h1v1h-1zM41 45h1v1h-1zM44 45h1v1h-1zM15 46h1v1h-1zM39 46h1v1h-1zM42 46h3v1h-3zM15 47h1v1h-1zM20 47h2v1h-2zM34 47h1v1h-1zM38 47h1v1h-1zM44 47h1v1h-1zM14 48h1v1h-1zM17 48h3v1h-3zM22 48h1v1h-1zM27 48h1v1h-1zM33 48h1v1h-1zM35 48h1v1h-1zM38 48h1v1h-1zM14 49h3v1h-3zM21 49h1v1h-1zM26 49h1v1h-1zM28 49h1v1h-1zM32 49h1v1h-1zM36 49h1v1h-1zM38 49h1v1h-1zM21 50h1v1h-1zM25 50h1v1h-1zM28 50h1v1h-1zM32 50h1v1h-1zM36 50h1v1h-1zM38 50h1v1h-1zM21 51h1v1h-1zM23 51h2v1h-2zM29 51h1v1h-1zM31 51h1v1h-1zM37 51h1v1h-1zM21 52h2v1h-2zM29 52h2v1h-2zM21 53h1v1h-1zM29 53h1v1h-1z"/>
+<path fill="#EEF3F8" d="M25 4h1v1h-1zM33 4h1v1h-1zM18 5h1v1h-1zM32 5h1v1h-1zM18 6h1v1h-1zM18 7h1v1h-1zM26 7h1v1h-1zM39 7h2v1h-2zM22 8h5v1h-5zM19 9h3v1h-3zM12 10h1v1h-1zM17 10h3v1h-3zM12 11h1v1h-1zM16 11h2v1h-2zM14 12h2v1h-2zM44 12h2v1h-2zM13 13h2v1h-2zM12 14h2v1h-2zM7 15h1v1h-1zM12 15h1v1h-1zM7 16h1v1h-1zM21 16h1v1h-1zM10 17h1v1h-1zM10 18h1v1h-1zM9 19h2v1h-2zM18 19h1v1h-1zM9 20h1v1h-1zM17 20h1v1h-1zM28 20h1v1h-1zM9 21h1v1h-1zM24 21h2v1h-2zM27 21h1v1h-1zM4 22h1v1h-1zM8 22h1v1h-1zM23 22h4v1h-4zM28 22h1v1h-1zM5 23h1v1h-1zM8 23h1v1h-1zM23 23h1v1h-1zM8 24h1v1h-1zM21 24h4v1h-4zM8 25h1v1h-1zM21 25h1v1h-1zM23 25h1v1h-1zM7 26h2v1h-2zM22 26h2v1h-2zM21 27h1v1h-1zM20 28h1v1h-1zM22 28h1v1h-1zM4 30h1v1h-1zM5 37h3v1h-3zM34 38h1v1h-1zM10 43h2v1h-2z"/>
+<path fill="#7A849A" d="M24 5h1v1h-1zM26 5h1v1h-1zM31 6h1v1h-1zM33 6h1v1h-1zM24 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM37 8h1v1h-1zM39 8h1v1h-1zM18 9h1v1h-1zM22 9h1v1h-1zM24 9h1v1h-1zM26 9h8v1h-8zM36 9h1v1h-1zM38 9h2v1h-2zM21 10h1v1h-1zM23 10h1v1h-1zM25 10h1v1h-1zM27 10h3v1h-3zM31 10h8v1h-8zM18 11h1v1h-1zM20 11h1v1h-1zM22 11h1v1h-1zM24 11h12v1h-12zM37 11h1v1h-1zM19 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM29 12h8v1h-8zM39 12h5v1h-5zM16 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM26 13h8v1h-8zM35 13h1v1h-1zM39 13h1v1h-1zM41 13h1v1h-1zM43 13h3v1h-3zM17 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM25 14h1v1h-1zM27 14h8v1h-8zM38 14h3v1h-3zM42 14h3v1h-3zM14 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM33 15h1v1h-1zM39 15h1v1h-1zM41 15h1v1h-1zM43 15h1v1h-1zM35 16h1v1h-1zM37 16h2v1h-2zM40 16h3v1h-3zM44 16h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM37 17h1v1h-1zM39 17h1v1h-1zM41 17h1v1h-1zM43 17h1v1h-1zM45 17h1v1h-1zM17 18h1v1h-1zM38 18h3v1h-3zM42 18h3v1h-3zM46 18h2v1h-2zM8 19h1v1h-1zM12 19h1v1h-1zM39 19h1v1h-1zM41 19h1v1h-1zM43 19h1v1h-1zM45 19h1v1h-1zM47 19h1v1h-1zM11 20h1v1h-1zM40 20h3v1h-3zM44 20h4v1h-4zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM41 21h1v1h-1zM43 21h1v1h-1zM45 21h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM13 22h1v1h-1zM40 22h1v1h-1zM42 22h3v1h-3zM46 22h1v1h-1zM6 23h1v1h-1zM9 23h2v1h-2zM12 23h1v1h-1zM14 23h1v1h-1zM32 23h2v1h-2zM41 23h1v1h-1zM43 23h1v1h-1zM45 23h1v1h-1zM9 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM31 24h1v1h-1zM33 24h2v1h-2zM41 24h6v1h-6zM48 24h3v1h-3zM6 25h1v1h-1zM10 25h3v1h-3zM14 25h1v1h-1zM32 25h3v1h-3zM41 25h1v1h-1zM43 25h1v1h-1zM45 25h1v1h-1zM49 25h1v1h-1zM9 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM32 26h3v1h-3zM41 26h7v1h-7zM50 26h1v1h-1zM9 27h6v1h-6zM23 27h3v1h-3zM33 27h1v1h-1zM35 27h1v1h-1zM41 27h1v1h-1zM43 27h1v1h-1zM45 27h1v1h-1zM47 27h1v1h-1zM9 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM23 28h3v1h-3zM34 28h1v1h-1zM41 28h7v1h-7zM6 29h1v1h-1zM9 29h6v1h-6zM24 29h3v1h-3zM33 29h1v1h-1zM41 29h1v1h-1zM43 29h3v1h-3zM47 29h1v1h-1zM5 30h1v1h-1zM7 30h1v1h-1zM9 30h1v1h-1zM11 30h4v1h-4zM24 30h4v1h-4zM34 30h1v1h-1zM41 30h6v1h-6zM48 30h1v1h-1zM6 31h1v1h-1zM9 31h6v1h-6zM22 31h1v1h-1zM24 31h4v1h-4zM41 31h3v1h-3zM45 31h2v1h-2zM7 32h1v1h-1zM9 32h6v1h-6zM23 32h1v1h-1zM25 32h3v1h-3zM32 32h1v1h-1zM41 32h6v1h-6zM48 32h1v1h-1zM9 33h5v1h-5zM15 33h1v1h-1zM23 33h3v1h-3zM27 33h1v1h-1zM29 33h1v1h-1zM40 33h7v1h-7zM49 33h1v1h-1zM10 34h6v1h-6zM24 34h5v1h-5zM30 34h1v1h-1zM40 34h6v1h-6zM8 35h1v1h-1zM10 35h2v1h-2zM13 35h1v1h-1zM15 35h1v1h-1zM27 35h1v1h-1zM39 35h1v1h-1zM42 35h4v1h-4zM7 36h1v1h-1zM9 36h9v1h-9zM38 36h1v1h-1zM42 36h2v1h-2zM45 36h1v1h-1zM8 37h1v1h-1zM11 37h1v1h-1zM13 37h1v1h-1zM15 37h1v1h-1zM17 37h1v1h-1zM37 37h3v1h-3zM44 37h1v1h-1zM9 38h4v1h-4zM14 38h3v1h-3zM18 38h2v1h-2zM36 38h2v1h-2zM39 38h3v1h-3zM46 38h1v1h-1zM11 39h1v1h-1zM13 39h1v1h-1zM15 39h1v1h-1zM17 39h1v1h-1zM35 39h9v1h-9zM12 40h3v1h-3zM16 40h2v1h-2zM21 40h2v1h-2zM33 40h3v1h-3zM37 40h3v1h-3zM41 40h1v1h-1zM11 41h1v1h-1zM13 41h1v1h-1zM15 41h1v1h-1zM17 41h1v1h-1zM21 41h1v1h-1zM23 41h1v1h-1zM25 41h1v1h-1zM27 41h15v1h-15zM11 42h2v1h-2zM14 42h3v1h-3zM19 42h2v1h-2zM22 42h16v1h-16zM39 42h2v1h-2zM12 43h2v1h-2zM15 43h1v1h-1zM19 43h1v1h-1zM21 43h1v1h-1zM23 43h1v1h-1zM25 43h1v1h-1zM27 43h1v1h-1zM29 43h11v1h-11zM18 44h1v1h-1zM20 44h16v1h-16zM37 44h2v1h-2zM42 44h1v1h-1zM17 45h1v1h-1zM19 45h1v1h-1zM21 45h1v1h-1zM23 45h1v1h-1zM25 45h1v1h-1zM27 45h10v1h-10zM16 46h5v1h-5zM22 46h12v1h-12zM38 46h1v1h-1zM17 47h1v1h-1zM19 47h1v1h-1zM27 47h1v1h-1zM29 47h1v1h-1zM35 47h1v1h-1zM23 48h3v1h-3zM30 48h1v1h-1zM32 48h1v1h-1zM36 48h1v1h-1zM23 49h1v1h-1zM25 49h1v1h-1zM29 49h1v1h-1zM31 49h1v1h-1zM22 50h1v1h-1zM24 50h1v1h-1zM30 50h1v1h-1z"/>
+<path fill="#AEB8CA" d="M25 5h1v1h-1zM31 5h1v1h-1zM33 5h1v1h-1zM24 6h3v1h-3zM30 6h1v1h-1zM32 6h1v1h-1zM19 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM29 7h1v1h-1zM31 7h1v1h-1zM18 8h3v1h-3zM27 8h7v1h-7zM36 8h1v1h-1zM38 8h1v1h-1zM17 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM34 9h2v1h-2zM37 9h1v1h-1zM13 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM30 10h1v1h-1zM13 11h2v1h-2zM19 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM12 12h2v1h-2zM16 12h3v1h-3zM20 12h3v1h-3zM24 12h1v1h-1zM26 12h1v1h-1zM28 12h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM25 13h1v1h-1zM14 14h3v1h-3zM18 14h3v1h-3zM22 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM8 16h2v1h-2zM12 16h9v1h-9zM8 17h2v1h-2zM13 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM8 18h2v1h-2zM11 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM48 18h3v1h-3zM11 19h1v1h-1zM13 19h1v1h-1zM17 19h1v1h-1zM10 20h1v1h-1zM12 20h2v1h-2zM16 20h1v1h-1zM27 20h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM26 21h1v1h-1zM28 21h4v1h-4zM5 22h2v1h-2zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h2v1h-2zM27 22h1v1h-1zM29 22h4v1h-4zM7 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM22 23h1v1h-1zM24 23h8v1h-8zM5 24h3v1h-3zM10 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM25 24h6v1h-6zM32 24h1v1h-1zM7 25h1v1h-1zM9 25h1v1h-1zM13 25h1v1h-1zM22 25h1v1h-1zM24 25h8v1h-8zM51 25h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM14 26h1v1h-1zM21 26h1v1h-1zM24 26h3v1h-3zM29 26h3v1h-3zM8 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM7 28h2v1h-2zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM21 28h1v1h-1zM5 29h1v1h-1zM7 29h2v1h-2zM21 29h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM21 30h3v1h-3zM5 31h1v1h-1zM7 31h2v1h-2zM21 31h1v1h-1zM23 31h1v1h-1zM8 32h1v1h-1zM22 32h1v1h-1zM24 32h1v1h-1zM50 32h1v1h-1zM8 33h1v1h-1zM51 33h1v1h-1zM9 34h1v1h-1zM9 35h1v1h-1zM8 36h1v1h-1zM44 36h1v1h-1zM9 37h1v1h-1zM38 38h1v1h-1zM42 38h1v1h-1zM48 39h1v1h-1zM36 40h1v1h-1zM40 40h1v1h-1zM42 40h1v1h-1zM48 40h1v1h-1zM10 42h1v1h-1zM38 42h1v1h-1zM36 44h1v1h-1zM43 44h1v1h-1zM43 45h1v1h-1zM15 48h2v1h-2zM37 48h1v1h-1zM37 49h1v1h-1zM23 50h1v1h-1zM37 50h1v1h-1zM22 51h1v1h-1zM30 51h1v1h-1z"/>
+<path fill="#4C5368" d="M36 11h1v1h-1zM34 13h1v1h-1zM36 13h1v1h-1zM38 13h1v1h-1zM40 13h1v1h-1zM42 13h1v1h-1zM41 14h1v1h-1zM34 15h1v1h-1zM38 15h1v1h-1zM40 15h1v1h-1zM42 15h1v1h-1zM39 16h1v1h-1zM43 16h1v1h-1zM36 17h1v1h-1zM38 17h1v1h-1zM40 17h1v1h-1zM42 17h1v1h-1zM44 17h1v1h-1zM46 17h1v1h-1zM37 18h1v1h-1zM41 18h1v1h-1zM45 18h1v1h-1zM38 19h1v1h-1zM40 19h1v1h-1zM42 19h1v1h-1zM44 19h1v1h-1zM46 19h1v1h-1zM48 19h1v1h-1zM39 20h1v1h-1zM43 20h1v1h-1zM40 21h1v1h-1zM42 21h1v1h-1zM44 21h1v1h-1zM41 22h1v1h-1zM45 22h1v1h-1zM42 23h1v1h-1zM44 23h1v1h-1zM46 23h1v1h-1zM48 23h1v1h-1zM42 25h1v1h-1zM44 25h1v1h-1zM46 25h1v1h-1zM48 25h1v1h-1zM50 25h1v1h-1zM49 26h1v1h-1zM30 27h3v1h-3zM34 27h1v1h-1zM42 27h1v1h-1zM44 27h1v1h-1zM46 27h1v1h-1zM30 28h4v1h-4zM35 28h1v1h-1zM29 29h4v1h-4zM34 29h1v1h-1zM42 29h1v1h-1zM46 29h1v1h-1zM28 30h6v1h-6zM49 30h1v1h-1zM28 31h7v1h-7zM44 31h1v1h-1zM48 31h3v1h-3zM28 32h4v1h-4zM33 32h1v1h-1zM49 32h1v1h-1zM14 33h1v1h-1zM26 33h1v1h-1zM28 33h1v1h-1zM30 33h3v1h-3zM50 33h1v1h-1zM29 34h1v1h-1zM31 34h1v1h-1zM12 35h1v1h-1zM14 35h1v1h-1zM16 35h1v1h-1zM28 35h1v1h-1zM47 36h1v1h-1zM10 37h1v1h-1zM12 37h1v1h-1zM14 37h1v1h-1zM16 37h1v1h-1zM18 37h1v1h-1zM46 37h2v1h-2zM13 38h1v1h-1zM17 38h1v1h-1zM47 38h1v1h-1zM12 39h1v1h-1zM14 39h1v1h-1zM16 39h1v1h-1zM18 39h1v1h-1zM20 39h1v1h-1zM46 39h2v1h-2zM15 40h1v1h-1zM12 41h1v1h-1zM14 41h1v1h-1zM16 41h1v1h-1zM22 41h1v1h-1zM24 41h1v1h-1zM26 41h1v1h-1zM13 42h1v1h-1zM17 42h1v1h-1zM21 42h1v1h-1zM43 42h1v1h-1zM14 43h1v1h-1zM16 43h1v1h-1zM20 43h1v1h-1zM22 43h1v1h-1zM24 43h1v1h-1zM26 43h1v1h-1zM28 43h1v1h-1zM42 43h2v1h-2zM19 44h1v1h-1zM41 44h1v1h-1zM18 45h1v1h-1zM20 45h1v1h-1zM22 45h1v1h-1zM24 45h1v1h-1zM26 45h1v1h-1zM42 45h1v1h-1zM37 46h1v1h-1zM16 47h1v1h-1zM18 47h1v1h-1zM26 47h1v1h-1zM28 47h1v1h-1zM36 47h2v1h-2zM31 48h1v1h-1zM22 49h1v1h-1zM24 49h1v1h-1zM30 49h1v1h-1zM29 50h1v1h-1zM31 50h1v1h-1z"/>
+<path fill="#2E3142" d="M23 15h10v1h-10zM22 16h1v1h-1zM33 16h2v1h-2zM20 17h1v1h-1zM35 17h1v1h-1zM19 18h1v1h-1zM36 18h1v1h-1zM27 19h2v1h-2zM37 19h1v1h-1zM24 20h3v1h-3zM29 20h3v1h-3zM38 20h1v1h-1zM16 21h1v1h-1zM22 21h2v1h-2zM32 21h2v1h-2zM39 21h1v1h-1zM46 21h1v1h-1zM16 22h1v1h-1zM21 22h2v1h-2zM33 22h2v1h-2zM39 22h1v1h-1zM47 22h1v1h-1zM15 23h1v1h-1zM21 23h1v1h-1zM34 23h1v1h-1zM40 23h1v1h-1zM47 23h1v1h-1zM15 24h1v1h-1zM20 24h1v1h-1zM35 24h1v1h-1zM40 24h1v1h-1zM47 24h1v1h-1zM15 25h1v1h-1zM20 25h1v1h-1zM35 25h1v1h-1zM40 25h1v1h-1zM47 25h1v1h-1zM15 26h1v1h-1zM20 26h1v1h-1zM35 26h1v1h-1zM40 26h1v1h-1zM48 26h1v1h-1zM15 27h1v1h-1zM19 27h1v1h-1zM36 27h1v1h-1zM40 27h1v1h-1zM48 27h1v1h-1zM15 28h1v1h-1zM19 28h1v1h-1zM36 28h1v1h-1zM40 28h1v1h-1zM15 29h1v1h-1zM20 29h1v1h-1zM35 29h1v1h-1zM40 29h1v1h-1zM48 29h1v1h-1zM15 30h1v1h-1zM20 30h1v1h-1zM35 30h1v1h-1zM40 30h1v1h-1zM47 30h1v1h-1zM15 31h1v1h-1zM20 31h1v1h-1zM35 31h1v1h-1zM40 31h1v1h-1zM47 31h1v1h-1zM15 32h1v1h-1zM21 32h1v1h-1zM34 32h1v1h-1zM40 32h1v1h-1zM47 32h1v1h-1zM16 33h1v1h-1zM21 33h2v1h-2zM33 33h2v1h-2zM39 33h1v1h-1zM47 33h1v1h-1zM16 34h1v1h-1zM22 34h2v1h-2zM32 34h2v1h-2zM39 34h1v1h-1zM46 34h1v1h-1zM17 35h1v1h-1zM24 35h3v1h-3zM29 35h3v1h-3zM38 35h1v1h-1zM46 35h1v1h-1zM18 36h1v1h-1zM27 36h2v1h-2zM37 36h1v1h-1zM46 36h1v1h-1zM19 37h1v1h-1zM36 37h1v1h-1zM45 37h1v1h-1zM20 38h1v1h-1zM35 38h1v1h-1zM45 38h1v1h-1zM21 39h2v1h-2zM33 39h2v1h-2zM23 40h10v1h-10zM43 40h1v1h-1zM42 41h2v1h-2zM41 42h2v1h-2zM40 43h2v1h-2zM39 44h1v1h-1zM37 45h2v1h-2zM21 46h1v1h-1zM34 46h3v1h-3zM22 47h4v1h-4zM30 47h4v1h-4zM26 48h1v1h-1zM28 48h2v1h-2z"/>
+<path fill="#F2A33A" d="M23 16h2v1h-2zM26 16h1v1h-1zM28 16h1v1h-1zM21 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM20 18h5v1h-5zM26 18h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM25 19h1v1h-1zM18 20h6v1h-6zM17 21h1v1h-1zM19 21h3v1h-3zM17 22h4v1h-4zM17 23h1v1h-1zM19 23h1v1h-1zM16 24h4v1h-4zM17 25h1v1h-1zM19 25h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM16 28h1v1h-1zM34 34h1v1h-1zM36 36h1v1h-1z"/>
+<path fill="#D8601E" d="M25 16h1v1h-1zM27 16h1v1h-1zM29 16h4v1h-4zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h4v1h-4zM31 17h1v1h-1zM33 17h1v1h-1zM25 18h1v1h-1zM27 18h6v1h-6zM34 18h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM26 19h1v1h-1zM29 19h1v1h-1zM31 19h1v1h-1zM32 20h1v1h-1zM34 20h1v1h-1zM36 20h1v1h-1zM18 21h1v1h-1zM36 22h1v1h-1zM38 22h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM36 24h1v1h-1zM38 24h1v1h-1zM16 25h1v1h-1zM18 25h1v1h-1zM37 25h1v1h-1zM39 25h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM36 26h1v1h-1zM38 26h1v1h-1zM16 27h3v1h-3zM37 27h1v1h-1zM39 27h1v1h-1zM17 28h2v1h-2zM37 28h3v1h-3zM16 29h4v1h-4zM37 29h1v1h-1zM39 29h1v1h-1zM16 30h4v1h-4zM36 30h4v1h-4zM17 31h1v1h-1zM19 31h1v1h-1zM37 31h3v1h-3zM16 32h3v1h-3zM20 32h1v1h-1zM35 32h5v1h-5zM17 33h1v1h-1zM19 33h1v1h-1zM35 33h4v1h-4zM18 34h1v1h-1zM20 34h1v1h-1zM35 34h4v1h-4zM32 35h6v1h-6zM20 36h1v1h-1zM22 36h1v1h-1zM24 36h1v1h-1zM26 36h1v1h-1zM29 36h7v1h-7zM25 37h1v1h-1zM27 37h1v1h-1zM29 37h1v1h-1zM31 37h5v1h-5zM22 38h1v1h-1zM24 38h1v1h-1zM26 38h1v1h-1zM28 38h6v1h-6zM27 39h1v1h-1zM29 39h1v1h-1zM31 39h1v1h-1z"/>
+<path fill="#8C2F12" d="M30 17h1v1h-1zM32 17h1v1h-1zM34 17h1v1h-1zM33 18h1v1h-1zM35 18h1v1h-1zM30 19h1v1h-1zM32 19h5v1h-5zM33 20h1v1h-1zM35 20h1v1h-1zM37 20h1v1h-1zM34 21h5v1h-5zM35 22h1v1h-1zM37 22h1v1h-1zM35 23h5v1h-5zM37 24h1v1h-1zM39 24h1v1h-1zM36 25h1v1h-1zM38 25h1v1h-1zM37 26h1v1h-1zM39 26h1v1h-1zM38 27h1v1h-1zM36 29h1v1h-1zM38 29h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM36 31h1v1h-1zM19 32h1v1h-1zM18 33h1v1h-1zM20 33h1v1h-1zM17 34h1v1h-1zM19 34h1v1h-1zM21 34h1v1h-1zM18 35h6v1h-6zM19 36h1v1h-1zM21 36h1v1h-1zM23 36h1v1h-1zM25 36h1v1h-1zM20 37h5v1h-5zM26 37h1v1h-1zM28 37h1v1h-1zM30 37h1v1h-1zM21 38h1v1h-1zM23 38h1v1h-1zM25 38h1v1h-1zM27 38h1v1h-1zM23 39h4v1h-4zM28 39h1v1h-1zM30 39h1v1h-1zM32 39h1v1h-1z"/>
+</symbol>
+<symbol id="pC-mace" viewBox="0 0 40 54" shape-rendering="crispEdges">
+<path fill="#14121C" d="M18 0h4v1h-4zM17 1h1v1h-1zM19 1h2v1h-2zM22 1h1v1h-1zM17 2h2v1h-2zM21 2h2v1h-2zM16 3h2v1h-2zM22 3h2v1h-2zM17 4h6v1h-6zM17 5h1v1h-1zM22 5h1v1h-1zM17 6h1v1h-1zM19 6h2v1h-2zM22 6h1v1h-1zM17 7h2v1h-2zM21 7h2v1h-2zM17 8h2v1h-2zM21 8h2v1h-2zM17 9h1v1h-1zM19 9h2v1h-2zM22 9h1v1h-1zM17 10h1v1h-1zM22 10h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM19 12h2v1h-2zM19 13h2v1h-2zM18 14h1v1h-1zM21 14h1v1h-1zM17 15h1v1h-1zM22 15h1v1h-1zM17 16h1v1h-1zM19 16h2v1h-2zM22 16h1v1h-1zM17 17h2v1h-2zM21 17h2v1h-2zM17 18h2v1h-2zM21 18h2v1h-2zM17 19h1v1h-1zM19 19h2v1h-2zM22 19h1v1h-1zM13 20h1v1h-1zM17 20h1v1h-1zM22 20h1v1h-1zM26 20h1v1h-1zM13 21h2v1h-2zM18 21h1v1h-1zM21 21h1v1h-1zM25 21h2v1h-2zM13 22h1v1h-1zM15 22h1v1h-1zM19 22h2v1h-2zM24 22h1v1h-1zM26 22h1v1h-1zM13 23h1v1h-1zM16 23h1v1h-1zM19 23h2v1h-2zM23 23h1v1h-1zM26 23h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM19 24h2v1h-2zM23 24h1v1h-1zM25 24h1v1h-1zM14 25h1v1h-1zM17 25h2v1h-2zM21 25h2v1h-2zM25 25h1v1h-1zM14 26h1v1h-1zM25 26h1v1h-1zM13 27h1v1h-1zM26 27h1v1h-1zM12 28h1v1h-1zM27 28h1v1h-1zM4 29h4v1h-4zM11 29h1v1h-1zM28 29h1v1h-1zM32 29h4v1h-4zM5 30h1v1h-1zM8 30h3v1h-3zM29 30h3v1h-3zM34 30h1v1h-1zM6 31h1v1h-1zM33 31h1v1h-1zM7 32h2v1h-2zM31 32h2v1h-2zM9 33h1v1h-1zM30 33h1v1h-1zM9 34h1v1h-1zM30 34h1v1h-1zM9 35h1v1h-1zM30 35h1v1h-1zM9 36h1v1h-1zM30 36h1v1h-1zM9 37h1v1h-1zM30 37h1v1h-1zM9 38h1v1h-1zM30 38h1v1h-1zM7 39h2v1h-2zM31 39h2v1h-2zM6 40h1v1h-1zM33 40h1v1h-1zM5 41h1v1h-1zM8 41h3v1h-3zM29 41h3v1h-3zM34 41h1v1h-1zM4 42h4v1h-4zM11 42h1v1h-1zM28 42h1v1h-1zM32 42h4v1h-4zM12 43h1v1h-1zM27 43h1v1h-1zM13 44h1v1h-1zM26 44h1v1h-1zM14 45h1v1h-1zM25 45h1v1h-1zM14 46h1v1h-1zM17 46h6v1h-6zM25 46h1v1h-1zM14 47h1v1h-1zM16 47h1v1h-1zM23 47h1v1h-1zM25 47h1v1h-1zM13 48h1v1h-1zM16 48h1v1h-1zM23 48h1v1h-1zM26 48h1v1h-1zM13 49h1v1h-1zM15 49h1v1h-1zM24 49h1v1h-1zM26 49h1v1h-1zM13 50h2v1h-2zM25 50h2v1h-2zM13 51h1v1h-1zM26 51h1v1h-1z"/>
+<path fill="#AEB8CA" d="M18 1h1v1h-1zM21 1h1v1h-1zM19 5h2v1h-2zM19 10h2v1h-2zM19 11h2v1h-2zM19 14h1v1h-1zM19 15h1v1h-1zM19 20h2v1h-2zM19 21h2v1h-2zM24 24h1v1h-1zM15 25h1v1h-1zM19 25h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM21 26h2v1h-2zM16 27h1v1h-1zM18 27h1v1h-1zM20 27h4v1h-4zM19 28h1v1h-1zM21 28h4v1h-4zM18 29h1v1h-1zM20 29h4v1h-4zM6 30h1v1h-1zM19 30h1v1h-1zM21 30h4v1h-4zM7 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM18 31h4v1h-4zM23 31h1v1h-1zM9 32h1v1h-1zM17 32h1v1h-1zM19 32h4v1h-4zM10 33h1v1h-1zM12 33h1v1h-1zM14 33h1v1h-1zM16 33h1v1h-1zM18 33h4v1h-4zM25 33h1v1h-1zM11 34h1v1h-1zM13 34h1v1h-1zM15 34h1v1h-1zM17 34h4v1h-4zM22 34h1v1h-1zM24 34h1v1h-1zM11 35h7v1h-7zM19 35h1v1h-1zM14 37h1v1h-1zM17 37h1v1h-1zM10 38h1v1h-1zM13 38h1v1h-1zM20 40h1v1h-1zM27 40h1v1h-1zM19 41h1v1h-1zM26 41h1v1h-1z"/>
+<path fill="#EEF3F8" d="M18 5h1v1h-1zM18 6h1v1h-1zM18 9h1v1h-1zM18 10h1v1h-1zM18 15h1v1h-1zM18 16h1v1h-1zM18 19h1v1h-1zM18 20h1v1h-1zM15 26h2v1h-2zM18 26h1v1h-1zM14 27h2v1h-2zM17 27h1v1h-1zM19 27h1v1h-1zM13 28h6v1h-6zM20 28h1v1h-1zM12 29h6v1h-6zM19 29h1v1h-1zM11 30h6v1h-6zM18 30h1v1h-1zM20 30h1v1h-1zM11 31h1v1h-1zM13 31h3v1h-3zM17 31h1v1h-1zM10 32h7v1h-7zM11 33h1v1h-1zM13 33h1v1h-1zM15 33h1v1h-1zM17 33h1v1h-1zM24 33h1v1h-1zM10 34h1v1h-1zM12 34h1v1h-1zM14 34h1v1h-1zM16 34h1v1h-1zM10 35h1v1h-1zM11 36h2v1h-2zM14 36h8v1h-8zM13 37h1v1h-1zM19 40h1v1h-1zM26 40h1v1h-1z"/>
+<path fill="#7A849A" d="M21 5h1v1h-1zM21 6h1v1h-1zM21 9h1v1h-1zM21 10h1v1h-1zM21 15h1v1h-1zM21 16h1v1h-1zM21 19h1v1h-1zM21 20h1v1h-1zM14 22h1v1h-1zM25 22h1v1h-1zM14 23h2v1h-2zM24 23h1v1h-1zM15 24h1v1h-1zM23 25h1v1h-1zM23 26h2v1h-2zM24 27h2v1h-2zM25 28h2v1h-2zM24 29h2v1h-2zM7 30h1v1h-1zM17 30h1v1h-1zM25 30h2v1h-2zM32 30h1v1h-1zM8 31h2v1h-2zM16 31h1v1h-1zM22 31h1v1h-1zM24 31h2v1h-2zM23 32h4v1h-4zM22 33h2v1h-2zM21 34h1v1h-1zM23 34h1v1h-1zM26 34h1v1h-1zM18 35h1v1h-1zM20 35h4v1h-4zM13 36h1v1h-1zM22 36h1v1h-1zM24 36h1v1h-1zM12 37h1v1h-1zM18 37h4v1h-4zM10 39h7v1h-7zM19 39h1v1h-1zM26 39h1v1h-1zM8 40h11v1h-11zM25 40h1v1h-1zM7 41h1v1h-1zM13 41h1v1h-1zM15 41h1v1h-1zM17 41h1v1h-1zM14 42h1v1h-1zM16 46h1v1h-1zM15 47h1v1h-1z"/>
+<path fill="#4C5368" d="M20 14h1v1h-1zM20 15h1v1h-1zM25 23h1v1h-1zM16 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM20 26h1v1h-1zM26 29h2v1h-2zM27 30h2v1h-2zM26 31h2v1h-2zM30 31h2v1h-2zM27 32h2v1h-2zM30 32h1v1h-1zM26 33h2v1h-2zM27 34h2v1h-2zM24 35h4v1h-4zM23 36h1v1h-1zM25 36h2v1h-2zM28 36h1v1h-1zM22 37h1v1h-1zM9 39h1v1h-1zM23 39h1v1h-1zM30 39h1v1h-1zM7 40h1v1h-1zM21 40h2v1h-2zM24 40h1v1h-1zM28 40h1v1h-1zM31 40h2v1h-2zM6 41h1v1h-1zM11 41h2v1h-2zM14 41h1v1h-1zM16 41h1v1h-1zM18 41h1v1h-1zM21 41h1v1h-1zM33 41h1v1h-1zM12 42h2v1h-2zM15 42h6v1h-6zM22 42h1v1h-1zM26 42h1v1h-1zM13 43h1v1h-1zM15 43h1v1h-1zM17 43h1v1h-1zM19 43h1v1h-1zM14 44h1v1h-1zM16 44h1v1h-1zM18 44h1v1h-1zM20 44h1v1h-1zM22 44h1v1h-1zM24 44h1v1h-1zM24 46h1v1h-1zM14 48h2v1h-2zM24 48h2v1h-2zM14 49h1v1h-1z"/>
+<path fill="#2E3142" d="M33 30h1v1h-1zM28 31h2v1h-2zM32 31h1v1h-1zM18 32h1v1h-1zM29 32h1v1h-1zM28 33h2v1h-2zM25 34h1v1h-1zM29 34h1v1h-1zM28 35h2v1h-2zM27 36h1v1h-1zM14 38h1v1h-1zM29 38h1v1h-1zM24 39h2v1h-2zM27 39h3v1h-3zM23 40h1v1h-1zM29 40h2v1h-2zM20 41h1v1h-1zM22 41h4v1h-4zM27 41h2v1h-2zM32 41h1v1h-1zM21 42h1v1h-1zM23 42h3v1h-3zM27 42h1v1h-1zM14 43h1v1h-1zM16 43h1v1h-1zM18 43h1v1h-1zM20 43h7v1h-7zM15 44h1v1h-1zM17 44h1v1h-1zM19 44h1v1h-1zM21 44h1v1h-1zM23 44h1v1h-1zM25 44h1v1h-1zM15 45h10v1h-10zM15 46h1v1h-1zM23 46h1v1h-1zM24 47h1v1h-1zM25 49h1v1h-1z"/>
+<path fill="#F2A33A" d="M10 36h1v1h-1zM10 37h2v1h-2zM15 37h1v1h-1zM11 38h2v1h-2zM15 38h1v1h-1z"/>
+<path fill="#8C2F12" d="M29 36h1v1h-1zM23 37h7v1h-7zM23 38h6v1h-6z"/>
+<path fill="#D8601E" d="M16 37h1v1h-1zM16 38h7v1h-7zM17 39h2v1h-2zM20 39h3v1h-3z"/>
+</symbol>
+<symbol id="pC-boom" viewBox="0 0 48 30" shape-rendering="crispEdges">
+<path fill="#14121C" d="M23 1h2v1h-2zM21 2h2v1h-2zM25 2h2v1h-2zM19 3h2v1h-2zM27 3h2v1h-2zM18 4h1v1h-1zM29 4h1v1h-1zM16 5h2v1h-2zM30 5h2v1h-2zM15 6h1v1h-1zM32 6h1v1h-1zM13 7h2v1h-2zM33 7h2v1h-2zM11 8h2v1h-2zM35 8h2v1h-2zM10 9h1v1h-1zM37 9h1v1h-1zM9 10h1v1h-1zM23 10h2v1h-2zM38 10h1v1h-1zM9 11h1v1h-1zM21 11h2v1h-2zM25 11h2v1h-2zM38 11h1v1h-1zM8 12h1v1h-1zM17 12h1v1h-1zM19 12h2v1h-2zM27 12h2v1h-2zM30 12h1v1h-1zM39 12h1v1h-1zM7 13h1v1h-1zM17 13h2v1h-2zM29 13h2v1h-2zM40 13h1v1h-1zM7 14h1v1h-1zM15 14h2v1h-2zM31 14h2v1h-2zM40 14h1v1h-1zM6 15h1v1h-1zM14 15h1v1h-1zM33 15h1v1h-1zM41 15h1v1h-1zM5 16h1v1h-1zM13 16h1v1h-1zM34 16h1v1h-1zM42 16h1v1h-1zM5 17h1v1h-1zM12 17h1v1h-1zM35 17h1v1h-1zM42 17h1v1h-1zM4 18h1v1h-1zM11 18h1v1h-1zM36 18h1v1h-1zM43 18h1v1h-1zM3 19h1v1h-1zM10 19h1v1h-1zM37 19h1v1h-1zM44 19h1v1h-1zM3 20h1v1h-1zM9 20h1v1h-1zM38 20h1v1h-1zM44 20h1v1h-1zM2 21h1v1h-1zM8 21h1v1h-1zM39 21h1v1h-1zM45 21h1v1h-1zM1 22h1v1h-1zM7 22h1v1h-1zM40 22h1v1h-1zM46 22h1v1h-1zM1 23h1v1h-1zM6 23h1v1h-1zM41 23h1v1h-1zM46 23h1v1h-1zM1 24h1v1h-1zM5 24h1v1h-1zM42 24h1v1h-1zM46 24h1v1h-1zM2 25h3v1h-3zM43 25h3v1h-3z"/>
+<path fill="#2E3142" d="M23 2h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM18 5h1v1h-1zM17 6h1v1h-1zM31 6h1v1h-1zM16 7h1v1h-1zM32 7h1v1h-1zM12 9h1v1h-1zM34 9h1v1h-1zM36 9h1v1h-1zM37 10h1v1h-1zM10 11h1v1h-1zM8 13h1v1h-1zM38 13h1v1h-1zM40 15h1v1h-1zM6 17h1v1h-1z"/>
+<path fill="#4C5368" d="M24 2h1v1h-1zM21 3h3v1h-3zM25 3h1v1h-1zM29 5h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM29 6h2v1h-2zM15 7h1v1h-1zM17 7h2v1h-2zM29 7h3v1h-3zM13 8h3v1h-3zM17 8h1v1h-1zM29 8h1v1h-1zM31 8h4v1h-4zM11 9h1v1h-1zM13 9h4v1h-4zM18 9h1v1h-1zM30 9h4v1h-4zM35 9h1v1h-1zM10 10h4v1h-4zM15 10h1v1h-1zM33 10h1v1h-1zM35 10h2v1h-2zM11 11h4v1h-4zM16 11h1v1h-1zM32 11h1v1h-1zM34 11h4v1h-4zM9 12h3v1h-3zM35 12h1v1h-1zM37 12h2v1h-2zM9 13h2v1h-2zM12 13h1v1h-1zM36 13h2v1h-2zM39 13h1v1h-1zM8 14h2v1h-2zM37 14h3v1h-3zM7 15h4v1h-4zM36 15h1v1h-1zM38 15h2v1h-2zM6 16h2v1h-2zM39 16h3v1h-3zM7 17h2v1h-2zM38 17h1v1h-1zM40 17h2v1h-2zM7 18h1v1h-1zM41 18h1v1h-1z"/>
+<path fill="#C38D52" d="M19 4h1v1h-1zM21 4h3v1h-3zM25 4h3v1h-3zM19 5h1v1h-1zM23 5h1v1h-1zM27 5h1v1h-1zM20 6h1v1h-1zM24 6h1v1h-1zM28 6h1v1h-1z"/>
+<path fill="#B3262E" d="M20 4h1v1h-1zM24 4h1v1h-1zM28 4h1v1h-1zM21 5h1v1h-1zM25 5h1v1h-1zM22 6h1v1h-1zM26 6h1v1h-1zM19 7h1v1h-1zM23 7h1v1h-1zM27 7h1v1h-1zM20 8h1v1h-1zM24 8h1v1h-1zM28 8h1v1h-1zM21 9h1v1h-1zM25 9h1v1h-1zM22 10h1v1h-1zM26 10h1v1h-1zM19 11h1v1h-1zM27 11h1v1h-1z"/>
+<path fill="#8F5E32" d="M20 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM19 6h1v1h-1zM21 6h1v1h-1zM23 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM20 7h3v1h-3zM24 7h3v1h-3zM28 7h1v1h-1zM19 8h1v1h-1zM21 8h3v1h-3zM25 8h3v1h-3zM19 9h2v1h-2zM23 9h2v1h-2zM27 9h2v1h-2zM19 10h2v1h-2zM27 10h2v1h-2z"/>
+<path fill="#7A849A" d="M16 8h1v1h-1zM18 8h1v1h-1zM30 8h1v1h-1zM17 9h1v1h-1zM29 9h1v1h-1zM14 10h1v1h-1zM16 10h3v1h-3zM29 10h4v1h-4zM34 10h1v1h-1zM15 11h1v1h-1zM18 11h1v1h-1zM29 11h1v1h-1zM31 11h1v1h-1zM33 11h1v1h-1zM12 12h4v1h-4zM31 12h4v1h-4zM36 12h1v1h-1zM11 13h1v1h-1zM13 13h2v1h-2zM33 13h3v1h-3zM10 14h4v1h-4zM35 14h2v1h-2zM11 15h2v1h-2zM35 15h1v1h-1zM37 15h1v1h-1zM8 16h4v1h-4zM37 16h2v1h-2zM9 17h2v1h-2zM37 17h1v1h-1zM39 17h1v1h-1zM6 18h1v1h-1zM8 18h2v1h-2zM38 18h3v1h-3zM8 19h1v1h-1zM39 19h1v1h-1z"/>
+<path fill="#5A3A24" d="M22 9h1v1h-1zM26 9h1v1h-1zM21 10h1v1h-1zM25 10h1v1h-1zM20 11h1v1h-1zM28 11h1v1h-1z"/>
+<path fill="#AEB8CA" d="M17 11h1v1h-1zM30 11h1v1h-1zM16 12h1v1h-1zM34 14h1v1h-1zM36 16h1v1h-1z"/>
+<path fill="#EEF3F8" d="M18 12h1v1h-1zM29 12h1v1h-1zM15 13h2v1h-2zM31 13h2v1h-2zM14 14h1v1h-1zM33 14h1v1h-1zM13 15h1v1h-1zM34 15h1v1h-1zM12 16h1v1h-1zM35 16h1v1h-1zM11 17h1v1h-1zM36 17h1v1h-1zM10 18h1v1h-1zM37 18h1v1h-1zM9 19h1v1h-1zM38 19h1v1h-1z"/>
+<path fill="#8C2F12" d="M5 18h1v1h-1zM4 19h1v1h-1zM42 19h1v1h-1zM44 21h1v1h-1zM45 22h1v1h-1zM2 23h1v1h-1z"/>
+<path fill="#D8601E" d="M42 18h1v1h-1zM5 19h3v1h-3zM40 19h2v1h-2zM43 19h1v1h-1zM4 20h4v1h-4zM41 20h3v1h-3zM3 21h4v1h-4zM42 21h2v1h-2zM2 22h4v1h-4zM43 22h2v1h-2zM3 23h2v1h-2zM42 23h4v1h-4zM2 24h2v1h-2zM43 24h1v1h-1zM45 24h1v1h-1z"/>
+<path fill="#F7D667" d="M8 20h1v1h-1zM39 20h1v1h-1zM7 21h1v1h-1zM40 21h1v1h-1zM6 22h1v1h-1zM41 22h1v1h-1z"/>
+<path fill="#F2A33A" d="M40 20h1v1h-1zM41 21h1v1h-1zM42 22h1v1h-1zM5 23h1v1h-1zM4 24h1v1h-1zM44 24h1v1h-1z"/>
+</symbol>
+<symbol id="pC-title" viewBox="0 0 56 13" shape-rendering="crispEdges">
+<path fill="#14121C" d="M1 1h7v1h-7zM10 1h2v1h-2zM17 1h2v1h-2zM21 1h2v1h-2zM32 1h10v1h-10zM45 1h10v1h-10zM4 2h2v1h-2zM10 2h2v1h-2zM17 2h2v1h-2zM21 2h2v1h-2zM40 2h2v1h-2zM53 2h2v1h-2zM3 3h4v1h-4zM10 3h2v1h-2zM16 3h4v1h-4zM21 3h2v1h-2zM40 3h2v1h-2zM53 3h2v1h-2zM2 4h2v1h-2zM6 4h6v1h-6zM15 4h2v1h-2zM19 4h6v1h-6zM36 4h2v1h-2zM40 4h2v1h-2zM53 4h2v1h-2zM1 5h2v1h-2zM7 5h2v1h-2zM10 5h2v1h-2zM14 5h2v1h-2zM20 5h3v1h-3zM36 5h2v1h-2zM53 5h2v1h-2zM10 6h2v1h-2zM21 6h2v1h-2zM31 6h12v1h-12zM44 7h12v1h-12zM2 8h10v1h-10zM15 8h10v1h-10zM34 8h6v1h-6zM49 8h2v1h-2zM10 9h2v1h-2zM23 9h2v1h-2zM33 9h2v1h-2zM39 9h2v1h-2zM49 9h2v1h-2zM2 10h10v1h-10zM23 10h2v1h-2zM33 10h2v1h-2zM39 10h2v1h-2zM49 10h2v1h-2zM2 11h2v1h-2zM23 11h2v1h-2zM33 11h2v1h-2zM39 11h2v1h-2zM49 11h2v1h-2zM2 12h10v1h-10zM23 12h2v1h-2zM34 12h6v1h-6zM49 12h2v1h-2z"/>
+<path fill="#EEF3F8" d="M0 0h7v1h-7zM9 0h2v1h-2zM16 0h2v1h-2zM20 0h2v1h-2zM31 0h10v1h-10zM44 0h10v1h-10zM3 1h2v1h-2zM9 1h2v1h-2zM16 1h2v1h-2zM20 1h2v1h-2zM39 1h2v1h-2zM52 1h2v1h-2zM2 2h4v1h-4zM9 2h2v1h-2zM15 2h4v1h-4zM20 2h2v1h-2zM39 2h2v1h-2zM52 2h2v1h-2zM1 3h2v1h-2zM5 3h6v1h-6zM14 3h2v1h-2zM18 3h6v1h-6zM35 3h2v1h-2zM39 3h2v1h-2zM52 3h2v1h-2zM0 4h2v1h-2zM6 4h2v1h-2zM9 4h2v1h-2zM13 4h2v1h-2zM19 4h3v1h-3zM35 4h2v1h-2zM52 4h2v1h-2zM9 5h2v1h-2zM20 5h2v1h-2zM30 5h12v1h-12zM43 6h12v1h-12zM1 7h10v1h-10zM14 7h10v1h-10zM33 7h6v1h-6zM48 7h2v1h-2zM9 8h2v1h-2zM22 8h2v1h-2zM32 8h2v1h-2zM38 8h2v1h-2zM48 8h2v1h-2zM1 9h10v1h-10zM22 9h2v1h-2zM32 9h2v1h-2zM38 9h2v1h-2zM48 9h2v1h-2zM1 10h2v1h-2zM22 10h2v1h-2zM32 10h2v1h-2zM38 10h2v1h-2zM48 10h2v1h-2zM1 11h10v1h-10zM22 11h2v1h-2zM33 11h6v1h-6zM48 11h2v1h-2z"/>
+</symbol>
+</defs>
+</svg>
+
+<!-- 머리 -->
+<div style="position: absolute; left: 40px; right: 40px; top: 0; height: 96px; display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 4px; box-sizing: border-box;">
+<div>
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #5E5A52;">갈래 · 12-01 무기 테마</div>
+<div style="font-size: 32px; font-weight: 700; line-height: 38px; margin-top: 2px;">회전체 15종</div>
+<div style="font-size: 14px; color: #45413A; margin-top: 2px;">던진 날붙이가 날아다니며 벽과 적 사이를 튕기고, 지나가는 자리마다 썬다.</div>
+</div>
+<div style="font-size: 12px; color: #5E5A52; letter-spacing: 0.04em; padding-bottom: 3px;">A · B · C 그림체가 서로 다르게</div>
+</div>
+
+<div style="position: absolute; left: 40px; top: 112px; display: flex; gap: 24px;">
+
+<!-- ===== 패널 A : 흑칠 마키에 ===== -->
+<div style="width: 384px; height: 748px; position: relative; border-radius: 8px; overflow: hidden; background: #110D0C; color: #EAD9B0;">
+<svg aria-hidden="true" width="384" height="748" style="position: absolute; left: 0; top: 0;">
+<defs><linearGradient id="pA-panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#241B19"/><stop offset="0.5" stop-color="#110D0C"/><stop offset="1" stop-color="#080606"/></linearGradient>
+<linearGradient id="pA-pgloss" x1="0" y1="0" x2="1" y2="0.3"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.07"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs>
+<rect width="384" height="748" fill="url(#pA-panel)"/>
+<rect width="384" height="748" filter="url(#pA-flake)" opacity="0.7"/>
+<path d="M-40 260 L420 60 L420 120 L-40 330 Z" fill="url(#pA-pgloss)"/>
+<rect x="6" y="6" width="372" height="680" rx="4" fill="none" stroke="#B8924A" stroke-width="0.8"/>
+<rect x="9" y="9" width="366" height="674" rx="3" fill="none" stroke="#6E5528" stroke-width="0.6"/>
+</svg>
+<div style="position: relative; padding: 18px 20px 0;">
+<div style="font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; color: #D9B46A;">A · 흑칠 마키에 · MAKI-E LACQUER</div>
+<div style="font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 28px; line-height: 32px; margin-top: 5px; color: #F0D9A0;">닌자 병기</div>
+<div style="font-size: 13px; line-height: 19px; margin-top: 6px; height: 38px; color: #E2D3B0;">검은 옻칠 위에 금가루로 물결·국화를 뿌리고, 날만 강철로 남겼다. 주칠은 한 점씩.</div>
+<svg role="img" aria-label="대형 표창" width="344" height="232" style="display: block; margin-top: 12px;">
+<defs><radialGradient id="pA-tray" cx="0.5" cy="0.45" r="0.7"><stop offset="0" stop-color="#2A201D"/><stop offset="1" stop-color="#140F0E"/></radialGradient></defs>
+<rect width="344" height="232" rx="3" fill="url(#pA-tray)"/>
+<rect x="0.5" y="0.5" width="343" height="231" rx="3" fill="none" stroke="#B8924A" stroke-width="1"/>
+<rect x="4.5" y="4.5" width="335" height="223" rx="2" fill="none" stroke="#5A4520" stroke-width="0.8"/>
+<use href="#pA-hero" x="20" y="8" width="304" height="220"/>
+</svg>
+<div class="cap" style="color: #EAD9B0;"><b style="color: #F0D9A0;">대형 표창</b> — 접이식 네 날, 주칠 축에 금 리벳</div>
+<div style="display: flex; gap: 16px; margin-top: 10px;">
+<div style="width: 164px;">
+<svg role="img" aria-label="십자 칼날" width="164" height="132" style="display: block;">
+<rect width="164" height="132" rx="3" fill="url(#pA-tray)"/>
+<rect x="0.5" y="0.5" width="163" height="131" rx="3" fill="none" stroke="#B8924A" stroke-width="1"/>
+<use href="#pA-cross" x="8" y="6" width="148" height="120"/>
+</svg>
+<div class="cap" style="color: #EAD9B0;">십자 칼날 — 마름모 날 넷</div>
+</div>
+<div style="width: 164px;">
+<svg role="img" aria-label="쌍날 원반" width="164" height="132" style="display: block;">
+<rect width="164" height="132" rx="3" fill="url(#pA-tray)"/>
+<rect x="0.5" y="0.5" width="163" height="131" rx="3" fill="none" stroke="#B8924A" stroke-width="1"/>
+<use href="#pA-disc" x="6" y="6" width="152" height="122"/>
+</svg>
+<div class="cap" style="color: #EAD9B0;">쌍날 원반 — 물결과 물떼새</div>
+</div>
+</div>
+<div style="display: flex; gap: 6px; margin-top: 12px;">
+<span class="chip" style="background: #0F0B0A; box-shadow: inset 0 0 0 1px #B8924A;"></span>
+<span class="chip" style="background: linear-gradient(135deg, #F7DE98, #D4A645 50%, #8A6122);"></span>
+<span class="chip" style="background: #C9381F;"></span>
+<span class="chip" style="background: linear-gradient(90deg, #6D6C6A, #F3F2EE 55%, #8C8B88);"></span>
+<svg class="chip" width="28" height="14" aria-hidden="true"><rect width="28" height="14" rx="3" fill="#0F0B0A"/><rect width="28" height="14" rx="3" fill="url(#pA-dust)"/><rect x="0.5" y="0.5" width="27" height="13" rx="2.5" fill="none" stroke="#B8924A" stroke-width="1"/></svg>
+</div>
+<div style="margin-top: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #D9B46A;">묶이는 무기</div>
+<div style="font-size: 12.5px; line-height: 18px; margin-top: 3px; color: #EAD9B0;">대형 표창 · 십자 칼날 · 쌍날 원반 · 고리 칼날</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: #3A3B40; color: #E9E7E2; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; box-sizing: border-box;">
+<span style="font-size: 11px; letter-spacing: 0.04em;">게임 크기 40px</span>
+<div style="display: flex; gap: 14px; align-items: center;">
+<svg role="img" aria-label="대형 표창" width="50" height="40"><use href="#pA-hero"/></svg>
+<svg role="img" aria-label="십자 칼날" width="49" height="40"><use href="#pA-cross"/></svg>
+<svg role="img" aria-label="쌍날 원반" width="48" height="40"><use href="#pA-disc"/></svg>
+</div>
+</div>
+</div>
+
+<!-- ===== 패널 B : 인도 세밀화 ===== -->
+<div style="width: 384px; height: 748px; position: relative; border-radius: 8px; overflow: hidden; background: #7A1621; color: #F6E7C8;">
+<svg aria-hidden="true" width="384" height="748" style="position: absolute; left: 0; top: 0;">
+<rect width="384" height="748" fill="#7A1621"/>
+<rect x="6" y="6" width="372" height="680" fill="none" stroke="#D9A93F" stroke-width="1.6"/>
+<rect x="11" y="11" width="362" height="670" fill="none" stroke="#F7F0E0" stroke-width="1.6" stroke-dasharray="0 5" stroke-linecap="round"/>
+<rect x="15" y="15" width="354" height="662" fill="none" stroke="#D9A93F" stroke-width="0.8"/>
+<g fill="#D9A93F"><circle cx="11" cy="11" r="3"/><circle cx="373" cy="11" r="3"/><circle cx="11" cy="681" r="3"/><circle cx="373" cy="681" r="3"/></g>
+</svg>
+<div style="position: relative; padding: 18px 20px 0;">
+<div style="font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; color: #F2D58A;">B · 인도 세밀화 · MINIATURE</div>
+<div style="font-family: 'Diphylleia', serif; font-size: 29px; line-height: 32px; margin-top: 5px; color: #F7E3A8;">신의 원반</div>
+<div style="font-size: 13px; line-height: 19px; margin-top: 6px; height: 38px;">청금·진홍·에메랄드에 금 테, 가는 붓으로 꽃잎과 진주 점을 하나씩 찍은 평면 채색.</div>
+<svg role="img" aria-label="법륜" width="344" height="232" style="display: block; margin-top: 12px;">
+<rect width="344" height="232" fill="#D9A93F"/>
+<rect x="3" y="3" width="338" height="226" fill="#3B2312"/>
+<rect x="4" y="4" width="336" height="224" fill="#1F6650"/>
+<rect x="8" y="8" width="328" height="216" fill="none" stroke="#F7F0E0" stroke-width="1.4" stroke-dasharray="0 4" stroke-linecap="round"/>
+<g fill="#39A97F" opacity="0.6"><circle cx="40" cy="40" r="1.6"/><circle cx="60" cy="190" r="1.6"/><circle cx="300" cy="50" r="1.6"/><circle cx="286" cy="196" r="1.6"/><circle cx="34" cy="120" r="1.2"/><circle cx="314" cy="124" r="1.2"/></g>
+<use href="#pB-sprig" transform="translate(30 210) scale(1.4)"/><use href="#pB-sprig" transform="translate(314 210) scale(-1.4 1.4)"/><use href="#pB-sprig" transform="translate(30 36) scale(1.4 -1.4)"/><use href="#pB-sprig" transform="translate(314 36) scale(-1.4 -1.4)"/>
+<use href="#pB-hero" x="58" y="2" width="228" height="228"/>
+</svg>
+<div class="cap"><b style="color: #F7E3A8;">법륜</b> — 날 스물넷, 루비 축과 에메랄드 테</div>
+<div style="display: flex; gap: 16px; margin-top: 10px;">
+<div style="width: 164px;">
+<svg role="img" aria-label="화염륜" width="164" height="132" style="display: block;">
+<rect width="164" height="132" fill="#D9A93F"/><rect x="2.5" y="2.5" width="159" height="127" fill="#3B2312"/><rect x="3.5" y="3.5" width="157" height="125" fill="#22357E"/>
+<rect x="7" y="7" width="150" height="118" fill="none" stroke="#F7F0E0" stroke-width="1.2" stroke-dasharray="0 4" stroke-linecap="round"/>
+<use href="#pB-fire" x="22" y="6" width="120" height="120"/>
+</svg>
+<div class="cap">화염륜 — 혀처럼 말린 불꽃 테</div>
+</div>
+<div style="width: 164px;">
+<svg role="img" aria-label="황금 원반" width="164" height="132" style="display: block;">
+<rect width="164" height="132" fill="#D9A93F"/><rect x="2.5" y="2.5" width="159" height="127" fill="#3B2312"/><rect x="3.5" y="3.5" width="157" height="125" fill="#F2E5C6"/>
+<rect x="7" y="7" width="150" height="118" fill="none" stroke="#A3192B" stroke-width="1.2" stroke-dasharray="0 4" stroke-linecap="round"/>
+<use href="#pB-gold" x="28" y="12" width="108" height="108"/>
+</svg>
+<div class="cap">황금 원반 — 연꽃 두 겹 돋을새김</div>
+</div>
+</div>
+<div style="display: flex; gap: 6px; margin-top: 12px;">
+<span class="chip" style="background: #23408F;"></span>
+<span class="chip" style="background: #A3192B; box-shadow: inset 0 0 0 1px #F2D58A;"></span>
+<span class="chip" style="background: #13785A;"></span>
+<span class="chip" style="background: #D9A93F;"></span>
+<span class="chip" style="background: #F7F0E0;"></span>
+</div>
+<div style="margin-top: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #F2D58A;">묶이는 무기</div>
+<div style="font-size: 12.5px; line-height: 18px; margin-top: 3px;">법륜 · 황금 원반 · 화염륜 · 궤도 고리 · 얼음 고리</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: #3A3B40; color: #E9E7E2; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; box-sizing: border-box;">
+<span style="font-size: 11px; letter-spacing: 0.04em;">게임 크기 40px</span>
+<div style="display: flex; gap: 14px; align-items: center;">
+<svg role="img" aria-label="법륜" width="40" height="40"><use href="#pB-hero"/></svg>
+<svg role="img" aria-label="화염륜" width="40" height="40"><use href="#pB-fire"/></svg>
+<svg role="img" aria-label="황금 원반" width="40" height="40"><use href="#pB-gold"/></svg>
+</div>
+</div>
+</div>
+
+<!-- ===== 패널 C : 16비트 픽셀 ===== -->
+<div style="width: 384px; height: 748px; position: relative; border-radius: 8px; overflow: hidden; background: #C6CBD7; color: #1E2140;">
+<svg aria-hidden="true" width="384" height="748" style="position: absolute; left: 0; top: 0;" shape-rendering="crispEdges"><rect width="384" height="748" fill="url(#pC-dith)"/></svg>
+<div style="position: relative; padding: 18px 20px 0;">
+<div style="font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em;">C · 16비트 픽셀 아트 · 16-BIT</div>
+<svg role="img" aria-label="절삭 공구" width="164" height="36" style="display: block; margin-top: 3px;" shape-rendering="crispEdges">
+<path d="M2 0h160v2H2z M2 34h160v2H2z M0 2h2v32H0z M162 2h2v32h-2z" fill="#14121C"/>
+<rect x="2" y="2" width="160" height="32" fill="#2B2F5C"/>
+<path d="M2 2h160v2H2z M2 4h2v30H2z" fill="#5C63A8"/>
+<path d="M4 32h158v2H4z M160 4h2v28h-2z" fill="#1A1D3D"/>
+<use href="#pC-title" x="26" y="5" width="112" height="26"/>
+</svg>
+<div style="font-size: 13px; line-height: 19px; margin-top: 4px; height: 38px;">정수 격자 위 한 점씩, 14색 팔레트. 그늘은 디더링 점 섞기로, 바깥은 한 픽셀 검은 선.</div>
+<svg role="img" aria-label="회전톱" width="344" height="232" style="display: block; margin-top: 11px;" shape-rendering="crispEdges">
+<rect x="2" y="2" width="340" height="228" fill="url(#pC-check)"/>
+<path d="M4 0h336v2H4z M4 230h336v2H4z M0 4h2v224H0z M342 4h2v224h-2z M2 2h2v2H2z M340 2h2v2h-2z M2 228h2v2H2z M340 228h2v2h-2z" fill="#2B2F5C"/>
+<path d="M28 200h4v4h-4z M36 208h4v4h-4z M308 24h4v4h-4z M300 16h4v4h-4z" fill="#AEB8CA"/>
+<use href="#pC-hero" x="60" y="4" width="224" height="224"/>
+</svg>
+<div class="cap"><b>회전톱</b> — 갈고리 날 스물, 56×56 픽셀을 4배로</div>
+<div style="display: flex; gap: 16px; margin-top: 10px;">
+<div style="width: 164px;">
+<svg role="img" aria-label="철퇴구" width="164" height="132" style="display: block;" shape-rendering="crispEdges">
+<rect x="2" y="2" width="160" height="128" fill="url(#pC-check)"/>
+<path d="M4 0h156v2H4z M4 130h156v2H4z M0 4h2v124H0z M162 4h2v124h-2z M2 2h2v2H2z M160 2h2v2h-2z M2 128h2v2H2z M160 128h2v2h-2z" fill="#2B2F5C"/>
+<use href="#pC-mace" x="42" y="12" width="80" height="108"/>
+</svg>
+<div class="cap">철퇴구 — 사슬 단 가시 쇠공</div>
+</div>
+<div style="width: 164px;">
+<svg role="img" aria-label="부메랑" width="164" height="132" style="display: block;" shape-rendering="crispEdges">
+<rect x="2" y="2" width="160" height="128" fill="url(#pC-check)"/>
+<path d="M4 0h156v2H4z M4 130h156v2H4z M0 4h2v124H0z M162 4h2v124h-2z M2 2h2v2H2z M160 2h2v2h-2z M2 128h2v2H2z M160 128h2v2h-2z" fill="#2B2F5C"/>
+<use href="#pC-boom" x="10" y="21" width="144" height="90"/>
+</svg>
+<div class="cap">부메랑 — 강철 날, 주황 끝</div>
+</div>
+</div>
+<div style="display: flex; gap: 6px; margin-top: 12px;">
+<span class="chip" style="background: #14121C;"></span>
+<span class="chip" style="background: #7A849A;"></span>
+<span class="chip" style="background: #D8601E;"></span>
+<span class="chip" style="background: #8F5E32;"></span>
+<svg class="chip" width="28" height="14" aria-hidden="true" shape-rendering="crispEdges"><rect width="28" height="14" rx="3" fill="#AEB8CA"/><path d="M2 0h2v2H2zM6 0h2v2H6zM10 0h2v2h-2zM14 0h2v2h-2zM18 0h2v2h-2zM22 0h2v2h-2zM0 2h2v2H0zM4 2h2v2H4zM8 2h2v2H8zM12 2h2v2h-2zM16 2h2v2h-2zM20 2h2v2h-2zM24 2h2v2h-2zM2 4h2v2H2zM6 4h2v2H6zM10 4h2v2h-2zM14 4h2v2h-2zM18 4h2v2h-2zM22 4h2v2h-2zM0 6h2v2H0zM4 6h2v2H4zM8 6h2v2H8zM12 6h2v2h-2zM16 6h2v2h-2zM20 6h2v2h-2zM24 6h2v2h-2zM2 8h2v2H2zM6 8h2v2H6zM10 8h2v2h-2zM14 8h2v2h-2zM18 8h2v2h-2zM22 8h2v2h-2zM0 10h2v2H0zM4 10h2v2H4zM8 10h2v2H8zM12 10h2v2h-2zM16 10h2v2h-2zM20 10h2v2h-2zM24 10h2v2h-2z" fill="#4C5368"/></svg>
+</div>
+<div style="margin-top: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em;">묶이는 무기</div>
+<div style="font-size: 12.5px; line-height: 18px; margin-top: 3px;">회전톱 · 칼날 원반 · 원반 · 강철 구 · 철퇴구 · 부메랑</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: #3A3B40; color: #E9E7E2; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; box-sizing: border-box;">
+<span style="font-size: 11px; letter-spacing: 0.04em;">게임 크기 40px</span>
+<div style="display: flex; gap: 14px; align-items: center;">
+<svg role="img" aria-label="회전톱" width="40" height="40" shape-rendering="crispEdges"><use href="#pC-hero"/></svg>
+<svg role="img" aria-label="철퇴구" width="30" height="40" shape-rendering="crispEdges"><use href="#pC-mace"/></svg>
+<svg role="img" aria-label="부메랑" width="64" height="40" shape-rendering="crispEdges"><use href="#pC-boom"/></svg>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

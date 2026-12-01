@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>투척 · 테마 셋</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&amp;family=Black+Han+Sans&amp;family=Bangers&amp;family=Gasoek+One&amp;family=Big+Shoulders+Stencil+Display:wght@700;800&amp;family=Song+Myung&amp;family=Uncial+Antiqua&amp;display=swap">
+<style>
+body{margin:0}
+.pn{position:absolute;top:112px;width:384px;height:748px;border-radius:8px;overflow:hidden}
+.strip{position:absolute;left:0;bottom:0;width:384px;height:56px;box-sizing:border-box;padding:0 14px 0 16px;background:#3A3B40;color:#E9E7E2;display:flex;align-items:center;justify-content:space-between;font:600 11px/1 'IBM Plex Sans KR',sans-serif;letter-spacing:.04em}
+.chip{width:28px;height:14px;border-radius:3px;display:inline-block}
+</style>
+</helmet>
+<div style="width:1280px;height:900px;position:relative;overflow:hidden;background:#F3F1EC;color:#1C1B19;font-family:'IBM Plex Sans KR',sans-serif;word-break:keep-all">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<!-- ===== A 팝아트 ===== -->
+<pattern id="tA-dotR" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.35" fill="#E2231A"/><circle cx="4.5" cy="4.5" r="1.35" fill="#E2231A"/></pattern>
+<pattern id="tA-dotB" width="5.4" height="5.4" patternUnits="userSpaceOnUse"><circle cx="1.35" cy="1.35" r="1.2" fill="#1D5BC8"/><circle cx="4.05" cy="4.05" r="1.2" fill="#1D5BC8"/></pattern>
+<pattern id="tA-dotBg" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.7" fill="#B9D3F0"/><circle cx="9" cy="9" r="1.7" fill="#B9D3F0"/></pattern>
+<pattern id="tA-dotPink" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#EE5A62"/><circle cx="6" cy="6" r="1.6" fill="#EE5A62"/></pattern>
+<pattern id="tA-dotSky" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.7" fill="#5C8EDB"/><circle cx="6" cy="6" r="1.7" fill="#5C8EDB"/></pattern>
+<clipPath id="tA-bodyClip"><ellipse cx="0" cy="10" rx="50" ry="62"/></clipPath>
+<clipPath id="tA-cloudLow"><rect x="70" y="21" width="80" height="30"/></clipPath>
+
+<!-- ===== B 스텐실 ===== -->
+<filter id="tB-spray" x="-15%" y="-15%" width="130%" height="130%">
+<feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="5" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feGaussianBlur in="d" stdDeviation="2.6" result="halo"/>
+<feComponentTransfer in="halo" result="soft"><feFuncA type="linear" slope=".3"/></feComponentTransfer>
+<feTurbulence type="fractalNoise" baseFrequency="2.4" numOctaves="1" seed="8" result="sp"/>
+<feColorMatrix in="sp" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.4 -1.75" result="spA"/>
+<feComposite in="halo" in2="spA" operator="in" result="speck"/>
+<feGaussianBlur in="d" stdDeviation=".4" result="core"/>
+<feMerge><feMergeNode in="soft"/><feMergeNode in="speck"/><feMergeNode in="core"/></feMerge>
+</filter>
+<filter id="tB-conc" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="12" result="f"/>
+<feColorMatrix in="f" values="0 0 0 0 .22 0 0 0 0 .22 0 0 0 0 .21 1.5 0 0 0 -.66" result="dark"/>
+<feColorMatrix in="f" values="0 0 0 0 .93 0 0 0 0 .92 0 0 0 0 .89 0 1.5 0 0 -.74" result="light"/>
+<feTurbulence type="fractalNoise" baseFrequency=".012 .02" numOctaves="4" seed="5" result="g"/>
+<feColorMatrix in="g" values="0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .28 1.7 0 0 0 -.72" result="blot"/>
+<feMerge><feMergeNode in="blot"/><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+</filter>
+<filter id="tB-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<mask id="tB-mBottle" maskUnits="userSpaceOnUse" x="-50" y="-190" width="100" height="210"><rect x="-50" y="-190" width="100" height="210" fill="#FFFFFF"/><path d="M-30 -44H-20M-27 -90L-18 -82M-1 -7V2M-10 -121H10M-10 -115.5H10" stroke="#000" stroke-width="1.8"/></mask>
+<mask id="tB-mFlame" maskUnits="userSpaceOnUse" x="0" y="0" width="210" height="210"><rect width="210" height="210" fill="#FFFFFF"/><path d="M152 82L154 94" stroke="#000" stroke-width="1.8"/></mask>
+<mask id="tB-mBrick" maskUnits="userSpaceOnUse" x="0" y="20" width="160" height="110"><rect x="0" y="20" width="160" height="110" fill="#FFFFFF"/><path d="M62 54L58 66L63 75L60 84M92 60L95 70" stroke="#000" stroke-width="1.6" fill="none"/></mask>
+<mask id="tB-mDrum" maskUnits="userSpaceOnUse" x="20" y="0" width="110" height="150"><rect x="20" y="0" width="110" height="150" fill="#FFFFFF"/><path d="M66 54V60M66 78V84M51 69H57" stroke="#000" stroke-width="1.6"/></mask>
+<mask id="tB-mTitle" maskUnits="userSpaceOnUse" x="0" y="0" width="344" height="36"><rect width="344" height="36" fill="#FFFFFF"/><path d="M13 0V36M41 0V36M70 0V36M101 0V36M129 0V36M12 17H30M74 21H95" stroke="#000" stroke-width="1.6"/></mask>
+<filter id="tB-sprayT" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur in="SourceGraphic" stdDeviation="2" result="h"/><feComponentTransfer in="h" result="h2"><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode in="h2"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+
+<!-- ===== C 룬 목각 ===== -->
+<filter id="tC-grainF" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".004 .085" numOctaves="4" seed="21"/><feColorMatrix values="0 0 0 0 .3 0 0 0 0 .18 0 0 0 0 .08 1.9 0 0 0 -.78"/></filter>
+<filter id="tC-mottle" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="3" result="n"/><feColorMatrix in="n" values="0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .08 1.3 0 0 0 -.55" result="m"/><feComposite in="m" in2="SourceAlpha" operator="in" result="mm"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="mm"/></feMerge></filter>
+<filter id="tC-granite" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="17" result="n"/><feColorMatrix in="n" values="0 0 0 0 .12 0 0 0 0 .11 0 0 0 0 .1 2.6 0 0 0 -1.45" result="dk"/><feColorMatrix in="n" values="0 0 0 0 .94 0 0 0 0 .92 0 0 0 0 .88 0 2.6 0 0 -1.5" result="lt"/><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="4" result="b"/><feColorMatrix in="b" values="0 0 0 0 .22 0 0 0 0 .21 0 0 0 0 .18 1.6 0 0 0 -.78" result="bl"/><feMerge result="mm"><feMergeNode in="bl"/><feMergeNode in="dk"/><feMergeNode in="lt"/></feMerge><feComposite in="mm" in2="SourceAlpha" operator="in"/></filter>
+<linearGradient id="tC-iron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E6C66"/><stop offset=".45" stop-color="#4C4A46"/><stop offset="1" stop-color="#2E2D2A"/></linearGradient>
+<linearGradient id="tC-edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E4E1D6"/><stop offset=".5" stop-color="#B9B5A9"/><stop offset="1" stop-color="#8E8A80"/></linearGradient>
+<linearGradient id="tC-wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E2B97C"/><stop offset=".45" stop-color="#C08D52"/><stop offset="1" stop-color="#8A5C2C"/></linearGradient>
+<linearGradient id="tC-bone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7EEDA"/><stop offset=".55" stop-color="#E2D3B0"/><stop offset="1" stop-color="#B7A47C"/></linearGradient>
+<linearGradient id="tC-leather" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7A5134"/><stop offset=".5" stop-color="#5A3A22"/><stop offset="1" stop-color="#3A2414"/></linearGradient>
+<radialGradient id="tC-stoneG" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#B9B4A9"/><stop offset=".55" stop-color="#8F8A80"/><stop offset="1" stop-color="#5E5A53"/></radialGradient>
+<clipPath id="tC-headClip"><path d="M-8 -98L10 -98Q34 -94 58 -103L72 -108Q90 -66 72 -28Q62 -6 44 2Q42 -14 34 -30Q24 -50 10 -58L10 -54L-8 -54Q-15 -60 -15 -76Q-15 -92 -8 -98Z"/></clipPath>
+<g id="tC-twist" fill="none" stroke-linecap="round">
+<path d="M-4 0C-4 3 4 4.5 4 7.5C4 10.5 -4 12 -4 15C-4 18 4 19.5 4 22.5C4 25.5 -4 27 -4 30" stroke="#3A2414" stroke-width="4.2"/>
+<path d="M-4 0C-4 3 4 4.5 4 7.5C4 10.5 -4 12 -4 15C-4 18 4 19.5 4 22.5C4 25.5 -4 27 -4 30" stroke="#EBCB98" stroke-width="2.1"/>
+<path d="M4 0C4 3 -4 4.5 -4 7.5C-4 10.5 4 12 4 15C4 18 -4 19.5 -4 22.5C-4 25.5 4 27 4 30" stroke="#3A2414" stroke-width="4.2"/>
+<path d="M4 0C4 3 -4 4.5 -4 7.5C-4 10.5 4 12 4 15C4 18 -4 19.5 -4 22.5C-4 25.5 4 27 4 30" stroke="#EBCB98" stroke-width="2.1"/>
+<path d="M1.9 9.6L-1.9 13.2M1.9 24.6L-1.9 28.2" stroke="#3A2414" stroke-width="4.2" stroke-linecap="butt"/>
+<path d="M2.3 9.3L-2.3 13.5M2.3 24.3L-2.3 28.5" stroke="#EBCB98" stroke-width="2.1" stroke-linecap="butt"/>
+</g>
+
+<!-- ===== 심볼: A 파쇄 수류탄 ===== -->
+<symbol id="tA-frag" viewBox="52 2 172 212">
+<g stroke="#111" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M109.3 21.4L124.7 25.6M100.9 52.2L118 56.9M112 9.6L123 12.6"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M95.9 32.5L124.9 40.4L127 44M94.9 35.9L123.9 43.8" stroke="#111" stroke-width="5.6"/>
+<path d="M95.9 32.5L124.9 40.4L127 44M94.9 35.9L123.9 43.8" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="80" cy="30" r="15.5" stroke="#111" stroke-width="9.5"/>
+<circle cx="80" cy="30" r="15.5" stroke="#E2231A" stroke-width="5"/>
+<path d="M69.5 23A13.5 13.5 0 0 1 80.5 16.6" stroke="#FFFFFF" stroke-width="1.8"/>
+</g>
+<g transform="translate(160 122) rotate(14)">
+<rect x="-15" y="62" width="30" height="14" rx="3" fill="#E2231A" stroke="#111" stroke-width="3"/>
+<rect x="4" y="63.5" width="9" height="11" fill="#111"/>
+<ellipse cx="0" cy="10" rx="50" ry="62" fill="#FFFFFF"/>
+<ellipse cx="0" cy="10" rx="50" ry="62" fill="url(#tA-dotB)"/>
+<path d="M20 -46.8A50 62 0 0 1 20 66.8Q10 10 20 -46.8Z" fill="#1D5BC8"/>
+<path d="M38 -30.3A50 62 0 0 1 38 50.3Q41 10 38 -30.3Z" fill="#111"/>
+<g clip-path="url(#tA-bodyClip)" fill="none" stroke="#111" stroke-width="3.4">
+<path d="M-55 -30Q0 -20 55 -30M-55 -8Q0 2 55 -8M-55 14Q0 24 55 14M-55 36Q0 46 55 36M-55 56Q0 64 55 56"/>
+<path d="M0 -52A19 62 0 0 1 0 72M0 -52A46 62 0 0 1 0 72M0 -52A19 62 0 0 0 0 72M0 -52A46 62 0 0 0 0 72"/>
+</g>
+<g fill="#FFFFFF" stroke="#111" stroke-width="1.2">
+<rect x="-5.5" y="-2.1" width="11" height="4.2" rx="2.1" transform="translate(-30 -24) rotate(-28)"/>
+<rect x="-5.5" y="-2.1" width="11" height="4.2" rx="2.1" transform="translate(-11 -25) rotate(-12)"/>
+<rect x="-5.5" y="-2.1" width="11" height="4.2" rx="2.1" transform="translate(-35 -2) rotate(-30)"/>
+<rect x="-5.5" y="-2.1" width="11" height="4.2" rx="2.1" transform="translate(-13 -3) rotate(-12)"/>
+<rect x="-5.5" y="-2.1" width="11" height="4.2" rx="2.1" transform="translate(-34 20) rotate(-30)"/>
+<rect x="-5.5" y="-2.1" width="11" height="4.2" rx="2.1" transform="translate(-12 19) rotate(-12)"/>
+<rect x="-5.5" y="-2.1" width="11" height="4.2" rx="2.1" transform="translate(-28 41) rotate(-35)"/>
+<rect x="-3.5" y="-1.5" width="7" height="3" rx="1.5" transform="translate(-17 -43) rotate(-20)"/>
+<path d="M-43 -20Q-48 2 -41 25Q-39.5 6 -38.6 -8Q-38.6 -16 -43 -20Z" stroke-width="1.4"/>
+</g>
+<ellipse cx="0" cy="10" rx="50" ry="62" fill="none" stroke="#111" stroke-width="4.5"/>
+<rect x="-18" y="-58" width="36" height="10" rx="2" fill="#FFD400" stroke="#111" stroke-width="3"/>
+<path d="M-11 -57V-49M-4 -57V-49M3 -57V-49M10 -57V-49" stroke="#111" stroke-width="1.6"/>
+<rect x="-14" y="-80" width="28" height="23" fill="#E2231A" stroke="#111" stroke-width="3"/>
+<rect x="5" y="-78.5" width="7.5" height="20" fill="#111"/>
+<rect x="-10.5" y="-76" width="4" height="15" rx="2" fill="#FFFFFF" stroke="#111" stroke-width="1.2"/>
+<circle cx="-1" cy="-67" r="2.6" fill="#111"/>
+<ellipse cx="0" cy="-80" rx="14" ry="4" fill="#FFFFFF" stroke="#111" stroke-width="2.6"/>
+<ellipse cx="0" cy="-80" rx="11.5" ry="2.8" fill="url(#tA-dotR)"/>
+<path d="M-7 -82Q0 -94 7 -82Z" fill="#E2231A" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M-6 -86Q14 -93 23 -84Q33 -72 40 -50Q46 -30 44 -6L36 -8Q37 -30 31 -48Q24 -68 16 -78Q8 -83 -6 -81Z" fill="#FFD400" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<path d="M26 -79Q35 -66 41 -46Q45 -28 43.5 -9L40.5 -9Q41 -28 37 -45Q31 -63 23 -76Z" fill="#111"/>
+<path d="M-2 -84.6Q12 -89.4 19 -82.4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+</symbol>
+
+<!-- ===== 심볼: A 집속 수류탄 ===== -->
+<symbol id="tA-clus" viewBox="12 -6 128 142">
+<rect x="63" y="20" width="24" height="44" fill="#E2231A" stroke="#111" stroke-width="3"/>
+<rect x="78.5" y="21.5" width="7" height="41" fill="#111"/>
+<rect x="66.5" y="24" width="4" height="26" rx="2" fill="#FFFFFF" stroke="#111" stroke-width="1.2"/>
+<circle cx="52" cy="72" r="21" fill="#FFD400"/>
+<path d="M69.2,60 A21 21 0 0 1 34.8,84 A21 13 -35 0 0 69.2,60Z" fill="url(#tA-dotR)"/>
+<path d="M72.9,70.2 A21 21 0 0 1 43.1,91 A18.9 10.5 -35 0 0 72.9,70.2Z" fill="#111"/>
+<path d="M31 73.1 A21 7.1 0 0 0 73 73.1" fill="none" stroke="#111" stroke-width="1.8"/>
+<path d="M49.9 51 A8.8 21 0 0 0 49.9 93" fill="none" stroke="#111" stroke-width="1.6"/>
+<ellipse cx="42.3" cy="62.3" rx="5" ry="2.3" transform="rotate(-45 42.3 62.3)" fill="#FFF" stroke="#111" stroke-width="1.3"/>
+<circle cx="52" cy="72" r="21" fill="none" stroke="#111" stroke-width="3"/>
+<circle cx="98" cy="72" r="21" fill="#FFD400"/>
+<path d="M115.2,60 A21 21 0 0 1 80.8,84 A21 13 -35 0 0 115.2,60Z" fill="url(#tA-dotR)"/>
+<path d="M118.9,70.2 A21 21 0 0 1 89.1,91 A18.9 10.5 -35 0 0 118.9,70.2Z" fill="#111"/>
+<path d="M77 73.1 A21 7.1 0 0 0 119 73.1" fill="none" stroke="#111" stroke-width="1.8"/>
+<path d="M95.9 51 A8.8 21 0 0 0 95.9 93" fill="none" stroke="#111" stroke-width="1.6"/>
+<ellipse cx="88.3" cy="62.3" rx="5" ry="2.3" transform="rotate(-45 88.3 62.3)" fill="#FFF" stroke="#111" stroke-width="1.3"/>
+<circle cx="98" cy="72" r="21" fill="none" stroke="#111" stroke-width="3"/>
+<circle cx="41" cy="99" r="23" fill="#FFD400"/>
+<path d="M59.8,85.8 A23 23 0 0 1 22.2,112.2 A23 14.3 -35 0 0 59.8,85.8Z" fill="url(#tA-dotR)"/>
+<path d="M63.9,97 A23 23 0 0 1 31.3,119.8 A20.7 11.5 -35 0 0 63.9,97Z" fill="#111"/>
+<path d="M18 100.2 A23 7.8 0 0 0 64 100.2" fill="none" stroke="#111" stroke-width="1.8"/>
+<path d="M38.7 76 A9.7 23 0 0 0 38.7 122" fill="none" stroke="#111" stroke-width="1.6"/>
+<ellipse cx="30.4" cy="88.4" rx="5.5" ry="2.5" transform="rotate(-45 30.4 88.4)" fill="#FFF" stroke="#111" stroke-width="1.3"/>
+<circle cx="41" cy="99" r="23" fill="none" stroke="#111" stroke-width="3"/>
+<circle cx="109" cy="99" r="23" fill="#FFD400"/>
+<path d="M127.8,85.8 A23 23 0 0 1 90.2,112.2 A23 14.3 -35 0 0 127.8,85.8Z" fill="url(#tA-dotR)"/>
+<path d="M131.9,97 A23 23 0 0 1 99.3,119.8 A20.7 11.5 -35 0 0 131.9,97Z" fill="#111"/>
+<path d="M86 100.2 A23 7.8 0 0 0 132 100.2" fill="none" stroke="#111" stroke-width="1.8"/>
+<path d="M106.7 76 A9.7 23 0 0 0 106.7 122" fill="none" stroke="#111" stroke-width="1.6"/>
+<ellipse cx="98.4" cy="88.4" rx="5.5" ry="2.5" transform="rotate(-45 98.4 88.4)" fill="#FFF" stroke="#111" stroke-width="1.3"/>
+<circle cx="109" cy="99" r="23" fill="none" stroke="#111" stroke-width="3"/>
+<circle cx="75" cy="108" r="24" fill="#FFD400"/>
+<path d="M94.7,94.2 A24 24 0 0 1 55.3,121.8 A24 14.9 -35 0 0 94.7,94.2Z" fill="url(#tA-dotR)"/>
+<path d="M98.9,105.9 A24 24 0 0 1 64.9,129.8 A21.6 12 -35 0 0 98.9,105.9Z" fill="#111"/>
+<path d="M51 109.2 A24 8.2 0 0 0 99 109.2" fill="none" stroke="#111" stroke-width="1.8"/>
+<path d="M72.6 84 A10.1 24 0 0 0 72.6 132" fill="none" stroke="#111" stroke-width="1.6"/>
+<ellipse cx="64" cy="97" rx="5.8" ry="2.6" transform="rotate(-45 64 97)" fill="#FFF" stroke="#111" stroke-width="1.3"/>
+<circle cx="75" cy="108" r="24" fill="none" stroke="#111" stroke-width="3"/>
+<g transform="translate(37.2 57.2) rotate(-45)"><rect x="-4" y="-7" width="8" height="7" fill="#E2231A" stroke="#111" stroke-width="2"/><rect x="-2.5" y="-10.5" width="5" height="3.5" fill="#111"/></g><g transform="translate(112.8 57.2) rotate(45)"><rect x="-4" y="-7" width="8" height="7" fill="#E2231A" stroke="#111" stroke-width="2"/><rect x="-2.5" y="-10.5" width="5" height="3.5" fill="#111"/></g><g transform="translate(24.7 82.7) rotate(-45)"><rect x="-4" y="-7" width="8" height="7" fill="#E2231A" stroke="#111" stroke-width="2"/><rect x="-2.5" y="-10.5" width="5" height="3.5" fill="#111"/></g><g transform="translate(125.3 82.7) rotate(45)"><rect x="-4" y="-7" width="8" height="7" fill="#E2231A" stroke="#111" stroke-width="2"/><rect x="-2.5" y="-10.5" width="5" height="3.5" fill="#111"/></g>
+<path d="M17 95Q75 123 133 95" fill="none" stroke="#111" stroke-width="8.5"/>
+<path d="M17 95Q75 123 133 95" fill="none" stroke="#1D5BC8" stroke-width="4"/>
+<rect x="67" y="101.5" width="16" height="12" rx="1.5" fill="#FFD400" stroke="#111" stroke-width="2.6"/>
+<rect x="72" y="104.5" width="6" height="6" fill="#111"/>
+<rect x="60" y="14" width="30" height="8" rx="2" fill="#FFD400" stroke="#111" stroke-width="2.6"/>
+<rect x="65" y="0" width="20" height="15" fill="#1D5BC8" stroke="#111" stroke-width="2.6"/>
+<rect x="78" y="1.5" width="5" height="12" fill="#111"/>
+<path d="M68 -1Q83 -6 90 3Q97 14 99 34L92.5 34Q91.5 18 86.5 9Q82 3 68 3Z" fill="#FFD400" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M88.5 5Q94 13 96.5 33H94.5Q93 16 87 7Z" fill="#111"/>
+<path d="M58 8H65" stroke="#111" stroke-width="3"/>
+<circle cx="52" cy="8" r="6.5" fill="none" stroke="#111" stroke-width="6.5"/>
+<circle cx="52" cy="8" r="6.5" fill="none" stroke="#E2231A" stroke-width="3"/>
+</symbol>
+
+<!-- ===== 심볼: A 최루탄 ===== -->
+<symbol id="tA-tear" viewBox="18 -2 128 146">
+<g stroke="#111" stroke-width="5"><circle cx="84" cy="27" r="8"/><circle cx="96" cy="16" r="11"/><circle cx="112" cy="10" r="11"/><circle cx="128" cy="14" r="10"/><circle cx="138" cy="27" r="8"/><circle cx="124" cy="28" r="10"/><circle cx="107" cy="29" r="10"/><circle cx="92" cy="33" r="7"/></g>
+<g fill="#FFFFFF"><circle cx="84" cy="27" r="8"/><circle cx="96" cy="16" r="11"/><circle cx="112" cy="10" r="11"/><circle cx="128" cy="14" r="10"/><circle cx="138" cy="27" r="8"/><circle cx="124" cy="28" r="10"/><circle cx="107" cy="29" r="10"/><circle cx="92" cy="33" r="7"/></g>
+<g fill="url(#tA-dotB)" clip-path="url(#tA-cloudLow)"><circle cx="84" cy="27" r="8"/><circle cx="96" cy="16" r="11"/><circle cx="112" cy="10" r="11"/><circle cx="128" cy="14" r="10"/><circle cx="138" cy="27" r="8"/><circle cx="124" cy="28" r="10"/><circle cx="107" cy="29" r="10"/><circle cx="92" cy="33" r="7"/></g>
+<path d="M100 22Q104 17 110 19M118 18Q122 13 128 16M90 28Q92 24 96 25" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"/>
+<g stroke="#111" stroke-width="3.4" fill="#FFFFFF"><circle cx="76" cy="38" r="4"/></g>
+<g transform="translate(58 92) rotate(16)">
+<ellipse cx="0" cy="40" rx="20" ry="5.5" fill="#1D5BC8" stroke="#111" stroke-width="3"/>
+<rect x="-20" y="-48" width="40" height="88" fill="#1D5BC8"/>
+<rect x="9" y="-48" width="11" height="88" fill="#111"/>
+<rect x="-20" y="-10" width="40" height="22" fill="#FFD400"/>
+<rect x="0" y="-10" width="12" height="22" fill="url(#tA-dotR)"/>
+<rect x="11" y="-10" width="9" height="22" fill="#111"/>
+<path d="M-20 -10H20M-20 12H20" stroke="#111" stroke-width="2.4"/>
+<rect x="-15" y="-42" width="5" height="28" rx="2.5" fill="#FFFFFF" stroke="#111" stroke-width="1.3"/>
+<rect x="-15" y="16" width="5" height="18" rx="2.5" fill="#FFFFFF" stroke="#111" stroke-width="1.3"/>
+<path d="M-20 -48V40M20 -48V40" stroke="#111" stroke-width="3"/>
+<path d="M-20 40A20 5.5 0 0 0 20 40" fill="none" stroke="#111" stroke-width="3"/>
+<rect x="-22" y="-60" width="44" height="13" rx="2" fill="#E2231A" stroke="#111" stroke-width="3"/>
+<rect x="9" y="-58.5" width="11" height="10" fill="#111"/>
+<ellipse cx="0" cy="-60" rx="22" ry="5.5" fill="#FFFFFF" stroke="#111" stroke-width="2.8"/>
+<ellipse cx="0" cy="-60" rx="19" ry="4" fill="url(#tA-dotR)"/>
+<g fill="#111"><ellipse cx="-8" cy="-60.5" rx="3" ry="1.3"/><ellipse cx="2" cy="-61.5" rx="3" ry="1.3"/><ellipse cx="11" cy="-59.5" rx="3" ry="1.3"/></g>
+<path d="M14 -63Q26 -64 27 -54Q28 -30 25 -8L20 -8Q22 -30 21 -52Q20 -58 14 -59Z" fill="#FFFFFF" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M23.5 -56Q24.6 -32 22.6 -9H21Q23 -31 21.6 -55Z" fill="#111"/>
+<circle cx="-27" cy="-52" r="6" fill="none" stroke="#111" stroke-width="6"/>
+<circle cx="-27" cy="-52" r="6" fill="none" stroke="#FFD400" stroke-width="2.6"/>
+</g>
+</symbol>
+
+<!-- ===== 심볼: B 화염병 ===== -->
+<symbol id="tB-molo" viewBox="8 0 196 208">
+<g filter="url(#tB-spray)">
+<g fill="#D9412B" mask="url(#tB-mFlame)">
+<path transform="translate(34 178) rotate(50)" d="M-28 -26.7L14 -76.7L28 -76.7V-6Q28 0 22 0H-22Q-28 0 -28 -6Z"/>
+<path fill-rule="evenodd" d="M136 70Q120 52 130 32Q134 46 142 48Q134 24 152 4Q154 26 164 34Q162 18 176 10Q182 36 172 56Q178 54 184 46Q188 66 172 82Q164 92 156 92Z M147 80Q140 68 145 58Q150 65 156 61Q163 70 158 84Z"/>
+</g>
+</g>
+<g filter="url(#tB-spray)">
+<g fill="#161616">
+<g transform="translate(34 178) rotate(50)">
+<g mask="url(#tB-mBottle)">
+<path fill-rule="evenodd" d="M-28 -6Q-28 0 -22 0H22Q28 0 28 -6V-80Q28 -92 13 -100Q9 -102 9 -108V-129H-9V-108Q-9 -102 -13 -100Q-28 -92 -28 -80Z M-22 -6H14V-78Q13 -86 3 -91Q-14 -89 -22 -78Z M-6 -129V-104H-3V-129Z"/>
+<path fill-rule="evenodd" d="M-11.5 -136H11.5V-129.5H-11.5Z M-6 -136V-129.5H-3V-136Z"/>
+<path d="M-11 -137Q-20 -143 -15.5 -152Q-9.5 -160 -1 -157Q6 -165 13.5 -158.5Q19.5 -152 13.5 -144Q12 -140 10 -137Z"/>
+<path d="M12.5 -134Q22.5 -129 23 -115Q23.5 -105 19 -97Q16.5 -107 15 -117Q13.5 -126 10.5 -132Z"/>
+</g>
+<circle cx="-10" cy="-18" r="2.6"/><circle cx="2" cy="-30" r="1.9"/><circle cx="-18" cy="-10" r="1.6"/><circle cx="6" cy="-48" r="1.4"/><circle cx="-4" cy="-8" r="1.2"/>
+</g>
+<path d="M128 60Q112 50 118 30Q122 44 132 50Z"/>
+<path d="M178 24Q184 12 194 8Q188 18 186 30Z"/>
+</g>
+</g>
+<g fill="#161616"><path d="M61.1 188 Q61.9 195.6 62.2 201 A2.5 2.5 0 1 0 64.8 201 Q65.1 195.6 65.9 188Z"/><path d="M84.1 169 Q84.9 178.8 85.2 186 A2.5 2.5 0 1 0 87.8 186 Q88.1 178.8 88.9 169Z"/><path d="M38.0 184 Q38.8 189.9 39.1 194 A2.5 2.5 0 1 0 41.7 194 Q42.0 189.9 42.8 184Z"/></g>
+</symbol>
+
+<!-- ===== 심볼: B 벽돌 ===== -->
+<symbol id="tB-brick" viewBox="8 24 146 98">
+<g filter="url(#tB-spray)">
+<g fill="#D9412B">
+<polygon points="24,47.4 116,60 146,42 44,30 19,43.3 21,46.6"/>
+<polygon points="118.5,60.6 146,43.6 146,80 118.5,97"/>
+</g>
+</g>
+<g filter="url(#tB-spray)">
+<g fill="#161616" mask="url(#tB-mBrick)">
+<polygon points="24,50 116,62.4 116,98 14,84 14,54.4 18,56.2 21,52.4"/>
+<ellipse cx="54" cy="41.2" rx="9" ry="4.2" transform="rotate(7.5 54 41.2)"/>
+<ellipse cx="80" cy="44.6" rx="9" ry="4.2" transform="rotate(7.5 80 44.6)"/>
+<ellipse cx="106" cy="48" rx="9" ry="4.2" transform="rotate(7.5 106 48)"/>
+<path d="M124 64l4 -2M130 70l5 -3M122 76l4 -2M136 58l4 -2.4M128 84l5 -3M138 74l4 -2.4M124 90l4 -2.4M140 64l3 -2" stroke="#161616" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M118.5 78L146 61V66L118.5 83Z"/>
+</g>
+</g>
+<g fill="#161616"><path d="M37.6 86 Q38.4 93.6 38.7 99 A2.5 2.5 0 1 0 41.3 99 Q41.6 93.6 42.4 86Z"/><path d="M67.6 90 Q68.4 94.8 68.7 98 A2.5 2.5 0 1 0 71.3 98 Q71.6 94.8 72.4 90Z"/><path d="M95.6 94 Q96.4 103.2 96.7 110 A2.5 2.5 0 1 0 99.3 110 Q99.6 103.2 100.4 94Z"/></g>
+</symbol>
+
+<!-- ===== 심볼: B 기름통 ===== -->
+<symbol id="tB-drum" viewBox="20 6 100 142">
+<g filter="url(#tB-spray)">
+<path fill="#D9412B" fill-rule="evenodd" d="M28 22V118A42 11 0 0 0 112 118V22A42 11 0 0 1 28 22Z M40 29.5L49 31.3V127.7L40 125.9Z"/>
+</g>
+<g filter="url(#tB-spray)">
+<g fill="#161616" mask="url(#tB-mDrum)">
+<path d="M93 31.2L103 28.6L112 22V118L103 124.6L93 127.2Z"/>
+<path d="M28 52A42 11 0 0 0 112 52M28 86A42 11 0 0 0 112 86" fill="none" stroke="#161616" stroke-width="4.5"/>
+<ellipse cx="70" cy="22" rx="42" ry="11" fill="none" stroke="#161616" stroke-width="3.6"/>
+<path d="M34 22A36 8.5 0 0 1 106 22A36 5.5 0 0 0 34 22Z"/>
+<ellipse cx="52" cy="20" rx="5.5" ry="2.2"/>
+<ellipse cx="90" cy="24.5" rx="4" ry="1.7"/>
+<path d="M66 57L78 69L66 81L54 69Z" fill="none" stroke="#161616" stroke-width="2.6"/>
+<path d="M66 76Q60 72.5 61.5 66.5Q63.5 69.5 65.5 68.5Q63.5 62.5 67.5 59.5Q68.5 64.5 71 66.5Q72.5 71.5 66 76Z"/>
+<path d="M28 118A42 11 0 0 0 112 118" fill="none" stroke="#161616" stroke-width="3.2"/>
+</g>
+</g>
+<g fill="#161616"><path d="M49.6 126 Q50.4 132.5 50.7 137 A2.5 2.5 0 1 0 53.3 137 Q53.6 132.5 54.4 126Z"/><path d="M81.6 127 Q82.4 136.2 82.7 143 A2.5 2.5 0 1 0 85.3 143 Q85.6 136.2 86.4 127Z"/><path d="M101.6 123 Q102.4 127.3 102.7 130 A2.5 2.5 0 1 0 105.3 130 Q105.6 127.3 106.4 123Z"/></g>
+</symbol>
+
+<!-- ===== 심볼: C 수염 도끼 ===== -->
+<symbol id="tC-axe" viewBox="4 -3 272 165">
+<g transform="translate(140 64) rotate(55)">
+<rect x="-7" y="-101" width="14" height="236" rx="3" fill="url(#tC-wood)" stroke="#3A2414" stroke-width="1.1"/>
+<path d="M-3 -50Q-4 0 -2.5 40Q-1.5 90 -3 134M2 -50Q3 10 1.2 60Q0 100 2 134M4.8 -50Q4.2 40 5.2 134" fill="none" stroke="#7E5328" stroke-width=".7" stroke-opacity=".7"/>
+<g fill="none" stroke-linecap="round">
+<path d="M-7 -47H7M-7 -11H7M-7 17H7M-7 53H7" stroke="#3A2414" stroke-width="1.6"/>
+<path d="M-7 -45.6H7M-7 -9.6H7M-7 18.4H7M-7 54.4H7" stroke="#F0D3A0" stroke-width=".8"/>
+</g>
+<use href="#tC-twist" transform="translate(0 -44) scale(.92 1.06)"/>
+<use href="#tC-twist" transform="translate(0 20) scale(.92 1.06)"/>
+<rect x="-7.6" y="80" width="15.2" height="54" rx="2" fill="url(#tC-leather)" stroke="#2A170A" stroke-width="1"/>
+<path d="M-7.6 86L7.6 81M-7.6 92L7.6 87M-7.6 98L7.6 93M-7.6 104L7.6 99M-7.6 110L7.6 105M-7.6 116L7.6 111M-7.6 122L7.6 117M-7.6 128L7.6 123" stroke="#22130A" stroke-width="1.2"/>
+<path d="M-7.6 87.2L7.6 82.2M-7.6 93.2L7.6 88.2M-7.6 99.2L7.6 94.2M-7.6 105.2L7.6 100.2M-7.6 111.2L7.6 106.2M-7.6 117.2L7.6 112.2M-7.6 123.2L7.6 118.2M-7.6 129.2L7.6 124.2" stroke="#9A6E48" stroke-width=".6"/>
+<path d="M-8.5 134H8.5L8 146Q0 152 -8 146Z" fill="url(#tC-iron)" stroke="#1B1A18" stroke-width="1.1"/>
+<path d="M-8.3 138H8.3" stroke="#8E8B82" stroke-width=".8"/>
+<circle cx="0" cy="142.5" r="1.6" fill="#8E8B82" stroke="#1B1A18" stroke-width=".6"/>
+<g filter="url(#tC-mottle)">
+<path d="M-8 -98L10 -98Q34 -94 58 -103L72 -108Q90 -66 72 -28Q62 -6 44 2Q42 -14 34 -30Q24 -50 10 -58L10 -54L-8 -54Q-15 -60 -15 -76Q-15 -92 -8 -98Z" fill="url(#tC-iron)"/>
+<path d="M72 -108Q90 -66 72 -28Q62 -6 44 2L46.5 -5.5Q56 -14 64 -31Q79 -64 63 -104.5Z" fill="url(#tC-edge)"/>
+</g>
+<g clip-path="url(#tC-headClip)" fill="none" stroke-linecap="round">
+<path d="M18 -94Q24 -80 19 -70Q14 -60 22 -50Q27 -42 26 -36M28 -96Q34 -82 29 -72Q24 -62 32 -52Q37 -44 36 -34M38 -98Q44 -84 39 -74Q34 -64 42 -54Q47 -46 44 -24M48 -100Q54 -86 49 -76Q44 -66 52 -56Q57 -48 54 -14" stroke="#86837A" stroke-width=".9" stroke-opacity=".75"/>
+<path d="M66 -96L74 -94M70 -82L79 -80M72 -68L81 -67M70 -54L79 -54M66 -40L75 -41M60 -27L69 -29M54 -16L61 -19" stroke="#FFFFFF" stroke-width=".7" stroke-opacity=".7"/>
+</g>
+<path d="M13 -90Q34 -87 57 -95M13 -79Q34 -76 58 -84" fill="none" stroke="#1B1A18" stroke-width="1.2"/>
+<path d="M13 -89.2Q34 -86.2 57 -94.2M13 -78.2Q34 -75.2 58 -83.2" fill="none" stroke="#A9A69C" stroke-width=".55"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#1B1A18" stroke-width="1.15">
+<path transform="translate(17 -83.8) rotate(2)" d="M0 3V-3M0 -3L2.4 -4.5M0 -.6L2.4 -2.1"/>
+<path transform="translate(23 -83.4) rotate(1)" d="M0 3V-3L2.4 -1.5V3"/>
+<path transform="translate(29 -83.2)" d="M0 3V-3M0 -1.5L2 0L0 1.5"/>
+<path transform="translate(35 -83.4) rotate(-3)" d="M0 3V-3L2.4 -1.5L0 0L2.4 3"/>
+<path transform="translate(41 -84.2) rotate(-6)" d="M1.2 3V-3M-.8 -1.1L1.2 -3L3.2 -1.1"/>
+<path transform="translate(47 -85.4) rotate(-9)" d="M1.2 3V-3M-.8 -2.3L1.2 -.4L3.2 -2.3"/>
+<path transform="translate(53 -87.2) rotate(-12)" d="M0 -3L2.4 3M2.4 -3L0 3"/>
+</g>
+<g stroke="#B5B2A8" stroke-width=".5" transform="translate(.5 .55)">
+<path transform="translate(17 -83.8) rotate(2)" d="M0 3V-3M0 -3L2.4 -4.5M0 -.6L2.4 -2.1"/>
+<path transform="translate(23 -83.4) rotate(1)" d="M0 3V-3L2.4 -1.5V3"/>
+<path transform="translate(29 -83.2)" d="M0 3V-3M0 -1.5L2 0L0 1.5"/>
+<path transform="translate(35 -83.4) rotate(-3)" d="M0 3V-3L2.4 -1.5L0 0L2.4 3"/>
+<path transform="translate(41 -84.2) rotate(-6)" d="M1.2 3V-3M-.8 -1.1L1.2 -3L3.2 -1.1"/>
+<path transform="translate(47 -85.4) rotate(-9)" d="M1.2 3V-3M-.8 -2.3L1.2 -.4L3.2 -2.3"/>
+<path transform="translate(53 -87.2) rotate(-12)" d="M0 -3L2.4 3M2.4 -3L0 3"/>
+</g>
+</g>
+<path d="M-8 -92H10M-8 -60H10" stroke="#1B1A18" stroke-width="1.2"/>
+<path d="M-8 -91.2H10M-8 -59.2H10" stroke="#9A978E" stroke-width=".5"/>
+<path d="M-12 -82Q-8 -76 -12 -70" fill="none" stroke="#1B1A18" stroke-width="1"/>
+<circle cx="1" cy="-76" r="2" fill="#8E8B82" stroke="#1B1A18" stroke-width=".7"/>
+<path d="M-8 -98L10 -98Q34 -94 58 -103L72 -108Q90 -66 72 -28Q62 -6 44 2Q42 -14 34 -30Q24 -50 10 -58L10 -54L-8 -54Q-15 -60 -15 -76Q-15 -92 -8 -98Z" fill="none" stroke="#151412" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M-6 -101.5L6 -101.5M0 -101V-98" stroke="#3A2414" stroke-width="1"/>
+</g>
+</symbol>
+
+<!-- ===== 심볼: C 투척 단검 ===== -->
+<symbol id="tC-dagger" viewBox="2 0 164 116">
+<g transform="translate(64 68) rotate(-35)">
+<circle cx="-64" cy="0" r="4.4" fill="none" stroke="#1B1A18" stroke-width="3"/>
+<circle cx="-64" cy="0" r="4.4" fill="none" stroke="#8E8B82" stroke-width="1.1"/>
+<path d="M-50 -7L-57 -8.5Q-61.5 0 -57 8.5L-50 7Z" fill="url(#tC-iron)" stroke="#1B1A18" stroke-width="1"/>
+<path d="M-56 -5Q-59 0 -56 5" fill="none" stroke="#9A978E" stroke-width=".7"/>
+<path d="M-4 -7.5L-50 -6.5Q-52 0 -50 6.5L-4 7.5Q-2 0 -4 -7.5Z" fill="url(#tC-bone)" stroke="#3A2A1A" stroke-width="1"/>
+<path d="M-10 -7.4Q-11 0 -10 7.4M-13 -7.3Q-14 0 -13 7.3M-44 -6.6Q-45 0 -44 6.6M-47 -6.5Q-48 0 -47 6.5" fill="none" stroke="#5A4126" stroke-width="1"/>
+<use href="#tC-twist" transform="translate(-41.5 0) rotate(-90) scale(.84 .8)"/>
+<path d="M-48 -3.5L-46 -3M-30 5L-27 5.5M-20 -5.5L-18 -5" stroke="#8C7650" stroke-width=".6"/>
+<rect x="-5" y="-10.5" width="5.5" height="21" rx="1.4" fill="url(#tC-iron)" stroke="#1B1A18" stroke-width="1"/>
+<g filter="url(#tC-mottle)">
+<path d="M0 -6.5L76 -8.5L114 3L98 8L0 8Z" fill="url(#tC-iron)"/>
+<path d="M0 3.4L98 3.4L114 3L98 8L0 8Z" fill="url(#tC-edge)"/>
+</g>
+<path d="M4 4L8 7M16 4L20 7M30 4L34 7M44 4L48 7M58 4L62 7M72 4L76 7M86 4L90 7" stroke="#FFFFFF" stroke-width=".6" stroke-opacity=".7"/>
+<rect x="8" y="-4.4" width="58" height="5.4" rx="1" fill="#2B2A27"/>
+<g fill="none" stroke="#E4DFD0" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round">
+<path transform="translate(12 -1.7) scale(.55)" d="M0 3V-3M0 -3L2.4 -4.5M0 -.6L2.4 -2.1"/>
+<path transform="translate(18 -1.7) scale(.55)" d="M0 3V-3L2.4 -1.5V3"/>
+<path transform="translate(24 -1.7) scale(.55)" d="M0 3V-3M0 -1.5L2 0L0 1.5"/>
+<path transform="translate(30 -1.7) scale(.55)" d="M0 3V-3L2.4 -1.5L0 0L2.4 3"/>
+<path transform="translate(36 -1.7) scale(.55)" d="M1.2 3V-3M-.8 -1.1L1.2 -3L3.2 -1.1"/>
+<path transform="translate(42 -1.7) scale(.55)" d="M1.2 3V-3M-.8 -2.3L1.2 -.4L3.2 -2.3"/>
+<path transform="translate(48 -1.7) scale(.55)" d="M0 -3L2.4 3M2.4 -3L0 3"/>
+<path transform="translate(54 -1.7) scale(.55)" d="M1.2 3V-3M0 1L2.4 -1"/>
+<path transform="translate(60 -1.7) scale(.55)" d="M0 3V-3L2.4 -1.5V3"/>
+</g>
+<path d="M2 -5.4L75 -7.4L110 2.6" fill="none" stroke="#A3A097" stroke-width=".8"/>
+<path d="M0 -6.5L76 -8.5L114 3L98 8L0 8Z" fill="none" stroke="#151412" stroke-width="1.2" stroke-linejoin="round"/>
+</g>
+</symbol>
+
+<!-- ===== 심볼: C 룬 돌 ===== -->
+<symbol id="tC-stone" viewBox="24 2 94 130">
+<path d="M34 126Q28 98 30 70Q32 38 48 20Q62 4 80 6Q100 9 108 32Q116 60 112 94Q110 112 106 126Q70 130 34 126Z" fill="url(#tC-stoneG)"/>
+<path d="M34 126Q28 98 30 70Q32 38 48 20Q62 4 80 6Q100 9 108 32Q116 60 112 94Q110 112 106 126Q70 130 34 126Z" fill="#000" filter="url(#tC-granite)"/>
+<path d="M80 6Q100 9 108 32Q116 60 112 94Q110 112 106 126Q90 128 76 128Q100 108 104 80Q108 44 80 6Z" fill="#2E2A26" opacity=".3"/>
+<path d="M48 20Q62 4 80 6Q60 12 50 28Q38 48 36 74Q32 44 48 20Z" fill="#EDE8DC" opacity=".38"/>
+<path d="M34 126Q70 130 106 126L105 121Q70 125 35 121Z" fill="#2E2A26" opacity=".35"/>
+<path d="M42 120Q38 94 40 70Q42 44 54 30Q66 16 80 17Q94 19 100 38Q106 62 102 92Q100 108 96 120" fill="none" stroke="#2A2420" stroke-width="11.5"/>
+<path d="M42 120Q38 94 40 70Q42 44 54 30Q66 16 80 17Q94 19 100 38Q106 62 102 92Q100 108 96 120" fill="none" stroke="#A8382B" stroke-width="8"/>
+<path d="M42 120Q38 94 40 70Q42 44 54 30Q66 16 80 17Q94 19 100 38Q106 62 102 92Q100 108 96 120" fill="none" stroke="#D2655A" stroke-width="1.1" stroke-opacity=".55" transform="translate(-1 -1.3)"/>
+<g fill="none" stroke="#231D19" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+<path transform="translate(40.4 107.8) rotate(-95.8) scale(.78) translate(-1.5 0)" d="M0 4V-4M0 -4L3 -6M0 -1L3 -3"/>
+<path transform="translate(39.7 98.9) rotate(-93.5) scale(.78) translate(-1.5 0)" d="M0 4V-4L3 -2V4"/>
+<path transform="translate(39.4 89.5) rotate(-90.9) scale(.78) translate(-1.5 0)" d="M0 4V-4M0 -2L2.5 0L0 2"/>
+<path transform="translate(39.4 80.3) rotate(-88.3) scale(.78) translate(-1.5 0)" d="M0 4V-4L3 -2L0 0L3 4"/>
+<path transform="translate(39.9 71.2) rotate(-85.6) scale(.78) translate(-1.5 0)" d="M1.5 4V-4M-1 -1.5L1.5 -4L4 -1.5"/>
+<path transform="translate(40.9 61.9) rotate(-81.4) scale(.78) translate(-1.5 0)" d="M1.5 4V-4M-1 -3L1.5 -.5L4 -3"/>
+<path transform="translate(42.8 52.7) rotate(-75.4) scale(.78) translate(-1.5 0)" d="M1.5 4V-4M0 1L3 -1"/>
+<path transform="translate(45.6 44.1) rotate(-67.9) scale(.78) translate(-1.5 0)" d="M0 -4L3 4M3 -4L0 4"/>
+<path transform="translate(49.6 36.1) rotate(-58.6) scale(.78) translate(-1.5 0)" d="M1.5 -4V4M0 -2L3 -2"/>
+<path transform="translate(55.2 28.6) rotate(-47.6) scale(.78) translate(-1.5 0)" d="M0 4V-4M0 -4L3 -6M0 -1L3 -3"/>
+<path transform="translate(62 22.5) rotate(-35.8) scale(.78) translate(-1.5 0)" d="M0 4V-4L3 -2V4"/>
+<path transform="translate(70.1 18.2) rotate(-18.5) scale(.78) translate(-1.5 0)" d="M0 4V-4M0 -2L2.5 0L0 2"/>
+<path transform="translate(79 16.9) rotate(1.8) scale(.78) translate(-1.5 0)" d="M0 4V-4L3 -2L0 0L3 4"/>
+<path transform="translate(87.7 19.7) rotate(31.5) scale(.78) translate(-1.5 0)" d="M1.5 4V-4M-1 -1.5L1.5 -4L4 -1.5"/>
+<path transform="translate(94.4 26.1) rotate(54.5) scale(.78) translate(-1.5 0)" d="M1.5 4V-4M-1 -3L1.5 -.5L4 -3"/>
+<path transform="translate(98.7 34.4) rotate(68.5) scale(.78) translate(-1.5 0)" d="M1.5 4V-4M0 1L3 -1"/>
+<path transform="translate(101.2 43.5) rotate(78.8) scale(.78) translate(-1.5 0)" d="M0 -4L3 4M3 -4L0 4"/>
+<path transform="translate(102.6 52.3) rotate(83.1) scale(.78) translate(-1.5 0)" d="M1.5 -4V4M0 -2L3 -2"/>
+<path transform="translate(103.4 61.5) rotate(87.1) scale(.78) translate(-1.5 0)" d="M0 4V-4M0 -4L3 -6M0 -1L3 -3"/>
+<path transform="translate(103.6 70.3) rotate(90.5) scale(.78) translate(-1.5 0)" d="M0 4V-4L3 -2V4"/>
+<path transform="translate(103.2 79.5) rotate(93.7) scale(.78) translate(-1.5 0)" d="M0 4V-4M0 -2L2.5 0L0 2"/>
+<path transform="translate(102.4 89) rotate(96.7) scale(.78) translate(-1.5 0)" d="M0 4V-4L3 -2L0 0L3 4"/>
+<path transform="translate(101.2 97.9) rotate(98.9) scale(.78) translate(-1.5 0)" d="M1.5 4V-4M-1 -1.5L1.5 -4L4 -1.5"/>
+</g>
+<path d="M42 120Q48 127 60 125Q70 123 78 125" fill="none" stroke="#2A2420" stroke-width="6.4"/>
+<path d="M42 120Q48 127 60 125Q70 123 78 125" fill="none" stroke="#A8382B" stroke-width="3.4"/>
+<g transform="translate(96 120) rotate(108.4)">
+<path d="M-2 -6.5Q9 -8 16 0Q9 8 -2 6.5Z" fill="#A8382B" stroke="#2A2420" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="7.5" cy="-2" r="1.4" fill="#2A2420"/>
+</g>
+<g fill="none" stroke-linecap="round">
+<path d="M58 65H84M58 79H84M64 59V85M78 59V85M58 65A4.47 4.47 0 1 1 64 59M78 59A4.47 4.47 0 1 1 84 65M84 79A4.47 4.47 0 1 1 78 85M64 85A4.47 4.47 0 1 1 58 79" stroke="#2A2420" stroke-width="5.6"/>
+<path d="M58 65H84M58 79H84M64 59V85M78 59V85M58 65A4.47 4.47 0 1 1 64 59M78 59A4.47 4.47 0 1 1 84 65M84 79A4.47 4.47 0 1 1 78 85M64 85A4.47 4.47 0 1 1 58 79" stroke="#A8382B" stroke-width="3"/>
+<path d="M64 65L66.5 65M78 79L75.5 79" stroke="#2A2420" stroke-width="5.6" stroke-linecap="butt"/>
+</g>
+<path d="M58 48L54 56M90 98L86 108M60 98L56 104M88 44L92 50" stroke="#2E2A26" stroke-width=".9" stroke-opacity=".6"/>
+<path d="M34 126Q28 98 30 70Q32 38 48 20Q62 4 80 6Q100 9 108 32Q116 60 112 94Q110 112 106 126Q70 130 34 126Z" fill="none" stroke="#2A2622" stroke-width="1.6"/>
+</symbol>
+</defs>
+</svg>
+
+<!-- ===== 머리 ===== -->
+<div style="position:absolute;left:40px;top:16px;width:1200px;height:80px">
+<div style="font-size:12px;font-weight:700;letter-spacing:.08em;line-height:16px;color:#5E5A52">갈래 · 12-01 무기 테마</div>
+<div style="font-size:32px;font-weight:700;line-height:38px;margin-top:2px">투척 19종</div>
+<div style="font-size:14px;line-height:20px;color:#45413A;margin-top:2px">자리에서 포물선으로 던진다 — 맞은 적에서 다음 적으로 통통 튀어 옮겨 가며 터진다.</div>
+<div style="position:absolute;right:0;top:0;font-size:12px;font-weight:600;letter-spacing:.06em;color:#5E5A52">A · B · C 그림체가 서로 다르게</div>
+</div>
+
+<!-- ===== 패널 A: 팝아트 ===== -->
+<section class="pn" style="left:40px;background:#FFFBEF">
+<svg aria-hidden="true" width="384" height="748" style="position:absolute;left:0;top:0">
+<rect width="384" height="748" fill="#FFFBEF"/>
+<rect width="384" height="748" fill="url(#tA-dotBg)"/>
+<rect x="7.5" y="7.5" width="369" height="677" fill="none" stroke="#111" stroke-width="3"/>
+</svg>
+<div style="position:relative;padding:20px 20px 0">
+<div style="height:16px"><span style="display:inline-block;background:#FFD400;border:2px solid #111;padding:0 7px;font:700 11px/14px 'IBM Plex Sans KR',sans-serif;letter-spacing:.14em;color:#111;transform:translateY(-3px)">A · 팝아트 <span style="font-family:'Bangers',cursive;font-weight:400;font-size:13px;letter-spacing:.1em">POP ART</span></span></div>
+<div style="margin-top:6px;font:400 28px/32px 'Black Han Sans',sans-serif;color:#111;letter-spacing:.01em">수류탄</div>
+<div style="margin-top:6px;height:38px;font:600 13px/19px 'IBM Plex Sans KR',sans-serif;color:#1A1A1A">벤데이 점과 빨강·노랑·파랑 원색, 굵은 검은 선. 하이라이트는 검은 테를 두른 흰 조각.</div>
+<svg role="img" aria-label="파쇄 수류탄" width="344" height="232" viewBox="0 0 344 232" style="display:block;margin-top:10px">
+<rect width="344" height="232" fill="#FFFFFF"/>
+<rect width="344" height="232" fill="url(#tA-dotPink)"/>
+<path d="M0 232L120 0H150L30 232Z" fill="#FFFFFF" opacity=".55"/>
+<use href="#tA-frag" x="66" y="4" width="200" height="224"/>
+<rect x="1.75" y="1.75" width="340.5" height="228.5" fill="none" stroke="#111" stroke-width="3.5"/>
+</svg>
+<div style="margin-top:6px;font:700 13px/18px 'IBM Plex Sans KR',sans-serif;color:#111">파쇄 수류탄 — 안전핀이 막 뽑혀 날아간 순간</div>
+<div style="margin-top:12px;display:flex;gap:16px">
+<div style="width:164px">
+<svg role="img" aria-label="집속 수류탄" width="164" height="132" viewBox="0 0 164 132" style="display:block">
+<rect width="164" height="132" fill="#FFFFFF"/>
+<rect width="164" height="132" fill="url(#tA-dotSky)"/>
+<use href="#tA-clus" x="28" y="6" width="108" height="120"/>
+<rect x="1.5" y="1.5" width="161" height="129" fill="none" stroke="#111" stroke-width="3"/>
+</svg>
+<div style="margin-top:5px;font:700 12px/17px 'IBM Plex Sans KR',sans-serif;color:#111">집속 수류탄 — 자탄 다발</div>
+</div>
+<div style="width:164px">
+<svg role="img" aria-label="최루탄" width="164" height="132" viewBox="0 0 164 132" style="display:block">
+<rect width="164" height="132" fill="#FFE14D"/>
+<use href="#tA-tear" x="22" y="4" width="120" height="124"/>
+<rect x="1.5" y="1.5" width="161" height="129" fill="none" stroke="#111" stroke-width="3"/>
+</svg>
+<div style="margin-top:5px;font:700 12px/17px 'IBM Plex Sans KR',sans-serif;color:#111">최루탄 — 뿜어 나오는 연기</div>
+</div>
+</div>
+<div style="margin-top:12px;display:flex;align-items:center;gap:6px">
+<span style="font:700 11px/14px 'IBM Plex Sans KR',sans-serif;color:#111;margin-right:4px">색</span>
+<span class="chip" style="background:#E2231A;box-shadow:inset 0 0 0 1.5px #111"></span><span class="chip" style="background:#FFD400;box-shadow:inset 0 0 0 1.5px #111"></span><span class="chip" style="background:#1D5BC8;box-shadow:inset 0 0 0 1.5px #111"></span><span class="chip" style="background:#111111"></span><span class="chip" style="background:#FFFFFF;box-shadow:inset 0 0 0 1.5px #111"></span>
+</div>
+<div style="margin-top:12px;font:700 11px/15px 'IBM Plex Sans KR',sans-serif;letter-spacing:.12em;color:#111">묶이는 무기</div>
+<div style="margin-top:3px;font:600 12.5px/18px 'IBM Plex Sans KR',sans-serif;color:#111">파쇄 수류탄 · 쌍 수류탄 · 집속 수류탄 · 최루탄 · 냉각탄 · 분열 폭탄</div>
+</div>
+<div class="strip"><span>게임 크기 40px</span><div style="display:flex;align-items:center;gap:14px">
+<svg role="img" aria-label="파쇄 수류탄 40px" width="33" height="40" viewBox="0 0 33 40"><use href="#tA-frag" width="33" height="40"/></svg>
+<svg role="img" aria-label="집속 수류탄 40px" width="36" height="40" viewBox="0 0 36 40"><use href="#tA-clus" width="36" height="40"/></svg>
+<svg role="img" aria-label="최루탄 40px" width="35" height="40" viewBox="0 0 35 40"><use href="#tA-tear" width="35" height="40"/></svg>
+</div></div>
+</section>
+
+<!-- ===== 패널 B: 스텐실 ===== -->
+<section class="pn" style="left:448px;background:#B3B1AA">
+<svg aria-hidden="true" width="384" height="748" style="position:absolute;left:0;top:0">
+<rect width="384" height="748" fill="#B3B1AA"/>
+<rect width="384" height="748" filter="url(#tB-conc)"/>
+<path d="M0 300.5H384" stroke="#6E6C66" stroke-width="1.2" opacity=".55"/>
+<path d="M0 302H384" stroke="#D6D4CE" stroke-width=".8" opacity=".6"/>
+<g fill="#5E5C57" opacity=".6"><circle cx="48" cy="186" r="3.2"/><circle cx="336" cy="186" r="3.2"/><circle cx="48" cy="560" r="3.2"/><circle cx="336" cy="560" r="3.2"/></g>
+<g fill="none" stroke="#DDDBD5" stroke-width=".8" opacity=".7"><circle cx="48.6" cy="186.6" r="3.6"/><circle cx="336.6" cy="186.6" r="3.6"/><circle cx="48.6" cy="560.6" r="3.6"/><circle cx="336.6" cy="560.6" r="3.6"/></g>
+</svg>
+<div style="position:relative;padding:20px 20px 0">
+<div style="font:700 11.5px/16px 'IBM Plex Sans KR',sans-serif;letter-spacing:.16em;color:#151515">B · 스텐실 그래피티 <span style="font-family:'Big Shoulders Stencil Display',sans-serif;font-weight:800;font-size:14px;letter-spacing:.12em">STENCIL</span></div>
+<svg role="img" aria-label="거리 투척" width="344" height="36" viewBox="0 0 344 36" style="display:block;margin-top:4px">
+<text x="0" y="30" font-family="'Gasoek One','Black Han Sans',sans-serif" font-size="28" fill="#141414" mask="url(#tB-mTitle)" filter="url(#tB-sprayT)">거리 투척</text>
+</svg>
+<div style="margin-top:4px;height:38px;font:600 13px/19px 'IBM Plex Sans KR',sans-serif;color:#161616">콘크리트 벽에 뿌린 두 색 스텐실. 끊긴 다리 자국, 스프레이 번짐과 흘러내림.</div>
+<svg role="img" aria-label="화염병" width="344" height="232" viewBox="0 0 344 232" style="display:block;margin-top:10px">
+<rect x="8" y="8" width="328" height="216" rx="4" fill="#D2D0C9" opacity=".75" filter="url(#tB-soft)"/>
+<use href="#tB-molo" x="66" y="3" width="213" height="226"/>
+</svg>
+<div style="margin-top:6px;font:700 13px/18px 'IBM Plex Sans KR',sans-serif;color:#141414">화염병 — 불붙은 천을 꽂은 술병</div>
+<div style="margin-top:12px;display:flex;gap:16px">
+<div style="width:164px">
+<svg role="img" aria-label="벽돌" width="164" height="132" viewBox="0 0 164 132" style="display:block">
+<rect x="6" y="6" width="152" height="120" rx="4" fill="#D2D0C9" opacity=".75" filter="url(#tB-soft)"/>
+<use href="#tB-brick" x="8" y="14" width="148" height="100"/>
+</svg>
+<div style="margin-top:5px;font:700 12px/17px 'IBM Plex Sans KR',sans-serif;color:#141414">벽돌 — 구멍 세 개 붉은 벽돌</div>
+</div>
+<div style="width:164px">
+<svg role="img" aria-label="기름통" width="164" height="132" viewBox="0 0 164 132" style="display:block">
+<rect x="6" y="6" width="152" height="120" rx="4" fill="#D2D0C9" opacity=".75" filter="url(#tB-soft)"/>
+<use href="#tB-drum" x="36" y="4" width="92" height="126"/>
+</svg>
+<div style="margin-top:5px;font:700 12px/17px 'IBM Plex Sans KR',sans-serif;color:#141414">기름통 — 인화 표지 드럼</div>
+</div>
+</div>
+<div style="margin-top:12px;display:flex;align-items:center;gap:6px">
+<span style="font:700 11px/14px 'IBM Plex Sans KR',sans-serif;color:#141414;margin-right:4px">색</span>
+<span class="chip" style="background:#161616"></span><span class="chip" style="background:#D9412B"></span><span class="chip" style="background:#B3B1AA;box-shadow:inset 0 0 0 1px #5E5C57"></span><span class="chip" style="background:#D2D0C9"></span><span class="chip" style="background:#6E6C66"></span>
+</div>
+<div style="margin-top:12px;font:700 11px/15px 'IBM Plex Sans KR',sans-serif;letter-spacing:.12em;color:#141414">묶이는 무기</div>
+<div style="margin-top:3px;font:600 12.5px/18px 'IBM Plex Sans KR',sans-serif;color:#141414">화염병 · 벽돌 · 산성 병 · 기름통 · 철판 투척 · 쇳덩이</div>
+</div>
+<div class="strip"><span>게임 크기 40px</span><div style="display:flex;align-items:center;gap:14px">
+<svg role="img" aria-label="화염병 40px" width="40" height="40" viewBox="0 0 40 40"><use href="#tB-molo" width="40" height="40"/></svg>
+<svg role="img" aria-label="벽돌 40px" width="60" height="40" viewBox="0 0 60 40"><use href="#tB-brick" width="60" height="40"/></svg>
+<svg role="img" aria-label="기름통 40px" width="29" height="40" viewBox="0 0 29 40"><use href="#tB-drum" width="29" height="40"/></svg>
+</div></div>
+</section>
+
+<!-- ===== 패널 C: 룬 목각 ===== -->
+<section class="pn" style="left:856px;background:#C49A64">
+<svg aria-hidden="true" width="384" height="748" style="position:absolute;left:0;top:0">
+<rect width="384" height="748" fill="#C79D66"/>
+<rect width="384" height="748" filter="url(#tC-grainF)" opacity=".75"/>
+<path d="M0 246.5H384M0 498.5H384" stroke="#5A3B1E" stroke-width="1.4" opacity=".7"/>
+<path d="M0 248.2H384M0 500.2H384" stroke="#EBCB98" stroke-width=".8" opacity=".7"/>
+<rect x="9" y="9" width="366" height="674" rx="3" fill="none" stroke="#4A2E14" stroke-width="1.6" opacity=".8"/>
+<rect x="10.4" y="10.4" width="366" height="674" rx="3" fill="none" stroke="#F0D3A0" stroke-width=".8" opacity=".6"/>
+</svg>
+<div style="position:relative;padding:20px 20px 0">
+<div style="font:400 12px/16px 'Song Myung',serif;letter-spacing:.2em;color:#2B1D10">C · 룬 목각 <span style="font-family:'Uncial Antiqua',serif;font-size:12px;letter-spacing:.08em">Rune-carved</span></div>
+<div style="margin-top:6px;font:400 28px/32px 'Song Myung',serif;color:#24170A;text-shadow:0 1px 0 rgba(255,236,200,.55),0 -1px 0 rgba(60,36,14,.35)">북방 전사</div>
+<div style="margin-top:6px;height:38px;font:400 13.5px/19px 'Song Myung',serif;color:#24170A">물푸레 자루와 뼈에 새긴 매듭·룬, 무두질 가죽, 두드려 편 쇠날. 홈은 붉은 안료.</div>
+<svg role="img" aria-label="수염 도끼" width="344" height="232" viewBox="0 0 344 232" style="display:block;margin-top:10px">
+<rect x="1" y="1" width="342" height="230" rx="5" fill="#A87A45"/>
+<rect x="1" y="1" width="342" height="230" rx="5" filter="url(#tC-grainF)" opacity=".7"/>
+<path d="M2 229V6Q2 2 6 2H338" fill="none" stroke="#4A2E14" stroke-width="2.4"/>
+<path d="M342 6V226Q342 230 338 230H6" fill="none" stroke="#EBCB98" stroke-width="1.6" opacity=".8"/>
+<use href="#tC-axe" x="6" y="12" width="332" height="201"/>
+</svg>
+<div style="margin-top:6px;font:400 13.5px/18px 'Song Myung',serif;color:#24170A">수염 도끼 — 날에 룬 띠, 자루에 매듭 두 마디</div>
+<div style="margin-top:12px;display:flex;gap:16px">
+<div style="width:164px">
+<svg role="img" aria-label="투척 단검" width="164" height="132" viewBox="0 0 164 132" style="display:block">
+<rect x="1" y="1" width="162" height="130" rx="4" fill="#A87A45"/>
+<rect x="1" y="1" width="162" height="130" rx="4" filter="url(#tC-grainF)" opacity=".7"/>
+<path d="M2 129V5Q2 2 5 2H160" fill="none" stroke="#4A2E14" stroke-width="2.2"/>
+<path d="M162 5V127Q162 130 159 130H5" fill="none" stroke="#EBCB98" stroke-width="1.4" opacity=".8"/>
+<use href="#tC-dagger" x="4" y="6" width="156" height="120"/>
+</svg>
+<div style="margin-top:5px;font:400 13px/17px 'Song Myung',serif;color:#24170A">투척 단검 — 뼈 손잡이 색스</div>
+</div>
+<div style="width:164px">
+<svg role="img" aria-label="룬 돌" width="164" height="132" viewBox="0 0 164 132" style="display:block">
+<rect x="1" y="1" width="162" height="130" rx="4" fill="#A87A45"/>
+<rect x="1" y="1" width="162" height="130" rx="4" filter="url(#tC-grainF)" opacity=".7"/>
+<path d="M2 129V5Q2 2 5 2H160" fill="none" stroke="#4A2E14" stroke-width="2.2"/>
+<path d="M162 5V127Q162 130 159 130H5" fill="none" stroke="#EBCB98" stroke-width="1.4" opacity=".8"/>
+<use href="#tC-stone" x="36" y="4" width="92" height="124"/>
+</svg>
+<div style="margin-top:5px;font:400 13px/17px 'Song Myung',serif;color:#24170A">석상 투척 — 뱀 띠 룬 돌</div>
+</div>
+</div>
+<div style="margin-top:12px;display:flex;align-items:center;gap:6px">
+<span style="font:400 12px/14px 'Song Myung',serif;color:#24170A;margin-right:4px">색</span>
+<span class="chip" style="background:#C08D52;box-shadow:inset 0 0 0 1px #4A2E14"></span><span class="chip" style="background:#5A3A22"></span><span class="chip" style="background:#EBDDBF"></span><span class="chip" style="background:#4C4A46"></span><span class="chip" style="background:#A8382B"></span>
+</div>
+<div style="margin-top:12px;font:400 12px/15px 'Song Myung',serif;letter-spacing:.14em;color:#24170A">묶이는 무기</div>
+<div style="margin-top:3px;font:400 13px/18px 'Song Myung',serif;color:#24170A">도끼 · 투척 단검 · 석상 투척 · 얼음 덩이</div>
+</div>
+<div class="strip"><span>게임 크기 40px</span><div style="display:flex;align-items:center;gap:14px">
+<svg role="img" aria-label="수염 도끼 40px" width="66" height="40" viewBox="0 0 66 40"><use href="#tC-axe" width="66" height="40"/></svg>
+<svg role="img" aria-label="투척 단검 40px" width="56" height="40" viewBox="0 0 56 40"><use href="#tC-dagger" width="56" height="40"/></svg>
+<svg role="img" aria-label="룬 돌 40px" width="29" height="40" viewBox="0 0 29 40"><use href="#tC-stone" width="29" height="40"/></svg>
+</div></div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

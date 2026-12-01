@@ -9,6 +9,7 @@ import type { World } from '../sim/World';
 import { Bolts, DamageNumbers, GlowCache, Particles, Rings, Shake } from './fx/effects';
 import { ExpDraw } from './expDraw';
 import { ChaosDraw } from './chaosDraw';
+import type { ThemeSet } from './themeSprites';
 import { CHAIN_COLORS, COLORS, PAIR_COLORS, chainColor, rgba, LOOK, shade } from './palette';
 import { NUMS, ZONE } from '../data/fx-area';
 import type { Zone } from '../sim/types';
@@ -59,6 +60,13 @@ export class Renderer {
   }
   set srcColors(on: boolean) {
     this.chaosFx.srcColors = on;
+  }
+  /** 무기 테마 그림 (12-01 시안 미리보기, themeSprites.ts). null 이면 지금 그림 */
+  get theme(): ThemeSet | null {
+    return this.chaosFx.theme;
+  }
+  set theme(t: ThemeSet | null) {
+    this.chaosFx.theme = t;
   }
   private particleBudget = PARTICLE_BUDGET_PER_FRAME;
   /** 네온 빼기 (palette.ts LOOK.flat). 끄면 예전 네온 */

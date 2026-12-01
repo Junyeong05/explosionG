@@ -6,3 +6,4 @@ coverage/
 autoplay-*.json
 dist-showcase/
 dist-play/
+.themes/

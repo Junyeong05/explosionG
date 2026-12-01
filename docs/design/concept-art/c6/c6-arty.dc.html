@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>포격 · 테마 셋</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&amp;family=Black+Han+Sans&amp;family=Oswald:wght@600&amp;family=Gowun+Batang:wght@400;700&amp;family=Cinzel:wght@600&amp;family=Song+Myung&amp;family=Nanum+Myeongjo:wght@400;700&amp;family=UnifrakturMaguntia&amp;display=swap">
+<style>
+body{margin:0}
+.chip{display:inline-block;width:28px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.strip{position:absolute;left:0;right:0;bottom:0;height:56px;background:#3A3B40;color:#E9E7E2;display:flex;align-items:center;justify-content:space-between;padding:0 20px;box-sizing:border-box;font:600 11px/1 'IBM Plex Sans KR',sans-serif;letter-spacing:.04em}
+</style>
+</helmet>
+<div style="width:1280px;height:900px;position:relative;overflow:hidden;background:#F3F1EC;color:#1C1B19;font-family:'IBM Plex Sans KR',sans-serif;">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <!-- ===== A: 구성주의 ===== -->
+  <filter id="aA-print" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -1.55" result="m"/>
+    <feComposite in="SourceGraphic" in2="m" operator="in"/>
+  </filter>
+  <g id="aA-spokes">
+    <rect x="-2.6" y="-34" width="5.2" height="68" fill="#161412"/>
+    <rect x="-2.6" y="-34" width="5.2" height="68" fill="#161412" transform="rotate(36)"/>
+    <rect x="-2.6" y="-34" width="5.2" height="68" fill="#161412" transform="rotate(72)"/>
+    <rect x="-2.6" y="-34" width="5.2" height="68" fill="#161412" transform="rotate(108)"/>
+    <rect x="-2.6" y="-34" width="5.2" height="68" fill="#161412" transform="rotate(144)"/>
+  </g>
+
+  <!-- ===== B: 스팀펑크 황동 ===== -->
+  <linearGradient id="aB-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5518"/><stop offset="0.14" stop-color="#FBE3A0"/><stop offset="0.3" stop-color="#E1B556"/><stop offset="0.62" stop-color="#A3732A"/><stop offset="0.86" stop-color="#5E3F10"/><stop offset="1" stop-color="#8A6424"/></linearGradient>
+  <linearGradient id="aB-brassH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6E4A14"/><stop offset="0.3" stop-color="#F3D284"/><stop offset="0.55" stop-color="#C08C36"/><stop offset="1" stop-color="#5E3F10"/></linearGradient>
+  <linearGradient id="aB-copper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A2A10"/><stop offset="0.15" stop-color="#F6BE98"/><stop offset="0.34" stop-color="#D4824F"/><stop offset="0.68" stop-color="#97482A"/><stop offset="1" stop-color="#3E180A"/></linearGradient>
+  <linearGradient id="aB-iron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#74716C"/><stop offset="0.25" stop-color="#4A4845"/><stop offset="0.7" stop-color="#262523"/><stop offset="1" stop-color="#121110"/></linearGradient>
+  <linearGradient id="aB-glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2E5A52" stop-opacity="0.85"/><stop offset="0.25" stop-color="#CFEDE2" stop-opacity="0.9"/><stop offset="0.45" stop-color="#7FB8A8" stop-opacity="0.55"/><stop offset="1" stop-color="#1F3E39" stop-opacity="0.9"/></linearGradient>
+  <linearGradient id="aB-cer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E8472"/><stop offset="0.2" stop-color="#F4EDDC"/><stop offset="0.7" stop-color="#BFB39A"/><stop offset="1" stop-color="#6E6553"/></linearGradient>
+  <linearGradient id="aB-frost" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4FAFB"/><stop offset="0.3" stop-color="#B9CFD4"/><stop offset="0.7" stop-color="#6F858C"/><stop offset="1" stop-color="#3B4A50"/></linearGradient>
+  <radialGradient id="aB-rivet" cx="0.35" cy="0.3" r="0.7"><stop offset="0" stop-color="#FFF1C4"/><stop offset="0.5" stop-color="#C79A44"/><stop offset="1" stop-color="#4E3510"/></radialGradient>
+  <radialGradient id="aB-ball" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#FAD0B2"/><stop offset="0.4" stop-color="#C8743F"/><stop offset="1" stop-color="#4A1C08"/></radialGradient>
+  <radialGradient id="aB-dial" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#FBF4E2"/><stop offset="1" stop-color="#D8C9A4"/></radialGradient>
+  <pattern id="aB-wind" width="1.8" height="4" patternUnits="userSpaceOnUse"><rect width="1.8" height="4" fill="none"/><line x1="0.9" y1="0" x2="0.9" y2="4" stroke="#4A1C08" stroke-width="0.6" opacity="0.8"/></pattern>
+  <pattern id="aB-rime" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1.4" r="0.7" fill="#fff" opacity="0.85"/><circle cx="3.4" cy="3.6" r="0.5" fill="#fff" opacity="0.7"/><circle cx="4.2" cy="0.8" r="0.35" fill="#fff" opacity="0.6"/></pattern>
+  <filter id="aB-steam" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+  <g id="aB-gauge">
+    <circle r="11" fill="url(#aB-brassH)" stroke="#2A1C08" stroke-width="0.8"/>
+    <circle r="8.4" fill="url(#aB-dial)" stroke="#5E3F10" stroke-width="0.6"/>
+    <circle r="6.6" fill="none" stroke="#2A1C08" stroke-width="1.6" stroke-dasharray="0.5 2.96" transform="rotate(135)"/>
+    <path d="M4.6,-4.6 A6.6,6.6 0 0 1 6.4,1.6" fill="none" stroke="#B3261E" stroke-width="1.6"/>
+    <path d="M0,0 L-4.8,-3.4" stroke="#1A1208" stroke-width="1" stroke-linecap="round"/>
+    <circle r="1.3" fill="#1A1208"/>
+    <path d="M-5.4,-4 A7,7 0 0 1 1,-7" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.8"/>
+  </g>
+
+  <!-- ===== C: 채식 사본 ===== -->
+  <filter id="aC-ink" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <linearGradient id="aC-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6DE8A"/><stop offset="0.35" stop-color="#D9AE45"/><stop offset="0.55" stop-color="#F3D47A"/><stop offset="1" stop-color="#A97A22"/></linearGradient>
+</defs>
+
+<!-- ============ A 큰: 곡사포 ============ -->
+<symbol id="aA-hero" viewBox="0 0 300 224">
+<g filter="url(#aA-print)">
+  <!-- 가신 -->
+  <path d="M150,160 L164,180 L26,216 L12,206 Z" fill="#161412"/>
+  <path d="M146,172 L20,208" stroke="#EDE3CC" stroke-width="2.2"/>
+  <path d="M4,198 L20,193 L25,220 L9,223 Z" fill="#C8281E"/>
+  <!-- 포신 -->
+  <g transform="translate(150,122) rotate(-40)">
+    <rect x="-50" y="-13" width="128" height="26" fill="#161412"/>
+    <rect x="-36" y="-22" width="120" height="8" fill="#161412"/>
+    <path d="M-36,-14 L84,-14" stroke="#EDE3CC" stroke-width="1.6"/>
+    <path d="M-20,-7 L156,-5.4 L156,5.4 L-20,7 Z" fill="#161412"/>
+    <path d="M-16,-3 L150,-2.2" stroke="#EDE3CC" stroke-width="2"/>
+    <rect x="138" y="-7" width="10" height="14" fill="#C8281E"/>
+    <rect x="40" y="-14" width="14" height="28" fill="#C8281E"/>
+    <rect x="150" y="-9.5" width="24" height="19" fill="#161412"/>
+    <rect x="155" y="-9.5" width="3.4" height="19" fill="#EDE3CC"/>
+    <rect x="163" y="-9.5" width="3.4" height="19" fill="#EDE3CC"/>
+    <rect x="-62" y="-11" width="14" height="22" fill="#161412"/>
+    <rect x="-60" y="-3" width="10" height="6" fill="#C8281E"/>
+    <path d="M-8,13 L60,13" stroke="#EDE3CC" stroke-width="1.6"/>
+  </g>
+  <!-- 고각 톱니호 -->
+  <path d="M146.2,147.7 A26,26 0 0 1 124.4,117.6" fill="none" stroke="#161412" stroke-width="7" stroke-dasharray="2.6 2"/>
+  <!-- 바퀴 -->
+  <circle cx="150" cy="176" r="41" fill="none" stroke="#161412" stroke-width="9"/>
+  <circle cx="150" cy="176" r="34.4" fill="none" stroke="#C8281E" stroke-width="2.6"/>
+  <use href="#aA-spokes" transform="translate(150,176)"/>
+  <circle cx="150" cy="176" r="11" fill="#C8281E"/>
+  <circle cx="150" cy="176" r="5" fill="#161412"/>
+  <circle cx="150" cy="176" r="2" fill="#EDE3CC"/>
+  <path d="M118,150 A41,41 0 0 1 150,135" fill="none" stroke="#EDE3CC" stroke-width="1.8"/>
+  <!-- 포이 -->
+  <circle cx="150" cy="122" r="10" fill="#EDE3CC" stroke="#161412" stroke-width="3.4"/>
+  <circle cx="150" cy="122" r="3.6" fill="#C8281E"/>
+</g>
+</symbol>
+
+<!-- ============ A 작은: 대공포 ============ -->
+<symbol id="aA-s1" viewBox="0 -6 160 142">
+<g filter="url(#aA-print)">
+  <g transform="translate(80,84) rotate(-64)">
+    <rect x="-18" y="-16" width="52" height="32" fill="#161412"/>
+    <rect x="0" y="-12" width="80" height="6" fill="#C8281E"/>
+    <rect x="0" y="6" width="80" height="6" fill="#C8281E"/>
+    <rect x="76" y="-13.6" width="14" height="9" fill="#161412"/>
+    <rect x="76" y="4.6" width="14" height="9" fill="#161412"/>
+    <rect x="2" y="-27" width="24" height="10" fill="#161412"/>
+    <path d="M6,-24 L22,-24 M6,-20 L22,-20" stroke="#EDE3CC" stroke-width="1.4"/>
+    <circle cx="48" cy="-30" r="8" fill="none" stroke="#161412" stroke-width="2.4"/>
+    <path d="M40,-30 L56,-30 M48,-38 L48,-22" stroke="#161412" stroke-width="1.4"/>
+    <rect x="44" y="-22" width="3" height="10" fill="#161412"/>
+  </g>
+  <path d="M64,94 L96,94 L92,72 L68,72 Z" fill="#161412"/>
+  <rect x="52" y="94" width="56" height="7" fill="#C8281E"/>
+  <path d="M64,101 L96,101 L100,122 L60,122 Z" fill="#161412"/>
+  <path d="M34,84 L52,84 L52,89 L34,89 Z" fill="#161412"/>
+  <path d="M42,89 L46,89 L58,104 L54,104 Z" fill="#161412"/>
+  <rect x="6" y="122" width="148" height="8" fill="#161412"/>
+  <path d="M2,130 L20,130 L17,136 L5,136 Z M140,130 L158,130 L155,136 L143,136 Z" fill="#C8281E"/>
+  <path d="M14,125.6 L146,125.6" stroke="#EDE3CC" stroke-width="1.4"/>
+</g>
+</symbol>
+
+<!-- ============ A 작은: 박격포 ============ -->
+<symbol id="aA-s2" viewBox="0 0 160 136">
+<g filter="url(#aA-print)">
+  <path d="M77,61 L97,130 L102.6,129 L82.4,59 Z" fill="#161412"/>
+  <path d="M80,60 L124,125 L129,122 L85.6,57 Z" fill="#161412"/>
+  <rect x="93" y="128" width="14" height="5" fill="#C8281E"/>
+  <rect x="120" y="121" width="14" height="5" fill="#C8281E" transform="rotate(-30 127 123.5)"/>
+  <rect x="86" y="94" width="24" height="5" fill="#C8281E"/>
+  <path d="M84,64 L98,95" stroke="#161412" stroke-width="2.6"/>
+  <circle cx="98" cy="96.5" r="3.4" fill="#161412"/>
+  <g transform="translate(44,116) rotate(-58)">
+    <rect x="0" y="-8" width="116" height="16" fill="#161412"/>
+    <rect x="110" y="-10" width="10" height="20" fill="#161412"/>
+    <rect x="60" y="-11" width="14" height="22" fill="#C8281E"/>
+    <path d="M8,-3 L56,-3" stroke="#EDE3CC" stroke-width="1.8"/>
+    <circle cx="-2" cy="0" r="7" fill="#161412"/>
+  </g>
+  <path d="M10,122 L76,112 L80,124 L14,134 Z" fill="#161412"/>
+  <path d="M16,126 L74,117" stroke="#C8281E" stroke-width="2.6"/>
+  <rect x="68" y="44" width="14" height="10" fill="#C8281E"/>
+  <rect x="64" y="46" width="5" height="6" fill="#161412"/>
+</g>
+</symbol>
+
+<!-- ============ B 큰: 전기포 ============ -->
+<symbol id="aB-hero" viewBox="0 0 338 222">
+  <!-- 김 -->
+  <g filter="url(#aB-steam)" fill="#F4EEE2">
+    <ellipse cx="66" cy="44" rx="10" ry="7" opacity="0.55"/>
+    <ellipse cx="58" cy="30" rx="13" ry="9" opacity="0.4"/>
+    <ellipse cx="68" cy="14" rx="15" ry="9" opacity="0.25"/>
+  </g>
+  <!-- 가신 -->
+  <path d="M108,160 L126,178 L26,214 L14,205 Z" fill="url(#aB-iron)" stroke="#0E0D0C" stroke-width="0.8"/>
+  <path d="M112,166 L22,206" stroke="#8A8580" stroke-width="0.8" opacity="0.7"/>
+  <circle cx="96" cy="176" r="2" fill="url(#aB-rivet)"/><circle cx="76" cy="184" r="2" fill="url(#aB-rivet)"/><circle cx="56" cy="191" r="2" fill="url(#aB-rivet)"/><circle cx="36" cy="198" r="2" fill="url(#aB-rivet)"/>
+  <path d="M10,200 L22,196 L28,214 L14,218 Z" fill="url(#aB-brass)" stroke="#2A1C08" stroke-width="0.7"/>
+  <!-- 포가 -->
+  <path d="M90,144 L156,130 L152,158 L100,166 Z" fill="url(#aB-iron)" stroke="#0E0D0C" stroke-width="0.8"/>
+  <circle cx="102" cy="150" r="2" fill="url(#aB-rivet)"/><circle cx="146" cy="140" r="2" fill="url(#aB-rivet)"/><circle cx="106" cy="160" r="2" fill="url(#aB-rivet)"/><circle cx="146" cy="152" r="2" fill="url(#aB-rivet)"/>
+  <!-- 포신 -->
+  <g transform="translate(124,124) rotate(-12)">
+    <!-- 유리관 -->
+    <g>
+      <rect x="-71" y="-64" width="12" height="42" fill="url(#aB-glass)" stroke="#1A2E2A" stroke-width="0.8"/>
+      <path d="M-65,-58 l3,3 l-6,3 l6,3 l-6,3 l6,3 l-6,3 l6,3 l-6,3 l3,3" fill="none" stroke="#D4824F" stroke-width="0.9"/>
+      <rect x="-68.6" y="-62" width="2" height="38" fill="#fff" opacity="0.6"/>
+      <rect x="-73" y="-70" width="16" height="7" rx="1.4" fill="url(#aB-brass)" stroke="#2A1C08" stroke-width="0.7"/>
+      <rect x="-73" y="-25" width="16" height="5" fill="url(#aB-brass)" stroke="#2A1C08" stroke-width="0.7"/>
+      <rect x="-41" y="-64" width="12" height="42" fill="url(#aB-glass)" stroke="#1A2E2A" stroke-width="0.8"/>
+      <path d="M-35,-58 l3,3 l-6,3 l6,3 l-6,3 l6,3 l-6,3 l6,3 l-6,3 l3,3" fill="none" stroke="#D4824F" stroke-width="0.9"/>
+      <rect x="-38.6" y="-62" width="2" height="38" fill="#fff" opacity="0.6"/>
+      <rect x="-43" y="-70" width="16" height="7" rx="1.4" fill="url(#aB-brass)" stroke="#2A1C08" stroke-width="0.7"/>
+      <rect x="-43" y="-25" width="16" height="5" fill="url(#aB-brass)" stroke="#2A1C08" stroke-width="0.7"/>
+      <circle cx="-65" cy="-72" r="2.6" fill="url(#aB-ball)"/><circle cx="-35" cy="-72" r="2.6" fill="url(#aB-ball)"/>
+    </g>
+    <!-- 약실 -->
+    <rect x="-80" y="-24" width="58" height="48" rx="5" fill="url(#aB-brass)" stroke="#2A1C08" stroke-width="1"/>
+    <rect x="-90" y="-19" width="11" height="38" rx="2" fill="url(#aB-copper)" stroke="#2A1C08" stroke-width="0.9"/>
+    <circle cx="-93" cy="0" r="6" fill="url(#aB-iron)" stroke="#0E0D0C" stroke-width="0.8"/>
+    <path d="M-78,-24 L-78,24 M-24,-24 L-24,24" stroke="#5E3F10" stroke-width="1"/>
+    <circle cx="-75" cy="-17" r="1.8" fill="url(#aB-rivet)"/><circle cx="-75" cy="-6" r="1.8" fill="url(#aB-rivet)"/><circle cx="-75" cy="6" r="1.8" fill="url(#aB-rivet)"/><circle cx="-75" cy="17" r="1.8" fill="url(#aB-rivet)"/>
+    <circle cx="-27" cy="-17" r="1.8" fill="url(#aB-rivet)"/><circle cx="-27" cy="-6" r="1.8" fill="url(#aB-rivet)"/><circle cx="-27" cy="6" r="1.8" fill="url(#aB-rivet)"/><circle cx="-27" cy="17" r="1.8" fill="url(#aB-rivet)"/>
+    <use href="#aB-gauge" transform="translate(-50,4)"/>
+    <!-- 김 밸브 -->
+    <rect x="-58" y="-31" width="5" height="8" fill="url(#aB-iron)"/>
+    <!-- 몸통 -->
+    <path d="M-22,-15 L190,-11 L190,11 L-22,15 Z" fill="url(#aB-brass)" stroke="#2A1C08" stroke-width="1"/>
+    <!-- 코일 -->
+    <g stroke="#2A1C08" stroke-width="0.8">
+      <rect x="2" y="-21" width="3" height="42" fill="url(#aB-iron)"/><rect x="5" y="-20" width="18" height="40" fill="url(#aB-copper)"/><rect x="5" y="-20" width="18" height="40" fill="url(#aB-wind)" stroke="none"/><rect x="23" y="-21" width="3" height="42" fill="url(#aB-iron)"/>
+      <rect x="38" y="-20.4" width="3" height="40.8" fill="url(#aB-iron)"/><rect x="41" y="-19.4" width="18" height="38.8" fill="url(#aB-copper)"/><rect x="41" y="-19.4" width="18" height="38.8" fill="url(#aB-wind)" stroke="none"/><rect x="59" y="-20.4" width="3" height="40.8" fill="url(#aB-iron)"/>
+      <rect x="74" y="-19.8" width="3" height="39.6" fill="url(#aB-iron)"/><rect x="77" y="-18.8" width="18" height="37.6" fill="url(#aB-copper)"/><rect x="77" y="-18.8" width="18" height="37.6" fill="url(#aB-wind)" stroke="none"/><rect x="95" y="-19.8" width="3" height="39.6" fill="url(#aB-iron)"/>
+      <rect x="110" y="-19.2" width="3" height="38.4" fill="url(#aB-iron)"/><rect x="113" y="-18.2" width="18" height="36.4" fill="url(#aB-copper)"/><rect x="113" y="-18.2" width="18" height="36.4" fill="url(#aB-wind)" stroke="none"/><rect x="131" y="-19.2" width="3" height="38.4" fill="url(#aB-iron)"/>
+    </g>
+    <!-- 애자 · 포구 -->
+    <rect x="150" y="-14" width="6" height="28" rx="2" fill="url(#aB-cer)" stroke="#3A3428" stroke-width="0.7"/>
+    <rect x="160" y="-15" width="6" height="30" rx="2" fill="url(#aB-cer)" stroke="#3A3428" stroke-width="0.7"/>
+    <rect x="170" y="-16" width="6" height="32" rx="2" fill="url(#aB-cer)" stroke="#3A3428" stroke-width="0.7"/>
+    <path d="M186,-13 L200,-20 L205,-20 L205,20 L200,20 L186,13 Z" fill="url(#aB-copper)" stroke="#2A1C08" stroke-width="0.9"/>
+    <circle cx="210" cy="0" r="4.6" fill="url(#aB-ball)" stroke="#2A1C08" stroke-width="0.6"/>
+    <path d="M-22,-12.6 L188,-9" stroke="#FFF2C8" stroke-width="0.9" opacity="0.7"/>
+    <!-- 전선 -->
+    <path d="M-35,-72 C-12,-88 10,-50 13,-22" fill="none" stroke="#1A1208" stroke-width="1.4"/>
+    <path d="M-65,-72 C-50,-96 40,-80 49,-21" fill="none" stroke="#1A1208" stroke-width="1.4"/>
+  </g>
+  <!-- 바퀴 -->
+  <g transform="translate(118,174)">
+    <circle r="40" fill="none" stroke="#1C1B1A" stroke-width="7"/>
+    <path d="M-30,-26 A40,40 0 0 1 20,-35" fill="none" stroke="#77736D" stroke-width="1.4"/>
+    <circle r="34.6" fill="none" stroke="#B98B38" stroke-width="5"/>
+    <circle r="34.6" fill="none" stroke="#F0CF7E" stroke-width="1" opacity="0.8" stroke-dasharray="20 30"/>
+    <g stroke="#A97C2E" stroke-width="3.4">
+      <path d="M0,-32 L0,32"/><path d="M0,-32 L0,32" transform="rotate(30)"/><path d="M0,-32 L0,32" transform="rotate(60)"/>
+      <path d="M0,-32 L0,32" transform="rotate(90)"/><path d="M0,-32 L0,32" transform="rotate(120)"/><path d="M0,-32 L0,32" transform="rotate(150)"/>
+    </g>
+    <g stroke="#F3D284" stroke-width="0.9" opacity="0.8">
+      <path d="M-0.8,-32 L-0.8,32"/><path d="M-0.8,-32 L-0.8,32" transform="rotate(30)"/><path d="M-0.8,-32 L-0.8,32" transform="rotate(60)"/>
+      <path d="M-0.8,-32 L-0.8,32" transform="rotate(90)"/><path d="M-0.8,-32 L-0.8,32" transform="rotate(120)"/><path d="M-0.8,-32 L-0.8,32" transform="rotate(150)"/>
+    </g>
+    <circle r="11" fill="url(#aB-rivet)" stroke="#2A1C08" stroke-width="0.8"/>
+    <circle r="7.4" fill="none" stroke="#3E2808" stroke-width="1.6" stroke-dasharray="0.8 3.1"/>
+    <circle r="4" fill="url(#aB-iron)"/>
+  </g>
+</symbol>
+
+<!-- ============ B 작은: 냉각포 ============ -->
+<symbol id="aB-s1" viewBox="0 6 164 126">
+  <path d="M54,128 L106,128 L98,104 L62,104 Z" fill="url(#aB-iron)" stroke="#0E0D0C" stroke-width="0.8"/>
+  <rect x="56" y="98" width="48" height="7" rx="2" fill="url(#aB-brass)" stroke="#2A1C08" stroke-width="0.7"/>
+  <path d="M66,98 L70,76 L76,76 L74,98 Z M86,98 L84,76 L90,76 L94,98 Z" fill="url(#aB-brassH)" stroke="#2A1C08" stroke-width="0.7"/>
+  <g transform="translate(80,74) rotate(-14)">
+    <path d="M-34,6 C-34,22 -10,24 4,18" fill="none" stroke="#5E2B10" stroke-width="4.2"/>
+    <path d="M-34,6 C-34,22 -10,24 4,18" fill="none" stroke="#D4824F" stroke-width="2.4"/>
+    <path d="M-34,6 C-34,22 -10,24 4,18" fill="none" stroke="url(#aB-rime)" stroke-width="4"/>
+    <circle cx="-40" cy="0" r="20" fill="url(#aB-ball)" stroke="#2A1C08" stroke-width="0.9"/>
+    <circle cx="-40" cy="0" r="20" fill="url(#aB-rime)" opacity="0.7"/>
+    <path d="M-58,-6 C-56,-14 -48,-19 -40,-20" fill="none" stroke="#fff" stroke-width="1.6" opacity="0.6"/>
+    <use href="#aB-gauge" transform="translate(-42,2) scale(0.72)"/>
+    <path d="M-20,-9 L84,-7 L84,7 L-20,9 Z" fill="url(#aB-brass)" stroke="#2A1C08" stroke-width="0.9"/>
+    <g stroke="#2A3A40" stroke-width="0.6">
+      <rect x="2" y="-22" width="3" height="44" fill="url(#aB-frost)"/><rect x="10" y="-22" width="3" height="44" fill="url(#aB-frost)"/><rect x="18" y="-22" width="3" height="44" fill="url(#aB-frost)"/>
+      <rect x="26" y="-22" width="3" height="44" fill="url(#aB-frost)"/><rect x="34" y="-22" width="3" height="44" fill="url(#aB-frost)"/><rect x="42" y="-22" width="3" height="44" fill="url(#aB-frost)"/>
+      <rect x="50" y="-22" width="3" height="44" fill="url(#aB-frost)"/><rect x="58" y="-22" width="3" height="44" fill="url(#aB-frost)"/>
+    </g>
+    <rect x="0" y="-24" width="64" height="3" fill="url(#aB-brass)" stroke="#2A1C08" stroke-width="0.6"/>
+    <rect x="0" y="21" width="64" height="3" fill="url(#aB-brass)" stroke="#2A1C08" stroke-width="0.6"/>
+    <rect x="0" y="-22" width="62" height="44" fill="url(#aB-rime)"/>
+    <path d="M0,-24.6 L64,-24.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="78" y="-11" width="8" height="22" rx="1.4" fill="url(#aB-iron)" stroke="#0E0D0C" stroke-width="0.7"/>
+    <path d="M86,-9 L96,-12 L96,12 L86,9 Z" fill="url(#aB-frost)" stroke="#2A3A40" stroke-width="0.8"/>
+    <path d="M70,7.6 L72,16 L74,8 M76,8 L77.6,14 L79,8 M90,10 L91,17 L92.6,10" fill="#F4FAFB" stroke="#9FB6BD" stroke-width="0.5"/>
+    <path d="M-18,-6.6 L82,-5" stroke="#FFF2C8" stroke-width="0.8" opacity="0.7"/>
+  </g>
+</symbol>
+
+<!-- ============ B 작은: 소이포 ============ -->
+<symbol id="aB-s2" viewBox="0 10 164 122">
+  <path d="M30,96 L118,88 L120,98 L34,106 Z" fill="url(#aB-iron)" stroke="#0E0D0C" stroke-width="0.8"/>
+  <path d="M30,100 L6,122 L12,126 L36,104 Z" fill="url(#aB-iron)" stroke="#0E0D0C" stroke-width="0.8"/>
+  <!-- 연료통 -->
+  <rect x="16" y="50" width="56" height="34" rx="16" fill="url(#aB-copper)" stroke="#2A1C08" stroke-width="0.9"/>
+  <rect x="28" y="48" width="5" height="38" fill="url(#aB-brass)" stroke="#2A1C08" stroke-width="0.6"/>
+  <rect x="56" y="48" width="5" height="38" fill="url(#aB-brass)" stroke="#2A1C08" stroke-width="0.6"/>
+  <circle cx="30.5" cy="56" r="1.4" fill="url(#aB-rivet)"/><circle cx="30.5" cy="78" r="1.4" fill="url(#aB-rivet)"/><circle cx="58.5" cy="56" r="1.4" fill="url(#aB-rivet)"/><circle cx="58.5" cy="78" r="1.4" fill="url(#aB-rivet)"/>
+  <rect x="40" y="38" width="5" height="12" fill="url(#aB-iron)"/>
+  <use href="#aB-gauge" transform="translate(42.5,32) scale(0.8)"/>
+  <path d="M60,84 C66,96 82,94 90,82" fill="none" stroke="#5E2B10" stroke-width="4"/>
+  <path d="M60,84 C66,96 82,94 90,82" fill="none" stroke="#D4824F" stroke-width="2.2"/>
+  <!-- 포신 -->
+  <path d="M68,58 L134,48 C140,46 146,40 150,38 L152,38 L156,78 L152,78 C146,74 140,70 136,70 L70,78 Z" fill="url(#aB-brass)" stroke="#2A1C08" stroke-width="0.9"/>
+  <path d="M86,55 L86,76 M106,52 L106,73 M124,49.6 L124,71" stroke="#3E2808" stroke-width="3.4"/>
+  <path d="M86,55 L86,76 M106,52 L106,73 M124,49.6 L124,71" stroke="#C79A44" stroke-width="1.4"/>
+  <ellipse cx="154" cy="58" rx="4" ry="20" fill="#1A1208" stroke="#2A1C08" stroke-width="0.8" transform="rotate(-6 154 58)"/>
+  <ellipse cx="154" cy="58" rx="1.8" ry="12" fill="#5A2A0E" transform="rotate(-6 154 58)"/>
+  <path d="M70,60 L134,51 C140,49 146,43 150,40.6" fill="none" stroke="#FFF2C8" stroke-width="0.9" opacity="0.75"/>
+  <!-- 점화 노즐과 불씨 -->
+  <path d="M120,72 L150,76 L150,80 L120,77 Z" fill="url(#aB-iron)" stroke="#0E0D0C" stroke-width="0.6"/>
+  <path d="M150,78 C156,72 158,80 164,74 C162,82 156,86 150,82 Z" fill="#E0662A" stroke="#7A2A0C" stroke-width="0.6"/>
+  <path d="M151,79 C154,76 156,80 159,78 C157,82 154,83 151,81 Z" fill="#F6C24A"/>
+  <!-- 바퀴 -->
+  <g transform="translate(62,104)">
+    <circle r="22" fill="none" stroke="#1C1B1A" stroke-width="4.6"/>
+    <circle r="18.4" fill="none" stroke="#B98B38" stroke-width="3"/>
+    <g stroke="#A97C2E" stroke-width="2.4">
+      <path d="M0,-17 L0,17"/><path d="M0,-17 L0,17" transform="rotate(45)"/><path d="M0,-17 L0,17" transform="rotate(90)"/><path d="M0,-17 L0,17" transform="rotate(135)"/>
+    </g>
+    <circle r="5.6" fill="url(#aB-rivet)" stroke="#2A1C08" stroke-width="0.6"/>
+  </g>
+</symbol>
+
+<!-- ============ C 큰: 투석기 ============ -->
+<symbol id="aC-hero" viewBox="0 18 300 208">
+<g stroke="#4A2C17" stroke-linejoin="round" stroke-linecap="round" filter="url(#aC-ink)">
+  <!-- 감개 바퀴 줄 -->
+  <path d="M110,184 L64,140" fill="none" stroke-width="3"/>
+  <path d="M110,184 L64,140" fill="none" stroke="#E8D6A8" stroke-width="1.4"/>
+  <!-- 받침 -->
+  <path d="M22,200 L278,200 L278,212 L22,212 Z" fill="#B5813F" stroke-width="1.4"/>
+  <path d="M24,209 L276,209" fill="none" stroke="#7A4E22" stroke-width="1.6"/>
+  <path d="M22,198 L36,198 L36,214 L22,214 Z M264,198 L278,198 L278,214 L264,214 Z" fill="#D2432A" stroke-width="1.2"/>
+  <path d="M70,212 L88,212 L88,220 L70,220 Z M190,212 L208,212 L208,220 L190,220 Z" fill="#3F7A3A" stroke-width="1.1"/>
+  <!-- A 틀 -->
+  <path d="M74,200 L88,200 L148,72 L138,72 Z" fill="#B5813F" stroke-width="1.4"/>
+  <path d="M84,200 L88,200 L148,72 L145,72 Z" fill="#7A4E22" stroke="none"/>
+  <path d="M198,200 L212,200 L152,72 L142,72 Z" fill="#B5813F" stroke-width="1.4"/>
+  <path d="M208,200 L212,200 L152,72 L149,72 Z" fill="#7A4E22" stroke="none"/>
+  <path d="M98,148 L188,148 L190,157 L96,157 Z" fill="#B5813F" stroke-width="1.3"/>
+  <path d="M96,154 L190,154" fill="none" stroke="#7A4E22" stroke-width="1.4"/>
+  <circle cx="104" cy="152.6" r="1.8" fill="#E7C15A" stroke-width="0.6"/><circle cx="182" cy="152.6" r="1.8" fill="#E7C15A" stroke-width="0.6"/>
+  <!-- 감개 -->
+  <circle cx="110" cy="184" r="13" fill="none" stroke="#3F7A3A" stroke-width="3.4"/>
+  <circle cx="110" cy="184" r="13" fill="none" stroke-width="0.8"/>
+  <path d="M97,184 L123,184 M110,171 L110,197 M100.8,174.8 L119.2,193.2 M119.2,174.8 L100.8,193.2" fill="none" stroke="#7A4E22" stroke-width="1.6"/>
+  <circle cx="110" cy="184" r="3.4" fill="#E7C15A" stroke-width="0.8"/>
+  <!-- 팔 -->
+  <path d="M171.3,34.8 L180.7,45.2 L38.4,170.6 L33.6,165.4 Z" fill="#B5813F" stroke-width="1.5"/>
+  <path d="M177.6,41.8 L180.7,45.2 L38.4,170.6 L36.8,168.8 Z" fill="#7A4E22" stroke="none"/>
+  <path d="M148,60 L154,66.4 M118,86.4 L124,92.8 M88,113 L93,118.6 M60,138 L64.4,142.8" fill="none" stroke="#23409A" stroke-width="2.6"/>
+  <!-- 줄 주머니 -->
+  <path d="M36,168 C44,184 56,192 72,193 M36,168 C50,178 72,184 92,191" fill="none" stroke-width="3.4"/>
+  <path d="M36,168 C44,184 56,192 72,193 M36,168 C50,178 72,184 92,191" fill="none" stroke="#E8D6A8" stroke-width="1.6"/>
+  <path d="M70,190 C76,198 88,198 94,190 L92,196 C86,202 76,202 72,196 Z" fill="#D2432A" stroke-width="1"/>
+  <circle cx="82" cy="188" r="8.6" fill="#8E95A8" stroke-width="1.2"/>
+  <path d="M77,184 C79,182 82,181.6 84,182.4" fill="none" stroke="#F4EEDC" stroke-width="1.4"/>
+  <!-- 평형추 -->
+  <path d="M170,40 L162,58 M182,40 L190,58" fill="none" stroke-width="1.6"/>
+  <path d="M154,56 L198,56 L194,104 L158,104 Z" fill="#D2432A" stroke-width="1.4"/>
+  <path d="M156,70 L196.6,70 L196,76 L156.6,76 Z M157.6,88 L195,88 L194.6,94 L158,94 Z" fill="#23409A" stroke-width="1"/>
+  <path d="M168,57 L168,103 M184,57 L184,103" fill="none" stroke="#9A2A18" stroke-width="0.9"/>
+  <circle cx="161" cy="73" r="1.4" fill="#E7C15A" stroke="none"/><circle cx="176" cy="73" r="1.4" fill="#E7C15A" stroke="none"/><circle cx="191" cy="73" r="1.4" fill="#E7C15A" stroke="none"/>
+  <circle cx="162" cy="91" r="1.4" fill="#E7C15A" stroke="none"/><circle cx="176" cy="91" r="1.4" fill="#E7C15A" stroke="none"/><circle cx="190" cy="91" r="1.4" fill="#E7C15A" stroke="none"/>
+  <path d="M152,52 L200,52 L198,58 L154,58 Z" fill="#3F7A3A" stroke-width="1.1"/>
+  <circle cx="176" cy="40" r="4" fill="#E7C15A" stroke-width="1"/>
+  <!-- 굴대 -->
+  <circle cx="143" cy="70" r="7" fill="#E7C15A" stroke-width="1.3"/>
+  <circle cx="143" cy="70" r="2.4" fill="#4A2C17" stroke="none"/>
+</g>
+</symbol>
+
+<!-- ============ C 작은: 대포 (봄바드) ============ -->
+<symbol id="aC-s1" viewBox="0 30 164 90">
+<g stroke="#4A2C17" stroke-linejoin="round" stroke-linecap="round" filter="url(#aC-ink)">
+  <path d="M8,94 L150,82 L154,98 L12,110 Z" fill="#B5813F" stroke-width="1.3"/>
+  <path d="M10,104 L152,92" fill="none" stroke="#7A4E22" stroke-width="1.4"/>
+  <path d="M6,92 L16,91 L20,111 L10,112 Z" fill="#D2432A" stroke-width="1"/>
+  <path d="M118,86 L140,84 L134,108 L124,108 Z" fill="#3F7A3A" stroke-width="1.1"/>
+  <g transform="translate(18,74) rotate(-5)">
+    <path d="M0,-13 L42,-13 L42,13 L0,13 C-4,13 -6,6 -6,0 C-6,-6 -4,-13 0,-13 Z" fill="#5B6FA8" stroke-width="1.3"/>
+    <path d="M40,-21 L136,-21 L136,21 L40,21 Z" fill="#5B6FA8" stroke-width="1.4"/>
+    <path d="M42,-16 L134,-16" fill="none" stroke="#DCE3F2" stroke-width="2"/>
+    <path d="M2,-9 L40,-9" fill="none" stroke="#DCE3F2" stroke-width="1.4"/>
+    <path d="M40,12 L136,12 L136,21 L40,21 Z M0,7 L42,7 L42,13 L0,13 Z" fill="#23409A" stroke="none"/>
+    <g fill="#E7C15A" stroke-width="0.9">
+      <rect x="10" y="-15" width="5" height="30"/><rect x="26" y="-15" width="5" height="30"/>
+      <rect x="44" y="-23" width="5" height="46"/><rect x="62" y="-23" width="5" height="46"/><rect x="80" y="-23" width="5" height="46"/><rect x="98" y="-23" width="5" height="46"/><rect x="116" y="-23" width="5" height="46"/>
+      <rect x="130" y="-24" width="7" height="48"/>
+    </g>
+    <circle cx="74" cy="-26" r="4" fill="none" stroke="#E7C15A" stroke-width="2"/>
+    <circle cx="74" cy="-26" r="4" fill="none" stroke-width="0.6"/>
+    <ellipse cx="137" cy="0" rx="6" ry="24" fill="#5B6FA8" stroke-width="1.3"/>
+    <ellipse cx="138" cy="0" rx="4" ry="16" fill="#1E1A26" stroke-width="1"/>
+  </g>
+  <path d="M60,96 C58,84 60,62 64,52 M70,95 C68,84 70,62 74,51" fill="none" stroke="#7A4E22" stroke-width="1.6"/>
+</g>
+</symbol>
+
+<!-- ============ C 작은: 산탄포 ============ -->
+<symbol id="aC-s2" viewBox="0 8 164 116">
+<g stroke="#4A2C17" stroke-linejoin="round" stroke-linecap="round" filter="url(#aC-ink)">
+  <!-- 방패 -->
+  <path d="M118,26 L136,24 L138,96 L120,98 Z" fill="#D2432A" stroke-width="1.3"/>
+  <path d="M119,40 L137,38 L137.4,48 L119.4,50 Z M119.8,62 L137.6,60 L138,70 L120.2,72 Z" fill="#3F7A3A" stroke="none"/>
+  <path d="M118,26 L136,24 L138,96 L120,98 Z" fill="none" stroke-width="1.3"/>
+  <path d="M120,26 L122,16 L124,25.6 M126,25.4 L128,15 L130,25 M132,24.8 L134,14.4 L136,24.4" fill="#E7C15A" stroke-width="0.9"/>
+  <!-- 총열 다섯 -->
+  <g>
+    <rect x="44" y="34" width="104" height="8" rx="1.4" fill="#5B6FA8" stroke-width="1.1"/>
+    <rect x="44" y="45" width="104" height="8" rx="1.4" fill="#5B6FA8" stroke-width="1.1"/>
+    <rect x="44" y="56" width="104" height="8" rx="1.4" fill="#5B6FA8" stroke-width="1.1"/>
+    <rect x="44" y="67" width="104" height="8" rx="1.4" fill="#5B6FA8" stroke-width="1.1"/>
+    <path d="M46,36 L146,36 M46,47 L146,47 M46,58 L146,58 M46,69 L146,69" stroke="#DCE3F2" stroke-width="1.2"/>
+    <g fill="#E7C15A" stroke-width="0.8">
+      <rect x="60" y="32" width="4" height="45"/><rect x="96" y="32" width="4" height="45"/>
+    </g>
+    <path d="M148,34 L152,34 L152,42 L148,42 Z M148,45 L152,45 L152,53 L148,53 Z M148,56 L152,56 L152,64 L148,64 Z M148,67 L152,67 L152,75 L148,75 Z" fill="#1E1A26" stroke-width="0.9"/>
+  </g>
+  <!-- 수레 -->
+  <path d="M30,78 L132,72 L134,84 L32,90 Z" fill="#B5813F" stroke-width="1.3"/>
+  <path d="M32,86 L133,80" fill="none" stroke="#7A4E22" stroke-width="1.4"/>
+  <path d="M32,82 L4,104 L8,108 L36,88 Z" fill="#B5813F" stroke-width="1.2"/>
+  <path d="M36,78 L40,40 L46,40 L44,78 Z" fill="#B5813F" stroke-width="1.1"/>
+  <!-- 바퀴 -->
+  <circle cx="72" cy="98" r="21" fill="none" stroke="#4A2C17" stroke-width="4"/>
+  <circle cx="72" cy="98" r="18" fill="none" stroke="#B5813F" stroke-width="3.6"/>
+  <path d="M72,80 L72,116 M54,98 L90,98 M59.3,85.3 L84.7,110.7 M84.7,85.3 L59.3,110.7" fill="none" stroke="#7A4E22" stroke-width="2.2"/>
+  <circle cx="72" cy="98" r="4.6" fill="#D2432A" stroke-width="1"/>
+</g>
+</symbol>
+</svg>
+
+<!-- ================= 머리 ================= -->
+<div style="height:96px;display:flex;justify-content:space-between;align-items:flex-start;padding:16px 40px 0;box-sizing:border-box;">
+  <div>
+    <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#5E5A52;line-height:16px;">갈래 · 12-01 무기 테마</div>
+    <div style="font-size:32px;font-weight:700;line-height:38px;margin-top:2px;">포격 11종</div>
+    <div style="font-size:14px;color:#45413A;line-height:20px;margin-top:1px;">먼 뒷줄 무리에 포탄을 높이 떨군다 — 가까운 적은 칠 수 없다</div>
+  </div>
+  <div style="font-size:12px;font-weight:600;color:#5E5A52;letter-spacing:0.04em;margin-top:4px;">A · B · C 그림체가 서로 다르게</div>
+</div>
+
+<div style="position:absolute;left:40px;top:112px;display:flex;gap:24px;">
+
+<!-- ===== A ===== -->
+<section style="width:384px;height:748px;position:relative;border-radius:8px;overflow:hidden;background:#EDE3CC;box-shadow:0 1px 3px rgba(0,0,0,.14);color:#161412;">
+  <svg aria-hidden="true" width="384" height="748" style="position:absolute;left:0;top:0">
+    <filter id="aA-paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="14" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.56  0 0 0 0 0.45  0 0 0 1.6 -0.62"/>
+    </filter>
+    <rect width="384" height="692" filter="url(#aA-paper)" opacity="0.5"/>
+    <path d="M384,0 L384,64 L250,0 Z" fill="#C8281E"/>
+    <path d="M384,64 L384,72 L232,0 L250,0 Z" fill="#161412"/>
+  </svg>
+  <div style="position:relative;padding:18px 20px 0;">
+    <div style="font:600 11px/16px 'Oswald','IBM Plex Sans KR',sans-serif;letter-spacing:0.18em;"><span style="background:#161412;color:#EDE3CC;padding:1px 6px;">A</span> · 구성주의 포스터 CONSTRUCTIVISM</div>
+    <div style="font:30px/34px 'Black Han Sans',sans-serif;margin-top:4px;letter-spacing:0.02em;">근대 야포</div>
+    <div style="font-size:13px;line-height:18px;margin-top:4px;height:36px;color:#2A2622;">빨강·검정·크림 세 색만. 대각선으로 솟은 포신, 굵은 평면 덩어리, 거친 인쇄 종이 결.</div>
+    <div style="margin-top:10px;width:344px;height:232px;">
+      <svg width="344" height="232" role="img" aria-label="곡사포">
+        <rect x="0" y="0" width="344" height="232" fill="#EDE3CC"/>
+        <circle cx="232" cy="92" r="80" fill="#C8281E" opacity="0.92" filter="url(#aA-print)"/>
+        <path d="M18,96 L96,30 L102,36 L24,102 Z" fill="#161412" filter="url(#aA-print)"/>
+        <path d="M30,112 L86,64" stroke="#161412" stroke-width="2"/>
+        <use href="#aA-hero" x="14" y="6" width="300" height="222"/>
+        <rect x="0.5" y="0.5" width="343" height="231" fill="none" stroke="#161412" stroke-width="1"/>
+      </svg>
+    </div>
+    <div style="font-size:12.5px;line-height:16px;margin-top:5px;"><b>곡사포</b> — 포신이 대각선으로 솟은 야포</div>
+    <div style="display:flex;gap:16px;margin-top:10px;">
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="대공포">
+          <rect x="0" y="0" width="164" height="132" fill="#EDE3CC"/>
+          <path d="M0,0 L60,0 L0,72 Z" fill="#C8281E" filter="url(#aA-print)"/>
+          <use href="#aA-s1" x="6" y="4" width="152" height="126"/>
+          <rect x="0.5" y="0.5" width="163" height="131" fill="none" stroke="#161412" stroke-width="1"/>
+        </svg>
+        <div style="font-size:12px;line-height:16px;margin-top:4px;"><b>대공포</b> — 쌍열 고각 포신</div>
+      </div>
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="박격포">
+          <rect x="0" y="0" width="164" height="132" fill="#EDE3CC"/>
+          <circle cx="128" cy="34" r="26" fill="#C8281E" filter="url(#aA-print)"/>
+          <use href="#aA-s2" x="6" y="4" width="152" height="126"/>
+          <rect x="0.5" y="0.5" width="163" height="131" fill="none" stroke="#161412" stroke-width="1"/>
+        </svg>
+        <div style="font-size:12px;line-height:16px;margin-top:4px;"><b>박격포</b> — 포판과 양각대</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:12px;">
+      <span class="chip" style="background:#C8281E"></span><span class="chip" style="background:#161412"></span><span class="chip" style="background:#EDE3CC"></span><span class="chip" style="background:#D6CAAE"></span><span class="chip" style="background:#9E9076"></span>
+    </div>
+    <div style="margin-top:12px;font:600 11px/14px 'Oswald','IBM Plex Sans KR',sans-serif;letter-spacing:0.14em;">묶이는 무기</div>
+    <div style="font-size:12.5px;line-height:17px;margin-top:3px;color:#221E1A;">곡사포 · 요새포 · 대공포 · 연발포 · 박격포</div>
+  </div>
+  <div class="strip">
+    <span>게임 크기 40px</span>
+    <div style="display:flex;gap:20px;align-items:center;">
+      <svg width="54" height="40" role="img" aria-label="곡사포 (게임 크기)"><use href="#aA-hero"/></svg>
+      <svg width="45" height="40" role="img" aria-label="대공포 (게임 크기)"><use href="#aA-s1"/></svg>
+      <svg width="47" height="40" role="img" aria-label="박격포 (게임 크기)"><use href="#aA-s2"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ===== B ===== -->
+<section style="width:384px;height:748px;position:relative;border-radius:8px;overflow:hidden;background:#2B1F18;box-shadow:0 1px 3px rgba(0,0,0,.14);color:#F0E2C4;">
+  <svg aria-hidden="true" width="384" height="748" style="position:absolute;left:0;top:0">
+    <filter id="aB-leather" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.012" numOctaves="4" seed="2" result="w"/>
+      <feColorMatrix in="w" type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.28  0 0 0 0 0.17  1.8 0 0 0 -0.8"/>
+    </filter>
+    <rect width="384" height="692" filter="url(#aB-leather)" opacity="0.35"/>
+    <rect x="8" y="8" width="368" height="676" rx="5" fill="none" stroke="#B98B38" stroke-width="1.4"/>
+    <rect x="12" y="12" width="360" height="668" rx="4" fill="none" stroke="#6E4A14" stroke-width="0.8"/>
+    <circle cx="16" cy="16" r="3" fill="url(#aB-rivet)"/><circle cx="368" cy="16" r="3" fill="url(#aB-rivet)"/><circle cx="16" cy="676" r="3" fill="url(#aB-rivet)"/><circle cx="368" cy="676" r="3" fill="url(#aB-rivet)"/>
+  </svg>
+  <div style="position:relative;padding:18px 20px 0;">
+    <div style="font:600 11px/16px 'Cinzel','Gowun Batang',serif;letter-spacing:0.16em;color:#E2BE66;padding-left:6px;">B · 스팀펑크 황동 렌더 STEAM BRASS</div>
+    <div style="font:700 26px/34px 'Gowun Batang',serif;margin-top:4px;letter-spacing:0.04em;padding-left:6px;">증기 포</div>
+    <div style="font:13px/18px 'Gowun Batang',serif;margin-top:4px;height:36px;color:#E6D6B6;padding-left:6px;">황동·구리·검은 무쇠에 리벳과 압력계, 유리관, 김. 금속마다 광택 그라데이션을 여러 단으로.</div>
+    <div style="margin-top:10px;width:344px;height:232px;">
+      <svg width="344" height="232" role="img" aria-label="전기포">
+        <defs><radialGradient id="aB-vign" cx="0.5" cy="0.45" r="0.7"><stop offset="0" stop-color="#4A3628"/><stop offset="1" stop-color="#1A120D"/></radialGradient></defs>
+        <rect x="0" y="0" width="344" height="232" rx="6" fill="url(#aB-vign)"/>
+        <rect x="3" y="3" width="338" height="226" rx="5" fill="none" stroke="#8A6424" stroke-width="1"/>
+        <use href="#aB-hero" x="8" y="6" width="328" height="220"/>
+      </svg>
+    </div>
+    <div style="font:12.5px/16px 'Gowun Batang',serif;margin-top:5px;padding-left:2px;"><b>전기포</b> — 코일 고리와 유리관을 단 황동 포신</div>
+    <div style="display:flex;gap:16px;margin-top:10px;">
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="냉각포">
+          <rect x="0" y="0" width="164" height="132" rx="5" fill="url(#aB-vign)"/>
+          <rect x="2.5" y="2.5" width="159" height="127" rx="4" fill="none" stroke="#8A6424" stroke-width="1"/>
+          <use href="#aB-s1" x="2" y="4" width="160" height="124"/>
+        </svg>
+        <div style="font:12px/16px 'Gowun Batang',serif;margin-top:4px;padding-left:2px;"><b>냉각포</b> — 서리 응축기</div>
+      </div>
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="소이포">
+          <rect x="0" y="0" width="164" height="132" rx="5" fill="url(#aB-vign)"/>
+          <rect x="2.5" y="2.5" width="159" height="127" rx="4" fill="none" stroke="#8A6424" stroke-width="1"/>
+          <use href="#aB-s2" x="2" y="6" width="160" height="120"/>
+        </svg>
+        <div style="font:12px/16px 'Gowun Batang',serif;margin-top:4px;padding-left:2px;"><b>소이포</b> — 연료통과 불씨 포구</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:12px;padding-left:2px;">
+      <span class="chip" style="background:#E1B556"></span><span class="chip" style="background:#D4824F"></span><span class="chip" style="background:#262523"></span><span class="chip" style="background:#7FB8A8"></span><span class="chip" style="background:#F4EDDC"></span>
+    </div>
+    <div style="margin-top:12px;font:600 11px/14px 'Cinzel','Gowun Batang',serif;letter-spacing:0.14em;color:#E2BE66;padding-left:2px;">묶이는 무기</div>
+    <div style="font:12.5px/17px 'Gowun Batang',serif;margin-top:3px;color:#E6D6B6;padding-left:2px;">전기포 · 냉각포 · 소이포 · 연발포</div>
+  </div>
+  <div class="strip">
+    <span>게임 크기 40px</span>
+    <div style="display:flex;gap:20px;align-items:center;">
+      <svg width="60" height="40" role="img" aria-label="전기포 (게임 크기)"><use href="#aB-hero"/></svg>
+      <svg width="52" height="40" role="img" aria-label="냉각포 (게임 크기)"><use href="#aB-s1"/></svg>
+      <svg width="54" height="40" role="img" aria-label="소이포 (게임 크기)"><use href="#aB-s2"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ===== C ===== -->
+<section style="width:384px;height:748px;position:relative;border-radius:8px;overflow:hidden;background:#E9D9B0;box-shadow:0 1px 3px rgba(0,0,0,.14);color:#3A2412;">
+  <svg aria-hidden="true" width="384" height="748" style="position:absolute;left:0;top:0">
+    <defs>
+      <filter id="aC-parch" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="31" result="p"/>
+        <feColorMatrix in="p" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.45  0 0 0 0 0.25  2.2 0 0 0 -1.05"/>
+      </filter>
+      <radialGradient id="aC-edge" cx="0.5" cy="0.45" r="0.75"><stop offset="0.65" stop-color="#7A5A2A" stop-opacity="0"/><stop offset="1" stop-color="#7A5A2A" stop-opacity="0.35"/></radialGradient>
+      <filter id="aC-leaf" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="5" result="l"/>
+        <feColorMatrix in="l" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.35  0 0 0 0 0.08  0 0 0 2 -0.9" result="lc"/>
+        <feComposite in="lc" in2="SourceGraphic" operator="in" result="lt"/>
+        <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="lt"/></feMerge>
+      </filter>
+    </defs>
+    <rect width="384" height="692" filter="url(#aC-parch)" opacity="0.4"/>
+    <rect width="384" height="692" fill="url(#aC-edge)"/>
+    <rect x="9" y="9" width="366" height="674" fill="none" stroke="url(#aC-gold)" stroke-width="5" filter="url(#aC-leaf)"/>
+    <rect x="15" y="15" width="354" height="662" fill="none" stroke="#D2432A" stroke-width="1"/>
+    <g stroke="#23409A" stroke-width="1.2" fill="none">
+      <path d="M30,672 C60,652 96,664 120,652 C146,640 170,660 200,650 C232,640 256,662 290,650 C318,640 340,656 356,648"/>
+    </g>
+    <g stroke="#4A2C17" stroke-width="0.7">
+      <path d="M62,656 C58,646 66,640 72,646 C70,652 66,656 62,656 Z" fill="#3F7A3A"/>
+      <path d="M134,646 C132,636 140,632 146,638 C142,644 138,646 134,646 Z" fill="#D2432A"/>
+      <path d="M214,646 C212,636 220,632 226,638 C222,644 218,646 214,646 Z" fill="#3F7A3A"/>
+      <path d="M300,646 C298,636 306,632 312,638 C308,644 304,646 300,646 Z" fill="#D2432A"/>
+      <circle cx="100" cy="662" r="2.4" fill="#E7C15A"/><circle cx="176" cy="658" r="2.4" fill="#E7C15A"/><circle cx="256" cy="660" r="2.4" fill="#E7C15A"/><circle cx="336" cy="652" r="2.4" fill="#E7C15A"/>
+    </g>
+  </svg>
+  <div style="position:relative;padding:20px 20px 0;">
+    <div style="font:700 11px/16px 'Nanum Myeongjo',serif;letter-spacing:0.18em;color:#8A2A16;">C · 중세 채식 사본 <span style="font:13px 'UnifrakturMaguntia',serif;letter-spacing:0.02em;">Illuminatio</span></div>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:4px;height:34px;">
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background:#23409A;border:2px solid #D9AE45;box-sizing:border-box;font:24px/1 'Song Myung',serif;color:#F4E7C2;">공</span>
+      <span style="font:28px/34px 'Song Myung',serif;">성 병기</span>
+    </div>
+    <div style="font:13px/18px 'Nanum Myeongjo',serif;margin-top:4px;height:36px;color:#3A2412;">양피지에 금박 테, 군청·주홍·녹을 평면으로 칠하고 갈색 잉크로 윤곽. 여백엔 덩굴 장식.</div>
+    <div style="margin-top:10px;width:344px;height:232px;">
+      <svg width="344" height="232" role="img" aria-label="투석기">
+        <defs>
+          <pattern id="aC-diaper" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#2B4596"/><path d="M0,0 L16,0 M0,0 L0,16" stroke="#C99A3A" stroke-width="0.9"/><circle cx="8" cy="8" r="1.2" fill="#F4E7C2"/></pattern>
+        </defs>
+        <rect x="2" y="2" width="340" height="228" fill="url(#aC-gold)" filter="url(#aC-leaf)"/>
+        <rect x="9" y="9" width="326" height="214" fill="url(#aC-diaper)" stroke="#4A2C17" stroke-width="1"/>
+        <path d="M9,206 C60,198 120,202 170,198 C220,194 280,200 335,196 L335,223 L9,223 Z" fill="#3F7A3A" stroke="#4A2C17" stroke-width="1"/>
+        <use href="#aC-hero" x="17" y="12" width="310" height="214"/>
+        <rect x="2" y="2" width="340" height="228" fill="none" stroke="#4A2C17" stroke-width="1"/>
+      </svg>
+    </div>
+    <div style="font:12.5px/16px 'Nanum Myeongjo',serif;margin-top:5px;"><b>투석기</b> — 평형추식, 줄 주머니에 얹은 돌</div>
+    <div style="display:flex;gap:16px;margin-top:10px;">
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="대포">
+          <rect x="1" y="1" width="162" height="130" fill="#F1E4C2" stroke="#4A2C17" stroke-width="1"/>
+          <rect x="4" y="4" width="156" height="124" fill="none" stroke="url(#aC-gold)" stroke-width="2.4"/>
+          <use href="#aC-s1" x="6" y="18" width="152" height="96"/>
+        </svg>
+        <div style="font:12px/16px 'Nanum Myeongjo',serif;margin-top:4px;"><b>대포</b> — 쇠테 두른 봄바드</div>
+      </div>
+      <div style="width:164px;">
+        <svg width="164" height="132" role="img" aria-label="산탄포">
+          <rect x="1" y="1" width="162" height="130" fill="#F1E4C2" stroke="#4A2C17" stroke-width="1"/>
+          <rect x="4" y="4" width="156" height="124" fill="none" stroke="url(#aC-gold)" stroke-width="2.4"/>
+          <use href="#aC-s2" x="6" y="8" width="152" height="116"/>
+        </svg>
+        <div style="font:12px/16px 'Nanum Myeongjo',serif;margin-top:4px;"><b>산탄포</b> — 여러 총열 수레</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:12px;">
+      <span class="chip" style="background:#23409A"></span><span class="chip" style="background:#D2432A"></span><span class="chip" style="background:#3F7A3A"></span><span class="chip" style="background:#D9AE45"></span><span class="chip" style="background:#4A2C17"></span>
+    </div>
+    <div style="margin-top:12px;font:700 11px/14px 'Nanum Myeongjo',serif;letter-spacing:0.16em;color:#8A2A16;">묶이는 무기</div>
+    <div style="font:12.5px/17px 'Nanum Myeongjo',serif;margin-top:3px;color:#3A2412;">투석기 · 대포 · 산탄포 · 요새포</div>
+  </div>
+  <div class="strip">
+    <span>게임 크기 40px</span>
+    <div style="display:flex;gap:20px;align-items:center;">
+      <svg width="58" height="40" role="img" aria-label="투석기 (게임 크기)"><use href="#aC-hero"/></svg>
+      <svg width="72" height="40" role="img" aria-label="대포 (게임 크기)"><use href="#aC-s1"/></svg>
+      <svg width="56" height="40" role="img" aria-label="산탄포 (게임 크기)"><use href="#aC-s2"/></svg>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

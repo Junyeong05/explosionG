@@ -13,6 +13,7 @@
 - (버림) 성장축 기믹 14개: [`docs/design/growth-axis-more-ideas.md`](docs/design/growth-axis-more-ideas.md)
 - 무기가 많다는 것 자체로 크는 판 안 성장축 아이디어 34개: [`docs/design/weapon-variety-growth-ideas.md`](docs/design/weapon-variety-growth-ideas.md) (투사체 섞기·규칙형 융합·태그·변이·받침 줄·그 밖)
 - 무기 개수 × BM 회의: [`docs/design/weapon-count-bm-meeting.md`](docs/design/weapon-count-bm-meeting.md) (일제 사격·무기고 도감·테마 팩, 버린 안, 규제 메모)
+- **갈래별 무기 테마 45 (12-01)**: [`docs/design/concept-art/c6/README.md`](docs/design/concept-art/c6/README.md) (갈래 15 × 테마 3, 그림체 45 · 무기 그림 135, 실제 게임에 끼워 돌린 미리보기 `docs/showcase/themes.html`)
 - 구상: [`docs/design/concepts-2026-11.md`](docs/design/concepts-2026-11.md) (이 게임만의 한 방: 도화선 연결망·합체·하루 한 판, 새 코어 루프 후보 5개)
 
 이 저장소는 **프로토 v3 개발 틀**이다. 코어 루프(게이지 모으기 → 탭 → 연쇄 → 레벨업 증강 → 보스 → 판 종료 → 영구 강화 → 다음 챕터)가 처음부터 끝까지 돌아가고, 콘텐츠를 데이터로 계속 붙여나갈 수 있게 잡아뒀다.
