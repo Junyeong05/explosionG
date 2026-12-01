@@ -1446,6 +1446,8 @@ export class Chaos {
         best = id;
       }
     }
+    // 개선 explain: 무기 아닌 곳을 누르면 설명 카드를 닫는다 (탭은 그대로 공격, 판은 안 멈춤)
+    if (!best && !this.w.isOld('explain')) this.selected = null;
     if (!best) return false;
     if (this.selected && this.selected.id === best && this.selected.until > this.w.time) this.selected = null;
     else this.selected = { id: best, until: this.w.time + 3 };

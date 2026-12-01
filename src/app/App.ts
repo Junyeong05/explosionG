@@ -15,6 +15,7 @@ import { RULE_IDS } from '../sim/types';
 import { getChapter } from '../data/chapters';
 import { GameLoop } from './GameLoop';
 import { allReacts, fuseName, parseFuse, reactName } from '../data/combineV4';
+import { fuseCardText } from '../data/fix-explain';
 
 /** 판이 끝나고 결과 화면을 띄우기까지 (마지막 폭발 연출을 보여주는 시간) */
 const RESULT_DELAY_SEC = 1.1;
@@ -159,6 +160,8 @@ export class App {
         note: (id) => this.cardNote(w, id),
         // 체감 (G): 카드마다 판 화력이 얼마나 오르나 (sim/feelG.ts)
         chip: (id) => (w.config.fxOld ? null : w.chaos?.feelG.chipInfo(id) ?? null),
+        // 개선 explain: 합성 카드 첫 줄 = 판에서 무기를 누를 때와 같은 틀
+        fuseHow: (id) => (w.isOld('explain') ? null : fuseCardText(id)),
         newReact: (id) => {
           const p = parseFuse(id);
           return !!p && !this.saves.data.reacts.includes(reactName(p[1]));

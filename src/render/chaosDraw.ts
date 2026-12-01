@@ -21,6 +21,8 @@ import { STAMP, SWEEP_COLOR, WALKER, angDiff, sweepWave, type UnitFx } from '../
 import { effective, type WeaponSpec } from '../data/chaos';
 import { FEEL_V } from '../data/feel-v';
 import { FEEL_F } from '../data/feel-f';
+// 개선 explain
+import { EXPLAIN, howLine, kidLine, kidPairs, type KidLine } from '../data/fix-explain';
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -861,6 +863,11 @@ export class ChaosDraw {
       ctx.strokeStyle = rgba('#c77dff', 0.6);
       ctx.lineWidth = 3;
       ctx.strokeRect(2, 2, FW - 4, LINE_Y - 2);
+    }
+    // 개선 explain: 숫자 정보창 대신 어떻게 싸우나 카드 (고치기 전 모습은 아래 정보창)
+    if (!w.isOld('explain') && this.explainCard(w, sel.id, m)) {
+      ctx.restore();
+      return;
     }
     const L = w.augments.stacks(sel.id);
     const next = L < spec.up.length + 1 ? spec.up[L - 1]?.label : null;
@@ -3764,6 +3771,95 @@ export class ChaosDraw {
       ctx.stroke();
     }
     ctx.restore();
+  }
+
+  // ─── 개선 explain: 무기를 누르면 어떻게 싸우나 한 줄 (data/fix-explain.ts) ───
+
+  /**
+   * 고른 무기 자리 위 작은 카드: 이모지 · 이름 · Lv, 어떻게 싸우나 한 줄, 합친 무기면 안에 든 무기마다 "몸의 순간 → 하는 일".
+   * 숫자 · 막대 없음, 단단한 어두운 바탕 + 무기 고유 색 테두리. 판 안 (받침 줄 위), 화면 밖으로 안 나가게. 그렸으면 true
+   * (v2 · v3 합성은 문장이 다르므로 예전 정보창)
+   */
+  private explainCard(w: World, id: string, m: { x: number; y: number }): boolean {
+    const c = w.chaos!;
+    const spec = ARMS[id];
+    const kids = c.fusion.kids.get(id) ?? [];
+    if (!spec || (kids.length > 0 && c.fusion.mode !== 4)) return false;
+    const ctx = this.ctx;
+    const E = EXPLAIN;
+    const col = this.srcCol(id, CATEGORY_COLOR[spec.cat]);
+    const inner = FW - 2 * E.edge - 2 * E.pad;
+    const font = (px: number, wt = 700) => `${wt} ${px}px ${FONT}, ${EMOJI_FONT}`;
+    type Seg = { t: string; c: string; wt?: number; opt?: boolean };
+    const width = (segs: Seg[], px: number) =>
+      segs.reduce((s, g) => {
+        ctx.font = font(px, g.wt);
+        return s + ctx.measureText(g.t).width;
+      }, 0);
+    /** 한 줄에 맞춘다: 넘치면 덧붙인 조각(반응 이름)부터 빼고, 글씨를 줄이고, 그래도 넘치면 끝을 … 로 */
+    const fit = (segs: Seg[], px: number): { segs: Seg[]; px: number } => {
+      let s = segs;
+      if (width(s, px) > inner) s = s.filter((g) => !g.opt);
+      if (width(s, px) <= inner) return { segs: s, px };
+      if (width(s, E.minFont) <= inner) return { segs: s, px: E.minFont };
+      const out = s.map((g) => ({ ...g }));
+      const last = out[out.length - 1];
+      while (last.t.length > 1 && width(out, E.minFont) > inner) last.t = `${last.t.slice(0, -2)}…`;
+      return { segs: out, px: E.minFont };
+    };
+    const lines: { segs: Seg[]; px: number }[] = [];
+    // 이름 줄: 합친 무기면 합친 이름 (게임 안 반응 · 이름 글자와 같게)
+    lines.push(fit([
+      { t: `${spec.emoji} ${kids.length ? fuseName(id, kids[0]) : spec.name}`, c: COLORS.text, wt: 900 },
+      { t: `  Lv ${w.augments.stacks(id)}`, c: col, wt: 800 },
+    ], E.head));
+    lines.push(fit([{ t: howLine(id), c: '#c3c8da' }], E.font));
+    // 안에 든 무기: 깊이 먼저, 최대 kidsMax 줄
+    const pairs = kidPairs(id, (k) => c.fusion.kids.get(k));
+    const ks = pairs.slice(0, E.kidsMax).map(([a, b]) => kidLine(a, b)).filter((k): k is KidLine => !!k);
+    for (const k of ks) {
+      lines.push(fit([
+        { t: `${k.from} ${k.moment}`, c: '#9aa3bf' },
+        { t: ' → ', c: col, wt: 900 },
+        { t: `${k.emoji} ${k.name} `, c: COLORS.text, wt: 800 },
+        { t: k.verb, c: '#c3c8da' },
+        ...(k.react ? [{ t: ` · ${k.react}`, c: k.reactColor, wt: 800, opt: true }] : []),
+      ], E.font));
+    }
+    if (pairs.length > ks.length) lines.push({ segs: [{ t: `+${pairs.length - ks.length}`, c: '#9aa3bf', wt: 800 }], px: E.font });
+    const wBox = Math.min(FW - 2 * E.edge, Math.max(...lines.map((l) => width(l.segs, l.px))) + 2 * E.pad);
+    const hBox = E.pad * 2 + lines.length * E.lineH - 3;
+    const bx = clamp(m.x - wBox / 2, E.edge, FW - wBox - E.edge);
+    const by = Math.max(E.edge, m.y - E.gap - hBox);
+    // 바탕 · 무기 색 테두리 · 무기 자리 쪽 꼭지
+    const tipX = clamp(m.x, bx + 10, bx + wBox - 10);
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx + wBox, by);
+    ctx.lineTo(bx + wBox, by + hBox);
+    ctx.lineTo(tipX + 6, by + hBox);
+    ctx.lineTo(tipX, by + hBox + 6);
+    ctx.lineTo(tipX - 6, by + hBox);
+    ctx.lineTo(bx, by + hBox);
+    ctx.closePath();
+    ctx.fillStyle = '#0b0e18';
+    ctx.fill();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = E.border;
+    ctx.stroke();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    lines.forEach((l, i) => {
+      let x = bx + E.pad;
+      const y = by + E.pad + 9 + i * E.lineH;
+      for (const g of l.segs) {
+        ctx.font = font(l.px, g.wt);
+        ctx.fillStyle = g.c;
+        ctx.fillText(g.t, x, y);
+        x += ctx.measureText(g.t).width;
+      }
+    });
+    return true;
   }
 }
 

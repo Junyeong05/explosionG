@@ -230,6 +230,8 @@ export interface PickerProps {
   newReact?: (id: string) => boolean;
   /** 체감 (G): 카드 값 칩 "화력 +N%" · 합성 "이 몸 ×a~b · 판 +N%" (sim/feelG.ts) */
   chip?: (id: string) => { text: string; tier: number } | null;
+  /** 개선 explain: 합성 카드 첫 줄을 판에서 무기를 누를 때와 같은 틀로 (몸의 순간 → 안에 든 무기). null 이면 예전 글 */
+  fuseHow?: (id: string) => { how: string; desc: string } | null;
   onPick(index: number): void;
   onReroll(): void;
 }
@@ -251,12 +253,14 @@ export function augmentPicker(p: PickerProps): HTMLElement {
           if (fc) {
             const fresh = p.newReact?.(id) ?? false;
             const note = p.note?.(id);
+            const fx = p.fuseHow?.(id) ?? null;
             return h('button', { class: 'card fuse', dataset: { rarity: 'fuse' }, onClick: () => pick(i) },
               h('div', { class: 'meta' }, h('span', { text: fc.tag }), h('span', { class: fresh ? 'new-react' : '', text: fresh ? '새 반응!' : '합성' })),
               h('div', { class: 'name', text: fc.name }),
               gainChip(p, id),
               h('div', { class: 'fuse-sub', text: note ? `${fc.sub} · ${note}` : fc.sub }),
-              h('div', { class: 'desc', text: fc.desc }),
+              fx ? h('div', { class: 'fuse-how', text: fx.how }) : null,
+              h('div', { class: 'desc', text: fx ? fx.desc : fc.desc }),
             );
           }
           const def = getAugment(id);
