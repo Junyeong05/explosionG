@@ -12,3 +12,5 @@ tools/art-refs/wiki/
 tools/art-refs/*.json
 tools/art-refs/*.log
 tools/art-refs/art-styles.html
+tools/art-refs/art-assign.html
+__pycache__/
