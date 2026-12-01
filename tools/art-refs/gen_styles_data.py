@@ -55,7 +55,11 @@ if V2:
     out.append('];')
     open(os.path.join(ROOT, 'tools/showcase/pages/styles-data2.ts'), 'w').write('\n'.join(out) + '\n')
     from game_styles import G as GAME
-    how = {k: f'{g}처럼. {h}' for k, (g, h) in GAME.items()}
+    def short(h):
+        # 페이지용: 그리는 사람에게 준 기술 메모 (viewBox · rect · crispEdges …) 는 빼고 앞 두 문장만
+        h = re.sub(r'\s*\([^()]*(?:viewBox|rect|crispEdges|radialGradient|v1)[^()]*\)', '', h)
+        return ' '.join(re.split(r'(?<=[.다])\s+', h)[:2])
+    how = {k: f'{g}처럼. {short(h)}' for k, (g, h) in GAME.items()}
     open(os.path.join(ROOT, 'tools/showcase/pages/styles-game.ts'), 'w').write(
         '/** 화풍을 게임 에셋으로 옮기는 법 (tools/art-refs/game_styles.py → gen_styles_data.py --v2, 손으로 고치지 않는다) */\n'
         'export const GAME_HOW: Record<string, string> = ' + json.dumps(how, ensure_ascii=False, indent=1) + ';\n')
