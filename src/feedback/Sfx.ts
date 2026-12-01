@@ -56,6 +56,10 @@ export class Sfx {
         case 'leak':
           this.tone(70, 0.25, 'sawtooth', 0.35, 40);
           break;
+        case 'wallHit':
+          // 벽: 짧은 둔탁한 쿵 (세게 맞으면 낮고 길게)
+          this.tone(e.damage >= 15 ? 60 : 95, e.damage >= 15 ? 0.18 : 0.07, 'square', e.damage >= 15 ? 0.22 : 0.08, 50);
+          break;
         case 'bossKill':
           this.burst(0.6, 0.6, 500);
           this.tone(90, 0.6, 'triangle', 0.5, 40);

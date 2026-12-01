@@ -29,13 +29,13 @@ export interface Glyph {
 const MOUNT: Record<ArmCategory, GlyphShape> = {
   hand: 'spark', gun: 'shard', turret: 'cannon', summon: 'beast', magic: 'sigil', trap: 'mine', air: 'bomb',
   charge: 'vehicle', sound: 'speaker', spinner: 'blade', field: 'vent', ray: 'emitter', throw: 'shard',
-  swarm: 'hive', spirit: 'wisp', passive: 'orb',
+  swarm: 'hive', spirit: 'wisp', wall: 'mine', passive: 'orb',
 };
 /** 날아가거나 걸어가는 것 (p.emoji) 의 그림 */
 const PROJ: Record<ArmCategory, GlyphShape> = {
   hand: 'shard', gun: 'shard', turret: 'bomb', summon: 'beast', magic: 'orb', trap: 'mine', air: 'bomb',
   charge: 'vehicle', sound: 'orb', spinner: 'blade', field: 'orb', ray: 'orb', throw: 'shard',
-  swarm: 'mote', spirit: 'wisp', passive: 'orb',
+  swarm: 'mote', spirit: 'wisp', wall: 'shard', passive: 'orb',
 };
 
 /** 난입 물체·잭팟·쿠키 등 무기 데이터에 없는 그림 */

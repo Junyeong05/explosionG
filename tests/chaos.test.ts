@@ -21,6 +21,15 @@ function arena(): World {
 
 const fresh = arena;
 
+/** 벽 (RunConfig.wall) 샌드박스: 방어선 바로 위에 적을 깔아 벽에 붙게 (방벽 무기 시험) */
+function wallArena(): World {
+  const w = sandbox({ rules: { chaos: true }, wall: true });
+  (w as unknown as { offerQueue: unknown[] }).offerQueue.length = 0;
+  const L = BALANCE.field.defenseLineY;
+  for (let i = 0; i < 12; i++) w.spawnEnemy('normal', 40 + (i % 6) * 60, L - 50 - Math.floor(i / 6) * 30);
+  return w;
+}
+
 describe('도파민 모드: 카테고리 무기고', () => {
   it('판은 시작 무기 고르기로 시작하고, 서로 다른 갈래에서 3장이 나온다', () => {
     for (let seed = 1; seed <= 10; seed++) {
@@ -52,7 +61,8 @@ describe('도파민 모드: 카테고리 무기고', () => {
     for (const d of ARSENAL) {
       const info = ARMS[d.id];
       if (info.cat === 'passive' || info.kind === 'spell') continue;
-      const w = fresh();
+      // 방벽은 벽 앞 적을 친다 (벽 켠 판, 적이 걸어와 붙는다)
+      const w = info.cat === 'wall' ? wallArena() : fresh();
       w.augments.acquire(d.id, w);
       // 함정은 적이 걸어와 밟아야 터진다
       if (info.cat === 'trap') for (const e of w.enemies) e.speed = e.def.speed;
@@ -237,10 +247,10 @@ describe('도파민 모드: 카테고리 무기고', () => {
     }
   });
 
-  it('갈래는 15개고, 갈래마다 시작 무기가 있고, 시작 3장은 그중 세 갈래에서 나온다 (11-08 확장)', () => {
-    expect(ATTACK_CATEGORIES).toHaveLength(15);
-    // 주문은 피해를 주지 않고, 포격은 가까운 적을 못 쳐서 혼자 못 싸운다: 시작 무기가 없다
-    const support = new Set(['magic', 'turret']);
+  it('갈래는 16개고 (12-01 방벽), 갈래마다 시작 무기가 있고, 시작 3장은 그중 세 갈래에서 나온다 (11-08 확장)', () => {
+    expect(ATTACK_CATEGORIES).toHaveLength(16);
+    // 주문은 피해를 주지 않고, 포격은 가까운 적을 못 쳐서 혼자 못 싸운다: 시작 무기가 없다. 방벽은 벽 켠 판에서만 (카드로만)
+    const support = new Set(['magic', 'turret', 'wall']);
     for (const cat of ATTACK_CATEGORIES) expect(WEAPONS.some((w) => w.cat === cat && w.starter), cat).toBe(!support.has(cat));
     expect(WEAPONS.filter((w) => w.cat !== 'passive').length).toBeGreaterThanOrEqual(300);
     const seen = new Set<string>();

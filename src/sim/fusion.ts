@@ -1,3 +1,4 @@
+import { WALL } from '../data/wall';
 import { BALANCE } from '../data/balance';
 import { ARMS, CATEGORY_COLOR, type WeaponParams, type WeaponSpec } from '../data/chaos';
 import { V2, rulesV2 } from '../data/combineV2';
@@ -1435,6 +1436,13 @@ export class Fusion {
       this.charge5(A, B, V5.plainCharge);
     }
     switch (B.cat) {
+      case 'wall':
+        // 12-01 방벽이 재료: 몸이 맞힌 자리에서 방벽이 표식된 적을 되받아친다
+        for (let i = 0; i < cnt; i++) {
+          const q = tg(i);
+          if (q) c.wallFx(B, x, y, q, this.dmg(B, per * unit * re(q)));
+        }
+        break;
       case 'hand': {
         if (this.held3.length >= 10) {
           const old = this.held3.shift();
@@ -1720,6 +1728,17 @@ export class Fusion {
     const seekers = (r: number, k: number, s: St = P.seeks) => this.near(q.x, q.y, r, 30).filter((o) => this.has4(o, s)).slice(0, k);
     const pow = m * Math.max(1, shots);
     switch (B.cat) {
+      case 'wall': {
+        // 성벽 반격: 벽 앞의 적 모두가 방벽에 되받아쳐 위로 튕겨 나간다 (q 도)
+        const es = c.wallFront(WALL.reach + 60, 12);
+        if (!es.includes(q)) es.unshift(q);
+        for (const o of es) {
+          c.wallFx(B, o.x, c.LINE - 4, o, this.dmg(B, (pow / es.length) * 1.6));
+          if (!o.dead && !o.def.boss) c.push(o, o.x, o.y + 40, 170);
+        }
+        this.ring(q.x, q.y, 30, this.col(B), 0.5);
+        break;
+      }
       case 'hand': {
         const mk = this.mark(q.x, q.y, 12, this.col(A), 30);
         this.held3.push({ x: q.x, y: q.y, s: shots * 3.2 * V4D.react, B, m: mk });

@@ -18,6 +18,8 @@ import { UP, UP_KIND, type UpKey, type UpStep } from './chaosUp';
 export type ArmCategory =
   | 'hand' | 'gun' | 'turret' | 'summon' | 'magic'
   | 'trap' | 'air' | 'charge' | 'sound' | 'spinner' | 'field' | 'ray' | 'throw' | 'swarm' | 'spirit'
+  // 12-01 방벽: 벽에 서서 벽 앞 적을 친다 (data/wall.ts, RunConfig.wall 일 때만 뜬다)
+  | 'wall'
   | 'passive';
 
 export const CATEGORY_LABEL: Record<ArmCategory, string> = {
@@ -36,13 +38,14 @@ export const CATEGORY_LABEL: Record<ArmCategory, string> = {
   throw: '투척',
   swarm: '떼',
   spirit: '정령',
+  wall: '방벽',
   passive: '강화',
 };
 
 /** 공격하는 갈래 (강화 뺀 것). 시작 무기 고르기는 이 중 셋에서 한 장씩 */
 export const ATTACK_CATEGORIES: readonly ArmCategory[] = [
   'hand', 'gun', 'turret', 'summon', 'magic',
-  'trap', 'air', 'charge', 'sound', 'spinner', 'field', 'ray', 'throw', 'swarm', 'spirit',
+  'trap', 'air', 'charge', 'sound', 'spinner', 'field', 'ray', 'throw', 'swarm', 'spirit', 'wall',
 ];
 
 /** 갈래 색 (무기 자리 빛, 오른쪽 위 무기 목록 고리) */
@@ -62,6 +65,7 @@ export const CATEGORY_COLOR: Record<ArmCategory, string> = {
   throw: '#d9a066',
   swarm: '#b8ff5a',
   spirit: '#b4a0ff',
+  wall: '#b9a27a',
   passive: '#ffc94d',
 };
 
@@ -151,6 +155,8 @@ export type WeaponKind =
   | 'gun' | 'beam' | 'lob' | 'zap' | 'column' | 'strikes' | 'frostArea' | 'zoneAt' | 'saw' | 'pullAt'
   | 'bubble' | 'pulse' | 'walker' | 'stamp' | 'drone' | 'event' | 'rain' | 'drop' | 'sweep' | 'columns'
   | 'storm' | 'freezeAll' | 'quake' | 'nuke' | 'trap' | 'toss' | 'swarm' | 'spell'
+  // 방벽 (p.wall 이 하는 일)
+  | 'wall'
   | 'passive';
 
 export interface WeaponParams {
@@ -207,6 +213,8 @@ export interface WeaponParams {
   size?: number;
   /** 총인데 벽이 아니라 아래 칸에 서는 것 (궁수·닌자) */
   slot?: boolean;
+  /** 방벽이 하는 일: 가시 · 철조망 번개 · 지뢰 띠 · 냉각 · 충격 방패 · 화염 해자 */
+  wall?: 'thorn' | 'wire' | 'mines' | 'frost' | 'shield' | 'moat';
 }
 
 export interface WeaponSpec {
@@ -630,6 +638,13 @@ export const WEAPONS: readonly WeaponSpec[] = [
   W('spirit', 'sl_genie', '🧞', '마인', 'drone', 1.6, { range: 280, dmg: 2, boom: 30, speed: 600, tracer: 'ball', color: '#3ce0ff', size: 5, emoji: '🧞' }, '크게 터지는 구슬'),
 
   // ── 강화 ───────────────────────────────────────────────────
+  // ── 방벽 (12-01): 벽에 서서 벽 앞 적을 친다. 벽 켤 때만 (data/wall.ts WALL_ONLY) ──
+  W('wall', 'wa_thorn', '🌵', '가시벽', 'wall', 1, { range: 80, dmg: 2.2, wall: 'thorn', color: '#9bd36b' }, '벽에 붙은 적을 가시로 찌르고, 벽을 친 적은 되찔린다'),
+  W('wall', 'wa_wire', '⚡', '전기 철조망', 'wall', 1.6, { range: 80, dmg: 2.4, count: 3, chain: 1, wall: 'wire', color: '#9fe8ff' }, '벽 앞 적 셋에게 번개, 한 번 더 옮겨 간다'),
+  W('wall', 'wa_mines', '💣', '지뢰 띠', 'wall', 3.2, { range: 90, dmg: 4, count: 3, boom: 38, wall: 'mines', color: '#ff8a3c' }, '벽 앞 몰린 곳 셋이 터진다'),
+  W('wall', 'wa_frost', '🧊', '냉각벽', 'wall', 2.8, { range: 70, dmg: 1.2, freeze: 1.3, wall: 'frost', color: '#9fd8ff' }, '벽 앞 적을 얼린다'),
+  W('wall', 'wa_shield', '🛡️', '충격 방패', 'wall', 2.4, { range: 75, dmg: 1.6, knock: 190, wall: 'shield', color: '#ffd36b' }, '벽 앞 적을 위로 튕겨 낸다'),
+  W('wall', 'wa_moat', '🔥', '화염 해자', 'wall', 4, { range: 60, dps: 1.6, ttl: 3.5, count: 4, wall: 'moat', color: '#ff6b3c' }, '벽 앞에 불길을 깐다'),
   W('passive', 'power', '💪', '화력', 'passive', 0, {}, '모든 피해 +12%'),
   W('passive', 'haste', '⏱️', '속사', 'passive', 0, {}, '모든 쿨다운 -8%'),
   W('passive', 'multi', '➕', '다중', 'passive', 0, {}, '탄·소환·낙하물 수 +1 (1·3·5레벨)'),
@@ -647,6 +662,11 @@ export const WEAPONS: readonly WeaponSpec[] = [
   W('passive', 'gunsmith', '🔧', '총기 개조', 'passive', 0, {}, '총 쿨다운 -8%'),
   W('passive', 'summoner', '📯', '소환술', 'passive', 0, {}, '소환수 피해 +20%'),
   W('passive', 'archmage', '📜', '대마법사', 'passive', 0, {}, '마법 쿨다운 -8%'),
+  // 벽 강화 (12-01, 벽 켤 때만)
+  W('passive', 'wl_hp', '🧱', '벽 보강', 'passive', 0, {}, '벽 최대 체력 +25% (늘어난 만큼 채움)'),
+  W('passive', 'wl_mend', '🔨', '벽 수리', 'passive', 0, {}, '벽이 초당 0.5 회복'),
+  W('passive', 'wl_thorn', '🪡', '가시 박기', 'passive', 0, {}, '벽을 친 적이 되찔린다'),
+  W('passive', 'wl_brace', '🪨', '두꺼운 벽', 'passive', 0, {}, '벽이 받는 피해 -12%'),
 ];
 
 /** 융합에 필요한 두 무기의 레벨 (3 은 무기가 100종이 넘어 봇 10판에서 한 번도 안 나왔다) */

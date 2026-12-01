@@ -66,6 +66,8 @@ export interface Scene {
   old?: boolean;
   /** 무기 빠르기 낮추기 전 (RunConfig.paceOld) */
   paceOld?: boolean;
+  /** 12-01 벽: 목숨 대신 벽 체력, 닿은 적은 벽에 붙어 친다 (RunConfig.wall). 체력이 30% 아래로 내려가야 다시 채운다 (깎이는 게 보이게) */
+  wall?: boolean;
   /** 체감 (V): [초, 무기] 그때 그 무기 레벨 업 카드를 고른다 (World.choose 흐름 그대로: 바로 쏘기 · 전 → 후 글) */
   levelUps?: [number, string][];
   /** 체감 F: 이 초에 합성 카드 [A, B] 를 고른 것처럼 (Chaos.applyFuse: 시연 · 변신 장면 · 조용한 창) */
@@ -154,7 +156,7 @@ class Stage {
   reset(): void {
     if (!this.r) return;
     this.runs++;
-    const w = new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld });
+    const w = new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld, wall: !!this.scene.wall });
     skipOffers(w);
     for (const id of this.scene.weapons) {
       if (!ARMS[id]) throw new Error(`무기 없음: ${id}`);
@@ -194,7 +196,10 @@ class Stage {
         this.spawnT = 1 / 8;
         const roll = w.rng.next();
         const kind = roll < 0.7 ? 'normal' : roll < 0.85 ? 'armored' : 'rusher';
-        w.spawnEnemy(kind, w.rng.range(30, FW - 30), w.rng.range(90, BALANCE.field.height * 0.52), sc.hpMul ?? 3);
+        // 벽 장면: 벽 가까이에서 (붙어서 치는 게 바로 보이게)
+        const lo = sc.wall ? BALANCE.field.defenseLineY - 260 : 90;
+        const hi = sc.wall ? BALANCE.field.defenseLineY - 110 : BALANCE.field.height * 0.52;
+        w.spawnEnemy(kind, w.rng.range(30, FW - 30), w.rng.range(lo, hi), sc.hpMul ?? 3);
       }
     }
     if (this.drv) cmds.push(...this.drv.step(w, FIXED_DT));
@@ -220,7 +225,7 @@ class Stage {
     for (const e of evs) if (e.type === 'leak') this.leaks++;
     if (evs.length) this.r!.consume(evs);
     // 판이 끝나지 않게 (놓친 수만 센다)
-    (w as unknown as { life: number }).life = w.stats.maxLife;
+    if (!this.scene.wall || w.life < w.stats.maxLife * 0.3) (w as unknown as { life: number }).life = w.stats.maxLife;
     this.t += FIXED_DT;
     if (this.t >= (sc.seconds ?? 18)) this.reset();
   }

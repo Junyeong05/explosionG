@@ -196,6 +196,8 @@ export const UP_KIND: Record<string, UpStep[]> = {
   drone: [more(1, '마리'), dmg(0.3), rate(0.2), more(1, '마리')],
   trap: [more(1, '함정'), dmg(0.3), boom(10), more(1, '함정')],
   toss: [bounce(1), dmg(0.3), bounce(1), dmg(0.4)],
+  // 방벽 (12-01): 피해 · 수 · 피해 · 쿨다운
+  wall: [dmg(0.3), more(1, '벽 앞 대상'), dmg(0.4), cool(0.15)],
   swarm: [more(1, '떼 크기'), dmg(0.3), ttl(1), more(1, '떼 크기')],
   spell: [ttl(0.5), cool(0.1), more(1, '대상'), ttl(0.5)],
 };

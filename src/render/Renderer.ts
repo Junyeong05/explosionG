@@ -1,3 +1,4 @@
+import { WALL } from '../data/wall';
 import { BALANCE } from '../data/balance';
 import { ARMS, CATEGORY_COLOR } from '../data/chaos';
 import { getEnemyDef } from '../data/lookup';
@@ -10,7 +11,7 @@ import { Bolts, DamageNumbers, GlowCache, Particles, Rings, Shake } from './fx/e
 import { ExpDraw } from './expDraw';
 import { ChaosDraw } from './chaosDraw';
 import type { ThemeSet } from './themeSprites';
-import { CHAIN_COLORS, COLORS, PAIR_COLORS, chainColor, rgba, LOOK, shade } from './palette';
+import { CHAIN_COLORS, COLORS, PAIR_COLORS, chainColor, rgba, LOOK, mixHex, shade } from './palette';
 import { NUMS, ZONE } from '../data/fx-area';
 import type { Zone } from '../sim/types';
 // 체감 (V)
@@ -76,6 +77,9 @@ export class Renderer {
   private edge = 0;
   private edgeColor: string = CHAIN_COLORS[CHAIN_COLORS.length - 1];
   private leakFlash = 0;
+  /** 벽 (RunConfig.wall): 맞은 자리 번쩍 · 떨어지는 부스러기 */
+  private wallHits: { x: number; t: number; big: boolean }[] = [];
+  private wallChips: { x: number; y: number; vx: number; vy: number; t: number }[] = [];
   private whiteFlash = 0;
   private levelFlash = 0;
   /** 연쇄 환급 직후 게이지가 반짝이는 정도 (1 → 0) */
@@ -201,6 +205,17 @@ export class Renderer {
           this.leakFlash = 1;
           this.shake.add(0.35);
           break;
+        case 'wallHit': {
+          // 벽: 맞은 자리만 번쩍 + 부스러기 (화면 전체 번쩍은 세게 맞을 때만)
+          const big = e.damage >= WALL.perLeak * 2.5;
+          this.wallHits.push({ x: e.x, t: 0, big });
+          if (this.wallHits.length > 24) this.wallHits.shift();
+          for (let i = 0; i < (big ? 6 : 3); i++) this.wallChips.push({ x: e.x + (Math.random() - 0.5) * 14, y: LINE_Y - 4, vx: (Math.random() - 0.5) * 70, vy: -40 - Math.random() * 60, t: 0 });
+          if (this.wallChips.length > 60) this.wallChips.splice(0, this.wallChips.length - 60);
+          this.shake.add(big ? 0.3 : 0.08);
+          if (big) this.leakFlash = Math.max(this.leakFlash, 0.6);
+          break;
+        }
         case 'bolt':
           this.bolts.add(e.x1, e.y1, e.x2, e.y2, e.kind === 'lightning' ? '#9fe8ff' : '#ffd36b', e.kind === 'lightning' ? 0.22 : 0.12);
           break;
@@ -310,6 +325,15 @@ export class Renderer {
     this.shake.update(dt);
     this.edge = Math.max(0, this.edge - dt * 1.6);
     this.leakFlash = Math.max(0, this.leakFlash - dt * 2.5);
+    for (const h of this.wallHits) h.t += dt;
+    this.wallHits = this.wallHits.filter((h) => h.t < 0.35);
+    for (const c of this.wallChips) {
+      c.t += dt;
+      c.vy += 260 * dt;
+      c.x += c.vx * dt;
+      c.y += c.vy * dt;
+    }
+    this.wallChips = this.wallChips.filter((c) => c.t < 0.6);
     this.whiteFlash = Math.max(0, this.whiteFlash - dt * 3);
     this.levelFlash = Math.max(0, this.levelFlash - dt * 2);
     this.refundFlash = Math.max(0, this.refundFlash - dt * 2.2);
@@ -339,7 +363,8 @@ export class Renderer {
     ctx.clip();
     if (!this.bg) this.bg = this.buildBackground();
     ctx.drawImage(this.bg, 0, 0, FW, FH);
-    if (!world?.rules.core) this.drawDefenseLine();
+    if (world?.wallOn) this.drawWall(world);
+    else if (!world?.rules.core) this.drawDefenseLine();
 
     if (world) {
       if (world.rules.pile) this.drawPileLimit(world);
@@ -512,6 +537,65 @@ export class Renderer {
     ctx.restore();
   }
 
+  /**
+   * 벽 (RunConfig.wall, data/wall.ts): 방어선 자리에 돌벽. 체력이 깎일수록 금이 늘고 (75 · 50 · 25%), 25% 아래면 붉게 깜박.
+   * 맞은 자리는 잠깐 밝게 + 부스러기. 네온 없이 단단한 색 (LOOK.flat)
+   */
+  private drawWall(w: World): void {
+    const ctx = this.ctx;
+    const f = w.stats.maxLife > 0 ? Math.max(0, w.life / w.stats.maxLife) : 0;
+    const top = LINE_Y - 9;
+    const low = f < 0.25 ? 0.5 + 0.5 * Math.sin(this.hudTime * 8) : 0;
+    ctx.save();
+    // 돌 띠 두 줄 (벽돌 엇갈림)
+    ctx.fillStyle = low > 0 ? mixHex('#6b6152', '#a8443c', 0.35 * low) : '#6b6152';
+    ctx.fillRect(0, top, FW, 9);
+    ctx.fillStyle = '#4a4338';
+    ctx.fillRect(0, LINE_Y - 1, FW, 2);
+    ctx.strokeStyle = '#3a342c';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, top + 4.5);
+    ctx.lineTo(FW, top + 4.5);
+    for (let x = 0; x < FW; x += 22) {
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, top + 4.5);
+      ctx.moveTo(x + 11, top + 4.5);
+      ctx.lineTo(x + 11, top + 9);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = '#8a7f6c';
+    ctx.beginPath();
+    ctx.moveTo(0, top + 0.5);
+    ctx.lineTo(FW, top + 0.5);
+    ctx.stroke();
+    // 금: 체력이 깎일수록 늘어난다 (자리는 고정)
+    const nCrack = Math.round((1 - f) * 12);
+    ctx.strokeStyle = '#211d18';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let i = 0; i < nCrack; i++) {
+      const x = ((i * 97 + 31) % FW) + 4;
+      const k = (i * 53) % 7;
+      ctx.moveTo(x, top);
+      ctx.lineTo(x + 3 - k * 0.6, top + 3);
+      ctx.lineTo(x - 2 + k * 0.4, top + 6);
+      ctx.lineTo(x + 2, top + 9);
+    }
+    ctx.stroke();
+    // 맞은 자리
+    for (const h of this.wallHits) {
+      const a = 1 - h.t / 0.35;
+      ctx.fillStyle = rgba(h.big ? '#ff6b5a' : '#f3e6c8', 0.75 * a);
+      const hw = h.big ? 22 : 12;
+      ctx.fillRect(h.x - hw / 2, top - 1, hw, 11);
+    }
+    // 부스러기
+    ctx.fillStyle = '#8a7f6c';
+    for (const c of this.wallChips) ctx.fillRect(c.x - 1.5, c.y - 1.5, 3, 3);
+    ctx.restore();
+  }
+
   private drawDefenseLine(): void {
     const ctx = this.ctx;
     if (LOOK.flat) {
@@ -593,7 +677,10 @@ export class Renderer {
     const flashCol = this.feelHitFlash(e, t);
     const flash = flashCol !== '';
     ctx.save();
-    ctx.translate(e.x, e.y);
+    // 벽에 붙어 치는 적: 칠 때 벽 쪽으로 들이받는다 (wallT 가 막 돌아간 0.15초)
+    const every = e.speed > WALL.fastSpeed ? WALL.fastEvery : WALL.every;
+    const lunge = e.atWall ? Math.max(0, (e.wallT - (every - 0.15)) / 0.15) * 4 : 0;
+    ctx.translate(e.x, e.y + lunge);
     if (d.boss) ctx.rotate(t * 0.4);
     shapePath(ctx, d.shape, r);
     if (LOOK.flat) {
@@ -705,6 +792,29 @@ export class Renderer {
     }
   }
 
+  /** 벽 체력 (목숨 자리): 막대 + 숫자, 25% 아래면 붉게 */
+  private drawWallHud(w: World): void {
+    const ctx = this.ctx;
+    const max = Math.max(1, w.stats.maxLife);
+    const f = Math.max(0, Math.min(1, w.life / max));
+    const x = 12;
+    const y = 15;
+    const bw = 92;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(x - 1, y - 1, bw + 2, 10);
+    ctx.fillStyle = f > 0.5 ? '#8fcf6b' : f > 0.25 ? '#e6c25a' : '#e0564a';
+    ctx.fillRect(x, y, bw * f, 8);
+    ctx.strokeStyle = '#8a7f6c';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x - 0.5, y - 0.5, bw + 1, 9);
+    ctx.font = `800 10px ${FONT}`;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = COLORS.text;
+    ctx.fillText(`벽 ${Math.max(0, Math.ceil(w.life))}`, x + bw + 6, y + 8);
+    ctx.restore();
+  }
+
   private drawHud(w: World, dt: number): void {
     const ctx = this.ctx;
     ctx.textBaseline = 'alphabetic';
@@ -718,7 +828,8 @@ export class Renderer {
       ctx.fillStyle = hgt >= P.maxRows - 3 ? COLORS.life : COLORS.text;
       ctx.fillText(`더미 ${hgt}/${P.maxRows}`, 12, 24);
     }
-    for (let i = 0; i < (w.rules.pile ? 0 : w.stats.maxLife); i++) {
+    if (w.wallOn) this.drawWallHud(w);
+    for (let i = 0; i < (w.rules.pile || w.wallOn ? 0 : w.stats.maxLife); i++) {
       ctx.save();
       ctx.translate(16 + i * 15, 20);
       polygon(ctx, 4, 5.5, 0);

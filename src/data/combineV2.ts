@@ -42,6 +42,7 @@ export const OBJECT: Record<AttackCat, string> = {
   throw: '던진 것 (적 사이를 튕겨 옮겨 감)',
   swarm: '구름 (덮어서 약하게)',
   spirit: '정령 (혼을 모아 터짐)',
+  wall: '방벽 (벽 앞 적을 침)',
 };
 
 /** B 의 동사: A 의 몸을 어떻게 바꾸나 */
@@ -61,6 +62,7 @@ export const VERB: Record<AttackCat, string> = {
   throw: '튕긴다 (다음 적으로 옮겨 간다)',
   swarm: '덮는다 (약화: 느림·받는 피해 ×1.5, 번진다)',
   spirit: '혼을 먹고 자란다 (처치할수록 커지고 늘어난다)',
+  wall: '되받아친다 (벽 앞에서 가시 · 번개 · 폭발)',
 };
 
 export interface RuleV2 {
@@ -354,6 +356,8 @@ export function rulesV2(): RuleV2[] {
   for (const a of CATS) {
     for (const b of CATS) {
       if (a === b) continue;
+      // 방벽 (12-01) 은 v4 · v5 에만 (v2 보관 표에는 없다)
+      if (a === 'wall' || b === 'wall') continue;
       const key = `${a}>${b}`;
       const r = T[key];
       if (!r) throw new Error(`v2 규칙 없음: ${key}`);
@@ -382,6 +386,7 @@ const HAND_INPUT: Record<AttackCat, InputPattern> = {
   throw: 'path',
   swarm: 'mash',
   spirit: 'tap',
+  wall: 'tap',
 };
 
 /** 이 짝을 보여 줄 때 누르는 방식 (손이 없으면 null) */

@@ -63,6 +63,8 @@ export const CAT4: Record<AttackCat, Cat4> = {
   throw: { leaves: 'mark', sec: 1.5, seeks: 'mark', shape: 'point', place: false, pre: '도약', noun: '도약탄', give: '튕겨 맞은 적들에 표식', need: '세기 · 표식된 적 사이를 튕긴다', drama: '표식 사냥', dramaText: '도약탄이 표식 적을 하나도 빠짐없이 돌며 튕긴다' },
   swarm: { leaves: 'weak', sec: 1.5, seeks: 'crowd', shape: 'point', place: true, pre: '떼', noun: '벌레 떼', give: '덮인 적이 약해진다 (약점)', need: '세기 · 무리를 덮는다', drama: '번지는 떼', dramaText: '몰린 곳 셋에 떼가 한꺼번에 퍼진다' },
   spirit: { leaves: 'mark', sec: 1.5, seeks: 'weak', shape: 'point', place: false, pre: '혼', noun: '혼불', give: '혼탄 맞은 적에 표식', need: '때 · 약해진 적을 거둔다', drama: '혼 거두기', dramaText: '약해진 적 여섯까지 혼탄이 바로 꽂히고 혼불이 뜬다' },
+  // 12-01 방벽: 몸이면 벽 줄을 따라 (놓는 재료는 벽 앞에 줄지어), 재료면 표식된 적을 그 자리에서 되받아친다
+  wall: { leaves: 'hold', sec: 0.6, seeks: 'mark', shape: 'line', place: false, pre: '성벽', noun: '방벽', give: '벽 앞 적이 멈칫 (묶임)', need: '자리 · 표식된 적을 그 자리에서 되받아친다', drama: '성벽 반격', dramaText: '벽 앞의 적 모두가 방벽에 되받아쳐 위로 튕겨 나간다' },
 };
 
 /** 세기·상한 (측정해서 맞춤) */
