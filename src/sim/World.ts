@@ -1,3 +1,4 @@
+import { WALL, WALL_UP } from '../data/wall';
 import { BALANCE, enemyHp, packInterval, packSize, runReward, xpToNext } from '../data/balance';
 import type { BossId } from '../data/bosses';
 import { getChapter, type ChapterDef } from '../data/chapters';
@@ -414,9 +415,12 @@ export class World implements SimApi {
 
   private recomputeStats(): void {
     const before = this.stats.damageMult;
+    const prevMax = this.stats.maxLife;
     this.stats = this.withRules(computeStats(this.config.meta, this.augments.active(), this.runMult));
     if (this.stats.damageMult > before + 1e-9) this.emit({ type: 'mult', value: this.stats.damageMult });
     this.gauge = Math.min(this.gauge, this.stats.gaugeMax);
+    // 벽 보강으로 최대 체력이 늘면 늘어난 만큼 채운다
+    if (this.wallOn && this.stats.maxLife > prevMax) this.life += this.stats.maxLife - prevMax;
     this.life = Math.min(this.life, this.stats.maxLife);
   }
 
@@ -435,6 +439,8 @@ export class World implements SimApi {
   /** 실험 규칙이 능력치에 주는 변화 (과충전: 게이지 상한 150%) */
   private withRules(s: PlayerStats): PlayerStats {
     if (this.overchargeOn) s.gaugeMax = Math.max(s.gaugeMax, BALANCE.experiment.overcharge.max);
+    // 벽: 목숨 자리가 벽 체력
+    if (this.config?.wall && !this.rules?.core && !this.rules?.pile) s.maxLife = this.wallMax();
     return s;
   }
 
@@ -687,6 +693,7 @@ export class World implements SimApi {
     const pile = !!this.rules.pile;
     const damp = Math.exp(-BALANCE.experiment.knockback.damping * dt);
     const ccResist = !!this.chaos && this.chaos.fusion.mode === 4 && this.chaos.fusion.active;
+    const wallOn = this.wallOn;
     for (const e of this.enemies) {
       if (e.dead) continue;
       // 쌓인 블록: 아래 블록이 사라졌으면 떨어진다
@@ -723,6 +730,22 @@ export class World implements SimApi {
       }
       // 얼리고 깨기: 언 적은 멈춘다
       if (e.frozen > 0 || e.held > 0) continue;
+      // 벽 (RunConfig.wall): 벽에 붙은 적은 내려가지 않고 친다. 위로 세게 밀리거나 매혹되면 떨어진다
+      if (wallOn && e.atWall) {
+        if (e.ky < -WALL.unstick || e.charm > 0) e.atWall = false;
+        else {
+          e.y = this.field.defenseLineY - e.radius * WALL.stand;
+          if (e.kx !== 0) {
+            e.x = clamp(e.x + e.kx * dt, e.radius, W - e.radius);
+            e.kx *= damp;
+            if (Math.abs(e.kx) < 2) e.kx = 0;
+          }
+          e.ky = 0;
+          this.wallAttack(e, dt);
+          if (this.phase === 'ended') return;
+          continue;
+        }
+      }
       const p = e.pack;
       if (p) {
         e.x = p.x + e.packOx;
@@ -755,6 +778,11 @@ export class World implements SimApi {
         }
       }
       if (this.exp.leaked(e)) {
+        // 벽: 사라지지 않고 벽에 붙는다 (치울 때까지 친다)
+        if (wallOn) {
+          this.attachWall(e);
+          continue;
+        }
         e.dead = true;
         // 짝이 방어선을 넘으면 짝 관계만 끊긴다 (남은 쪽은 보통 폭발형)
         if (e.partner) {
@@ -1265,6 +1293,8 @@ export class World implements SimApi {
       inflate: 0,
       bornAt: 0,
       golden: false,
+      atWall: false,
+      wallT: 0,
     };
     this.enemies.push(e);
     this.grid.insert(e);
@@ -1298,7 +1328,52 @@ export class World implements SimApi {
   }
 
   heal(amount: number): void {
-    this.life = Math.min(this.stats.maxLife, this.life + amount);
+    // 벽이면 목숨 하나 = 벽 체력 WALL.perLife
+    this.life = Math.min(this.stats.maxLife, this.life + amount * (this.wallOn ? WALL.perLife : 1));
+  }
+
+  // ─── 벽 (RunConfig.wall, data/wall.ts) ───────────────────
+
+  /** 벽이 켜졌나 (가운데 지키기 · 쌓이는 바닥 규칙에선 끔) */
+  get wallOn(): boolean {
+    return !!this.config.wall && !this.rules.core && !this.rules.pile;
+  }
+
+  /** 벽 최대 체력: 기본 + 판 밖 내구 (목숨 1 = perLife) · 벽 보강 */
+  wallMax(): number {
+    const base = WALL.hp + this.config.meta.bonusLife * WALL.perLife;
+    return Math.round(base * (1 + WALL_UP.hpPer * (this.chaos?.lv('arm_wl_hp') ?? 0)));
+  }
+
+  /** 벽 보강을 어느 길로 얻었든 (카드 · 미리보기 · 시험) 최대 체력을 맞추고 늘어난 만큼 채운다 (Chaos.update 가 매 프레임) */
+  refreshWallMax(): void {
+    const m = this.wallMax();
+    if (m === this.stats.maxLife) return;
+    const d = m - this.stats.maxLife;
+    this.stats.maxLife = m;
+    if (d > 0) this.life += d;
+    this.life = Math.min(this.life, m);
+  }
+
+  private attachWall(e: Enemy): void {
+    e.atWall = true;
+    e.pack = null;
+    e.kx = e.ky = 0;
+    e.wallT = WALL.first;
+    e.y = this.field.defenseLineY - e.radius * WALL.stand;
+  }
+
+  /** 붙은 적이 벽을 친다 (박자마다) */
+  private wallAttack(e: Enemy, dt: number): void {
+    e.wallT -= dt;
+    if (e.wallT > 0) return;
+    e.wallT = e.speed > WALL.fastSpeed ? WALL.fastEvery : WALL.every;
+    const raw = e.isFinalBoss ? WALL.finalBossHit : e.def.leak * WALL.perLeak;
+    const damage = raw * (this.chaos?.wallTaken() ?? 1);
+    this.life -= damage;
+    this.emit({ type: 'wallHit', x: e.x, damage });
+    this.chaos?.onWallHit(e);
+    if (this.life <= 0) this.end('defeat');
   }
 
   /**

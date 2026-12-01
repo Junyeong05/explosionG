@@ -78,6 +78,9 @@ export interface Enemy {
   inflate: number;
   bornAt: number;
   golden: boolean;
+  /** 벽 (RunConfig.wall): 벽에 붙어 치는 중 · 다음 한 방까지 */
+  atWall: boolean;
+  wallT: number;
 }
 
 /** 무리: 구성원이 가장 느린 구성원 속도에 맞춰 대열을 유지하며 내려온다 (World.moveEnemies) */
@@ -234,6 +237,8 @@ export interface RunConfig {
   fxOld?: boolean;
   /** 무기 빠르기 낮추기 전 (data/fx-pace.ts, 미리보기 전/지금 비교용) */
   paceOld?: boolean;
+  /** 12-01 벽: 목숨 대신 벽 체력, 닿은 적은 벽에 붙어 친다 · 방벽 갈래와 벽 강화가 뜬다 (data/wall.ts) */
+  wall?: boolean;
   /** 자리 실험: 보스(5웨이브)마다 늘어나는 자리 수 */
   slotsPerBoss?: number;
   /** 반응 도감에서 이미 본 반응 이름 (처음 보는 반응 가중 · 셋째 자리 여는 수) */

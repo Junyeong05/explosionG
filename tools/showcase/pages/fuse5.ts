@@ -38,6 +38,7 @@ const MOMENT: Record<AttackCat, string> = {
   throw: '던진 것이 떨어질 때',
   swarm: '떼가 달라붙을 때',
   spirit: '정령이 쏠 때',
+  wall: '방벽이 칠 때',
 };
 
 const fuseCard = (A: string, B: string, extra: string[], code: string, opt: Partial<Scene> = {}): Scene => {

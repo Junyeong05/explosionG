@@ -18,6 +18,8 @@ export type SimEvent =
   /** 연쇄 환급으로 게이지 증가. x, y 는 환급을 만든 처치 위치 */
   | { type: 'refund'; x: number; y: number; chainKills: number }
   | { type: 'leak'; x: number; damage: number }
+  /** 벽 (RunConfig.wall): 붙은 적이 벽을 쳤다 */
+  | { type: 'wallHit'; x: number; damage: number }
   | { type: 'wave'; wave: number }
   | { type: 'bossSpawn'; id: string; final: boolean }
   | { type: 'bossSummon'; x: number; y: number }

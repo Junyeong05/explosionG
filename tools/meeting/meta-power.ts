@@ -8,6 +8,7 @@ import { writeFileSync } from 'node:fs';
 import { BALANCE, FIXED_DT, runReward } from '../../src/data/balance';
 import { ARMS } from '../../src/data/chaos';
 import { FEEL_G } from '../../src/data/feel-g';
+import { WALL } from '../../src/data/wall';
 import { defaultSave } from '../../src/meta/save';
 import { createRunConfig } from '../../src/meta/progression';
 import { Bot } from '../../src/sim/bot';
@@ -20,6 +21,8 @@ const [D, X, L] = (process.env.CFG ?? '1,1,0').split(',').map(Number);
 if (process.env.CAP === '0') (FEEL_G as { capOn: boolean }).capOn = false;
 // CAP=give 이면 깎지 않고 나눠 주기만
 if (process.env.CAP === 'give') (FEEL_G as { noCut: boolean }).noCut = true;
+if (process.env.WALLHP) (WALL as { hp: number }).hp = Number(process.env.WALLHP);
+if (process.env.WALLLEAK) (WALL as { perLeak: number }).perLeak = Number(process.env.WALLLEAK);
 const { i: shard, mine } = shardArgs();
 const runs = Number(process.argv[4] ?? 24);
 const rows: unknown[] = [];
@@ -27,7 +30,8 @@ const t0 = Date.now();
 for (const s of mine(Array.from({ length: runs }, (_, k) => k + 1))) {
   const cfg = createRunConfig(defaultSave(), 'endless', s);
   cfg.meta = { ...cfg.meta, tapDamageMul: D, bonusLife: L };
-  const w = new World({ ...cfg, recordEvents: false, rules: { chaos: true } });
+  // WALL=1 이면 벽 (12-01), WALLHP · WALLLEAK 로 체력 · 한 방 바꿔 보기
+  const w = new World({ ...cfg, recordEvents: false, rules: { chaos: true }, wall: process.env.WALL === '1' });
   const bot = new Bot({ seed: s, pressDelay: [0.12, 0.28] });
   for (let i = 0; i < 60 * 60 * 40 && w.phase !== 'ended'; i++) w.step(FIXED_DT, bot.think(w, FIXED_DT));
   const c = w.chaos!;
@@ -38,5 +42,6 @@ for (const s of mine(Array.from({ length: runs }, (_, k) => k + 1))) {
   const top = Math.max(0, ...by.values());
   rows.push({ seed: s, wave: w.wave, min: +(w.time / 60).toFixed(2), parts: runReward(w.wave, w.kills), level: w.level, weapons: c.owned().length, fused: c.parent.size, top: tot ? +(top / tot).toFixed(3) : 0, dmg: Math.round(tot) });
 }
-writeFileSync(`${OUT}/meta-${D}-${X}-${L}${process.env.CAP === '0' ? '-nocap' : process.env.CAP === 'give' ? '-give' : ''}-${shard}.json`, JSON.stringify(rows));
+const tag = `${process.env.CAP === '0' ? '-nocap' : process.env.CAP === 'give' ? '-give' : ''}${process.env.WALL === '1' ? `-wall${process.env.WALLHP ?? ''}x${process.env.WALLLEAK ?? ''}` : ''}`;
+writeFileSync(`${OUT}/meta-${D}-${X}-${L}${tag}-${shard}.json`, JSON.stringify(rows));
 console.log(`meta ${D},${X},${L} shard ${shard}: ${rows.length} runs, ${((Date.now() - t0) / 1000).toFixed(0)}s`);

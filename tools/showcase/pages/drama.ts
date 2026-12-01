@@ -48,6 +48,7 @@ const SHOW: Record<AttackCat, AttackCat> = {
   throw: 'gun',
   swarm: 'turret',
   spirit: 'swarm',
+  wall: 'gun',
 };
 
 const card = (a: AttackCat, b: AttackCat, drama: boolean, title?: string): Scene => {

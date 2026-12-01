@@ -144,6 +144,14 @@ export const LINK_PIECES: Record<Exclude<ArmCategory, 'passive'>, LinkPiece> = {
     payloadFx: '작은 빛 구슬이 떠서 혼을 빨아들이다 펑',
     where: '처치가 몰린 곳', adds: '혼 폭발',
   },
+  wall: {
+    role: '벽 앞에 온 적을 친다 (벽에 붙은 적 먼저)',
+    carry: '방벽이 벽 앞 적을 칠 때마다, 그 적 자리에서',
+    carryFx: '방벽 색 테가 벽을 따라 번쩍이며',
+    payload: '그 자리에서 방벽이 한 번 친다 (가시 · 번개 · 폭발 · 얼림 · 튕김 · 불길)',
+    payloadFx: '벽 색 고리와 그 방벽 효과',
+    where: '벽 앞', adds: '되받아치기',
+  },
 };
 
 /** 이름 붙은 대표 조합: 조각을 그냥 이은 것보다 낫게 다시 쓴 것 */
@@ -206,6 +214,8 @@ export function allLinks(): Link[] {
   for (const a of CATS) {
     for (const b of CATS) {
       if (a === b) continue;
+      // 방벽 (12-01) 은 v4 · v5 에만
+      if (a === 'wall' || b === 'wall') continue;
       const A = LINK_PIECES[a];
       const B = LINK_PIECES[b];
       const key = `${a}>${b}`;
@@ -281,6 +291,7 @@ export const CARRY: Record<AttackCat, CarryRule> = {
   throw: { every: 1, when: '던진 것이 적에 맞을 때마다 (튕겨 맞은 것까지), 맞은 자리에서' },
   swarm: { every: 4, when: '구름이 적을 1초 덮을 때마다 (0.25초 갉기 네 번), 덮인 적 하나 자리에서' },
   spirit: { every: 2, when: '정령이 혼을 두 개 받을 때마다, 그 혼이 빠져나온 (적이 죽은) 자리에서' },
+  wall: { every: 1, when: '방벽이 벽 앞 적을 칠 때마다, 그 적 자리에서' },
 };
 
 /** B 가 실릴 때 (15). 초·피해는 세기 k 를 곱한다 */
@@ -300,6 +311,7 @@ export const PAYLOAD: Record<AttackCat, string> = {
   throw: '그 자리에서 투척물이 튀어 가까운 적 둘을 차례로 맞힌다',
   swarm: '그 자리에 작은 구름이 피어 1.5초 덮는다 (느림·받는 피해 ×1.5)',
   spirit: '그 자리에 작은 정령이 6초 떠서 쏘다가, 근처에서 죽은 적의 혼 다섯을 모으면 터진다',
+  wall: '그 자리에서 방벽이 한 번 친다 (가시 · 번개 · 폭발 · 얼림 · 튕김 · 불길)',
 };
 
 /** 미리보기·검증에 쓰는 갈래별 대표 무기 */
@@ -319,6 +331,7 @@ export const SAMPLE: Record<AttackCat, string> = {
   throw: 'arm_th_volley',
   swarm: 'arm_sw_mosquito',
   spirit: 'arm_sl_fairy',
+  wall: 'arm_wa_wire',
 };
 
 /** 주문을 실을 때 나르는 갈래마다 다른 주문을 보여 준다 (여섯 가지가 다 나오게) */
@@ -338,6 +351,7 @@ export const SAMPLE_SPELL: Record<AttackCat, string> = {
   throw: 'arm_m_poly',
   swarm: 'arm_m_charm',
   spirit: 'arm_m_clone',
+  wall: 'arm_m_timestop',
 };
 
 /** 나르는 쪽 갈래 특이점 (검증할 때 볼 것) */
@@ -376,6 +390,8 @@ export function linkRules(): LinkRule[] {
   for (const a of CATS) {
     for (const b of CATS) {
       if (a === b) continue;
+      // 방벽 (12-01) 은 v4 · v5 에만
+      if (a === 'wall' || b === 'wall') continue;
       const notes: string[] = [];
       const cn = CARRY_NOTE[a];
       const pn = PAYLOAD_NOTE[b];

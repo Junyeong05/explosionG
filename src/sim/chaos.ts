@@ -5,6 +5,7 @@ import {
   ATTACK_CATEGORIES, CATEGORY_COLOR, type ArmCategory, type ChaosEventId, type WeaponParams, type WeaponSpec,
   TOSS_BOUNCE,
 } from '../data/chaos';
+import { WALL, WALL_ONLY, WALL_UP } from '../data/wall';
 import { PACE } from '../data/fx-pace';
 import { CARRY, LINK } from '../data/links';
 import { V2 } from '../data/combineV2';
@@ -719,6 +720,8 @@ export class Chaos {
         // 표와 그릇: 몸 안에 든 무기는 그 몸 용량이 남을 때만 레벨 업 카드
         if (!this.upBlocked(d.id)) ups.push(d.id);
       } else if (ARMS[d.id].fusion) continue;
+      // 방벽 · 벽 강화는 벽이 켜졌을 때만 (data/wall.ts)
+      else if (WALL_ONLY.has(d.id) && !this.w.wallOn) continue;
       else if (ARMS[d.id].cat === 'passive') {
         if (passives.length < PASSIVE_SLOTS) newPassives.push(d.id);
       } else if (weapons.length < WEAPON_SLOTS && !slotsFull) newWeapons.push(d.id);
@@ -1335,6 +1338,12 @@ export class Chaos {
   update(dt: number): void {
     const C = BALANCE.chaos;
     const w = this.w;
+    // 벽 보강 · 벽 수리 (벽 강화): 최대 체력 맞추기 · 초당 회복
+    if (w.wallOn) w.refreshWallMax();
+    if (w.wallOn && w.life > 0) {
+      const m = this.lv('arm_wl_mend');
+      if (m > 0) w.life = Math.min(w.stats.maxLife, w.life + WALL_UP.mendPer * m * dt);
+    }
     this.heat *= Math.pow(0.5, dt / C.heatHalfSec);
     this.frenzy = Math.max(0, this.frenzy - dt);
     this.clickFrenzy = Math.max(0, this.clickFrenzy - dt);
@@ -1549,6 +1558,8 @@ export class Chaos {
     // v3 융합: 이 무기의 원래 피해는 B 가 된 그것이 대신한다
     const m3 = this.fusion.mode === 3 && this.fusion.has(spec.id);
     switch (spec.kind) {
+      case 'wall':
+        return this.fireWall(spec, p, D);
       case 'gun': {
         const t = this.pickTarget(p.target ?? 'front', mount, range);
         if (!t) return false;
@@ -2126,6 +2137,117 @@ export class Chaos {
    * 광선: 무기마다 늘 이어진 줄기. 빛(beam)은 가장 단단한 적 하나에, 번개(zap)는 count 마리에 매달려
    * 0.1초마다 지진다. 한 적에 오래 붙어 있을수록 세진다 (rayRampPerSec, 최대 ×rayRampMax)
    */
+  // ─── 벽 (RunConfig.wall, data/wall.ts) ───────────────────
+
+  /** 벽이 받는 피해 배 (두꺼운 벽) */
+  wallTaken(): number {
+    return Math.pow(1 - WALL_UP.bracePer, this.lv('arm_wl_brace'));
+  }
+
+  /** 벽 앞 적: 벽에 붙은 적 먼저, 그다음 벽에 가까운 순 */
+  wallFront(reach: number, n: number): Enemy[] {
+    const L = this.LINE;
+    const es = this.w.enemies.filter((e) => !e.dead && e.charm <= 0 && e.y >= L - reach && this.visible(e));
+    es.sort((a, b) => Number(b.atWall) - Number(a.atWall) || b.y - a.y);
+    return es.slice(0, n);
+  }
+
+  /** 방벽이 몸이면 안에 든 무기가 벽 줄을 따라 (놓는 재료는 벽 앞에 줄지어) */
+  private wallLine(): { kind: 'line'; x1: number; y1: number; x2: number; y2: number } {
+    return { kind: 'line', x1: 16, y1: this.LINE - 30, x2: this.w.field.width - 16, y2: this.LINE - 30 };
+  }
+
+  /** 방벽 무기가 친 적: 합친 몸이면 안에 든 무기가 그 자리에서 (합성 v4 공통 규칙) */
+  private wallStruck(id: string, e: Enemy): void {
+    if (!e.dead && this.fusion.mode === 4 && this.fusion.has(id)) this.fusion.act4(id, e.x, e.y, e, null, this.wallLine());
+  }
+
+  /** 붙은 적이 벽을 쳤다: 가시 박기 (벽 강화) · 가시벽 (방벽, 몸 안에 든 것은 빼고) 이 되찌른다 */
+  onWallHit(e: Enemy): void {
+    const w = this.w;
+    const t = this.lv('arm_wl_thorn');
+    if (t > 0 && !e.dead) {
+      this.hit(e, WALL_UP.thornPer * t * this.D, {}, w.newChain(1));
+      this.add('ring', e.x, e.y, { ttl: 0.25, r: 11, emoji: '#9bd36b' });
+    }
+    for (const id of this.owned()) {
+      const s = ARMS[id];
+      if (s?.p.wall !== 'thorn' || e.dead || this.parent.has(id)) continue;
+      const p = this.eff(s).p;
+      const save = this.curSrc;
+      this.curSrc = id;
+      this.hit(e, (p.dmg ?? 2) * this.D * this.dmgMul(s) * 1.5, p, w.newChain(1));
+      if (!e.def.boss) e.held = Math.max(e.held, 0.35);
+      this.add('ring', e.x, e.y, { ttl: 0.3, r: 14, emoji: p.color ?? '#9bd36b' });
+      this.wallStruck(id, e);
+      this.curSrc = save;
+    }
+  }
+
+  /** 방벽: 쿨다운마다 벽 앞 적을 친다 (p.wall 이 하는 일) */
+  private fireWall(spec: WeaponSpec, p: WeaponParams, D: number): boolean {
+    const w = this.w;
+    const reach = p.range ?? WALL.reach;
+    const n = (p.count ?? 1) + this.extra;
+    const kind = p.wall ?? 'thorn';
+    // 가시벽은 붙은 적만 · 냉각 · 방패는 벽 앞 전부 (10까지) · 나머지는 n
+    const es = kind === 'thorn' ? this.wallFront(reach, 10).filter((e) => e.atWall) : this.wallFront(reach, kind === 'frost' || kind === 'shield' ? 10 : n);
+    if (!es.length) return false;
+    this.firedAt.set(spec.id, w.time);
+    for (const e of es) {
+      this.wallFx(spec, e.x, this.LINE - 4, e, (p.dmg ?? 1.5) * D);
+      this.wallStruck(spec.id, e);
+    }
+    // 방벽은 벽 따라 한 줄 번쩍 (어느 방벽이 쳤는지)
+    this.add('ring', w.field.width / 2, this.LINE - 2, { ttl: 0.3, r: 6, emoji: p.color ?? '#b9a27a' });
+    return true;
+  }
+
+  /**
+   * 방벽 효과 하나: (fx, fy) 쪽에서 적 q 에게. 방벽 무기가 벽에서 칠 때 · 방벽이 재료면 몸이 맞힌 자리에서 (fusion fire4 · drama4).
+   * dmg 는 이미 D · 레벨 · 세기를 곱한 값
+   */
+  wallFx(B: WeaponSpec, fx: number, fy: number, q: Enemy, dmg: number): void {
+    const w = this.w;
+    const p = this.eff(B).p;
+    const col = p.color ?? '#b9a27a';
+    const chain = w.newChain(1);
+    switch (p.wall ?? 'thorn') {
+      case 'thorn':
+        this.hit(q, dmg, p, chain);
+        if (!q.def.boss) q.held = Math.max(q.held, 0.3);
+        this.add('ring', q.x, q.y, { ttl: 0.3, r: 13, emoji: col });
+        break;
+      case 'wire':
+        w.emit({ type: 'bolt', kind: 'lightning', x1: fx, y1: fy, x2: q.x, y2: q.y });
+        this.hit(q, dmg, p, chain);
+        if (p.chain && !q.dead) this.chainZap(q, p.chain, dmg * 0.6);
+        break;
+      case 'mines':
+        this.boom(q.x, q.y, (p.boom ?? 36) * this.areaMul, dmg, p, false, chain);
+        break;
+      case 'frost':
+        for (const e of w.enemiesNear(q.x, q.y, 34)) {
+          if (e.dead) continue;
+          this.hit(e, dmg, p, chain);
+          if (!e.def.boss) {
+            e.frozen = Math.max(e.frozen, p.freeze ?? 1);
+            e.pack = null;
+          }
+        }
+        this.add('ring', q.x, q.y, { ttl: 0.4, r: 26, emoji: col });
+        break;
+      case 'shield':
+        this.hit(q, dmg, p, chain);
+        if (!q.dead && !q.def.boss) this.push(q, q.x, q.y + 40, p.knock ?? 170);
+        this.add('ring', q.x, q.y + 6, { ttl: 0.3, r: 18, emoji: col });
+        break;
+      case 'moat':
+        w.addZone({ x: q.x, y: Math.min(q.y, this.LINE - 18), radius: 30 * this.areaMul, dps: (p.dps ?? 1.5) * (dmg / Math.max(0.01, p.dmg ?? 1.5)), ttl: (p.ttl ?? 3) * this.durMul, chainId: chain, source: 'exp' });
+        break;
+    }
+  }
+
   /** 번개 박자 (data/fx-pace.ts): 다음 방전까지 남은 시간. 같은 무기 줄기는 같은 박자, 무기마다 박자를 조금씩 비킨다 */
   private zapBeat(src: string): number {
     const tick = PACE.zapTick;

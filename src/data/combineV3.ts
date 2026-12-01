@@ -36,6 +36,7 @@ export const DELIVERY: Record<AttackCat, string> = {
   throw: '적 사이를 튕기며 맞을 때마다',
   swarm: '몰린 곳을 덮으며 덮인 적에게 1초마다',
   spirit: '떠서 쏘는 혼탄이 맞을 때마다 (혼을 모아 터질 때도)',
+  wall: '벽 앞 적을 칠 때마다',
 };
 
 /** B 의 성질: 그 자리에서 그것이 무엇이 되나 */
@@ -55,6 +56,7 @@ export const BECOME: Record<AttackCat, string> = {
   throw: '그 적에서 튕겨 다음 적들로 옮겨 간다',
   swarm: '떼가 되어 그 둘레를 덮어 약하게 한다',
   spirit: '혼 구슬이 되어 처치를 모으다 터진다',
+  wall: '그 자리에서 방벽이 되받아친다',
 };
 
 /** 짝마다: [이름, 새 성질 (둘 다 없던 역할)] */
@@ -328,6 +330,8 @@ export function rulesV3(): RuleV3[] {
   for (const a of CATS) {
     for (const b of CATS) {
       if (a === b) continue;
+      // 방벽 (12-01) 은 v4 · v5 에만
+      if (a === 'wall' || b === 'wall') continue;
       const key = `${a}>${b}`;
       const n = N[key];
       if (!n) throw new Error(`v3 이름 없음: ${key}`);

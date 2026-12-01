@@ -16,7 +16,8 @@ import { sandbox } from './helpers';
 /** 합성 (src/sim/chaos.ts attach·carry·payload, 규칙 src/data/links.ts) */
 describe('합성: 갈래 둘을 합치면', () => {
   it('규칙은 갈래마다 나를 때·실릴 때 하나씩이고, 같은 갈래를 뺀 15 × 14 = 210가지', () => {
-    const cats = ATTACK_CATEGORIES.filter((c) => c !== 'passive');
+    // 방벽 (12-01) 은 v4 · v5 에만 (v1 실어 나르기 보관 표에는 없다)
+    const cats = ATTACK_CATEGORIES.filter((c) => c !== 'passive' && c !== 'wall');
     expect(cats).toHaveLength(15);
     for (const c of cats) {
       expect(CARRY[c as keyof typeof CARRY].every).toBeGreaterThanOrEqual(1);
@@ -284,10 +285,10 @@ describe('합성: 갈래 둘을 합치면', () => {
   });
 
   describe('v4 (상태 반응): 갈래 15줄 + 공통 규칙', () => {
-    it('210 이름이 모두 다르고 갈래 표에서 나온다', () => {
+    it('240 이름이 모두 다르고 갈래 표에서 나온다 (16 × 15, 12-01 방벽)', () => {
       const rs = rulesV4();
-      expect(rs.length).toBe(210);
-      expect(new Set(rs.map((r) => r.name)).size).toBe(210);
+      expect(rs.length).toBe(240);
+      expect(new Set(rs.map((r) => r.name)).size).toBe(240);
       for (const r of rs) expect(r.name).toBe(`${CAT4[r.from].pre} ${CAT4[r.to].noun}`);
     });
 
@@ -300,7 +301,7 @@ describe('합성: 갈래 둘을 합치면', () => {
         if (res.fired > 0) fired++;
         expect(res.maxActors, r.key).toBeLessThanOrEqual(BALANCE.chaos.maxActors);
       }
-      expect(fired).toBeGreaterThanOrEqual(195);
+      expect(fired).toBeGreaterThanOrEqual(222);
     });
 
     it('2+2 · 깊이 3 샘플이 돌고, 안쪽 짝도 해낸다 (함정 + (소환수 + (포격 + 장판)))', () => {
@@ -315,7 +316,7 @@ describe('합성: 갈래 둘을 합치면', () => {
     });
 
     it('극적 반응: 갈래마다 이름이 있고, 210 이 예외 없이 돌고 물체 수 상한 안, 2+2 도 돈다', () => {
-      expect(new Set(Object.values(CAT4).map((c) => c.drama)).size).toBe(15);
+      expect(new Set(Object.values(CAT4).map((c) => c.drama)).size).toBe(16);
       for (const r of rulesV4()) {
         const [A, B] = samplesV2(r.from, r.to);
         const extra = HELPER[r.from] ? [HELPER[r.from]!] : [];

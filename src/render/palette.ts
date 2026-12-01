@@ -51,3 +51,12 @@ export function shade(hex: string, k: number): string {
   const ch = (sh: number) => Math.round(((n >> sh) & 255) * k);
   return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
 }
+
+/** 두 색 섞기 (k = b 의 몫, 0~1) */
+export function mixHex(a: string, b: string, k: number): string {
+  if (a.length !== 7 || b.length !== 7) return a;
+  const na = parseInt(a.slice(1), 16);
+  const nb = parseInt(b.slice(1), 16);
+  const ch = (sh: number) => Math.round(((na >> sh) & 255) * (1 - k) + ((nb >> sh) & 255) * k);
+  return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
+}
