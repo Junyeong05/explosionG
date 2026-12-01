@@ -1,5 +1,6 @@
 import { ARMS } from '../../../src/data/chaos';
-import type { ThemeSet, ThemeSprite } from '../../../src/render/themeSprites';
+import type { ThemeSet } from '../../../src/render/themeSprites';
+import { themeSet } from './themes-art';
 import { mount, type Page, type Scene, type Section } from '../runtime';
 import { THEME_ART, THEME_NAMES } from './themes-data';
 
@@ -9,52 +10,7 @@ import { THEME_ART, THEME_NAMES } from './themes-data';
  * 바뀌는 건 그림뿐 (규칙 · 난수 · 적 · 폭발은 지금 게임 그대로): 받침 위 무기, 벽 총, 걸어가고 날아가는 것.
  */
 type Outline = 'none' | 'light' | 'dark';
-
-/** 돌려서 그리는 갈래 (위에서 본 날 · 던지는 것). 나머지는 옆모습이라 세운 채로 */
-const ROTATE = new Set(['spinner', 'throw', 'trap']);
-
-/** 그림 둘레에 한 색 테두리 (그림 128px 기준 6px → 게임에서 1.3px 안팎) */
-function outlined(img: HTMLImageElement, col: string): HTMLCanvasElement {
-  const R = 6;
-  const c = document.createElement('canvas');
-  c.width = img.width + R * 2;
-  c.height = img.height + R * 2;
-  const g = c.getContext('2d')!;
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    g.drawImage(img, R + Math.cos(a) * R, R + Math.sin(a) * R);
-  }
-  g.globalCompositeOperation = 'source-in';
-  g.fillStyle = col;
-  g.fillRect(0, 0, c.width, c.height);
-  g.globalCompositeOperation = 'source-over';
-  g.drawImage(img, R, R);
-  return c;
-}
-
-const spriteCache = new Map<Outline, Map<string, ThemeSprite>>();
-function sprites(outline: Outline): Map<string, ThemeSprite> {
-  let m = spriteCache.get(outline);
-  if (m) return m;
-  m = new Map();
-  for (const a of THEME_ART) {
-    const img = new Image();
-    const sp: ThemeSprite = { img, w: a.w, h: a.h, upright: !ROTATE.has(a.cat), face: a.face };
-    if (outline !== 'none') {
-      img.onload = () => {
-        const c = outlined(img, outline === 'light' ? '#f4f1e8' : '#050608');
-        sp.img = c;
-        sp.w = c.width;
-        sp.h = c.height;
-      };
-    }
-    img.src = a.src;
-    m.set(a.id, sp);
-  }
-  spriteCache.set(outline, m);
-  return m;
-}
-const theme = (mountK: number, outline: Outline = 'none'): ThemeSet => ({ sprites: sprites(outline), mount: mountK, unit: 1.2 });
+const theme = (mountK: number, outline: Outline = 'none'): ThemeSet => themeSet(mountK, outline === 'none' ? 'color' : outline);
 
 const byName = new Map(THEME_ART.map((a) => [a.name, a]));
 function ids(names: string[]): string[] {
@@ -75,7 +31,7 @@ const MIX_A = ids(['돌격소총', '플라즈마건', '곡사포', '불여우', 
 const MIX_B = ids(['리볼버', '전기포', '파쇄 골렘', '군견', '대형 표창', '독가스탑', '천둥 신', '드래곤', '테슬라 코일', '화염병', '까마귀 떼', '천사']);
 
 const mixScene = (list: string[], title: string, tag: string, desc: string, th?: ThemeSet): Scene => ({
-  title, tag, weapons: list, keep: 18, seconds: 24, desc, theme: th,
+  title, tag, weapons: list, keep: 18, seconds: 24, desc, theme: th, colors: true,
 });
 
 const CATS: [string, string][] = [
@@ -133,9 +89,9 @@ const sections: Section[] = [
       title: label,
       lead: `테마 A · B · C 를 한 판에: ${themeLine(slug)}`,
       scenes: [
-        { title: `${label} · 테마`, tag: '×1.5', weapons: list, keep: 16, seconds: 20, desc: tagged(list), theme: theme(1.5) },
-        { title: `${label} · 테마 + 밝은 테두리`, tag: '×1.5', weapons: list, keep: 16, seconds: 20, desc: '같은 판, 그림 둘레에 밝은 테두리.', theme: theme(1.5, 'light') },
-        { title: `${label} · 지금`, tag: '지금 그림', weapons: list, keep: 16, seconds: 20, desc: '같은 무기, 지금 게임 그림.' },
+        { title: `${label} · 테마`, tag: '×1.5', weapons: list, keep: 16, seconds: 20, desc: tagged(list), theme: theme(1.5), colors: true },
+        { title: `${label} · 테마 + 밝은 테두리`, tag: '×1.5', weapons: list, keep: 16, seconds: 20, desc: '같은 판, 그림 둘레에 밝은 테두리.', theme: theme(1.5, 'light'), colors: true },
+        { title: `${label} · 지금`, tag: '지금 그림', weapons: list, keep: 16, seconds: 20, desc: '같은 무기, 지금 게임 그림.', colors: true },
       ],
     };
   }),

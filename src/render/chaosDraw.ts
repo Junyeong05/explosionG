@@ -14,6 +14,7 @@ import type { GlowCache } from './fx/effects';
 import { COLORS, LOOK, rgba, shade } from './palette';
 import { WeaponColors } from './weaponColors';
 import { drawThemeSprite, type ThemeSet, type ThemeSprite } from './themeSprites';
+import { drawUnitShape, type UnitLook } from './unitLook';
 import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
 import { SKY, type SkyFall } from '../sim/sky';
 import { RAIN, SKY_LOOK } from '../data/fx-sky';
@@ -304,6 +305,19 @@ export class ChaosDraw {
 
   /** 무기 테마 그림 (12-01 시안 미리보기). null 이면 지금 그림 그대로 */
   theme: ThemeSet | null = null;
+  /** 걷고 달리는 유닛을 도형 + 쥔 무기로 · 안 튀게 (12-01 다듬기 미리보기, unitLook.ts). null 이면 지금 그대로 */
+  units: UnitLook | null = null;
+
+  /** 도형 유닛: 가는 쪽이 +x */
+  private unitShape(a: Actor, x: number, y: number, size: number, head: number, walk: boolean, sx = 1, sy = 1): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(head);
+    ctx.scale(sx * this.lvK, sy * this.lvK);
+    drawUnitShape(ctx, a.emoji ?? (walk ? '💂' : '🦖'), walk, size, this.armCol(a.src, a.p?.color), this.time, a.id * 1.7);
+    ctx.restore();
+  }
   /** 지금 그리는 것을 낸 무기 (테마 그림 찾기). actor() · 받침이 잠깐 정한다 */
   private curSrc: string | null = null;
   /** 받침 그림을 그리는 중 (테마 그림 크기 배율을 받침 쪽으로) */
@@ -312,7 +326,7 @@ export class ChaosDraw {
   /** 그 무기 제 그림(데이터 이모지)일 때만 테마 그림으로 바꾼다 (탄 · 불꽃처럼 다른 그림은 그대로) */
   private themed(e: string): ThemeSprite | null {
     const id = this.curSrc;
-    if (!this.theme || !id) return null;
+    if (!this.theme || !id || (this.theme.actors === false && !this.themeMount)) return null;
     const t = this.theme.sprites.get(id);
     return t && ARMS[id]?.emoji === e ? t : null;
   }
@@ -404,6 +418,7 @@ export class ChaosDraw {
         this.icon(spec.emoji, m.x + 5, m.y - 5, 17, false, 0, 0.35);
       }
       this.curSrc = root;
+      this.themeMount = true;
       const thGun = spec.p.look ? this.themed(spec.emoji) : null;
       if (thGun) {
         this.themedGun(thGun, m.x, m.y, c.aim.get(root) ?? -Math.PI / 2, w.time - (c.firedAt.get(root) ?? -9));
@@ -426,11 +441,10 @@ export class ChaosDraw {
           ctx.stroke();
         });
         this.tint = LOOK.flat && this.srcColors ? this.colors.of(root) : null;
-        this.themeMount = true;
         this.icon(spec.emoji, m.x, m.y + bob, 19);
-        this.themeMount = false;
         this.tint = null;
       }
+      this.themeMount = false;
       this.curSrc = null;
       // 합친 무기: 안에 든 무기를 자리 위에 작게 (무엇이 들었는지 · 합치면 자리 모습이 바뀐다). 총 모양 자리도
       if (c.fusion.v5 && !w.config.fxOld && root === id)
@@ -3073,7 +3087,7 @@ export class ChaosDraw {
     if (a.t < STAMP.windup) {
       // 발 구르기: 뒤로 살짝 물러서며 세 번 구른다, 구를 때마다 먼지
       const f = a.t / STAMP.windup;
-      const stomp = Math.abs(Math.sin(f * Math.PI * 3));
+      const stomp = this.units?.smooth ? 0 : Math.abs(Math.sin(f * Math.PI * 3));
       x -= ux * 4 * f;
       y -= uy * 4 * f + stomp * 2.5;
       sx = 1 + 0.08 * stomp;
@@ -3088,7 +3102,7 @@ export class ChaosDraw {
       } else {
         sx = 1 - 0.06 * sp;
         sy = 1 + 0.12 * sp;
-        y -= Math.abs(Math.sin(a.t * 15)) * 2;
+        if (!this.units?.smooth) y -= Math.abs(Math.sin(a.t * 15)) * 2;
       }
       if (Math.random() < 0.2 + 0.45 * sp) {
         const sd = Math.random() < 0.5 ? -1 : 1;
@@ -3096,7 +3110,9 @@ export class ChaosDraw {
       }
     }
     if (a.cd > 0) this.flare('#ffffff', a.x + ux * size * 0.4, a.y + uy * size * 0.4, size * 1.1, 0.75);
-    this.sprite(a.emoji ?? '🦖', x, y, size, s.head + Math.PI / 2, sx, sy);
+    // 도형: 늘어남은 가는 쪽(+x) 이 길어지게 (sprite 는 위쪽이 앞이라 sy 가 길이)
+    if (this.units?.shape) this.unitShape(a, x, y, size, s.head, false, sy, sx);
+    else this.sprite(a.emoji ?? '🦖', x, y, size, s.head + Math.PI / 2, sx, sy);
   }
 
   /** 소환수: 가는 쪽으로 머리, 통통 걷고, 튀어나가거나 돌진할 땐 늘어나며 먼지. 근접은 들이받는 모션, 자폭은 부풀며 깜빡 */
@@ -3118,7 +3134,7 @@ export class ChaosDraw {
       y += (Math.random() - 0.5) * 2.4 * f;
       this.flare(Math.sin(this.time * 40) > 0 ? '#ff5a3c' : '#ffffff', a.x, a.y, size * (1.4 + 1.2 * f), 0.35 + 0.5 * f);
     } else if (v > 0) {
-      y -= Math.abs(Math.sin(a.t * 13)) * 3;
+      if (!this.units?.smooth) y -= Math.abs(Math.sin(a.t * 13)) * 3;
       if (v > base * 1.3) {
         // 튀어나감 · 돌진: 앞으로 늘어나며 먼지
         sx = 0.9;
@@ -3141,8 +3157,15 @@ export class ChaosDraw {
         ctx.lineWidth = 2;
         ctx.stroke();
       }
-    } else y -= Math.abs(Math.sin(a.t * 6)) * 1.5;
-    this.sprite(a.emoji ?? '💂', x, y, size, s.head + Math.PI / 2, sx, sy);
+    } else if (!this.units?.smooth) y -= Math.abs(Math.sin(a.t * 6)) * 1.5;
+    if (this.units?.smooth) {
+      // 좌우 흔들림(sim 이 위치에 더한 것)을 그림에서만 지운다
+      x += Math.sin(s.head) * s.wob;
+      y -= Math.cos(s.head) * s.wob;
+    }
+    // 도형은 가는 쪽이 +x 라 sprite 의 (가로, 세로=앞) 늘어남을 바꿔 준다
+    if (this.units?.shape) this.unitShape(a, x, y, size * 1.15, s.head, true, sy, sx);
+    else this.sprite(a.emoji ?? '💂', x, y, size, s.head + Math.PI / 2, sx, sy);
   }
 
   /** 정령: 겨눈 쪽으로 살짝 기울고, 쏜 순간 커졌다 돌아오며 총구 빛 */
@@ -3153,7 +3176,7 @@ export class ChaosDraw {
     const col = this.tone(a.src, a.p?.color ?? '#b4a0ff');
     if (kick > 0) this.flare(col, a.x + Math.cos(s.aim) * size * 0.55, a.y + Math.sin(s.aim) * size * 0.55, 10 + 12 * kick, kick);
     const tilt = clamp(angDiff(s.aim, -Math.PI / 2), -0.7, 0.7) * 0.4;
-    this.sprite(a.p?.emoji ?? '🚁', a.x, a.y, size, tilt, Math.cos(this.time * 2 + a.n) > 0 ? -1 : 1, 1);
+    this.sprite(a.p?.emoji ?? '🚁', a.x, a.y, size, tilt, this.units?.smooth ? 1 : Math.cos(this.time * 2 + a.n) > 0 ? -1 : 1, 1);
   }
 
   /** 쓸기: 넓은 것은 물결치는 띠 하나 (앞머리 거품 · 물보라, 무기 그림 하나가 탄다), 좁은 공은 구른 자국 */

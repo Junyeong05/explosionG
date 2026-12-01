@@ -19,6 +19,8 @@ export interface ThemeSet {
   mount: number;
   /** 날아가고 걸어가는 것 크기 배율 */
   unit: number;
+  /** false 면 받침 · 벽 총에만 쓴다 (판 위를 움직이는 것은 지금 그림 그대로) */
+  actors?: boolean;
 }
 
 /** ctx 가 그림 가운데로 옮겨진 상태에서, size 칸 안에 비율을 지켜 그린다 */

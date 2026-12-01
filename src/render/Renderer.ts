@@ -11,6 +11,7 @@ import { Bolts, DamageNumbers, GlowCache, Particles, Rings, Shake } from './fx/e
 import { ExpDraw } from './expDraw';
 import { ChaosDraw } from './chaosDraw';
 import type { ThemeSet } from './themeSprites';
+import type { UnitLook } from './unitLook';
 import { CHAIN_COLORS, COLORS, PAIR_COLORS, chainColor, rgba, LOOK, mixHex, shade } from './palette';
 import { NUMS, ZONE } from '../data/fx-area';
 import type { Zone } from '../sim/types';
@@ -68,6 +69,13 @@ export class Renderer {
   }
   set theme(t: ThemeSet | null) {
     this.chaosFx.theme = t;
+  }
+  /** 걷고 달리는 유닛을 도형 + 쥔 무기로 · 안 튀게 (unitLook.ts). null 이면 지금 그대로 */
+  get units(): UnitLook | null {
+    return this.chaosFx.units;
+  }
+  set units(u: UnitLook | null) {
+    this.chaosFx.units = u;
   }
   private particleBudget = PARTICLE_BUDGET_PER_FRAME;
   /** 네온 빼기 (palette.ts LOOK.flat). 끄면 예전 네온 */

@@ -14,6 +14,7 @@ import { fuseId } from '../../src/data/combineV4';
 import type { SimEvent } from '../../src/sim/events';
 import { InputDriver } from '../carry/input';
 import type { ThemeSet } from '../../src/render/themeSprites';
+import type { UnitLook } from '../../src/render/unitLook';
 
 export interface Scene {
   /** 카드 제목 (이모지 포함) */
@@ -78,6 +79,8 @@ export interface Scene {
   fever?: boolean;
   /** 무기 테마 그림 (12-01 시안, src/render/themeSprites.ts). 없으면 지금 그림 */
   theme?: ThemeSet;
+  /** 걷고 달리는 유닛: 도형 + 쥔 무기 · 안 튀게 (src/render/unitLook.ts). 없으면 지금 그대로 */
+  units?: UnitLook;
 }
 
 export interface Section {
@@ -173,6 +176,7 @@ class Stage {
     this.r.srcColors = !!this.scene.colors;
     this.r.flat = !this.scene.neon;
     this.r.theme = this.scene.theme ?? null;
+    this.r.units = this.scene.units ?? null;
     this.t = 0;
     this.spawnT = 0;
     this.tapT = 1;
