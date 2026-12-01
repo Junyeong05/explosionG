@@ -232,6 +232,8 @@ export interface RunConfig {
   weaponSlots?: number;
   /** 무기 다듬기 전 모습 (미리보기 전/후 비교용): 미사일 일자 · 연사 같은 각도 · 포격 동시 · 합성 상태 다리 없음 */
   fxOld?: boolean;
+  /** 무기 빠르기 낮추기 전 (data/fx-pace.ts, 미리보기 전/지금 비교용) */
+  paceOld?: boolean;
   /** 자리 실험: 보스(5웨이브)마다 늘어나는 자리 수 */
   slotsPerBoss?: number;
   /** 반응 도감에서 이미 본 반응 이름 (처음 보는 반응 가중 · 셋째 자리 여는 수) */

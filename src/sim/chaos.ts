@@ -5,6 +5,7 @@ import {
   ATTACK_CATEGORIES, CATEGORY_COLOR, type ArmCategory, type ChaosEventId, type WeaponParams, type WeaponSpec,
   TOSS_BOUNCE,
 } from '../data/chaos';
+import { PACE } from '../data/fx-pace';
 import { CARRY, LINK } from '../data/links';
 import { V2 } from '../data/combineV2';
 import { Fusion, TAG_BURSTB, TAG_HOP, TAG_HOPTOSS, TAG_ORBIT, TAG_RAMP, TAG_RICO } from './fusion';
@@ -1367,7 +1368,9 @@ export class Chaos {
     this.updateGate();
     for (let i = this.actors.length - 1; i >= 0; i--) {
       const a = this.actors[i];
-      a.t += dt;
+      // 무기 빠르기 (data/fx-pace.ts): 지나가는 물체는 제 시간만 느리게
+      const adt = w.config.paceOld ? dt : dt * (PACE.kinds[a.kind] ?? 1);
+      a.t += adt;
       if (a.t < 0) continue;
       // 움직이는 동안 새로 생기는 물체는 이 무기·깊이를 물려받는다 (합성이 나를 때 쓴다)
       this.curSrc = a.src;
@@ -1375,7 +1378,7 @@ export class Chaos {
       this.curActor = a;
       const px = a.x;
       const py = a.y;
-      const alive = this.step(a, dt);
+      const alive = this.step(a, adt);
       if (alive && a.tag & TAG_TRAIL) this.trailStep(a, px, py);
       const fused = this.fusion.active && this.fusion.has(a.src);
       if (alive && fused && MOVERS.has(a.kind)) this.fusion.moved(a, px, py);
@@ -2252,6 +2255,8 @@ export class Chaos {
       p: o.p ?? null, emoji: o.emoji ?? null, dmg: o.dmg ?? 0, left: o.left ?? 0, r: o.r ?? 0, cd: 0, src: this.curSrc, target: null,
       depth: this.curDepth, tag: 0, trail: 0,
     };
+    // 무기 빠르기 (data/fx-pace.ts): 느려진 만큼 덜 맞는 몫을 피해로 되돌린다
+    if (!this.w.config.paceOld && PACE.dmg[kind]) a.dmg *= PACE.dmg[kind];
     // 끌어모으는 소용돌이는 범위를 줄인다 (BALANCE.chaos.pullRadiusMul, 그림도 같이)
     if (kind === 'vortex') a.r *= BALANCE.chaos.pullRadiusMul;
     // 나르는 돌격이면 달린 거리를 잰다
@@ -2576,7 +2581,7 @@ export class Chaos {
         a.cd -= dt;
         if (a.cd <= 0) {
           // 다듬기 2차: 번개는 늘 붙은 촉수 대신 ZAP.tick 마다 한 번 방전 (그동안 피해를 모아서)
-          const tick = !old && a.dir === -1 ? ZAP.tick : 0.1;
+          const tick = !old && a.dir === -1 ? (w.config.paceOld ? ZAP.tick : PACE.zapTick) : 0.1;
           a.cd = tick;
           const p = this.eff(spec).p;
           const ramp = Math.min(C.rayRampMax, 1 + C.rayRampPerSec * a.n);

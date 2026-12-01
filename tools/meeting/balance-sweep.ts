@@ -23,7 +23,7 @@ const SEC = 18;
 type M = { dmg: number; kills: number; leaks: number; stop: number; slow: number; charm: number; push: number; alive: number; by: Record<string, number>; reacts: number; err?: string };
 
 function sim(arms: [string, number][], fuse: [string, string][], seed: number, hp: number): M {
-  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fuseRule: 'now', fxOld: !!process.env.FXOLD });
+  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fuseRule: 'now', fxOld: !!process.env.FXOLD, paceOld: !!process.env.PACEOLD });
   const ch = w.chaos!;
   const skip = () => {
     const a = w as unknown as { offerQueue: unknown[]; offer: unknown; phase: string };
@@ -145,7 +145,7 @@ const ONLY = process.env.ONLY;
 const ALLLV: Job[] = [];
 if (process.env.ALLLV)
   for (const w of Object.values(ARMS).filter((x) => CATS.includes(x.cat) && (!ONLY || x.cat === ONLY)).map((x) => x.id).sort())
-    for (const lv of [1, 2, 3, 4, 5]) ALLLV.push({ kind: 'solo', w, ids: [w], fuse: [], lv });
+    for (const lv of (process.env.LVS ?? '1,2,3,4,5').split(',').map(Number)) ALLLV.push({ kind: 'solo', w, ids: [w], fuse: [], lv });
 const pick = process.env.ALLLV ? ALLLV : ONLY ? jobs.filter((j) => j.kind === 'solo' && ARMS[j.w].cat === ONLY) : jobs;
 for (const j of mine(pick)) {
   if (j.kind === 'solo') {

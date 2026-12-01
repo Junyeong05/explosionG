@@ -63,6 +63,8 @@ export interface Scene {
   levels?: Record<string, number>;
   /** 다듬기 전 모습 (RunConfig.fxOld): 미사일 일자 · 연사 같은 각도 · 포격 동시 · 합성 상태 다리 · 안에 든 무기 표시 없음 */
   old?: boolean;
+  /** 무기 빠르기 낮추기 전 (RunConfig.paceOld) */
+  paceOld?: boolean;
   /** 체감 (V): [초, 무기] 그때 그 무기 레벨 업 카드를 고른다 (World.choose 흐름 그대로: 바로 쏘기 · 전 → 후 글) */
   levelUps?: [number, string][];
   /** 체감 F: 이 초에 합성 카드 [A, B] 를 고른 것처럼 (Chaos.applyFuse: 시연 · 변신 장면 · 조용한 창) */
@@ -149,7 +151,7 @@ class Stage {
   reset(): void {
     if (!this.r) return;
     this.runs++;
-    const w = new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fxOld: !!this.scene.old });
+    const w = new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld });
     skipOffers(w);
     for (const id of this.scene.weapons) {
       if (!ARMS[id]) throw new Error(`무기 없음: ${id}`);
@@ -281,7 +283,7 @@ export function mount(page: Page): void {
   sp.append(el('span', '', '속도'));
   // 움직임 줄이기 설정이면 멈춘 채로 시작 (버튼으로 재생)
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) speed = 0;
-  for (const s of [1, 0.5, 0.25, 0]) {
+  for (const s of [2, 1, 0.5, 0.25, 0]) {
     const b = el('button', '', s === 0 ? '멈춤' : `${s}×`);
     b.setAttribute('aria-pressed', String(s === speed));
     b.onclick = () => {
