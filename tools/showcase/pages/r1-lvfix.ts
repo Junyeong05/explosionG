@@ -19,7 +19,7 @@ const lv15 = (id: string, base: Omit<Scene, 'title' | 'desc' | 'weapons'>, d1: s
   { ...base, weapons: [id], level: 5, title: `${N(id)} Lv5${old ? ' · 전' : ''}`, tag: old ? '전' : 'Lv5', desc: d5, colors: true, olds: old ? OLD : [] },
 ];
 
-const sections: Section[] = [
+export const sections: Section[] = [
   {
     id: 'rule',
     title: '바뀐 것',
@@ -82,4 +82,5 @@ const page: Page = {
   sections,
 };
 
-mount(page);
+// 묶음 페이지(r1.ts)에서 불러올 땐 따로 띄우지 않는다
+if (!(globalThis as { __combo?: boolean }).__combo) mount(page);
