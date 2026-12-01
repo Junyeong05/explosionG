@@ -23,7 +23,7 @@ const SEC = 18;
 type M = { dmg: number; kills: number; leaks: number; stop: number; slow: number; charm: number; push: number; alive: number; by: Record<string, number>; reacts: number; err?: string };
 
 function sim(arms: [string, number][], fuse: [string, string][], seed: number, hp: number): M {
-  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fuseRule: 'now', fxOld: !!process.env.FXOLD, paceOld: !!process.env.PACEOLD });
+  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fuseRule: 'now', fxOld: !!process.env.FXOLD, paceOld: !!process.env.PACEOLD, olds: (process.env.OLDS ?? '').split(',').filter(Boolean) });
   const ch = w.chaos!;
   const skip = () => {
     const a = w as unknown as { offerQueue: unknown[]; offer: unknown; phase: string };

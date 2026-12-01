@@ -1334,6 +1334,11 @@ export class World implements SimApi {
 
   // ─── 벽 (RunConfig.wall, data/wall.ts) ───────────────────
 
+  /** 개선 꼬리표의 고치기 전 모습인가 (RunConfig.olds, docs/design/devlog.md) */
+  isOld(tag: string): boolean {
+    return !!this.config.olds?.includes(tag);
+  }
+
   /** 벽이 켜졌나 (가운데 지키기 · 쌓이는 바닥 규칙에선 끔) */
   get wallOn(): boolean {
     return !!this.config.wall && !this.rules.core && !this.rules.pile;

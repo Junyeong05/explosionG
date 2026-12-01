@@ -65,6 +65,8 @@ export interface Scene {
   old?: boolean;
   /** 무기 빠르기 낮추기 전 (RunConfig.paceOld) */
   paceOld?: boolean;
+  /** 12-01 개선 라운드: 이 꼬리표들의 고치기 전 모습 (RunConfig.olds, World.isOld) */
+  olds?: string[];
   /** 12-01 벽: 목숨 대신 벽 체력, 닿은 적은 벽에 붙어 친다 (RunConfig.wall). 체력이 30% 아래로 내려가야 다시 채운다 (깎이는 게 보이게) */
   wall?: boolean;
   /** 체감 (V): [초, 무기] 그때 그 무기 레벨 업 카드를 고른다 (World.choose 흐름 그대로: 바로 쏘기 · 전 → 후 글) */
@@ -153,7 +155,7 @@ class Stage {
   reset(): void {
     if (!this.r) return;
     this.runs++;
-    const w = new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld, wall: !!this.scene.wall });
+    const w = new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld, wall: !!this.scene.wall, olds: this.scene.olds ?? [] });
     skipOffers(w);
     for (const id of this.scene.weapons) {
       if (!ARMS[id]) throw new Error(`무기 없음: ${id}`);
