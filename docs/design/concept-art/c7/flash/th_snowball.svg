@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 9 237 203" width="237" height="203">
+<g transform="scale(0.9181)">
+<g transform="scale(1.1168)">
+  <g stroke="#121212" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- chunk silhouette: base colour -->
+    <path d="M36 96 L68 42 L128 22 L186 46 L208 102 L186 164 L124 194 L60 176 L26 134 Z" fill="#8fd8f0"/>
+    <!-- facets: light top, dark underside -->
+    <g stroke="#1d5c7d" stroke-width="4">
+      <path d="M68 42 L128 22 L186 46 L132 74 Z" fill="#e8fbff"/>
+      <path d="M36 96 L68 42 L132 74 L96 112 Z" fill="#c4eefa"/>
+      <path d="M186 46 L208 102 L160 120 L132 74 Z" fill="#a6e3f5"/>
+      <path d="M26 134 L36 96 L96 112 L84 150 Z" fill="#8fd8f0"/>
+      <path d="M96 112 L132 74 L160 120 L124 150 Z" fill="#d6f6ff"/>
+      <path d="M84 150 L96 112 L124 150 L124 194 L60 176 Z" fill="#5bb6dc"/>
+      <path d="M124 150 L160 120 L208 102 L186 164 L124 194 Z" fill="#4a9fca"/>
+    </g>
+    <path d="M36 96 L68 42 L128 22 L186 46 L208 102 L186 164 L124 194 L60 176 L26 134 Z" fill="none"/>
+    <!-- trapped air bubbles -->
+    <g fill="#ffffff" stroke="none" fill-opacity="0.85"><circle cx="110" cy="128" r="4"/><circle cx="120" cy="138" r="2.5"/><circle cx="170" cy="74" r="3"/><circle cx="76" cy="128" r="3"/></g>
+    <!-- chipped shards -->
+    <path d="M206 140 L222 132 L218 150 Z" fill="#c4eefa" stroke-width="5"/>
+    <path d="M14 160 L26 150 L30 166 Z" fill="#8fd8f0" stroke-width="5"/>
+    <!-- cracks -->
+    <path d="M150 140 L164 150 L160 168 M110 92 L118 104" fill="none" stroke="#1d5c7d" stroke-width="3.5"/>
+    <!-- frost crust on top -->
+    <path d="M78 40 C84 30 98 30 104 34 C112 24 128 24 134 32 C144 28 156 34 156 42 L128 52 L92 50 Z" fill="#ffffff" stroke-width="6"/>
+    <!-- highlights + sparkles -->
+    <path d="M52 92 L74 56" fill="none" stroke="#ffffff" stroke-width="7"/>
+    <path d="M58 112 L62 106" fill="none" stroke="#ffffff" stroke-width="6"/>
+    <path d="M142 92 L146 80 L150 92 L162 96 L150 100 L146 112 L142 100 L130 96 Z" fill="#ffffff" stroke="none"/>
+    <path d="M196 30 L199 22 L202 30 L210 33 L202 36 L199 44 L196 36 L188 33 Z" fill="#ffffff" stroke-width="3"/>
+    <path d="M24 64 L26 58 L28 64 L34 66 L28 68 L26 74 L24 68 L18 66 Z" fill="#ffffff" stroke-width="3"/>
+  </g>
+</g>
+</g>
+</svg>

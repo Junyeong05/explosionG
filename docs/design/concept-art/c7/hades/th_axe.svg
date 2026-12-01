@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 197.4 240.0" width="197" height="240">
+<g transform="scale(0.8613) translate(93.65 152.35)">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9e3ee"/><stop offset="0.45" stop-color="#7d8ba1"/><stop offset="0.5" stop-color="#4c5670"/><stop offset="1" stop-color="#2b2f45"/>
+    </linearGradient>
+    <linearGradient id="steelH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2b2f45"/><stop offset="0.5" stop-color="#8996ad"/><stop offset="0.56" stop-color="#e6eef7"/><stop offset="1" stop-color="#4c5670"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe39a"/><stop offset="0.5" stop-color="#e0a338"/><stop offset="1" stop-color="#8a4f18"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3a1e14"/><stop offset="0.4" stop-color="#7a4426"/><stop offset="1" stop-color="#2c160e"/>
+    </linearGradient>
+    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5a1410"/><stop offset="0.4" stop-color="#b8362a"/><stop offset="1" stop-color="#4a0f0c"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="glow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+
+    <clipPath id="rb"><path d="M10 -70 C40 -74 66 -98 80 -116 C102 -84 104 -20 80 12 C64 -8 40 -32 10 -36 Z"/></clipPath><clipPath id="lb"><path d="M-10 -70 C-40 -74 -66 -98 -80 -116 C-102 -84 -104 -20 -80 12 C-64 -8 -40 -32 -10 -36 Z"/></clipPath>
+  </defs>
+  <g transform="rotate(24)" stroke-linejoin="round" stroke-linecap="round">
+    <!-- haft -->
+    <rect x="-11" y="-92" width="22" height="200" rx="4" fill="url(#wood)" stroke="#0d0a12" stroke-width="6"/>
+    <path d="M-4 -10 L-4 40 M3 0 L3 26" stroke="#b07a4c" stroke-width="2.2"/>
+    <rect x="-12" y="46" width="24" height="56" fill="url(#leather)" stroke="#0d0a12" stroke-width="5"/>
+    <path d="M-12 54 L12 46 M-12 66 L12 58 M-12 78 L12 70 M-12 90 L12 82 M-12 102 L12 94" stroke="#0d0a12" stroke-width="3"/>
+    <path d="M-9 58 L6 53 M-9 70 L6 65 M-9 82 L6 77" stroke="#ff8a6a" stroke-width="1.6"/>
+    <path d="M-14 104 L14 104 L12 114 L0 124 L-12 114 Z" fill="url(#gold)" stroke="#0d0a12" stroke-width="5"/>
+    <!-- blades -->
+    <path d="M10 -70 C40 -74 66 -98 80 -116 C102 -84 104 -20 80 12 C64 -8 40 -32 10 -36 Z" fill="url(#steelH)" stroke="#0d0a12" stroke-width="7"/>
+    <path d="M-10 -70 C-40 -74 -66 -98 -80 -116 C-102 -84 -104 -20 -80 12 C-64 -8 -40 -32 -10 -36 Z" fill="url(#steelH)" stroke="#0d0a12" stroke-width="7"/>
+    <g clip-path="url(#rb)">
+      <path d="M10 -48 C40 -46 70 -30 90 -10 L90 20 L10 20 Z" fill="#20233c" opacity="0.55"/>
+      <path d="M80 -116 C102 -84 104 -20 80 12" fill="none" stroke="#f4f8ff" stroke-width="14"/>
+      <path d="M80 -116 C102 -84 104 -20 80 12" fill="none" stroke="#9fb0c8" stroke-width="5" transform="translate(-8 0)"/>
+    </g>
+    <g clip-path="url(#lb)">
+      <path d="M-10 -48 C-40 -46 -70 -30 -90 -10 L-90 20 L-10 20 Z" fill="#20233c" opacity="0.6"/>
+      <path d="M-80 -116 C-102 -84 -104 -20 -80 12" fill="none" stroke="#dfe8f4" stroke-width="14"/>
+      <path d="M-80 -116 C-102 -84 -104 -20 -80 12" fill="none" stroke="#8394ad" stroke-width="5" transform="translate(8 0)"/>
+    </g>
+    <path d="M10 -70 C40 -74 66 -98 80 -116 C102 -84 104 -20 80 12 C64 -8 40 -32 10 -36 Z" fill="none" stroke="#0d0a12" stroke-width="7"/>
+    <path d="M-10 -70 C-40 -74 -66 -98 -80 -116 C-102 -84 -104 -20 -80 12 C-64 -8 -40 -32 -10 -36 Z" fill="none" stroke="#0d0a12" stroke-width="7"/>
+    <!-- gold filigree -->
+    <g fill="none" stroke="url(#gold)" stroke-width="3.6">
+      <path d="M22 -60 C40 -62 54 -74 60 -86 C60 -70 54 -58 44 -52 C52 -50 58 -44 60 -34 C50 -42 36 -46 22 -46"/>
+      <path d="M-22 -60 C-40 -62 -54 -74 -60 -86 C-60 -70 -54 -58 -44 -52 C-52 -50 -58 -44 -60 -34 C-50 -42 -36 -46 -22 -46"/>
+    </g>
+    <!-- socket, spike, gem -->
+    <path d="M-16 -80 L16 -80 L18 -26 L-18 -26 Z" fill="url(#gold)" stroke="#0d0a12" stroke-width="6"/>
+    <path d="M-10 -78 L-11 -30" stroke="#fff3c4" stroke-width="2.4"/>
+    <path d="M-10 -80 L0 -130 L10 -80 Z" fill="url(#steelH)" stroke="#0d0a12" stroke-width="5"/>
+    <path d="M0 -64 L10 -53 L0 -42 L-10 -53 Z" fill="#c4182c" stroke="#0d0a12" stroke-width="4"/>
+    <path d="M-2 -60 L3 -55" stroke="#ffb0b8" stroke-width="2.2"/>
+    <circle cx="0" cy="-53" r="12" fill="#ff3048" opacity="0.35" filter="url(#glow2)"/>
+  </g>
+</g>
+</svg>

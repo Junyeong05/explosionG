@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 236 177" width="236" height="177">
+  <defs>
+    <filter id="wash" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="58" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="26" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="3.5"/>
+    </filter>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d3556"/><stop offset="0.45" stop-color="#151a2b"/><stop offset="1" stop-color="#0b0d16"/>
+    </linearGradient>
+    <linearGradient id="mask" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d3dc"/>
+    </linearGradient>
+    <radialGradient id="ember" cx="0.4" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#fff1c8"/><stop offset="0.45" stop-color="#ffc15e"/><stop offset="1" stop-color="#ff7f2a"/>
+    </radialGradient>
+  </defs>
+<g transform="scale(0.9017)">
+  <g filter="url(#wash)">
+    <ellipse cx="126" cy="100" rx="112" ry="78" fill="#86a8d0" fill-opacity="0.5" stroke="#7598c4" stroke-opacity="0.6" stroke-width="5"/>
+    <ellipse cx="92" cy="82" rx="62" ry="40" fill="#d6e4f0" fill-opacity="0.4"/>
+    <ellipse cx="176" cy="122" rx="52" ry="36" fill="#9db7d2" fill-opacity="0.3"/>
+  </g>
+  <!-- far legs -->
+  <g fill="none" stroke="#2c3550" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M176 124 L198 140 L206 164"/>
+    <path d="M140 128 L156 148 L160 170"/>
+    <path d="M96 128 L92 150 L80 170"/>
+  </g>
+  <!-- belly -->
+  <path d="M50 118 C70 136 150 142 196 126 L194 116 L52 112 Z" fill="#0b0d16"/>
+  <!-- domed shell -->
+  <path d="M36 118 C32 74 72 40 124 40 C166 40 194 66 198 104 C200 118 190 124 176 124 L52 126 C42 126 36 124 36 118 Z" fill="url(#ink)"/>
+  <path d="M48 102 C56 70 88 52 124 50 C152 50 172 60 184 76" fill="none" stroke="#7189b6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M60 92 C70 72 92 62 112 60" fill="none" stroke="#b5c6e0" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M192 96 C170 92 120 92 40 112" fill="none" stroke="#05060a" stroke-width="3" stroke-linecap="round"/>
+  <g fill="none" stroke="#2f3a5c" stroke-width="2.4" stroke-linecap="round">
+    <path d="M58 116 C80 110 120 106 170 108"/><path d="M80 120 C110 116 140 114 186 116"/>
+  </g>
+  <!-- glowing spots on the back -->
+  <g filter="url(#glow)" fill="#ff8a30">
+    <circle cx="120" cy="70" r="20"/><circle cx="78" cy="88" r="9"/><circle cx="160" cy="76" r="9"/>
+  </g>
+  <circle cx="120" cy="70" r="13" fill="url(#ember)"/>
+  <circle cx="78" cy="88" r="6" fill="url(#ember)"/>
+  <circle cx="160" cy="76" r="6" fill="url(#ember)"/>
+  <circle cx="116" cy="66" r="3.4" fill="#fffaf0"/>
+  <!-- near legs: short, toothed -->
+  <g fill="none" stroke="#0e111b" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M182 120 L206 132 L218 158 L228 160" stroke-width="5.5"/>
+    <path d="M136 126 L144 150 L136 172 L128 176" stroke-width="5.5"/>
+    <path d="M90 124 L72 146 L50 164 L42 164" stroke-width="5.5"/>
+    <path d="M212 146 L218 142 M142 160 L148 162 M60 156 L58 150" stroke-width="3"/>
+  </g>
+  <!-- pronotum -->
+  <path d="M184 86 C200 78 218 86 220 104 C220 118 208 126 194 124 C186 116 182 100 184 86 Z" fill="url(#ink)"/>
+  <path d="M190 86 C200 82 210 86 214 94" fill="none" stroke="#7189b6" stroke-width="3" stroke-linecap="round"/>
+  <!-- antennae -->
+  <path d="M224 96 C232 84 240 80 248 82" fill="none" stroke="#0e111b" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M222 92 C226 78 234 70 242 68" fill="none" stroke="#2c3550" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- small mask face, hollow eye -->
+  <path d="M210 100 C214 90 228 88 236 96 C242 104 240 118 230 124 C222 128 212 124 210 116 C208 110 208 104 210 100 Z" fill="url(#mask)"/>
+  <path d="M214 96 C220 92 228 92 232 96" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M216 102 L230 108 C230 114 224 117 220 114 C217 111 216 107 216 102 Z" fill="#05060a"/>
+  <path d="M232 122 L240 130 L230 128 Z" fill="#0e111b"/>
+</g>
+</svg>

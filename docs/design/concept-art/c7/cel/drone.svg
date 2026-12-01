@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 10 237 127" width="237" height="127">
+<defs><pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3" cy="3" r="1.4" fill="#7a2f12" fill-opacity="0.45"/></pattern></defs>
+<g transform="scale(0.8383)">
+  <g stroke="#1c1a2e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- far arms + motors (behind, in shadow tone) -->
+    <path d="M112 80 L74 46" fill="none" stroke-width="13"/>
+    <path d="M112 80 L74 46" fill="none" stroke="#3a3f58" stroke-width="5"/>
+    <path d="M150 78 L190 44" fill="none" stroke-width="13"/>
+    <path d="M150 78 L190 44" fill="none" stroke="#3a3f58" stroke-width="5"/>
+    <rect x="62" y="36" width="24" height="16" rx="3" fill="#c97f22"/>
+    <rect x="178" y="34" width="24" height="16" rx="3" fill="#c97f22"/>
+    <ellipse cx="74" cy="32" rx="40" ry="6" fill="#bff4ff" fill-opacity="0.25" stroke="#bff4ff" stroke-opacity="0.6" stroke-width="2"/>
+    <ellipse cx="190" cy="30" rx="40" ry="6" fill="#bff4ff" fill-opacity="0.25" stroke="#bff4ff" stroke-opacity="0.6" stroke-width="2"/>
+    <!-- skids -->
+    <path d="M104 116 L94 146 M176 114 L184 146" fill="none" stroke-width="10"/>
+    <path d="M104 116 L94 146 M176 114 L184 146" fill="none" stroke="#3a3f58" stroke-width="4"/>
+    <path d="M72 148 L122 148 M160 148 L206 148" fill="none" stroke-width="9"/>
+    <path d="M72 148 L122 148 M160 148 L206 148" fill="none" stroke="#5b6282" stroke-width="3"/>
+    <!-- hull: armoured wedge -->
+    <path d="M66 94 L90 70 L168 66 L208 82 L218 100 L198 118 L88 120 L68 108 Z" fill="#ffcc3a"/>
+    <path d="M68 106 L216 100 L198 118 L88 120 Z" fill="#e8912c" stroke="none"/>
+    <path d="M68 106 L216 100 L198 118 L88 120 Z" fill="url(#ht)" stroke="none"/>
+    <path d="M66 94 L90 70 L168 66 L208 82 L218 100 L198 118 L88 120 L68 108 Z" fill="none" stroke-width="5.5"/>
+    <!-- dark armour band + accent -->
+    <path d="M78 88 L196 84 L204 96 L82 100 Z" fill="#3a3f58"/>
+    <path d="M80 96 L203 92 L204 96 L82 100 Z" fill="#262a3d" stroke="none"/>
+    <path d="M96 76 L120 74 L116 84 L92 86 Z" fill="#ff4f8b"/>
+    <path d="M96 76 L120 74 L119 78 L95 80 Z" fill="#ff9cc0" stroke="none"/>
+    <!-- vents -->
+    <path d="M132 76 L132 84 M140 76 L140 84 M148 76 L148 84" fill="none" stroke-width="3"/>
+    <!-- sensor visor -->
+    <path d="M190 80 L210 86 L218 100 L196 100 Z" fill="#262a3d"/>
+    <path d="M198 88 L212 92" fill="none" stroke="#5ff3ff" stroke-width="4"/>
+    <circle cx="210" cy="93" r="3" fill="#ffffff" stroke="none"/>
+    <!-- antenna -->
+    <path d="M100 70 L90 52" fill="none" stroke-width="3"/>
+    <circle cx="89" cy="50" r="3.5" fill="#ff4f8b" stroke-width="2.5"/>
+    <!-- gun pod -->
+    <path d="M188 122 L240 118 L242 130 L190 134 Z" fill="#3a3f58"/>
+    <path d="M190 130 L242 127 L242 130 L190 134 Z" fill="#262a3d" stroke="none"/>
+    <rect x="236" y="114" width="12" height="20" rx="2" fill="#5b6282"/>
+    <circle cx="176" cy="124" r="16" fill="#8a90ad"/>
+    <path d="M162 130 A16 16 0 0 0 190 132 L176 124 Z" fill="#5b6282" stroke="none"/>
+    <circle cx="176" cy="124" r="16" fill="none"/>
+    <circle cx="180" cy="122" r="6" fill="#5ff3ff"/>
+    <circle cx="178" cy="120" r="2" fill="#ffffff" stroke="none"/>
+    <!-- near arms + motors -->
+    <path d="M84 96 L50 58" fill="none" stroke-width="14"/>
+    <path d="M84 96 L50 58" fill="none" stroke="#5b6282" stroke-width="6"/>
+    <path d="M184 92 L212 56" fill="none" stroke-width="14"/>
+    <path d="M184 92 L212 56" fill="none" stroke="#5b6282" stroke-width="6"/>
+    <rect x="36" y="46" width="30" height="20" rx="4" fill="#ffcc3a"/>
+    <rect x="36" y="58" width="30" height="8" rx="2" fill="#e8912c" stroke="none"/>
+    <rect x="36" y="46" width="30" height="20" rx="4" fill="none"/>
+    <rect x="198" y="44" width="30" height="20" rx="4" fill="#ffcc3a"/>
+    <rect x="198" y="56" width="30" height="8" rx="2" fill="#e8912c" stroke="none"/>
+    <rect x="198" y="44" width="30" height="20" rx="4" fill="none"/>
+    <path d="M51 46 L51 38 M213 44 L213 36" fill="none" stroke-width="5"/>
+    <!-- near rotor blur -->
+    <ellipse cx="51" cy="36" rx="48" ry="7" fill="#d8faff" fill-opacity="0.45" stroke="#e8fdff" stroke-width="2.5"/>
+    <ellipse cx="213" cy="34" rx="48" ry="7" fill="#d8faff" fill-opacity="0.45" stroke="#e8fdff" stroke-width="2.5"/>
+    <path d="M14 38 L40 34 M64 38 L90 34 M176 36 L202 32 M226 36 L252 32" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+    <!-- specular highlights -->
+    <path d="M126 72 L162 70" fill="none" stroke="#fffbe8" stroke-width="4"/>
+    <path d="M170 72 L178 72 L172 76 Z" fill="#fffbe8" stroke="none"/>
+    <path d="M74 98 L84 90" fill="none" stroke="#fff2b0" stroke-width="3"/>
+    <path d="M40 50 L52 50 M202 48 L214 48" fill="none" stroke="#fffbe8" stroke-width="3"/>
+  </g>
+</g>
+</svg>

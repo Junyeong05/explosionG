@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200.3 240.0" width="200" height="240">
+<g transform="scale(0.9288) translate(83.93 139.33)">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9e3ee"/><stop offset="0.45" stop-color="#7d8ba1"/><stop offset="0.5" stop-color="#4c5670"/><stop offset="1" stop-color="#2b2f45"/>
+    </linearGradient>
+    <linearGradient id="steelH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2b2f45"/><stop offset="0.5" stop-color="#8996ad"/><stop offset="0.56" stop-color="#e6eef7"/><stop offset="1" stop-color="#4c5670"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe39a"/><stop offset="0.5" stop-color="#e0a338"/><stop offset="1" stop-color="#8a4f18"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3a1e14"/><stop offset="0.4" stop-color="#7a4426"/><stop offset="1" stop-color="#2c160e"/>
+    </linearGradient>
+    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5a1410"/><stop offset="0.4" stop-color="#b8362a"/><stop offset="1" stop-color="#4a0f0c"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="glow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+
+    <radialGradient id="rune" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e8fffd"/><stop offset="0.5" stop-color="#5ff3e8"/><stop offset="1" stop-color="#14a3b8"/></radialGradient>
+  </defs>
+  <g transform="rotate(32)" stroke-linejoin="round" stroke-linecap="round">
+    <!-- haft -->
+    <rect x="-12" y="-40" width="24" height="150" rx="4" fill="url(#wood)" stroke="#0d0a12" stroke-width="6"/>
+    <path d="M-5 -26 L-5 30 M3 -20 L3 6" stroke="#b07a4c" stroke-width="2.2"/>
+    <!-- leather wrap -->
+    <g clip-path="none">
+      <rect x="-13" y="34" width="26" height="66" fill="url(#leather)" stroke="#0d0a12" stroke-width="5"/>
+      <path d="M-13 42 L13 34 M-13 54 L13 46 M-13 66 L13 58 M-13 78 L13 70 M-13 90 L13 82 M-13 100 L13 94" stroke="#0d0a12" stroke-width="3"/>
+      <path d="M-8 46 L6 41 M-8 58 L6 53 M-8 70 L6 65 M-8 82 L6 77" stroke="#ff8a6a" stroke-width="1.6"/>
+    </g>
+    <!-- pommel -->
+    <path d="M-14 104 L14 104 L12 116 L0 126 L-12 116 Z" fill="url(#gold)" stroke="#0d0a12" stroke-width="5"/>
+    <path d="M-8 108 L-4 118" stroke="#fff3c4" stroke-width="2.4"/>
+    <!-- collar -->
+    <path d="M-17 -44 L17 -44 L14 -26 L-14 -26 Z" fill="url(#gold)" stroke="#0d0a12" stroke-width="5"/>
+    <!-- head block -->
+    <path d="M-58 -104 L58 -104 L66 -96 L66 -40 L58 -32 L-58 -32 L-66 -40 L-66 -96 Z" fill="url(#steel)" stroke="#0d0a12" stroke-width="7"/>
+    <!-- painted shadow & light -->
+    <path d="M-62 -66 L62 -66 L62 -40 L56 -36 L-56 -36 L-62 -40 Z" fill="#232640" opacity="0.55"/>
+    <path d="M-56 -98 L50 -98 L44 -92 L-50 -92 Z" fill="#f4f8ff" opacity="0.85"/>
+    <path d="M-34 -62 L-20 -46 M24 -48 L34 -40 M-28 -96 L-18 -88" stroke="#1a1c2e" stroke-width="2" opacity="0.7"/>
+    <path d="M-62 -66 L-36 -66 L-38 -60 L-62 -60 Z M36 -66 L62 -66 L62 -60 L38 -60 Z" fill="#9aa8c4" opacity="0.5"/>
+    <path d="M-38 -36 L-38 -104 M38 -36 L38 -104" stroke="#20213a" stroke-width="5" opacity="0.5"/>
+    <!-- striking faces -->
+    <path d="M66 -108 L78 -100 L78 -36 L66 -28 Z" fill="url(#steelH)" stroke="#0d0a12" stroke-width="6"/>
+    <path d="M-66 -108 L-78 -100 L-78 -36 L-66 -28 Z" fill="url(#steelH)" stroke="#0d0a12" stroke-width="6"/>
+    <path d="M71 -98 L71 -60" stroke="#ffffff" stroke-width="2.6"/>
+    <path d="M-73 -98 L-73 -60" stroke="#c8d4e4" stroke-width="2"/>
+    <!-- gold bands -->
+    <rect x="-50" y="-108" width="12" height="80" rx="2" fill="url(#gold)" stroke="#0d0a12" stroke-width="5"/>
+    <rect x="38" y="-108" width="12" height="80" rx="2" fill="url(#gold)" stroke="#0d0a12" stroke-width="5"/>
+    <path d="M-46 -102 L-46 -70 M42 -102 L42 -70" stroke="#fff3c4" stroke-width="2.2"/>
+    <!-- top spike -->
+    <path d="M-12 -104 L0 -124 L12 -104 Z" fill="url(#steelH)" stroke="#0d0a12" stroke-width="5"/>
+    <!-- rune glow -->
+    <circle cx="0" cy="-68" r="26" fill="#3ff0e0" opacity="0.55" filter="url(#glow)"/>
+    <circle cx="0" cy="-68" r="20" fill="#0d1a2a" stroke="#0d0a12" stroke-width="4"/>
+    <g fill="none" stroke="url(#rune)" stroke-width="4.2">
+      <circle cx="0" cy="-68" r="15"/>
+      <path d="M0 -80 L10 -68 L0 -56 L-10 -68 Z"/>
+    </g>
+    <circle cx="0" cy="-68" r="3" fill="#e8fffd"/>
+    <g fill="none" stroke="#5ff3e8" stroke-width="7" opacity="0.6" filter="url(#glow2)">
+      <circle cx="0" cy="-68" r="15"/><path d="M0 -80 L10 -68 L0 -56 L-10 -68 Z"/>
+    </g>
+    <circle cx="0" cy="-68" r="3" fill="#e8fffd"/>
+    <!-- small side runes -->
+    <g fill="none" stroke="#7ff7ee" stroke-width="3">
+      <path d="M-30 -80 L-24 -68 L-30 -56"/><path d="M30 -80 L24 -68 L30 -56"/>
+    </g>
+    <g fill="none" stroke="#5ff3e8" stroke-width="6" opacity="0.5" filter="url(#glow2)">
+      <path d="M-30 -80 L-24 -68 L-30 -56"/><path d="M30 -80 L24 -68 L30 -56"/>
+    </g>
+  </g>
+</g>
+</svg>

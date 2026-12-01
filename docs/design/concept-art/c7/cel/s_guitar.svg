@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -31 239 230" width="239" height="230">
+<defs><pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3" cy="3" r="1.4" fill="#5a1020" fill-opacity="0.45"/></pattern><pattern id="hs" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3" cy="3" r="1.4" fill="#5c4a2a" fill-opacity="0.45"/></pattern></defs>
+<g transform="scale(0.7975)">
+  <g stroke="#1c1a2e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- howl lines -->
+    <path d="M6 112 L-6 124 L4 132 L-10 146 L0 154 L-12 168" fill="none" stroke="#ff4f8b" stroke-width="5"/>
+    <path d="M-8 94 L-22 110 L-12 118 L-26 136" fill="none" stroke="#5ff3ff" stroke-width="4"/>
+    <!-- amp: top, side (shadow tone), front -->
+    <path d="M16 76 L38 56 L180 56 L160 76 Z" fill="#fffaf0"/>
+    <path d="M160 76 L180 56 L180 204 L160 226 Z" fill="#cdbfa2"/>
+    <path d="M160 76 L180 56 L180 204 L160 226 Z" fill="url(#hs)" stroke="none"/>
+    <rect x="16" y="76" width="144" height="150" rx="6" fill="#f2ead8"/>
+    <path d="M150 80 L156 80 L156 222 L150 222 Z" fill="#cdbfa2" stroke="none"/>
+    <!-- handle -->
+    <path d="M78 66 C80 56 116 56 118 66" fill="none" stroke-width="12"/>
+    <path d="M78 66 C80 56 116 56 118 66" fill="none" stroke="#2b2d40" stroke-width="5"/>
+    <!-- control panel -->
+    <rect x="24" y="84" width="128" height="22" rx="3" fill="#2b2d40"/>
+    <g fill="#f2ead8" stroke-width="2.5">
+      <circle cx="40" cy="95" r="6"/><circle cx="58" cy="95" r="6"/><circle cx="76" cy="95" r="6"/><circle cx="94" cy="95" r="6"/><circle cx="112" cy="95" r="6"/>
+    </g>
+    <g stroke-width="2.4"><path d="M40 95 L37 91 M58 95 L61 90 M76 95 L80 92 M94 95 L90 91 M112 95 L116 92"/></g>
+    <circle cx="136" cy="95" r="5.5" fill="#ff4f8b" stroke-width="2.5"/>
+    <circle cx="134.5" cy="93.5" r="1.8" fill="#ffffff" stroke="none"/>
+    <!-- grille + speaker -->
+    <rect x="24" y="112" width="128" height="106" rx="4" fill="#3b4270"/>
+    <circle cx="86" cy="166" r="42" fill="#4c5486" stroke="#1c1a2e" stroke-width="3"/>
+    <circle cx="86" cy="166" r="14" fill="#2b2d40" stroke-width="3"/>
+    <g fill="none" stroke="#5d669c" stroke-width="2.4">
+      <path d="M28 132 L148 132 M28 152 L148 152 M28 172 L148 172 M28 192 L148 192 M28 210 L148 210"/>
+    </g>
+    <path d="M24 112 L152 112 L152 124 L24 126 Z" fill="#2b3156" stroke="none"/>
+    <path d="M56 138 C64 130 76 126 88 126" fill="none" stroke="#9aa3d6" stroke-width="3.5"/>
+    <rect x="24" y="112" width="128" height="106" rx="4" fill="none"/>
+    <!-- corner caps -->
+    <g fill="#2b2d40" stroke-width="3">
+      <path d="M16 210 L30 210 L30 226 L22 226 C18 226 16 224 16 220 Z"/>
+      <path d="M16 92 L16 82 C16 78 18 76 22 76 L30 76 L30 90 Z"/>
+    </g>
+    <path d="M22 82 L22 200" fill="none" stroke="#ffffff" stroke-width="3"/>
+    <path d="M44 62 L120 62" fill="none" stroke="#ffffff" stroke-width="3"/>
+    <!-- guitar, leaning on the amp -->
+    <g transform="translate(194 178) rotate(-12) scale(1.1)">
+      <!-- neck -->
+      <rect x="-8" y="-150" width="16" height="114" rx="3" fill="#e8b96a"/>
+      <rect x="-5" y="-150" width="10" height="110" fill="#4a2f22" stroke-width="2"/>
+      <g stroke="#cfc6b8" stroke-width="1.6"><path d="M-5 -136 L5 -136 M-5 -122 L5 -122 M-5 -108 L5 -108 M-5 -94 L5 -94 M-5 -80 L5 -80 M-5 -66 L5 -66 M-5 -54 L5 -54"/></g>
+      <!-- headstock -->
+      <path d="M-8 -148 L-14 -180 L4 -188 L16 -178 L8 -148 Z" fill="#2b2d40"/>
+      <g fill="#c7cbe0" stroke-width="2"><circle cx="-16" cy="-170" r="3.5"/><circle cx="-14" cy="-158" r="3.5"/><circle cx="18" cy="-172" r="3.5"/><circle cx="14" cy="-160" r="3.5"/></g>
+      <path d="M-6 -180 L6 -184" stroke="#5ff3ff" stroke-width="3"/>
+      <!-- body: angular offset, base + one hard shadow -->
+      <path d="M-34 -48 L-14 -40 L-6 -56 L14 -52 L26 -34 L48 -20 L46 14 L32 42 L-4 52 L-38 42 L-50 10 L-42 -16 Z" fill="#ff4757"/>
+      <path d="M26 -34 L48 -20 L46 14 L32 42 L-4 52 L-14 50 L22 30 L30 -6 Z" fill="#c42a46" stroke="none"/>
+      <path d="M26 -34 L48 -20 L46 14 L32 42 L-4 52 L-14 50 L22 30 L30 -6 Z" fill="url(#ht)" stroke="none"/>
+      <path d="M-34 -48 L-14 -40 L-6 -56 L14 -52 L26 -34 L48 -20 L46 14 L32 42 L-4 52 L-38 42 L-50 10 L-42 -16 Z" fill="none"/>
+      <path d="M-40 6 L-30 -12 L-10 -4 L-6 30 L-26 38 Z" fill="#fdf6ee" stroke-width="3"/>
+      <!-- pickups, bridge, knobs -->
+      <rect x="-16" y="-30" width="32" height="10" rx="2" fill="#1c1a2e" stroke-width="2.5"/>
+      <rect x="-16" y="-10" width="32" height="10" rx="2" fill="#1c1a2e" stroke-width="2.5"/>
+      <g fill="#c7cbe0" stroke="none"><circle cx="-10" cy="-25" r="1.6"/><circle cx="-3" cy="-25" r="1.6"/><circle cx="4" cy="-25" r="1.6"/><circle cx="11" cy="-25" r="1.6"/><circle cx="-10" cy="-5" r="1.6"/><circle cx="-3" cy="-5" r="1.6"/><circle cx="4" cy="-5" r="1.6"/><circle cx="11" cy="-5" r="1.6"/></g>
+      <rect x="-14" y="12" width="28" height="8" rx="2" fill="#c7cbe0" stroke-width="2.5"/>
+      <g fill="#1c1a2e" stroke-width="2"><circle cx="24" cy="18" r="5"/><circle cx="20" cy="32" r="5"/></g>
+      <!-- strings -->
+      <g stroke="#f4f4fa" stroke-width="1.2"><path d="M-3 -146 L-3 16 M1 -146 L1 16 M5 -146 L4 16"/></g>
+      <!-- specular -->
+      <path d="M-44 4 L-38 -12 M-30 -44 L-18 -38" fill="none" stroke="#ffd4da" stroke-width="4"/>
+      <path d="M-6 -144 L-6 -60" fill="none" stroke="#fff2d0" stroke-width="2"/>
+    </g>
+  </g>
+</g>
+</svg>

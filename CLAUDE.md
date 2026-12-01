@@ -70,3 +70,4 @@
 - UI 틀 시안 다섯 방향 (11-13): https://claude.ai/artifact/NBjkwbx61kbbLB2oGmtyLz
 - 그림체 레퍼런스 (12-01, 화풍 34가지 · 실제 게임 화면 · 원본 작품 샘플, 정지 페이지): https://claude.ai/artifact/Jsp5Eazqr365A7SMxHsRAC — `tools/art-refs/` (`cd tools/art-refs && python3 gen.py`), 정리 `docs/design/art-styles.md`. 받은 그림은 저장소에 넣지 않는다
 - 무기 그림체 배정 (12-01, 화풍 34 × 무기 333 첫 틀: 샘플 · 묶음 주제 · 그리는 법 · 갈래별 무기 · 무기 찾기): https://claude.ai/artifact/Koqzfd6ayKa68cP1CHkYnx — 데이터 `tools/art-refs/assign.py`, 만들기 `python3 gen_assign.py` (그림 받은 폴더에서, `arms.json` 은 `npx tsx tools/art-refs/arms-dump.ts`), 정리 `docs/design/art-assign.md`
+- 화풍별 실제 게임 샘플 (12-01, 화풍 34 × 무기 다섯쯤을 그 화풍으로 그려 판에 끼움: 묶음마다 확대 그림 + 화풍별 판 카드 · 테두리 단추): https://claude.ai/artifact/FWvsW7uYPa1HvxcUgGfuyq — `npm run showcase -- styles-live` (`tools/showcase/pages/styles-live.ts`, 그림 `styles-data.ts` = `tools/art-refs/sprites.cjs` + `gen_styles_data.py`), 원본 SVG · 정리 `docs/design/concept-art/c7/`

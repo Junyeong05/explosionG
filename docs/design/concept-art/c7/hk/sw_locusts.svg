@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 5 237 167" width="237" height="167">
+  <defs>
+    <filter id="wash" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="63" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="26" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="3.5"/>
+    </filter>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3150"/><stop offset="0.5" stop-color="#151a2b"/><stop offset="1" stop-color="#0b0d16"/>
+    </linearGradient>
+    <linearGradient id="mask" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d3dc"/>
+    </linearGradient>
+  </defs>
+<g transform="scale(0.9005)">
+  <g filter="url(#wash)">
+    <ellipse cx="128" cy="98" rx="116" ry="70" fill="#86a8d0" fill-opacity="0.5" stroke="#7598c4" stroke-opacity="0.6" stroke-width="5"/>
+    <ellipse cx="80" cy="84" rx="62" ry="38" fill="#9db7d2" fill-opacity="0.3"/>
+    <ellipse cx="182" cy="96" rx="52" ry="44" fill="#d6e4f0" fill-opacity="0.4"/>
+  </g>
+  <!-- far legs -->
+  <g fill="none" stroke="#2c3550" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M168 108 L188 128 L200 146" stroke-width="4"/>
+    <path d="M152 112 L164 134 L172 150" stroke-width="4"/>
+  </g>
+  <!-- abdomen -->
+  <path d="M136 92 C104 88 64 94 36 104 C28 108 30 116 40 116 C70 118 110 116 140 110 Z" fill="url(#ink)"/>
+  <g fill="none" stroke="#3c4a6e" stroke-width="3" stroke-linecap="round">
+    <path d="M118 92 L120 112"/><path d="M100 92 L100 114"/><path d="M82 94 L80 116"/><path d="M64 98 L62 116"/><path d="M48 102 L46 116"/>
+  </g>
+  <!-- folded wings over the back -->
+  <path d="M180 74 C140 64 78 68 18 88 C26 98 80 98 172 94 Z" fill="#d7e3ec" fill-opacity="0.55" stroke="#f2f7fb" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M170 80 C130 76 80 80 30 90 M150 88 C116 86 80 88 50 92 M120 74 L112 92 M90 76 L84 94 M60 82 L56 94" fill="none" stroke="#9fb4c8" stroke-width="1.7"/>
+  <!-- pronotum saddle -->
+  <path d="M138 78 C150 66 174 64 186 72 L190 108 C172 116 150 116 136 108 Z" fill="url(#ink)"/>
+  <path d="M142 76 C154 68 172 66 184 72" fill="none" stroke="#8198bd" stroke-width="3" stroke-linecap="round"/>
+  <path d="M146 96 C158 92 172 92 186 96" fill="none" stroke="#3c4a6e" stroke-width="3" stroke-linecap="round"/>
+  <!-- great hind leg: drumstick femur, spined tibia -->
+  <path d="M142 112 C134 90 104 64 60 46 C48 44 44 56 54 62 C86 80 104 100 114 120 C122 130 140 126 142 112 Z" fill="url(#ink)"/>
+  <g fill="none" stroke="#4a5a82" stroke-width="2.6" stroke-linecap="round">
+    <path d="M128 96 L118 108 L112 92"/><path d="M110 82 L100 94 L94 78"/><path d="M92 70 L82 82 L78 64"/><path d="M76 60 L68 70 L66 56"/>
+  </g>
+  <path d="M62 50 C90 60 116 78 134 100" fill="none" stroke="#8198bd" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M54 58 L104 150 L130 156" fill="none" stroke="#0e111b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M70 88 L77 84 M81 108 L88 104 M92 128 L99 124" stroke="#0e111b" stroke-width="3" stroke-linecap="round"/>
+  <!-- near front legs -->
+  <g fill="none" stroke="#0e111b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M178 108 L194 130 L208 148 L216 150"/>
+    <path d="M160 112 L162 136 L176 154 L184 156"/>
+  </g>
+  <!-- antennae -->
+  <path d="M196 62 C204 40 218 26 236 18" fill="none" stroke="#0e111b" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M204 64 C214 48 228 40 246 38" fill="none" stroke="#2c3550" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- tall head under a long mask -->
+  <path d="M182 74 C184 62 196 58 204 62 L206 124 C194 126 184 116 182 104 Z" fill="#0e111b"/>
+  <path d="M192 66 C200 56 216 60 220 74 C226 92 222 112 212 124 C206 130 198 128 194 120 C190 108 188 84 192 66 Z" fill="url(#mask)"/>
+  <path d="M196 66 C202 60 212 62 216 70" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M202 112 L204 124 M210 110 L210 122" stroke="#aebbc8" stroke-width="2" stroke-linecap="round"/>
+  <path d="M196 78 L214 86 C214 95 206 98 200 94 C196 90 195 84 196 78 Z" fill="#05060a"/>
+  <g filter="url(#glow)" fill="#ff9a3c"><circle cx="204" cy="88" r="6"/></g>
+  <circle cx="204" cy="88" r="3.6" fill="#ffc15e"/>
+  <circle cx="203" cy="87" r="1.4" fill="#fff4d6"/>
+  <path d="M200 126 L206 136 L212 126 Z" fill="#0e111b"/>
+</g>
+</svg>

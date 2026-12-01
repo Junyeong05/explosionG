@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 145" width="236" height="145">
+<g transform="scale(0.9005)">
+  <g stroke="#2b2233" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- scarf streaming back -->
+    <path d="M150 40 C122 24 92 36 60 24 C44 18 28 20 12 12 C22 30 46 32 64 38 C96 48 124 44 152 50 Z" fill="#d96a4e"/>
+    <path d="M128 38 C110 34 96 42 74 40 C60 40 48 44 36 42 C48 52 66 50 80 50 C104 50 118 46 132 48 Z" fill="#e88a62"/>
+    <path d="M110 34 C96 34 80 32 66 28" fill="none" stroke-width="2"/>
+    <!-- hover glow (flat lenses) -->
+    <g fill="#bfe6de" stroke-width="3">
+      <path d="M56 140 C66 134 90 134 100 140 C90 146 66 146 56 140 Z"/>
+      <path d="M156 138 C166 132 194 132 204 138 C194 144 166 144 156 138 Z"/>
+    </g>
+    <g fill="none" stroke="#8fcfc4" stroke-width="3">
+      <path d="M48 150 L70 150 M84 150 L108 150 M150 148 L176 148 M188 148 L212 148"/>
+    </g>
+    <!-- hover pads -->
+    <path d="M58 118 C60 132 94 134 98 118 Z" fill="#a796c4"/>
+    <path d="M158 116 C160 130 198 132 202 116 Z" fill="#a796c4"/>
+    <!-- lower hull -->
+    <path d="M30 104 C60 120 182 120 240 102 C224 118 192 124 160 124 L70 124 C50 124 36 116 30 104 Z" fill="#d96a4e"/>
+    <!-- main hull -->
+    <path d="M20 96 C32 82 80 78 118 82 L176 76 C206 72 234 82 250 98 C238 106 206 112 174 112 L64 114 C42 114 24 108 20 96 Z" fill="#efb48a"/>
+    <!-- cowl + screen -->
+    <path d="M168 78 C180 60 206 58 220 72 C224 78 222 84 214 86 L176 88 Z" fill="#f3e6c8"/>
+    <path d="M182 72 C190 62 204 62 212 70 L184 80 Z" fill="#7fc3ba"/>
+    <!-- panel lines -->
+    <g fill="none" stroke-width="2">
+      <path d="M122 84 L126 112"/><path d="M60 90 C80 86 100 86 120 88"/><path d="M176 92 C196 90 220 92 238 98"/>
+      <path d="M134 100 L166 98"/><path d="M204 100 L212 100 M218 101 L226 102"/>
+    </g>
+    <!-- fine hatching, Moebius-style texture (not shading) -->
+    <g fill="none" stroke-width="1.6">
+      <path d="M100 40 L104 44 M90 38 L94 42 M80 36 L84 40 M70 33 L74 37"/>
+    </g>
+    <!-- rear turbine -->
+    <circle cx="38" cy="96" r="20" fill="#f3e6c8"/>
+    <circle cx="38" cy="96" r="12" fill="#4fa9a3"/>
+    <circle cx="38" cy="96" r="5" fill="#2b2233"/>
+    <path d="M38 76 L38 84 M38 108 L38 116 M18 96 L26 96" fill="none" stroke-width="2"/>
+    <!-- seat -->
+    <path d="M100 82 C108 72 134 70 146 78 Z" fill="#6b5a86"/>
+    <!-- leg: thigh, shin, boot -->
+    <path d="M124 72 L158 82 L150 104" fill="none" stroke-width="14"/>
+    <path d="M124 72 L158 82 L150 104" fill="none" stroke="#a796c4" stroke-width="8"/>
+    <path d="M140 104 L158 104 C162 104 164 110 160 112 L140 112 Z" fill="#2b2233"/>
+    <!-- cloak / torso leaning in -->
+    <path d="M108 80 C110 58 132 40 156 38 C166 40 168 52 160 62 C150 72 138 80 128 86 Z" fill="#4fa9a3"/>
+    <path d="M122 76 C128 64 140 54 154 48" fill="none" stroke-width="2"/>
+    <!-- arm to the bar -->
+    <path d="M154 48 L174 62 L192 60" fill="none" stroke-width="13"/>
+    <path d="M154 48 L174 62 L192 60" fill="none" stroke="#4fa9a3" stroke-width="7"/>
+    <path d="M188 52 L194 68" fill="none" stroke-width="5"/>
+    <circle cx="192" cy="60" r="5" fill="#efb48a"/>
+    <!-- helmet mask -->
+    <path d="M154 30 C156 18 170 14 178 22 C184 28 182 40 174 44 C166 46 156 42 154 30 Z" fill="#f3e6c8"/>
+    <path d="M167 25 L182 25 C184 28 184 31 182 33 L167 33 Z" fill="#2b2233"/>
+    <path d="M158 20 C162 13 170 11 176 15" fill="none" stroke-width="2"/>
+    <path d="M156 32 C160 38 166 40 172 40" fill="none" stroke-width="2"/>
+  </g>
+</g>
+</svg>

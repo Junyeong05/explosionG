@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 56 223 159" width="223" height="159">
+  <defs>
+    <g id="gr">
+      <!-- body -->
+      <ellipse cx="0" cy="14" rx="45" ry="49" fill="#7cc242"/>
+      <g fill="none" stroke="#3d7a1f" stroke-width="5" stroke-linecap="round">
+        <path d="M-43 0 C-20 8 20 8 43 0"/><path d="M-44 26 C-20 34 20 34 44 26"/><path d="M-32 50 C-14 57 14 57 32 50"/>
+        <path d="M-17 -32 C-28 0 -28 36 -17 61"/><path d="M17 -32 C28 0 28 36 17 61"/>
+      </g>
+      <ellipse cx="0" cy="14" rx="45" ry="49" fill="none"/>
+      <!-- fuse head -->
+      <rect x="-13" y="-44" width="26" height="14" rx="3" fill="#8a919c"/>
+      <rect x="-16" y="-54" width="32" height="12" rx="3" fill="#c9ced6"/>
+      <!-- spoon lever hugging the body -->
+      <path d="M8 -54 L30 -54 C44 -50 52 -36 54 -18 L56 12 L44 14 L42 -16 C40 -30 34 -40 24 -42 L8 -42 Z" fill="#e6eaef"/>
+      <!-- pin + pull ring -->
+      <path d="M-16 -48 L-22 -48" fill="none" stroke-width="6"/>
+      <circle cx="-32" cy="-50" r="11" fill="none" stroke-width="12"/>
+      <circle cx="-32" cy="-50" r="11" fill="none" stroke="#ffd23f" stroke-width="5"/>
+      <!-- highlight -->
+      <ellipse cx="-22" cy="0" rx="7" ry="15" transform="rotate(20 -22 0)" fill="#ffffff" stroke="none"/>
+      <circle cx="-30" cy="26" r="4" fill="#ffffff" stroke="none"/>
+      <path d="M40 -26 L44 -8" fill="none" stroke="#ffffff" stroke-width="3"/>
+    </g>
+  </defs>
+  <g stroke="#121212" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#gr" transform="translate(84 130) rotate(-22)"/>
+    <use href="#gr" transform="translate(162 140) rotate(16)"/>
+  </g>
+</svg>

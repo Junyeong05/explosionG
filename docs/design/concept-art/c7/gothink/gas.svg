@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198.8 240.0" width="199" height="240">
+<g transform="scale(0.8766) translate(0.34 20.34)">
+  <defs>
+    <clipPath id="tk"><path d="M54 96 L146 96 L148 186 L140 196 L60 196 L52 186 Z"/></clipPath>
+    <clipPath id="cp"><path d="M46 98 L100 50 L154 98 Z"/></clipPath>
+    <clipPath id="cl"><path d="M108 30 L100 18 L108 6 L124 4 L134 -6 L152 -4 L162 6 L180 4 L192 16 L190 30 L202 40 L196 56 L180 58 L170 68 L154 64 L144 54 L132 54 L120 44 Z"/></clipPath>
+    <filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <g stroke-linejoin="miter" stroke-linecap="square">
+    <!-- lit bone rim behind the silhouette -->
+    <g fill="none" stroke="#d9cfb2" stroke-width="10" stroke-linejoin="round">
+      <path d="M54 96 L146 96 L148 186 L140 196 L60 196 L52 186 Z"/><path d="M46 98 L100 50 L154 98 Z"/><path d="M58 194 L72 194 L64 238 L46 238 Z M128 194 L142 194 L154 238 L136 238 Z M93 194 L107 194 L106 234 L94 234 Z"/><path d="M114 60 L114 26 L130 26 L130 60 Z"/>
+    </g>
+    <!-- legs with cross brace -->
+    <path d="M58 194 L72 194 L64 238 L46 238 Z M128 194 L142 194 L154 238 L136 238 Z M93 194 L107 194 L106 234 L94 234 Z" fill="#0b0a08"/>
+    <path d="M62 222 L140 204 M66 204 L146 224" stroke="#0b0a08" stroke-width="5"/>
+    <path d="M60 224 L100 215" stroke="#a89d80" stroke-width="1.8"/>
+    <!-- chimney -->
+    <path d="M114 60 L114 26 L130 26 L130 60 Z" fill="#8f4a28" stroke="#0b0a08" stroke-width="5"/>
+    <path d="M122 28 L130 28 L130 60 L122 60 Z" fill="#0b0a08"/>
+    <path d="M110 24 L134 24 L134 32 L110 32 Z" fill="#8f4a28" stroke="#0b0a08" stroke-width="4"/>
+    <!-- tank -->
+    <path d="M54 96 L146 96 L148 186 L140 196 L60 196 L52 186 Z" fill="#9a8a68"/>
+    <g clip-path="url(#tk)">
+      <path d="M108 90 L150 90 L150 200 L100 200 L106 170 L98 150 L108 126 L100 108 Z" fill="#0b0a08"/>
+      <clipPath id="hb1"><rect x="84" y="96" width="24" height="100"/></clipPath><path clip-path="url(#hb1)" d="M-16.0 96 l100 100 M-11.5 96 l100 100 M-7.0 96 l100 100 M-2.5 96 l100 100 M2.0 96 l100 100 M6.5 96 l100 100 M11.0 96 l100 100 M15.5 96 l100 100 M20.0 96 l100 100 M24.5 96 l100 100 M29.0 96 l100 100 M33.5 96 l100 100 M38.0 96 l100 100 M42.5 96 l100 100 M47.0 96 l100 100 M51.5 96 l100 100 M56.0 96 l100 100 M60.5 96 l100 100 M65.0 96 l100 100 M69.5 96 l100 100 M74.0 96 l100 100 M78.5 96 l100 100 M83.0 96 l100 100 M87.5 96 l100 100 M92.0 96 l100 100 M96.5 96 l100 100 M101.0 96 l100 100 M105.5 96 l100 100 M110.0 96 l100 100 M114.5 96 l100 100 M119.0 96 l100 100 M123.5 96 l100 100 M128.0 96 l100 100 M132.5 96 l100 100 M137.0 96 l100 100 M141.5 96 l100 100 M146.0 96 l100 100 M150.5 96 l100 100 M155.0 96 l100 100 M159.5 96 l100 100 M164.0 96 l100 100 M168.5 96 l100 100 M173.0 96 l100 100 M177.5 96 l100 100 M182.0 96 l100 100 M186.5 96 l100 100 M191.0 96 l100 100 M195.5 96 l100 100 M200.0 96 l100 100 M204.5 96 l100 100" stroke="#0b0a08" stroke-width="1.5" opacity="1" fill="none"/>
+      <path d="M66 120 L68 156 L64 180 M78 128 L78 160" stroke="#8f4a28" stroke-width="5" fill="none"/>
+      <path d="M50 118 L150 118 M50 172 L150 172" stroke="#0b0a08" stroke-width="6"/>
+      <path d="M54 115 L98 115 M54 169 L96 169" stroke="#d9cfb2" stroke-width="2"/>
+      <g fill="#d9cfb2"><circle cx="62" cy="124" r="2.2"/><circle cx="74" cy="124" r="2.2"/><circle cx="86" cy="124" r="2.2"/><circle cx="62" cy="178" r="2.2"/><circle cx="74" cy="178" r="2.2"/><circle cx="86" cy="178" r="2.2"/></g>
+    </g>
+    <path d="M54 96 L146 96 L148 186 L140 196 L60 196 L52 186 Z" fill="none" stroke="#0b0a08" stroke-width="5"/>
+    <!-- conical riveted cap -->
+    <path d="M46 98 L100 50 L154 98 Z" fill="#9a8a68"/>
+    <g clip-path="url(#cp)">
+      <path d="M100 46 L160 100 L104 100 Z" fill="#0b0a08"/>
+      <clipPath id="hb2"><rect x="80" y="50" width="24" height="50"/></clipPath><path clip-path="url(#hb2)" d="M30.0 50 l50 50 M34.5 50 l50 50 M39.0 50 l50 50 M43.5 50 l50 50 M48.0 50 l50 50 M52.5 50 l50 50 M57.0 50 l50 50 M61.5 50 l50 50 M66.0 50 l50 50 M70.5 50 l50 50 M75.0 50 l50 50 M79.5 50 l50 50 M84.0 50 l50 50 M88.5 50 l50 50 M93.0 50 l50 50 M97.5 50 l50 50 M102.0 50 l50 50 M106.5 50 l50 50 M111.0 50 l50 50 M115.5 50 l50 50 M120.0 50 l50 50 M124.5 50 l50 50 M129.0 50 l50 50 M133.5 50 l50 50 M138.0 50 l50 50 M142.5 50 l50 50 M147.0 50 l50 50 M151.5 50 l50 50" stroke="#0b0a08" stroke-width="1.5" opacity="1" fill="none"/>
+      <path d="M74 98 L100 52 M60 98 L92 60" stroke="#8f4a28" stroke-width="3" fill="none"/>
+      <!-- ooze running down from the chimney -->
+      <path d="M112 62 L120 62 L118 76 L114 90 L110 90 L112 74 Z" fill="#a3b83e"/>
+    </g>
+    <path d="M46 98 L100 50 L154 98 Z" fill="none" stroke="#0b0a08" stroke-width="5"/>
+    <path d="M44 98 L156 98" stroke="#0b0a08" stroke-width="7"/>
+    <path d="M46 95 L96 95" stroke="#d9cfb2" stroke-width="2"/>
+    <!-- gauge (no numerals) -->
+    <circle cx="72" cy="146" r="12" fill="#d9cfb2" stroke="#0b0a08" stroke-width="5"/>
+    <path d="M72 146 L79 138" stroke="#0b0a08" stroke-width="2.8"/>
+    <path d="M64 140 L66 142 M72 136 L72 139 M80 140 L78 142" stroke="#0b0a08" stroke-width="1.6"/>
+    <!-- rusted hand-wheel valve on the lit side -->
+    <path d="M54 150 L36 150" stroke="#0b0a08" stroke-width="10"/>
+    <path d="M54 150 L38 150" stroke="#8f4a28" stroke-width="4"/>
+    <g transform="translate(32 150)">
+      <circle r="17" fill="none" stroke="#0b0a08" stroke-width="10"/>
+      <circle r="17" fill="none" stroke="#8f4a28" stroke-width="5"/>
+      <g stroke="#0b0a08" stroke-width="5"><path d="M0 0 L0.0 -16.0"/><path d="M0 0 L15.2 -4.9"/><path d="M0 0 L9.4 12.9"/><path d="M0 0 L-9.4 12.9"/><path d="M0 0 L-15.2 -4.9"/></g>
+      <g stroke="#8f4a28" stroke-width="2"><path d="M0 0 L0.0 -16.0"/><path d="M0 0 L15.2 -4.9"/><path d="M0 0 L9.4 12.9"/><path d="M0 0 L-9.4 12.9"/><path d="M0 0 L-15.2 -4.9"/></g>
+      <circle r="5" fill="#8f4a28" stroke="#0b0a08" stroke-width="3"/>
+      <path d="M-14 -8 C-10 -14 -4 -17 2 -17" stroke="#d9cfb2" stroke-width="2" fill="none"/>
+    </g>
+    <path d="M30 168 L24 178 L30 190 L24 202" stroke="#a3b83e" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <!-- gas cloud from the chimney -->
+    <path d="M108 30 L100 18 L108 6 L124 4 L134 -6 L152 -4 L162 6 L180 4 L192 16 L190 30 L202 40 L196 56 L180 58 L170 68 L154 64 L144 54 L132 54 L120 44 Z" fill="#a3b83e" opacity="0.35" filter="url(#gl)"/>
+    <path d="M108 30 L100 18 L108 6 L124 4 L134 -6 L152 -4 L162 6 L180 4 L192 16 L190 30 L202 40 L196 56 L180 58 L170 68 L154 64 L144 54 L132 54 L120 44 Z" fill="none" stroke="#d9cfb2" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M108 30 L100 18 L108 6 L124 4 L134 -6 L152 -4 L162 6 L180 4 L192 16 L190 30 L202 40 L196 56 L180 58 L170 68 L154 64 L144 54 L132 54 L120 44 Z" fill="#a3b83e"/>
+    <g clip-path="url(#cl)">
+      <path d="M118 42 L140 34 L154 44 L174 38 L190 46 L204 64 L140 74 Z" fill="#5c6f1e"/>
+      <path d="M136 48 L150 42 L166 52 L180 48 L192 56 L166 74 L140 64 Z" fill="#0b0a08"/>
+      <path d="M112 8 L126 2 L140 2" stroke="#d6e86a" stroke-width="3" fill="none"/>
+      <clipPath id="hb3"><rect x="110" y="24" width="90" height="24"/></clipPath><path clip-path="url(#hb3)" d="M86.0 48 l24 -24 M90.5 48 l24 -24 M95.0 48 l24 -24 M99.5 48 l24 -24 M104.0 48 l24 -24 M108.5 48 l24 -24 M113.0 48 l24 -24 M117.5 48 l24 -24 M122.0 48 l24 -24 M126.5 48 l24 -24 M131.0 48 l24 -24 M135.5 48 l24 -24 M140.0 48 l24 -24 M144.5 48 l24 -24 M149.0 48 l24 -24 M153.5 48 l24 -24 M158.0 48 l24 -24 M162.5 48 l24 -24 M167.0 48 l24 -24 M171.5 48 l24 -24 M176.0 48 l24 -24 M180.5 48 l24 -24 M185.0 48 l24 -24 M189.5 48 l24 -24 M194.0 48 l24 -24 M198.5 48 l24 -24 M203.0 48 l24 -24 M207.5 48 l24 -24 M212.0 48 l24 -24 M216.5 48 l24 -24 M221.0 48 l24 -24" stroke="#0b0a08" stroke-width="1.4" opacity="1" fill="none"/>
+    </g>
+    <path d="M108 30 L100 18 L108 6 L124 4 L134 -6 L152 -4 L162 6 L180 4 L192 16 L190 30 L202 40 L196 56 L180 58 L170 68 L154 64 L144 54 L132 54 L120 44 Z" fill="none" stroke="#0b0a08" stroke-width="4.5"/>
+    <g stroke="#0b0a08" stroke-width="3.5" fill="#a3b83e">
+      <path d="M196 66 L208 62 L214 72 L206 80 L196 76 Z"/>
+      <path d="M182 80 L190 78 L192 86 L184 88 Z"/>
+    </g>
+  </g>
+</g>
+</svg>

@@ -13,6 +13,7 @@
 - (버림) 성장축 기믹 14개: [`docs/design/growth-axis-more-ideas.md`](docs/design/growth-axis-more-ideas.md)
 - 무기가 많다는 것 자체로 크는 판 안 성장축 아이디어 34개: [`docs/design/weapon-variety-growth-ideas.md`](docs/design/weapon-variety-growth-ideas.md) (투사체 섞기·규칙형 융합·태그·변이·받침 줄·그 밖)
 - 무기 개수 × BM 회의: [`docs/design/weapon-count-bm-meeting.md`](docs/design/weapon-count-bm-meeting.md) (일제 사격·무기고 도감·테마 팩, 버린 안, 규제 메모)
+- **화풍별 실제 게임 샘플 (12-01)**: [`docs/design/concept-art/c7/README.md`](docs/design/concept-art/c7/README.md) (화풍 34가지마다 무기 다섯쯤을 그 화풍으로 그려 판에 끼움, 그림 162 · 미리보기 `docs/showcase/styles-live.html`)
 - **무기 그림체 배정 (12-01)**: [`docs/design/art-assign.md`](docs/design/art-assign.md) (화풍 34가지에 무기 333종 하나씩, 묶음 주제 · 그리는 법)
 - **그림체 레퍼런스 (12-01)**: [`docs/design/art-styles.md`](docs/design/art-styles.md) (서양 회화 · 동양화 · 카툰 · 유사실사 · 평면 · 픽셀 · 공예 34가지, 실제 게임 화면 · 원본 작품 샘플, 우리 판에서 읽히나 · 만드는 품)
 - **갈래별 무기 테마 45 (12-01)**: [`docs/design/concept-art/c6/README.md`](docs/design/concept-art/c6/README.md) (갈래 15 × 테마 3, 그림체 45 · 무기 그림 135, 실제 게임에 끼워 돌린 미리보기 `docs/showcase/themes.html`)

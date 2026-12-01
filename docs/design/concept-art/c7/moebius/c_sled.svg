@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -2 237 149" width="237" height="149">
+<g transform="scale(0.8741)">
+  <g stroke="#2b2233" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- kicked-up snow -->
+    <path d="M30 150 C18 152 6 146 8 136 C2 128 10 118 20 122 C24 112 38 114 40 124 C50 124 52 136 44 140 C46 148 38 152 30 150 Z" fill="#eef5f4"/>
+    <path d="M14 112 C8 110 6 102 12 100 C14 94 22 96 22 102 C26 104 24 112 14 112 Z" fill="#eef5f4"/>
+    <!-- far ski -->
+    <path d="M60 140 L212 140 C228 140 240 134 248 122" fill="none" stroke-width="10"/>
+    <path d="M60 140 L212 140 C228 140 240 134 248 122" fill="none" stroke="#a796c4" stroke-width="4"/>
+    <!-- fan mast + cage -->
+    <path d="M60 98 L54 70 M74 98 L64 70" fill="none" stroke-width="5"/>
+    <ellipse cx="54" cy="58" rx="22" ry="48" fill="#bfe6de"/>
+    <ellipse cx="54" cy="58" rx="14" ry="38" fill="#f3e6c8"/>
+    <path d="M54 58 C46 40 44 28 50 22 C56 30 58 44 54 58 Z" fill="#d6a346"/>
+    <path d="M54 58 C64 70 66 84 60 92 C52 84 50 72 54 58 Z" fill="#d6a346"/>
+    <path d="M54 58 C42 62 34 60 32 54 C40 50 48 52 54 58 Z" fill="#d6a346"/>
+    <circle cx="54" cy="58" r="5" fill="#2b2233"/>
+    <path d="M36 58 L72 58 M54 14 L54 102" fill="none" stroke-width="1.6"/>
+    <!-- hull -->
+    <path d="M30 116 L32 98 L196 96 C220 96 240 106 252 120 C238 134 214 140 190 140 L54 140 C40 140 30 130 30 116 Z" fill="#eef5f4"/>
+    <path d="M32 112 L246 114 C242 120 238 124 232 128 L34 126 Z" fill="#4fa9a3"/>
+    <path d="M40 132 L60 132 M70 132 L90 132" fill="none" stroke-width="2"/>
+    <path d="M120 98 L120 140 M170 97 L172 140" fill="none" stroke-width="2"/>
+    <!-- prow frost cannon -->
+    <path d="M196 92 L238 86 L240 96 L198 100 Z" fill="#a796c4"/>
+    <path d="M236 82 L250 80 L252 100 L238 100 Z" fill="#7fc3ba"/>
+    <path d="M206 90 L206 98 M216 89 L216 97" fill="none" stroke-width="2"/>
+    <!-- windscreen -->
+    <path d="M150 96 L164 70 L190 72 L198 96 Z" fill="#bfe6de" fill-opacity="0.7"/>
+    <path d="M168 76 L162 90" fill="none" stroke="#fbf6ea" stroke-width="2.6"/>
+    <!-- hooded pilot -->
+    <path d="M104 98 C102 76 116 62 132 62 C146 62 154 74 154 98 Z" fill="#a796c4"/>
+    <path d="M118 56 C118 40 130 34 140 36 C152 38 156 50 152 62 C148 70 136 72 126 70 C120 68 118 62 118 56 Z" fill="#d96a4e"/>
+    <path d="M136 46 C142 44 150 46 154 50 L152 62 C146 64 138 62 134 58 Z" fill="#efb48a"/>
+    <path d="M138 50 L154 50 L154 56 L138 56 Z" fill="#2b2233"/>
+    <path d="M118 52 C108 54 96 50 86 54" fill="none" stroke-width="2"/>
+    <path d="M112 78 L124 96 M128 74 L134 96" fill="none" stroke-width="2"/>
+    <!-- near ski + struts -->
+    <g fill="none" stroke-width="8"><path d="M80 140 L76 150"/><path d="M190 140 L194 150"/></g>
+    <path d="M36 152 L200 152 C220 152 236 146 244 132" fill="none" stroke-width="11"/>
+    <path d="M36 152 L200 152 C220 152 236 146 244 132" fill="none" stroke="#f3e6c8" stroke-width="5"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240.0 151.5" width="240" height="152">
+<g transform="scale(0.8827) translate(8.42 11.17)">
+  <defs>
+    <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1ede6"/>
+      <stop offset="0.55" stop-color="#c9c4bc"/>
+      <stop offset="1" stop-color="#8f8a84"/>
+    </linearGradient>
+    <linearGradient id="legs" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b8b2aa"/><stop offset="1" stop-color="#4b4744"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1b1a1c"/><stop offset="1" stop-color="#44403e"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0d68c"/><stop offset="0.5" stop-color="#c39a3e"/><stop offset="1" stop-color="#8c6a22"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c2412f"/><stop offset="1" stop-color="#7a1c16"/>
+    </linearGradient>
+    <clipPath id="bc"><path d="M252 58 C250 64 248 66 244 66 C238 66 232 62 224 60 C214 60 206 54 206 46 C202 58 198 72 196 84 C194 88 194 92 196 96 C202 100 208 108 214 114 C220 120 226 128 230 134 C234 138 238 142 238 146 C236 150 228 150 224 146 C222 140 218 136 214 130 C210 126 206 122 202 120 C196 116 188 110 178 106 C168 104 150 102 130 102 C114 102 100 98 92 96 C88 102 82 108 74 112 C68 115 64 118 60 120 C50 122 38 126 28 128 C20 130 12 134 6 134 C2 134 2 128 6 126 C12 124 18 122 24 120 C34 116 40 112 44 108 C46 106 46 104 46 102 C50 96 54 88 54 80 C54 70 56 60 62 54 C66 50 74 44 84 44 C100 46 116 52 132 50 C144 48 152 44 158 40 C172 28 192 16 206 14 C208 8 210 4 212 0 C214 6 214 12 214 16 C224 22 238 36 246 46 C250 50 253 54 252 58 Z"/></clipPath>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="0.8"/></filter>
+  </defs>
+  <!-- tail -->
+  <path d="M66 50 C54 44 38 40 22 44 C12 46 6 42 2 38 C4 48 12 54 22 56 C14 60 8 62 2 60 C12 68 28 68 42 62 C52 58 58 58 62 58 Z" fill="url(#hair)"/>
+  <path d="M62 52 C48 48 32 46 16 48 M60 56 C46 56 30 60 14 60" fill="none" stroke="#7d7672" stroke-width="1.3" opacity="0.8"/>
+  <!-- far legs -->
+  <path d="M176 102 C178 112 180 120 180 126 C180 132 176 134 170 134 C164 135 158 136 154 138 C150 140 148 144 150 146 C154 148 158 146 160 144 C166 142 174 142 182 140 C188 138 190 132 188 124 C188 116 186 108 186 102 Z" fill="#6f6a65" stroke="#ece6dc" stroke-width="1.8" stroke-opacity="0.35"/>
+  <path d="M96 92 C98 102 100 110 102 116 C104 122 108 128 114 132 C118 136 122 140 128 140 C130 136 126 132 122 130 C116 124 112 118 110 110 C108 104 106 98 104 92 Z" fill="#6f6a65" stroke="#ece6dc" stroke-width="1.8" stroke-opacity="0.35"/>
+  <path d="M150 146 C154 148 158 146 160 144 L157 140 C154 141 151 142 150 146 Z M122 130 C126 132 129 136 128 140 L124 140 C123 136 121 134 119 132 Z" fill="#232120"/>
+  <!-- body -->
+  <path d="M252 58 C250 64 248 66 244 66 C238 66 232 62 224 60 C214 60 206 54 206 46 C202 58 198 72 196 84 C194 88 194 92 196 96 C202 100 208 108 214 114 C220 120 226 128 230 134 C234 138 238 142 238 146 C236 150 228 150 224 146 C222 140 218 136 214 130 C210 126 206 122 202 120 C196 116 188 110 178 106 C168 104 150 102 130 102 C114 102 100 98 92 96 C88 102 82 108 74 112 C68 115 64 118 60 120 C50 122 38 126 28 128 C20 130 12 134 6 134 C2 134 2 128 6 126 C12 124 18 122 24 120 C34 116 40 112 44 108 C46 106 46 104 46 102 C50 96 54 88 54 80 C54 70 56 60 62 54 C66 50 74 44 84 44 C100 46 116 52 132 50 C144 48 152 44 158 40 C172 28 192 16 206 14 C208 8 210 4 212 0 C214 6 214 12 214 16 C224 22 238 36 246 46 C250 50 253 54 252 58 Z" fill="none" stroke="#fff6e4" stroke-width="2.4" stroke-opacity="0.45" stroke-linejoin="round"/>
+  <path d="M252 58 C250 64 248 66 244 66 C238 66 232 62 224 60 C214 60 206 54 206 46 C202 58 198 72 196 84 C194 88 194 92 196 96 C202 100 208 108 214 114 C220 120 226 128 230 134 C234 138 238 142 238 146 C236 150 228 150 224 146 C222 140 218 136 214 130 C210 126 206 122 202 120 C196 116 188 110 178 106 C168 104 150 102 130 102 C114 102 100 98 92 96 C88 102 82 108 74 112 C68 115 64 118 60 120 C50 122 38 126 28 128 C20 130 12 134 6 134 C2 134 2 128 6 126 C12 124 18 122 24 120 C34 116 40 112 44 108 C46 106 46 104 46 102 C50 96 54 88 54 80 C54 70 56 60 62 54 C66 50 74 44 84 44 C100 46 116 52 132 50 C144 48 152 44 158 40 C172 28 192 16 206 14 C208 8 210 4 212 0 C214 6 214 12 214 16 C224 22 238 36 246 46 C250 50 253 54 252 58 Z" fill="url(#coat)"/>
+  <g clip-path="url(#bc)">
+    <!-- darker points on legs -->
+    <path d="M46 100 L62 114 L30 140 L0 140 L0 118 Z" fill="url(#legs)" opacity="0.85"/>
+    <path d="M200 106 L216 110 L244 150 L216 156 Z" fill="url(#legs)" opacity="0.85"/>
+    <!-- dapples -->
+    <g fill="#fbf8f2" opacity="0.55"><circle cx="91" cy="62" r="3.5"/><circle cx="65" cy="79" r="2.9"/><circle cx="64" cy="77" r="2.3"/><circle cx="102" cy="59" r="2.4"/><circle cx="101" cy="91" r="2.4"/><circle cx="81" cy="82" r="4.1"/><circle cx="117" cy="73" r="4.2"/><circle cx="63" cy="92" r="2.8"/><circle cx="73" cy="61" r="2.8"/><circle cx="141" cy="64" r="3.4"/><circle cx="123" cy="72" r="3.3"/><circle cx="64" cy="59" r="2.6"/><circle cx="127" cy="74" r="2.8"/><circle cx="118" cy="75" r="2.8"/><circle cx="139" cy="85" r="2.7"/><circle cx="117" cy="78" r="4.0"/><circle cx="132" cy="68" r="4.2"/><circle cx="70" cy="74" r="3.7"/><circle cx="74" cy="77" r="2.3"/><circle cx="126" cy="88" r="3.3"/><circle cx="147" cy="69" r="3.6"/><circle cx="119" cy="80" r="3.1"/><circle cx="144" cy="96" r="3.1"/><circle cx="126" cy="59" r="3.6"/><circle cx="124" cy="98" r="3.8"/><circle cx="87" cy="72" r="3.5"/><circle cx="60" cy="75" r="2.5"/><circle cx="70" cy="58" r="3.7"/><circle cx="71" cy="66" r="3.0"/><circle cx="147" cy="59" r="3.1"/></g>
+    <!-- muscle shading -->
+    <path d="M62 60 C74 66 84 80 88 94 C78 90 66 86 56 84 Z" fill="#6c6760" opacity="0.35" filter="url(#soft)"/>
+    <path d="M160 46 C170 60 178 82 180 104 C170 94 160 78 154 58 Z" fill="#6c6760" opacity="0.3" filter="url(#soft)"/>
+    <path d="M208 34 C214 30 222 34 224 42 C224 50 218 56 210 54 C214 48 214 40 208 34 Z" fill="#7d7872" opacity="0.4" filter="url(#soft)"/>
+    <path d="M44 104 C48 96 52 88 52 80" fill="none" stroke="#6c6760" stroke-width="3" opacity="0.4" filter="url(#soft)"/>
+    <path d="M220 24 C230 32 240 42 248 54 C238 50 226 42 218 32 Z" fill="#ffffff" opacity="0.45" filter="url(#soft)"/>
+    <!-- top rim light -->
+    <path d="M62 54 C66 50 74 45 84 45 C100 47 116 53 132 51 C144 49 152 45 158 41" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.7"/>
+  </g>
+  <!-- hooves -->
+  <path d="M6 134 C2 134 2 128 6 126 L12 124 C12 128 12 132 14 133 Z" fill="#232120"/>
+  <path d="M238 146 C236 150 228 150 224 146 C224 143 226 140 230 138 C234 140 238 142 238 146 Z" fill="#232120"/>
+  <!-- mane & forelock -->
+  <path d="M206 16 C200 6 190 4 180 8 C186 10 190 12 192 16 C184 12 172 14 164 20 C172 20 178 22 180 26 C170 24 160 28 152 36 C160 36 166 38 168 40 C162 42 156 46 152 52 C162 46 172 42 180 36 C192 28 202 22 206 16 Z" fill="url(#hair)"/>
+  <path d="M200 14 C194 8 186 7 180 9 M196 20 C186 16 176 17 166 21 M186 28 C176 28 166 31 156 38" fill="none" stroke="#7a7470" stroke-width="1.3"/>
+  <path d="M210 14 C214 18 218 22 224 24 C218 26 212 22 208 18 Z" fill="url(#hair)"/>
+  <!-- ear -->
+  <path d="M212 0 C214 6 214 12 214 16 L208 14 C209 8 210 4 212 0 Z" fill="#9a958e"/>
+  <!-- saddle cloth, saddle -->
+  <path d="M114 50 C128 54 146 50 158 42 L168 76 C152 86 128 88 112 82 Z" fill="url(#silk)" stroke="#3b0d0a" stroke-width="1.4"/>
+  <path d="M112 82 C128 88 152 86 168 76" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M120 46 C124 38 134 40 138 46 C144 46 150 42 152 36 C156 34 162 38 158 46 C148 56 130 58 118 54 Z" fill="#1d1c20" stroke="#0b0b0d" stroke-width="1.4"/>
+  <path d="M120 46 C124 38 134 40 138 46 C144 46 150 42 152 36" fill="none" stroke="url(#gold)" stroke-width="2.2"/>
+  <path d="M140 54 L142 76" stroke="#3b2a0c" stroke-width="1.6"/>
+  <path d="M137 76 L146 76 L145 82 L138 82 Z" fill="url(#gold)" stroke="#3b2a0c" stroke-width="1.4"/>
+  <!-- breast collar with tassels -->
+  <path d="M158 48 C170 64 184 80 196 90" fill="none" stroke="#3b0d0a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M158 48 C170 64 184 80 196 90" fill="none" stroke="#c2412f" stroke-width="3" stroke-linecap="round"/>
+  <g fill="url(#silk)" stroke="#3b0d0a" stroke-width="1"><path d="M180 74 l-4 12 h8 Z"/><path d="M194 88 l-4 14 h8 Z"/><path d="M169 62 l-3 10 h6 Z"/></g>
+  <g fill="url(#gold)"><circle cx="180" cy="74" r="2.4"/><circle cx="194" cy="88" r="2.8"/><circle cx="169" cy="62" r="2"/></g>
+  <!-- crupper strap -->
+  <path d="M116 52 C100 50 84 48 66 54" fill="none" stroke="#3b0d0a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M116 52 C100 50 84 48 66 54" fill="none" stroke="#c2412f" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M96 50 l-3 9 h6 Z M80 50 l-3 9 h6 Z" fill="url(#silk)"/>
+  <!-- bridle and reins -->
+  <path d="M238 62 C214 60 182 48 160 44" fill="none" stroke="#3b0d0a" stroke-width="2.2"/>
+  <g fill="none" stroke="#3b0d0a" stroke-width="3.4" stroke-linecap="round">
+    <path d="M212 16 C218 30 226 46 238 62"/><path d="M226 30 C232 36 240 44 246 50"/><path d="M208 46 C214 34 214 24 212 16"/>
+  </g>
+  <g fill="none" stroke="#c2412f" stroke-width="1.8" stroke-linecap="round">
+    <path d="M212 16 C218 30 226 46 238 62"/><path d="M226 30 C232 36 240 44 246 50"/><path d="M208 46 C214 34 214 24 212 16"/>
+  </g>
+  <circle cx="238" cy="62" r="2.6" fill="url(#gold)" stroke="#3b2a0c" stroke-width="1"/>
+  <circle cx="226" cy="30" r="2" fill="url(#gold)"/>
+  <path d="M208 48 l-5 16 h10 Z" fill="url(#silk)" stroke="#3b0d0a" stroke-width="1"/>
+  <circle cx="208" cy="48" r="3" fill="url(#gold)"/>
+  <!-- eye, nostril, mouth -->
+  <path d="M216 26 C219 24 223 25 224 28 C221 29 218 29 216 26 Z" fill="#141313"/>
+  <circle cx="221.5" cy="26.4" r="0.8" fill="#e8e2d8"/>
+  <path d="M246 52 C249 53 250 55 249 57" fill="none" stroke="#2a2725" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M242 64 C245 64 249 62 251 60" fill="none" stroke="#2a2725" stroke-width="1.4"/>
+</g>
+</svg>

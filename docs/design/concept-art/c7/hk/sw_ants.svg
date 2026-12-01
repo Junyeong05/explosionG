@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 5 236 167" width="236" height="167">
+  <defs>
+    <filter id="wash" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="47" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="26" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="3.5"/>
+    </filter>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3150"/><stop offset="0.5" stop-color="#151a2b"/><stop offset="1" stop-color="#0b0d16"/>
+    </linearGradient>
+    <linearGradient id="mask" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d3dc"/>
+    </linearGradient>
+  </defs>
+<g transform="scale(0.8835)">
+  <g filter="url(#wash)">
+    <ellipse cx="128" cy="104" rx="114" ry="74" fill="#86a8d0" fill-opacity="0.5" stroke="#7598c4" stroke-opacity="0.6" stroke-width="5"/>
+    <ellipse cx="70" cy="100" rx="56" ry="40" fill="#9db7d2" fill-opacity="0.3"/>
+    <ellipse cx="180" cy="92" rx="56" ry="44" fill="#d6e4f0" fill-opacity="0.4"/>
+  </g>
+  <!-- far legs -->
+  <g fill="none" stroke="#2c3550" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M160 100 L190 118 L214 156 L222 160"/>
+    <path d="M144 104 L160 132 L172 166"/>
+    <path d="M128 104 L118 132 L110 166"/>
+  </g>
+  <!-- far antenna -->
+  <path d="M206 62 L222 36 L246 38" fill="none" stroke="#2c3550" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- gaster -->
+  <ellipse cx="54" cy="96" rx="44" ry="34" transform="rotate(-14 54 96)" fill="url(#ink)"/>
+  <g fill="none" stroke="#3c4a6e" stroke-width="4" stroke-linecap="round">
+    <path d="M70 66 C62 80 62 108 72 124"/><path d="M48 68 C38 84 38 110 46 128"/>
+  </g>
+  <path d="M20 90 C24 72 46 60 72 62" fill="none" stroke="#8198bd" stroke-width="3" stroke-linecap="round"/>
+  <!-- waist nodes -->
+  <path d="M90 100 C88 86 102 82 108 92 L106 108 C98 112 92 108 90 100 Z" fill="#11141f"/>
+  <path d="M104 98 C104 82 120 80 124 92 L122 106 C114 110 106 106 104 98 Z" fill="#11141f"/>
+  <!-- armoured thorax with spines -->
+  <path d="M118 100 C116 84 128 72 144 74 C160 74 170 80 172 90 C172 102 160 108 144 108 C130 110 120 108 118 100 Z" fill="url(#ink)"/>
+  <path d="M132 76 L128 58 L140 74 Z M146 74 L146 56 L154 76 Z" fill="#11141f"/>
+  <path d="M124 86 C130 76 146 72 162 78" fill="none" stroke="#8198bd" stroke-width="3" stroke-linecap="round"/>
+  <!-- near legs -->
+  <g fill="none" stroke="#0e111b" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M164 100 L182 126 L196 166 L206 170" stroke-width="5.5"/>
+    <path d="M146 106 L140 136 L148 170 L156 174" stroke-width="5.5"/>
+    <path d="M128 104 L104 130 L88 168 L80 172" stroke-width="5.5"/>
+    <path d="M188 142 L194 138 M142 150 L136 152 M98 146 L92 144" stroke-width="3"/>
+  </g>
+  <!-- big soldier head -->
+  <ellipse cx="190" cy="84" rx="28" ry="25" fill="url(#ink)"/>
+  <!-- mandibles -->
+  <path d="M210 104 C226 98 242 104 250 120 C240 114 228 112 216 116 Z" fill="#0e111b"/>
+  <path d="M244 114 L236 112 M240 108 L232 110" stroke="#0e111b" stroke-width="3" stroke-linecap="round"/>
+  <path d="M204 112 C216 116 226 126 228 140 C222 132 212 126 200 122 Z" fill="#1c2236"/>
+  <!-- near antenna, elbowed -->
+  <path d="M194 62 L204 26 L234 18" fill="none" stroke="#0e111b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- bone-white mask -->
+  <path d="M184 66 C194 54 216 56 224 72 C230 86 226 102 214 110 C202 116 190 110 186 100 C182 90 180 76 184 66 Z" fill="url(#mask)"/>
+  <path d="M188 66 C196 58 210 58 218 64" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M206 98 L208 108" stroke="#aebbc8" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M188 76 L204 84 C204 92 196 95 191 91 C188 88 187 82 188 76 Z" fill="#05060a"/>
+  <path d="M221 76 L209 84 C209 91 215 93 218 90 C221 87 221 82 221 76 Z" fill="#05060a"/>
+  <g filter="url(#glow)" fill="#ff9a3c"><circle cx="196" cy="87" r="5.5"/><circle cx="214" cy="87" r="5"/></g>
+  <circle cx="196" cy="87" r="3.4" fill="#ffc15e"/>
+  <circle cx="214" cy="87" r="2.8" fill="#ffc15e"/>
+</g>
+</svg>

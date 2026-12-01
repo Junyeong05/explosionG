@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240.0 190.6" width="240" height="191">
+<g transform="scale(0.9822) translate(-22.55 -10.30)">
+  <defs>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a6a199"/>
+      <stop offset="0.5" stop-color="#857f78"/>
+      <stop offset="1" stop-color="#5c5752"/>
+    </linearGradient>
+    <linearGradient id="skinFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5f5a55"/><stop offset="1" stop-color="#403c39"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b63a2c"/><stop offset="1" stop-color="#7a1c16"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0d68c"/><stop offset="0.5" stop-color="#c39a3e"/><stop offset="1" stop-color="#8c6a22"/>
+    </linearGradient>
+    <linearGradient id="iron" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#55607a"/><stop offset="0.45" stop-color="#2a2f3c"/><stop offset="1" stop-color="#16181f"/>
+    </linearGradient>
+    <pattern id="lamellae" width="9" height="17" patternUnits="userSpaceOnUse">
+      <rect width="9" height="17" fill="#121318"/>
+      <rect x="0.6" y="0.6" width="7.8" height="16" rx="3" fill="url(#iron)"/>
+      <rect x="2" y="2" width="1.8" height="9" rx="0.9" fill="#8792ad" opacity="0.45"/>
+      <rect x="0" y="12.5" width="9" height="2.2" fill="#a8322a"/>
+    </pattern>
+    <clipPath id="bc"><path d="M204 30 C218 28 230 36 234 50 C238 60 240 74 240 86 C240 108 242 132 246 150 C248 162 254 168 256 162 C258 156 254 154 251 156 C246 146 236 132 230 112 C228 104 222 104 218 108 C214 114 210 118 206 122 C210 146 214 166 218 184 C220 190 218 194 212 194 L194 194 C189 194 188 190 189 186 C189 170 186 152 182 138 C156 142 124 144 96 138 C93 156 89 172 86 186 C85 191 82 194 77 194 L60 194 C56 194 55 190 56 186 C56 168 54 148 50 130 C42 118 38 100 40 84 C42 66 50 54 62 46 C86 30 118 24 146 28 C166 30 178 36 186 40 C192 34 198 30 204 30 Z"/></clipPath>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="0.7"/></filter>
+  </defs>
+  <!-- far legs -->
+  <g stroke="#e9e1d2" stroke-width="2.2" stroke-opacity="0.35">
+    <path d="M158 124 C162 144 162 164 160 182 C160 188 162 190 166 190 L180 190 C184 190 185 187 184 182 C182 162 182 142 184 126 Z" fill="url(#skinFar)"/>
+    <path d="M98 120 C104 140 108 160 110 182 C110 187 112 190 116 190 L130 190 C134 190 135 186 134 182 C130 160 126 140 124 122 Z" fill="url(#skinFar)"/>
+  </g>
+  <g fill="none" stroke="#2c2926" stroke-width="1.4" opacity="0.8">
+    <path d="M161 150 C168 152 175 152 182 150 M161 162 C168 164 175 164 182 162 M104 150 C111 152 118 152 126 150 M106 162 C113 164 120 164 128 162"/>
+  </g>
+  <!-- tail -->
+  <path d="M42 84 C36 98 34 110 34 124" fill="none" stroke="#5c5752" stroke-width="3" stroke-linecap="round"/>
+  <path d="M34 122 C30 128 32 134 34 136 C36 134 38 128 34 122 Z" fill="#2c2926"/>
+  <!-- body -->
+  <path d="M204 30 C218 28 230 36 234 50 C238 60 240 74 240 86 C240 108 242 132 246 150 C248 162 254 168 256 162 C258 156 254 154 251 156 C246 146 236 132 230 112 C228 104 222 104 218 108 C214 114 210 118 206 122 C210 146 214 166 218 184 C220 190 218 194 212 194 L194 194 C189 194 188 190 189 186 C189 170 186 152 182 138 C156 142 124 144 96 138 C93 156 89 172 86 186 C85 191 82 194 77 194 L60 194 C56 194 55 190 56 186 C56 168 54 148 50 130 C42 118 38 100 40 84 C42 66 50 54 62 46 C86 30 118 24 146 28 C166 30 178 36 186 40 C192 34 198 30 204 30 Z" fill="none" stroke="#f1e6d0" stroke-width="2.6" stroke-opacity="0.5" stroke-linejoin="round"/>
+  <path d="M204 30 C218 28 230 36 234 50 C238 60 240 74 240 86 C240 108 242 132 246 150 C248 162 254 168 256 162 C258 156 254 154 251 156 C246 146 236 132 230 112 C228 104 222 104 218 108 C214 114 210 118 206 122 C210 146 214 166 218 184 C220 190 218 194 212 194 L194 194 C189 194 188 190 189 186 C189 170 186 152 182 138 C156 142 124 144 96 138 C93 156 89 172 86 186 C85 191 82 194 77 194 L60 194 C56 194 55 190 56 186 C56 168 54 148 50 130 C42 118 38 100 40 84 C42 66 50 54 62 46 C86 30 118 24 146 28 C166 30 178 36 186 40 C192 34 198 30 204 30 Z" fill="url(#skin)"/>
+  <g clip-path="url(#bc)">
+    <!-- skin shading -->
+    <path d="M50 130 C70 136 100 140 130 140 C160 140 190 134 210 126 L210 200 L40 200 Z" fill="#3f3a36" opacity="0.35" filter="url(#soft)"/>
+    <ellipse cx="216" cy="56" rx="16" ry="12" fill="#c9c3b8" opacity="0.35" filter="url(#soft)"/>
+    <!-- leg wrinkles -->
+    <g fill="none" stroke="#3a3632" stroke-width="1.5" opacity="0.75">
+      <path d="M186 150 C194 152 202 152 210 149 M187 160 C195 162 203 162 212 159 M188 170 C196 172 204 172 214 169"/>
+      <path d="M55 150 C63 152 74 152 90 149 M56 160 C64 162 76 162 88 159"/>
+    </g>
+    <!-- trunk rings -->
+    <g fill="none" stroke="#3a3632" stroke-width="1.4" opacity="0.8">
+      <path d="M228 120 C232 118 236 118 240 120 M229 128 C233 126 237 126 241 128 M231 136 C235 134 239 134 242 137 M234 144 C238 142 241 143 243 146 M237 152 C240 151 243 152 245 155"/>
+    </g>
+    <!-- red silk caparison -->
+    <path d="M36 30 L190 30 L196 112 Q188 124 180 114 Q172 126 164 116 Q156 128 148 118 Q140 130 132 120 Q124 130 116 120 Q108 130 100 118 Q92 128 84 116 Q76 126 68 114 Q60 122 52 110 L36 100 Z" fill="url(#silk)"/>
+    <path d="M196 112 Q188 124 180 114 Q172 126 164 116 Q156 128 148 118 Q140 130 132 120 Q124 130 116 120 Q108 130 100 118 Q92 128 84 116 Q76 126 68 114 Q60 122 52 110" fill="none" stroke="url(#gold)" stroke-width="3"/>
+    <!-- lamellar armour panel -->
+    <path d="M48 56 C80 40 130 34 188 46 L192 100 C140 106 92 106 50 100 Z" fill="url(#lamellae)"/>
+    <path d="M48 56 C80 40 130 34 188 46" fill="none" stroke="url(#gold)" stroke-width="4"/>
+    <path d="M50 100 C92 106 140 106 190 100" fill="none" stroke="url(#gold)" stroke-width="4"/>
+    <path d="M46 76 C90 72 140 72 188 74" fill="none" stroke="#b6352a" stroke-width="3"/>
+    <path d="M46 76 C90 72 140 72 188 74" fill="none" stroke="#e6c06a" stroke-width="1" stroke-dasharray="2 4"/>
+    <!-- top rim light along back -->
+    <path d="M62 47 C86 31 118 25 146 29 C166 31 178 37 186 41 C192 35 198 31 204 31 C218 29 228 37 232 50" fill="none" stroke="#e9e1d2" stroke-width="2.5" opacity="0.6"/>
+  </g>
+  <!-- ear -->
+  <path d="M188 48 C174 54 170 80 178 98 C186 106 198 100 202 88 C206 72 202 56 188 48 Z" fill="#8f8981" stroke="#3a3632" stroke-width="1.6"/>
+  <path d="M188 54 C180 62 178 80 184 94" fill="none" stroke="#c9c3b8" stroke-width="1.6" opacity="0.7"/>
+  <path d="M196 64 C192 72 192 82 194 90" fill="none" stroke="#5c5752" stroke-width="1.3"/>
+  <!-- head armour plate -->
+  <path d="M190 40 C204 32 222 36 230 50 C236 60 236 72 234 84 L226 88 C222 74 214 62 202 54 C198 50 194 46 190 40 Z" fill="url(#iron)" stroke="#0d0e12" stroke-width="2"/>
+  <path d="M190 40 C204 32 222 36 230 50 C236 60 236 72 234 84" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M226 88 C222 74 214 62 202 54" fill="none" stroke="url(#gold)" stroke-width="2.4"/>
+  <g fill="#f0d68c"><circle cx="204" cy="42" r="1.8"/><circle cx="216" cy="44" r="1.8"/><circle cx="226" cy="54" r="1.8"/><circle cx="230" cy="66" r="1.8"/><circle cx="230" cy="78" r="1.8"/></g>
+  <path d="M212 28 C214 34 218 38 220 42 C216 40 212 40 208 42 C210 38 211 32 212 28 Z" fill="url(#gold)" stroke="#5c3f10" stroke-width="1.2"/>
+  <!-- trunk armour bands -->
+  <g stroke="#0d0e12" stroke-width="1.4">
+    <path d="M228 90 L240 90 L240 100 L228 102 Z" fill="url(#iron)"/>
+    <path d="M227 102 L240 100 L241 110 L227 113 Z" fill="url(#iron)"/>
+  </g>
+  <path d="M227 102 L240 100 M227 113 L241 110 M228 90 L240 90" stroke="url(#gold)" stroke-width="1.6"/>
+  <!-- eye -->
+  <path d="M212 68 C216 65 221 66 223 69 C219 71 215 71 212 68 Z" fill="#1c1a18"/>
+  <circle cx="218" cy="68.4" r="1.2" fill="#d9a441"/>
+  <path d="M210 72 C214 74 220 74 224 72" fill="none" stroke="#3a3632" stroke-width="1.2"/>
+  <!-- tusk with gold blade cap -->
+  <path d="M224 104 C232 112 244 114 252 106 C248 106 240 106 230 100 Z" fill="#ede3cc" stroke="#3a3632" stroke-width="1.6"/>
+  <path d="M244 110 C248 108 252 106 256 100 C258 104 256 110 250 112 Z" fill="url(#gold)" stroke="#5c3f10" stroke-width="1.4"/>
+  <!-- tassels on the caparison -->
+  <g stroke="#2a0d0a" stroke-width="1">
+    <path d="M178 118 l-3 12 h6 Z M146 122 l-3 12 h6 Z M114 124 l-3 12 h6 Z M82 120 l-3 12 h6 Z" fill="#d0473a"/>
+  </g>
+  <g fill="url(#gold)"><circle cx="178" cy="117" r="2.4"/><circle cx="146" cy="121" r="2.4"/><circle cx="114" cy="123" r="2.4"/><circle cx="82" cy="119" r="2.4"/></g>
+  <!-- toenails -->
+  <g fill="#d8cfbd"><path d="M196 194 a4.5 3.5 0 0 1 9 0 Z"/><path d="M206 194 a4.5 3.5 0 0 1 9 0 Z"/><path d="M62 194 a4.5 3.5 0 0 1 9 0 Z"/><path d="M72 194 a4.5 3.5 0 0 1 9 0 Z"/></g>
+  <!-- low saddle -->
+  <path d="M100 30 C116 20 144 18 166 26 L168 36 C146 30 118 30 98 40 Z" fill="#1d1e24" stroke="#0d0e12" stroke-width="2"/>
+  <path d="M106 28 C120 22 142 21 158 26 L158 31 C142 27 122 27 106 33 Z" fill="url(#silk)"/>
+  <path d="M100 30 C116 20 144 18 166 26" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M98 40 C118 30 146 30 168 36" fill="none" stroke="url(#gold)" stroke-width="2.4"/>
+  <g fill="#f0d68c"><circle cx="112" cy="33" r="1.6"/><circle cx="130" cy="30" r="1.6"/><circle cx="148" cy="30" r="1.6"/></g>
+  <!-- gold anklets -->
+  <path d="M190 176 C198 178 208 178 216 175 L217 181 C208 184 198 184 190 182 Z" fill="url(#gold)" stroke="#3b2a0c" stroke-width="1.2"/>
+  <path d="M57 176 C66 178 76 178 87 175 L86 181 C76 184 66 184 57 182 Z" fill="url(#gold)" stroke="#3b2a0c" stroke-width="1.2"/>
+</g>
+</svg>

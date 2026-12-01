@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162.6 240.0" width="163" height="240">
+<g transform="scale(0.9768) translate(-14.95 4.80)">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9e3ee"/><stop offset="0.45" stop-color="#7d8ba1"/><stop offset="0.5" stop-color="#4c5670"/><stop offset="1" stop-color="#2b2f45"/>
+    </linearGradient>
+    <linearGradient id="steelH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2b2f45"/><stop offset="0.5" stop-color="#8996ad"/><stop offset="0.56" stop-color="#e6eef7"/><stop offset="1" stop-color="#4c5670"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe39a"/><stop offset="0.5" stop-color="#e0a338"/><stop offset="1" stop-color="#8a4f18"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3a1e14"/><stop offset="0.4" stop-color="#7a4426"/><stop offset="1" stop-color="#2c160e"/>
+    </linearGradient>
+    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5a1410"/><stop offset="0.4" stop-color="#b8362a"/><stop offset="1" stop-color="#4a0f0c"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="glow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0" stop-color="#cfc3d2"/><stop offset="0.45" stop-color="#9a8ea6"/><stop offset="1" stop-color="#5d4f6e"/>
+    </linearGradient>
+    <linearGradient id="pukao" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d66a4c"/><stop offset="0.5" stop-color="#a8402e"/><stop offset="1" stop-color="#5e1e1a"/>
+    </linearGradient>
+    <radialGradient id="ember" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff4c2"/><stop offset="0.45" stop-color="#ffb43a"/><stop offset="1" stop-color="#e2461c"/></radialGradient>
+    <clipPath id="hc"><path d="M44 46 L156 46 C162 70 164 96 160 120 C158 150 156 176 150 200 C146 214 136 224 118 228 L90 228 C74 226 64 218 60 204 C52 180 46 150 42 120 C38 96 38 70 44 46 Z"/></clipPath>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- ears -->
+    <path d="M46 92 C32 96 26 122 28 150 C30 172 36 188 48 192 Z" fill="#8a7d98" stroke="#0d0a12" stroke-width="7"/>
+    <path d="M40 108 C36 126 36 156 42 178" fill="none" stroke="#3e3250" stroke-width="4"/>
+    <path d="M156 96 C166 100 170 126 168 152 C166 172 162 186 154 190 Z" fill="#544765" stroke="#0d0a12" stroke-width="7"/>
+    <!-- head -->
+    <path d="M44 46 L156 46 C162 70 164 96 160 120 C158 150 156 176 150 200 C146 214 136 224 118 228 L90 228 C74 226 64 218 60 204 C52 180 46 150 42 120 C38 96 38 70 44 46 Z" fill="url(#stone)" stroke="#0d0a12" stroke-width="7"/>
+    <g clip-path="url(#hc)">
+      <!-- painted shadow side -->
+      <path d="M112 46 L170 46 L170 240 L118 240 C130 210 132 180 126 168 C122 140 116 110 112 46 Z" fill="#3e3150" opacity="0.5"/>
+      <!-- brow shadow band -->
+      <path d="M40 98 C70 92 130 92 166 98 L166 126 C130 122 70 122 40 126 Z" fill="#2e2340" opacity="0.6"/>
+      <!-- rim light on lit edge -->
+      <path d="M46 50 C40 76 40 100 44 124 C48 152 54 180 62 204" fill="none" stroke="#ffe2b8" stroke-width="5" opacity="0.8"/>
+      <!-- moss -->
+      <path d="M44 46 L96 46 C92 54 84 52 78 58 C70 54 62 60 54 56 C50 60 46 58 44 62 Z" fill="#5f8f3e"/>
+      <path d="M52 50 C60 52 66 50 72 52" fill="none" stroke="#a8d26a" stroke-width="2.4"/>
+      <path d="M150 196 C146 204 138 206 134 214 C142 216 150 210 154 204 Z" fill="#4e7a34"/>
+    </g>
+    <!-- brow ridge -->
+    <path d="M44 88 C70 80 132 80 160 88 C162 94 160 98 156 100 C130 94 72 94 46 100 C42 96 42 92 44 88 Z" fill="url(#stone)" stroke="#0d0a12" stroke-width="6"/>
+    <path d="M52 87 C76 82 110 82 128 84" fill="none" stroke="#f4ead8" stroke-width="3"/>
+    <!-- eye sockets with ember glow -->
+    <path d="M56 100 C66 98 88 98 96 102 C94 114 86 120 74 120 C64 120 58 112 56 100 Z" fill="#1c1426" stroke="#0d0a12" stroke-width="4"/>
+    <path d="M110 102 C118 98 136 98 146 100 C144 112 138 120 128 120 C118 120 112 114 110 102 Z" fill="#1c1426" stroke="#0d0a12" stroke-width="4"/>
+    <ellipse cx="76" cy="109" rx="15" ry="9" fill="#ff7a22" opacity="0.7" filter="url(#glow)"/>
+    <ellipse cx="128" cy="109" rx="15" ry="9" fill="#ff7a22" opacity="0.7" filter="url(#glow)"/>
+    <ellipse cx="76" cy="109" rx="8" ry="4.5" fill="url(#ember)"/>
+    <ellipse cx="128" cy="109" rx="8" ry="4.5" fill="url(#ember)"/>
+    <!-- nose -->
+    <path d="M98 100 C96 124 92 146 86 160 C82 166 84 176 94 176 C100 180 110 180 116 176 C126 176 128 166 122 160 C116 146 112 124 110 100 Z" fill="url(#stone)" stroke="#0d0a12" stroke-width="6"/>
+    <path d="M110 104 C112 128 116 148 122 162 C124 168 122 174 116 176 C112 166 108 140 106 104 Z" fill="#3e3150" opacity="0.55"/>
+    <path d="M100 106 C98 128 94 146 90 158" fill="none" stroke="#f4ead8" stroke-width="3"/>
+    <path d="M88 170 C90 166 96 166 98 172 M112 172 C114 166 120 166 122 170" fill="none" stroke="#0d0a12" stroke-width="3.4"/>
+    <!-- pressed lips -->
+    <path d="M76 192 C92 184 118 184 134 192 C120 200 92 200 76 192 Z" fill="#8a7d98" stroke="#0d0a12" stroke-width="5"/>
+    <path d="M78 192 L132 192" stroke="#0d0a12" stroke-width="3.6"/>
+    <path d="M86 188 C96 186 108 186 116 188" fill="none" stroke="#e8dcec" stroke-width="2.2"/>
+    <!-- chin plane -->
+    <path d="M86 212 C96 216 112 216 124 212" fill="none" stroke="#3e3150" stroke-width="3"/>
+    <!-- cracks -->
+    <g fill="none" stroke="#0d0a12" stroke-width="3">
+      <path d="M140 46 L134 62 L142 70 L136 84"/>
+      <path d="M58 136 L66 148 L60 158 L68 172"/>
+      <path d="M146 140 L138 152 L144 160"/>
+    </g>
+    <g fill="none" stroke="#e8dcec" stroke-width="1.6" opacity="0.8">
+      <path d="M137 63 L144 70"/><path d="M62 149 L57 157"/>
+    </g>
+    <!-- pukao topknot -->
+    <path d="M50 46 C50 26 150 26 150 46 C150 52 140 56 100 56 C60 56 50 52 50 46 Z" fill="#5e1e1a" stroke="#0d0a12" stroke-width="6"/>
+    <path d="M56 40 L56 18 C56 4 144 4 144 18 L144 40 C144 48 132 50 100 50 C68 50 56 48 56 40 Z" fill="url(#pukao)" stroke="#0d0a12" stroke-width="6"/>
+    <ellipse cx="100" cy="17" rx="44" ry="9" fill="#e08a68" stroke="#0d0a12" stroke-width="5"/>
+    <path d="M64 24 L64 42" stroke="#ffc2a2" stroke-width="3"/>
+    <g fill="#5e1e1a"><circle cx="86" cy="30" r="2"/><circle cx="118" cy="36" r="2.4"/><circle cx="132" cy="26" r="1.8"/><circle cx="100" cy="40" r="1.6"/></g>
+  </g>
+</g>
+</svg>

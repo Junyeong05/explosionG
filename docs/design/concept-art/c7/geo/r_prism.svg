@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 26 256 144" width="256" height="144">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M104 40L160 136H48Z" fill="#f3efe6" fill-opacity="0.12" stroke="none"/>
+    <path d="M104 74L130 120H78Z" stroke="#22c7a9" stroke-width="5"/>
+    <!-- incoming white beam, splits inside the prism -->
+    <path d="M8 104H108" stroke="#f3efe6" stroke-width="10"/>
+    <!-- split beams, metro 45-degree bends -->
+    <path d="M108 104L136 98L172 62H236" stroke="#f0514a" stroke-width="10"/>
+    <path d="M108 104L142 106H236" stroke="#ffc93c" stroke-width="10"/>
+    <path d="M108 104L136 114L172 150H236" stroke="#3d8ff2" stroke-width="10"/>
+    <!-- prism edge on top -->
+    <path d="M104 40L160 136H48Z" stroke="#f3efe6" stroke-width="12"/>
+  </g>
+  <circle cx="108" cy="104" r="7" fill="#f3efe6"/>
+  <g fill="#0e1018" stroke="#f3efe6" stroke-width="5">
+    <circle cx="238" cy="62" r="9"/>
+    <circle cx="238" cy="106" r="9"/>
+    <circle cx="238" cy="150" r="9"/>
+  </g>
+  <g fill="#f3efe6">
+    <circle cx="204" cy="62" r="4"/>
+    <circle cx="204" cy="106" r="4"/>
+    <circle cx="204" cy="150" r="4"/>
+    <circle cx="8" cy="104" r="6"/>
+  </g>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 0 231 237" width="231" height="237">
+  <defs>
+    <filter id="r" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="5.5" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="w"/>
+      <feDisplacementMap in="d" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G" result="dw"/>
+      <feFlood flood-color="#f1dcb0"/>
+      <feComposite in2="dw" operator="in" result="rim"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.18  0 0 0 0 0.11  0 0 0 0 0.05  1.3 0 0 0 -0.72" result="g"/>
+      <feComposite in="g" in2="SourceAlpha" operator="in" result="gs"/>
+      <feMerge><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/><feMergeNode in="gs"/></feMerge>
+    </filter>
+    <linearGradient id="st" x1="0" y1="0" x2="1" y2="0.25">
+      <stop offset="0" stop-color="#b3bec4"/><stop offset="0.45" stop-color="#85939d"/><stop offset="1" stop-color="#4c5660"/>
+    </linearGradient>
+    <linearGradient id="bs" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8c989f"/><stop offset="1" stop-color="#3e464f"/>
+    </linearGradient>
+  </defs>
+<g transform="scale(0.9105)">
+  <!-- speed lines (falling) -->
+  <g stroke="#f1dcb0" stroke-linecap="round" fill="none">
+    <path d="M44 22 L50 74" stroke-width="7"/>
+    <path d="M26 64 L30 96" stroke-width="5"/>
+    <path d="M196 14 L190 66" stroke-width="7"/>
+    <path d="M214 52 L210 86" stroke-width="5"/>
+  </g>
+  <g filter="url(#r)" transform="rotate(-5 120 140)" stroke="#1b120c" stroke-linejoin="round" stroke-linecap="round">
+    <!-- top ring -->
+    <circle cx="120" cy="62" r="21" fill="none" stroke-width="29"/>
+    <circle cx="120" cy="62" r="21" fill="none" stroke="#8d9aa3" stroke-width="14"/>
+    <path d="M102 58 A19 19 0 0 1 118 43" fill="none" stroke="#eef0ea" stroke-width="5"/>
+    <path d="M139 66 A19 19 0 0 1 128 80" fill="none" stroke="#4b5560" stroke-width="5"/>
+    <rect x="104" y="82" width="32" height="20" rx="7" fill="#97a3ab" stroke-width="8"/>
+    <!-- body (squashed, bulging) -->
+    <path d="M86 98 Q120 92 154 98 Q164 100 167 110 Q194 160 210 200 Q212 212 198 214 Q120 222 42 214 Q28 212 30 200 Q46 160 73 110 Q76 100 86 98 Z" fill="url(#st)" stroke-width="9"/>
+    <!-- right-side form shadow -->
+    <path d="M166 118 Q190 166 200 205 Q184 208 166 209 Q172 170 156 122 Z" fill="#3d454e" stroke="none" opacity="0.55"/>
+    <!-- embossed plate -->
+    <path d="M82 140 Q120 134 158 140 L168 186 Q120 192 72 186 Z" fill="#a8b4bb" stroke-width="6"/>
+    <path d="M86 146 Q120 141 154 146" fill="none" stroke="#e8ece6" stroke-width="3.5"/>
+    <path d="M76 182 Q120 187 164 182" fill="none" stroke="#5d6871" stroke-width="3.5"/>
+    <g fill="#2a2420" stroke="none">
+      <circle cx="90" cy="150" r="5"/><circle cx="150" cy="150" r="5"/>
+      <circle cx="82" cy="178" r="5"/><circle cx="158" cy="178" r="5"/>
+    </g>
+    <g fill="#e8ece6" stroke="none">
+      <circle cx="88.5" cy="148.5" r="1.8"/><circle cx="148.5" cy="148.5" r="1.8"/>
+      <circle cx="80.5" cy="176.5" r="1.8"/><circle cx="156.5" cy="176.5" r="1.8"/>
+    </g>
+    <!-- base slab -->
+    <path d="M24 204 Q120 196 216 204 Q228 206 226 218 Q224 232 210 232 Q120 238 30 232 Q16 232 14 218 Q12 206 24 204 Z" fill="url(#bs)" stroke-width="9"/>
+    <path d="M30 212 Q60 208 92 208" fill="none" stroke="#e8ece6" stroke-width="4.5"/>
+    <!-- glints: the classic white window shine -->
+    <path d="M48 196 C52 172 64 146 80 118" fill="none" stroke="#fbf6e8" stroke-width="8"/>
+    <path d="M61 197 C62 190 64 184 66 179" fill="none" stroke="#fbf6e8" stroke-width="4"/>
+  </g>
+</g>
+</svg>

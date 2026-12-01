@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -14 225 237" width="225" height="237">
+  <defs>
+    <filter id="r" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="5.5" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="w"/>
+      <feDisplacementMap in="d" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G" result="dw"/>
+      <feFlood flood-color="#f1dcb0"/>
+      <feComposite in2="dw" operator="in" result="rim"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="8" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.18  0 0 0 0 0.11  0 0 0 0 0.05  1.3 0 0 0 -0.72" result="g"/>
+      <feComposite in="g" in2="SourceAlpha" operator="in" result="gs"/>
+      <feMerge><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/><feMergeNode in="gs"/></feMerge>
+    </filter>
+    <radialGradient id="bm" cx="0.36" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#6a6580"/><stop offset="0.45" stop-color="#34303f"/><stop offset="1" stop-color="#16141b"/>
+    </radialGradient>
+    <filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+<g transform="scale(0.8895)">
+  <g filter="url(#r)" stroke="#1b120c" stroke-linejoin="round" stroke-linecap="round">
+    <!-- rubber fuse with a loop -->
+    <path d="M156 64 C168 38 198 40 194 60 C190 78 166 66 174 44 C180 26 200 18 214 22" fill="none" stroke-width="15"/>
+    <path d="M156 64 C168 38 198 40 194 60 C190 78 166 66 174 44 C180 26 200 18 214 22" fill="none" stroke="#d9b277" stroke-width="7"/>
+    <path d="M160 58 L164 52 M176 48 L182 50 M186 70 L190 66 M192 30 L198 32" fill="none" stroke="#8b6a3e" stroke-width="3"/>
+    <!-- bomb shell -->
+    <circle cx="108" cy="144" r="86" fill="url(#bm)" stroke-width="10"/>
+    <!-- bounce light on the lower right -->
+    <path d="M178 150 C176 192 144 220 104 222 C140 212 166 188 178 150 Z" fill="#7b7894" stroke="none"/>
+    <!-- collar -->
+    <g transform="rotate(32 150 74)">
+      <rect x="126" y="60" width="48" height="30" rx="6" fill="#9aa0a8" stroke-width="8"/>
+      <ellipse cx="150" cy="60" rx="24" ry="7" fill="#c9cdd1" stroke-width="6"/>
+      <path d="M132 72 L132 84" stroke="#eef0ea" stroke-width="4"/>
+    </g>
+    <!-- cracks it will split along: glowing seams -->
+    <path d="M28 132 L62 138 L92 150 L84 172 L108 186 L104 214" fill="none" stroke-width="13"/>
+    <path d="M92 150 L122 142 L134 160 L166 152 L188 160" fill="none" stroke-width="12"/>
+    <path d="M122 142 L120 116 L142 102" fill="none" stroke-width="10"/>
+  </g>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <g filter="url(#gl)" stroke="#ff7a1a" stroke-width="12" opacity="0.8">
+      <path d="M28 132 L62 138 L92 150 L84 172 L108 186 L104 214"/>
+      <path d="M92 150 L122 142 L134 160 L166 152 L188 160"/>
+    </g>
+    <g stroke="#ff8d2a" stroke-width="7">
+      <path d="M32 133 L62 138 L92 150 L84 172 L108 186 L105 210"/>
+      <path d="M92 150 L122 142 L134 160 L166 152 L184 158"/>
+      <path d="M122 142 L120 116 L140 104"/>
+    </g>
+    <g stroke="#ffe27a" stroke-width="3">
+      <path d="M36 134 L62 138 L92 150 L84 172 L108 186 L106 204"/>
+      <path d="M92 150 L122 142 L134 160 L166 152 L178 156"/>
+      <path d="M122 142 L120 118 L136 108"/>
+    </g>
+  </g>
+  <!-- glints -->
+  <g fill="#fbf6e8">
+    <path d="M52 112 C54 86 72 68 96 62 L100 74 C82 80 68 94 64 114 Z" transform="rotate(-4 76 90)"/>
+    <path d="M76 114 C78 102 84 94 92 88 L97 94 C91 99 87 106 85 116 Z"/>
+  </g>
+  <!-- spark -->
+  <g transform="translate(216 22)">
+    <path d="M0 -24 L6 -8 L22 -14 L11 -1 L24 8 L7 8 L4 24 L-4 9 L-20 16 L-10 2 L-24 -6 L-7 -7 Z" fill="#ff7a1a" stroke="#1b120c" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M0 -13 L4 -4 L12 -6 L6 1 L12 6 L3 5 L1 13 L-3 5 L-11 8 L-5 1 L-12 -3 L-4 -4 Z" fill="#ffe27a"/>
+    <circle r="3.5" fill="#fffbe8"/>
+  </g>
+</g>
+</svg>

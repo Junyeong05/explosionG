@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240.0 221.1" width="240" height="221">
+<g transform="scale(0.9221) translate(10.14 7.64)">
+  <defs>
+    <linearGradient id="bk" x1="0" y1="1" x2="0.3" y2="0">
+      <stop offset="0" stop-color="#18305e"/>
+      <stop offset="0.55" stop-color="#25508f"/>
+      <stop offset="1" stop-color="#3c74b5"/>
+    </linearGradient>
+  </defs>
+  <!-- paper rim -->
+  <g fill="#efe3c4" stroke="#efe3c4" stroke-width="13" stroke-linejoin="round">
+    <path d="M6 216 C14 162 36 102 78 66 C110 38 150 24 186 28 C214 33 232 52 230 76 C228 94 212 104 198 100 C186 96 182 84 190 78 C176 72 152 80 142 106 C132 132 142 172 178 192 C198 202 220 202 234 198 L234 216 Z"/>
+  </g>
+  <!-- wave body -->
+  <path d="M6 216 C14 162 36 102 78 66 C110 38 150 24 186 28 C214 33 232 52 230 76 C228 94 212 104 198 100 C186 96 182 84 190 78 C176 72 152 80 142 106 C132 132 142 172 178 192 C198 202 220 202 234 198 L234 216 Z" fill="url(#bk)" stroke="#15110d" stroke-width="5" stroke-linejoin="round"/>
+  <!-- lighter face band -->
+  <path d="M138 108 C126 138 136 174 172 196 C150 194 128 176 124 146 C122 128 128 116 138 108 Z" fill="#6c9bcc" stroke="#15110d" stroke-width="2.5"/>
+  <!-- carved light lines on the back -->
+  <g fill="none" stroke="#a9c8e2" stroke-width="3.2" stroke-linecap="round">
+    <path d="M22 206 C30 160 50 116 86 88"/>
+    <path d="M42 210 C50 168 70 130 104 104"/>
+    <path d="M64 212 C70 178 88 146 118 122"/>
+    <path d="M88 212 C92 186 104 160 124 140"/>
+    <path d="M112 212 C114 196 120 180 130 170"/>
+    <path d="M100 66 C128 52 158 46 182 52"/>
+  </g>
+  <g fill="none" stroke="#15110d" stroke-width="2.2" stroke-linecap="round">
+    <path d="M32 208 C40 164 60 122 96 94"/>
+    <path d="M54 212 C60 172 80 136 112 112"/>
+    <path d="M76 212 C82 182 96 152 122 130"/>
+  </g>
+  <!-- foam crest -->
+  <path d="M58 84 C92 50 140 26 186 28 C214 33 232 52 230 76 C228 94 212 104 198 100 C186 96 182 84 190 78 C200 74 204 62 196 56 Q186 60 182 48 Q170 54 162 42 Q150 52 140 42 Q130 54 118 48 Q110 60 98 56 Q92 70 80 68 Q74 82 58 84 Z" fill="#f2ead3" stroke="#15110d" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="none" stroke="#9fbfda" stroke-width="2" stroke-linecap="round">
+    <path d="M200 44 C214 50 222 62 220 76"/>
+    <path d="M150 34 C164 32 178 34 190 40"/>
+  </g>
+  <!-- claws hanging from the lip -->
+  <g fill="#f2ead3" stroke="#15110d" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M186 80 C182 90 186 100 196 102 C190 96 190 88 194 82 Z"/>
+    <path d="M174 76 C168 88 172 100 182 104 C178 96 178 86 182 78 Z"/>
+    <path d="M162 76 C154 88 156 102 166 108 C163 98 164 88 170 78 Z"/>
+    <path d="M150 82 C142 94 144 108 152 114 C150 104 152 94 158 84 Z"/>
+    <path d="M206 98 C206 108 212 114 220 112 C214 108 212 104 214 98 Z"/>
+  </g>
+  <!-- base foam caps -->
+  <path d="M170 196 Q178 186 186 194 Q194 184 202 194 Q210 186 218 194 Q226 186 234 192 L234 202 C214 204 194 202 170 196 Z" fill="#f2ead3" stroke="#15110d" stroke-width="3" stroke-linejoin="round"/>
+  <!-- spray -->
+  <g fill="#f2ead3" stroke="#15110d" stroke-width="1.6">
+    <circle cx="150" cy="14" r="5"/><circle cx="168" cy="9" r="6"/><circle cx="188" cy="12" r="5"/><circle cx="206" cy="19" r="4.5"/><circle cx="221" cy="31" r="4"/><circle cx="133" cy="22" r="4"/><circle cx="178" cy="22" r="3"/><circle cx="160" cy="24" r="2.6"/><circle cx="198" cy="28" r="2.6"/>
+  </g>
+</g>
+</svg>

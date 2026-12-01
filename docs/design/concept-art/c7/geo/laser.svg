@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 8 252 100" width="252" height="100">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- scope: yellow line on two cream posts -->
+    <path d="M112 28V48M160 28V48" stroke="#f3efe6" stroke-width="5"/>
+    <path d="M100 28H168" stroke="#ffc93c" stroke-width="11"/>
+    <!-- power cell -->
+    <path d="M158 62V84" stroke="#22c7a9" stroke-width="14"/>
+    <!-- under-barrel rail -->
+    <path d="M180 63H210" stroke="#f3efe6" stroke-width="5"/>
+    <!-- stock loop + receiver + barrel (blue line) -->
+    <path d="M200 48H16V80H48L80 48" stroke="#3d8ff2" stroke-width="14"/>
+    <!-- grip -->
+    <path d="M110 50L92 68V92" stroke="#3d8ff2" stroke-width="14"/>
+    <!-- trigger guard -->
+    <path d="M104 72H122V56" stroke="#f3efe6" stroke-width="5"/>
+    <!-- thin barrel tip -->
+    <path d="M196 48H218" stroke="#3d8ff2" stroke-width="8"/>
+    <!-- cooling ticks -->
+    <path d="M176 42V54M186 42V54M196 44V52" stroke="#0e1018" stroke-width="4"/>
+    <!-- beam stub -->
+    <path d="M236 48H250" stroke="#f0514a" stroke-width="8"/>
+  </g>
+  <!-- stations -->
+  <circle cx="136" cy="48" r="15" fill="#0e1018" stroke="#f3efe6" stroke-width="6"/>
+  <circle cx="136" cy="48" r="6" fill="#f0514a"/>
+  <circle cx="100" cy="28" r="7" fill="#0e1018" stroke="#f3efe6" stroke-width="4"/>
+  <circle cx="226" cy="48" r="9" fill="#0e1018" stroke="#f3efe6" stroke-width="5"/>
+  <circle cx="210" cy="63" r="4" fill="#f3efe6"/>
+  <circle cx="180" cy="63" r="4" fill="#f3efe6"/>
+  <circle cx="30" cy="64" r="5" fill="#f3efe6"/>
+  <circle cx="158" cy="84" r="3" fill="#0e1018"/>
+</svg>

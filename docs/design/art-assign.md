@@ -5,6 +5,7 @@
 - 페이지 (비공개, 샘플 그림 · 무기 찾기 · 갈래별 보기): https://claude.ai/artifact/Koqzfd6ayKa68cP1CHkYnx
 - 화풍 34가지([그림체 레퍼런스](art-styles.md))에 무기 333종(공격 327 + 방벽 6)을 하나씩. 기준은 무기가 무엇인가 (그 화풍의 주제와 맞는 무기끼리)
 - 데이터 `tools/art-refs/assign.py` (화풍 이름 · 묶음 주제 · 그리는 법 · 무기 id), 페이지 `python3 tools/art-refs/gen_assign.py` (그림 받은 폴더에서)
+- 실제 게임 샘플 (화풍마다 무기 다섯쯤을 그 화풍으로 그려 판에 끼움, 그림 162): https://claude.ai/artifact/FWvsW7uYPa1HvxcUgGfuyq — 원본 · 판 위에서 본 것 [`concept-art/c7/`](concept-art/c7/README.md), `npm run showcase -- styles-live`
 
 ## 서양 회화
 

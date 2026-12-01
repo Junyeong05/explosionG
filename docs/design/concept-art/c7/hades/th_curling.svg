@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236.4 240.0" width="236" height="240">
+<g transform="scale(1.0217) translate(9.25 2.75)">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9e3ee"/><stop offset="0.45" stop-color="#7d8ba1"/><stop offset="0.5" stop-color="#4c5670"/><stop offset="1" stop-color="#2b2f45"/>
+    </linearGradient>
+    <linearGradient id="steelH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2b2f45"/><stop offset="0.5" stop-color="#8996ad"/><stop offset="0.56" stop-color="#e6eef7"/><stop offset="1" stop-color="#4c5670"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe39a"/><stop offset="0.5" stop-color="#e0a338"/><stop offset="1" stop-color="#8a4f18"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3a1e14"/><stop offset="0.4" stop-color="#7a4426"/><stop offset="1" stop-color="#2c160e"/>
+    </linearGradient>
+    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5a1410"/><stop offset="0.4" stop-color="#b8362a"/><stop offset="1" stop-color="#4a0f0c"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="glow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+
+    <radialGradient id="iron" cx="0.36" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#b8c6dc"/><stop offset="0.25" stop-color="#5d6a84"/><stop offset="0.65" stop-color="#2c3046"/><stop offset="1" stop-color="#17142a"/>
+    </radialGradient>
+    <clipPath id="ball"><circle cx="140" cy="150" r="70"/></clipPath>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(18 18) rotate(-172.2)">
+      <rect x="-16" y="-4.5" width="32" height="9" rx="4.5" fill="url(#steel)" stroke="#0d0a12" stroke-width="5"/>
+      <path d="M-10 -1.5 L10 -1.5" stroke="#f4f8ff" stroke-width="1.8"/>
+    </g><g transform="translate(40 21) rotate(-168.4)">
+      <ellipse rx="15" ry="9" fill="none" stroke="#0d0a12" stroke-width="11"/>
+      <ellipse rx="15" ry="9" fill="none" stroke="url(#steel)" stroke-width="5"/>
+      <path d="M-9 -7 C-3 -9 5 -9 10 -6" fill="none" stroke="#f4f8ff" stroke-width="2"/>
+    </g><g transform="translate(62 27) rotate(-161.2)">
+      <rect x="-16" y="-4.5" width="32" height="9" rx="4.5" fill="url(#steel)" stroke="#0d0a12" stroke-width="5"/>
+      <path d="M-10 -1.5 L10 -1.5" stroke="#f4f8ff" stroke-width="1.8"/>
+    </g><g transform="translate(84 36) rotate(-153.4)">
+      <ellipse rx="15" ry="9" fill="none" stroke="#0d0a12" stroke-width="11"/>
+      <ellipse rx="15" ry="9" fill="none" stroke="url(#steel)" stroke-width="5"/>
+      <path d="M-9 -7 C-3 -9 5 -9 10 -6" fill="none" stroke="#f4f8ff" stroke-width="2"/>
+    </g><g transform="translate(104 48) rotate(-147.0)">
+      <rect x="-16" y="-4.5" width="32" height="9" rx="4.5" fill="url(#steel)" stroke="#0d0a12" stroke-width="5"/>
+      <path d="M-10 -1.5 L10 -1.5" stroke="#f4f8ff" stroke-width="1.8"/>
+    </g><g transform="translate(124 62) rotate(-138.4)">
+      <ellipse rx="15" ry="9" fill="none" stroke="#0d0a12" stroke-width="11"/>
+      <ellipse rx="15" ry="9" fill="none" stroke="url(#steel)" stroke-width="5"/>
+      <path d="M-9 -7 C-3 -9 5 -9 10 -6" fill="none" stroke="#f4f8ff" stroke-width="2"/>
+    </g>
+    <!-- iron ball -->
+    <circle cx="140" cy="150" r="70" fill="url(#iron)" stroke="#0d0a12" stroke-width="7"/>
+    <g clip-path="url(#ball)">
+      <path d="M203 166 A64 64 0 0 1 128 213" fill="none" stroke="#ff9a50" stroke-width="6" opacity="0.85"/>
+      <circle cx="146" cy="156" r="70" fill="none" stroke="#17142a" stroke-width="10" opacity="0.6" transform="translate(-6 -6)"/>
+      <!-- bronze band -->
+      <path d="M60 150 C80 176 200 176 220 136 L220 154 C200 196 80 196 60 168 Z" fill="url(#gold)" stroke="#0d0a12" stroke-width="5"/>
+      <path d="M72 164 C100 182 170 182 200 160" fill="none" stroke="#fff3c4" stroke-width="2.4"/>
+      <!-- painted dents and scratches -->
+      <path d="M104 116 C110 112 118 114 120 120 M164 120 L178 132 M112 196 L126 206 M170 196 L178 186" fill="none" stroke="#0f0d1c" stroke-width="3"/>
+      <path d="M105 119 C110 116 116 117 118 121" fill="none" stroke="#c9d6ea" stroke-width="1.6"/>
+    </g>
+    <circle cx="140" cy="150" r="70" fill="none" stroke="#0d0a12" stroke-width="7"/>
+    <g fill="url(#gold)" stroke="#0d0a12" stroke-width="2.2">
+      <circle cx="80" cy="166" r="4.2"/><circle cx="104" cy="177" r="4.2"/><circle cx="132" cy="181" r="4.2"/><circle cx="160" cy="179" r="4.2"/><circle cx="186" cy="170" r="4.2"/><circle cx="206" cy="157" r="4"/>
+    </g>
+    <!-- big painted highlight -->
+    <path d="M96 118 C104 98 122 88 142 86 C126 94 112 106 106 124 Z" fill="#eef4ff"/>
+    <path d="M90 140 C90 134 92 130 94 128" fill="none" stroke="#eef4ff" stroke-width="4"/>
+    <!-- cap and eyelet -->
+    <path d="M118 86 C124 78 156 78 162 86 L158 96 C150 92 130 92 122 96 Z" fill="url(#gold)" stroke="#0d0a12" stroke-width="5"/>
+    <ellipse cx="140" cy="72" rx="11" ry="13" fill="none" stroke="#0d0a12" stroke-width="12"/>
+    <ellipse cx="140" cy="72" rx="11" ry="13" fill="none" stroke="url(#steel)" stroke-width="6"/>
+    <path d="M132 64 C136 60 142 60 146 62" fill="none" stroke="#f4f8ff" stroke-width="2"/>
+  </g>
+</g>
+</svg>
