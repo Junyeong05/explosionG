@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -50 319 273" width="319" height="273">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 221" width="256" height="221">
+<g transform="translate(32.17 43.25) scale(0.7775)">
 <defs>
   <path id="fx-tail" d="M90 112 C66 122 36 118 16 100 C2 86 -4 66 2 48 C6 34 2 18 -10 4 C-14 -6 -12 -18 -2 -26 C-4 -16 0 -8 8 -4 C18 0 24 8 26 18 C32 6 42 -2 56 -6 C52 6 50 18 50 30 C50 48 56 66 70 80 C78 86 86 90 94 90 Z"/>
   <path id="fx-earB" d="M174 64 C172 46 174 30 180 16 C190 28 196 42 196 58 Z"/>
@@ -22,10 +23,10 @@
 </defs>
 
 <!-- paper rim + brush outline (heavier bottom-right) -->
-<g fill="#f4e8c8" stroke="#f4e8c8" stroke-width="36" stroke-linejoin="round">
+<g fill="#f4e8c8" stroke="#f4e8c8" stroke-width="38.2" stroke-linejoin="round">
   <use href="#fx-sil"/><use href="#fx-sil" transform="translate(3 3)"/>
 </g>
-<g fill="#1b1a2d" stroke="#1b1a2d" stroke-width="20" stroke-linejoin="round">
+<g fill="#1b1a2d" stroke="#1b1a2d" stroke-width="21.4" stroke-linejoin="round">
   <use href="#fx-sil"/><use href="#fx-sil" transform="translate(3 3)"/>
 </g>
 
@@ -108,4 +109,5 @@
 
 <!-- shoulder swirl -->
 <path d="M167 122 C159 110 165 97 178 97 C189 99 191 112 182 116 C176 118 171 112 176 107" fill="none" stroke="#df4128" stroke-width="8" stroke-linecap="round"/>
+</g>
 </svg>

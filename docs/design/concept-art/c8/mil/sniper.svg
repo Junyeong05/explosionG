@@ -12,8 +12,7 @@
 <path id="rail" d="M92 41 L146 41 L146 46 L92 46 Z"/>
 <path id="barrel" d="M178 52 L212 52 L212 61 L178 61 Z"/>
 <path id="brake" d="M206 45 L231 45 Q235 45 235 49 L235 64 Q235 68 231 68 L206 68 Z"/>
-<path id="bipod" d="M162 68 L176 67 L214 65 L215 72 L176 76 L162 77 Z"/>
-<g id="all"><use href="#stock"/><use href="#cheek"/><use href="#action"/><use href="#bolt"/><use href="#mag"/><use href="#eye"/><use href="#tube"/><use href="#turret"/><use href="#obj"/><use href="#rail"/><use href="#barrel"/><use href="#brake"/><use href="#bipod"/></g>
+<g id="all"><use href="#stock"/><use href="#cheek"/><use href="#action"/><use href="#bolt"/><use href="#mag"/><use href="#eye"/><use href="#tube"/><use href="#turret"/><use href="#obj"/><use href="#rail"/><use href="#barrel"/><use href="#brake"/></g>
 <clipPath id="cStock"><use href="#stock"/></clipPath>
 <clipPath id="cAction"><use href="#action"/></clipPath>
 <clipPath id="cEye"><use href="#eye"/></clipPath>
@@ -29,8 +28,6 @@
 <use href="#mag" fill="#5c646e"/>
 <g clip-path="url(#cMag)"><rect x="116" y="66" width="10" height="24" fill="#868f99"/><rect x="134" y="66" width="10" height="24" fill="#4c535b"/></g>
 <use href="#mag" fill="none" stroke="#2b2c24" stroke-width="6"/>
-<use href="#bipod" fill="#5c646e" stroke="#2b2c24" stroke-width="6"/>
-<path d="M178 69.5 L212 67.5" stroke="#959da6" stroke-width="2.5"/>
 <use href="#barrel" fill="#5c646e" stroke="#2b2c24" stroke-width="6"/>
 <path d="M182 55 L210 55" stroke="#c9d0d8" stroke-width="2.5"/>
 <use href="#brake" fill="#687079"/>
@@ -52,9 +49,9 @@
 <polygon points="104,70 122,70 108,96 96,96" fill="#5c6136"/>
 <path d="M66 62 L90 62 Q93 62 92 66 L90 74 Q89 77 86 77 L66 77 Q62 77 62 73 L62 66 Q62 62 66 62 Z" fill="#5c6136"/>
 <path d="M66 62 L90 62 Q93 62 92 66 L91.5 68 L62 68 L62 66 Q62 62 66 62 Z" fill="#45482a"/>
-<rect x="150" y="50" width="13" height="30" fill="#f2c230"/>
-<rect x="150" y="50" width="13" height="10" fill="#fff0a0"/>
-<rect x="150" y="66" width="13" height="10" fill="#c8941c"/>
+<rect x="148" y="50" width="16" height="30" fill="#f2c230"/>
+<rect x="148" y="50" width="16" height="11" fill="#fff0a0"/>
+<rect x="148" y="66" width="16" height="10" fill="#c8941c"/>
 <path d="M34 51 L78 51 M92 58.5 L176 58.5" stroke="#dedcae" stroke-width="3" stroke-linecap="round"/>
 </g>
 <use href="#stock" fill="none" stroke="#2b2c24" stroke-width="6"/>

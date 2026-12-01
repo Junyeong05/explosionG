@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -10.5 293.5 284.5" width="294" height="284">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 254" width="256" height="254">
+<g transform="translate(10.73 10.60) scale(0.8719)">
 <defs>
-  <path id="ts-ring" d="M14 200 C14 186 60 176 126 176 C192 176 238 186 238 200 C244 212 236 222 224 222 C222 234 206 238 196 232 C188 244 168 246 160 238 C150 248 128 250 120 240 C110 248 88 248 82 238 C72 244 52 242 48 232 C34 234 20 228 22 218 C8 214 8 204 14 200 Z"/>
+  <path id="ts-ring" d="M14 204 C14 188 66 178 128 178 C190 178 242 188 242 204 L242 222 C242 238 190 250 128 250 C66 250 14 238 14 222 Z"/>
   <path id="ts-wave" d="M40 208 C26 160 34 108 62 72 C90 36 136 16 182 18 C220 20 246 44 248 76 C250 100 232 116 210 112 C194 108 188 94 198 84 C180 82 164 98 162 120 C160 146 172 168 198 186 L214 204 C170 220 84 222 40 208 Z"/>
   <path id="ts-foam" d="M54 84 C82 40 134 12 182 14 C222 16 252 42 252 76 C254 100 236 118 210 114 C194 110 186 96 196 84 C204 78 210 70 204 62 Q194 72 188 58 Q180 68 170 54 Q162 66 150 54 Q140 68 128 58 Q118 72 106 64 Q96 80 84 74 Q72 90 58 88 Z"/>
   <g id="ts-sil"><use href="#ts-ring"/><use href="#ts-wave"/><use href="#ts-foam"/></g>
@@ -15,25 +16,38 @@
 </defs>
 
 <!-- paper rim + brush outline (heavier bottom-right) -->
-<g fill="#f4e8c8" stroke="#f4e8c8" stroke-width="36" stroke-linejoin="round">
+<g fill="#f4e8c8" stroke="#f4e8c8" stroke-width="34.6" stroke-linejoin="round">
   <use href="#ts-sil"/><use href="#ts-sil" transform="translate(3 3)"/>
 </g>
-<g fill="#1b1a2d" stroke="#1b1a2d" stroke-width="20" stroke-linejoin="round">
+<g fill="#1b1a2d" stroke="#1b1a2d" stroke-width="19.4" stroke-linejoin="round">
   <use href="#ts-sil"/><use href="#ts-sil" transform="translate(3 3)"/>
 </g>
 
-<!-- foam ring the wave stands in (seen from above) -->
-<use href="#ts-ring" fill="#f2e7cb"/>
+<!-- churning water disc the wave rises from (seen a little from above) -->
+<use href="#ts-ring" fill="#163670"/>
 <g clip-path="url(#ts-cRing)">
-  <ellipse cx="126" cy="202" rx="98" ry="18" fill="#163670"/>
-  <path d="M30 202 C30 192 70 186 120 186 C80 190 50 196 40 206 Z" fill="#5c93d2"/>
-  <path d="M0 214 C40 232 100 238 140 236 C180 234 220 224 250 208 L250 260 L0 260 Z" fill="#c9b994"/>
-  <path d="M16 200 C20 190 50 182 90 179 C60 186 34 194 26 206 Z" fill="#fffaf0"/>
+  <ellipse cx="128" cy="204" rx="114" ry="26" fill="#2e64ad"/>
+  <path d="M14 204 C14 192 50 184 96 180 C60 188 34 196 30 210 Z" fill="#5c93d2"/>
+  <g fill="none" stroke="#a9cbea" stroke-width="5" stroke-linecap="round">
+    <path d="M36 200 C46 192 70 188 96 186"/>
+    <path d="M226 200 C220 194 206 190 190 188"/>
+  </g>
+  <!-- foam where the wave hits the water -->
+  <path d="M26 204 C38 216 82 223 128 223 C174 223 218 216 230 204" fill="none" stroke="#f2e7cb" stroke-width="9" stroke-linecap="round"/>
+  <!-- side band: seigaiha -->
+  <g fill="#163670" stroke="#a9cbea" stroke-width="3.5">
+    <circle cx="20" cy="236" r="14"/><circle cx="20" cy="236" r="7"/>
+    <circle cx="46" cy="244" r="14"/><circle cx="46" cy="244" r="7"/>
+    <circle cx="74" cy="249" r="14"/><circle cx="74" cy="249" r="7"/>
+    <circle cx="102" cy="252" r="14"/><circle cx="102" cy="252" r="7"/>
+    <circle cx="130" cy="252" r="14"/><circle cx="130" cy="252" r="7"/>
+    <circle cx="158" cy="252" r="14"/><circle cx="158" cy="252" r="7"/>
+    <circle cx="186" cy="249" r="14"/><circle cx="186" cy="249" r="7"/>
+    <circle cx="212" cy="244" r="14"/><circle cx="212" cy="244" r="7"/>
+    <circle cx="238" cy="236" r="14"/><circle cx="238" cy="236" r="7"/>
+  </g>
 </g>
-<g fill="none" stroke="#1b1a2d" stroke-width="5" stroke-linecap="round">
-  <path d="M224 222 C220 216 222 210 228 206"/><path d="M196 232 C192 226 194 220 200 216"/><path d="M160 238 C156 232 158 226 164 222"/>
-  <path d="M120 240 C116 234 118 228 124 224"/><path d="M82 238 C80 232 82 226 88 222"/><path d="M48 232 C46 226 48 220 54 216"/>
-</g>
+<path d="M14 206 C18 222 66 232 128 232 C190 232 238 222 242 206" fill="none" stroke="#1b1a2d" stroke-width="5"/>
 <use href="#ts-ring" fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linejoin="round"/>
 
 <!-- wave body -->
@@ -70,9 +84,12 @@
 </g>
 <use href="#ts-foam" fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linejoin="round"/>
 <!-- claws hanging from the lip -->
-<g fill="#f2e7cb" stroke="#1b1a2d" stroke-width="6" stroke-linejoin="round">
-  <path d="M190 84 C180 98 184 112 198 116 C190 106 190 96 198 88 Z"/>
-  <path d="M174 88 C162 102 164 118 178 124 C172 114 172 102 180 92 Z"/>
-  <path d="M214 114 C214 126 224 132 236 128 C226 126 222 120 224 114 Z"/>
+<g fill="#f2e7cb" stroke="#1b1a2d" stroke-width="5.5" stroke-linejoin="round">
+  <path d="M204 86 C190 96 188 114 200 124 C198 112 200 100 210 92 Z"/>
+  <path d="M186 90 C172 100 170 118 180 128 C180 116 184 104 194 96 Z"/>
+  <path d="M170 98 C158 108 156 124 164 134 C166 122 170 112 178 104 Z"/>
+  <path d="M224 114 C220 126 228 136 240 134 C232 130 230 122 234 114 Z"/>
+</g>
+<g fill="#c9b994"><path d="M206 94 C200 102 198 112 200 120 C196 110 198 100 206 94 Z"/><path d="M190 98 C184 106 182 116 182 124 C178 114 182 104 190 98 Z"/></g>
 </g>
 </svg>

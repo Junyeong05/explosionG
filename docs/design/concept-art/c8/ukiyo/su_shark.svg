@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -28 309 214" width="309" height="214">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 179" width="256" height="179">
+<g transform="translate(19.39 25.71) scale(0.8075)">
 <defs>
   <path id="sh-body" d="M262 66 C258 52 240 42 216 40 C196 38 180 38 166 38 L128 -4 C134 14 128 30 116 42 C96 48 76 56 58 64 L40 68 L8 18 C20 48 24 66 26 80 L4 126 L44 94 C80 110 120 122 160 124 C182 126 200 128 216 130 C232 132 246 128 254 120 C260 112 262 96 262 82 Z"/>
   <path id="sh-fin" d="M176 114 C168 134 150 148 124 158 C150 162 178 150 198 120 Z"/>
@@ -14,10 +15,10 @@
 </defs>
 
 <!-- paper rim + brush outline (heavier bottom-right) -->
-<g fill="#f4e8c8" stroke="#f4e8c8" stroke-width="36" stroke-linejoin="round">
+<g fill="#f4e8c8" stroke="#f4e8c8" stroke-width="37.0" stroke-linejoin="round">
   <use href="#sh-sil"/><use href="#sh-sil" transform="translate(3 3)"/>
 </g>
-<g fill="#1b1a2d" stroke="#1b1a2d" stroke-width="20" stroke-linejoin="round">
+<g fill="#1b1a2d" stroke="#1b1a2d" stroke-width="20.7" stroke-linejoin="round">
   <use href="#sh-sil"/><use href="#sh-sil" transform="translate(3 3)"/>
 </g>
 
@@ -74,4 +75,5 @@
   <path d="M160 160 C178 150 192 136 204 118 L214 160 Z" fill="#163670"/>
 </g>
 <use href="#sh-fin" fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linejoin="round"/>
+</g>
 </svg>

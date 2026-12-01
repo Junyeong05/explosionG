@@ -15,13 +15,14 @@
 <path id="thigh" d="M92 106 L138 110 Q148 112 146 123 L142 130 L98 128 Q86 126 86 116 Q86 108 92 106 Z"/>
 <path id="shin" d="M128 120 L145 121 L141 154 L125 154 Z"/>
 <path id="boot" d="M120 148 L143 148 Q148 148 148 154 L149 163 L116 163 Q113 163 113 159 Q113 148 120 148 Z"/>
-<path id="torso" d="M128 63 L152 71 Q161 77 155 88 L135 114 Q129 120 119 120 L97 122 L76 129 L84 112 L92 98 Q104 76 128 63 Z"/>
+<path id="torso" d="M126 62 L150 69 Q159 74 155 84 L136 112 Q130 120 120 121 L96 123 Q84 122 84 112 L88 100 Q102 76 126 62 Z"/>
+<path id="pack" d="M100 95 L121 74 Q119 63 109 63 L91 81 Q85 90 100 95 Z"/>
 <path id="uarm" d="M138 71 Q152 67 158 77 L167 92 L155 98 L145 86 Z"/>
 <path id="farm" d="M155 88 L167 90 L175 101 L163 106 Z"/>
 <path id="glove" d="M164 94 L174 94 Q179 95 179 101 L178 107 L167 108 Q162 107 162 101 Z"/>
 <path id="helmet" d="M139 62 Q138 40 158 39 Q177 40 178 58 L183 62 Q183 65 179 65 L142 67 Q137 67 139 62 Z"/>
 <path id="face" d="M150 65 L178 65 Q181 66 181 70 L179 80 Q177 85 170 85 L150 83 Z"/>
-<g id="all"><use href="#fenR"/><use href="#pan"/><use href="#exh"/><use href="#engine"/><use href="#cyl"/><use href="#down"/><use href="#tank"/><use href="#saddle"/><use href="#fork"/><use href="#fenF"/><use href="#lamp"/><use href="#bar"/><use href="#thigh"/><use href="#shin"/><use href="#boot"/><use href="#torso"/><use href="#uarm"/><use href="#farm"/><use href="#glove"/><use href="#helmet"/><use href="#face"/><circle cx="60" cy="169" r="33"/><circle cx="194" cy="169" r="33"/></g>
+<g id="all"><use href="#fenR"/><use href="#pan"/><use href="#exh"/><use href="#engine"/><use href="#cyl"/><use href="#down"/><use href="#tank"/><use href="#saddle"/><use href="#fork"/><use href="#fenF"/><use href="#lamp"/><use href="#bar"/><use href="#thigh"/><use href="#shin"/><use href="#boot"/><use href="#torso"/><use href="#pack"/><use href="#uarm"/><use href="#farm"/><use href="#glove"/><use href="#helmet"/><use href="#face"/><circle cx="60" cy="169" r="33"/><circle cx="194" cy="169" r="33"/></g>
 <g id="wheel">
 <circle r="33" fill="#42433c"/>
 <circle r="29.5" fill="none" stroke="#2b2c24" stroke-width="5.5" stroke-dasharray="5 4.3"/>
@@ -33,6 +34,7 @@
 <circle cx="-2" cy="-2" r="2" fill="#e9eef2"/>
 </g>
 <clipPath id="cTorso"><use href="#torso"/></clipPath>
+<clipPath id="cPack"><use href="#pack"/></clipPath>
 <clipPath id="cThigh"><use href="#thigh"/></clipPath>
 <clipPath id="cTank"><use href="#tank"/></clipPath>
 <clipPath id="cHelm"><use href="#helmet"/></clipPath>
@@ -107,17 +109,26 @@
 <use href="#thigh" fill="none" stroke="#2b2c24" stroke-width="6"/>
 <use href="#torso" fill="#b39a68"/>
 <g clip-path="url(#cTorso)">
-<polygon points="70,60 132,58 128,70 102,86 90,124 70,130" fill="#d6c08c"/>
-<polygon points="150,64 170,64 170,124 128,124 144,104 157,82" fill="#8a7348"/>
-<polygon points="88,110 140,103 138,112 86,118" fill="#5b4632"/>
-<rect x="108" y="105" width="8" height="8" fill="#687079"/>
-<path d="M98 86 Q108 74 124 67" fill="none" stroke="#f0e2b8" stroke-width="3" stroke-linecap="round"/>
+<polygon points="70,60 128,58 124,70 100,92 92,126 70,130" fill="#d6c08c"/>
+<polygon points="148,64 170,64 170,126 126,126 142,104 156,80" fill="#8a7348"/>
+<polygon points="86,110 140,103 138,112 84,118" fill="#5b4632"/>
+<polygon points="118,68 126,70 112,108 104,108" fill="#5b4632"/>
+<rect x="120" y="104" width="8" height="8" fill="#687079"/>
 </g>
 <use href="#torso" fill="none" stroke="#2b2c24" stroke-width="6"/>
-<use href="#uarm" fill="#b39a68"/>
-<g clip-path="url(#cUarm)"><polygon points="130,60 160,60 150,74 140,80" fill="#d6c08c"/><polygon points="150,96 170,90 160,84" fill="#8a7348"/></g>
+<use href="#pack" fill="#858a50"/>
+<g clip-path="url(#cPack)">
+<polygon points="80,84 108,56 114,62 86,90" fill="#aeb078"/>
+<polygon points="98,98 126,70 122,66 94,94" fill="#5c6136"/>
+<path d="M94 81 L108 67" stroke="#dedcae" stroke-width="3" stroke-linecap="round"/>
+<path d="M100 86 L110 76" stroke="#5c6136" stroke-width="3"/>
+</g>
+<use href="#pack" fill="none" stroke="#2b2c24" stroke-width="6"/>
+<use href="#uarm" fill="#9a8458"/>
+<g clip-path="url(#cUarm)"><polygon points="130,60 160,60 152,74 141,80" fill="#c2ab78"/><polygon points="150,98 172,92 162,84" fill="#7a6640"/></g>
 <use href="#uarm" fill="none" stroke="#2b2c24" stroke-width="6"/>
-<use href="#farm" fill="#a08a5c" stroke="#2b2c24" stroke-width="6"/>
+<use href="#farm" fill="#9a8458" stroke="#2b2c24" stroke-width="6"/>
+<path d="M158 91 L168 92" stroke="#c2ab78" stroke-width="2.5" stroke-linecap="round"/>
 <use href="#glove" fill="#5b4632" stroke="#2b2c24" stroke-width="6"/>
 <use href="#face" fill="#d6c08c"/>
 <g clip-path="url(#cFace)">
