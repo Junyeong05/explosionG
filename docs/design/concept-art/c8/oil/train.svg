@@ -16,12 +16,17 @@
   <clipPath id="kf"><use href="#face"/></clipPath>
   <clipPath id="kc"><use href="#cab"/></clipPath>
   <filter id="pl" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7" result="t"/>
-    <feDisplacementMap in="SourceGraphic" in2="t" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
-    <feTurbulence type="fractalNoise" baseFrequency="0.04 0.1" numOctaves="3" seed="4" result="n"/>
-    <feColorMatrix in="n" type="matrix" values="0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1" result="g"/>
-    <feComponentTransfer in="g" result="c"><feFuncR type="linear" slope="1.9" intercept="-0.45"/><feFuncG type="linear" slope="1.9" intercept="-0.45"/><feFuncB type="linear" slope="1.9" intercept="-0.45"/></feComponentTransfer>
-    <feBlend in="c" in2="d" mode="soft-light" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="7" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.03 0.07" numOctaves="2" seed="4" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0.4 0.3 0.3 0 0 0.33 0.34 0.33 0 0 0.28 0.32 0.4 0 0 0 0 0 0 1" result="g"/>
+    <feComponentTransfer in="g" result="p">
+      <feFuncR type="discrete" tableValues="0.3 0.45 0.57 0.7"/>
+      <feFuncG type="discrete" tableValues="0.3 0.44 0.56 0.68"/>
+      <feFuncB type="discrete" tableValues="0.28 0.43 0.55 0.66"/>
+      <feFuncA type="linear" slope="0" intercept="1"/>
+    </feComponentTransfer>
+    <feBlend in="p" in2="d" mode="soft-light" result="b"/>
     <feComposite in="b" in2="d" operator="in"/>
   </filter>
   <filter id="bb" x="-20%" y="-20%" width="140%" height="140%">
@@ -35,7 +40,7 @@
   </radialGradient>
 </defs>
 <!-- 바깥 외곽 -->
-<g fill="#763f24" stroke="#763f24" stroke-width="24" stroke-linejoin="round">
+<g fill="#4a2716" stroke="#4a2716" stroke-width="20" stroke-linejoin="round">
   <use href="#puff"/><use href="#cab"/><use href="#roof"/><use href="#boil"/><use href="#face"/>
   <use href="#stack"/><use href="#dome"/><use href="#lamp"/><use href="#wa"/><use href="#wb"/><use href="#plow"/>
 </g>
@@ -46,12 +51,18 @@
     <use href="#puff" transform="translate(6 8)" fill="#d9d6d0"/>
     <use href="#puff" transform="translate(4 18)" fill="#8d93a8"/>
   </g>
-  <path d="M48 40 C50 34 56 32 62 34 M72 22 C78 16 86 15 92 18 M106 14 C112 10 120 10 126 14" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <g filter="url(#bb)" fill="none" stroke-linecap="round">
+    <path d="M74 26 C80 20 88 19 96 22" stroke="#c4b8a8" stroke-width="3.5"/>
+    <path d="M72 22 C78 16 86 15 94 18" stroke="#ffffff" stroke-width="7"/>
+    <path d="M108 16 C114 12 122 12 128 15" stroke="#ffffff" stroke-width="5"/>
+    <path d="M48 40 C50 34 56 32 62 34" stroke="#ffffff" stroke-width="5"/>
+    <path d="M100 40 L130 38" stroke="#9a9cb4" stroke-width="5"/>
+  </g>
 </g>
 <use href="#puff" fill="none" stroke="#3b2216" stroke-width="5"/>
 <!-- 뒤 바퀴 -->
 <g stroke="#3b2216" stroke-width="5">
-  <use href="#wa" fill="#3a3e56"/>
+  <use href="#wa" fill="#7c8198"/>
   <ellipse cx="51" cy="189" rx="16" ry="23" fill="#c23a2a" stroke-width="3"/>
 </g>
 <path d="M38 176 C42 168 48 166 54 166" fill="none" stroke="#ec6a3e" stroke-width="5" stroke-linecap="round"/>
@@ -61,8 +72,10 @@
 <!-- 기관사 칸 -->
 <use href="#cab" fill="#4e8a64"/>
 <g clip-path="url(#kc)" filter="url(#pl)">
+  <path d="M0 50 L70 50 L70 190 L0 190 Z" fill="#4e8a64"/>
   <path d="M10 70 L64 60 L64 82 L10 92 Z" fill="#93c27e"/>
-  <path d="M10 150 L64 144 L64 180 L10 180 Z" fill="#2f5a4a"/>
+  <path d="M30 120 L64 116 L64 142 L34 146 Z" fill="#5e9a7a"/>
+  <path d="M10 150 L64 144 L64 180 L10 180 Z" fill="#46665e"/>
   <path d="M16 72 L24 71 L26 172 L18 174 Z" fill="#d8eaa4"/>
 </g>
 <path d="M24 88 L50 83 L50 114 L24 118 Z" fill="url(#glow)" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
@@ -70,25 +83,29 @@
 <use href="#cab" fill="none" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
 <!-- 지붕 -->
 <use href="#roof" fill="#5d6380" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
-<path d="M8 66 L56 53 L76 58 L30 71 Z" fill="#a3a7b8"/>
+<path d="M8 66 L56 53 L76 58 L30 71 Z" fill="#a3a7b8" filter="url(#pl)"/>
 <path d="M12 66 L48 56 L44 60 L18 67 Z" fill="#e4e2d8"/>
 <path d="M30 74 L80 58" stroke="#3b2216" stroke-width="4"/>
 <!-- 보일러 -->
 <use href="#boil" fill="#4e8a64"/>
 <g clip-path="url(#kb)">
   <g filter="url(#pl)">
+    <path d="M50 50 L200 50 L200 190 L50 190 Z" fill="#4e8a64"/>
     <path d="M60 78 L190 56 L190 80 L60 100 Z" fill="#93c27e"/>
+    <path d="M60 100 L146 88 L146 104 L60 116 Z" fill="#6fa06e"/>
+    <path d="M100 118 L146 112 L146 130 L104 134 Z" fill="#4a8a7a"/>
     <path d="M60 80 L190 58 L190 66 L60 87 Z" fill="#d8eaa4"/>
-    <path d="M60 134 L190 150 L190 180 L60 160 Z" fill="#2f5a4a"/>
+    <path d="M60 134 L190 150 L190 180 L60 160 Z" fill="#3a5458"/>
+    <path d="M70 138 L120 144 L118 152 L70 146 Z" fill="#3e5066"/>
   </g>
   <g filter="url(#bb)" fill="none" stroke-linecap="round">
     <path d="M70 112 L132 102" stroke="#6aa676" stroke-width="7"/>
     <path d="M76 140 L130 146" stroke="#3c6c58" stroke-width="6"/>
   </g>
   <!-- 연기실 (쇠) -->
-  <path d="M146 60 L190 52 L190 180 L146 172 Z" fill="#5d6380"/>
+  <path d="M146 60 L190 52 L190 180 L146 172 Z" fill="#5d6380" filter="url(#pl)"/>
   <path d="M146 60 L190 52 L190 76 L146 82 Z" fill="#a3a7b8" filter="url(#pl)"/>
-  <path d="M146 150 L190 156 L190 180 L146 172 Z" fill="#3a3e56"/>
+  <path d="M146 150 L190 156 L190 180 L146 172 Z" fill="#4a4f66"/>
   <!-- 놋쇠 띠 -->
   <g fill="none" stroke-linecap="round">
     <path d="M96 73 C88 100 88 130 96 159" stroke="#3b2216" stroke-width="11"/>
@@ -101,16 +118,25 @@
   </g>
 </g>
 <use href="#boil" fill="none" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<!-- 두꺼운 붓 (임파스토) -->
+<g filter="url(#bb)" fill="none" stroke-linecap="round">
+  <path d="M68 90 L98 85 L112 83" stroke="#5a8a50" stroke-width="4"/>
+  <path d="M66 86 L98 80" stroke="#eef4b8" stroke-width="8"/>
+  <path d="M98 80 L114 77" stroke="#eef4b8" stroke-width="4.5"/>
+  <path d="M70 84 L88 81" stroke="#ffffff" stroke-width="2.5"/>
+  <path d="M22 80 L22 110" stroke="#eef4b8" stroke-width="5"/>
+  <path d="M22 110 L23 124" stroke="#eef4b8" stroke-width="3"/>
+</g>
 <!-- 증기 돔 -->
 <use href="#dome" fill="#d0962e" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
 <path d="M91 72 C91 62 100 58 108 58 C100 62 96 66 96 73 Z" fill="#fff0b0"/>
-<path d="M108 58 C114 60 117 64 117 69 L110 70 C110 64 109 61 108 58 Z" fill="#8a5a1e"/>
+<path d="M108 58 C114 60 117 64 117 69 L110 70 C110 64 109 61 108 58 Z" fill="#a8752c"/>
 <!-- 붉은 받침틀 -->
 <path d="M60 152 L150 166 L150 178 L60 164 Z" fill="#c23a2a" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
 <path d="M62 154 L148 167 L148 171 L62 158 Z" fill="#ec6a3e"/>
 <!-- 앞 바퀴 -->
 <g stroke="#3b2216" stroke-width="5">
-  <use href="#wb" fill="#3a3e56"/>
+  <use href="#wb" fill="#7c8198"/>
   <ellipse cx="101" cy="197" rx="18" ry="25" fill="#c23a2a" stroke-width="3"/>
 </g>
 <path d="M86 180 C90 174 96 172 102 172" fill="none" stroke="#ec6a3e" stroke-width="5" stroke-linecap="round"/>
@@ -123,17 +149,17 @@
 <!-- 굴뚝 -->
 <use href="#stack" fill="#5d6380" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
 <path d="M137 31 L148 31 L147 44 L146 64 L142 64 L143 44 Z" fill="#a3a7b8"/>
-<path d="M156 44 L161 44 L161 64 L156 64 Z" fill="#3a3e56"/>
+<path d="M156 44 L161 44 L161 64 L156 64 Z" fill="#4a4f66"/>
 <ellipse cx="151" cy="30" rx="16" ry="5" fill="#24263a" stroke="#3b2216" stroke-width="4"/>
 <path d="M136 34 L166 34" stroke="#d0962e" stroke-width="4"/>
 <!-- 앞면 (연기실 문) -->
 <use href="#face" fill="#d0962e"/>
 <g clip-path="url(#kf)">
   <path d="M130 60 L190 52 L176 84 L150 110 L140 160 L128 160 Z" fill="#f2c35a" filter="url(#pl)"/>
-  <path d="M232 110 L220 160 L190 180 L232 180 Z" fill="#8a5a1e" filter="url(#pl)"/>
+  <path d="M232 110 L220 160 L190 180 L232 180 Z" fill="#a8752c" filter="url(#pl)"/>
   <ellipse cx="190" cy="118" rx="36" ry="48" fill="#5d6380" stroke="#3b2216" stroke-width="5"/>
   <path d="M156 110 C158 86 172 72 188 70 C178 82 172 96 170 118 Z" fill="#a3a7b8" filter="url(#pl)"/>
-  <path d="M224 112 C222 140 212 160 196 166 C206 150 212 134 214 112 Z" fill="#3a3e56" filter="url(#pl)"/>
+  <path d="M224 112 C222 140 212 160 196 166 C206 150 212 134 214 112 Z" fill="#4a4f66" filter="url(#pl)"/>
   <g stroke-linecap="round">
     <path d="M158 100 L198 98" stroke="#2b2d40" stroke-width="8"/>
     <path d="M158 97 L196 95" stroke="#c4c6d0" stroke-width="3"/>
@@ -144,7 +170,12 @@
   <circle cx="191" cy="116" r="3" fill="#fff0b0"/>
 </g>
 <use href="#face" fill="none" stroke="#3b2216" stroke-width="5"/>
-<path d="M150 90 C154 76 164 66 176 62" fill="none" stroke="#fff0b0" stroke-width="4" stroke-linecap="round"/>
+<g filter="url(#bb)" fill="none" stroke-linecap="round">
+  <path d="M153 94 C157 80 166 70 178 66" stroke="#a8752c" stroke-width="3.5"/>
+  <path d="M150 90 C154 76 164 66 176 62" stroke="#fff0b0" stroke-width="7"/>
+  <path d="M176 62 C182 60 188 59 194 60" stroke="#fff0b0" stroke-width="3.5"/>
+  <path d="M164 104 C166 92 172 84 180 80" stroke="#d4d6de" stroke-width="5"/>
+</g>
 <!-- 앞 등 -->
 <use href="#lamp" fill="#d0962e" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
 <path d="M174 40 L205 36 L205 41 L174 45 Z" fill="#f2c35a"/>
@@ -152,8 +183,8 @@
 <!-- 완충 보 · 배장기 -->
 <path d="M140 166 L232 158 L234 180 L140 190 Z" fill="#c23a2a" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
 <path d="M142 168 L230 160 L231 166 L142 174 Z" fill="#ec6a3e"/>
-<path d="M142 190 L188 186 L196 230 L130 214 Z" fill="#ec6a3e" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
-<path d="M188 186 L234 180 L240 204 L196 230 Z" fill="#8a2a2a" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<path d="M142 190 L188 186 L196 230 L130 214 Z" fill="#ec6a3e" stroke="#3b2216" stroke-width="5" stroke-linejoin="round" filter="url(#pl)"/>
+<path d="M188 186 L234 180 L240 204 L196 230 Z" fill="#b44a3e" stroke="#3b2216" stroke-width="5" stroke-linejoin="round" filter="url(#pl)"/>
 <path d="M146 192 L170 190 L150 206 Z" fill="#ffb07a"/>
 <g stroke="#3b2216" stroke-width="4" stroke-linecap="round">
   <path d="M156 189 L148 216 M172 188 L170 224 M206 184 L208 222 M222 182 L224 212"/>

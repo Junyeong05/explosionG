@@ -12,12 +12,17 @@
     <stop offset="1" stop-color="#b8341c"/>
   </radialGradient>
   <filter id="pl" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="5" result="t"/>
-    <feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
-    <feTurbulence type="fractalNoise" baseFrequency="0.04 0.1" numOctaves="3" seed="4" result="n"/>
-    <feColorMatrix in="n" type="matrix" values="0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1" result="g"/>
-    <feComponentTransfer in="g" result="c"><feFuncR type="linear" slope="1.9" intercept="-0.45"/><feFuncG type="linear" slope="1.9" intercept="-0.45"/><feFuncB type="linear" slope="1.9" intercept="-0.45"/></feComponentTransfer>
-    <feBlend in="c" in2="d" mode="soft-light" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="5" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="8" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.03 0.07" numOctaves="2" seed="4" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0.4 0.3 0.3 0 0 0.33 0.34 0.33 0 0 0.28 0.32 0.4 0 0 0 0 0 0 1" result="g"/>
+    <feComponentTransfer in="g" result="p">
+      <feFuncR type="discrete" tableValues="0.3 0.45 0.57 0.7"/>
+      <feFuncG type="discrete" tableValues="0.3 0.44 0.56 0.68"/>
+      <feFuncB type="discrete" tableValues="0.28 0.43 0.55 0.66"/>
+      <feFuncA type="linear" slope="0" intercept="1"/>
+    </feComponentTransfer>
+    <feBlend in="p" in2="d" mode="soft-light" result="b"/>
     <feComposite in="b" in2="d" operator="in"/>
   </filter>
   <filter id="bb" x="-20%" y="-20%" width="140%" height="140%">
@@ -26,7 +31,7 @@
   </filter>
 </defs>
 <!-- 바깥 외곽 -->
-<g fill="#763f24" stroke="#763f24" stroke-width="24" stroke-linejoin="round">
+<g fill="#4a2716" stroke="#4a2716" stroke-width="20" stroke-linejoin="round">
   <use href="#cone"/>
   <use href="#jet"/>
 </g>
@@ -34,6 +39,7 @@
 <use href="#cone" fill="#7a6258"/>
 <g clip-path="url(#cc)">
   <g filter="url(#pl)">
+    <path d="M0 60 L256 60 L256 256 L0 256 Z" fill="#7a6258"/>
     <path d="M96 90 L92 100 L84 114 L76 132 L64 146 L58 160 L46 166 L34 186 L16 206 L6 222 L60 238 L74 196 L88 156 L102 124 L112 106 L108 90 Z" fill="#b58a68"/>
     <path d="M96 90 L92 100 L84 114 L76 132 L64 146 L58 160 L46 166 L34 186 L18 204 L30 206 L46 184 L62 168 L74 150 L86 128 L98 106 L104 94 Z" fill="#e2b47a"/>
     <path d="M95 94 L101 93 L96 108 L88 120 L86 115 Z" fill="#f6d896"/>
@@ -41,8 +47,8 @@
     <path d="M112 106 L60 238 L86 240 L104 176 L118 132 L124 108 Z" fill="#a17c64"/>
     <path d="M134 110 L114 240 L130 240 L138 170 L142 118 Z" fill="#8e7062"/>
     <path d="M160 104 L174 100 L188 92 L194 96 L202 108 L212 124 L218 142 L230 156 L236 172 L244 190 L252 206 L252 244 L168 244 L170 200 L166 150 Z" fill="#474458"/>
-    <path d="M178 102 L190 96 L206 140 L218 190 L224 226 L206 232 L200 180 L190 132 Z" fill="#5d5466"/>
-    <path d="M202 108 L212 124 L218 142 L230 156 L236 172 L244 190 L248 206 L238 202 L228 178 L218 160 L208 142 L198 120 Z" fill="#625f7a"/>
+    <path d="M178 102 L190 96 L206 140 L218 190 L224 226 L206 232 L200 180 L190 132 Z" fill="#5f5868"/>
+    <path d="M202 108 L212 124 L218 142 L230 156 L236 172 L244 190 L248 206 L238 202 L228 178 L218 160 L208 142 L198 120 Z" fill="#68677c"/>
     <path d="M104 120 L116 112 L118 132 L108 164 L100 190 L90 206 L88 188 L96 156 Z" fill="#c8683a"/>
     <path d="M144 112 L156 116 L160 144 L164 176 L158 196 L152 166 L146 136 Z" fill="#a8583a"/>
     <path d="M6 214 C50 226 100 228 140 226 C190 224 228 216 252 202 L252 216 C220 230 180 236 128 236 C80 236 40 230 6 222 Z" fill="#3c3848"/>
@@ -54,6 +60,21 @@
     <path d="M96 214 L110 166" stroke="#957564" stroke-width="7"/>
     <path d="M186 140 L198 196" stroke="#3c394c" stroke-width="8"/>
     <path d="M216 168 L228 202" stroke="#6f6b88" stroke-width="6"/>
+    <path d="M128 176 L136 214" stroke="#9a7466" stroke-width="7"/>
+    <path d="M150 132 L156 170" stroke="#57506a" stroke-width="7"/>
+    <path d="M226 176 L238 200" stroke="#6e7a78" stroke-width="5"/>
+    <path d="M24 214 L44 196" stroke="#8e6a58" stroke-width="7"/>
+  </g>
+  <!-- 두꺼운 붓 (임파스토) -->
+  <g filter="url(#bb)" fill="none" stroke-linecap="round">
+    <path d="M54 186 L70 160 L76 148" stroke="#a8724a" stroke-width="4"/>
+    <path d="M50 182 L66 156" stroke="#ffe2a0" stroke-width="8.5"/>
+    <path d="M66 156 L74 142" stroke="#ffe2a0" stroke-width="4.5"/>
+    <path d="M52 177 L62 161" stroke="#fff6d8" stroke-width="2.5"/>
+    <path d="M95 112 L87 128 L83 136" stroke="#a8724a" stroke-width="3.5"/>
+    <path d="M92 108 L84 125" stroke="#ffe2a0" stroke-width="6.5"/>
+    <path d="M84 125 L80 134" stroke="#ffe2a0" stroke-width="3.5"/>
+    <path d="M22 206 L34 194" stroke="#ffe2a0" stroke-width="5"/>
   </g>
   <g stroke="#3b2216" stroke-width="4" stroke-linecap="round" fill="none">
     <path d="M112 108 L98 150"/>
@@ -73,19 +94,26 @@
     <path d="M176 52 L184 58 L176 64 Z" fill="#6e2216"/>
     <path d="M74 54 L86 64 L98 70 L84 68 L76 62 Z" fill="#d4421c"/>
     <path d="M128 8 L140 8 L146 18 L138 20 Z" fill="#c23a1c"/>
-    <path d="M114 44 L130 34 L146 42 L150 62 L142 84 L126 92 L116 74 Z" fill="#fff3b0" opacity=".9"/>
+    <path d="M118 52 L132 40 L146 46 L148 64 L140 84 L128 90 L120 74 Z" fill="#ffe27a"/>
   </g>
-  <g fill="none" stroke-linecap="round">
+  <g fill="none" stroke-linecap="round" filter="url(#bb)">
     <path d="M80 54 C82 49 87 47 92 49" stroke="#fff7cc" stroke-width="5"/>
     <path d="M104 26 C106 20 109 17 113 17" stroke="#fff7cc" stroke-width="5"/>
     <path d="M128 14 C130 10 134 8 138 9" stroke="#fff7cc" stroke-width="5"/>
     <path d="M119 28 C116 40 112 50 112 60" stroke="#c4381c" stroke-width="4"/>
     <path d="M150 26 C152 38 154 46 160 52" stroke="#c4381c" stroke-width="4"/>
   </g>
+  <g fill="none" stroke-linecap="round" filter="url(#bb)">
+    <path d="M124 84 C122 70 126 58 136 50" stroke="#e8902a" stroke-width="4"/>
+    <path d="M121 80 C119 66 123 54 133 46" stroke="#fff6c8" stroke-width="8"/>
+    <path d="M133 46 C137 43 141 41 146 40" stroke="#fff6c8" stroke-width="4"/>
+    <path d="M140 80 C142 70 146 64 150 60" stroke="#ffd860" stroke-width="5"/>
+  </g>
 </g>
 <!-- 분화구 앞 입술 -->
 <path d="M88 94 L100 100 L116 104 L136 106 L158 104 L176 100 L194 92 L198 102 L180 112 L158 116 L136 118 L114 116 L96 110 L86 102 Z" fill="#7a6258"/>
-<path d="M88 96 L100 102 L116 106 L126 108 L124 115 L112 114 L96 108 L86 102 Z" fill="#e2b47a"/>
+<path d="M88 96 L100 102 L116 106 L126 108 L124 115 L112 114 L96 108 L86 102 Z" fill="#e2b47a" filter="url(#pl)"/>
+<path d="M92 101 L106 106 L116 108" fill="none" stroke="#fff0c0" stroke-width="4" stroke-linecap="round" filter="url(#bb)"/>
 <path d="M158 106 L176 102 L194 94 L198 102 L180 112 L158 116 Z" fill="#474458"/>
 <path d="M88 94 L100 100 L116 104 L136 106 L158 104 L176 100 L194 92" fill="none" stroke="#3b2216" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
 <!-- 넘쳐 흐르는 용암 -->

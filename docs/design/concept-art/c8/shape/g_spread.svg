@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 148" width="256" height="148">
+<g transform="translate(8.54 -29.99) scale(0.8594)">
+<defs>
+  <path id="gs-grip" d="M32 112 L78 112 L62 170 Q58 184 44 184 L26 184 Q10 184 14 168 Z"/>
+  <path id="gs-rcv" d="M28 90 L112 90 Q122 90 122 100 L122 140 Q122 150 112 150 L30 150 Q18 150 18 138 L18 102 Q18 90 28 90 Z"/>
+  <path id="gs-ham" d="M26 94 L32 72 Q35 64 44 67 L56 72 Q61 75 58 82 L52 94 Z"/>
+  <path id="gs-bar" d="M116 100 L152 97 L152 143 L116 140 Z"/>
+  <path id="gs-bell" d="M146 97 Q162 92 170 70 Q174 62 182 66 L182 174 Q174 178 170 170 Q162 148 146 143 Z"/>
+  <path id="gs-rim" d="M176 66 Q176 58 184 58 L188 58 Q196 58 196 66 L196 174 Q196 182 188 182 L184 182 Q176 182 176 174 Z"/>
+  <path id="gs-band" d="M124 95 L136 94 L136 146 L124 145 Z"/>
+  <path id="gs-fan" d="M194 120 L246 80 A66 66 0 0 1 246 160 Z"/>
+  <circle id="gs-p1" cx="236" cy="93" r="15"/>
+  <circle id="gs-p2" cx="250" cy="120" r="15"/>
+  <circle id="gs-p3" cx="236" cy="147" r="15"/>
+  <g id="gs-all"><use href="#gs-fan"/><use href="#gs-grip"/><use href="#gs-ham"/><use href="#gs-rcv"/><use href="#gs-bar"/><use href="#gs-bell"/><use href="#gs-rim"/><use href="#gs-p1"/><use href="#gs-p2"/><use href="#gs-p3"/></g>
+  <clipPath id="gs-cGrip"><use href="#gs-grip"/></clipPath>
+  <clipPath id="gs-cRcv"><use href="#gs-rcv"/></clipPath>
+  <clipPath id="gs-cHam"><use href="#gs-ham"/></clipPath>
+  <clipPath id="gs-cBar"><use href="#gs-bar"/></clipPath>
+  <clipPath id="gs-cBell"><use href="#gs-bell"/></clipPath>
+  <clipPath id="gs-cRim"><use href="#gs-rim"/></clipPath>
+  <clipPath id="gs-cBand"><use href="#gs-band"/></clipPath>
+  <clipPath id="gs-cFan"><use href="#gs-fan"/></clipPath>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<!-- one closed outline around everything -->
+<use href="#gs-all" fill="#17131c" stroke="#17131c" stroke-width="28"/>
+
+<!-- muzzle fan -->
+<use href="#gs-fan" fill="#ffd84a"/>
+<g clip-path="url(#gs-cFan)">
+  <path d="M194 120 L232 92 A46 46 0 0 1 232 148 Z" fill="#fff3a6"/>
+  <path d="M194 120 L260 120 L260 180 L240 180 Z" fill="#f2b22c"/>
+</g>
+<use href="#gs-fan" fill="none" stroke="#17131c" stroke-width="7"/>
+
+<!-- grip (wood) -->
+<use href="#gs-grip" fill="#b8723f"/>
+<g clip-path="url(#gs-cGrip)">
+  <path d="M60 100 L90 100 L70 200 L40 200 Z" fill="#7f4626"/>
+  <path d="M30 120 L44 120 L30 176 L18 176 Z" fill="#e39c62"/>
+</g>
+<use href="#gs-grip" fill="none" stroke="#17131c" stroke-width="7"/>
+
+<!-- hammer -->
+<use href="#gs-ham" fill="#6b7489"/>
+<g clip-path="url(#gs-cHam)"><path d="M28 70 L44 62 L40 96 L26 96 Z" fill="#a7b0c2"/></g>
+<use href="#gs-ham" fill="none" stroke="#17131c" stroke-width="7"/>
+
+<!-- receiver (metal) -->
+<use href="#gs-rcv" fill="#a7b0c2"/>
+<g clip-path="url(#gs-cRcv)">
+  <rect x="0" y="128" width="140" height="40" fill="#6b7489"/>
+  <rect x="0" y="80" width="140" height="18" fill="#dfe5ef"/>
+</g>
+<use href="#gs-rcv" fill="none" stroke="#17131c" stroke-width="7"/>
+<path d="M76 150 Q78 166 92 168 L94 160 Q86 158 86 150 Z" fill="#17131c"/>
+<circle cx="40" cy="116" r="5" fill="#17131c"/>
+<circle cx="100" cy="116" r="5" fill="#17131c"/>
+<path d="M34 104 L74 104" stroke="#ffffff" stroke-width="6"/>
+
+<!-- barrel -->
+<use href="#gs-bar" fill="#a7b0c2"/>
+<g clip-path="url(#gs-cBar)">
+  <rect x="110" y="126" width="50" height="30" fill="#6b7489"/>
+  <rect x="110" y="90" width="50" height="16" fill="#dfe5ef"/>
+</g>
+<use href="#gs-bar" fill="none" stroke="#17131c" stroke-width="7"/>
+
+<!-- flared bell (brass) -->
+<use href="#gs-bell" fill="#e8b337"/>
+<g clip-path="url(#gs-cBell)">
+  <path d="M140 124 L190 120 L190 190 L140 190 Z" fill="#a9761e"/>
+  <path d="M146 100 Q162 94 172 70 L180 64 L180 84 Q166 100 152 106 Z" fill="#fff0a0"/>
+</g>
+<use href="#gs-bell" fill="none" stroke="#17131c" stroke-width="7"/>
+
+<!-- band -->
+<use href="#gs-band" fill="#e8b337"/>
+<g clip-path="url(#gs-cBand)"><rect x="120" y="124" width="20" height="30" fill="#a9761e"/></g>
+<use href="#gs-band" fill="none" stroke="#17131c" stroke-width="7"/>
+
+<!-- mouth rim -->
+<use href="#gs-rim" fill="#e8b337"/>
+<g clip-path="url(#gs-cRim)">
+  <rect x="170" y="124" width="30" height="70" fill="#a9761e"/>
+  <rect x="176" y="56" width="8" height="60" fill="#fff0a0"/>
+</g>
+<use href="#gs-rim" fill="none" stroke="#17131c" stroke-width="7"/>
+
+<!-- three pellets -->
+<clipPath id="gs-cP"><use href="#gs-p1"/><use href="#gs-p2"/><use href="#gs-p3"/></clipPath>
+<use href="#gs-p1" fill="#c4511c"/><use href="#gs-p2" fill="#c4511c"/><use href="#gs-p3" fill="#c4511c"/>
+<g clip-path="url(#gs-cP)" fill="#ff8a2a"><circle cx="232" cy="89" r="15"/><circle cx="246" cy="116" r="15"/><circle cx="232" cy="143" r="15"/></g>
+<use href="#gs-p1" fill="none" stroke="#17131c" stroke-width="7"/><use href="#gs-p2" fill="none" stroke="#17131c" stroke-width="7"/><use href="#gs-p3" fill="none" stroke="#17131c" stroke-width="7"/>
+<circle cx="231" cy="88" r="4.5" fill="#fff"/><circle cx="245" cy="115" r="4.5" fill="#fff"/><circle cx="231" cy="142" r="4.5" fill="#fff"/>
+
+</g>
+</g>
+</svg>

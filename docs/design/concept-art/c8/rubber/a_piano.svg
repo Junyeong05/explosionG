@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 231 256" width="231" height="256">
+<g transform="translate(-17.99 0.45) scale(1.0328)">
+<defs>
+  <path id="pb" d="M72 92 C64 128 40 166 32 196 C28 214 70 230 128 230 C186 230 228 214 224 196 C216 166 192 128 184 92 C184 80 160 76 128 76 C96 76 72 80 72 92 Z"/>
+  <path id="pr" fill-rule="evenodd" d="M128 14 C150 14 166 30 166 50 C166 70 150 84 128 84 C106 84 90 70 90 50 C90 30 106 14 128 14 Z M128 34 C119 34 112 41 112 50 C112 59 119 65 128 65 C137 65 144 59 144 50 C144 41 137 34 128 34 Z"/>
+  <path id="pn" d="M110 74 L146 74 L150 92 C140 98 116 98 106 92 Z"/>
+  <g id="pall"><use href="#pb"/><use href="#pr"/><use href="#pn"/></g>
+  <clipPath id="pcb"><use href="#pb"/></clipPath>
+  <clipPath id="pcr"><use href="#pr"/></clipPath>
+</defs>
+<!-- ink outline, brush heavier to lower right -->
+<g fill="#1c1410" stroke="#1c1410" stroke-width="14" stroke-linejoin="round">
+  <use href="#pall"/><use href="#pall" transform="translate(2.5 3)"/>
+</g>
+<!-- ring handle (brass) -->
+<use href="#pr" fill="#e0a832"/>
+<g clip-path="url(#pcr)">
+  <path d="M80 0 L180 0 L180 40 C168 26 150 18 128 18 C106 18 92 28 84 40 Z" fill="#f8d56a"/>
+  <path d="M168 40 C168 64 150 86 120 90 L180 92 L180 40 Z" fill="#a8701e"/>
+  <path d="M112 50 C112 60 120 66 128 66 L128 72 C114 72 104 62 104 50 Z" fill="#a8701e"/>
+  <path d="M100 30 C106 24 114 21 122 20" fill="none" stroke="#fff4c8" stroke-width="5" stroke-linecap="round"/>
+</g>
+<use href="#pr" fill="none" stroke="#1c1410" stroke-width="7"/>
+<!-- neck -->
+<use href="#pn" fill="#8d9aa6"/>
+<path d="M134 74 L146 74 L150 92 C146 94 140 95 136 96 Z" fill="#5d6774"/>
+<!-- body -->
+<use href="#pb" fill="#8d9aa6"/>
+<g clip-path="url(#pcb)">
+  <!-- lit left face -->
+  <path d="M60 80 L104 80 C96 120 82 168 76 236 L20 236 Z" fill="#c7d0d6"/>
+  <!-- shadow right face -->
+  <path d="M164 80 L200 80 L240 236 L172 236 C176 176 172 120 164 80 Z" fill="#5d6774"/>
+  <!-- top face -->
+  <ellipse cx="128" cy="92" rx="58" ry="15" fill="#dfe6ea"/>
+  <path d="M168 84 C182 88 186 94 182 100 C170 104 150 106 128 106 L128 99 C150 99 168 96 168 84 Z" fill="#b2bec8"/>
+  <!-- red painted foot band -->
+  <path d="M10 176 C50 196 206 196 246 176 L246 240 L10 240 Z" fill="#c8412f"/>
+  <path d="M10 176 C26 184 40 188 56 191 L50 240 L10 240 Z" fill="#e8674c"/>
+  <path d="M184 190 C206 186 228 180 246 176 L246 240 L178 240 Z" fill="#8e2a22"/>
+  <path d="M10 214 C60 232 196 232 246 214 L246 240 L10 240 Z" fill="#8e2a22"/>
+</g>
+<!-- inner ink lines -->
+<g fill="none" stroke="#1c1410" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="128" cy="92" rx="58" ry="15"/>
+  <path d="M30 180 C70 198 186 198 226 180"/>
+</g>
+<!-- blank cast plate with rivets -->
+<path d="M100 124 C100 119 104 116 109 116 L147 116 C152 116 156 119 156 124 L158 156 C158 161 154 164 149 164 L107 164 C102 164 98 161 98 156 Z" fill="#f5e6c0" stroke="#1c1410" stroke-width="7" stroke-linejoin="round"/>
+<path d="M150 120 L153 156 C153 159 151 160 148 160 L112 160 L148 156 Z" fill="#d9c193"/>
+<g fill="#1c1410"><circle cx="110" cy="127" r="4"/><circle cx="146" cy="127" r="4"/><circle cx="110" cy="152" r="4"/><circle cx="146" cy="152" r="4"/></g>
+<path d="M116 136 L140 136 M116 144 L136 144" stroke="#c9ad7a" stroke-width="5" stroke-linecap="round"/>
+<!-- big white shine -->
+<path d="M66 118 C70 104 78 98 84 100 C90 102 88 112 84 124 C78 142 70 160 62 168 C56 172 52 166 54 156 C56 144 60 130 66 118 Z" fill="#ffffff"/>
+<circle cx="52" cy="182" r="5" fill="#ffffff"/>
+<!-- cream rim light on the top face edge -->
+<path d="M78 88 C86 82 104 80 120 80" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+</g>
+</svg>

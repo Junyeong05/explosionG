@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 254 256" width="254" height="256">
+<g transform="translate(0.7 14.02) scale(0.9028)">
+<defs>
+  <path id="hm-capL" d="M12 46 L26 24 L68 24 L68 150 L26 150 L12 128 Z"/>
+  <path id="hm-capR" d="M244 46 L230 24 L188 24 L188 150 L230 150 L244 128 Z"/>
+  <path id="hm-core" d="M62 48 L194 48 L194 126 L62 126 Z"/>
+  <path id="hm-bandL" d="M66 36 L88 36 L88 138 L66 138 Z"/>
+  <path id="hm-bandR" d="M168 36 L190 36 L190 138 L168 138 Z"/>
+  <path id="hm-collar" d="M102 124 L154 124 L148 148 L108 148 Z"/>
+  <path id="hm-grip" d="M110 146 L146 146 L143 220 L113 220 Z"/>
+  <path id="hm-pom" d="M100 218 L156 218 L160 232 L142 250 L114 250 L96 232 Z"/>
+  <g id="hm-all"><use href="#hm-capL"/><use href="#hm-capR"/><use href="#hm-core"/><use href="#hm-bandL"/><use href="#hm-bandR"/><use href="#hm-collar"/><use href="#hm-grip"/><use href="#hm-pom"/></g>
+  <clipPath id="hm-cCapL"><use href="#hm-capL"/></clipPath>
+  <clipPath id="hm-cCapR"><use href="#hm-capR"/></clipPath>
+  <clipPath id="hm-cCore"><use href="#hm-core"/></clipPath>
+  <clipPath id="hm-cBandL"><use href="#hm-bandL"/></clipPath>
+  <clipPath id="hm-cBandR"><use href="#hm-bandR"/></clipPath>
+  <clipPath id="hm-cCollar"><use href="#hm-collar"/></clipPath>
+  <clipPath id="hm-cGrip"><use href="#hm-grip"/></clipPath>
+  <clipPath id="hm-cPom"><use href="#hm-pom"/></clipPath>
+  <radialGradient id="hm-glow" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#7ff7e6"/>
+    <stop offset="0.45" stop-color="#25c9b8" stop-opacity="0.85"/>
+    <stop offset="1" stop-color="#25c9b8" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g transform="rotate(14 128 136)">
+<use href="#hm-all" fill="#0e0b14" stroke="#0e0b14" stroke-width="20" stroke-linejoin="round"/>
+<use href="#hm-capL" fill="#7488a3"/>
+<g clip-path="url(#hm-cCapL)">
+  <rect x="0" y="0" width="30" height="160" fill="#b3c5d8"/>
+  <polygon points="0,10 80,10 80,40 0,40" fill="#dfe9f2"/>
+  <polygon points="50,40 80,40 80,160 44,160 52,120 46,96 54,70" fill="#4f5f7e"/>
+  <polygon points="0,128 30,124 46,132 80,126 80,160 0,160" fill="#3f4c6b"/>
+  <path d="M18 54 Q20 44 26 40 Q24 70 26 104 Q20 96 18 54 Z" fill="#f2f8ff"/>
+</g>
+<use href="#hm-capL" fill="none" stroke="#0e0b14" stroke-width="7" stroke-linejoin="round"/>
+<path d="M26 40 L68 40 M30 40 L30 150" fill="none" stroke="#0e0b14" stroke-width="4"/>
+<use href="#hm-capR" fill="#7488a3"/>
+<g clip-path="url(#hm-cCapR)">
+  <rect x="186" y="0" width="22" height="160" fill="#a3b6cb"/>
+  <polygon points="180,10 260,10 260,40 180,40" fill="#cfdcea"/>
+  <polygon points="224,40 260,40 260,160 214,160 222,128 216,100 226,72" fill="#4f5f7e"/>
+  <polygon points="180,124 210,130 230,122 260,128 260,160 180,160" fill="#3f4c6b"/>
+  <path d="M192 56 Q194 46 200 42 Q198 64 200 92 Q194 84 192 56 Z" fill="#eef5fc"/>
+</g>
+<use href="#hm-capR" fill="none" stroke="#0e0b14" stroke-width="7" stroke-linejoin="round"/>
+<path d="M188 40 L230 40 M226 40 L226 150" fill="none" stroke="#0e0b14" stroke-width="4"/>
+<use href="#hm-core" fill="#6b7f9c"/>
+<g clip-path="url(#hm-cCore)">
+  <polygon points="60,40 200,40 200,62 170,66 150,60 120,68 96,62 60,66" fill="#a6b9cf"/>
+  <polygon points="60,108 90,104 112,112 140,104 168,112 200,106 200,140 60,140" fill="#46557a"/>
+  <ellipse cx="128" cy="87" rx="52" ry="42" fill="url(#hm-glow)"/>
+  <path d="M128 58 L150 87 L128 116 L106 87 Z" fill="none" stroke="#0f6f6a" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M128 58 L150 87 L128 116 L106 87 Z" fill="none" stroke="#dcfff8" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M92 87 L104 87 M152 87 L164 87 M128 74 L128 100" stroke="#0f6f6a" stroke-width="10" stroke-linecap="round"/>
+  <path d="M92 87 L104 87 M152 87 L164 87 M128 74 L128 100" stroke="#dcfff8" stroke-width="5" stroke-linecap="round"/>
+</g>
+<path d="M62 48 L194 48" stroke="#0e0b14" stroke-width="5"/>
+<use href="#hm-bandL" fill="#e9a227"/>
+<g clip-path="url(#hm-cBandL)">
+  <rect x="60" y="30" width="12" height="120" fill="#ffd36a"/>
+  <polygon points="80,30 96,30 96,150 76,150 82,110 78,80" fill="#a8621c"/>
+  <polygon points="60,118 96,112 96,150 60,150" fill="#9a5a1a"/>
+  <rect x="60" y="30" width="40" height="8" fill="#fff0a8"/>
+  <circle cx="77" cy="54" r="4.5" fill="#6e3d12"/><circle cx="76" cy="53" r="2" fill="#fff0a8"/>
+  <circle cx="77" cy="120" r="4.5" fill="#6e3d12"/>
+</g>
+<use href="#hm-bandL" fill="none" stroke="#0e0b14" stroke-width="7" stroke-linejoin="round"/>
+<use href="#hm-bandR" fill="#e9a227"/>
+<g clip-path="url(#hm-cBandR)">
+  <rect x="162" y="30" width="12" height="120" fill="#ffd36a"/>
+  <polygon points="182,30 200,30 200,150 178,150 184,110 180,80" fill="#a8621c"/>
+  <polygon points="160,118 200,112 200,150 160,150" fill="#9a5a1a"/>
+  <rect x="160" y="30" width="40" height="8" fill="#fff0a8"/>
+  <circle cx="179" cy="54" r="4.5" fill="#6e3d12"/><circle cx="178" cy="53" r="2" fill="#fff0a8"/>
+  <circle cx="179" cy="120" r="4.5" fill="#6e3d12"/>
+</g>
+<use href="#hm-bandR" fill="none" stroke="#0e0b14" stroke-width="7" stroke-linejoin="round"/>
+<use href="#hm-collar" fill="#e9a227"/>
+<g clip-path="url(#hm-cCollar)">
+  <polygon points="96,120 126,120 120,150 96,150" fill="#ffd36a"/>
+  <polygon points="138,120 160,120 160,150 132,150" fill="#a8621c"/>
+</g>
+<use href="#hm-collar" fill="none" stroke="#0e0b14" stroke-width="7" stroke-linejoin="round"/>
+<use href="#hm-grip" fill="#c2372c"/>
+<g clip-path="url(#hm-cGrip)">
+  <rect x="100" y="140" width="20" height="90" fill="#ec6a4c"/>
+  <polygon points="134,140 160,140 160,230 132,230" fill="#86261f"/>
+  <path d="M106 168 L150 154 M106 188 L150 174 M106 208 L150 194" stroke="#0e0b14" stroke-width="5"/>
+  <path d="M117 164 L124 162 M117 184 L124 182 M117 204 L124 202" stroke="#ffb08a" stroke-width="3" stroke-linecap="round"/>
+</g>
+<use href="#hm-grip" fill="none" stroke="#0e0b14" stroke-width="7" stroke-linejoin="round"/>
+<use href="#hm-pom" fill="#e9a227"/>
+<g clip-path="url(#hm-cPom)">
+  <polygon points="90,214 166,214 166,226 90,226" fill="#fff0a8"/>
+  <polygon points="90,226 122,226 116,256 90,256" fill="#ffd36a"/>
+  <polygon points="136,226 170,226 170,256 142,256" fill="#a8621c"/>
+  <circle cx="128" cy="236" r="6" fill="#0f6f6a"/><circle cx="128" cy="236" r="3.5" fill="#7ff7e6"/>
+</g>
+<use href="#hm-pom" fill="none" stroke="#0e0b14" stroke-width="7" stroke-linejoin="round"/>
+</g>
+</g>
+</svg>

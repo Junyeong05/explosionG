@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 219" width="256" height="219">
+<g transform="translate(-10.01 -38.04) scale(1.0782)">
+<defs>
+<clipPath id="orb-top"><rect x="0" y="0" width="256" height="96"/></clipPath>
+</defs>
+<g clip-path="url(#orb-top)"><circle cx="128" cy="98" r="48" fill="#d8cfb8" /><circle cx="120" cy="98" r="40" fill="#f5f0e2" /></g>
+<rect x="82" y="74" width="92" height="14" rx="0" fill="#f7c331" />
+<rect x="82" y="74" width="92" height="5" rx="0" fill="#ffe08a" />
+<circle cx="128" cy="54" r="12" fill="#f7c331" />
+<circle cx="124" cy="50" r="4" fill="#fff" />
+<path d="M16 108 L240 108 L226 92 L30 92 Z" fill="#c47ade" />
+<rect x="16" y="108" width="224" height="40" rx="0" fill="#a64fc4" />
+<rect x="16" y="136" width="224" height="12" rx="0" fill="#76338f" />
+<circle cx="44" cy="122" r="8" fill="#f5f0e2" />
+<path d="M86 113 L96 130 L76 130 Z" fill="#f5f0e2" />
+<rect x="120" y="114" width="16" height="16" rx="0" fill="#f5f0e2" />
+<rect x="166" y="118" width="8" height="8" rx="0" fill="#f5f0e2" transform="rotate(45 170 122)"/>
+<rect x="162" y="116" width="16" height="16" rx="0" fill="#f5f0e2" transform="rotate(45 170 122)"/>
+<rect x="205" y="118" width="14" height="6" rx="0" fill="#f5f0e2" />
+<rect x="209" y="114" width="6" height="14" rx="0" fill="#f5f0e2" />
+<rect x="24" y="148" width="24" height="18" rx="0" fill="#76338f" />
+<path d="M36 176 L36 222" fill="none" stroke="#f7c331" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="36" cy="176" r="15" fill="#f7c331" />
+<circle cx="36" cy="176" r="6" fill="#f5f0e2" />
+<rect x="26" y="166" width="5" height="5" rx="0" fill="#fff" />
+<rect x="70" y="148" width="24" height="18" rx="0" fill="#76338f" />
+<path d="M82 176 L82 222" fill="none" stroke="#f7c331" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="82" cy="176" r="15" fill="#f7c331" />
+<circle cx="82" cy="176" r="6" fill="#f5f0e2" />
+<rect x="72" y="166" width="5" height="5" rx="0" fill="#fff" />
+<rect x="116" y="148" width="24" height="18" rx="0" fill="#76338f" />
+<path d="M128 176 L128 222" fill="none" stroke="#f7c331" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="128" cy="176" r="15" fill="#f7c331" />
+<circle cx="128" cy="176" r="6" fill="#f5f0e2" />
+<rect x="118" y="166" width="5" height="5" rx="0" fill="#fff" />
+<rect x="162" y="148" width="24" height="18" rx="0" fill="#76338f" />
+<path d="M174 176 L174 222" fill="none" stroke="#f7c331" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="174" cy="176" r="15" fill="#f7c331" />
+<circle cx="174" cy="176" r="6" fill="#f5f0e2" />
+<rect x="164" y="166" width="5" height="5" rx="0" fill="#fff" />
+<rect x="208" y="148" width="24" height="18" rx="0" fill="#76338f" />
+<path d="M220 176 L220 222" fill="none" stroke="#f7c331" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="220" cy="176" r="15" fill="#f7c331" />
+<circle cx="220" cy="176" r="6" fill="#f5f0e2" />
+<rect x="210" y="166" width="5" height="5" rx="0" fill="#fff" />
+<rect x="34" y="96" width="18" height="6" rx="0" fill="#e3b8f0" />
+</g>
+</svg>

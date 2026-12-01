@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 172" width="256" height="172">
+<g transform="translate(12.00 -15.25) scale(0.9597)">
+<defs>
+  <!-- bell pipe: leadpipe to flaring bell -->
+  <path id="tb" d="M30 112 L30 90 L132 88 C160 86 182 70 200 44 C206 36 214 34 220 40 C238 60 244 120 226 158 C222 166 214 168 208 162 C186 140 162 116 134 114 Z"/>
+  <!-- lower loop -->
+  <path id="tl" fill-rule="evenodd" d="M78 100 L150 100 C176 100 190 116 190 136 C190 158 176 174 150 174 L78 174 C56 174 42 158 42 137 C42 116 56 100 78 100 Z M82 124 L146 124 C160 124 166 130 166 137 C166 144 160 150 146 150 L82 150 C72 150 66 144 66 137 C66 130 72 124 82 124 Z"/>
+  <!-- mouthpiece -->
+  <path id="tm" d="M4 84 C4 80 8 78 12 80 L34 92 L34 110 L12 122 C8 124 4 122 4 118 Z"/>
+  <!-- valves -->
+  <path id="tv" d="M88 58 L144 58 L144 124 L88 124 Z"/>
+  <g id="tcaps"><rect x="84" y="38" width="20" height="18" rx="7"/><rect x="106" y="38" width="20" height="18" rx="7"/><rect x="128" y="38" width="20" height="18" rx="7"/><rect x="90" y="52" width="8" height="10"/><rect x="112" y="52" width="8" height="10"/><rect x="134" y="52" width="8" height="10"/></g>
+  <g id="tall"><use href="#tl"/><use href="#tb"/><use href="#tm"/><use href="#tv"/><use href="#tcaps"/></g>
+  <clipPath id="tcb"><use href="#tb"/></clipPath>
+  <clipPath id="tcl"><use href="#tl"/></clipPath>
+  <clipPath id="tcv"><use href="#tv"/></clipPath>
+</defs>
+<g transform="rotate(-4 128 110)">
+<g fill="#1c1410" stroke="#1c1410" stroke-width="14" stroke-linejoin="round">
+  <use href="#tall"/><use href="#tall" transform="translate(2.5 3)"/>
+</g>
+<!-- lower loop -->
+<use href="#tl" fill="#e0a832"/>
+<g clip-path="url(#tcl)">
+  <path d="M30 96 L200 96 L200 108 L80 108 C62 110 52 120 50 140 L30 140 Z" fill="#f8d56a"/>
+  <path d="M30 160 C44 172 60 172 80 166 L150 166 C170 166 182 156 186 140 L200 140 L200 190 L30 190 Z" fill="#a8701e"/>
+  <path d="M60 136 L170 136 L170 152 L60 152 Z" fill="#a8701e" opacity="0"/>
+  <path d="M66 137 C66 146 74 150 82 150 L146 150 C156 150 164 146 166 138 L172 138 L172 154 L60 154 Z" fill="#f8d56a"/>
+</g>
+<use href="#tl" fill="none" stroke="#1c1410" stroke-width="7"/>
+<!-- mouthpiece -->
+<use href="#tm" fill="#c7d0d6"/>
+<path d="M4 104 L34 102 L34 110 L12 122 C8 124 4 122 4 118 Z" fill="#8d9aa6"/>
+<use href="#tm" fill="none" stroke="#1c1410" stroke-width="7" stroke-linejoin="round"/>
+<!-- bell pipe -->
+<use href="#tb" fill="#e0a832"/>
+<g clip-path="url(#tcb)">
+  <path d="M20 80 L132 80 C160 78 180 60 198 30 L214 30 C196 66 168 92 132 96 L20 98 Z" fill="#f8d56a"/>
+  <path d="M20 106 L134 106 C164 108 190 130 214 160 L240 170 L20 170 Z" fill="#a8701e"/>
+  <!-- bell mouth (opening facing right) -->
+  <ellipse cx="226" cy="100" rx="16" ry="58" fill="#7a4a12" transform="rotate(8 226 100)"/>
+  <ellipse cx="230" cy="102" rx="9" ry="46" fill="#4a2a0c" transform="rotate(8 230 102)"/>
+</g>
+<use href="#tb" fill="none" stroke="#1c1410" stroke-width="7" stroke-linejoin="round"/>
+<ellipse cx="226" cy="100" rx="16" ry="58" fill="none" stroke="#1c1410" stroke-width="7" transform="rotate(8 226 100)"/>
+<!-- ferrule rings -->
+<g fill="#f5e6c0" stroke="#1c1410" stroke-width="6">
+  <rect x="44" y="84" width="12" height="34" rx="4"/>
+  <rect x="150" y="80" width="12" height="38" rx="4" transform="rotate(-14 156 99)"/>
+</g>
+<!-- valve block -->
+<use href="#tv" fill="#e0a832"/>
+<g clip-path="url(#tcv)">
+  <rect x="80" y="50" width="70" height="12" fill="#f8d56a"/>
+  <rect x="88" y="58" width="10" height="70" fill="#f8d56a"/>
+  <rect x="134" y="58" width="12" height="70" fill="#a8701e"/>
+  <rect x="80" y="112" width="70" height="14" fill="#a8701e"/>
+</g>
+<g fill="none" stroke="#1c1410" stroke-width="6"><path d="M106 60 L106 122"/><path d="M126 60 L126 122"/></g>
+<use href="#tv" fill="none" stroke="#1c1410" stroke-width="7" stroke-linejoin="round"/>
+<!-- finger buttons (cream) -->
+<use href="#tcaps" fill="#f5e6c0"/>
+<g fill="#d9c193"><rect x="96" y="44" width="8" height="12" rx="3"/><rect x="118" y="44" width="8" height="12" rx="3"/><rect x="140" y="44" width="8" height="12" rx="3"/></g>
+<use href="#tcaps" fill="none" stroke="#1c1410" stroke-width="6" stroke-linejoin="round"/>
+<!-- big white shine on the bell -->
+<path d="M168 76 C182 66 194 52 204 40 C208 36 212 40 210 44 C202 60 190 74 176 84 C170 88 164 82 168 76 Z" fill="#ffffff"/>
+<circle cx="160" cy="90" r="4.5" fill="#ffffff"/>
+<path d="M58 92 L82 92" stroke="#fff4c8" stroke-width="4" stroke-linecap="round"/>
+</g>
+</g>
+</svg>

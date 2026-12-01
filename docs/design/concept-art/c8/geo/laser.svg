@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 135" width="256" height="135">
+<g transform="translate(-0.61 -41.84) scale(0.9817)">
+<defs>
+
+</defs>
+<path d="M8 72 L52 72 L52 128 L24 128 L8 112 Z" fill="#167a42" />
+<rect x="8" y="72" width="44" height="12" rx="0" fill="#4cc47f" />
+<g transform="rotate(14 150 120)"><rect x="136" y="110" width="36" height="60" rx="4" fill="#167a42" /><rect x="136" y="110" width="12" height="60" rx="0" fill="#22a65c" /></g>
+<rect x="44" y="66" width="150" height="58" rx="6" fill="#22a65c" />
+<rect x="44" y="66" width="150" height="14" rx="6" fill="#4cc47f" />
+<rect x="44" y="108" width="150" height="16" rx="6" fill="#167a42" />
+<rect x="92" y="50" width="74" height="18" rx="0" fill="#d8cfb8" />
+<rect x="92" y="50" width="74" height="7" rx="0" fill="#f5f0e2" />
+<rect x="190" y="76" width="46" height="36" rx="0" fill="#d8cfb8" />
+<rect x="190" y="76" width="46" height="10" rx="0" fill="#f5f0e2" />
+<rect x="190" y="102" width="46" height="10" rx="0" fill="#b3a88d" />
+<circle cx="232" cy="94" r="22" fill="#ee4a3d" />
+<circle cx="232" cy="94" r="9" fill="#f5f0e2" />
+<circle cx="228" cy="90" r="3" fill="#fff" />
+<circle cx="108" cy="96" r="34" fill="#f5f0e2" />
+<circle cx="108" cy="96" r="34" fill="none" stroke="#d8cfb8" stroke-width="0"/>
+<circle cx="108" cy="96" r="22" fill="#ee4a3d" />
+<circle cx="108" cy="96" r="22" fill="none" />
+<circle cx="102" cy="90" r="6" fill="#ff9a8e" />
+<rect x="176" y="66" width="10" height="58" rx="0" fill="#167a42" />
+<rect x="52" y="70" width="22" height="5" rx="0" fill="#bdf0cf" />
+</g>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 253" width="256" height="253">
+<g transform="translate(-2.72 10.67) scale(0.9455)">
+<defs>
+  <ellipse id="bb" cx="112" cy="150" rx="94" ry="88"/>
+  <path id="bc" d="M150 62 L182 36 C188 32 196 34 200 40 L214 58 C218 64 216 72 210 76 L180 98 Z"/>
+  <path id="bf" d="M200 44 C206 32 210 24 220 20 C230 16 238 20 236 28" fill="none"/>
+  <path id="bs" d="M236 4 L242 18 L256 16 L246 28 L254 40 L240 36 L234 50 L230 36 L216 36 L226 26 L220 12 L232 18 Z"/>
+  <g id="ball"><use href="#bb"/><use href="#bc"/><use href="#bs"/></g>
+  <clipPath id="bcb"><use href="#bb"/></clipPath>
+  <clipPath id="bcc"><use href="#bc"/></clipPath>
+</defs>
+<g fill="#1c1410" stroke="#1c1410" stroke-width="14" stroke-linejoin="round">
+  <use href="#ball"/><use href="#ball" transform="translate(2.5 3)"/>
+</g>
+<use href="#bf" stroke="#1c1410" stroke-width="26" stroke-linecap="round"/>
+<!-- fuse rope -->
+<use href="#bf" stroke="#d9c193" stroke-width="12" stroke-linecap="round"/>
+<path d="M202 40 C207 30 211 26 219 23" fill="none" stroke="#f5e6c0" stroke-width="5" stroke-linecap="round"/>
+<g stroke="#1c1410" stroke-width="3.5" stroke-linecap="round"><path d="M203 46 L211 41"/><path d="M207 34 L215 32"/><path d="M216 23 L221 29"/><path d="M227 18 L229 25"/></g>
+<!-- brass cap -->
+<use href="#bc" fill="#e0a832"/>
+<g clip-path="url(#bcc)">
+  <path d="M140 60 L184 24 L196 36 L156 72 Z" fill="#f8d56a"/>
+  <path d="M176 104 L222 66 L230 80 L186 112 Z" fill="#a8701e"/>
+</g>
+<use href="#bc" fill="none" stroke="#1c1410" stroke-width="7" stroke-linejoin="round"/>
+<path d="M168 52 L192 82" stroke="#1c1410" stroke-width="6" stroke-linecap="round"/>
+<!-- spark -->
+<use href="#bs" fill="#f08a2a"/>
+<path d="M236 14 L240 24 L248 23 L242 30 L246 37 L238 34 L234 42 L232 34 L224 33 L230 28 L227 20 L234 23 Z" fill="#ffe27a"/>
+<!-- body -->
+<use href="#bb" fill="#44609a"/>
+<g clip-path="url(#bcb)">
+  <path d="M10 160 C10 96 56 58 116 58 C76 74 46 110 42 160 C40 196 54 222 74 240 L10 240 Z" fill="#7f9fd6"/>
+  <path d="M206 128 C210 196 166 236 112 240 L220 244 Z" fill="#2f4472"/>
+  <path d="M206 150 C200 200 160 232 112 236 C150 226 182 200 190 150 Z" fill="#2f4472"/>
+</g>
+<!-- glowing fissures: it will split -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#1c1410" stroke-width="13">
+    <path d="M160 80 L146 108 L162 128 L138 156 L152 184 L128 212 L134 236"/>
+    <path d="M146 108 L112 116 L96 98 L70 104"/>
+    <path d="M138 156 L104 164 L88 190 L60 196"/>
+  </g>
+  <g stroke="#f08a2a" stroke-width="7">
+    <path d="M160 80 L146 108 L162 128 L138 156 L152 184 L128 212 L134 236"/>
+    <path d="M146 108 L112 116 L96 98 L70 104"/>
+    <path d="M138 156 L104 164 L88 190 L60 196"/>
+  </g>
+  <g stroke="#ffe27a" stroke-width="3">
+    <path d="M158 84 L146 108 L160 128 L138 156 L150 184 L130 210"/>
+    <path d="M144 109 L112 116 L96 100"/>
+    <path d="M136 157 L104 164 L90 188"/>
+  </g>
+</g>
+<!-- big white shine -->
+<path d="M44 128 C50 104 66 88 86 82 C94 80 98 86 92 90 C76 100 64 114 58 134 C56 142 46 144 44 136 Z" fill="#ffffff"/>
+<circle cx="46" cy="156" r="6" fill="#ffffff"/>
+</g>
+</svg>
