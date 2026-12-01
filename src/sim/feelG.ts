@@ -109,7 +109,8 @@ export class FeelG {
     this.tick();
     if (this.capF === 1 && this.boost === 1) return 1;
     const r = this.c.rootOf(src);
-    if (r === this.capped) return this.capF;
+    // 12-01: noCut 이면 센 몸은 깎지 않고 (내가 키운 게 그대로), 나머지에 나눠 주기만
+    if (r === this.capped) return FEEL_G.noCut ? 1 : this.capF;
     if (this.boosted.has(r)) return this.boost;
     return 1;
   }
@@ -169,7 +170,7 @@ export class FeelG {
         best = v;
         top = r;
       }
-    const on = roots.length >= FEEL_G.capMinBodies && !!top && T > 0;
+    const on = FEEL_G.capOn && roots.length >= FEEL_G.capMinBodies && !!top && T > 0;
     const sh = on ? best / T : 0;
     if (on && sh > FEEL_G.cap && top !== this.capped) {
       // 새 1등부터 (옛 1등은 바로 1)
