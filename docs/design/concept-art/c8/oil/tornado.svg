@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 256" width="236" height="256">
+<defs>
+  <path id="cloud" d="M16 52 C8 38 20 26 36 30 C42 18 60 12 74 20 C84 8 104 8 114 18 C124 6 146 6 156 18 C168 10 188 14 192 28 C206 26 222 36 216 52 C212 64 196 72 170 74 C140 78 96 78 64 74 C36 70 20 64 16 52 Z"/>
+  <path id="fun" d="M30 60 L196 66 C214 76 206 100 178 104 C196 112 188 136 160 140 C176 146 168 168 144 172 C158 178 152 198 132 202 C140 208 136 220 124 224 C120 227 114 227 112 222 C98 220 92 210 98 206 C80 202 74 186 82 180 C62 176 54 158 64 150 C42 144 36 124 46 116 C26 108 22 88 34 82 C24 78 22 68 30 60 Z"/>
+  <path id="dust" d="M50 232 C44 222 56 212 70 216 C74 206 90 204 98 212 C104 204 120 204 126 212 C134 204 150 206 154 214 C164 208 180 212 180 224 C188 228 186 240 174 240 L62 240 C50 240 46 236 50 232 Z"/>
+  <path id="bolt" d="M174 86 L210 108 L196 113 L222 146 L184 122 L198 116 L166 96 Z"/>
+  <clipPath id="cf"><use href="#fun"/></clipPath>
+  <clipPath id="cl"><use href="#cloud"/></clipPath>
+  <clipPath id="cd"><use href="#dust"/></clipPath>
+  <filter id="pl" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="11"/>
+    <feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="bb" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.2 0.08" numOctaves="1" seed="4"/>
+    <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs>
+<!-- 바깥 외곽 -->
+<g fill="#763f24" stroke="#763f24" stroke-width="24" stroke-linejoin="round">
+  <use href="#fun"/>
+  <use href="#cloud"/>
+  <use href="#dust"/>
+  <use href="#bolt"/>
+</g>
+<!-- 깔때기: 왼쪽 밝음 · 가운데 바탕 · 오른쪽 차가운 그림자 -->
+<use href="#fun" fill="#b08453"/>
+<g clip-path="url(#cf)">
+  <g filter="url(#pl)">
+    <path d="M0 60 L92 70 L84 98 L96 102 L88 134 L98 138 L94 166 L104 170 L102 196 L110 200 L110 236 L0 236 Z" fill="#e8c184"/>
+    <path d="M0 60 L40 64 L34 84 L28 100 L48 116 L40 130 L64 150 L58 162 L82 180 L80 192 L98 206 L96 216 L0 236 Z" fill="#f6dca2"/>
+    <path d="M240 60 L142 72 L148 100 L134 108 L140 136 L126 142 L130 166 L120 174 L126 196 L118 204 L122 236 L240 236 Z" fill="#5f6680"/>
+    <path d="M240 60 L196 70 L204 96 L180 106 L188 130 L162 142 L168 164 L146 174 L150 196 L134 204 L132 236 L240 236 Z" fill="#3d4259"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path d="M32 74 Q70 90 112 94" stroke="#fff0c8" stroke-width="6"/>
+    <path d="M38 92 Q70 108 110 112" stroke="#fff0c8" stroke-width="5"/>
+    <path d="M50 126 Q78 142 108 146" stroke="#fff0c8" stroke-width="5"/>
+    <path d="M68 160 Q88 172 108 176" stroke="#fff0c8" stroke-width="4.5"/>
+    <path d="M86 190 Q98 198 112 202" stroke="#fff0c8" stroke-width="4"/>
+    <path d="M128 102 Q156 102 184 94" stroke="#2c3046" stroke-width="7"/>
+    <path d="M120 138 Q140 138 160 132" stroke="#2c3046" stroke-width="6"/>
+    <path d="M116 168 Q130 168 144 164" stroke="#2c3046" stroke-width="5"/>
+  </g>
+  <g filter="url(#bb)" fill="none" stroke-linecap="round">
+    <path d="M60 100 Q84 112 120 116" stroke="#c99a62" stroke-width="6"/>
+    <path d="M112 152 Q126 156 140 152" stroke="#7d7892" stroke-width="5"/>
+  </g>
+  <g fill="none" stroke="#3b2216" stroke-width="5" stroke-linecap="round">
+    <path d="M34 82 Q104 112 178 104"/>
+    <path d="M46 116 Q104 146 160 140"/>
+    <path d="M64 150 Q106 176 144 172"/>
+    <path d="M82 180 Q110 202 132 202"/>
+    <path d="M98 206 Q114 216 124 222"/>
+  </g>
+</g>
+<!-- 위 구름 -->
+<g clip-path="url(#cl)">
+  <g filter="url(#pl)">
+    <use href="#cloud" fill="#e8c184"/>
+    <use href="#cloud" transform="translate(9 10)" fill="#b08453"/>
+    <use href="#cloud" transform="translate(146 8)" fill="#5f6680"/>
+    <use href="#cloud" transform="translate(10 22)" fill="#8a6a50"/>
+    <use href="#cloud" transform="translate(176 20)" fill="#3d4259"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path d="M28 36 C38 28 50 26 60 28" stroke="#fff0c8" stroke-width="6"/>
+    <path d="M82 22 C92 16 104 16 112 22" stroke="#fff0c8" stroke-width="5"/>
+    <path d="M128 16 C136 12 146 12 152 18" stroke="#fff0c8" stroke-width="4"/>
+    <path d="M178 34 C190 32 202 36 208 44" stroke="#7a7f9c" stroke-width="4"/>
+  </g>
+</g>
+<use href="#cloud" fill="none" stroke="#3b2216" stroke-width="5"/>
+<!-- 땅에서 이는 흙먼지 -->
+<g clip-path="url(#cd)">
+  <g filter="url(#pl)">
+    <use href="#dust" fill="#e8c184"/>
+    <use href="#dust" transform="translate(5 7)" fill="#b08453"/>
+    <use href="#dust" transform="translate(34 10)" fill="#5f6680"/>
+    <use href="#dust" transform="translate(0 20)" fill="#3d4259"/>
+  </g>
+  <path d="M74 222 L84 218 L88 226 L78 230 Z M138 224 L148 220 L150 228 Z" fill="#4a3a36"/>
+</g>
+<use href="#dust" fill="none" stroke="#3b2216" stroke-width="5"/>
+<!-- 번개 -->
+<use href="#bolt" fill="#ffd23a" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<path d="M176 92 L202 108 L192 113 L212 138" fill="none" stroke="#fff8c8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

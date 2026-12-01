@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 0 256 244" width="256" height="244">
+<defs>
+  <path id="puff" d="M60 46 C52 36 60 24 74 26 C80 16 96 14 104 22 C112 12 130 14 136 24 C146 18 160 22 158 32 L148 38 C140 46 132 48 122 46 L70 50 C62 50 58 50 60 46 Z"/>
+  <path id="cab" d="M16 72 L60 64 L62 168 L18 174 Z"/>
+  <path id="roof" d="M4 66 L56 52 L80 58 L30 74 L30 82 L4 74 Z"/>
+  <path id="boil" d="M62 80 L186 58 L186 174 L62 154 Z"/>
+  <ellipse id="face" cx="186" cy="116" rx="44" ry="58"/>
+  <path id="stack" d="M136 30 L166 30 L160 44 L161 66 L141 66 L142 44 Z"/>
+  <path id="dome" d="M86 75 C86 58 116 52 118 69 Z"/>
+  <path id="lamp" d="M172 38 L206 34 L207 60 L174 62 Z"/>
+  <ellipse id="wa" cx="52" cy="190" rx="22" ry="30"/>
+  <ellipse id="wb" cx="102" cy="198" rx="24" ry="32"/>
+  <path id="plow" d="M140 166 L232 158 L234 180 L240 204 L196 230 L130 214 L142 190 Z"/>
+  <clipPath id="kb"><use href="#boil"/></clipPath>
+  <clipPath id="kp"><use href="#puff"/></clipPath>
+  <clipPath id="kf"><use href="#face"/></clipPath>
+  <clipPath id="kc"><use href="#cab"/></clipPath>
+  <filter id="pl" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7"/>
+    <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="bb" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.08 0.25" numOctaves="1" seed="3"/>
+    <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <radialGradient id="glow" cx=".42" cy=".4" r=".6">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset=".45" stop-color="#fff3b0"/>
+    <stop offset="1" stop-color="#ffc93a"/>
+  </radialGradient>
+</defs>
+<!-- 바깥 외곽 -->
+<g fill="#763f24" stroke="#763f24" stroke-width="24" stroke-linejoin="round">
+  <use href="#puff"/><use href="#cab"/><use href="#roof"/><use href="#boil"/><use href="#face"/>
+  <use href="#stack"/><use href="#dome"/><use href="#lamp"/><use href="#wa"/><use href="#wb"/><use href="#plow"/>
+</g>
+<!-- 김 -->
+<g clip-path="url(#kp)">
+  <g filter="url(#pl)">
+    <use href="#puff" fill="#fff8ec"/>
+    <use href="#puff" transform="translate(6 8)" fill="#d9d6d0"/>
+    <use href="#puff" transform="translate(4 18)" fill="#8d93a8"/>
+  </g>
+  <path d="M68 32 C74 26 82 24 88 26 M110 20 C116 16 124 16 130 20" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+</g>
+<use href="#puff" fill="none" stroke="#3b2216" stroke-width="5"/>
+<!-- 뒤 바퀴 -->
+<g stroke="#3b2216" stroke-width="5">
+  <use href="#wa" fill="#3a3e56"/>
+  <ellipse cx="51" cy="189" rx="16" ry="23" fill="#c23a2a" stroke-width="3"/>
+</g>
+<path d="M38 176 C42 168 48 166 54 166" fill="none" stroke="#ec6a3e" stroke-width="5" stroke-linecap="round"/>
+<path d="M33 180 C34 172 40 164 46 162" fill="none" stroke="#a3a7b8" stroke-width="3" stroke-linecap="round"/>
+<g stroke="#3b2216" stroke-width="3" stroke-linecap="round"><path d="M51 170 L51 208 M37 189 L65 189 M41 176 L61 202 M41 202 L61 176"/></g>
+<circle cx="51" cy="189" r="6" fill="#d0962e" stroke="#3b2216" stroke-width="3"/>
+<!-- 기관사 칸 -->
+<use href="#cab" fill="#4e8a64"/>
+<g clip-path="url(#kc)" filter="url(#pl)">
+  <path d="M10 70 L64 60 L64 82 L10 92 Z" fill="#93c27e"/>
+  <path d="M10 150 L64 144 L64 180 L10 180 Z" fill="#2f5a4a"/>
+  <path d="M16 72 L24 71 L26 172 L18 174 Z" fill="#d8eaa4"/>
+</g>
+<path d="M24 88 L50 83 L50 114 L24 118 Z" fill="url(#glow)" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<path d="M37 86 L37 116" stroke="#3b2216" stroke-width="3"/>
+<use href="#cab" fill="none" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<!-- 지붕 -->
+<use href="#roof" fill="#5d6380" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<path d="M8 66 L56 53 L76 58 L30 71 Z" fill="#a3a7b8"/>
+<path d="M12 66 L48 56 L44 60 L18 67 Z" fill="#e4e2d8"/>
+<path d="M30 74 L80 58" stroke="#3b2216" stroke-width="4"/>
+<!-- 보일러 -->
+<use href="#boil" fill="#4e8a64"/>
+<g clip-path="url(#kb)">
+  <g filter="url(#pl)">
+    <path d="M60 78 L190 56 L190 80 L60 100 Z" fill="#93c27e"/>
+    <path d="M60 80 L190 58 L190 66 L60 87 Z" fill="#d8eaa4"/>
+    <path d="M60 134 L190 150 L190 180 L60 160 Z" fill="#2f5a4a"/>
+  </g>
+  <g filter="url(#bb)" fill="none" stroke-linecap="round">
+    <path d="M70 112 L132 102" stroke="#6aa676" stroke-width="7"/>
+    <path d="M76 140 L130 146" stroke="#3c6c58" stroke-width="6"/>
+  </g>
+  <!-- 연기실 (쇠) -->
+  <path d="M146 60 L190 52 L190 180 L146 172 Z" fill="#5d6380"/>
+  <path d="M146 60 L190 52 L190 76 L146 82 Z" fill="#a3a7b8" filter="url(#pl)"/>
+  <path d="M146 150 L190 156 L190 180 L146 172 Z" fill="#3a3e56"/>
+  <!-- 놋쇠 띠 -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M96 73 C88 100 88 130 96 159" stroke="#3b2216" stroke-width="11"/>
+    <path d="M96 73 C88 100 88 130 96 159" stroke="#d0962e" stroke-width="6"/>
+    <path d="M95 76 C91 88 90 96 90 104" stroke="#fff0b0" stroke-width="3"/>
+    <path d="M126 68 C118 98 118 134 126 164" stroke="#3b2216" stroke-width="11"/>
+    <path d="M126 68 C118 98 118 134 126 164" stroke="#d0962e" stroke-width="6"/>
+    <path d="M125 71 C121 84 120 92 120 100" stroke="#fff0b0" stroke-width="3"/>
+    <path d="M147 62 C137 92 137 140 147 172" stroke="#3b2216" stroke-width="5"/>
+  </g>
+</g>
+<use href="#boil" fill="none" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<!-- 증기 돔 -->
+<use href="#dome" fill="#d0962e" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<path d="M91 72 C91 62 100 58 108 58 C100 62 96 66 96 73 Z" fill="#fff0b0"/>
+<path d="M108 58 C114 60 117 64 117 69 L110 70 C110 64 109 61 108 58 Z" fill="#8a5a1e"/>
+<!-- 붉은 받침틀 -->
+<path d="M60 152 L150 166 L150 178 L60 164 Z" fill="#c23a2a" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<path d="M62 154 L148 167 L148 171 L62 158 Z" fill="#ec6a3e"/>
+<!-- 앞 바퀴 -->
+<g stroke="#3b2216" stroke-width="5">
+  <use href="#wb" fill="#3a3e56"/>
+  <ellipse cx="101" cy="197" rx="18" ry="25" fill="#c23a2a" stroke-width="3"/>
+</g>
+<path d="M86 180 C90 174 96 172 102 172" fill="none" stroke="#ec6a3e" stroke-width="5" stroke-linecap="round"/>
+<path d="M82 186 C82 176 88 168 96 166" fill="none" stroke="#a3a7b8" stroke-width="3" stroke-linecap="round"/>
+<g stroke="#3b2216" stroke-width="3" stroke-linecap="round"><path d="M101 174 L101 220 M84 197 L118 197 M88 182 L114 212 M88 212 L114 182"/></g>
+<circle cx="101" cy="197" r="7" fill="#d0962e" stroke="#3b2216" stroke-width="3"/>
+<!-- 연결봉 -->
+<path d="M51 189 L101 197" stroke="#3b2216" stroke-width="11" stroke-linecap="round"/>
+<path d="M51 189 L101 197" stroke="#a3a7b8" stroke-width="5" stroke-linecap="round"/>
+<!-- 굴뚝 -->
+<use href="#stack" fill="#5d6380" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<path d="M137 31 L148 31 L147 44 L146 64 L142 64 L143 44 Z" fill="#a3a7b8"/>
+<path d="M156 44 L161 44 L161 64 L156 64 Z" fill="#3a3e56"/>
+<ellipse cx="151" cy="30" rx="16" ry="5" fill="#24263a" stroke="#3b2216" stroke-width="4"/>
+<path d="M136 34 L166 34" stroke="#d0962e" stroke-width="4"/>
+<!-- 앞면 (연기실 문) -->
+<use href="#face" fill="#d0962e"/>
+<g clip-path="url(#kf)">
+  <path d="M130 60 L190 52 L176 84 L150 110 L140 160 L128 160 Z" fill="#f2c35a" filter="url(#pl)"/>
+  <path d="M232 110 L220 160 L190 180 L232 180 Z" fill="#8a5a1e" filter="url(#pl)"/>
+  <ellipse cx="190" cy="118" rx="36" ry="48" fill="#5d6380" stroke="#3b2216" stroke-width="5"/>
+  <path d="M156 110 C158 86 172 72 188 70 C178 82 172 96 170 118 Z" fill="#a3a7b8" filter="url(#pl)"/>
+  <path d="M224 112 C222 140 212 160 196 166 C206 150 212 134 214 112 Z" fill="#3a3e56" filter="url(#pl)"/>
+  <g stroke-linecap="round">
+    <path d="M158 100 L198 98" stroke="#2b2d40" stroke-width="8"/>
+    <path d="M158 97 L196 95" stroke="#c4c6d0" stroke-width="3"/>
+    <path d="M158 138 L198 138" stroke="#2b2d40" stroke-width="8"/>
+    <path d="M158 135 L196 135" stroke="#c4c6d0" stroke-width="3"/>
+  </g>
+  <circle cx="193" cy="118" r="8" fill="#d0962e" stroke="#3b2216" stroke-width="4"/>
+  <circle cx="191" cy="116" r="3" fill="#fff0b0"/>
+</g>
+<use href="#face" fill="none" stroke="#3b2216" stroke-width="5"/>
+<path d="M150 90 C154 76 164 66 176 62" fill="none" stroke="#fff0b0" stroke-width="4" stroke-linecap="round"/>
+<!-- 앞 등 -->
+<use href="#lamp" fill="#d0962e" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<path d="M174 40 L205 36 L205 41 L174 45 Z" fill="#f2c35a"/>
+<circle cx="190" cy="50" r="9" fill="url(#glow)" stroke="#3b2216" stroke-width="4"/>
+<!-- 완충 보 · 배장기 -->
+<path d="M140 166 L232 158 L234 180 L140 190 Z" fill="#c23a2a" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<path d="M142 168 L230 160 L231 166 L142 174 Z" fill="#ec6a3e"/>
+<path d="M142 190 L188 186 L196 230 L130 214 Z" fill="#ec6a3e" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<path d="M188 186 L234 180 L240 204 L196 230 Z" fill="#8a2a2a" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<path d="M146 192 L170 190 L150 206 Z" fill="#ffb07a"/>
+<g stroke="#3b2216" stroke-width="4" stroke-linecap="round">
+  <path d="M156 189 L148 216 M172 188 L170 224 M206 184 L208 222 M222 182 L224 212"/>
+</g>
+</svg>

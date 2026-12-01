@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24.5 -54.5 328 280.5" width="328" height="280">
+<defs>
+  <path id="cr-tail" d="M78 114 L14 124 C4 128 -2 138 0 150 L18 152 L6 168 C16 172 30 170 42 164 L88 150 Z"/>
+  <path id="cr-legB" d="M116 160 L138 160 L136 182 L152 190 C158 194 156 199 150 199 L102 199 C95 199 95 191 102 190 L116 184 Z"/>
+  <path id="cr-body" d="M56 106 C70 82 104 68 142 68 C160 66 170 58 176 46 C182 32 198 24 216 28 C226 30 232 36 234 44 L236 70 C234 78 230 84 224 88 L230 102 L215 98 L216 114 L203 106 C207 120 207 136 199 148 C189 164 168 174 144 174 C118 174 94 168 78 156 C62 146 52 128 56 106 Z"/>
+  <path id="cr-beak" d="M220 32 C240 32 260 44 276 64 C278 70 274 74 268 74 L240 76 C252 78 262 80 268 82 C258 90 240 92 222 90 Z"/>
+  <path id="cr-wing" d="M188 84 C198 104 194 126 178 140 C156 156 126 160 100 158 L64 152 L28 140 L58 132 L36 118 L72 114 C102 94 146 82 188 84 Z"/>
+  <path id="cr-legF" d="M152 160 L174 160 L172 182 L196 186 C204 188 204 198 196 198 L146 198 C138 198 138 190 146 188 L154 184 Z"/>
+  <circle id="cr-bomb" cx="110" cy="54" r="40"/>
+  <path id="cr-cap" d="M110 22 L128 4 L144 18 L128 34 Z"/>
+  <path id="cr-fuse" d="M132 8 C136 -4 146 -12 158 -14 L162 -2 C154 0 148 6 144 16 Z"/>
+  <path id="cr-spark" d="M162 -44 L170 -22 L192 -30 L180 -12 L200 0 L176 2 L168 24 L160 4 L138 2 L154 -12 L144 -32 L162 -22 Z"/>
+  <g id="cr-sil"><use href="#cr-tail"/><use href="#cr-legB"/><use href="#cr-body"/><use href="#cr-beak"/><use href="#cr-legF"/><use href="#cr-bomb"/><use href="#cr-cap"/><use href="#cr-fuse"/></g>
+  <clipPath id="cr-cBody"><use href="#cr-body"/></clipPath>
+  <clipPath id="cr-cWing"><use href="#cr-wing"/></clipPath>
+  <clipPath id="cr-cBomb"><use href="#cr-bomb"/></clipPath>
+  <clipPath id="cr-cBeak"><use href="#cr-beak"/></clipPath>
+  <clipPath id="cr-cTail"><use href="#cr-tail"/></clipPath>
+  <radialGradient id="cr-glow" cx="0.5" cy="0.55" r="0.55">
+    <stop offset="0" stop-color="#fffbe0"/>
+    <stop offset="0.4" stop-color="#ffd24a"/>
+    <stop offset="1" stop-color="#f26a2c"/>
+  </radialGradient>
+</defs>
+
+<!-- paper rim + brush outline (heavier bottom-right) -->
+<g fill="#f4e8c8" stroke="#f4e8c8" stroke-width="36" stroke-linejoin="round">
+  <use href="#cr-sil"/><use href="#cr-sil" transform="translate(3 3)"/>
+</g>
+<g fill="#1b1a2d" stroke="#1b1a2d" stroke-width="20" stroke-linejoin="round">
+  <use href="#cr-sil"/><use href="#cr-sil" transform="translate(3 3)"/>
+</g>
+
+<!-- tail -->
+<use href="#cr-tail" fill="#2f3352"/>
+<g clip-path="url(#cr-cTail)">
+  <path d="M90 112 L10 120 L-6 146 L40 136 L90 126 Z" fill="#56608f"/>
+  <path d="M90 150 L44 166 L0 176 L20 158 L80 142 Z" fill="#1c1e33"/>
+</g>
+<g fill="#1b1a2d">
+  <path d="M80 128 C60 134 40 142 20 152 C38 138 58 130 80 124 Z"/>
+  <path d="M84 140 C64 148 46 156 30 166 C44 152 62 142 84 136 Z"/>
+</g>
+
+<!-- far leg -->
+<use href="#cr-legB" fill="#1c1e33"/>
+<path d="M116 160 L125 160 L124 186 L116 186 Z" fill="#2f3352"/>
+
+<!-- body -->
+<use href="#cr-body" fill="#2f3352"/>
+<g clip-path="url(#cr-cBody)">
+  <path d="M40 10 L250 10 L250 54 C230 42 210 40 194 52 C180 66 162 80 138 82 C104 84 76 98 48 132 Z" fill="#56608f"/>
+  <path d="M184 34 C194 28 206 28 214 32 C204 34 194 40 188 48 Z" fill="#8f9ccc"/>
+  <path d="M40 150 C90 168 150 172 212 122 L250 122 L250 200 L40 200 Z" fill="#1c1e33"/>
+  <!-- shaggy hackles -->
+  <path d="M224 88 L230 102 L215 98 L216 114 L203 106 L206 92 Z" fill="#1c1e33"/>
+  <!-- kumadori sweep -->
+  <path d="M236 48 C224 40 206 40 194 50 C190 56 188 62 190 70 C196 60 208 56 220 58 C228 58 234 54 236 48 Z" fill="#df4128"/>
+</g>
+<!-- rope bandolier over the shoulder -->
+<path d="M150 76 C170 84 188 100 200 124 L190 132 C180 110 166 96 146 88 Z" fill="#f4e8c8" stroke="#1b1a2d" stroke-width="5" stroke-linejoin="round"/>
+<g stroke="#1b1a2d" stroke-width="4" stroke-linecap="round"><path d="M160 82 L156 92"/><path d="M172 90 L166 99"/><path d="M182 100 L175 108"/><path d="M191 112 L183 118"/></g>
+<!-- eye -->
+<circle cx="214" cy="54" r="10" fill="#ffc43d" stroke="#1b1a2d" stroke-width="5"/>
+<circle cx="216" cy="54" r="4.5" fill="#1b1a2d"/>
+<circle cx="211" cy="51" r="2.4" fill="#fffbef"/>
+
+<!-- beak -->
+<use href="#cr-beak" fill="#2f3352"/>
+<g clip-path="url(#cr-cBeak)">
+  <path d="M218 28 C240 28 262 42 278 62 L218 54 Z" fill="#6c78ab"/>
+  <path d="M226 35 C240 36 252 42 262 52 C250 46 238 42 226 42 Z" fill="#b8c3ee"/>
+  <path d="M218 76 L280 72 L280 96 L218 96 Z" fill="#1c1e33"/>
+</g>
+<path d="M226 74 C242 74 256 74 270 72" fill="none" stroke="#1b1a2d" stroke-width="6" stroke-linecap="round"/>
+<use href="#cr-beak" fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linejoin="round"/>
+
+<!-- wing: scale coverts (seigaiha rows) + primaries -->
+<use href="#cr-wing" fill="#2f3352"/>
+<g clip-path="url(#cr-cWing)">
+  <path d="M20 150 L110 148 L184 120 L204 166 L20 176 Z" fill="#1c1e33"/>
+  <g fill="#56608f" stroke="#1b1a2d" stroke-width="5">
+    <path d="M154 86 C152 106 172 112 182 98 C186 92 186 88 184 86 Z"/>
+    <path d="M126 90 C124 110 148 116 156 100 L154 86 Z"/>
+    <path d="M98 98 C96 118 120 122 128 106 L126 90 Z"/>
+    <path d="M144 110 C142 128 164 132 172 116 C176 110 174 104 170 102 Z"/>
+    <path d="M116 114 C114 132 138 136 146 120 L144 110 Z"/>
+    <path d="M88 120 C86 138 110 140 118 124 L116 114 Z"/>
+  </g>
+  <g fill="#8f9ccc">
+    <path d="M158 90 C160 98 168 100 176 96 C170 95 162 94 158 90 Z"/>
+    <path d="M130 94 C132 102 140 104 148 100 C142 99 134 98 130 94 Z"/>
+    <path d="M102 102 C104 110 112 112 120 108 C114 107 106 106 102 102 Z"/>
+  </g>
+</g>
+<g fill="#1b1a2d">
+  <path d="M104 142 C88 146 74 150 60 152 C74 146 88 142 104 138 Z"/>
+  <path d="M86 128 C76 130 66 132 56 132 C66 128 76 126 86 124 Z"/>
+</g>
+<use href="#cr-wing" fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linejoin="round"/>
+
+<!-- near leg + talons -->
+<use href="#cr-legF" fill="#2f3352"/>
+<path d="M152 160 L162 160 L161 186 L152 186 Z" fill="#56608f"/>
+<path d="M140 190 L198 190 C202 194 200 198 196 198 L144 198 C140 198 138 194 140 190 Z" fill="#1c1e33"/>
+<g fill="#f4e8c8" stroke="#1b1a2d" stroke-width="3.5" stroke-linejoin="round">
+  <path d="M198 189 L210 196 L198 200 Z"/><path d="M138 192 L128 197 L139 200 Z"/><path d="M100 192 L90 197 L101 200 Z"/>
+</g>
+<use href="#cr-legF" fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linejoin="round"/>
+
+<!-- bomb -->
+<use href="#cr-bomb" fill="#df4128"/>
+<g clip-path="url(#cr-cBomb)">
+  <path d="M60 64 C80 94 124 104 160 74 L160 110 L60 110 Z" fill="#9e2418"/>
+  <path d="M80 26 C92 18 108 18 118 24 C102 28 90 38 84 52 C76 46 76 34 80 26 Z" fill="#f6784c"/>
+  <circle cx="92" cy="34" r="5.5" fill="#ffe0c0"/>
+  <!-- cream cloud-scroll crest -->
+  <path d="M96 76 C84 72 82 58 92 52 C102 46 114 52 112 62 C110 70 100 70 100 64 C100 60 104 58 106 61" fill="none" stroke="#f4e8c8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M112 76 C124 80 134 74 136 64" fill="none" stroke="#f4e8c8" stroke-width="7" stroke-linecap="round"/>
+</g>
+<use href="#cr-bomb" fill="none" stroke="#1b1a2d" stroke-width="7"/>
+<!-- iron cap, fuse, spark -->
+<use href="#cr-cap" fill="#2f3352" stroke="#1b1a2d" stroke-width="6" stroke-linejoin="round"/>
+<path d="M114 22 L128 8 L134 14 L120 28 Z" fill="#8b98cc"/>
+<use href="#cr-fuse" fill="#c9b994"/><path d="M136 6 C140 -2 146 -8 154 -10" fill="none" stroke="#f4e8c8" stroke-width="3" stroke-linecap="round"/>
+<use href="#cr-spark" fill="url(#cr-glow)" stroke="#1b1a2d" stroke-width="5" stroke-linejoin="round"/>
+<path d="M166 -18 L170 -8 L180 -8 L172 -1 L176 9 L167 3 L158 9 L161 -1 L153 -8 L163 -8 Z" fill="#fffbe0"/>
+</svg>

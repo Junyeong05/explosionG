@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -15 323.5 232" width="324" height="232">
+<defs>
+  <path id="tu-horn" d="M-13 10 L-13 -22 C-13 -34 13 -34 13 -22 L13 10 Z"/>
+  <path id="tu-tail" d="M36 128 L0 148 L38 152 Z"/>
+  <path id="tu-legH2" d="M88 136 C102 132 116 138 116 150 L116 174 C120 178 120 186 114 188 L86 188 C80 188 80 180 84 176 L84 156 Z"/>
+  <path id="tu-legF2" d="M150 136 C164 132 178 138 180 150 L186 172 C190 176 190 186 184 188 L154 188 C148 188 148 180 152 176 L148 156 Z"/>
+  <path id="tu-head" d="M200 100 C210 82 232 72 252 76 C266 80 274 92 272 104 C271 112 268 118 262 120 L256 116 C254 124 248 130 238 132 L224 132 C212 132 204 126 198 120 Z"/>
+  <path id="tu-legH" d="M42 130 C58 122 80 128 84 144 L84 170 C90 174 90 186 82 190 L42 190 C34 190 34 180 40 176 L38 152 Z"/>
+  <path id="tu-legF" d="M176 128 C192 120 214 126 218 140 L228 168 C236 172 238 184 230 190 L194 190 C186 190 186 180 192 176 L186 152 Z"/>
+  <path id="tu-shell" d="M30 130 C32 78 74 38 128 36 C182 34 222 76 226 130 Z"/>
+  <path id="tu-rim" d="M16 126 L240 126 C242 138 238 148 228 151 L28 151 C18 148 14 138 16 126 Z"/>
+  <g id="tu-horns"><use href="#tu-horn" transform="translate(128 40)"/><use href="#tu-horn" transform="translate(72 62) rotate(-44)"/><use href="#tu-horn" transform="translate(184 62) rotate(44)"/></g>
+  <g id="tu-sil"><use href="#tu-tail"/><use href="#tu-legH2"/><use href="#tu-legF2"/><use href="#tu-head"/><use href="#tu-legH"/><use href="#tu-legF"/><use href="#tu-shell"/><use href="#tu-rim"/><use href="#tu-horns"/></g>
+  <clipPath id="tu-cShell"><use href="#tu-shell"/></clipPath>
+  <clipPath id="tu-cRim"><use href="#tu-rim"/></clipPath>
+  <clipPath id="tu-cHead"><use href="#tu-head"/></clipPath>
+  <clipPath id="tu-cLegF"><use href="#tu-legF"/></clipPath>
+  <clipPath id="tu-cLegH"><use href="#tu-legH"/></clipPath>
+  <g id="tu-hornCol">
+    <use href="#tu-horn" fill="#2f3352"/>
+    <path d="M-13 -10 L-4 -10 L-4 10 L-13 10 Z" fill="#56608f"/>
+    <path d="M6 -10 L13 -10 L13 10 L6 10 Z" fill="#1c1e33"/>
+    <path d="M-13 -22 C-13 -34 13 -34 13 -22 L13 -12 L-13 -12 Z" fill="#ffc43d"/>
+    <path d="M4 -12 L13 -12 L13 -22 C13 -26 11 -29 8 -31 Z" fill="#d98a1c"/>
+    <path d="M-8 -21 C-8 -27 -3 -30 1 -30 L-3 -16 L-8 -16 Z" fill="#fff2b8"/>
+    <path d="M-13 -12 L13 -12" stroke="#1b1a2d" stroke-width="4"/>
+    <use href="#tu-horn" fill="none" stroke="#1b1a2d" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+</defs>
+
+<!-- paper rim + brush outline (heavier bottom-right) -->
+<g fill="#f4e8c8" stroke="#f4e8c8" stroke-width="36" stroke-linejoin="round">
+  <use href="#tu-sil"/><use href="#tu-sil" transform="translate(3 3)"/>
+</g>
+<g fill="#1b1a2d" stroke="#1b1a2d" stroke-width="20" stroke-linejoin="round">
+  <use href="#tu-sil"/><use href="#tu-sil" transform="translate(3 3)"/>
+</g>
+
+<!-- far legs + tail -->
+<use href="#tu-tail" fill="#2c6656"/>
+<use href="#tu-legH2" fill="#2c6656"/>
+<use href="#tu-legF2" fill="#2c6656"/>
+<path d="M84 178 L118 178 C120 184 118 188 114 188 L86 188 C80 188 80 182 84 178 Z" fill="#1d4a40"/>
+<path d="M150 178 L188 178 C190 184 188 188 184 188 L154 188 C148 188 148 182 150 178 Z" fill="#1d4a40"/>
+
+<!-- head: snapping beak, heavy brow -->
+<use href="#tu-head" fill="#4f9b78"/>
+<g clip-path="url(#tu-cHead)">
+  <path d="M196 70 L280 70 L280 96 C262 88 240 90 222 100 L196 112 Z" fill="#86c9a0"/>
+  <path d="M214 82 C226 76 240 74 252 76 C242 80 230 84 220 90 Z" fill="#c8ecd0"/>
+  <path d="M196 124 C222 124 246 120 280 108 L280 140 L196 140 Z" fill="#2c6656"/>
+  <!-- scale plates -->
+  <g fill="none" stroke="#2c6656" stroke-width="4" stroke-linecap="round"><path d="M210 104 C214 110 220 112 226 110"/><path d="M212 118 C218 122 224 122 230 120"/></g>
+</g>
+<path d="M272 106 C262 110 250 112 238 112" fill="none" stroke="#1b1a2d" stroke-width="6" stroke-linecap="round"/>
+<path d="M234 94 C240 86 252 86 258 94 C252 100 240 100 234 94 Z" fill="#1b1a2d"/>
+<circle cx="248" cy="93" r="3.5" fill="#ffc43d"/>
+<path d="M228 88 C236 78 252 76 262 84 C252 82 240 84 230 92 Z" fill="#df4128"/>
+<use href="#tu-head" fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linejoin="round"/>
+
+<!-- near legs -->
+<use href="#tu-legH" fill="#4f9b78"/>
+<g clip-path="url(#tu-cLegH)">
+  <path d="M30 120 L60 120 L58 180 L30 180 Z" fill="#86c9a0"/>
+  <path d="M72 132 L92 132 L92 180 L70 180 Z" fill="#2c6656"/>
+  <path d="M30 176 L92 176 L92 194 L30 194 Z" fill="#1d4a40"/>
+  <g fill="none" stroke="#2c6656" stroke-width="4" stroke-linecap="round"><path d="M46 150 C52 154 60 154 66 150"/><path d="M46 164 C52 168 60 168 66 164"/></g>
+</g>
+<use href="#tu-legH" fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linejoin="round"/>
+<use href="#tu-legF" fill="#4f9b78"/>
+<g clip-path="url(#tu-cLegF)">
+  <path d="M170 120 L198 120 C196 140 198 160 206 178 L170 178 Z" fill="#86c9a0"/>
+  <path d="M210 132 L240 132 L240 180 L218 180 Z" fill="#2c6656"/>
+  <path d="M180 176 L240 176 L240 194 L180 194 Z" fill="#1d4a40"/>
+  <g fill="none" stroke="#2c6656" stroke-width="4" stroke-linecap="round"><path d="M196 150 C202 154 210 154 216 150"/><path d="M200 164 C206 168 214 168 220 164"/></g>
+</g>
+<use href="#tu-legF" fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linejoin="round"/>
+<g fill="#f4e8c8" stroke="#1b1a2d" stroke-width="3.5" stroke-linejoin="round">
+  <path d="M230 182 L242 188 L229 193 Z"/><path d="M84 182 L95 188 L82 193 Z"/>
+</g>
+
+
+<!-- shell: vermilion lacquer, kikko scutes bevelled from the top-left -->
+<use href="#tu-shell" fill="#d9432b"/>
+<g clip-path="url(#tu-cShell)">
+  <!-- outer ring: lit left, shaded right -->
+  <path d="M20 132 C22 80 66 40 128 38 L128 62 L102 62 L86 92 L40 92 L40 132 Z" fill="#f27a4c"/>
+  <path d="M236 132 C232 92 210 62 176 46 L154 62 L170 92 L214 92 L214 132 Z" fill="#9e2418"/>
+  <!-- centre hexagon -->
+  <path d="M102 62 L154 62 L170 92 L154 122 L102 122 L86 92 Z" fill="#d9432b"/>
+  <path d="M102 62 L154 62 L148 72 L108 72 L96 92 L86 92 Z" fill="#ffb08a"/>
+  <path d="M170 92 L154 122 L102 122 L108 112 L148 112 L160 92 Z" fill="#9e2418"/>
+  <!-- left / right costal plates -->
+  <path d="M40 92 L86 92 L102 122 L96 130 L38 130 Z" fill="#e85a36"/>
+  <path d="M40 92 L86 92 L82 100 L46 100 L46 130 L38 130 Z" fill="#ffb08a"/>
+  <path d="M170 92 L214 92 L218 130 L160 130 L154 122 Z" fill="#b5301f"/>
+  <!-- glint -->
+  <path d="M56 74 C64 64 76 56 88 52 C80 62 72 70 66 82 Z" fill="#ffe0c8"/>
+</g>
+<g fill="none" stroke="#1b1a2d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M102 62 L154 62 L170 92 L154 122 L102 122 L86 92 Z"/>
+  <path d="M86 92 L36 92"/><path d="M170 92 L220 92"/>
+  <path d="M102 62 L86 44"/><path d="M154 62 L170 44"/>
+  <path d="M102 122 L94 130"/><path d="M154 122 L162 130"/>
+</g>
+<use href="#tu-shell" fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linejoin="round"/>
+<!-- detonator horns -->
+<use href="#tu-hornCol" transform="translate(128 40)"/>
+<use href="#tu-hornCol" transform="translate(72 62) rotate(-44)"/>
+<use href="#tu-hornCol" transform="translate(184 62) rotate(44)"/>
+
+<!-- rim band: seigaiha -->
+<use href="#tu-rim" fill="#f4e8c8"/>
+<g clip-path="url(#tu-cRim)">
+  <g fill="#f4e8c8" stroke="#a8261a" stroke-width="4">
+    <circle cx="14" cy="152" r="17"/><circle cx="14" cy="152" r="9"/>
+    <circle cx="48" cy="152" r="17"/><circle cx="48" cy="152" r="9"/>
+    <circle cx="82" cy="152" r="17"/><circle cx="82" cy="152" r="9"/>
+    <circle cx="116" cy="152" r="17"/><circle cx="116" cy="152" r="9"/>
+    <circle cx="150" cy="152" r="17"/><circle cx="150" cy="152" r="9"/>
+    <circle cx="184" cy="152" r="17"/><circle cx="184" cy="152" r="9"/>
+    <circle cx="218" cy="152" r="17"/><circle cx="218" cy="152" r="9"/>
+    <circle cx="252" cy="152" r="17"/><circle cx="252" cy="152" r="9"/>
+  </g>
+  <path d="M0 126 L260 126 L260 131 L0 131 Z" fill="#fffaf0"/>
+  <path d="M150 126 L260 126 L260 160 L150 160 Z" fill="#9e7a50" opacity="0.28"/>
+</g>
+<use href="#tu-rim" fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linejoin="round"/>
+</svg>

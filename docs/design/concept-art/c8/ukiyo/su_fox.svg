@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -50 319 273" width="319" height="273">
+<defs>
+  <path id="fx-tail" d="M90 112 C66 122 36 118 16 100 C2 86 -4 66 2 48 C6 34 2 18 -10 4 C-14 -6 -12 -18 -2 -26 C-4 -16 0 -8 8 -4 C18 0 24 8 26 18 C32 6 42 -2 56 -6 C52 6 50 18 50 30 C50 48 56 66 70 80 C78 86 86 90 94 90 Z"/>
+  <path id="fx-earB" d="M174 64 C172 46 174 30 180 16 C190 28 196 42 196 58 Z"/>
+  <path id="fx-legF2" d="M148 120 C158 110 176 112 181 124 L193 160 C197 168 203 174 209 178 C215 184 213 194 205 194 L185 194 C179 194 177 188 181 184 L172 172 C162 158 152 140 148 120 Z"/>
+  <path id="fx-legH2" d="M82 112 C92 94 120 96 130 112 C136 126 130 140 116 148 L94 164 L72 184 C68 191 62 196 54 196 L40 196 C34 196 33 188 40 184 L58 166 L74 150 C72 136 76 122 82 112 Z"/>
+  <path id="fx-body" d="M80 94 C104 80 140 80 164 84 C172 80 178 72 182 62 C190 48 206 42 222 48 C232 54 238 64 242 70 L254 80 C258 86 254 94 246 94 L230 98 C224 106 214 112 204 112 L210 124 L196 120 L198 134 L186 128 C186 138 182 148 174 152 C158 152 140 144 124 140 C110 138 98 140 88 138 C70 132 64 108 80 94 Z"/>
+  <path id="fx-earF" d="M186 60 C184 42 188 24 196 8 C208 22 214 38 214 54 Z"/>
+  <path id="fx-legF" d="M160 116 C170 106 188 108 193 120 L215 160 C221 168 229 174 237 178 C244 184 242 194 233 194 L212 194 C205 194 203 187 207 183 L195 172 C182 158 168 140 160 116 Z"/>
+  <path id="fx-legH" d="M66 112 C74 90 108 88 121 106 C130 121 124 140 108 149 L82 161 L54 183 C49 191 43 196 34 196 L19 196 C12 196 11 187 19 183 L41 163 L58 147 C54 134 58 121 66 112 Z"/>
+  <g id="fx-sil"><use href="#fx-tail"/><use href="#fx-earB"/><use href="#fx-legF2"/><use href="#fx-legH2"/><use href="#fx-body"/><use href="#fx-earF"/><use href="#fx-legF"/><use href="#fx-legH"/></g>
+  <clipPath id="fx-cTail"><use href="#fx-tail"/></clipPath>
+  <clipPath id="fx-cBody"><use href="#fx-body"/></clipPath>
+  <clipPath id="fx-cLegF"><use href="#fx-legF"/></clipPath>
+  <clipPath id="fx-cLegH"><use href="#fx-legH"/></clipPath>
+  <clipPath id="fx-cEar"><use href="#fx-earF"/></clipPath>
+  <linearGradient id="fx-fire" x1="0.6" y1="1" x2="0.3" y2="0">
+    <stop offset="0" stop-color="#d63a24"/>
+    <stop offset="0.45" stop-color="#f26a2c"/>
+    <stop offset="1" stop-color="#ffc23c"/>
+  </linearGradient>
+</defs>
+
+<!-- paper rim + brush outline (heavier bottom-right) -->
+<g fill="#f4e8c8" stroke="#f4e8c8" stroke-width="36" stroke-linejoin="round">
+  <use href="#fx-sil"/><use href="#fx-sil" transform="translate(3 3)"/>
+</g>
+<g fill="#1b1a2d" stroke="#1b1a2d" stroke-width="20" stroke-linejoin="round">
+  <use href="#fx-sil"/><use href="#fx-sil" transform="translate(3 3)"/>
+</g>
+
+<!-- tail: white fur root, kaen fire tip -->
+<use href="#fx-tail" fill="#eee3c8"/>
+<g clip-path="url(#fx-cTail)">
+  <path d="M-20 30 C10 44 30 62 52 70 C62 80 78 88 98 90 L98 56 L-20 56 Z" fill="#fffaf0"/>
+  <path d="M98 114 C70 108 48 100 32 92 C18 84 8 74 0 60 L-20 60 L-20 130 L98 130 Z" fill="#c4b18c"/>
+  <path d="M-30 -40 L90 -40 L90 40 C76 42 68 50 62 60 C58 50 50 48 44 58 C42 48 34 44 26 56 C24 46 16 42 6 50 L-30 50 Z" fill="url(#fx-fire)"/>
+  <path d="M6 32 C0 20 -4 6 -4 -10 C6 -2 14 8 16 20 C18 30 12 38 6 32 Z" fill="#ffe27a"/>
+  <path d="M34 24 C38 14 44 6 52 0 C48 12 46 22 42 30 Z" fill="#ffe27a"/>
+  <path d="M4 18 C2 10 2 2 2 -4 C8 2 10 10 10 18 Z" fill="#fffbe0"/>
+  <path d="M30 86 C20 78 22 64 34 62 C44 62 46 74 38 76 C34 77 32 72 35 70" fill="none" stroke="#df4128" stroke-width="7" stroke-linecap="round"/>
+</g>
+<path d="M62 60 C58 50 50 48 44 58 C42 48 34 44 26 56 C24 46 16 42 6 50 L5 43 C14 36 22 38 26 46 C32 36 40 38 43 48 C48 40 58 42 64 54 Z" fill="#1b1a2d"/>
+<path d="M44 100 C56 104 66 106 78 104 C68 110 54 108 44 100 Z" fill="#1b1a2d"/>
+
+<!-- far ear + far legs (shade) -->
+<use href="#fx-earB" fill="#a8261a"/>
+<use href="#fx-legF2" fill="#a08a66"/>
+<use href="#fx-legH2" fill="#a08a66"/>
+<path d="M180 182 L212 182 C215 190 212 194 205 194 L185 194 C179 194 176 188 180 182 Z" fill="#7f6a4c"/>
+<path d="M36 184 L64 184 L58 192 C56 195 54 196 50 196 L40 196 C34 196 32 190 36 184 Z" fill="#7f6a4c"/>
+
+<!-- body -->
+<use href="#fx-body" fill="#eee3c8"/>
+<g clip-path="url(#fx-cBody)">
+  <path d="M60 40 L262 40 L262 76 L244 72 C232 62 216 56 202 58 C190 64 182 78 170 88 C140 92 106 92 74 108 Z" fill="#fffaf0"/>
+  <path d="M60 124 C96 132 136 138 172 132 C184 126 190 118 196 110 L232 100 L262 100 L262 170 L60 170 Z" fill="#c4b18c"/>
+  <path d="M226 100 L256 92 L256 104 L222 110 Z" fill="#c4b18c"/>
+  <!-- red back stripe, cloud lobes -->
+  <path d="M74 96 C100 82 136 80 162 82 C172 78 178 68 184 58 L198 62 C192 76 184 88 170 96 C162 104 152 104 148 98 C142 106 130 106 126 98 C120 106 108 106 104 100 C98 108 86 108 80 104 Z" fill="#df4128"/>
+  <path d="M76 94 C100 84 134 82 160 84 C168 80 174 72 180 62 L186 64 C180 76 172 86 162 88 C132 90 102 92 76 102 Z" fill="#f47a4a"/>
+  <!-- kumadori sweep from the eye -->
+  <path d="M240 70 C224 60 204 58 190 68 C186 74 184 82 188 90 C194 80 204 76 216 78 C228 78 236 76 240 70 Z" fill="#df4128"/>
+  <path d="M222 50 C214 54 210 60 210 66 C214 60 220 58 226 58 Z" fill="#df4128"/>
+</g>
+<g fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M170 96 C162 104 152 104 148 98 C142 106 130 106 126 98 C120 106 108 106 104 100 C98 108 86 108 80 104"/>
+</g>
+<!-- brush fur lines on the chest ruff -->
+<path d="M190 112 C186 122 184 132 186 140 C180 132 180 120 190 112 Z" fill="#1b1a2d"/>
+<path d="M178 122 C174 130 174 138 176 146 C170 138 170 128 178 122 Z" fill="#1b1a2d"/>
+<!-- mouth: brush line + fang -->
+<path d="M248 94 C238 97 228 99 218 103 C211 105 205 105 199 103 C207 100 213 98 219 96 C230 92 240 92 248 94 Z" fill="#1b1a2d"/>
+<path d="M225 99 L233 98 L229 110 Z" fill="#fffaf0" stroke="#1b1a2d" stroke-width="3" stroke-linejoin="round"/>
+<!-- eye + nose -->
+<path d="M196 76 C203 67 214 66 223 72 C216 81 205 82 196 76 Z" fill="#1b1a2d"/>
+<path d="M204 74 C208 71 214 71 218 72 C214 77 209 77 204 74 Z" fill="#ffc43d"/>
+<path d="M244 80 L256 84 C259 90 254 96 247 96 C243 94 241 86 244 80 Z" fill="#1b1a2d"/>
+<path d="M246 83 L251 85 L248 88 Z" fill="#6a6f8c"/>
+
+<!-- near ear -->
+<use href="#fx-earF" fill="#eee3c8"/>
+<g clip-path="url(#fx-cEar)">
+  <path d="M193 58 C193 44 196 32 198 22 C204 32 207 44 206 58 Z" fill="#df4128"/>
+  <path d="M180 64 C182 44 188 24 196 6 L194 30 C192 40 190 52 191 64 Z" fill="#fffaf0"/>
+  <path d="M208 20 L222 60 L206 60 C208 46 208 32 208 20 Z" fill="#c4b18c"/>
+</g>
+<use href="#fx-earF" fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linejoin="round"/>
+
+<!-- near hind leg -->
+<use href="#fx-legH" fill="#eee3c8"/>
+<g clip-path="url(#fx-cLegH)">
+  <path d="M106 94 L142 94 L142 200 L60 200 L84 162 C106 152 112 130 106 94 Z" fill="#c4b18c"/>
+  <path d="M58 94 L100 94 C86 98 76 108 70 126 L58 140 Z" fill="#fffaf0"/>
+  <path d="M0 180 L62 180 L62 200 L0 200 Z" fill="#8c7656"/>
+  <path d="M74 134 C72 117 84 106 99 110 C110 114 110 129 99 133 C91 135 86 127 92 122" fill="none" stroke="#df4128" stroke-width="9" stroke-linecap="round"/>
+</g>
+<use href="#fx-legH" fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linejoin="round"/>
+
+<!-- near front leg -->
+<use href="#fx-legF" fill="#eee3c8"/>
+<g clip-path="url(#fx-cLegF)">
+  <path d="M191 106 L252 106 L252 200 L210 200 L206 184 C215 172 202 140 191 106 Z" fill="#c4b18c"/>
+  <path d="M148 100 L168 100 C171 124 181 146 197 167 L148 167 Z" fill="#fffaf0"/>
+  <path d="M200 179 L252 179 L252 200 L200 200 Z" fill="#8c7656"/>
+</g>
+<use href="#fx-legF" fill="none" stroke="#1b1a2d" stroke-width="7" stroke-linejoin="round"/>
+
+<!-- shoulder swirl -->
+<path d="M167 122 C159 110 165 97 178 97 C189 99 191 112 182 116 C176 118 171 112 176 107" fill="none" stroke="#df4128" stroke-width="8" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 228" width="256" height="228">
+<defs>
+  <path id="ball" d="M70 96 C72 74 90 56 110 52 C116 44 130 40 142 42 C158 38 178 44 188 54 C202 58 216 72 220 86 C232 98 236 118 232 136 C236 152 228 172 216 182 C206 198 186 208 166 208 C150 214 124 214 108 204 C88 200 70 184 66 166 C58 150 58 128 64 116 C62 108 64 100 70 96 Z"/>
+  <path id="ca" d="M30 170 C28 152 42 138 58 138 C74 136 90 148 92 164 C94 182 82 198 64 200 C46 202 32 188 30 170 Z"/>
+  <path id="cb" d="M10 198 C10 188 18 182 26 182 C36 182 40 190 40 198 C40 208 32 212 24 212 C16 212 10 206 10 198 Z"/>
+  <path id="cc" d="M42 104 C42 92 52 84 62 84 C74 84 82 94 82 104 C82 116 72 124 62 124 C50 124 42 116 42 104 Z"/>
+  <path id="s1" d="M122 54 L142 12 L156 48 L138 58 Z"/>
+  <path id="s2" d="M198 60 L238 50 L222 92 L206 80 Z"/>
+  <path id="s3" d="M222 140 L242 158 L214 172 Z"/>
+  <path id="s4" d="M90 80 L80 46 L108 70 Z"/>
+  <clipPath id="kb"><use href="#ball"/></clipPath>
+  <clipPath id="ka"><use href="#ca"/></clipPath>
+  <clipPath id="kcb"><use href="#cb"/></clipPath>
+  <clipPath id="kc"><use href="#cc"/></clipPath>
+  <filter id="pl" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="21"/>
+    <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="bb" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.15 0.15" numOctaves="1" seed="6"/>
+    <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs>
+<!-- 바깥 외곽 -->
+<g fill="#763f24" stroke="#763f24" stroke-width="24" stroke-linejoin="round">
+  <use href="#ca"/><use href="#cb"/><use href="#cc"/><use href="#ball"/>
+  <use href="#s1"/><use href="#s2"/><use href="#s3"/><use href="#s4"/>
+</g>
+<!-- 뒤로 튀는 눈덩이 -->
+<g clip-path="url(#kcb)" filter="url(#pl)">
+  <use href="#cb" fill="#fff6e2"/>
+  <use href="#cb" transform="translate(4 5)" fill="#d4deec"/>
+  <use href="#cb" transform="translate(12 12)" fill="#8197bf"/>
+</g>
+<use href="#cb" fill="none" stroke="#3b2216" stroke-width="5"/>
+<g clip-path="url(#ka)" filter="url(#pl)">
+  <use href="#ca" fill="#fff6e2"/>
+  <use href="#ca" transform="translate(7 8)" fill="#d4deec"/>
+  <use href="#ca" transform="translate(22 22)" fill="#8197bf"/>
+  <use href="#ca" transform="translate(30 36)" fill="#55658f"/>
+</g>
+<use href="#ca" fill="none" stroke="#3b2216" stroke-width="5"/>
+<g clip-path="url(#kc)" filter="url(#pl)">
+  <use href="#cc" fill="#fff6e2"/>
+  <use href="#cc" transform="translate(5 6)" fill="#d4deec"/>
+  <use href="#cc" transform="translate(16 16)" fill="#8197bf"/>
+</g>
+<use href="#cc" fill="none" stroke="#3b2216" stroke-width="5"/>
+<!-- 작은 얼음 가시 (뒤) -->
+<use href="#s4" fill="#9fe0fa" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+<path d="M90 80 L80 46 L96 70 Z" fill="#e8fbff"/>
+<!-- 굴러오는 눈덩이 -->
+<g clip-path="url(#kb)">
+  <g filter="url(#pl)">
+    <use href="#ball" fill="#fff6e2"/>
+    <use href="#ball" transform="translate(12 12)" fill="#d4deec"/>
+    <use href="#ball" transform="translate(40 40)" fill="#8197bf"/>
+    <use href="#ball" transform="translate(62 66)" fill="#55658f"/>
+  </g>
+  <g filter="url(#bb)" fill="none" stroke-linecap="round">
+    <path d="M88 170 C74 136 88 92 128 72" stroke="#ffffff" stroke-width="8"/>
+    <path d="M150 64 C170 66 188 80 196 98" stroke="#ffffff" stroke-width="5"/>
+    <path d="M124 198 C172 198 208 162 212 120" stroke="#6a7fae" stroke-width="7"/>
+    <path d="M106 150 C112 124 128 108 150 100" stroke="#b9c6dc" stroke-width="6"/>
+  </g>
+  <!-- 박힌 바위 -->
+  <path d="M160 150 L184 140 L198 156 L188 176 L164 174 Z" fill="#7a6556" stroke="#3b2216" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M162 151 L184 142 L186 152 L167 160 Z" fill="#a88d72"/>
+  <path d="M186 152 L196 157 L187 174 L180 170 Z" fill="#4a3d3c"/>
+  <path d="M100 104 L116 96 L126 108 L116 120 L102 118 Z" fill="#7a6556" stroke="#3b2216" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M102 105 L115 98 L117 106 L106 111 Z" fill="#a88d72"/>
+</g>
+<use href="#ball" fill="none" stroke="#3b2216" stroke-width="5"/>
+<!-- 얼음 가시 -->
+<g stroke="#3b2216" stroke-width="5" stroke-linejoin="round">
+  <use href="#s1" fill="#9fe0fa"/>
+  <use href="#s2" fill="#9fe0fa"/>
+  <use href="#s3" fill="#4d8fc4"/>
+</g>
+<path d="M122 54 L142 12 L138 58 Z" fill="#e8fbff"/>
+<path d="M142 12 L156 48 L138 58 Z" fill="#4d8fc4"/>
+<path d="M142 14 L139 40" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+<path d="M198 60 L238 50 L206 80 Z" fill="#e8fbff"/>
+<path d="M206 80 L238 50 L222 92 Z" fill="#4d8fc4"/>
+<path d="M222 140 L242 158 L226 156 Z" fill="#9fe0fa"/>
+<path d="M226 156 L242 158 L214 172 Z" fill="#2d5f99"/>
+<g fill="none" stroke="#3b2216" stroke-width="3.5" stroke-linecap="round">
+  <path d="M142 12 L138 58"/><path d="M238 50 L206 80"/><path d="M242 158 L226 156"/>
+</g>
+</svg>

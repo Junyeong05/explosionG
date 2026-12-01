@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 212" width="256" height="212">
+<defs>
+  <path id="wp" d="M-24 -22 L32.9 -82.9 C38 -88 46 -88 50 -85 C55 -81 59 -77 58.3 -73.8 L37 -2 Z"/>
+  <path id="ws" d="M20 21 L-36.5 81.6 C-41 86 -50 86 -55 83 C-60 80 -63 76 -61.9 72.5 L-40 1 Z"/>
+  <path id="np" d="M-15 -52 C-14 -56 -6 -57 2 -56 L17 -54 L45 -45 L77 -34 C81 -32 83 -30 83 -27 L74 -6 C71 -6 69 -7 67 -8 L35 -19 L8.5 -30 C-4 -38 -14 -46 -15 -52 Z"/>
+  <path id="ns" d="M-59 20 C-58 16 -50 15 -44 16 L-27 18 L1 27 L33 38 C37 40 39 42 39 45 L30 66 C27 66 25 65 23 64.5 L-8.6 53 L-35.5 42.5 C-48 34 -58 27 -59 20 Z"/>
+  <path id="sp" d="M-75.5 -35.4 L-64.9 -63.8 C-66 -68 -74 -70 -79.4 -68.9 L-99 -44 Z"/>
+  <path id="ss" d="M-84 -21.6 L-105.5 2.8 C-110 5 -117 3 -120 -2.3 L-107.5 -30 Z"/>
+  <path id="fp" d="M-61 -62.5 L-66 -84 C-68 -92 -78 -94 -80 -88 L-81 -69.6 Z"/>
+  <path id="fs" d="M-102 4 L-107 -18 C-109 -26 -119 -28 -121 -21 L-122 -3 Z"/>
+  <path id="fu" d="M-99 -43 C-88 -41 -76 -39.5 -68 -38 L-30 -30 L7 -20 L52 -4 C62 0 68 3 72 5 C80 9 85 13 87 18 C93 26 93 36 85 40 C81 42 77 42 73 41 L59 41 L38 36 L-7 20 L-42 4 L-77 -14 L-104 -30 C-108 -33 -106 -42 -99 -43 Z"/>
+  <clipPath id="kfu"><use href="#fu"/></clipPath>
+  <clipPath id="kwp"><use href="#wp"/></clipPath>
+  <clipPath id="kws"><use href="#ws"/></clipPath>
+  <clipPath id="knp"><use href="#np"/></clipPath>
+  <clipPath id="kns"><use href="#ns"/></clipPath>
+  <filter id="pl" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="13"/>
+    <feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e8fbff"/>
+    <stop offset=".45" stop-color="#8fdcea"/>
+    <stop offset="1" stop-color="#3a6f8a"/>
+  </linearGradient>
+</defs>
+<g transform="translate(141 109) scale(1.04)">
+  <!-- 바깥 외곽 -->
+  <g fill="#763f24" stroke="#763f24" stroke-width="23" stroke-linejoin="round">
+    <use href="#wp"/><use href="#ws"/><use href="#np"/><use href="#ns"/><use href="#sp"/><use href="#ss"/>
+    <use href="#fp"/><use href="#fs"/><use href="#fu"/>
+    <ellipse cx="81.8" cy="-17.3" rx="20" ry="7" transform="rotate(-58.6 81.8 -17.3)"/>
+    <ellipse cx="37.8" cy="54.9" rx="20" ry="7" transform="rotate(-58.6 37.8 54.9)"/>
+  </g>
+  <!-- 먼 꼬리 날개 · 수직 꼬리 -->
+  <use href="#sp" fill="#b5b2ac" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
+  <path d="M-77 -38 L-67 -63 L-71 -65 L-82 -40 Z" fill="#efe2c4"/>
+  <use href="#fp" fill="#e0582c" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
+  <path d="M-64 -66 L-67 -84 C-69 -89 -74 -90 -77 -87 L-72 -70 Z" fill="#ff8a4a"/>
+  <!-- 먼 날개 -->
+  <use href="#wp" fill="#c9c2b2"/>
+  <g clip-path="url(#kwp)">
+    <g filter="url(#pl)">
+      <path d="M37 -2 L58.3 -73.8 L66 -70 L46 4 Z" fill="#fff8e6"/>
+      <path d="M28 -4 L50 -78 L58 -74 L37 -2 Z" fill="#efe2c4"/>
+      <path d="M-24 -22 L32.9 -82.9 L24 -84 L-34 -24 Z" fill="#8d90a2"/>
+    </g>
+    <path d="M42 -86 L60 -78 L54 -66 L36 -76 Z" fill="#e0582c"/>
+    <path d="M2 -14 L40 -62" stroke="#8d90a2" stroke-width="3"/>
+  </g>
+  <use href="#wp" fill="none" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
+  <!-- 먼 엔진 -->
+  <use href="#np" fill="#b5b2ac"/>
+  <g clip-path="url(#knp)">
+    <g filter="url(#pl)">
+      <path d="M-15 -60 L83 -40 L83 -30 L-15 -50 Z" fill="#fff8e6"/>
+      <path d="M-15 -52 L83 -30 L83 -20 L-15 -44 Z" fill="#efe2c4"/>
+      <path d="M-20 -40 L80 -6 L60 4 L-20 -30 Z" fill="#6f7690"/>
+    </g>
+    <path d="M62 -40 L84 -32 L76 -2 L56 -10 Z" fill="#e0582c"/>
+    <path d="M64 -38 L80 -33 L77 -27 L62 -32 Z" fill="#ff8a4a"/>
+  </g>
+  <use href="#np" fill="none" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
+  <ellipse cx="81.8" cy="-17.3" rx="20" ry="7" transform="rotate(-58.6 81.8 -17.3)" fill="#6f7690" opacity=".55"/>
+  <path d="M71 0 L92 -34" stroke="#3b2216" stroke-width="7" stroke-linecap="round"/>
+  <path d="M71 0 L92 -34" stroke="#474d66" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="81.8" cy="-17.3" r="4.5" fill="#e0582c" stroke="#3b2216" stroke-width="3"/>
+  <!-- 가까운 꼬리 날개 -->
+  <use href="#ss" fill="#c9c2b2" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
+  <path d="M-86 -22 L-106 1 L-102 4 L-82 -19 Z" fill="#fff8e6"/>
+  <!-- 가까운 날개 -->
+  <use href="#ws" fill="#d8cfba"/>
+  <g clip-path="url(#kws)">
+    <g filter="url(#pl)">
+      <path d="M20 21 L-36.5 81.6 L-28 84 L28 24 Z" fill="#fff8e6"/>
+      <path d="M12 19 L-44 79 L-36.5 81.6 L20 21 Z" fill="#efe2c4"/>
+      <path d="M-40 1 L-61.9 72.5 L-70 70 L-50 0 Z" fill="#8d90a2"/>
+    </g>
+    <path d="M-34 78 L-58 90 L-66 76 L-44 66 Z" fill="#e0582c"/>
+    <path d="M-12 30 L-44 66" stroke="#8d90a2" stroke-width="3"/>
+  </g>
+  <use href="#ws" fill="none" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
+  <!-- 가까운 엔진 -->
+  <use href="#ns" fill="#b5b2ac"/>
+  <g clip-path="url(#kns)">
+    <g filter="url(#pl)">
+      <path d="M-62 10 L40 36 L40 44 L-62 20 Z" fill="#fff8e6"/>
+      <path d="M-62 18 L40 42 L40 52 L-62 28 Z" fill="#efe2c4"/>
+      <path d="M-62 32 L40 62 L30 72 L-62 42 Z" fill="#6f7690"/>
+    </g>
+    <path d="M18 32 L40 40 L32 70 L12 62 Z" fill="#e0582c"/>
+    <path d="M20 34 L36 39 L33 45 L18 40 Z" fill="#ff8a4a"/>
+  </g>
+  <use href="#ns" fill="none" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
+  <ellipse cx="37.8" cy="54.9" rx="20" ry="7" transform="rotate(-58.6 37.8 54.9)" fill="#6f7690" opacity=".55"/>
+  <path d="M27 72 L48 38" stroke="#3b2216" stroke-width="7" stroke-linecap="round"/>
+  <path d="M27 72 L48 38" stroke="#474d66" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="37.8" cy="54.9" r="4.5" fill="#e0582c" stroke="#3b2216" stroke-width="3"/>
+  <!-- 동체 -->
+  <use href="#fu" fill="#c9c2b2"/>
+  <g clip-path="url(#kfu)">
+    <g filter="url(#pl)">
+      <path d="M-104 -48 L-60 -42 L10 -26 L60 -8 L90 10 L84 18 L54 2 L6 -14 L-62 -30 L-104 -36 Z" fill="#efe2c4"/>
+      <path d="M-100 -45 L-60 -41 L8 -24 L56 -7 L70 0 L56 -2 L6 -18 L-62 -35 L-100 -40 Z" fill="#fff8e6"/>
+      <path d="M-110 -28 L-78 -16 L-42 0 L-6 16 L38 31 L60 36 L90 38 L80 50 L40 44 L-10 30 L-110 -12 Z" fill="#6f7690"/>
+    </g>
+    <path d="M-72 -44 L-62 -42 L-72 -10 L-82 -12 Z" fill="#e0582c"/>
+    <path d="M-70 -42 L-64 -41 L-67 -30 L-73 -31 Z" fill="#ff8a4a"/>
+    <g stroke="#8d90a2" stroke-width="3" stroke-linecap="round"><path d="M-30 -27 L-38 2"/><path d="M20 -12 L12 26"/></g>
+    <!-- 유리 코 -->
+    <path d="M72 5 C80 9 85 13 87 18 C93 26 93 36 85 40 C81 42 77 42 73 41 C66 30 66 14 72 5 Z" fill="url(#gl)" stroke="#3b2216" stroke-width="4"/>
+    <path d="M70 22 C76 22 84 24 90 28 M78 9 C76 20 76 32 78 41" fill="none" stroke="#3b2216" stroke-width="2.5"/>
+    <path d="M76 12 C80 13 83 16 84 19" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <use href="#fu" fill="none" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
+  <!-- 조종석 덮개 -->
+  <ellipse cx="44" cy="5" rx="16" ry="9" transform="rotate(19.7 44 5)" fill="url(#gl)" stroke="#3b2216" stroke-width="4"/>
+  <path d="M33 -1 C38 -4 46 -3 52 0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M44 -4 L42 14" stroke="#3b2216" stroke-width="2.5"/>
+  <!-- 등 위 포탑 -->
+  <circle cx="-14" cy="-20" r="7" fill="url(#gl)" stroke="#3b2216" stroke-width="4"/>
+  <!-- 가까운 수직 꼬리 -->
+  <use href="#fs" fill="#e0582c" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
+  <path d="M-105 -2 L-108 -18 C-110 -23 -115 -24 -118 -21 L-112 -6 Z" fill="#ff8a4a"/>
+  <path d="M-104 2 L-121 -3 L-121 -8 L-106 -4 Z" fill="#8e2e22"/>
+</g>
+</svg>

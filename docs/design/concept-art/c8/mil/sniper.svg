@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 256 118" width="256" height="118">
+<defs>
+<path id="stock" d="M24 46 L80 46 L86 54 L180 54 Q184 54 184 58 L184 68 Q184 72 180 72 L124 72 L118 75 L110 88 Q107 92 101 92 L94 92 Q89 92 89 88 L89 84 L40 84 L27 88 Q21 88 21 83 L21 50 Q21 46 24 46 Z"/>
+<path id="cheek" d="M38 39 L74 39 Q77 39 77 42 L77 47 L36 47 L36 42 Q36 39 38 39 Z"/>
+<path id="action" d="M84 43 L158 43 Q162 43 162 47 L162 56 L84 56 Z"/>
+<path id="bolt" d="M97 52 L105 53 L97 64 L90 61 Z"/>
+<path id="mag" d="M120 70 L140 70 L140 84 Q140 87 137 87 L123 87 Q120 87 120 84 Z"/>
+<path id="eye" d="M62 25 Q62 21 66 21 L80 23 L88 28 L88 40 L80 44 L66 46 Q62 46 62 42 Z"/>
+<path id="tube" d="M86 26 L150 26 L150 42 L86 42 Z"/>
+<path id="turret" d="M106 17 L122 17 Q124 17 124 19 L124 28 L104 28 L104 19 Q104 17 106 17 Z"/>
+<path id="obj" d="M146 28 L160 16 L174 16 Q178 16 178 20 L178 44 Q178 48 174 48 L160 48 L146 40 Z"/>
+<path id="rail" d="M92 41 L146 41 L146 46 L92 46 Z"/>
+<path id="barrel" d="M178 52 L212 52 L212 61 L178 61 Z"/>
+<path id="brake" d="M206 45 L231 45 Q235 45 235 49 L235 64 Q235 68 231 68 L206 68 Z"/>
+<path id="bipod" d="M162 68 L176 67 L214 65 L215 72 L176 76 L162 77 Z"/>
+<g id="all"><use href="#stock"/><use href="#cheek"/><use href="#action"/><use href="#bolt"/><use href="#mag"/><use href="#eye"/><use href="#tube"/><use href="#turret"/><use href="#obj"/><use href="#rail"/><use href="#barrel"/><use href="#brake"/><use href="#bipod"/></g>
+<clipPath id="cStock"><use href="#stock"/></clipPath>
+<clipPath id="cAction"><use href="#action"/></clipPath>
+<clipPath id="cEye"><use href="#eye"/></clipPath>
+<clipPath id="cTube"><use href="#tube"/></clipPath>
+<clipPath id="cObj"><use href="#obj"/></clipPath>
+<clipPath id="cBrake"><use href="#brake"/></clipPath>
+<clipPath id="cMag"><use href="#mag"/></clipPath>
+</defs>
+<g stroke-linejoin="round">
+<use href="#all" transform="translate(-2.5 -2.5)" fill="#8b8973" stroke="#8b8973" stroke-width="28"/>
+<use href="#all" transform="translate(0.7 0.7)" fill="#4f5145" stroke="#4f5145" stroke-width="28"/>
+<use href="#all" fill="#2b2c24" stroke="#2b2c24" stroke-width="12"/>
+<use href="#mag" fill="#5c646e"/>
+<g clip-path="url(#cMag)"><rect x="116" y="66" width="10" height="24" fill="#868f99"/><rect x="134" y="66" width="10" height="24" fill="#4c535b"/></g>
+<use href="#mag" fill="none" stroke="#2b2c24" stroke-width="6"/>
+<use href="#bipod" fill="#5c646e" stroke="#2b2c24" stroke-width="6"/>
+<path d="M178 69.5 L212 67.5" stroke="#959da6" stroke-width="2.5"/>
+<use href="#barrel" fill="#5c646e" stroke="#2b2c24" stroke-width="6"/>
+<path d="M182 55 L210 55" stroke="#c9d0d8" stroke-width="2.5"/>
+<use href="#brake" fill="#687079"/>
+<g clip-path="url(#cBrake)">
+<rect x="200" y="40" width="40" height="9" fill="#959da6"/>
+<rect x="200" y="62" width="40" height="10" fill="#4c535b"/>
+<rect x="212" y="50" width="5" height="12" rx="1.5" fill="#2b2c24"/>
+<rect x="222" y="50" width="5" height="12" rx="1.5" fill="#2b2c24"/>
+<path d="M209 48.5 L231 48.5" stroke="#e9eef2" stroke-width="2.5" stroke-linecap="round"/>
+</g>
+<use href="#brake" fill="none" stroke="#2b2c24" stroke-width="6"/>
+<use href="#stock" fill="#858a50"/>
+<g clip-path="url(#cStock)">
+<polygon points="0,0 200,0 200,61 90,61 84,54 0,54" fill="#aeb078"/>
+<polygon points="0,40 28,40 28,100 0,100" fill="#45463f"/>
+<polygon points="0,40 28,40 28,58 0,58" fill="#6a6c5c"/>
+<polygon points="28,77 92,77 92,120 28,120" fill="#5c6136"/>
+<polygon points="120,66 200,66 200,120 112,120" fill="#5c6136"/>
+<polygon points="104,70 122,70 108,96 96,96" fill="#5c6136"/>
+<path d="M66 62 L90 62 Q93 62 92 66 L90 74 Q89 77 86 77 L66 77 Q62 77 62 73 L62 66 Q62 62 66 62 Z" fill="#5c6136"/>
+<path d="M66 62 L90 62 Q93 62 92 66 L91.5 68 L62 68 L62 66 Q62 62 66 62 Z" fill="#45482a"/>
+<rect x="150" y="50" width="13" height="30" fill="#f2c230"/>
+<rect x="150" y="50" width="13" height="10" fill="#fff0a0"/>
+<rect x="150" y="66" width="13" height="10" fill="#c8941c"/>
+<path d="M34 51 L78 51 M92 58.5 L176 58.5" stroke="#dedcae" stroke-width="3" stroke-linecap="round"/>
+</g>
+<use href="#stock" fill="none" stroke="#2b2c24" stroke-width="6"/>
+<use href="#cheek" fill="#858a50" stroke="#2b2c24" stroke-width="6"/>
+<path d="M40 42 L73 42" stroke="#dedcae" stroke-width="3" stroke-linecap="round"/>
+<use href="#action" fill="#687079"/>
+<g clip-path="url(#cAction)">
+<rect x="80" y="40" width="90" height="6" fill="#959da6"/>
+<rect x="80" y="52" width="90" height="8" fill="#4c535b"/>
+<rect x="112" y="47" width="26" height="4.5" rx="1.5" fill="#2b2c24"/>
+</g>
+<use href="#action" fill="none" stroke="#2b2c24" stroke-width="6"/>
+<use href="#bolt" fill="#687079" stroke="#2b2c24" stroke-width="6"/>
+<circle cx="91" cy="64" r="6.5" fill="#687079" stroke="#2b2c24" stroke-width="5"/>
+<circle cx="89" cy="62" r="2.2" fill="#e9eef2"/>
+<use href="#rail" fill="#4c535b" stroke="#2b2c24" stroke-width="5"/>
+<use href="#tube" fill="#5c646e"/>
+<g clip-path="url(#cTube)">
+<rect x="80" y="23" width="76" height="6" fill="#868f99"/>
+<rect x="80" y="36" width="76" height="8" fill="#41474f"/>
+<path d="M92 30 L144 30" stroke="#e9eef2" stroke-width="3" stroke-linecap="round"/>
+</g>
+<use href="#tube" fill="none" stroke="#2b2c24" stroke-width="6"/>
+<use href="#eye" fill="#5c646e"/>
+<g clip-path="url(#cEye)">
+<rect x="58" y="17" width="34" height="10" fill="#868f99"/>
+<rect x="58" y="38" width="34" height="10" fill="#41474f"/>
+<path d="M75 24 L75 45" stroke="#41474f" stroke-width="3"/>
+<path d="M66 25 L72 25" stroke="#e9eef2" stroke-width="2.5" stroke-linecap="round"/>
+</g>
+<use href="#eye" fill="none" stroke="#2b2c24" stroke-width="6"/>
+<use href="#turret" fill="#687079" stroke="#2b2c24" stroke-width="6"/>
+<path d="M108 21 L120 21" stroke="#e9eef2" stroke-width="2.5" stroke-linecap="round"/>
+<use href="#obj" fill="#5c646e"/>
+<g clip-path="url(#cObj)">
+<polygon points="140,5 190,5 190,24 150,24" fill="#868f99"/>
+<polygon points="140,40 190,40 190,60 140,60" fill="#41474f"/>
+<rect x="170" y="14" width="10" height="36" fill="#363b42"/>
+<path d="M156 23 L170 21.5" stroke="#e9eef2" stroke-width="3" stroke-linecap="round"/>
+<rect x="171.5" y="21" width="3.5" height="12" fill="#bfe3ff"/>
+</g>
+<use href="#obj" fill="none" stroke="#2b2c24" stroke-width="6"/>
+</g>
+</svg>
