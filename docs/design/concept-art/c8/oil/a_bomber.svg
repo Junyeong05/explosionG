@@ -14,14 +14,24 @@
   <clipPath id="kws"><use href="#ws"/></clipPath>
   <clipPath id="knp"><use href="#np"/></clipPath>
   <clipPath id="kns"><use href="#ns"/></clipPath>
+  <clipPath id="ksp"><use href="#sp"/></clipPath>
+  <clipPath id="kss"><use href="#ss"/></clipPath>
   <filter id="pl" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="13" result="t"/>
-    <feDisplacementMap in="SourceGraphic" in2="t" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
-    <feTurbulence type="fractalNoise" baseFrequency="0.04 0.1" numOctaves="3" seed="4" result="n"/>
-    <feColorMatrix in="n" type="matrix" values="0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1" result="g"/>
-    <feComponentTransfer in="g" result="c"><feFuncR type="linear" slope="1.9" intercept="-0.45"/><feFuncG type="linear" slope="1.9" intercept="-0.45"/><feFuncB type="linear" slope="1.9" intercept="-0.45"/></feComponentTransfer>
-    <feBlend in="c" in2="d" mode="soft-light" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="13" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.025 0.06" numOctaves="2" seed="4" result="n"/>
+    <feComponentTransfer in="n" result="p">
+      <feFuncR type="discrete" tableValues="0.2 0.4 0.6 0.8"/>
+      <feFuncG type="discrete" tableValues="0.25 0.42 0.58 0.75"/>
+      <feFuncB type="discrete" tableValues="0.3 0.45 0.55 0.7"/>
+      <feFuncA type="linear" slope="0" intercept="1"/>
+    </feComponentTransfer>
+    <feBlend in="p" in2="d" mode="soft-light" result="b"/>
     <feComposite in="b" in2="d" operator="in"/>
+  </filter>
+  <filter id="bb" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.25 0.1" numOctaves="1" seed="8"/>
+    <feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
   <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#e8fbff"/>
@@ -31,86 +41,93 @@
 </defs>
 <g transform="translate(141 109) scale(1.04)">
   <!-- 바깥 외곽 -->
-  <g fill="#763f24" stroke="#763f24" stroke-width="23" stroke-linejoin="round">
+  <g fill="#4a2716" stroke="#4a2716" stroke-width="23" stroke-linejoin="round">
     <use href="#wp"/><use href="#ws"/><use href="#np"/><use href="#ns"/><use href="#sp"/><use href="#ss"/>
     <use href="#fp"/><use href="#fs"/><use href="#fu"/>
     <ellipse cx="85.2" cy="-22.8" rx="23" ry="9" transform="rotate(-58.6 85.2 -22.8)"/>
     <ellipse cx="34.4" cy="60.4" rx="23" ry="9" transform="rotate(-58.6 34.4 60.4)"/>
   </g>
   <!-- 먼 꼬리 날개 · 수직 꼬리 -->
-  <use href="#sp" fill="#b5b2ac" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
-  <path d="M-77 -38 L-67 -63 L-71 -65 L-82 -40 Z" fill="#efe2c4"/>
-  <use href="#fp" fill="#e0582c" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
-  <path d="M-64 -66 L-67 -84 C-69 -89 -74 -90 -77 -87 L-72 -70 Z" fill="#ff8a4a"/>
+  <g clip-path="url(#ksp)"><g filter="url(#pl)">
+    <path d="M-110 -80 L-50 -80 L-50 -20 L-110 -20 Z" fill="#a29a9c"/>
+    <path d="M-80 -36 L-66 -64 L-60 -64 L-72 -34 Z" fill="#e8d8b0"/>
+    <path d="M-90 -40 L-74 -68 L-66 -64 L-80 -36 Z" fill="#cfc3aa"/>
+    <path d="M-104 -44 L-84 -72 L-78 -70 L-98 -40 Z" fill="#6c7286"/>
+  </g></g>
+  <use href="#sp" fill="none" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
+  <use href="#fp" fill="#c84a2a" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
+  <path d="M-64 -66 L-67 -84 C-69 -89 -74 -90 -77 -87 L-72 -70 Z" fill="#ff8a4a" filter="url(#pl)"/>
   <!-- 먼 날개 -->
-  <use href="#wp" fill="#c9c2b2"/>
-  <g clip-path="url(#kwp)">
-    <g filter="url(#pl)">
-      <path d="M37 -2 L58.3 -73.8 L66 -70 L46 4 Z" fill="#fff8e6"/>
-      <path d="M28 -4 L50 -78 L58 -74 L37 -2 Z" fill="#efe2c4"/>
-      <path d="M-24 -22 L32.9 -82.9 L24 -84 L-34 -24 Z" fill="#8d90a2"/>
-    </g>
+  <g clip-path="url(#kwp)"><g filter="url(#pl)">
+    <path d="M-40 -100 L80 -100 L80 10 L-40 10 Z" fill="#a29a9c"/>
+    <path d="M37 -2 L58.3 -73.8 L66 -72 L46 4 Z" fill="#e8d8b0"/>
+    <path d="M26 -4 L52 -80 L60 -76 L38 -1 Z" fill="#cfc3aa"/>
+    <path d="M14 -9 L42 -86 L48 -84 L24 -6 Z" fill="#b8aca0"/>
+    <path d="M-30 -24 L22 -90 L30 -88 L-6 -16 Z" fill="#6c7286"/>
     <path d="M42 -86 L60 -78 L54 -66 L36 -76 Z" fill="#e0582c"/>
-    <path d="M2 -14 L40 -62" stroke="#8d90a2" stroke-width="3"/>
-  </g>
+  </g></g>
   <use href="#wp" fill="none" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
   <!-- 먼 엔진 -->
-  <use href="#np" fill="#b5b2ac"/>
-  <g clip-path="url(#knp)">
-    <g filter="url(#pl)">
-      <path d="M4 -60 L90 -42 L90 -35 L4 -52 Z" fill="#fff8e6"/>
-      <path d="M4 -53 L90 -35 L90 -27 L4 -45 Z" fill="#efe2c4"/>
-      <path d="M0 -42 L84 -12 L74 2 L0 -32 Z" fill="#6f7690"/>
-    </g>
+  <g clip-path="url(#knp)"><g filter="url(#pl)">
+    <path d="M0 -64 L92 -64 L92 4 L0 4 Z" fill="#aaa2a2"/>
+    <path d="M4 -60 L90 -42 L90 -35 L4 -52 Z" fill="#f4e4b8"/>
+    <path d="M4 -53 L90 -35 L90 -28 L4 -45 Z" fill="#d9cdb2"/>
+    <path d="M0 -40 L84 -12 L74 4 L0 -30 Z" fill="#737a8c"/>
     <path d="M71 -46 L90 -38 L80 -6 L61 -12 Z" fill="#e0582c"/>
-    <path d="M73 -44 L87 -38 L84 -32 L70 -37 Z" fill="#ff8a4a"/>
-  </g>
+    <path d="M73 -44 L87 -38 L84 -32 L70 -37 Z" fill="#ff9a5a"/>
+    <path d="M66 -16 L80 -10 L76 -4 L62 -10 Z" fill="#8e3a3a"/>
+  </g></g>
   <use href="#np" fill="none" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
-  <ellipse cx="85.2" cy="-22.8" rx="23" ry="9" transform="rotate(-58.6 85.2 -22.8)" fill="#6f7690" opacity=".55"/>
+  <ellipse cx="85.2" cy="-22.8" rx="23" ry="9" transform="rotate(-58.6 85.2 -22.8)" fill="#737a8c" opacity=".6"/>
   <path d="M73 -3 L97 -42" stroke="#3b2216" stroke-width="9" stroke-linecap="round"/>
   <path d="M73 -3 L97 -42" stroke="#5a607c" stroke-width="4.5" stroke-linecap="round"/>
   <circle cx="85.2" cy="-22.8" r="5.5" fill="#e0582c" stroke="#3b2216" stroke-width="3"/>
   <!-- 가까운 꼬리 날개 -->
-  <use href="#ss" fill="#c9c2b2" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
-  <path d="M-86 -22 L-106 1 L-102 4 L-82 -19 Z" fill="#fff8e6"/>
+  <g clip-path="url(#kss)"><g filter="url(#pl)">
+    <path d="M-130 -40 L-70 -40 L-70 10 L-130 10 Z" fill="#aaa2a2"/>
+    <path d="M-86 -22 L-106 1 L-100 4 L-80 -19 Z" fill="#f4e4b8"/>
+    <path d="M-94 -26 L-112 0 L-106 2 L-86 -22 Z" fill="#d9cdb2"/>
+    <path d="M-108 -30 L-124 -2 L-116 0 L-100 -28 Z" fill="#737a8c"/>
+  </g></g>
+  <use href="#ss" fill="none" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
   <!-- 가까운 날개 -->
-  <use href="#ws" fill="#d8cfba"/>
-  <g clip-path="url(#kws)">
-    <g filter="url(#pl)">
-      <path d="M20 21 L-36.5 81.6 L-28 84 L28 24 Z" fill="#fff8e6"/>
-      <path d="M12 19 L-44 79 L-36.5 81.6 L20 21 Z" fill="#efe2c4"/>
-      <path d="M-40 1 L-61.9 72.5 L-70 70 L-50 0 Z" fill="#8d90a2"/>
-    </g>
+  <g clip-path="url(#kws)"><g filter="url(#pl)">
+    <path d="M-70 -10 L30 -10 L30 95 L-70 95 Z" fill="#aaa2a2"/>
+    <path d="M20 21 L-36.5 81.6 L-28 86 L30 24 Z" fill="#f4e4b8"/>
+    <path d="M12 18 L-44 79 L-36.5 81.6 L20 21 Z" fill="#e2d2ae"/>
+    <path d="M2 14 L-52 77 L-44 79 L12 18 Z" fill="#c9bea6"/>
+    <path d="M-22 6 L-60 74 L-74 72 L-46 -2 Z" fill="#737a8c"/>
+    <path d="M-30 6 L-62 66 L-56 70 L-22 8 Z" fill="#8e9690"/>
     <path d="M-34 78 L-58 90 L-66 76 L-44 66 Z" fill="#e0582c"/>
-    <path d="M-12 30 L-44 66" stroke="#8d90a2" stroke-width="3"/>
-  </g>
+  </g></g>
+  <path d="M-12 30 L-44 66" stroke="#8d90a2" stroke-width="3"/>
   <use href="#ws" fill="none" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
   <!-- 가까운 엔진 -->
-  <use href="#ns" fill="#b5b2ac"/>
-  <g clip-path="url(#kns)">
-    <g filter="url(#pl)">
-      <path d="M-46 22 L40 40 L40 47 L-46 30 Z" fill="#fff8e6"/>
-      <path d="M-46 29 L40 46 L40 54 L-46 37 Z" fill="#efe2c4"/>
-      <path d="M-46 40 L32 70 L22 82 L-46 50 Z" fill="#6f7690"/>
-    </g>
+  <g clip-path="url(#kns)"><g filter="url(#pl)">
+    <path d="M-50 20 L44 20 L44 80 L-50 80 Z" fill="#aaa2a2"/>
+    <path d="M-46 22 L40 40 L40 47 L-46 30 Z" fill="#f4e4b8"/>
+    <path d="M-46 29 L40 46 L40 54 L-46 37 Z" fill="#d9cdb2"/>
+    <path d="M-46 40 L32 70 L22 82 L-46 50 Z" fill="#737a8c"/>
     <path d="M21 37 L40 44 L30 76 L11 70 Z" fill="#e0582c"/>
-    <path d="M23 39 L37 44 L34 50 L20 45 Z" fill="#ff8a4a"/>
-  </g>
+    <path d="M23 39 L37 44 L34 50 L20 45 Z" fill="#ff9a5a"/>
+    <path d="M15 62 L32 68 L28 76 L12 70 Z" fill="#8e3a3a"/>
+  </g></g>
   <use href="#ns" fill="none" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
-  <ellipse cx="34.4" cy="60.4" rx="23" ry="9" transform="rotate(-58.6 34.4 60.4)" fill="#6f7690" opacity=".55"/>
+  <ellipse cx="34.4" cy="60.4" rx="23" ry="9" transform="rotate(-58.6 34.4 60.4)" fill="#737a8c" opacity=".6"/>
   <path d="M22 80 L46 41" stroke="#3b2216" stroke-width="9" stroke-linecap="round"/>
   <path d="M22 80 L46 41" stroke="#5a607c" stroke-width="4.5" stroke-linecap="round"/>
   <circle cx="34.4" cy="60.4" r="5.5" fill="#e0582c" stroke="#3b2216" stroke-width="3"/>
   <!-- 동체 -->
-  <use href="#fu" fill="#c9c2b2"/>
   <g clip-path="url(#kfu)">
     <g filter="url(#pl)">
-      <path d="M-104 -48 L-60 -42 L10 -26 L60 -8 L90 10 L84 18 L54 2 L6 -14 L-62 -30 L-104 -36 Z" fill="#efe2c4"/>
-      <path d="M-100 -45 L-60 -41 L8 -24 L56 -7 L70 0 L56 -2 L6 -18 L-62 -35 L-100 -40 Z" fill="#fff8e6"/>
-      <path d="M-110 -28 L-78 -16 L-42 0 L-6 16 L38 31 L60 36 L90 38 L80 50 L40 44 L-10 30 L-110 -12 Z" fill="#6f7690"/>
+      <path d="M-112 -50 L96 -50 L96 56 L-112 56 Z" fill="#b5ada6"/>
+      <path d="M-104 -48 L-60 -42 L10 -26 L60 -8 L90 10 L84 16 L54 -1 L6 -17 L-62 -34 L-104 -40 Z" fill="#f4e4b8"/>
+      <path d="M-104 -40 L-62 -34 L6 -17 L54 -1 L84 16 L80 24 L48 8 L0 -8 L-66 -26 L-106 -34 Z" fill="#d9cdb2"/>
+      <path d="M-110 -28 L-78 -16 L-42 0 L-6 16 L38 31 L60 36 L90 38 L80 50 L40 44 L-10 30 L-110 -12 Z" fill="#737a8c"/>
+      <path d="M-110 -18 L-42 9 L-6 23 L40 38 L80 46 L80 54 L-110 -6 Z" fill="#8e9690"/>
+      <path d="M-72 -44 L-62 -42 L-72 -10 L-82 -12 Z" fill="#e0582c"/>
+      <path d="M-70 -42 L-64 -41 L-67 -30 L-73 -31 Z" fill="#ff9a5a"/>
     </g>
-    <path d="M-72 -44 L-62 -42 L-72 -10 L-82 -12 Z" fill="#e0582c"/>
-    <path d="M-70 -42 L-64 -41 L-67 -30 L-73 -31 Z" fill="#ff8a4a"/>
     <g stroke="#8d90a2" stroke-width="3" stroke-linecap="round"><path d="M-30 -27 L-38 2"/><path d="M20 -12 L12 26"/></g>
     <!-- 유리 코 -->
     <path d="M72 5 C80 9 85 13 87 18 C93 26 93 36 85 40 C81 42 77 42 73 41 C66 30 66 14 72 5 Z" fill="url(#gl)" stroke="#3b2216" stroke-width="4"/>
@@ -118,6 +135,16 @@
     <path d="M76 12 C80 13 83 16 84 19" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
   </g>
   <use href="#fu" fill="none" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
+  <!-- 두꺼운 붓 (임파스토) -->
+  <g filter="url(#bb)" stroke-linecap="round" fill="none">
+    <path d="M-84 -36 C-50 -30 -10 -22 34 -8" stroke="#a8906c" stroke-width="8"/>
+    <path d="M-86 -39 C-52 -33 -12 -25 32 -11" stroke="#fff1c8" stroke-width="7"/>
+    <path d="M-80 -41 C-50 -35 -16 -28 10 -21" stroke="#ffffff" stroke-width="2.5"/>
+    <path d="M12 26 C-4 44 -18 58 -30 72" stroke="#a8906c" stroke-width="7"/>
+    <path d="M10 23 C-6 41 -20 55 -32 69" stroke="#fff1c8" stroke-width="6"/>
+    <path d="M7 24 C-4 36 -12 46 -18 53" stroke="#ffffff" stroke-width="2"/>
+    <path d="M16 -52 C34 -48 52 -44 72 -38" stroke="#fff1c8" stroke-width="5"/>
+  </g>
   <!-- 조종석 덮개 -->
   <ellipse cx="44" cy="5" rx="16" ry="9" transform="rotate(19.7 44 5)" fill="url(#gl)" stroke="#3b2216" stroke-width="4"/>
   <path d="M33 -1 C38 -4 46 -3 52 0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
@@ -125,8 +152,8 @@
   <!-- 등 위 포탑 -->
   <circle cx="-14" cy="-20" r="7" fill="url(#gl)" stroke="#3b2216" stroke-width="4"/>
   <!-- 가까운 수직 꼬리 -->
-  <use href="#fs" fill="#e0582c" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
-  <path d="M-105 -2 L-108 -18 C-110 -23 -115 -24 -118 -21 L-112 -6 Z" fill="#ff8a4a"/>
-  <path d="M-104 2 L-121 -3 L-121 -8 L-106 -4 Z" fill="#8e2e22"/>
+  <use href="#fs" fill="#c84a2a" stroke="#3b2216" stroke-width="4.8" stroke-linejoin="round"/>
+  <path d="M-105 -2 L-108 -18 C-110 -23 -115 -24 -118 -21 L-112 -6 Z" fill="#ff8a4a" filter="url(#pl)"/>
+  <path d="M-104 2 L-121 -3 L-121 -8 L-106 -4 Z" fill="#8e3a3a"/>
 </g>
 </svg>
