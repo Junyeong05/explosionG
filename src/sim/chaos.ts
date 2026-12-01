@@ -23,6 +23,8 @@ import type { Shot } from './exp';
 import { FeelG } from './feelG';
 import type { Enemy, OfferKind } from './types';
 import type { World } from './World';
+import { FIXED_DT } from '../data/balance';
+import { LVFIX, LVFIX_OLD_UP } from '../data/fix-lvfix';
 
 /**
  * 도파민 모드: 카테고리 무기고 (data/chaos.ts).
@@ -236,7 +238,7 @@ export class Chaos {
 
   /** 지금 레벨의 실제 수치 (기본값 + 무기별 레벨 업 효과, data/chaosUp.ts) */
   eff(spec: WeaponSpec): { p: WeaponParams; dmg: number; cd: number } {
-    return effective(spec, Math.max(1, this.lv(spec.id)));
+    return effective(this.lvfixUp(spec), Math.max(1, this.lv(spec.id)));
   }
 
   /** 무기 피해 배율: 레벨 업 효과 + 소환술 */
@@ -1541,6 +1543,7 @@ export class Chaos {
       this.slotOverride = null;
       // 사거리 안에 적이 없어서 못 쐈으면 조금 뒤 다시 본다
       this.cooldowns.set(id, fired ? this.cooldownOf(id) * (guard ? V2.guardCd : 1) : 0.2);
+      if (fired) this.lvfixCarry(spec, left, guard);
       this.curMul = 1;
       this.curRange = DEFAULT_RANGE;
     }
@@ -1870,6 +1873,7 @@ export class Chaos {
         if (a) {
           a.target = t;
           a.src = spec.id;
+          this.lvfixSwarm(a, spec, k);
           // 다듬기 2차: k 마리가 시차 · 부채꼴로 흩어져 각자 쫓고, 적 위에서 구름이 된다 (stepFlock)
           if (!w.config.fxOld) this.flockLaunch(a, k, p, t);
           if (this.fusion.active && this.fusion.has(spec.id)) this.fusion.shot(spec.id, a);
@@ -1998,6 +2002,7 @@ export class Chaos {
         const lane = p.width ?? 50;
         if (!w.config.fxOld) {
           this.launchSweep(p, lane, D, range);
+          this.lvfixBalls(p, lane, D, range);
           w.emit({ type: 'magic', id: spec.id, x: w.field.width / 2, y: this.LINE - 40 });
           return true;
         }
@@ -2432,6 +2437,7 @@ export class Chaos {
       a.n = p.bounce ?? 0;
       a.r = range;
       a.emoji = p.tracer === 'emoji' ? p.emoji ?? null : null;
+      if (p.bounce) this.lvfixBounceTtl(a, p, range, speed);
     }
     return a;
   }
@@ -2727,6 +2733,7 @@ export class Chaos {
             this.hit(t, dmg, p, w.newChain(1));
             if (this.fusion.mode === 4 && this.fusion.has(a.src) && !t.dead) this.fusion.act4(a.src, t.x, t.y, t, a, { kind: 'line', x1: a.x, y1: a.y, x2: t.x, y2: t.y });
           }
+          if (!mini) this.lvfixPierce(a, spec, p, t, dmg);
           if (p.chain && a.n < tick) this.chainZap(t, p.chain, dmg);
           if (this.fusion.active && this.fusion.has(a.src) && !t.dead) this.fusion.ray(a.src, a, t, ramp);
           // 나르는 줄기 (특수): 같은 적에 붙어 배율이 0.5 오를 때마다 (×1.5·×2·…·×4), ×4 뒤로는 1.2초마다 붙은 적 자리에서 연다
@@ -3427,7 +3434,7 @@ export class Chaos {
         }
       }
       a.left--;
-      if (a.left < 0) return false;
+      if (a.left < 0 && !this.lvfixRico(a, e)) return false;
     }
     // 사거리 끝에서 터지는 탄 (유탄·로켓은 빗나가도 터진다)
     if (p.boom && a.t + dt >= a.ttl) this.boom(a.x, a.y, p.boom * this.areaMul, a.dmg, p);
@@ -4534,4 +4541,161 @@ export class Chaos {
 
   // ─── 체감 (G · 성장): 몫 상한 + 넘침 나눔 · 새 무기 따라잡기 · 카드 값 (sim/feelG.ts, data/feel-g.ts) ───
   readonly feelG = new FeelG(this);
+
+  // ─── 개선 lvfix ───
+  // 레벨 업 카드가 적힌 대로 먹게 (data/fix-lvfix.ts, docs/design/balance-sweep.md 레벨 업 카드 점검). 꼬리표 'lvfix' 면 전 모습
+
+  /** 줄기 광선이 꿰뚫은 데까지 (그림용: 물체 id → 무기 자리에서 마지막으로 꿰뚫은 적까지 거리 · 시각 · 꿰뚫은 적 자리) */
+  readonly lvRays = new Map<number, { len: number; t: number; pts: number[] }>();
+  private lvOldSpecs = new Map<string, WeaponSpec>();
+  private lvOldFlag: boolean | null = null;
+
+  /** 고치기 전 (꼬리표 lvfix) 인가 */
+  get lvOld(): boolean {
+    this.lvOldFlag ??= this.w.isOld('lvfix');
+    return this.lvOldFlag;
+  }
+
+  /** 고치기 전이면 고치기 전 레벨 업 표 (data/fix-lvfix.ts LVFIX_OLD_UP). 카드 값 어림 (feelG) 도 이걸로 */
+  lvfixUp(spec: WeaponSpec): WeaponSpec {
+    if (!this.lvOld) return spec;
+    const up = LVFIX_OLD_UP[spec.id];
+    if (!up) return spec;
+    let s = this.lvOldSpecs.get(spec.id);
+    if (!s) this.lvOldSpecs.set(spec.id, (s = { ...spec, up }));
+    return s;
+  }
+
+  /**
+   * 빠른 총 연사: 쿨다운이 끝나고 넘친 몫(left, 한 프레임까지)을 다음 쿨다운에서 뺀다 (전: 버려서 1/60초 올림 → 기관단총 · 미니건 · 화염방사기 10~32% 느림).
+   * 쿨이 한 프레임보다 짧으면 이번 프레임에 LVFIX.maxShots 발까지 더 쏜다
+   */
+  private lvfixCarry(spec: WeaponSpec, left: number, guard: boolean): void {
+    if (this.lvOld) return;
+    const id = spec.id;
+    let next = (this.cooldowns.get(id) ?? 0) + Math.max(left, -FIXED_DT);
+    for (let n = 1; next <= 0 && n < LVFIX.maxShots; n++) {
+      if (!this.fire(spec)) {
+        next = Math.max(next, 0.2);
+        break;
+      }
+      next += this.cooldownOf(id) * (guard ? V2.guardCd : 1);
+    }
+    this.cooldowns.set(id, next);
+  }
+
+  /** 도탄총: 튕김 하나마다 화면 폭을 건너는 시간만큼 수명 + (전: 사거리 / 빠르기 라 튕김 셋째부터 못 씀) */
+  private lvfixBounceTtl(a: Actor, p: WeaponParams, range: number, speed: number): void {
+    if (this.lvOld || p.pullOrb || !p.bounce) return;
+    const cross = this.w.field.width / Math.max(1, speed);
+    a.ttl = Math.min(LVFIX.bounceTtlMax, range / speed + 0.05 + p.bounce * cross * LVFIX.bounceCross);
+  }
+
+  /**
+   * 줄기 광선 (쿨 < 2초) 관통 · 굵기: 무기 자리 → 표적 → 사거리 끝 줄 위 적 (줄에서 굵기 × hitW + 적 반지름 안, 표적 앞 · 뒤)을
+   * 가까운 순서로 관통 수만큼 피해 × pierceDmg. 전: 표적 하나만 맞고 관통 · 굵기는 그림에만 쓰였다
+   */
+  private lvfixPierce(a: Actor, spec: WeaponSpec, p: WeaponParams, t: Enemy, dmg: number): void {
+    if (this.lvOld || a.dir === -1 || spec.kind !== 'beam') return;
+    const n = (p.pierce ?? 0) + this.lv('arm_pierce');
+    if (n <= 0) return;
+    const dx = t.x - a.x;
+    const dy = t.y - a.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const ca = dx / d;
+    const sa = dy / d;
+    const range = this.rangeOf(spec);
+    const half = (p.width ?? 3) * LVFIX.hitW;
+    const on: { e: Enemy; d: number }[] = [];
+    for (const e of this.w.enemies) {
+      if (e === t || e.dead || !this.visible(e)) continue;
+      const ex = e.x - a.x;
+      const ey = e.y - a.y;
+      const along = ex * ca + ey * sa;
+      if (along <= 0 || along > range + e.radius) continue;
+      if (Math.abs(ey * ca - ex * sa) > half + e.radius) continue;
+      on.push({ e, d: along });
+    }
+    if (!on.length) return;
+    on.sort((x, y) => x.d - y.d);
+    const hits = on.slice(0, n);
+    const pts: number[] = [];
+    for (const h of hits) {
+      pts.push(h.e.x, h.e.y);
+      this.hit(h.e, dmg * LVFIX.pierceDmg, p, this.w.newChain(1));
+    }
+    if (this.lvRays.size > 48) for (const [k, v] of this.lvRays) if (this.w.time - v.t > 1) this.lvRays.delete(k);
+    this.lvRays.set(a.id, { len: hits[hits.length - 1].d, t: this.w.time, pts });
+  }
+
+  /**
+   * 도탄 (탄에 튕김이 남았으면): 적에 맞고 죽는 대신 둘레 LVFIX.ricoR 안 안 맞힌 가장 가까운 적에게 튕겨 간다 (튕김 하나, 튕긴 뒤 피해는 처음의 ricoDmg).
+   * 전: 맞으면 끝이라 벽 튕김은 빗나간 탄만 썼다 (혼자 판에서 튕김 0번 → "튕김 +1 · +2" 헛카드). 튕겼으면 true.
+   * 관통 탄 (반사 권총) 은 뚫고 지나가 벽에 튕기는 그대로
+   */
+  private lvfixRico(a: Actor, from: Enemy): boolean {
+    if (this.lvOld || a.n <= 0 || !a.p?.bounce || a.p.boom || a.p.pierce) return false;
+    let best: Enemy | null = null;
+    let bd = LVFIX.ricoR * LVFIX.ricoR;
+    for (const e of this.w.enemiesNear(from.x, from.y, LVFIX.ricoR)) {
+      if (e.dead || a.hits!.has(e.id) || !this.visible(e)) continue;
+      const d = dist2(from.x, from.y, e.x, e.y);
+      if (d < bd) ((bd = d), (best = e));
+    }
+    if (!best) return false;
+    const sp = Math.hypot(a.vx, a.vy) || 600;
+    const g = Math.atan2(best.y - a.y, best.x - a.x);
+    a.vx = Math.cos(g) * sp;
+    a.vy = Math.sin(g) * sp;
+    a.n--;
+    a.left = 0;
+    // 튕긴 피해는 처음 한 번만 줄인다 (튕김마다 같은 몫: 튕김 +1 이 늘 같은 만큼)
+    if (!this.lvRico.has(a.id)) {
+      if (this.lvRico.size > 256) this.lvRico.clear();
+      this.lvRico.add(a.id);
+      a.dmg *= LVFIX.ricoDmg;
+    }
+    a.ttl = Math.max(a.ttl, a.t + Math.sqrt(bd) / sp + 0.3);
+    return true;
+  }
+  private readonly lvRico = new Set<number>();
+
+  /** 떼 크기: 기본 떼보다 한 마리 늘 때마다 무는 힘 + LVFIX.swarmBite (전: 구름 반지름 +3 만) */
+  private lvfixSwarm(a: Actor, spec: WeaponSpec, k: number): void {
+    if (this.lvOld) return;
+    const more = k - (spec.p.count ?? 3);
+    if (more > 0) a.dmg *= 1 + LVFIX.swarmBite * more;
+  }
+
+  /** 좁은 쓸기 (철구) "공 +1": 공마다 조금 늦게 · 다른 줄로 더 굴린다 (전: 쓸기는 수를 안 써서 공이 늘 하나) */
+  private lvfixBalls(p: WeaponParams, lane: number, D: number, range: number): void {
+    if (this.lvOld || lane >= 50) return;
+    const n = (p.count ?? 1) + this.extra;
+    if (n <= 1) return;
+    const W = this.w.field.width;
+    const used: number[] = [];
+    for (const a of this.actors) if (a.kind === 'sweep' && a.t <= 0.001 && a.src === this.curSrc) used.push(a.x);
+    for (let i = 1; i < n; i++) {
+      // 다른 공과 공 폭 넘게 떨어진 줄 가운데 적이 있는 줄
+      let x = -1;
+      for (let k = 0; k < 6 && x < 0; k++) {
+        const t = this.pickTarget('random', undefined, range);
+        const cx = t ? t.x : this.w.rng.range(30, W - 30);
+        if (used.every((u) => Math.abs(u - cx) > lane * 1.2)) x = cx;
+      }
+      if (x < 0) x = this.w.rng.range(30, W - 30);
+      used.push(x);
+      const v = 300;
+      const dist = range + 40;
+      const riseD = SWEEP.riseSpeed * SWEEP.rise;
+      const rampD = (SWEEP.ramp * (SWEEP.riseSpeed + v * SWEEP.top)) / 2;
+      const ttl = SWEEP.rise + SWEEP.ramp + Math.max(0, dist - riseD - rampD) / (v * SWEEP.top);
+      this.ufxPrune();
+      const b = this.add('sweep', x, this.LINE + 20, { vy: -SWEEP.riseSpeed, ttl, p, emoji: p.emoji ?? '🎳', dmg: (p.dmg ?? 4) * D, r: lane, hits: true });
+      if (b) {
+        b.t = -i * LVFIX.ballGap;
+        this.unitFx.set(b.id, { ...UFX0, speed: v });
+      }
+    }
+  }
 }

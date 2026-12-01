@@ -9,11 +9,12 @@ import { parseFuse } from '../data/combineV4';
 import { FEEL_G, STEP_W } from '../data/feel-g';
 import { GRADE_MUL, gated } from '../data/fuseRules';
 import type { Chaos } from './chaos';
+import { LVFIX } from '../data/fix-lvfix';
 
 type UpD = Record<string, number>;
 
 /** Lv L → L+1 이 그 무기 피해를 몇 배 올리나 (어림, 0.28 = +28%). 레벨 업 효과 키마다 지금 수치에 견준다 */
-export function levelStep(spec: WeaponSpec, L: number): number {
+export function levelStep(spec: WeaponSpec, L: number, old = false): number {
   if (L < 1 || L >= MAX_LEVEL) return 0;
   const up = spec.up[L - 1];
   if (!up) return 0;
@@ -38,7 +39,9 @@ export function levelStep(spec: WeaponSpec, L: number): number {
       g = r > 0 ? v / r : 0.2;
     } else if (k === 'range') g = v / Math.max(120, p.range ?? 280);
     else if (k === 'chain') g = v / ((p.chain ?? 0) + 1);
-    s *= 1 + g * (k === 'dmg' || k === 'cd' ? 1 : STEP_W[k as keyof typeof STEP_W] ?? 0);
+    // 개선 lvfix: 줄기 광선 관통 · 도탄 튕김이 먹게 됐다 (전: 값 0 이라 죽은 카드로 걸러졌다). 총알 관통은 줄에 적이 드물어 그대로 0
+    else if (!old && ((k === 'pierce' && spec.kind === 'beam') || (k === 'bounce' && spec.kind === 'gun'))) g = v / ((p[k] ?? 0) + 1);
+    s *= 1 + g * (k === 'dmg' || k === 'cd' ? 1 : STEP_W[k as keyof typeof STEP_W] ?? LVFIX.stepW[k as keyof typeof LVFIX.stepW] ?? 0);
   }
   return s - 1;
 }
@@ -265,7 +268,7 @@ export class FeelG {
     if (n <= 0) return { gain: this.newEst() };
     const r = this.rate(id);
     if (r === null) return null;
-    let gain = (r / T) * levelStep(spec, n) * FEEL_G.upMul;
+    let gain = (r / T) * levelStep(c.lvfixUp(spec), n, c.lvOld) * FEEL_G.upMul;
     // 합친 몸: 가장 낮은 재료를 올리면 등급이 올라 몸 안 B 반응이 모두 세진다
     const root = c.rootOf(id);
     if (gated(c.fuseRule) && c.fusion.kids.has(root)) {

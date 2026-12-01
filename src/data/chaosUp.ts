@@ -37,6 +37,10 @@ const tight = (x: number) => S(`퍼짐 -${pct(x)}%`, { spread: 1 - x });
 const fast = (x: number, what = '속도') => S(`${what} +${pct(x)}%`, { speed: 1 + x });
 const both = (a: UpStep, b: UpStep): UpStep => S(`${a.label} · ${b.label}`, { ...a.d, ...b.d });
 
+/** 개선 lvfix: 화면 전체 쓸기 (폭 50+) · 충전 광선 (쿨 2초+) 표 */
+const WIDE_SWEEP: UpStep[] = [dmg(0.3), cool(0.15), cool(0.15), dmg(0.4)];
+const CHARGE_BEAM: UpStep[] = [dmg(0.3), width(2), rate(0.2), dmg(0.4)];
+
 /** 무기별 Lv2~5 효과 (키 = id 에서 arm_ 뺀 것) */
 export const UP: Record<string, UpStep[]> = {
   // 손공격
@@ -131,19 +135,20 @@ export const UP: Record<string, UpStep[]> = {
   meteor: [more(1, '운석 규모'), cool(0.15), more(1, '운석 규모'), dmg(0.4)],
   airstrike: [more(1, '폭탄 촘촘'), dmg(0.3), cool(0.15), more(1, '폭탄 촘촘')],
   banana: [more(2, '갈라지는 바나나'), dmg(0.3), cool(0.15), more(2, '갈라지는 바나나')],
-  tornado: [more(1, '빨아들이는 범위'), dmg(0.4), cool(0.15), more(1, '빨아들이는 범위')],
-  ufo: [more(1, '빔 폭'), dmg(0.4), cool(0.15), more(1, '빔 폭')],
-  train: [dmg(0.3), cool(0.15), dmg(0.4), cool(0.15)],
+  tornado: [more(1, '빨아들이는 범위'), cool(0.15), dmg(0.3), cool(0.2)],
+  ufo: [cool(0.15), dmg(0.4), cool(0.15), more(2, '빔 폭')],
+  train: [cool(0.15), dmg(0.3), cool(0.15), cool(0.2)],
   donkey: [more(1, '튕김'), dmg(0.3), more(1, '튕김'), cool(0.15)],
   dragon: [more(1, '불길'), dmg(0.3), cool(0.15), more(1, '불길')],
   jackpot: [S('777 확률 +3%', { count: 1 }), cool(0.15), S('777 확률 +3%', { count: 1 }), cool(0.2)],
-  nuke: [cool(0.15), dmg(0.4), cool(0.15), dmg(0.6)],
-  tsunami: [width(15, '물결 두께'), dmg(0.3), cool(0.15), knock(150)],
-  blackhole: [radius(8), boom(6), dmg(0.25), cool(0.1)],
+  nuke: [cool(0.2), dmg(0.4), cool(0.2), dmg(0.4)],
+  tsunami: [cool(0.15), dmg(0.3), cool(0.15), knock(150)],
+  blackhole: [cool(0.15), radius(10), dmg(0.3), cool(0.2)],
   storm: [ttl(1.5), dmg(0.3), ttl(2), cool(0.15)],
   volcano: [more(4, '용암'), dmg(0.3), more(5, '용암'), boom(10)],
   whale: [more(1, '고래'), boom(20), dmg(0.4), more(1, '고래')],
-  bowling: [more(1, '공'), dmg(0.3), more(1, '공'), width(15, '공 크기')],
+  // 개선 lvfix: "공 +1" 이 먹게 됐다 (공이 늘 하나였다). 공 크기 +15 는 폭 55 라 화면 전체 쓸기로 바뀌어 공 셋이 물결 하나가 됐다 → +9 (폭 49, 공 그대로)
+  bowling: [more(1, '공'), dmg(0.3), more(1, '공'), width(9, '공 크기')],
   acid: [more(8, '빗방울'), dmg(0.3), more(10, '빗방울'), cool(0.15)],
   icestorm: [freeze(0.8), dmg(1), cool(0.15), freeze(1)],
   hammer: [boom(15), dmg(0.4), more(1, '망치'), cool(0.15)],
@@ -152,6 +157,20 @@ export const UP: Record<string, UpStep[]> = {
   stars: [more(6, '별'), dmg(0.3), more(8, '별'), boom(8)],
   santa: [more(1, '선물 촘촘'), dmg(0.3), cool(0.15), more(1, '선물 촘촘')],
   pizza: [more(4, '피자'), dmg(0.3), more(5, '피자'), boom(10)],
+
+  // 개선 lvfix (12-01, data/fix-lvfix.ts): 헛카드 · 쿨 긴 무기. 고치기 전 표는 LVFIX_OLD_UP
+  // 화면 전체 쓸기: 이미 화면 전체라 "폭 +" 대신 쿨다운
+  c_dozer: WIDE_SWEEP,
+  c_surf: WIDE_SWEEP,
+  m_avalanche: WIDE_SWEEP,
+  m_flood: WIDE_SWEEP,
+  // 충전 광선: 화면 끝까지 줄 위 적 전부를 꿰뚫으므로 "관통 +1" 대신 연사
+  r_death: CHARGE_BEAM,
+  r_hyper: CHARGE_BEAM,
+  r_rainbow: CHARGE_BEAM,
+  // 쿨 긴 무기: 쏠 때마다 이미 범위가 전멸이라 피해 업이 안 보임 → 쿨다운 위주 (후반 적 체력용 피해 업은 하나 남김)
+  m_wormhole: [radius(15), cool(0.15), dmg(0.3), cool(0.2)],
+  a_moon: [cool(0.15), radius(15), more(1, '한 번에'), cool(0.2)],
 };
 
 /**
@@ -168,7 +187,8 @@ export const UP_KIND: Record<string, UpStep[]> = {
   tapSnipe: [dmg(0.3), cool(0.2), dmg(0.4), radius(40, '찾는 범위')],
   tapStrike: [width(6, '폭'), dmg(0.3), width(8, '폭'), dmg(0.4)],
   tapMissiles: [more(1, '발'), dmg(0.25), more(2, '발'), boom(10)],
-  tapPull: [radius(6), dmg(0.25), ttl(0.4, '빨아들이는 시간'), boom(8)],
+  // 개선 lvfix: 다 모아서 터뜨려 "폭발 범위 +" 가 헛카드 (중력 손 Lv4→5)
+  tapPull: [radius(6), dmg(0.25), ttl(0.4, '빨아들이는 시간'), dmg(0.3)],
   tapRain: [more(2, '개수'), dmg(0.3), more(3, '개수'), radius(8, '폭발 범위')],
   // 자동
   gun: [dmg(0.25), rate(0.15), more(1, '한 번에'), rate(0.2)],
@@ -180,7 +200,8 @@ export const UP_KIND: Record<string, UpStep[]> = {
   frostArea: [radius(12), freeze(0.4), radius(15), dmg(0.8)],
   zoneAt: [radius(8), ttl(1), dmg(0.4, '초당 피해'), radius(12)],
   saw: [more(1, '개'), dmg(0.3), ttl(1.5), more(1, '개')],
-  pullAt: [radius(15), boom(12), dmg(0.4), cool(0.2)],
+  // 개선 lvfix: 다 모아서 터뜨려 "폭발 범위 +" 가 헛카드였다 → 모으는 시간 (붙잡아 두는 시간도)
+  pullAt: [radius(15), ttl(0.4, '모으는 시간'), dmg(0.4), cool(0.2)],
   bubble: [radius(10), dmg(0.4), ttl(1), radius(15)],
   pulse: [range(20), dmg(0.3), range(25), cool(0.2)],
   walker: [more(1, '마리'), dmg(0.3), more(1, '마리'), dmg(0.4)],
@@ -192,7 +213,8 @@ export const UP_KIND: Record<string, UpStep[]> = {
   storm: [ttl(1), dmg(0.3), ttl(1.5), cool(0.2)],
   freezeAll: [freeze(0.5), cool(0.15), range(30), freeze(0.5)],
   quake: [dmg(0.4), cool(0.15), range(30), dmg(0.5)],
-  nuke: [dmg(0.3), cool(0.1), range(30), dmg(0.4)],
+  // 개선 lvfix: 화면 전체 무기라 "사거리 +" 는 헛카드, 쏠 때마다 전멸이라 쿨다운 위주
+  nuke: [cool(0.15), dmg(0.3), cool(0.15), cool(0.2)],
   drone: [more(1, '마리'), dmg(0.3), rate(0.2), more(1, '마리')],
   trap: [more(1, '함정'), dmg(0.3), boom(10), more(1, '함정')],
   toss: [bounce(1), dmg(0.3), bounce(1), dmg(0.4)],
