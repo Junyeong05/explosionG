@@ -8,7 +8,20 @@ export interface UnitLook {
   shape: boolean;
   /** 통통 튀기 · 좌우 흔들림 · 발 구르기 · 정령 뒤집기를 뺀다 (그림만. 판정 위치는 그대로) */
   smooth: boolean;
+  /** 모든 유닛에 이 그림체 (비교용). 없으면 skins */
+  skin?: Skin;
+  /** 무기 id → 그림체 (테마마다). 없는 무기는 flat */
+  skins?: Record<string, Skin>;
 }
+
+/**
+ * 같은 도형에 입히는 그림체 (12-01 유저: "저런 느낌에서도 그림체를 다르게 표현하는 건 못 하나?").
+ * 몸 모양은 그대로, 선 · 면 · 질감만: flat 평면 · ink 먹선 목판 · cel 셀 애니 · metal 금속 렌더 · pixel 픽셀 · etch 판화 해칭 · chalk 동굴벽화 숯 · paint 유화
+ */
+export type Skin = 'flat' | 'ink' | 'cel' | 'metal' | 'pixel' | 'etch' | 'chalk' | 'paint';
+export const SKIN_NAME: Record<Skin, string> = {
+  flat: '평면', ink: '먹선 목판', cel: '셀 애니', metal: '금속 렌더', pixel: '픽셀', etch: '판화 해칭', chalk: '동굴벽화 숯', paint: '유화',
+};
 
 type Body = 'person' | 'beast' | 'brute' | 'bot' | 'bird' | 'bug' | 'crab' | 'shell' | 'car' | 'bike' | 'rider';
 type Hold = 'bomb' | 'fist' | 'flame' | 'claw' | 'lance' | 'horn' | 'gun' | null;
@@ -47,7 +60,18 @@ function lift(hex: string, t: number): string {
 }
 
 /** ctx 는 유닛 가운데로 옮겨지고 가는 쪽이 +x 가 되게 돌려진 상태. s = 크기(px), walk = 걷는 것(짐승 · 사람) 기본 */
-export function drawUnitShape(ctx: CanvasRenderingContext2D, emoji: string, walk: boolean, s: number, col: string, time: number, seed: number): void {
+/** 바닥 그림자 (한 판 안의 모든 유닛이 같은 쪽) */
+export function drawUnitShadow(ctx: CanvasRenderingContext2D, emoji: string, walk: boolean, s: number): void {
+  const [body] = LOOK[emoji] ?? (walk ? ['beast', null] : ['car', null]);
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.beginPath();
+  ctx.ellipse(s * 0.05, s * 0.08, s * (body === 'car' || body === 'beast' || body === 'rider' ? 0.5 : 0.36), s * 0.3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function drawUnitShape(ctx: CanvasRenderingContext2D, emoji: string, walk: boolean, s: number, col: string, time: number, seed: number, shadow = true): void {
   const [body, hold] = LOOK[emoji] ?? (walk ? ['beast', null] : ['car', null]);
   const edge = shade(col, 0.42);
   const light = lift(col, 0.35);
@@ -55,13 +79,7 @@ export function drawUnitShape(ctx: CanvasRenderingContext2D, emoji: string, walk
   ctx.lineCap = 'round';
   ctx.lineWidth = Math.max(1, s * 0.06);
   ctx.strokeStyle = edge;
-  // 바닥 그림자 (한 판 안의 모든 유닛이 같은 쪽)
-  ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.32)';
-  ctx.beginPath();
-  ctx.ellipse(s * 0.05, s * 0.08, s * (body === 'car' || body === 'beast' || body === 'rider' ? 0.5 : 0.36), s * 0.3, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  if (shadow) drawUnitShadow(ctx, emoji, walk, s);
   const ell = (x: number, y: number, rx: number, ry: number, fill: string, stroke = true) => {
     ctx.beginPath();
     ctx.ellipse(x * s, y * s, rx * s, ry * s, 0, 0, Math.PI * 2);
@@ -161,7 +179,7 @@ export function drawUnitShape(ctx: CanvasRenderingContext2D, emoji: string, walk
       break;
     }
     case 'bug': {
-      const flap = 0.6 + 0.4 * Math.abs(Math.sin(time * 38 + seed));
+      const flap = 0.75 + 0.25 * Math.sin(time * 30 + seed);
       ctx.globalAlpha = 0.45;
       ell(-0.02, -0.15, 0.18, 0.1 * flap, '#e9eef5', false);
       ell(-0.02, 0.15, 0.18, 0.1 * flap, '#e9eef5', false);
@@ -246,12 +264,11 @@ export function drawUnitShape(ctx: CanvasRenderingContext2D, emoji: string, walk
       ctx.moveTo((hx + 0.08) * s, (hy - 0.1) * s);
       ctx.lineTo((hx + 0.16) * s, (hy - 0.18) * s);
       ctx.stroke();
-      if (Math.sin(time * 22 + seed) > -0.2) {
-        ctx.fillStyle = '#ffcf5a';
-        ctx.beginPath();
-        ctx.arc((hx + 0.17) * s, (hy - 0.19) * s, 0.05 * s, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      // 심지 불꽃: 깜빡이지 않고 크기만 살짝 (움찔거림 줄이기)
+      ctx.fillStyle = '#ffcf5a';
+      ctx.beginPath();
+      ctx.arc((hx + 0.17) * s, (hy - 0.19) * s, (0.045 + 0.012 * Math.sin(time * 9 + seed)) * s, 0, Math.PI * 2);
+      ctx.fill();
       break;
     }
     case 'fist':
@@ -307,3 +324,191 @@ export function drawUnitShape(ctx: CanvasRenderingContext2D, emoji: string, walk
       break;
   }
 }
+
+// ─── 그림체 (skin): 평면 도형을 한 번 그려 두고 선 · 면 · 질감만 바꾼다. (그림체 · 이모지 · 색 · 크기)마다 한 장, 가는 쪽 +x ───
+
+/** 3배로 그려 두고 줄여 쓴다 */
+const R = 3;
+const skinCache = new Map<string, HTMLCanvasElement>();
+
+function blank(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return [c, c.getContext('2d')!];
+}
+/** 모양을 r 만큼 넓힌 한 색 실루엣 */
+function dilate(src: HTMLCanvasElement, r: number, col: string, n = 16): HTMLCanvasElement {
+  const [c, g] = blank(src.width, src.height);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    g.drawImage(src, Math.cos(a) * r, Math.sin(a) * r);
+  }
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = col;
+  g.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+/** 고정 씨앗 난수 (그림이 매번 같게) */
+function rand(seed: number): () => number {
+  let x = seed | 0 || 1;
+  return () => ((x = (x * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+}
+
+/** 그림체를 입힌 유닛 한 장 (그림자 없이). 가운데가 유닛 가운데, 크기는 (w, h) / R */
+export function skinnedUnit(emoji: string, walk: boolean, size: number, col: string, skin: Skin): HTMLCanvasElement {
+  const s = Math.round(size);
+  const key = `${skin}|${emoji}|${walk ? 1 : 0}|${col}|${s}`;
+  let out = skinCache.get(key);
+  if (out) return out;
+  const W = Math.ceil(s * 1.9 * R);
+  const [base, bg] = blank(W, W);
+  bg.translate(W / 2, W / 2);
+  bg.scale(R, R);
+  drawUnitShape(bg, emoji, walk, s, col, 0.4, 1, false);
+  const [c, g] = blank(W, W);
+  const rnd = rand(s * 131 + col.length * 7 + emoji.charCodeAt(0));
+  switch (skin) {
+    case 'ink': {
+      // 굵은 먹 윤곽 + 색판이 살짝 어긋남 (목판)
+      g.drawImage(dilate(base, 2.3 * R, '#15120f'), 0, 0);
+      g.globalCompositeOperation = 'source-atop';
+      g.drawImage(base, 1.4 * R, 0.9 * R);
+      // 종이 결: 밝은 얼룩 몇 점
+      g.fillStyle = 'rgba(245, 236, 214, 0.35)';
+      for (let i = 0; i < 6; i++) {
+        g.beginPath();
+        g.ellipse(rnd() * W, rnd() * W, (1 + rnd() * 2) * R, (0.5 + rnd()) * R, rnd() * 3, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.globalCompositeOperation = 'source-over';
+      break;
+    }
+    case 'cel': {
+      // 가는 남색 선 + 그림자 한 단(오른쪽 아래 반) + 흰 하이라이트
+      g.drawImage(dilate(base, 1.1 * R, '#171a2c'), 0, 0);
+      g.drawImage(base, 0, 0);
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = 'rgba(20, 16, 60, 0.45)';
+      g.beginPath();
+      g.moveTo(W, W * 0.3);
+      g.lineTo(W, W);
+      g.lineTo(W * 0.3, W);
+      g.lineTo(W * 0.55, W * 0.55);
+      g.closePath();
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.85)';
+      g.beginPath();
+      g.ellipse(W * 0.42, W * 0.42, s * 0.11 * R, s * 0.06 * R, -0.6, 0, Math.PI * 2);
+      g.fill();
+      break;
+    }
+    case 'metal':
+    case 'paint': {
+      // 선 없이 빛 그라데이션 (왼쪽 위 밝게 → 오른쪽 아래 어둡게) + 윗가장자리 반사광
+      g.drawImage(base, 0, 0);
+      g.globalCompositeOperation = 'source-atop';
+      const gr = g.createLinearGradient(W * 0.25, W * 0.25, W * 0.75, W * 0.75);
+      gr.addColorStop(0, skin === 'metal' ? 'rgba(255,255,255,0.7)' : 'rgba(255,226,170,0.5)');
+      gr.addColorStop(0.45, 'rgba(255,255,255,0)');
+      gr.addColorStop(1, 'rgba(0,0,0,0.65)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, W, W);
+      if (skin === 'paint') {
+        // 붓결: 비스듬한 반투명 획
+        for (let i = 0; i < 14; i++) {
+          g.strokeStyle = rnd() < 0.5 ? 'rgba(255,240,210,0.16)' : 'rgba(40,20,10,0.18)';
+          g.lineWidth = (0.6 + rnd()) * R;
+          const x = rnd() * W;
+          const y = rnd() * W;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.lineTo(x + W * 0.25, y - W * 0.08);
+          g.stroke();
+        }
+      }
+      // 반사광: 실루엣에서 오른쪽 아래로 민 실루엣을 빼면 왼쪽 위 가장자리만 남는다
+      const [rim, rg] = blank(W, W);
+      rg.drawImage(dilate(base, 0, skin === 'metal' ? '#ffffff' : '#ffd9a0', 1), 0, 0);
+      rg.globalCompositeOperation = 'destination-out';
+      rg.drawImage(base, 1.6 * R, 1.6 * R);
+      g.globalAlpha = 1;
+      g.drawImage(rim, 0, 0);
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = 'source-over';
+      break;
+    }
+    case 'pixel': {
+      // 크기/2.4 로 줄여 알파를 딱 자르고, 한 칸 검은 테두리, 다시 칸 그대로 키운다
+      const k = 2.4 * R;
+      const lw = Math.max(4, Math.round(W / k));
+      const [lo, lg] = blank(lw, lw);
+      lg.imageSmoothingEnabled = true;
+      lg.drawImage(base, 0, 0, lw, lw);
+      const d = lg.getImageData(0, 0, lw, lw);
+      for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 110 ? 255 : 0;
+      lg.putImageData(d, 0, 0);
+      const ol = dilate(lo, 1, '#0d0e14', 4);
+      const [px, pg] = blank(lw, lw);
+      pg.drawImage(ol, 0, 0);
+      pg.drawImage(lo, 0, 0);
+      g.imageSmoothingEnabled = false;
+      g.drawImage(px, 0, 0, W, W);
+      break;
+    }
+    case 'etch': {
+      // 굵은 검은 선 + 어둡게 누른 몸 + 비스듬한 해칭
+      g.drawImage(dilate(base, 1.2 * R, '#0e0d0c'), 0, 0);
+      g.drawImage(base, 0, 0);
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = 'rgba(20, 14, 10, 0.25)';
+      g.fillRect(0, 0, W, W);
+      g.strokeStyle = 'rgba(12, 10, 8, 0.6)';
+      g.lineWidth = 0.55 * R;
+      for (let x = -W; x < W * 2; x += 2.3 * R) {
+        g.beginPath();
+        g.moveTo(x, 0);
+        g.lineTo(x + W, W);
+        g.stroke();
+      }
+      g.globalCompositeOperation = 'source-over';
+      break;
+    }
+    case 'chalk': {
+      // 숯 윤곽 · 황토로 바랜 몸 · 거친 가장자리 · 바위 결 구멍
+      const ochre = dilate(base, 0, '#b77a45', 1);
+      for (let i = 0; i < 5; i++) {
+        g.globalAlpha = 0.5;
+        g.drawImage(dilate(base, 0.9 * R, '#2b1d14', 8), (rnd() - 0.5) * 1.4 * R, (rnd() - 0.5) * 1.4 * R);
+      }
+      g.globalAlpha = 0.75;
+      g.drawImage(base, 0, 0);
+      g.globalAlpha = 0.55;
+      g.drawImage(ochre, (rnd() - 0.5) * R, (rnd() - 0.5) * R);
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = 'destination-out';
+      g.fillStyle = '#000';
+      for (let i = 0; i < 70; i++) {
+        g.beginPath();
+        g.arc(rnd() * W, rnd() * W, (0.3 + rnd() * 0.5) * R, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.globalCompositeOperation = 'source-over';
+      break;
+    }
+    default:
+      g.drawImage(base, 0, 0);
+  }
+  out = c;
+  if (skinCache.size > 600) skinCache.clear();
+  skinCache.set(key, out);
+  return out;
+}
+
+/** 그림체 유닛 그리기: ctx 는 유닛 가운데로 옮겨지고 가는 쪽이 +x 로 돌려진 상태 */
+export function drawSkinnedUnit(ctx: CanvasRenderingContext2D, emoji: string, walk: boolean, size: number, col: string, skin: Skin): void {
+  drawUnitShadow(ctx, emoji, walk, size);
+  const c = skinnedUnit(emoji, walk, size, col, skin);
+  ctx.drawImage(c, -c.width / R / 2, -c.height / R / 2, c.width / R, c.height / R);
+}
+

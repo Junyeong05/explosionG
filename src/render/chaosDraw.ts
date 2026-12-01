@@ -14,7 +14,7 @@ import type { GlowCache } from './fx/effects';
 import { COLORS, LOOK, rgba, shade } from './palette';
 import { WeaponColors } from './weaponColors';
 import { drawThemeSprite, type ThemeSet, type ThemeSprite } from './themeSprites';
-import { drawUnitShape, type UnitLook } from './unitLook';
+import { drawSkinnedUnit, drawUnitShape, type UnitLook } from './unitLook';
 import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
 import { SKY, type SkyFall } from '../sim/sky';
 import { RAIN, SKY_LOOK } from '../data/fx-sky';
@@ -308,6 +308,41 @@ export class ChaosDraw {
   /** 걷고 달리는 유닛을 도형 + 쥔 무기로 · 안 튀게 (12-01 다듬기 미리보기, unitLook.ts). null 이면 지금 그대로 */
   units: UnitLook | null = null;
 
+  /**
+   * 다듬기 (units.smooth): 그림이 시뮬 위치를 부드럽게 따라간다. 빠르기를 16/s 로 따라가며 그만큼 가고, 남은 차이는 10/s 로 좁힌다.
+   * 근접으로 붙어 치는 동안(쿨다운 중)은 제자리 (한 대마다 물러났다 달려드는 게 안 보이게, 10px 넘게 벌어지면 따라감). 방향은 초당 8rad 까지.
+   * 소환수 판에서 속도 급변 3.0% → 0.4% · 뒤로 튐 · 휙 꺾임 0, 움직이는 동안 처짐 가운데 1px · 95% 6px (tools/themes/twitch.ts)
+   */
+  private vis = new Map<number, { x: number; y: number; vx: number; vy: number; h: number; sx: number; sy: number; t: number }>();
+  private follow(a: Actor, x: number, y: number, h: number, sx: number, sy: number, hold: boolean): { x: number; y: number; h: number; sx: number; sy: number } {
+    const now = this.simT;
+    let v = this.vis.get(a.id);
+    if (!v || now < v.t || now - v.t > 0.5) {
+      v = { x, y, vx: a.vx, vy: a.vy, h, sx, sy, t: now };
+      this.vis.set(a.id, v);
+      if (this.vis.size > 400) for (const [k, o] of this.vis) if (now - o.t > 1) this.vis.delete(k);
+      return v;
+    }
+    const dt = now - v.t;
+    if (dt <= 0) return v;
+    v.t = now;
+    const kv = 1 - Math.exp(-16 * dt);
+    const kc = 1 - Math.exp(-10 * dt);
+    const ks = 1 - Math.exp(-14 * dt);
+    v.vx += ((hold ? 0 : a.vx) - v.vx) * kv;
+    v.vy += ((hold ? 0 : a.vy) - v.vy) * kv;
+    v.x += v.vx * dt;
+    v.y += v.vy * dt;
+    if (!hold || Math.hypot(x - v.x, y - v.y) > 10) {
+      v.x += (x - v.x) * kc;
+      v.y += (y - v.y) * kc;
+    }
+    v.h += clamp(angDiff(h, v.h), -8 * dt, 8 * dt);
+    v.sx += (sx - v.sx) * ks;
+    v.sy += (sy - v.sy) * ks;
+    return v;
+  }
+
   /** 도형 유닛: 가는 쪽이 +x */
   private unitShape(a: Actor, x: number, y: number, size: number, head: number, walk: boolean, sx = 1, sy = 1): void {
     const ctx = this.ctx;
@@ -315,7 +350,9 @@ export class ChaosDraw {
     ctx.translate(x, y);
     ctx.rotate(head);
     ctx.scale(sx * this.lvK, sy * this.lvK);
-    drawUnitShape(ctx, a.emoji ?? (walk ? '💂' : '🦖'), walk, size, this.armCol(a.src, a.p?.color), this.time, a.id * 1.7);
+    const skin = this.units?.skin ?? this.units?.skins?.[a.src] ?? 'flat';
+    if (skin === 'flat') drawUnitShape(ctx, a.emoji ?? (walk ? '💂' : '🦖'), walk, size, this.armCol(a.src, a.p?.color), this.time, a.id * 1.7);
+    else drawSkinnedUnit(ctx, a.emoji ?? (walk ? '💂' : '🦖'), walk, size, this.armCol(a.src, a.p?.color), skin);
     ctx.restore();
   }
   /** 지금 그리는 것을 낸 무기 (테마 그림 찾기). actor() · 받침이 잠깐 정한다 */
@@ -3110,9 +3147,18 @@ export class ChaosDraw {
       }
     }
     if (a.cd > 0) this.flare('#ffffff', a.x + ux * size * 0.4, a.y + uy * size * 0.4, size * 1.1, 0.75);
+    let head = s.head;
+    if (this.units?.smooth) {
+      const v = this.follow(a, a.x, a.y, s.head, sx, sy, false);
+      x = v.x + (x - a.x);
+      y = v.y + (y - a.y);
+      head = v.h;
+      sx = v.sx;
+      sy = v.sy;
+    }
     // 도형: 늘어남은 가는 쪽(+x) 이 길어지게 (sprite 는 위쪽이 앞이라 sy 가 길이)
-    if (this.units?.shape) this.unitShape(a, x, y, size, s.head, false, sy, sx);
-    else this.sprite(a.emoji ?? '🦖', x, y, size, s.head + Math.PI / 2, sx, sy);
+    if (this.units?.shape) this.unitShape(a, x, y, size, head, false, sy, sx);
+    else this.sprite(a.emoji ?? '🦖', x, y, size, head + Math.PI / 2, sx, sy);
   }
 
   /** 소환수: 가는 쪽으로 머리, 통통 걷고, 튀어나가거나 돌진할 땐 늘어나며 먼지. 근접은 들이받는 모션, 자폭은 부풀며 깜빡 */
@@ -3145,8 +3191,9 @@ export class ChaosDraw {
       // 들이받기: 맞힌 순간 앞으로 확 붙었다가 물러난다, 맞힌 자리에 충격 호
       const f = clamp(1 - a.cd / 0.35, 0, 1);
       const lunge = (1 - f) * (1 - f);
-      x += ux * 7 * lunge;
-      y += uy * 7 * lunge;
+      const reach = this.units?.smooth ? 4 : 7;
+      x += ux * reach * lunge;
+      y += uy * reach * lunge;
       sx = 1 + 0.16 * lunge;
       sy = 1 - 0.14 * lunge;
       if (f < 0.4) {
@@ -3158,14 +3205,19 @@ export class ChaosDraw {
         ctx.stroke();
       }
     } else if (!this.units?.smooth) y -= Math.abs(Math.sin(a.t * 6)) * 1.5;
+    let head = s.head;
     if (this.units?.smooth) {
-      // 좌우 흔들림(sim 이 위치에 더한 것)을 그림에서만 지운다
-      x += Math.sin(s.head) * s.wob;
-      y -= Math.cos(s.head) * s.wob;
+      // 좌우 흔들림(sim 이 위치에 더한 것)을 그림에서만 지우고, 부드럽게 따라간다 (찌르기 · 떨림은 그 위에)
+      const v = this.follow(a, a.x + Math.sin(s.head) * s.wob, a.y - Math.cos(s.head) * s.wob, s.head, sx, sy, !!a.p?.melee && a.cd > 0);
+      x = v.x + (x - a.x);
+      y = v.y + (y - a.y);
+      head = v.h;
+      sx = v.sx;
+      sy = v.sy;
     }
     // 도형은 가는 쪽이 +x 라 sprite 의 (가로, 세로=앞) 늘어남을 바꿔 준다
-    if (this.units?.shape) this.unitShape(a, x, y, size * 1.15, s.head, true, sy, sx);
-    else this.sprite(a.emoji ?? '💂', x, y, size, s.head + Math.PI / 2, sx, sy);
+    if (this.units?.shape) this.unitShape(a, x, y, size * 1.15, head, true, sy, sx);
+    else this.sprite(a.emoji ?? '💂', x, y, size, head + Math.PI / 2, sx, sy);
   }
 
   /** 정령: 겨눈 쪽으로 살짝 기울고, 쏜 순간 커졌다 돌아오며 총구 빛 */
