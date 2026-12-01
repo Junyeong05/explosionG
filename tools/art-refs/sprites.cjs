@@ -1,4 +1,4 @@
-// 화풍별 스프라이트 SVG → 투명 PNG (긴 변 192px): node tools/art-refs/sprites.cjs <SVG 폴더(화풍 slug 하위 폴더)> <PNG 폴더>
+// 화풍별 스프라이트 SVG → 투명 PNG (긴 변 192px, 픽셀 격자는 정수 배 128 안쪽): node tools/art-refs/sprites.cjs <SVG 폴더(화풍 slug 하위 폴더)> <PNG 폴더>
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -20,7 +20,9 @@ const MAX = 192;
         return { w: i.naturalWidth, h: i.naturalHeight };
       });
       if (!dim.w || !dim.h) { console.log('skip (no size)', slug, f); continue; }
-      const k = MAX / Math.max(dim.w, dim.h);
+      // 픽셀 화풍 (칸 격자 64 이하): 칸이 번지지 않게 정수 배로 128 안쪽
+      const big = Math.max(dim.w, dim.h);
+      const k = big <= 64 ? Math.floor(128 / big) : MAX / big;
       await p.evaluate(([w, h]) => { const i = document.getElementById('i'); i.style.width = `${w}px`; i.style.height = `${h}px`; i.style.display = 'block'; }, [Math.round(dim.w * k), Math.round(dim.h * k)]);
       await p.locator('#i').screenshot({ path: path.join(out, slug, f.replace(/\.svg$/, '.png')), omitBackground: true });
       n++;
