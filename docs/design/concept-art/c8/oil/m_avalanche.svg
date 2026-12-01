@@ -1,34 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 232" width="256" height="232">
 <defs>
   <path id="mass" d="M14 214 C8 198 18 186 32 186 C32 170 46 158 62 160 C64 142 78 130 96 132 C98 110 116 96 138 98 C142 74 164 56 190 58 C216 58 238 78 240 104 C242 122 234 136 222 140 C228 150 236 160 238 176 L242 210 C180 220 70 222 14 214 Z"/>
-  <path id="clod" d="M150 52 C150 42 158 36 166 38 C174 38 178 46 176 54 C174 62 166 64 160 62 C154 62 150 58 150 52 Z"/>
   <path id="cu1" d="M196 176 L220 166 L242 178 L242 206 L216 216 L196 204 Z"/>
   <path id="cu2" d="M160 196 L176 189 L190 197 L190 212 L174 220 L160 212 Z"/>
   <clipPath id="km"><use href="#mass"/></clipPath>
-  <filter id="pl" x="-10%" y="-10%" width="120%" height="120%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="21"/>
-    <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+  <filter id="pl" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="21" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.04 0.1" numOctaves="3" seed="4" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1" result="g"/>
+    <feComponentTransfer in="g" result="c"><feFuncR type="linear" slope="1.9" intercept="-0.45"/><feFuncG type="linear" slope="1.9" intercept="-0.45"/><feFuncB type="linear" slope="1.9" intercept="-0.45"/></feComponentTransfer>
+    <feBlend in="c" in2="d" mode="soft-light" result="b"/>
+    <feComposite in="b" in2="d" operator="in"/>
   </filter>
   <filter id="bb" x="-20%" y="-20%" width="140%" height="140%">
     <feTurbulence type="fractalNoise" baseFrequency="0.15 0.15" numOctaves="1" seed="6"/>
     <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
-  <filter id="oil" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.045 0.11" numOctaves="3" seed="4" result="n"/>
-    <feColorMatrix in="n" type="matrix" values="0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1" result="g"/>
-    <feComponentTransfer in="g" result="c"><feFuncR type="linear" slope="1.8" intercept="-0.4"/><feFuncG type="linear" slope="1.8" intercept="-0.4"/><feFuncB type="linear" slope="1.8" intercept="-0.4"/></feComponentTransfer>
-    <feBlend in="c" in2="SourceGraphic" mode="soft-light" result="b"/>
-    <feComposite in="b" in2="SourceGraphic" operator="in"/>
-  </filter>
 </defs>
 <!-- 바깥 외곽 -->
 <g fill="#763f24" stroke="#763f24" stroke-width="24" stroke-linejoin="round">
-  <use href="#mass"/><use href="#clod"/><use href="#cu1"/><use href="#cu2"/>
+  <use href="#mass"/><use href="#cu1"/><use href="#cu2"/>
 </g>
-<g filter="url(#oil)">
-<!-- 튀어 오른 눈 덩이 -->
-<use href="#clod" fill="#dbe4f0" stroke="#3b2216" stroke-width="5"/>
-<path d="M153 50 C153 43 159 40 165 41 C160 44 157 48 157 54 Z" fill="#fff6e2"/>
 <!-- 밀려오는 눈 더미 (꼭대기가 앞으로 말림) -->
 <g clip-path="url(#km)">
   <g filter="url(#pl)">
@@ -80,5 +73,4 @@
   <path d="M162 197 L174 203 L188 197 M174 203 L174 218"/>
 </g>
 <path d="M203 184 L210 188 L210 204" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-</g>
 </svg>

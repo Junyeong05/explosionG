@@ -48,19 +48,22 @@ function fit(img, size) { const k = size / Math.max(img.naturalWidth || img.widt
 function board(x, w, h) { x.fillStyle = BG; x.fillRect(0, 0, w, h); x.strokeStyle = GRID; x.lineWidth = 1; for (let i = 0; i < w; i += 32) { x.beginPath(); x.moveTo(i + .5, 0); x.lineTo(i + .5, h); x.stroke(); } for (let j = 0; j < h; j += 32) { x.beginPath(); x.moveTo(0, j + .5); x.lineTo(w, j + .5); x.stroke(); } }
 function enemy(x, cx, cy, s, col, dark) { x.fillStyle = dark; x.fillRect(cx - s / 2 - 1.5, cy - s / 2 - 1.5, s + 3, s + 3); x.fillStyle = col; x.fillRect(cx - s / 2, cy - s / 2, s, s); }
 function lum(r, g, b) { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); }
-// 잰 값: 64px 로 그려서 (1) 채움 = 불투명 칸 / 감싼 상자 (2) 가장자리 대비 = 실루엣 가장자리 2칸 중 바탕과 대비 1.8:1 넘는 비율 (3) 밝기 = 평균 대비
+// 잰 값: 64px 로 그려서 (1) 채움 = 불투명 칸 / 감싼 상자 (2) 가장자리 대비 = 바깥 테(가장자리 2칸) 와 외곽선 바로 안쪽 띠(3~5칸) 중
+// 바탕과 대비 1.8:1 넘는 비율이 높은 쪽 (어두운 외곽선이어도 안쪽 띠가 뜨면 통과 — 모든 화풍에 밝은 스티커 테를 강요하지 않게) (3) 밝기 = 평균 대비
 function measure(img) {
   const S = 64; const [c, x] = cv(S, S, 1); const [w, h] = fit(img, S); x.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
   const d = x.getImageData(0, 0, S, S).data; const A = (i, j) => (i < 0 || j < 0 || i >= S || j >= S) ? 0 : d[(j * S + i) * 4 + 3];
-  let n = 0, x0 = S, y0 = S, x1 = 0, y1 = 0, edge = 0, edgeOk = 0, sum = 0; const bgL = lum(0x1a, 0x1d, 0x25);
+  let n = 0, x0 = S, y0 = S, x1 = 0, y1 = 0, edge = 0, edgeOk = 0, band = 0, bandOk = 0, sum = 0; const bgL = lum(0x1a, 0x1d, 0x25);
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
     if (A(i, j) < 128) continue; n++; x0 = Math.min(x0, i); y0 = Math.min(y0, j); x1 = Math.max(x1, i); y1 = Math.max(y1, j);
     const k = (j * S + i) * 4; const L = lum(d[k], d[k + 1], d[k + 2]); const cr = (Math.max(L, bgL) + 0.05) / (Math.min(L, bgL) + 0.05); sum += cr;
-    let near = false; for (let dj = -2; dj <= 2 && !near; dj++) for (let di = -2; di <= 2; di++) if (A(i + di, j + dj) < 128) { near = true; break; }
-    if (near) { edge++; if (cr >= 1.8) edgeOk++; }
+    // 투명까지 거리 (체스판 거리, 6 까지): 1~2 = 바깥 테, 3~5 = 외곽선 바로 안쪽 띠
+    let dist = 9; for (let r = 1; r <= 6 && dist === 9; r++) for (let dj = -r; dj <= r && dist === 9; dj++) for (let di = -r; di <= r; di++) if ((Math.abs(di) === r || Math.abs(dj) === r) && A(i + di, j + dj) < 128) { dist = r; break; }
+    if (dist <= 2) { edge++; if (cr >= 1.8) edgeOk++; } else if (dist <= 5) { band++; if (cr >= 1.8) bandOk++; }
   }
   const box = (x1 - x0 + 1) * (y1 - y0 + 1);
-  return { fill: n / Math.max(1, box), edge: edgeOk / Math.max(1, edge), bright: sum / Math.max(1, n), aspect: (x1 - x0 + 1) / Math.max(1, y1 - y0 + 1) };
+  const outer = edgeOk / Math.max(1, edge), inner = bandOk / Math.max(1, band);
+  return { fill: n / Math.max(1, box), outer, inner, edge: Math.max(outer, inner), bright: sum / Math.max(1, n), aspect: (x1 - x0 + 1) / Math.max(1, y1 - y0 + 1) };
 }
 (async () => {
   const rows = document.getElementById('rows');
@@ -94,10 +97,10 @@ function measure(img) {
     // 잰 값
     { const m = measure(img); const el = document.createElement('div'); el.className = 'm'; const warn = [];
       if (m.fill < 0.38) warn.push('채움 낮음: 가늘거나 흩어진 실루엣');
-      if (m.edge < 0.6) warn.push('가장자리가 바탕에 묻힘: 밝은 테 · 밝은 윗면');
+      if (m.edge < 0.6) warn.push('가장자리가 바탕에 묻힘: 외곽선 안쪽 띠를 밝게 (또는 화풍에 맞으면 밝은 테)');
       if (m.bright < 2.2) warn.push('전체가 어두움');
       if (m.aspect > 2.6 || m.aspect < 0.38) warn.push('너무 길쭉함: 작게 줄면 선이 됨');
-      el.innerHTML = '채움 ' + m.fill.toFixed(2) + ' · 가장자리 ' + Math.round(m.edge * 100) + '% · 밝기 ' + m.bright.toFixed(1) + ' · 가로세로 ' + m.aspect.toFixed(2) + (warn.length ? '<br><span class="w">' + warn.join('<br>') + '</span>' : '<br>통과');
+      el.innerHTML = '채움 ' + m.fill.toFixed(2) + ' · 가장자리 ' + Math.round(m.edge * 100) + '% (테 ' + Math.round(m.outer * 100) + ' · 안 ' + Math.round(m.inner * 100) + ') · 밝기 ' + m.bright.toFixed(1) + ' · 가로세로 ' + m.aspect.toFixed(2) + (warn.length ? '<br><span class="w">' + warn.join('<br>') + '</span>' : '<br>통과');
       row.append(el); }
     rows.append(row);
   }
