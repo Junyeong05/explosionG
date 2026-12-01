@@ -1,3 +1,5 @@
+import { PACE } from '../data/fx-pace';
+import { FEEL_G } from '../data/feel-g';
 import { BALANCE } from '../data/balance';
 import { ARMS, CATEGORY_COLOR, chaosEvent, hasRange, type ChaosEventId, type GunLook } from '../data/chaos';
 import { TAU, clamp, easeOutCubic } from '../core/math';
@@ -552,6 +554,7 @@ export class ChaosDraw {
   /** 적 위: 난입 물체 */
   drawActors(w: World): void {
     this.fxOld = !!w.config.fxOld;
+    this.zapTick = w.config.paceOld ? ZAP.tick : PACE.zapTick;
     const c = w.chaos;
     if (!c) return;
     const ctx = this.ctx;
@@ -1828,6 +1831,8 @@ export class ChaosDraw {
 
   /** 전 모습(RunConfig.fxOld)인가 · 지금 그리는 판 (drawActors 맨 위에서) */
   private fxOld = false;
+  /** 번개 방전 간격 (판과 같게: data/fx-pace.ts) */
+  private zapTick: number = ZAP.tick;
   private lnChaos: Chaos | null = null;
   /** 줄기 끝 · 번개 · 충전 불똥 (그림만) */
   private lnSparks: { x: number; y: number; vx: number; vy: number; t: number; life: number; col: string }[] = [];
@@ -1943,16 +1948,16 @@ export class ChaosDraw {
         for (let i = 0; i < 6; i++) pts.push((Math.random() - 0.5) * 2);
         if (this.lnZap.size > 64) this.lnZap.clear();
         this.lnZap.set(a.id, { cd: a.cd, pts, fork: Math.floor(Math.random() * 3) + 2 });
-        if (z) for (let i = 0; i < 6; i++) this.lnSpark(a.tx, a.ty, Math.random() * TAU, TAU, 120, this.feelFlat ? col : '#e8fbff', 0.22);
+        if (z) for (let i = 0; i < 3; i++) this.lnSpark(a.tx, a.ty, Math.random() * TAU, TAU, 120, this.feelFlat ? col : '#e8fbff', 0.22);
       } else z.cd = a.cd;
-      const since = ZAP.tick - a.cd;
+      const since = this.zapTick - a.cd;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      const charge = clamp(since / ZAP.tick, 0, 1);
+      const charge = clamp(since / this.zapTick, 0, 1);
       ctx.globalAlpha = 0.25 + 0.5 * charge;
       if (!this.feelFlat) ctx.drawImage(this.glow.get(col), a.x - 10, a.y - 10, 20, 20);
       ctx.globalAlpha = 1;
-      if (since < ZAP.show) {
+      if (since >= 0 && since < ZAP.show) {
         const zz = this.lnZap.get(a.id)!;
         const f = since / ZAP.show;
         const dx = a.tx - a.x;
@@ -3728,7 +3733,7 @@ export class ChaosDraw {
   /** 몫 상한에 걸린 몸의 자리 → 넘침을 받는 무기 자리: 그 몸 색 가는 점선 (몸에서 받는 쪽으로 흐른다), 걸린 동안만 */
   drawSpill(w: World): void {
     const c = w.chaos;
-    if (!c || w.config.fxOld) return;
+    if (!c || w.config.fxOld || !FEEL_G.showSpill) return;
     const s = c.feelG.spill();
     if (!s) return;
     const from = c.mountOf(s.from);

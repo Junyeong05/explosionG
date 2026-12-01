@@ -43,7 +43,8 @@ function topShare(w: World): number {
 }
 
 describe('체감 G (성장)', () => {
-  const BODY = { arm_mlrs: 4, arm_su_tiger: 4, arm_pistol: 2, arm_cannon: 2, arm_soldier: 2 };
+  // 몫 상한은 몸 5개부터 (FEEL_G.capMinBodies, 12-01)
+  const BODY = { arm_mlrs: 4, arm_su_tiger: 4, arm_pistol: 2, arm_cannon: 2, arm_soldier: 2, arm_smg: 2 };
   const F: [string, string][] = [['arm_mlrs', 'arm_su_tiger']];
 
   it('몫 상한: 한 몸이 50% 를 넘으면 그 몸을 깎고 따로 무기에 넘침을 준다 → 1등 몸 몫이 내려간다', () => {

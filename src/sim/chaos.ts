@@ -2126,6 +2126,16 @@ export class Chaos {
    * 광선: 무기마다 늘 이어진 줄기. 빛(beam)은 가장 단단한 적 하나에, 번개(zap)는 count 마리에 매달려
    * 0.1초마다 지진다. 한 적에 오래 붙어 있을수록 세진다 (rayRampPerSec, 최대 ×rayRampMax)
    */
+  /** 번개 박자 (data/fx-pace.ts): 다음 방전까지 남은 시간. 같은 무기 줄기는 같은 박자, 무기마다 박자를 조금씩 비킨다 */
+  private zapBeat(src: string): number {
+    const tick = PACE.zapTick;
+    let h = 0;
+    for (let i = 0; i < src.length; i++) h = (h * 31 + src.charCodeAt(i)) >>> 0;
+    const off = ((h % 8) / 8) * tick;
+    const left = tick - ((this.w.time + off) % tick);
+    return left < 1e-6 ? tick : left;
+  }
+
   private keepRays(spec: WeaponSpec): void {
     const want = spec.kind === 'zap' ? (this.eff(spec).p.count ?? 3) + this.extra : 1;
     let have = 0;
@@ -2567,7 +2577,7 @@ export class Chaos {
           if (t && this.fusion.active && this.fusion.has(a.src)) this.fusion.rayRetarget(a.src, a);
           // 다듬기 2차: 빛은 끝점이 새 표적으로 쓸고 가고, 번개는 방전 박자를 줄기마다 조금씩 어긋나게
           if (t && !old && a.dir !== -1) this.beamSweepStart(a);
-          if (t && !old && a.dir === -1 && a.cd <= 0) a.cd = w.rng.range(0, ZAP.phase);
+          if (t && !old && a.dir === -1 && a.cd <= 0) a.cd = w.config.paceOld ? w.rng.range(0, ZAP.phase) : this.zapBeat(a.src);
         }
         if (!t) return true;
         a.tx = t.x;
@@ -2582,7 +2592,8 @@ export class Chaos {
         if (a.cd <= 0) {
           // 다듬기 2차: 번개는 늘 붙은 촉수 대신 ZAP.tick 마다 한 번 방전 (그동안 피해를 모아서)
           const tick = !old && a.dir === -1 ? (w.config.paceOld ? ZAP.tick : PACE.zapTick) : 0.1;
-          a.cd = tick;
+          // 12-01: 한 무기의 번개 줄기는 같은 박자에 한꺼번에 (줄기마다 어긋나면 초당 5번 번쩍였다)
+          a.cd = !old && a.dir === -1 && !w.config.paceOld ? this.zapBeat(a.src) : tick;
           const p = this.eff(spec).p;
           const ramp = Math.min(C.rayRampMax, 1 + C.rayRampPerSec * a.n);
           a.m = ramp;
