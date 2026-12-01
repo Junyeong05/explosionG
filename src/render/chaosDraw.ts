@@ -23,6 +23,7 @@ import { FEEL_V } from '../data/feel-v';
 import { FEEL_F } from '../data/feel-f';
 // 개선 explain
 import { EXPLAIN, howLine, kidLine, kidPairs, type KidLine } from '../data/fix-explain';
+import { LVFIX } from '../data/fix-lvfix';
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -2012,6 +2013,7 @@ export class ChaosDraw {
     }
     // 빛줄기: 예전 그림 + 끝점 불똥 (쓸고 가는 끝점은 sim 이 옮긴다)
     if (a.target && Math.random() < 0.6) this.lnSpark(a.tx, a.ty, Math.atan2(a.y - a.ty, a.x - a.tx), 2.2, 110, col, 0.22);
+    this.lvfixRay(a, col);
     return false;
   }
 
@@ -3860,6 +3862,53 @@ export class ChaosDraw {
       }
     });
     return true;
+  }
+
+  // ─── 개선 lvfix ───
+  /**
+   * 줄기 광선 관통 (sim Chaos.lvRays): 표적 뒤로 꿰뚫은 적이 있으면 줄기를 그 적까지 이어 그리고, 꿰뚫은 적마다 작은 고리.
+   * 고치기 전(lvfix) 판은 sim 이 lvRays 를 안 채워 그대로
+   */
+  private lvfixRay(a: Actor, col: string): void {
+    const c = this.lnChaos;
+    const r = c?.lvRays.get(a.id);
+    if (!c || !r || !a.target) return;
+    const age = c.w.time - r.t;
+    if (age < 0 || age > LVFIX.pierceShow) return;
+    const ctx = this.ctx;
+    const f = 1 - (0.5 * age) / LVFIX.pierceShow;
+    const dx = a.tx - a.x;
+    const dy = a.ty - a.y;
+    const d = Math.hypot(dx, dy) || 1;
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over';
+    if (r.len > d + 2) {
+      const ex = a.x + (dx / d) * r.len;
+      const ey = a.y + (dy / d) * r.len;
+      const wd = Math.max(1.5, a.r * 1.2);
+      if (LOOK.flat) this.flatLine(a.tx, a.ty, ex, ey, wd, col, 0.8 * f);
+      else {
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = rgba(col, 0.6 * f);
+        ctx.lineWidth = wd;
+        ctx.beginPath();
+        ctx.moveTo(a.tx, a.ty);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+      }
+    }
+    // 꿰뚫은 적: 어두운 테두리 + 무기 색 고리
+    for (let i = 0; i < r.pts.length; i += 2) {
+      ctx.beginPath();
+      ctx.arc(r.pts[i], r.pts[i + 1], 6 + a.r * 0.5, 0, TAU);
+      ctx.strokeStyle = rgba(shade(col, 0.38), 0.85 * f);
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.strokeStyle = rgba(col, f);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 }
 
