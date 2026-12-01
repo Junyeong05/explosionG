@@ -54,12 +54,15 @@ function duotone(img: HTMLImageElement, dark: [number, number, number], light: [
   return c;
 }
 
-const cache = new Map<ArtMode, Map<string, ThemeSprite>>();
-export function sprites(mode: ArtMode): Map<string, ThemeSprite> {
-  let m = cache.get(mode);
+/** 그림 한 장 (무기 id · 갈래 · 크기 · 보는 쪽 · data URI) */
+export interface Art { id: string; cat: string; w: number; h: number; face: 1 | -1; src: string }
+
+const cache = new Map<string, Map<string, ThemeSprite>>();
+export function sprites(mode: ArtMode, arts: readonly Art[] = THEME_ART, key = 'themes'): Map<string, ThemeSprite> {
+  let m = cache.get(`${key}|${mode}`);
   if (m) return m;
   m = new Map();
-  for (const a of THEME_ART) {
+  for (const a of arts) {
     const img = new Image();
     const sp: ThemeSprite = { img, w: a.w, h: a.h, upright: !ROTATE.has(a.cat), face: a.face };
     if (mode !== 'color') {
@@ -73,7 +76,7 @@ export function sprites(mode: ArtMode): Map<string, ThemeSprite> {
     img.src = a.src;
     m.set(a.id, sp);
   }
-  cache.set(mode, m);
+  cache.set(`${key}|${mode}`, m);
   return m;
 }
 
