@@ -334,6 +334,8 @@ export class World implements SimApi {
     this.taps++;
     this.emit({ type: 'tap', x, y, free, power });
     const chainId = this.newChain(shot.depth);
+    // 개선 audit: 도파민 모드의 탭 폭발은 폭탄 탭 (전: 무기 이름이 없어 판 끝 표 · 몫 상한 · 카드 어림이 못 봤다)
+    if (this.chaos?.hasBomb && !this.chaos.auOld) this.chainSrc.set(chainId, 'arm_bomb');
     const tag = shot.tag;
     if (tag.color !== undefined || tag.knock !== undefined) this.chains.get(chainId)!.tag = { color: tag.color, knock: tag.knock };
     this.spawnExplosion({
@@ -989,7 +991,7 @@ export class World implements SimApi {
         const near = this.collectEnemiesNear(m.x, m.y, own ? BALANCE.experiment.mines.trigger : MINE_TRIGGER_RADIUS, this.hitBuf);
         if (near.length > 0) {
           this.spawnExplosion({
-            x: m.x, y: m.y, radius: m.radius, damage: m.damage, chainId: this.newChain(m.depth), source: own ? 'tap' : 'mine',
+            x: m.x, y: m.y, radius: m.radius, damage: m.damage, chainId: this.newChainBy(this.chaos?.auMineSrc(m), m.depth), source: own ? 'tap' : 'mine',
             edgeMul: own ? this.stats.tapEdgeMul : 1,
           });
           if (own) this.emit({ type: 'mineBlast', x: m.x, y: m.y, radius: m.radius });
@@ -1492,6 +1494,16 @@ export class World implements SimApi {
   /** 이 연쇄를 낸 무기 id (도파민 모드). 그리기가 장판 색을 고를 때 쓴다 (무기 다듬기 2차) */
   srcOfChain(chainId: number): string | undefined {
     return this.chainSrc.get(chainId);
+  }
+
+  // ─── 개선 audit ───
+  // 손 무기 · 불 · 매혹 피해에도 무기 이름 (data/fix-audit.ts). src 를 아는 곳 (Chaos 의 지뢰 · 불 · 매혹 기록) 이 부른다
+
+  /** 무기 이름을 붙인 새 연쇄 (src 가 없으면 newChain 과 같다: 지금 쏘는 무기 curSrc 가 있으면 그 이름) */
+  newChainBy(src: string | undefined, maxDepth?: number): number {
+    const id = this.newChain(maxDepth);
+    if (src) this.chainSrc.set(id, src);
+    return id;
   }
 }
 
