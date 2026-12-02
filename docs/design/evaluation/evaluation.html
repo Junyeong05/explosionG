@@ -1,0 +1,271 @@
+<title>연쇄 폭발 평가 회의</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Do+Hyeon&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 레이아웃: 한 줄 결론 → 점수 열지도 → 진단 → 뒤집힌 것 → 투표 표 → 다섯 갈래 → 한 달 → 유저 결정. 본문 폭 52rem 한 단 */
+:root {
+  --bg: #f6f5f2; --panel: #ffffff; --fg: #1d2129; --muted: #5d6573; --line: #dedbd3;
+  --ember: #d4572a; --ember-soft: #fbe6dc;
+  --yes: #2f7d4f; --yes-soft: #dcefe3; --cond: #a86a00; --cond-soft: #f8ebcf; --no: #b3343a; --no-soft: #f6dadb;
+  --h0: #f2d4c8; --h1: #f6e3d6; --h2: #f2efe8; --h3: #dfeee5; --h4: #c3e2cf;
+  --display: "Do Hyeon", "IBM Plex Sans KR", system-ui, sans-serif;
+  --body: "IBM Plex Sans KR", system-ui, -apple-system, "Malgun Gothic", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15171c; --panel: #1d2027; --fg: #e8e6e1; --muted: #9aa1ad; --line: #2e323b;
+  --ember: #ff8a5c; --ember-soft: #3a2219;
+  --yes: #6fcf97; --yes-soft: #17301f; --cond: #f0b94a; --cond-soft: #33280f; --no: #ff7b81; --no-soft: #3a1a1c;
+  --h0: #4a2419; --h1: #3a2a22; --h2: #262931; --h3: #1f3327; --h4: #234a33; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #15171c; --panel: #1d2027; --fg: #e8e6e1; --muted: #9aa1ad; --line: #2e323b;
+  --ember: #ff8a5c; --ember-soft: #3a2219;
+  --yes: #6fcf97; --yes-soft: #17301f; --cond: #f0b94a; --cond-soft: #33280f; --no: #ff7b81; --no-soft: #3a1a1c;
+  --h0: #4a2419; --h1: #3a2a22; --h2: #262931; --h3: #1f3327; --h4: #234a33; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15px/1.7 var(--body); margin: 0 }
+.wrap { max-width: 52rem; margin: 0 auto; padding-block: 2.5rem 4rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 2.75rem }
+h1, h2 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; line-height: 1.25 }
+h1 { font-size: clamp(2rem, 6vw, 2.8rem) }
+h2 { font-size: 1.6rem; display: flex; align-items: baseline; gap: .6rem }
+h2 small { font: 500 .8rem var(--body); color: var(--muted); letter-spacing: .02em }
+h3 { font-size: 1rem; margin: 0 0 .4rem }
+p { margin: 0 }
+.eyebrow { font: 500 .78rem var(--mono); letter-spacing: .08em; color: var(--ember); text-transform: uppercase }
+.lead { font-size: 1.08rem; max-width: 62ch }
+.meta { color: var(--muted); font-size: .88rem }
+section { display: grid; gap: 1rem; min-width: 0 }
+.verdict { border-left: 4px solid var(--ember); background: var(--ember-soft); padding: 1rem 1.2rem; border-radius: 0 8px 8px 0; font-size: 1.05rem }
+.verdict b { color: var(--ember) }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel) }
+table { border-collapse: collapse; width: 100%; font-size: .9rem }
+th, td { padding: .55rem .7rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-weight: 500; color: var(--muted); font-size: .8rem; white-space: nowrap }
+tr:last-child td { border-bottom: 0 }
+.score td.n { text-align: center; font-variant-numeric: tabular-nums; font-family: var(--mono); width: 3.4rem }
+.score tr.avg td { font-weight: 700; border-top: 2px solid var(--fg) }
+.s2, .s3 { background: var(--h0) } .s4 { background: var(--h1) } .s5 { background: var(--h2) } .s6 { background: var(--h3) } .s7 { background: var(--h4) }
+ol.find { margin: 0; padding-left: 1.4rem; display: grid; gap: .5rem }
+ol.find b { font-weight: 700 }
+.flip { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 1.1rem 1.2rem; display: grid; gap: .8rem }
+.vote td:nth-child(1) { font-family: var(--mono); color: var(--muted); white-space: nowrap }
+.vote td.bar { width: 7.5rem }
+.tally { display: flex; height: .6rem; border-radius: 99px; overflow: hidden; background: var(--line); margin-top: .45rem }
+.tally i { display: block } .tally .y { background: var(--yes) } .tally .c { background: var(--cond) } .tally .x { background: var(--no) }
+.tnum { font: 500 .75rem var(--mono); color: var(--muted); font-variant-numeric: tabular-nums }
+.pill { display: inline-block; font-size: .74rem; font-weight: 700; padding: .05rem .5rem; border-radius: 99px; margin-right: .35rem; white-space: nowrap }
+.pill.go { background: var(--yes-soft); color: var(--yes) } .pill.hold { background: var(--cond-soft); color: var(--cond) } .pill.stop { background: var(--no-soft); color: var(--no) }
+.grid5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; min-width: 0 }
+.box ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .35rem; font-size: .92rem }
+.pri { font: 700 .7rem var(--mono); padding: 0 .35rem; border-radius: 4px; margin-right: .3rem; vertical-align: 1px }
+.pri.h { background: var(--ember); color: var(--bg) } .pri.m { background: var(--line); color: var(--fg) } .pri.l { border: 1px solid var(--line); color: var(--muted) }
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem }
+.split .box b { display: block; margin-bottom: .3rem }
+.who { font-size: .8rem; color: var(--muted) }
+.month { display: grid; gap: .7rem; counter-reset: wk; margin: 0; padding: 0; list-style: none }
+.month li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .8rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1rem }
+.month li > span { font-family: var(--display); font-size: 1.15rem; color: var(--ember) }
+@media (max-width: 30rem) { .month li { grid-template-columns: 1fr; gap: .2rem } }
+.decide { margin: 0; padding-left: 1.3rem; display: grid; gap: .5rem }
+.decide li::marker { color: var(--ember); font-weight: 700 }
+code { font-family: var(--mono); font-size: .85em; background: var(--line); padding: 0 .3rem; border-radius: 4px }
+a { color: var(--ember) }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:.8rem">
+    <div class="eyebrow">explosionG · 내부 평가 회의 · 2026-12-03</div>
+    <h1>연쇄 폭발 평가 회의</h1>
+    <p class="lead">재미 · 흥행 · 수익 · 시스템/범위 · 첫 판 화면, 다섯 자리가 따로 평가하고 서로 반박한 뒤 제안 19개에 투표했다. 사람 플레이 데이터는 없어서 숫자는 봇 판과 기존 기록이고, 재미 · 흥행 판단은 상당 부분 추측이다.</p>
+    <p class="verdict">합성이라는 진짜 차별점은 있다. 그런데 판 안은 <b>고를 게 없고 막힐 일이 없는 난장판</b>이고, 판 밖 성장은 3판이면 끝나며, 첫 화면은 개발 실험판 그대로다. 무기를 더 만들기보다 <b>판 구조를 고치고, 걷어내고, 사람에게 보여 줄 차례</b>.</p>
+  </header>
+
+  <section>
+    <h2>점수 <small>1~10 · 2차 반영</small></h2>
+    <div class="scroll">
+      <table class="score">
+        <thead><tr><th>자리</th><th>재미</th><th>흥행</th><th>수익</th><th>차별</th><th>가독</th><th>깊이</th><th>제작</th></tr></thead>
+        <tbody id="scores"></tbody>
+      </table>
+    </div>
+    <p class="meta">2차에서 바뀐 점수: 흥행 자리 깊이 7 → 5, 수익 자리 재미 6 → 5 · 깊이 5 → 4, 시스템 자리 깊이 3 → 4, 화면 자리 재미 6 → 5. 가장 낮은 건 수익 (다섯 모두 3): 결제 · 광고 · 계정이 코드에 없고, 판 밖 성장이 3판이면 끝난다.</p>
+  </section>
+
+  <section>
+    <h2>다섯 자리가 같이 본 것</h2>
+    <ol class="find">
+      <li><b>이름과 메인 모드가 어긋난다.</b> "연쇄 폭발"인데 도파민 모드에는 처치가 폭발을 부르는 연쇄가 없다. 챕터 모드에만 있다.</li>
+      <li><b>긴장 곡선이 평지 뒤 절벽.</b> 봇 24판에서 웨이브 10까지 잃은 목숨 평균 0.17, 처음 잃는 웨이브 18, 판은 웨이브 20 (약 6분) 에 끝난다. 웨이브 10은 2.7분이면 닿는다.</li>
+      <li><b>카드에 무게가 없다.</b> 자리가 무한이라 새 무기는 늘 이득이고, 판당 카드가 28번 (11초마다) 뜬다. 새 무기 몫은 1.4%, 1등 몸 하나가 피해 51~98%.</li>
+      <li><b>327종은 판 안에선 소음.</b> 색 11가지라 같은 색 짝이 생기고, 포탑 19종 가운데 15종이 같은 모양이다.</li>
+      <li><b>첫 화면이 개발판.</b> 타이틀 선택지 20개 이상 (챕터 · 합성 문 샘플 다섯 · 실험실 · 시험판), 튜토리얼 없음, 합성 카드 한 장에 글 덩어리 여섯.</li>
+      <li><b>체계가 겹겹.</b> 옛 융합 fus_* (가장 셈, ×4~8) · 합성 문 다섯 · fusion v2/v3/ceil · 실험 규칙 33 · 보정 넷 (몫 상한 · 등급 · tcap · rulefix).</li>
+      <li><b>외부 검증 0.</b> 한 달 동안 개발자 한 명의 감각과 봇, 미리보기 61장.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>회의에서 뒤집힌 것</h2>
+    <div class="flip">
+      <p>1차엔 "카드를 무작위로 고른 봇 (21.9 웨이브) 이 고르는 봇 (20.3) 보다 오래 버틴다 → 선택이 결과에 안 먹는다"였다. 2차에서 시스템 자리가 네 설정을 다시 재니 <b>무작위가 늘 0.9~2.3 웨이브 앞섰다</b>. 그래서 결론은 <b>봇의 고르기 기준이 무작위보다 나쁘다</b>로 바뀌었다. 지금까지 이 봇으로 맞춘 튜닝 (합성 세기 · tempo · tcap) 이 한쪽으로 치우쳤을 수 있다. 봇 보정이 구조 수술보다 먼저다.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>설정 (24판씩, 같은 씨앗)</th><th>고르는 봇</th><th>무작위 봇</th><th>웨이브 10 전 목숨 잃은 판 / 끝난 판</th><th>웨이브 5 레벨</th></tr></thead>
+          <tbody>
+            <tr><td>지금</td><td>20.3</td><td>21.9</td><td>3 / 1</td><td>9.3</td></tr>
+            <tr><td>자리 6 (보스마다 +1)</td><td>20.1</td><td>21.0</td><td>3 / 1</td><td>9.4</td></tr>
+            <tr><td>pushY 끔 + hpEarly 0.8</td><td>18.0</td><td>20.3</td><td>6 / 5</td><td>9.2</td></tr>
+            <tr><td>둘 다</td><td>19.3</td><td>—</td><td>5 / 4</td><td>9.3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="meta">자리 6만으로는 판단도 무기 수 감소도 생기지 않는다 (웨이브 10 무기 10.6 → 9.6). 안전판만 끄면 절벽이 앞당겨질 뿐이다 (웨이브 10 전에 끝난 판 21%). 초반 체력을 바꿔도 웨이브 5 레벨은 그대로라, 성장 속도는 경험치와 카드 수로만 잡힌다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>제안 투표 <small>찬 · 조건부 · 반, 다섯 자리</small></h2>
+    <div class="scroll">
+      <table class="vote">
+        <thead><tr><th></th><th>제안 → 결론</th><th>표</th></tr></thead>
+        <tbody id="votes"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>쟁점</h2>
+    <div class="split">
+      <div class="box"><b>자리 · 카드 · 판 풀을 다 줄이면 난장판이 죽나?</b><p>셋 다는 과하다 (다섯 모두). 난장판은 무기 개수가 아니라 화면을 덮는 양에서 나온다. 자리 6 단독은 측정상 효과가 없어서, 카드 무게 (P3) 를 먼저 하고 자리는 "둘 직접 고르기"와 함께 실험한다.</p></div>
+      <div class="box"><b>무기 327: 지우나, 해금으로 여나?</b><p>해금, 만장일치. 판 안 소음은 시작 45종으로 풀리고, 나머지는 도감 · 숙련 · "새 무기 풀림" 라이브 소재가 된다. 모양만 다른 중복과 약한 25종은 정리한다.</p></div>
+      <div class="box"><b>연쇄를 살리나, 이름을 바꾸나?</b><p>살린다, 만장일치. 방식이 갈렸다.</p>
+        <p style="margin-top:.5rem"><span class="pill go">손 폭탄</span>게이지를 모았다가 탭, 그 폭탄에 처치된 적만 연쇄. <span class="who">재미 · 화면</span></p>
+        <p style="margin-top:.3rem"><span class="pill hold">합성 처치</span>합친 무기로 처치하면 연쇄. <span class="who">흥행 · 수익</span></p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>다섯 갈래로</h2>
+    <div class="grid5">
+      <div class="box"><h3>바꾸면 좋을 것</h3><ul>
+        <li><span class="pri h">상</span>막히는 웨이브 5 · 10 · 15 (보스 + 몰아침), 넘기면 합성 확정 같은 큰 해소. pushY 끔 · hpEarly 0.8 · 경험치 곡선 다시, 첫 판은 완만</li>
+        <li><span class="pri h">상</span>판당 레벨 업 28 → 15~18 부터 (레벨 묶음), 리롤 · 밴 기본</li>
+        <li><span class="pri h">상</span>첫 합성을 두 번째 레벨 업에 확정 (90초 안에 변신)</li>
+        <li><span class="pri h">상</span>타이틀은 "플레이" 하나 + 강화 · 도감 · 설정</li>
+        <li><span class="pri h">상</span>합성 카드는 이름 + 칩 + 그림 한 줄, 긴 글은 누를 때</li>
+        <li><span class="pri h">상</span>봇 고르기를 사람 기록으로 보정</li>
+        <li><span class="pri m">중</span>받침 자리 6~10 + 꽉 차면 합칠 둘 직접</li>
+        <li><span class="pri m">중</span>일일 도전을 도파민 모드로 + 랭킹 (지금은 chaos 꺼진 옛 챕터)</li>
+        <li><span class="pri m">중</span>작업대 비용 곡선 (지금 2,832 부품, 판당 994 → 3판이면 끝)</li>
+        <li><span class="pri m">중</span>위험도 사다리를 판 3~5 부터 (지금 판 41)</li>
+        <li><span class="pri m">중</span>카드 뜬 직후 0.3초 입력 막기 · 일시정지 44px 아래로 · 판 안 "실험" 버튼 빼기</li>
+        <li><span class="pri m">중</span>피해 숫자 · 무기 구분을 색만이 아니라 아이콘 · 무늬로</li>
+        <li><span class="pri l">하</span>기관차 처형 로직 → 일반 피해 배율 · 영구 강화 옛 문구</li>
+      </ul></div>
+      <div class="box"><h3>새로 추가하면 좋을 것</h3><ul>
+        <li>도파민 모드의 연쇄 폭발</li>
+        <li>첫 판 길잡이 세 번 (방어선 · 첫 레벨 업 · 첫 합성), 글 없이</li>
+        <li>사람 플레이 기록 재생으로 봇 보정, "고르는 봇 − 무작위 봇" 고정 지표</li>
+        <li>웹 포털 소프트 테스트 20~50명: 첫 합성까지 이탈률 · D1 · 판 수 · "한 판 더"률</li>
+        <li>판 끝 공유 카드: 합성 무기 이름 + 3초 루프 + 씨앗</li>
+        <li>판 변수: 위험도 단마다 저주 · 조건 하나</li>
+        <li>라이브 소재: 주간 변형 규칙, 숨은 반응 찾기, 갈래 주간</li>
+        <li>처음 보는 반응 1초 슬로 + 이름 컷인</li>
+        <li>색맹 모드 · 한 손 설정</li>
+        <li>계정 · 클라우드 저장 (랭킹 · 결제의 전제)</li>
+      </ul></div>
+      <div class="box"><h3>너무 과한 것</h3><ul>
+        <li>판 안 무기 노출 (327종, 동시에 18개), 반응 이름 분당 53번, 겹치는 화면 글</li>
+        <li>레벨 업 빈도와 화면 멈춤 (11초마다)</li>
+        <li>보정 위의 보정: 합성이 센 원인은 두고 증상만 깎는다</li>
+        <li>전/후 분기 약 150곳, 거대 파일 셋 (chaos.ts 5,130줄 · fusion.ts 5,356 · chaosDraw.ts 4,531)</li>
+        <li>측정 도구 코드 약 34k줄 &gt; 게임 코드 약 30k줄, 미리보기 61장, 설계 문서 약 900KB</li>
+        <li>판 밖 설계 부피 (층 다섯 · 사다리 1,000레벨 · 도감 별 1,368) 와 가격표</li>
+        <li>세계관 시안 34장, 아직 하나도 안 정함</li>
+      </ul></div>
+      <div class="box"><h3>삭제할 것</h3><ul>
+        <li>옛 융합 fus_* 15종 · FUSE_LEVEL · 융합 카드</li>
+        <li>안 쓰는 합성 문 샘플 넷 + 호흡 코드, fusion v2/v3/ceil 경로</li>
+        <li>실험 규칙 · 챕터 모드 (연쇄 로직을 옮긴 뒤)</li>
+        <li>타이틀 · 결과 화면의 실험 흔적, 내보내기 · 빌드 id 는 테스터 빌드만</li>
+        <li>도파민 모드에 섞인 챕터 증강 카드, 거의 안 뜨는 패시브 (경험치 · 행운 · 사거리)</li>
+        <li>테마 무기 팩 판매 · 경험치 % 계정 강화 기획</li>
+        <li>확정된 라운드의 옛 분기 (전/후는 git 태그 빌드로)</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>발전 방향</h2>
+    <div class="verdict" style="font-size:1rem">포지션 한 줄: <b>아무 무기 둘을 합치면 새 무기가 되는, 연쇄로 터지는 세로 디펜스.</b></div>
+    <p>가장 가까운 비교작은 Survivor.io 가 아니라 Ball x Pit 이다. 세로 판에 융합 진화, 2025-10 출시 후 1년이 안 돼 200만 장. 시장이 있다는 증거이자 직접 경쟁자다.</p>
+    <p>판 안은 <b>적은 결정 · 큰 결과</b>로 좁힌다. 한 판 8~10분, 카드 15장 안팎, 막히는 웨이브 셋, 위기마다 고른 합성으로 뒤집고 연쇄로 선을 지킨다. 무기 수는 판 밖 수집 (해금 · 도감) 으로 돌리고, 성장의 체감은 힘이 아니라 위험도 단 · 풀린 무기 · 찾은 반응으로 보여 준다. 출시는 웹 포털 소프트 테스트 → 데이터를 보고 스팀 데모 + 유료 → 모바일.</p>
+  </section>
+
+  <section>
+    <h2>한 달 <small>회의 합의안</small></h2>
+    <ol class="month">
+      <li><span>1주</span><p><b>걷어내기.</b> 타이틀 (P8) · 합성 카드 (P10) · 삭제 (P9, 챕터는 연쇄를 옮긴 뒤) · 봇 고르기 고치기 (P17)</p></li>
+      <li><span>2~3주</span><p><b>판 구조.</b> 막히는 웨이브 (P2) · 카드 수 (P3) · 첫 합성 확정 + 길잡이 (P4) · 연쇄 미리보기 → 게임 (P5) · 자리 + 둘 고르기 실험 (P1). 합격선: 고르는 봇 ≥ 무작위 봇, 웨이브 10까지 목숨 잃는 판 40% (첫 판 20%), 웨이브 10 전에 끝나는 판 ≤ 10%</p></li>
+      <li><span>4주</span><p><b>사람에게.</b> 일일 도전 도파민 (P11) + 웹 포털 소프트 테스트 (P15), 사람 기록으로 봇 다시 보정</p></li>
+      <li><span>그 뒤</span><p>해금 (P6b) · 위험도 (P12) · 작업대 (P13) · 아트 A/B (P16) · BM (P14)</p></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>정해 주셔야 할 것</h2>
+    <ol class="decide">
+      <li>연쇄 부활 방식: 기본 손 폭탄 / 합성 무기 처치만 / 둘 다</li>
+      <li>챕터 모드 · 실험 규칙 · 옛 융합 · 안 쓰는 합성 문 삭제 (지우기 전 git 태그로 보관)</li>
+      <li>무기 327 해금제 (시작 45종)</li>
+      <li>위 한 달 순서로 갈지</li>
+      <li>미리보기 규칙 완화: 라운드당 한 페이지 · 카드 8~10장, 숫자만 바뀐 건 플레이 빌드로</li>
+    </ol>
+    <p class="meta">정리 원본 <code>docs/design/evaluation.md</code></p>
+  </section>
+</div>
+
+<script>
+const seats = [
+  ['재미', [5,4,3,4,4,3,6]], ['흥행', [5,3,3,5,4,5,4]], ['수익', [5,4,3,6,4,4,5]],
+  ['시스템', [6,5,3,6,4,4,4]], ['화면', [5,4,3,5,3,7,4]],
+];
+const avg = seats[0][1].map((_, i) => seats.reduce((t, s) => t + s[1][i], 0) / seats.length);
+const cell = (v, fix) => `<td class="n s${Math.max(2, Math.min(7, Math.round(v)))}">${fix ? v.toFixed(1) : v}</td>`;
+document.getElementById('scores').innerHTML =
+  seats.map(([n, v]) => `<tr><td>${n}</td>${v.map((x) => cell(x)).join('')}</tr>`).join('') +
+  `<tr class="avg"><td>평균</td>${avg.map((x) => cell(x, true)).join('')}</tr>`;
+
+// [번호, 제안, 결론 꼬리표 go|hold|stop, 결론, 찬, 조건부, 반]
+const votes = [
+  ['P1', '받침 자리 6 → 보스마다 +1 (최대 10), 꽉 차면 합칠 둘을 직접', 'go', '“둘 고르기”와 함께. 자리만으로는 효과 없음 (측정)', 3, 2, 0],
+  ['P2', '막히는 웨이브 5 · 10 · 15, pushY 끔, hpEarly 0.8', 'go', '첫 판은 완만, 웨이브 10 전에 끝나는 판 ≤ 10%, 넘기면 큰 해소', 2, 3, 0],
+  ['P3', '판당 레벨 업 28 → 12~15', 'go', '15~18 부터 시작해 사람 판으로 내린다', 2, 3, 0],
+  ['P4', '첫 합성 60~90초 안에 확정 + 첫 판 길잡이', 'go', '길잡이는 글 없이 손가락 · 하이라이트', 3, 2, 0],
+  ['P5', '도파민 모드에 연쇄 부활, 이름 유지', 'go', '방식은 유저 결정 (손 폭탄 / 합성 처치)', 5, 0, 0],
+  ['P6', '무기 327 → 약 120 삭제', 'stop', '안 한다', 0, 0, 5],
+  ['P6b', '327 유지, 시작 45종 + 숙련 · 도감 해금', 'go', '겹치는 모양 · 약한 25종은 정리', 3, 2, 0],
+  ['P7', '판마다 갈래 4~5개만', 'hold', 'P1 · P6b 결과 뒤에', 1, 2, 2],
+  ['P8', '타이틀 = “플레이” 하나 + 작은 줄', 'go', '가장 싸고 효과 큼', 5, 0, 0],
+  ['P9', '옛 융합 · 합성 문 넷 · v2/v3/ceil · 실험 · 챕터 삭제', 'go', '챕터는 연쇄 로직을 옮긴 뒤', 5, 0, 0],
+  ['P10', '합성 카드 = 이름 + 칩 + 그림 한 줄', 'go', '긴 글은 누를 때', 5, 0, 0],
+  ['P11', '일일 도전을 도파민 모드로 + 랭킹', 'go', '지금 일일은 chaos 꺼진 옛 챕터 게임', 4, 1, 0],
+  ['P12', '위험도 사다리 (승천식) 앞당기기', 'go', '판 3~5 부터, 기본 난이도 확정 뒤', 3, 2, 0],
+  ['P13', '작업대 비용 곡선 다시', 'go', '목표 판 수는 봇으로 (40~150)', 4, 1, 0],
+  ['P14', 'BM: 광고 보상 + 광고 제거/프리미엄 + 시즌 패스(외형)', 'hold', '방향 합의, 결정은 사람 데이터 뒤. 뽑기 · 무기 팩 판매 없음', 3, 2, 0],
+  ['P15', '웹 포털 소프트 테스트 → 스팀 데모 → 모바일', 'go', '웹 포털 테스트는 합의, 그다음은 데이터 보고', 4, 1, 0],
+  ['P16', '아트 방향을 숏폼 A/B 로 확정', 'hold', 'P4 · P5 로 찍을 장면이 생긴 뒤', 3, 2, 0],
+  ['P17', '사람 기록으로 봇 보정 + “고르는 봇 ≥ 무작위 봇” KPI', 'go', '가장 먼저', 5, 0, 0],
+  ['P18', '확정 라운드의 옛 분기 삭제, 거대 파일 쪼개기', 'go', 'P9 다음', 5, 0, 0],
+  ['P19', '미리보기 줄이기', 'hold', '규칙은 지키되 라운드당 한 페이지 · 8~10장', 0, 5, 0],
+];
+const tag = { go: '한다', hold: '보류 · 조건', stop: '안 한다' };
+document.getElementById('votes').innerHTML = votes.map(([id, what, k, out, y, c, x]) => `<tr>
+  <td>${id}</td>
+  <td>${what}<br><span class="pill ${k}">${tag[k]}</span><span class="meta">${out}</span></td>
+  <td class="bar"><span class="tnum">찬 ${y} · 조 ${c} · 반 ${x}</span>
+    <div class="tally" role="img" aria-label="찬 ${y}, 조건부 ${c}, 반대 ${x}"><i class="y" style="width:${y * 20}%"></i><i class="c" style="width:${c * 20}%"></i><i class="x" style="width:${x * 20}%"></i></div></td>
+</tr>`).join('');
+</script>
