@@ -15,6 +15,9 @@ import { NUMS, ZONE } from '../data/fx-area';
 import type { Zone } from '../sim/types';
 // 체감 (V)
 import { FEEL_V } from '../data/feel-v';
+// 개선 punch
+import { PUNCH, punchOnFor } from '../data/fix-punch';
+import { Punch } from '../feedback/Punch';
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -154,6 +157,7 @@ export class Renderer {
     this.banner = null;
     this.chainShown = this.chainPop = 0;
     this.chainResult = { kills: 0, links: 0, t: 0 };
+    this.punchReset();
   }
 
   /** 슬로모션과 함께 화면 가장자리 발광 */
@@ -166,6 +170,7 @@ export class Renderer {
 
   consume(events: readonly SimEvent[]): void {
     for (const e of events) {
+      this.punchNote(e);
       this.expFx.consume(e);
       this.chaosFx.consume(e);
       switch (e.type) {
@@ -182,6 +187,7 @@ export class Renderer {
           break;
         }
         case 'kill': {
+          if (this.punchOn) break;
           const def = getEnemyDef(e.kind);
           this.burst(e.x, e.y, e.boss ? 40 : 6, def.color, 40, e.boss ? 260 : 150, 0.45);
           break;
@@ -265,6 +271,7 @@ export class Renderer {
           break;
       }
     }
+    this.punchStep(events);
   }
 
   private onExplosion(e: Extract<SimEvent, { type: 'explosion' }>): void {
@@ -312,6 +319,7 @@ export class Renderer {
     this.numbers.update(dt);
     this.updateSmall(dt, world);
     this.feelFrame(world);
+    this.punchFrame(world, dt);
     this.bolts.update(dt);
     this.expFx.update(dt);
     this.chaosFx.update(dt);
@@ -382,7 +390,9 @@ export class Renderer {
     this.particles.draw(ctx);
     this.bolts.draw(ctx);
     ctx.globalCompositeOperation = 'source-over';
+    this.punchDrawUnder();
     this.numbers.draw(ctx, FONT);
+    this.punchDrawOver();
     if (world) this.expFx.drawOver(world);
     ctx.restore();
 
@@ -674,6 +684,7 @@ export class Renderer {
     const every = e.speed > WALL.fastSpeed ? WALL.fastEvery : WALL.every;
     const lunge = e.atWall ? Math.max(0, (e.wallT - (every - 0.15)) / 0.15) * 4 : 0;
     ctx.translate(e.x, e.y + lunge);
+    this.punchEnemy(e);
     if (d.boss) ctx.rotate(t * 0.4);
     shapePath(ctx, d.shape, r);
     if (LOOK.flat) {
@@ -1199,6 +1210,378 @@ export class Renderer {
     const N = FEEL_V.num;
     const base = (spec.p.dmg ?? spec.p.dps ?? 1) * this.feelD;
     return clamp(N.base + N.perDouble * Math.log2(Math.max(1e-6, amount / base)), N.min, N.max);
+  }
+
+  // ─── 개선 punch: 타격감 (data/fix-punch.ts, feedback/Punch.ts). 그림 · 화면 시간만 (sim 은 읽기만) ───
+  // 고치기 전 모습 (RunConfig.olds 'punch') · 다듬기 전 (fxOld) 이면 아무것도 안 하고 예전 처치 불똥 그대로
+
+  /** 묵직한 순간 고르기 · 화면 멈칫 시계. App.frame · 미리보기 runtime 이 punchStop 으로 루프 시간에 곱한다 */
+  readonly punch = new Punch();
+  private punchOn = false;
+  private punchW: World | null = null;
+  /** 지난 프레임 적 (자리 · 체력 · 마지막 맞은 시각): 맞아 깎인 몫 · 죽을 때 넘친 피해 */
+  private readonly punchPrev = new Map<number, { x: number; y: number; hp: number; max: number; r: number; at: number; g: number }>();
+  private punchGen = 0;
+  /** 적마다 맞은 반응 (그림만): 시작 판 시각 · 밀림 px · 방향 · 찌그러짐 */
+  private readonly punchBodies = new Map<number, { at: number; mag: number; dx: number; dy: number; sq: number }>();
+  /** 최근 터짐 (밀리는 방향): 판 시각 */
+  private punchBlasts: { x: number; y: number; r: number; t: number }[] = [];
+  private punchHit = { x: NaN, y: NaN, a: 0 };
+  /** 이번 스텝: 가장 크게 넘친 처치 (적 체력의 배) · 처치 고리 수 */
+  private punchOver = 0;
+  private punchRingN = 0;
+  /** 이번 스텝들의 큰 순간 세기 (소리 · 진동이 punchTakeHeavy 로 가져감) */
+  private punchHeavy = 0;
+  /** 조각: 자리 · 빠르기 · 나이 · 수명 · 크기 · 돌기 · 색 번호 (구조체 배열, 고정 용량) */
+  private readonly pbX = new Float32Array(PUNCH.bits.max);
+  private readonly pbY = new Float32Array(PUNCH.bits.max);
+  private readonly pbVx = new Float32Array(PUNCH.bits.max);
+  private readonly pbVy = new Float32Array(PUNCH.bits.max);
+  private readonly pbT = new Float32Array(PUNCH.bits.max);
+  private readonly pbLife = new Float32Array(PUNCH.bits.max);
+  private readonly pbSize = new Float32Array(PUNCH.bits.max);
+  private readonly pbRot = new Float32Array(PUNCH.bits.max);
+  private readonly pbSpin = new Float32Array(PUNCH.bits.max);
+  private readonly pbCol = new Uint8Array(PUNCH.bits.max);
+  private pbN = 0;
+  private pbBudget = 0;
+  /** 조각 색 (적 색 · 그 어두운 테두리) */
+  private readonly pbColors: { fill: string; edge: string }[] = [];
+  /** 부풀며 사라지는 몸 */
+  private punchPops: { x: number; y: number; r: number; shape: EnemyShape; color: string; light: string; edge: string; t: number }[] = [];
+  /** 연쇄 ×N: 자리 · 처치 수 · 마지막으로 커진 뒤 (그림 시간) · 커짐 시계 · 마지막 처치 판 시각 · 색 */
+  private punchTags: { x: number; y: number; n: number; t: number; pop: number; at: number; color: string }[] = [];
+
+  /** 실제 시간으로 줄어드는 화면 멈칫: 멈춘 동안 0 (루프 · 그림 시간에 곱한다), 아니면 1 */
+  punchStop(realDt: number): number {
+    return this.punch.update(realDt);
+  }
+
+  /** 지난 스텝들의 큰 순간 세기 (0 없음 · 1 · 2 · 3 보스 처치) 를 가져가고 비운다 */
+  punchTakeHeavy(): number {
+    const h = this.punchHeavy;
+    this.punchHeavy = 0;
+    return h;
+  }
+
+  /** 이 판에 타격감 개선이 켜져 있나 (소리 · 진동이 같이 본다) */
+  get punchActive(): boolean {
+    return this.punchOn;
+  }
+
+  private punchReset(): void {
+    this.punch.reset();
+    this.punchPrev.clear();
+    this.punchBodies.clear();
+    this.punchBlasts = [];
+    this.pbN = 0;
+    this.punchPops = [];
+    this.punchTags = [];
+    this.punchHeavy = this.punchOver = this.punchRingN = 0;
+  }
+
+  /** 그리기 앞: 켜짐 · 조각 · 몸 · 글 움직이기, 새로 맞은 적 반응 정하기 (지난 프레임과 비교) */
+  private punchFrame(w: World | null, dt: number): void {
+    this.punchOn = punchOnFor(w);
+    this.punchW = w;
+    this.pbBudget = PUNCH.bits.perFrame;
+    // 조각: 중력 · 끌림, 수명이 끝나면 뒤의 것을 당겨 채운다
+    if (this.pbN) {
+      const B = PUNCH.bits;
+      const drag = Math.exp(-B.drag * dt);
+      let wr = 0;
+      for (let i = 0; i < this.pbN; i++) {
+        const t = this.pbT[i] + dt;
+        if (t >= this.pbLife[i]) continue;
+        this.pbT[wr] = t;
+        this.pbVx[wr] = this.pbVx[i] * drag;
+        this.pbVy[wr] = this.pbVy[i] * drag + B.gravity * dt;
+        this.pbX[wr] = this.pbX[i] + this.pbVx[wr] * dt;
+        this.pbY[wr] = this.pbY[i] + this.pbVy[wr] * dt;
+        this.pbLife[wr] = this.pbLife[i];
+        this.pbSize[wr] = this.pbSize[i];
+        this.pbRot[wr] = this.pbRot[i] + this.pbSpin[i] * dt;
+        this.pbSpin[wr] = this.pbSpin[i];
+        this.pbCol[wr] = this.pbCol[i];
+        wr++;
+      }
+      this.pbN = wr;
+    }
+    if (this.punchPops.length) {
+      for (const p of this.punchPops) p.t += dt;
+      this.punchPops = this.punchPops.filter((p) => p.t < PUNCH.pop.sec);
+    }
+    if (this.punchTags.length) {
+      for (const g of this.punchTags) ((g.t += dt), (g.pop += dt));
+      this.punchTags = this.punchTags.filter((g) => g.t < PUNCH.chain.life);
+    }
+    if (!this.punchOn || !w) return;
+    const now = w.time;
+    if (this.punchBlasts.length) this.punchBlasts = this.punchBlasts.filter((b) => now - b.t <= 0.1);
+    const H = PUNCH.hit;
+    const g = ++this.punchGen;
+    for (const e of w.enemies) {
+      if (e.dead) continue;
+      let p = this.punchPrev.get(e.id);
+      if (e.lastHitAt >= 0 && (!p || e.lastHitAt > p.at)) {
+        const b = this.punchBodies.get(e.id);
+        if (!b || e.lastHitAt - b.at >= H.gap) {
+          // 밀리는 방향: 이 적을 덮은 최근 터짐의 가운데 → 적, 없으면 위 (받침이 아래에서 쏘니까) 조금 옆으로
+          let dx = (((e.id * 37) % 7) - 3) * 0.08;
+          let dy = -1;
+          let best = Infinity;
+          for (const q of this.punchBlasts) {
+            const d2 = (e.x - q.x) ** 2 + (e.y - q.y) ** 2;
+            if (d2 < best && d2 <= (q.r + e.radius) ** 2 && d2 > 1) ((best = d2), (dx = e.x - q.x), (dy = e.y - q.y));
+          }
+          const len = Math.hypot(dx, dy) || 1;
+          const frac = p ? Math.max(0, p.hp - e.hp) / Math.max(1, e.maxHp) : 0.1;
+          const boss = e.def.boss ? H.boss : 1;
+          const nb = { at: e.lastHitAt, mag: Math.min(H.knockMax, H.knock + H.knockK * frac) * boss, dx: dx / len, dy: dy / len, sq: Math.min(1, 0.45 + 2.5 * frac) * boss };
+          this.punchBodies.set(e.id, nb);
+        }
+      }
+      if (!p) {
+        p = { x: e.x, y: e.y, hp: e.hp, max: e.maxHp, r: e.radius, at: e.lastHitAt, g };
+        this.punchPrev.set(e.id, p);
+      } else ((p.x = e.x), (p.y = e.y), (p.hp = e.hp), (p.max = e.maxHp), (p.r = e.radius), (p.at = e.lastHitAt), (p.g = g));
+    }
+    // 이번 프레임에 안 보인 적 (죽음 · 나감: 죽은 자리 찾기는 이 프레임 앞에서 끝났다) 은 지운다
+    for (const [id, p] of this.punchPrev) if (p.g !== g) (this.punchPrev.delete(id), this.punchBodies.delete(id));
+  }
+
+  /** 이벤트 하나: 맞은 자리 · 터짐 기억, 처치는 조각 · 몸 · 연쇄 표시 */
+  private punchNote(e: SimEvent): void {
+    if (!this.punchOn) return;
+    switch (e.type) {
+      case 'hit':
+        this.punchHit.x = e.x;
+        this.punchHit.y = e.y;
+        this.punchHit.a = e.amount;
+        break;
+      case 'explosion':
+        if (this.punchBlasts.length < 48) this.punchBlasts.push({ x: e.x, y: e.y, r: e.radius, t: this.punchW?.time ?? 0 });
+        break;
+      case 'kill':
+        this.punchKill(e);
+        break;
+      default:
+        break;
+    }
+  }
+
+  private punchKill(e: Extract<SimEvent, { type: 'kill' }>): void {
+    const def = getEnemyDef(e.kind);
+    // 지난 프레임의 그 적 (가장 가까운): 죽이기 전 체력 → 넘친 피해
+    let prev: { hp: number; max: number; r: number } | null = null;
+    let id = -1;
+    let bd = (def.radius + 8) ** 2;
+    for (const [k, p] of this.punchPrev) {
+      const d = (p.x - e.x) ** 2 + (p.y - e.y) ** 2;
+      if (d < bd) ((bd = d), (prev = p), (id = k));
+    }
+    const r = prev?.r ?? def.radius;
+    const blow = this.punchHit.x === e.x && this.punchHit.y === e.y ? this.punchHit.a : 0;
+    const over = prev && blow > 0 ? Math.max(0, blow - prev.hp) / Math.max(1, prev.max) : 0;
+    if (over > this.punchOver) this.punchOver = over;
+    // 조각이 튀는 쪽: 맞아 밀린 쪽으로 (없으면 위)
+    const body = id >= 0 ? this.punchBodies.get(id) : undefined;
+    const B = PUNCH.bits;
+    const oc = Math.min(B.overCap, over);
+    const n = e.boss ? B.boss : Math.round((B.base + B.perR * r) * (1 + B.overMul * oc));
+    this.punchBits(e.x, e.y, n, def.color, body?.dx ?? 0, body?.dy ?? -1, 1 + 0.25 * oc, r);
+    if (this.punchPops.length < PUNCH.pop.max) {
+      this.punchPops.push({ x: e.x, y: e.y, r, shape: def.shape, color: def.color, light: mixHex(def.color, '#ffffff', PUNCH.pop.light), edge: shade(def.color, 0.38), t: 0 });
+    }
+    // 연쇄: 셋부터 그 자리 "연쇄 ×N" (이어지면 같은 글이 커진다) + 단계마다 커지는 고리
+    const N = e.chainKills;
+    const C = PUNCH.chain;
+    if (N < C.min) return;
+    const col = chainColor(N);
+    const R = PUNCH.ring;
+    if (this.punchRingN < R.perStep) {
+      this.punchRingN++;
+      this.rings.add(e.x, e.y, R.r0 * 0.4, R.r0 + R.perKill * Math.min(N, R.cap), col, R.life, Math.min(R.wMax, R.w0 + R.perKillW * N));
+    }
+    const now = this.punchW?.time ?? 0;
+    let tag = this.punchTags.find((g) => g.n === N - 1 && now - g.at <= C.link);
+    if (tag) {
+      tag.n = N;
+      tag.x += (e.x - tag.x) * 0.35;
+      tag.y += (e.y - C.above - tag.y) * 0.35;
+    } else {
+      if (this.punchTags.length >= C.max) {
+        // 가득이면 가장 작은 것을 뺀다
+        let lo = 0;
+        for (let i = 1; i < this.punchTags.length; i++) if (this.punchTags[i].n < this.punchTags[lo].n) lo = i;
+        if (this.punchTags[lo].n > N) return;
+        this.punchTags.splice(lo, 1);
+      }
+      tag = { x: e.x, y: e.y - C.above, n: N, t: 0, pop: 0, at: now, color: col };
+      this.punchTags.push(tag);
+    }
+    tag.t = 0;
+    tag.pop = 0;
+    tag.at = now;
+    tag.color = col;
+  }
+
+  /** 적 색 조각 n 개: 반쯤은 (dx, dy) 쪽으로, 나머지는 사방 */
+  private punchBits(x: number, y: number, n: number, color: string, dx: number, dy: number, sp: number, r: number): void {
+    const B = PUNCH.bits;
+    n = Math.min(n, this.pbBudget, B.max - this.pbN);
+    if (n <= 0) return;
+    this.pbBudget -= n;
+    let ci = this.pbColors.findIndex((c) => c.fill === color);
+    if (ci < 0) {
+      if (this.pbColors.length >= 32) this.pbColors.length = 0;
+      ci = this.pbColors.push({ fill: color, edge: shade(color, 0.38) }) - 1;
+    }
+    const base = Math.atan2(dy, dx);
+    const big = Math.min(1.6, 0.8 + r / 22);
+    for (let k = 0; k < n; k++) {
+      const i = this.pbN++;
+      const a = k % 2 === 0 ? base + (Math.random() - 0.5) * 1.6 : Math.random() * TAU;
+      const v = (B.speed[0] + Math.random() * (B.speed[1] - B.speed[0])) * sp;
+      const off = Math.random() * r * 0.6;
+      this.pbX[i] = x + Math.cos(a) * off;
+      this.pbY[i] = y + Math.sin(a) * off;
+      this.pbVx[i] = Math.cos(a) * v;
+      this.pbVy[i] = Math.sin(a) * v - 40;
+      this.pbT[i] = 0;
+      this.pbLife[i] = B.life[0] + Math.random() * (B.life[1] - B.life[0]);
+      this.pbSize[i] = (B.size[0] + Math.random() * (B.size[1] - B.size[0])) * big;
+      this.pbRot[i] = Math.random() * TAU;
+      this.pbSpin[i] = (Math.random() - 0.5) * 18;
+      this.pbCol[i] = ci;
+    }
+  }
+
+  /** 한 스텝 끝: 묵직한 순간 → 멈칫 · 흔들림 · 이정표 고리 */
+  private punchStep(events: readonly SimEvent[]): void {
+    const w = this.punchW;
+    const over = this.punchOver;
+    this.punchOver = 0;
+    this.punchRingN = 0;
+    if (!this.punchOn || !w) return;
+    const m = this.punch.step(events, w, over);
+    if (!m) return;
+    const cap = PUNCH.shake.cap;
+    if (m.shake > 0 && this.shake.trauma < cap) this.shake.trauma = Math.min(cap, this.shake.trauma + m.shake);
+    if (m.heavy > this.punchHeavy) this.punchHeavy = m.heavy;
+    if (m.mile) {
+      // 연쇄 이정표: 그 자리 큰 고리 (연쇄 색)
+      const col = chainColor(m.mile);
+      this.rings.add(m.x, m.y, 12, Math.min(120, 46 + m.mile * 1.2), col, 0.42, 3.5);
+    }
+  }
+
+  /** 맞은 적: 맞은 쪽 반대로 몇 px · 맞은 축으로 찌그러짐 (drawEnemy 의 translate 바로 뒤, 그림만) */
+  private punchEnemy(e: Enemy): void {
+    if (!this.punchOn) return;
+    const b = this.punchBodies.get(e.id);
+    if (!b) return;
+    const age = (this.punchW?.time ?? 0) - b.at;
+    if (age < 0 || age >= PUNCH.hit.sec) return;
+    const k = 1 - age / PUNCH.hit.sec;
+    const kk = k * k;
+    const ctx = this.ctx;
+    ctx.translate(b.dx * b.mag * kk, b.dy * b.mag * kk);
+    const s = PUNCH.hit.squash * b.sq * kk;
+    if (s > 0.01) {
+      const a = Math.atan2(b.dy, b.dx);
+      ctx.rotate(a);
+      ctx.scale(1 - s, 1 + s * 0.8);
+      ctx.rotate(-a);
+    }
+  }
+
+  /** 조각 · 부풀며 사라지는 몸 (피해 숫자 아래) */
+  private punchDrawUnder(): void {
+    if (!this.pbN && !this.punchPops.length) return;
+    const ctx = this.ctx;
+    for (const p of this.punchPops) {
+      const q = p.t / PUNCH.pop.sec;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      const sc = 1 + PUNCH.pop.grow * easeOutCubic(q);
+      ctx.scale(sc, sc);
+      shapePath(ctx, p.shape, p.r);
+      ctx.globalAlpha = 0.85 * (1 - q);
+      ctx.fillStyle = q < 0.35 ? p.light : p.color;
+      ctx.fill();
+      ctx.lineWidth = 2 / sc;
+      ctx.strokeStyle = p.edge;
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (!this.pbN) return;
+    // 조각: 색마다 두 번에 (어두운 테두리 몫 = 조금 큰 어두운 네모, 그 위에 적 색 네모. 선 긋기보다 싸다), 끝에 작아짐
+    ctx.globalAlpha = 1;
+    for (let ci = 0; ci < this.pbColors.length; ci++) {
+      if (!this.punchQuads(ci, 0.85)) continue;
+      ctx.fillStyle = this.pbColors[ci].edge;
+      ctx.fill();
+      this.punchQuads(ci, 0);
+      ctx.fillStyle = this.pbColors[ci].fill;
+      ctx.fill();
+    }
+  }
+
+  /** 색 ci 조각들의 네모 길 (반 변 + grow px). 하나라도 있으면 true */
+  private punchQuads(ci: number, grow: number): boolean {
+    const ctx = this.ctx;
+    let any = false;
+    ctx.beginPath();
+    for (let i = 0; i < this.pbN; i++) {
+      if (this.pbCol[i] !== ci) continue;
+      const left = this.pbLife[i] - this.pbT[i];
+      const h0 = this.pbSize[i] * Math.min(1, left / 0.15) * 0.5;
+      if (h0 < 0.3) continue;
+      any = true;
+      const h = h0 + grow;
+      const c = Math.cos(this.pbRot[i]) * h;
+      const s = Math.sin(this.pbRot[i]) * h;
+      const x = this.pbX[i];
+      const y = this.pbY[i];
+      ctx.moveTo(x + c - s, y + s + c);
+      ctx.lineTo(x - c - s, y - s + c);
+      ctx.lineTo(x - c + s, y - s - c);
+      ctx.lineTo(x + c + s, y + s - c);
+      ctx.closePath();
+    }
+    return any;
+  }
+
+  /** "연쇄 ×N": N 이 클수록 크고 연쇄 색, 이어질 때마다 커졌다 돌아온다 (단단한 색 + 어두운 테두리) */
+  private punchDrawOver(): void {
+    if (!this.punchTags.length) return;
+    const ctx = this.ctx;
+    const C = PUNCH.chain;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    for (const g of this.punchTags) {
+      const px = Math.round(Math.min(C.maxPx, C.base + C.perKill * (g.n - C.min)));
+      const pop = 1 + C.popScale * Math.max(0, 1 - g.pop / C.popSec);
+      const q = g.t / C.life;
+      const x = clamp(g.x, 34 + px, FW - 34 - px);
+      const y = clamp(g.y - C.rise * q, C.top, LINE_Y - 12);
+      ctx.globalAlpha = q > 0.7 ? (1 - q) / 0.3 : 1;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(pop, pop);
+      ctx.font = `900 ${px}px ${FONT}`;
+      const text = `연쇄 ×${g.n}`;
+      ctx.lineWidth = Math.max(3, px * 0.22);
+      ctx.strokeStyle = shade(g.color, 0.22);
+      ctx.strokeText(text, 0, 0);
+      ctx.fillStyle = g.color;
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
   }
 }
 

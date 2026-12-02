@@ -1,4 +1,6 @@
 import type { SimEvent } from '../sim/events';
+// 개선 punch
+import { PUNCH } from '../data/fix-punch';
 
 /** 펜타토닉: 연쇄 한 칸마다 음이 한 칸씩 올라가도 불협화음이 안 난다 */
 const PENTA = [0, 2, 4, 7, 9];
@@ -183,6 +185,104 @@ export class Sfx {
     g.gain.setValueAtTime(gain, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(f).connect(g).connect(this.master!);
+    src.start(t);
+    src.stop(t + dur + 0.02);
+  }
+
+  // ─── 개선 punch: 맞음 · 처치 · 연쇄 · 큰 순간 소리 (data/fix-punch.ts) ───
+  // 겹치면: 종류마다 간격 아래는 건너뛰고, 한 스텝에 여럿이면 한 번을 조금 크게, 묶음 버스에 눌러 주기 (시끄럽지 않게)
+
+  private punchBus: GainNode | null = null;
+  private punchLast = { thump: -9, pluck: -9, boom: -9, tick: -9 };
+
+  /**
+   * 한 스텝의 이벤트. heavy = 그림 쪽이 고른 큰 순간 세기 (멈칫과 같이: 0 없음 · 1 · 2 · 3 보스 처치), on = 이 판에 켜져 있나
+   * (고치기 전 모습이면 예전 소리만)
+   */
+  punch(events: readonly SimEvent[], heavy: number, on: boolean): void {
+    if (!on || !this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+    const ctx = this.ctx;
+    if (!this.punchBus) {
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -20;
+      comp.knee.value = 8;
+      comp.ratio.value = 6;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.15;
+      const bus = ctx.createGain();
+      bus.gain.value = 0.9;
+      bus.connect(comp).connect(this.master!);
+      this.punchBus = bus;
+    }
+    const S = PUNCH.sfx;
+    const L = this.punchLast;
+    const now = ctx.currentTime;
+    let kills = 0;
+    let chain = 0;
+    let hits = 0;
+    for (const e of events) {
+      if (e.type === 'kill') {
+        kills++;
+        if (e.chainKills > chain) chain = e.chainKills;
+      } else if (e.type === 'hit') hits++;
+    }
+    if (heavy > 0 && now - L.boom >= S.boomGap) {
+      // 큰 순간: 낮게 떨어지는 붐 + 둔한 잡음
+      L.boom = L.thump = now;
+      const k = Math.min(3, heavy);
+      this.punchTone(120, 0.2 + 0.08 * k, 'sine', 0.26 + 0.06 * k, 34);
+      this.punchNoise(0.18 + 0.05 * k, 0.16 + 0.05 * k, 700, 90);
+    } else if (kills > 0 && now - L.thump >= S.thumpGap) {
+      // 처치: 짧은 쿵 (여럿이면 조금 크고 낮게)
+      L.thump = now;
+      const many = Math.min(1, Math.log2(kills) / 3);
+      this.punchTone(170 - 40 * many, 0.085, 'triangle', 0.15 + 0.1 * many, 52);
+      this.punchNoise(0.045, 0.07 + 0.05 * many, 1600, 300);
+    }
+    if (chain >= PUNCH.chain.min && now - L.pluck >= S.pluckGap) {
+      // 연쇄: 한 칸씩 오르는 음 (펜타토닉, 불협 없이)
+      L.pluck = now;
+      const st = Math.min(chain - PUNCH.chain.min, 17);
+      const semis = Math.floor(st / PENTA.length) * 12 + PENTA[st % PENTA.length];
+      const hz = 330 * 2 ** (semis / 12);
+      this.punchTone(hz, 0.1, 'triangle', 0.075, hz * 1.02);
+    }
+    if (hits > 0 && kills === 0 && now - L.tick >= S.tickGap && now - L.thump >= S.tickGap) {
+      // 맞음: 아주 짧은 톡
+      L.tick = now;
+      this.punchNoise(0.025, 0.035, 2400, 900);
+    }
+  }
+
+  private punchTone(hz: number, dur: number, type: OscillatorType, gain: number, endHz: number): void {
+    const ctx = this.ctx!;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(hz, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endHz), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g).connect(this.punchBus!);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  private punchNoise(dur: number, gain: number, cutoff: number, endCut: number): void {
+    const ctx = this.ctx!;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(cutoff, t);
+    f.frequency.exponentialRampToValueAtTime(endCut, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(g).connect(this.punchBus!);
     src.start(t);
     src.stop(t + dur + 0.02);
   }
