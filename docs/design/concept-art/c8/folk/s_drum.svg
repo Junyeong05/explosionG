@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3.4 2.3 244 228.9" width="244" height="229"><g transform="scale(0.9414)">
+<defs>
+  <!-- janggu (hourglass drum) on its side, near profile -->
+  <path id="sd-body" d="M40 40 C80 44 108 86 128 104 C148 86 176 48 216 46 L216 202 C176 200 148 162 128 144 C108 162 80 204 40 208 Z"/>
+  <ellipse id="sd-headL" cx="40" cy="124" rx="26" ry="104"/>
+  <ellipse id="sd-headR" cx="216" cy="124" rx="22" ry="96"/>
+  <g id="sd-sil"><use href="#sd-headR"/><use href="#sd-body"/><use href="#sd-headL"/></g>
+  <clipPath id="sd-cBody"><use href="#sd-body"/></clipPath>
+  <clipPath id="sd-cHeadL"><use href="#sd-headL"/></clipPath>
+</defs>
+
+<use href="#sd-sil" fill="#1b2044" stroke="#1b2044" stroke-width="16" stroke-linejoin="round"/>
+
+<!-- far head rim (seen from behind) -->
+<use href="#sd-headR" fill="#e8492f"/>
+<path d="M216 28 C232 60 236 190 216 220 L240 220 L240 28 Z" fill="#a82e22"/>
+<use href="#sd-headR" fill="none" stroke="#1b2044" stroke-width="6"/>
+
+<!-- body: teal lacquer hourglass, cel shadow, yellow waist band -->
+<use href="#sd-body" fill="#1f9a8c"/>
+<g clip-path="url(#sd-cBody)">
+  <path d="M30 156 C90 170 160 170 230 156 L230 220 L30 220 Z" fill="#126a63"/>
+  <rect x="114" y="30" width="28" height="190" fill="#f5c02e"/>
+  <rect x="114" y="150" width="28" height="70" fill="#c98a14"/>
+  <path d="M114 30 L114 220 M142 30 L142 220" stroke="#1b2044" stroke-width="4"/>
+  <path d="M60 56 C84 66 100 84 112 98" stroke="#7ae0cf" stroke-width="6" fill="none" stroke-linecap="round"/>
+</g>
+<use href="#sd-body" fill="none" stroke="#1b2044" stroke-width="6" stroke-linejoin="round"/>
+
+<!-- tension ropes: full zigzag, vermilion, with yellow tabs -->
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M46 30 L210 56 L46 88 L210 124 L46 160 L210 192 L46 218" stroke="#1b2044" stroke-width="15"/>
+  <path d="M46 30 L210 56 L46 88 L210 124 L46 160 L210 192 L46 218" stroke="#e8492f" stroke-width="6.5"/>
+</g>
+<g fill="#f5c02e" stroke="#1b2044" stroke-width="4" stroke-linejoin="round">
+  <path d="M164 40 L192 46 L192 70 L164 76 Z"/><path d="M164 106 L192 112 L192 136 L164 142 Z"/><path d="M164 174 L192 180 L192 204 L164 210 Z"/>
+</g>
+<g fill="#fff1a8"><rect x="168" y="46" width="6" height="22"/><rect x="168" y="112" width="6" height="22"/><rect x="168" y="180" width="6" height="22"/></g>
+
+<!-- near head: skin face, vermilion hoop with brass studs -->
+<use href="#sd-headL" fill="#f6f1e4"/>
+<g clip-path="url(#sd-cHeadL)"><path d="M46 20 C66 60 66 190 46 228 L70 228 L70 20 Z" fill="#c9c4b6"/></g>
+<ellipse cx="40" cy="124" rx="26" ry="104" fill="none" stroke="#e8492f" stroke-width="12"/>
+<ellipse cx="40" cy="124" rx="26" ry="104" fill="none" stroke="#1b2044" stroke-width="6"/>
+<path d="M30 60 C30 46 34 38 38 34" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round"/>
+</g></svg>

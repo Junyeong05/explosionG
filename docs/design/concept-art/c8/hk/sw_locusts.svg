@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 210" width="256" height="210">
+<g transform="translate(5.68 8.59) scale(0.8953)">
+<defs>
+  <path id="k-an" d="M212 76 C190 50 160 28 118 10 C113 8 110 15 115 17 C152 34 182 58 202 84 Z"/>
+  <path id="k-wg" d="M190 96 C150 84 90 86 34 102 C14 108 6 120 20 124 C66 128 140 120 192 112 Z"/>
+  <path id="k-ab" d="M192 108 C160 104 100 110 52 122 C28 128 16 136 22 146 C32 154 90 150 140 142 C168 138 192 132 198 120 Z"/>
+  <path id="k-lf2" d="M184 134 C186 150 182 162 176 172 L162 200 L150 194 L164 168 C170 158 172 148 170 136 Z"/>
+  <path id="k-lf" d="M208 132 C218 144 222 158 224 170 L230 200 L216 202 L210 174 C208 162 202 150 196 140 Z"/>
+  <path id="k-tb" d="M60 44 C68 86 80 136 94 174 L106 200 L90 206 L78 178 C64 140 52 92 44 50 Z"/>
+  <path id="k-fm" d="M164 130 C152 148 124 146 102 130 C80 114 62 88 48 56 C42 42 54 32 66 42 C90 62 118 88 146 104 C162 112 172 120 164 130 Z"/>
+  <path id="k-pn" d="M154 96 C162 80 186 76 206 82 C218 86 222 100 218 116 C214 130 198 138 180 136 C162 134 150 120 154 96 Z"/>
+  <path id="k-hd" d="M206 92 C208 74 222 64 238 68 C254 72 262 88 260 108 C258 128 254 146 242 154 C230 160 216 152 212 138 C208 124 204 108 206 92 Z"/>
+  <g id="k-sil">
+    <use href="#k-an"/><use href="#k-wg"/><use href="#k-ab"/><use href="#k-lf2"/><use href="#k-lf"/><use href="#k-tb"/>
+    <use href="#k-fm"/><use href="#k-pn"/><use href="#k-hd"/>
+  </g>
+  <clipPath id="k-cwg"><use href="#k-wg"/></clipPath>
+  <clipPath id="k-cab"><use href="#k-ab"/></clipPath>
+  <clipPath id="k-cfm"><use href="#k-fm"/></clipPath>
+  <clipPath id="k-cpn"><use href="#k-pn"/></clipPath>
+  <clipPath id="k-chd"><use href="#k-hd"/></clipPath>
+  <radialGradient id="k-glow" cx="0.4" cy="0.45" r="0.65">
+    <stop offset="0" stop-color="#fff6c8"/><stop offset="0.45" stop-color="#ffb43c"/><stop offset="1" stop-color="#e85a12"/>
+  </radialGradient>
+</defs>
+
+<g fill="#5fb3d8" stroke="#5fb3d8" stroke-width="22" stroke-linejoin="round"><use href="#k-sil"/></g>
+<g fill="#d6f3ff" stroke="#d6f3ff" stroke-width="14" stroke-linejoin="round"><use href="#k-sil" transform="translate(-3 -3)"/></g>
+<g fill="#07090f" stroke="#07090f" stroke-width="8" stroke-linejoin="round"><use href="#k-sil"/></g>
+
+<!-- antenna -->
+<use href="#k-an" fill="#141a2c"/>
+<path d="M204 72 C184 52 156 34 122 18" fill="none" stroke="#7a9fd4" stroke-width="3.5" stroke-linecap="round"/>
+
+<!-- folded wing (tegmen) -->
+<use href="#k-wg" fill="#b6dbea"/>
+<g clip-path="url(#k-cwg)">
+  <path d="M0 106 C60 90 130 84 198 94 L198 70 L0 70 Z" fill="#ecfaff"/>
+  <path d="M0 124 C70 126 140 118 198 108 L198 140 L0 140 Z" fill="#76a3bc"/>
+</g>
+<path d="M186 104 C140 100 90 104 34 114" fill="none" stroke="#07090f" stroke-width="4" stroke-linecap="round"/>
+
+<!-- abdomen -->
+<use href="#k-ab" fill="#151b2d"/>
+<g clip-path="url(#k-cab)">
+  <path d="M10 142 C70 148 150 138 202 120 L202 160 L10 160 Z" fill="#090c15"/>
+  <path d="M60 118 C58 128 60 138 64 148" fill="none" stroke="#07090f" stroke-width="3.5"/>
+  <path d="M90 114 C88 124 90 136 94 146" fill="none" stroke="#07090f" stroke-width="3.5"/>
+</g>
+
+<!-- front legs -->
+<use href="#k-lf2" fill="#121828"/>
+<use href="#k-lf" fill="#131a2b"/>
+<path d="M204 140 C210 150 214 162 216 176" fill="none" stroke="#3a4f7c" stroke-width="5" stroke-linecap="round"/>
+
+<!-- hind tibia: long spined spike -->
+<use href="#k-tb" fill="#131a2b"/>
+<path d="M56 56 C62 92 72 134 86 172" fill="none" stroke="#3a4f7c" stroke-width="5" stroke-linecap="round"/>
+<path d="M66 106 L54 112 L62 96 Z M76 138 L64 144 L72 128 Z M86 166 L74 172 L82 156 Z" fill="#07090f"/>
+
+<!-- hind femur: the big club, bone chevrons -->
+<use href="#k-fm" fill="#161d30"/>
+<g clip-path="url(#k-cfm)">
+  <path d="M30 60 C66 112 112 140 170 128 L170 160 L30 160 Z" fill="#090c15"/>
+  <path d="M70 70 L84 98 L62 92 Z M94 86 L108 116 L84 108 Z M120 100 L132 130 L108 122 Z" fill="#d3d9e3"/>
+  <path d="M70 70 L84 98 L76 96 L66 74 Z M94 86 L108 116 L100 113 L90 90 Z M120 100 L132 130 L124 127 L116 104 Z" fill="#8b95a9"/>
+  <path d="M40 50 C64 70 96 92 130 108 C144 114 156 120 160 126 C134 116 100 104 72 86 C58 76 48 66 42 58 Z" fill="#2f3f66"/>
+</g>
+<path d="M58 46 C78 64 104 84 132 100" fill="none" stroke="#7a9fd4" stroke-width="3.5" stroke-linecap="round"/>
+
+<!-- pronotum saddle -->
+<use href="#k-pn" fill="#161d30"/>
+<g clip-path="url(#k-cpn)">
+  <path d="M148 118 C170 140 204 140 224 110 L224 150 L148 150 Z" fill="#090c15"/>
+  <path d="M152 102 C156 84 176 78 196 80 C206 81 214 86 218 92 C200 86 180 88 168 98 C162 102 158 108 156 118 Z" fill="#2f3f66"/>
+</g>
+<path d="M162 90 C170 84 182 80 196 81" fill="none" stroke="#7a9fd4" stroke-width="3" stroke-linecap="round"/>
+
+<!-- mask: tall grasshopper face -->
+<use href="#k-hd" fill="#d3d9e3"/>
+<g clip-path="url(#k-chd)">
+  <path d="M200 128 C214 156 240 160 264 128 L264 170 L200 170 Z" fill="#8b95a9"/>
+  <path d="M204 96 C206 78 218 68 234 68 C244 68 252 72 256 80 C242 76 228 80 220 90 C214 96 210 104 208 114 Z" fill="#ffffff"/>
+</g>
+<use href="#k-hd" fill="none" stroke="#07090f" stroke-width="4.5"/>
+<path d="M222 80 L254 94 C256 106 250 116 240 116 C230 114 222 102 222 80 Z" fill="#07090f"/>
+<path d="M229 89 L247 97 C248 104 244 109 238 109 C233 108 229 101 229 89 Z" fill="url(#k-glow)"/>
+<path d="M238 136 C244 142 250 148 256 150 C248 154 240 152 232 144 Z" fill="#07090f"/>
+</g>
+</svg>

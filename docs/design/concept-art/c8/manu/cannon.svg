@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8.2 25.1 247.9 244.6" width="248" height="245">
+<defs>
+  <!-- barrel frame: horizontal, muzzle right; placed with translate(40 150) rotate(-22) -->
+  <path id="ca-barrel" d="M14 -36 L146 -37 L146 37 L14 36 C0 36 -8 22 -8 0 C-8 -22 0 -36 14 -36 Z"/>
+  <path id="ca-knob" d="M-6 -13 L-18 -13 C-30 -13 -30 13 -18 13 L-6 13 Z"/>
+  <path id="ca-lip" d="M138 -47 L172 -47 C182 -47 186 -28 186 0 C186 28 182 47 172 47 L138 47 Z"/>
+  <!-- carriage cheek + trail, world space -->
+  <path id="ca-cheek" d="M8 228 L24 248 L120 218 L178 212 L190 176 L160 150 L104 160 L64 186 Z"/>
+  <circle id="ca-wheel" cx="156" cy="204" r="48"/>
+  <g id="ca-sil">
+    <use href="#ca-cheek"/>
+    <g transform="translate(40 150) rotate(-22)"><use href="#ca-barrel"/><use href="#ca-knob"/><use href="#ca-lip"/></g>
+    <use href="#ca-wheel"/>
+  </g>
+  <clipPath id="ca-cBarrel"><use href="#ca-barrel"/></clipPath>
+  <clipPath id="ca-cLip"><use href="#ca-lip"/></clipPath>
+  <clipPath id="ca-cCheek"><use href="#ca-cheek"/></clipPath>
+  <clipPath id="ca-cRim"><path d="M156 156 A48 48 0 1 1 155.9 156 Z M156 178 A26 26 0 1 0 156.1 178 Z" clip-rule="evenodd"/></clipPath>
+  <g id="ca-hoop">
+    <rect x="-8" y="-41" width="16" height="82" fill="#f0c23a"/>
+    <rect x="-8" y="-41" width="16" height="20" fill="#fff0a8"/>
+    <rect x="-8" y="16" width="16" height="25" fill="#b97a1c"/>
+    <g fill="#b97a1c"><circle cx="0" cy="-8" r="2.2"/><circle cx="0" cy="4" r="2.2"/></g>
+    <rect x="-8" y="-41" width="16" height="82" fill="none" stroke="#3a2314" stroke-width="5.5" stroke-linejoin="round"/>
+  </g>
+</defs>
+
+<!-- pen outline: heavier toward bottom-right -->
+<g fill="#3a2314" stroke="#3a2314" stroke-width="14" stroke-linejoin="round">
+  <use href="#ca-sil"/><use href="#ca-sil" transform="translate(1 1.5)"/>
+</g>
+
+<!-- carriage: wood, parchment top face, hatched underside -->
+<use href="#ca-cheek" fill="#b0703a"/>
+<g clip-path="url(#ca-cCheek)">
+  <path d="M0 220 L70 180 L106 158 L162 148 L200 170 L190 180 L160 164 L108 172 L72 196 L10 236 Z" fill="#f0d9a8"/>
+  <path d="M20 250 L120 222 L190 214 L200 260 L0 260 Z" fill="#7a4524"/>
+  <g stroke="#3a2314" stroke-width="5" stroke-linecap="round">
+    <path d="M40 234 L56 206"/><path d="M58 228 L74 200"/><path d="M76 222 L92 194"/><path d="M94 216 L108 192"/>
+  </g>
+</g>
+<use href="#ca-cheek" fill="none" stroke="#3a2314" stroke-width="6" stroke-linejoin="round"/>
+
+<g transform="translate(40 150) rotate(-22)">
+  <!-- cascabel -->
+  <use href="#ca-knob" fill="#f0c23a"/>
+  <path d="M-6 -13 L-18 -13 C-24 -13 -27 -7 -27 -3 L-6 -3 Z" fill="#fff0a8"/>
+  <path d="M-6 6 L-27 6 C-26 11 -23 13 -18 13 L-6 13 Z" fill="#b97a1c"/>
+  <use href="#ca-knob" fill="none" stroke="#3a2314" stroke-width="5.5" stroke-linejoin="round"/>
+
+  <!-- barrel: ultramarine iron, stepped + pen hatching + white-lead line -->
+  <use href="#ca-barrel" fill="#2f5bd0"/>
+  <g clip-path="url(#ca-cBarrel)">
+    <rect x="-12" y="-44" width="170" height="24" fill="#8fadf0"/>
+    <rect x="-12" y="16" width="170" height="30" fill="#2843a0"/>
+    <g stroke="#3a2314" stroke-width="5" stroke-linecap="round">
+      <path d="M6 34 L22 6"/><path d="M18 36 L34 8"/><path d="M66 36 L82 8"/><path d="M78 36 L94 8"/><path d="M114 36 L130 8"/><path d="M126 36 L140 12"/>
+    </g>
+    <path d="M6 -28 L136 -29" stroke="#f5ecd8" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <use href="#ca-barrel" fill="none" stroke="#3a2314" stroke-width="6" stroke-linejoin="round"/>
+  <use href="#ca-hoop" transform="translate(44 0)"/>
+  <use href="#ca-hoop" transform="translate(102 0)"/>
+
+  <!-- muzzle lip (gold, punched dots) + bore -->
+  <use href="#ca-lip" fill="#f0c23a"/>
+  <g clip-path="url(#ca-cLip)">
+    <rect x="130" y="-54" width="70" height="24" fill="#fff0a8"/>
+    <rect x="130" y="22" width="70" height="30" fill="#b97a1c"/>
+    <g fill="#b97a1c"><circle cx="148" cy="-12" r="2.4"/><circle cx="148" cy="2" r="2.4"/><circle cx="160" cy="-5" r="2.4"/><circle cx="160" cy="9" r="2.4"/></g>
+    <g stroke="#3a2314" stroke-width="5" stroke-linecap="round"><path d="M144 46 L154 26"/><path d="M156 46 L166 26"/></g>
+  </g>
+  <use href="#ca-lip" fill="none" stroke="#3a2314" stroke-width="6" stroke-linejoin="round"/>
+  <ellipse cx="176" cy="0" rx="14" ry="44" fill="#f7d878" stroke="#3a2314" stroke-width="6"/>
+  <ellipse cx="178" cy="2" rx="8.5" ry="29" fill="#22140c"/>
+  <path d="M170 -34 L172 -26" stroke="#fffdf0" stroke-width="4" stroke-linecap="round"/>
+  <path d="M102 -34 l3 -9 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 Z" fill="#fffdf0" stroke="#3a2314" stroke-width="2"/>
+  <rect x="6" y="-42" width="12" height="9" fill="#3a2314"/>
+</g>
+
+<!-- wheel -->
+<g clip-path="url(#ca-cRim)">
+  <circle cx="156" cy="204" r="48" fill="#b0703a"/>
+  <path d="M96 144 L216 144 L216 186 C196 168 176 160 156 160 C126 160 106 176 96 198 Z" fill="#f0d9a8"/>
+  <path d="M104 254 C156 268 206 238 212 204 L222 204 L222 264 L96 264 Z" fill="#7a4524"/>
+  <g stroke="#3a2314" stroke-width="5" stroke-linecap="round"><path d="M180 240 L196 220"/><path d="M164 248 L182 230"/><path d="M196 228 L206 210"/></g>
+</g>
+<g stroke="#3a2314" stroke-width="13" stroke-linecap="round">
+  <path d="M156 178 L156 230"/><path d="M130 204 L182 204"/><path d="M138 186 L174 222"/><path d="M174 186 L138 222"/>
+</g>
+<g stroke="#b0703a" stroke-width="6" stroke-linecap="round">
+  <path d="M156 180 L156 228"/><path d="M132 204 L180 204"/><path d="M139 187 L173 221"/><path d="M173 187 L139 221"/>
+</g>
+<circle cx="156" cy="204" r="48" fill="none" stroke="#3a2314" stroke-width="6"/>
+<circle cx="156" cy="204" r="26" fill="none" stroke="#3a2314" stroke-width="5.5"/>
+<g fill="#f0c23a" stroke="#3a2314" stroke-width="3.5"><circle cx="156" cy="161" r="4.5"/><circle cx="115" cy="190" r="4.5"/><circle cx="197" cy="190" r="4.5"/><circle cx="128" cy="238" r="4.5"/><circle cx="184" cy="238" r="4.5"/></g>
+<circle cx="156" cy="204" r="12" fill="#f0c23a" stroke="#3a2314" stroke-width="5"/>
+<path d="M150 200 a6 6 0 0 1 8 -4" stroke="#fff0a8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+</svg>

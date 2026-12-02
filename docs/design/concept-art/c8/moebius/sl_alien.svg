@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 253" width="256" height="253">
+<g transform="translate(13.048 19.601) scale(0.934)">
+<defs>
+<pattern id="al-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 L0 7" stroke="#2b2236" stroke-width="2.19"/></pattern>
+<path id="al-ant" d="M118 46 L124 14 L136 16 L132 48 Z"/>
+<circle id="al-bulb" cx="130" cy="8" r="13"/>
+<path id="al-stub" d="M84 58 L72 38 L82 32 L96 52 Z"/>
+<path id="al-fin" d="M52 108 L10 88 C4 86 0 92 4 98 L18 142 L52 140 Z"/>
+<path id="al-thr" d="M96 196 L146 196 L152 224 L90 224 Z"/>
+<circle id="al-body" cx="120" cy="124" r="82"/>
+<path id="al-eye" d="M180 78 L212 78 C230 82 244 100 244 124 C244 148 230 166 212 170 L180 170 Z"/>
+<g id="al-sil"><use href="#al-ant"/><use href="#al-bulb"/><use href="#al-stub"/><use href="#al-fin"/><use href="#al-thr"/><use href="#al-body"/><use href="#al-eye"/></g>
+<clipPath id="al-cBody"><use href="#al-body"/></clipPath>
+<clipPath id="al-cEye"><use href="#al-eye"/></clipPath>
+<clipPath id="al-cFin"><use href="#al-fin"/></clipPath>
+<clipPath id="al-cThr"><use href="#al-thr"/></clipPath>
+<radialGradient id="al-glow" cx="0.4" cy="0.4" r="0.65">
+<stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#ffd1c4"/><stop offset="0.7" stop-color="#ff6a5a"/><stop offset="1" stop-color="#c22a44"/>
+</radialGradient>
+<radialGradient id="al-bulbg" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#fffbe0"/><stop offset="0.5" stop-color="#ffd659"/><stop offset="1" stop-color="#f08a3d"/>
+</radialGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<use href="#al-sil" fill="#2b2236" stroke="#2b2236" stroke-width="15.94"/>
+<!-- antennas -->
+<use href="#al-stub" fill="#aaa4c6" stroke="#2b2236" stroke-width="4.98"/>
+<use href="#al-ant" fill="#aaa4c6" stroke="#2b2236" stroke-width="4.98"/>
+<path d="M120 34 L134 36" stroke="#2b2236" stroke-width="2.99"/>
+<use href="#al-bulb" fill="url(#al-bulbg)" stroke="#2b2236" stroke-width="4.98"/>
+<circle cx="125" cy="3" r="4" fill="#ffffff"/>
+<!-- fin -->
+<use href="#al-fin" fill="#f2896a"/>
+<g clip-path="url(#al-cFin)"><path d="M0 120 L60 118 L60 150 L0 150 Z" fill="#c9644f"/><path d="M0 120 L60 118 L60 150 L0 150 Z" fill="url(#al-h)"/><path d="M0 92 L12 82 L52 102 L52 108 L12 92 Z" fill="#ffb491"/></g>
+<use href="#al-fin" fill="none" stroke="#2b2236" stroke-width="4.98"/>
+<path d="M12 112 L50 116" stroke="#2b2236" stroke-width="2.99"/>
+<!-- thruster -->
+<use href="#al-thr" fill="#aaa4c6"/>
+<g clip-path="url(#al-cThr)"><rect x="122" y="190" width="40" height="40" fill="#857fa6"/><rect x="122" y="190" width="40" height="40" fill="url(#al-h)"/></g>
+<use href="#al-thr" fill="none" stroke="#2b2236" stroke-width="4.98"/>
+<path d="M104 224 L138 224 L130 240 L112 240 Z" fill="#ffd659" stroke="#2b2236" stroke-width="3.98"/>
+<!-- body -->
+<use href="#al-body" fill="#f2d4a0"/>
+<g clip-path="url(#al-cBody)">
+<path d="M204 70 C196 146 152 196 54 214 L220 236 L232 40 Z" fill="#d4a271"/><path d="M204 70 C196 146 152 196 54 214 L220 236 L232 40 Z" fill="url(#al-h)"/>
+<path d="M30 150 C26 96 60 44 120 40 L120 54 C72 58 44 98 44 150 Z" fill="#fff0d0"/>
+<path d="M30 120 C70 132 150 134 210 116 L210 152 C150 170 70 168 30 156 Z" fill="#7dc9bd"/>
+<path d="M30 140 C70 150 150 152 210 136 L210 152 C150 170 70 168 30 156 Z" fill="#4f9e9a"/><path d="M30 140 C70 150 150 152 210 136 L210 152 C150 170 70 168 30 156 Z" fill="url(#al-h)"/>
+<path d="M30 120 C70 132 150 134 210 116 M30 156 C70 168 150 170 210 152" fill="none" stroke="#2b2236" stroke-width="3.98"/>
+<g fill="#2b2236"><circle cx="58" cy="136" r="2.4"/><circle cx="82" cy="140" r="2.4"/><circle cx="106" cy="142" r="2.4"/><circle cx="130" cy="142" r="2.4"/><circle cx="154" cy="140" r="2.4"/></g>
+<path d="M70 78 L104 70 Q110 69 111 75 L113 98 Q113 104 107 105 L74 108 Q68 108 67 102 L65 84 Q65 79 70 78 Z" fill="#f2896a" stroke="#2b2236" stroke-width="3.98"/>
+<path d="M72 82 L106 75 L106 82 L73 89 Z" fill="#ffb491"/>
+<path d="M80 96 L98 94" stroke="#2b2236" stroke-width="3.98"/>
+<path d="M150 50 C170 62 182 80 186 100" fill="none" stroke="#2b2236" stroke-width="2.99"/>
+<path d="M120 180 C140 182 160 176 176 164" fill="none" stroke="#2b2236" stroke-width="2.99"/>
+</g>
+<use href="#al-body" fill="none" stroke="#2b2236" stroke-width="4.98"/>
+<!-- eye hood -->
+<use href="#al-eye" fill="#aaa4c6"/>
+<g clip-path="url(#al-cEye)">
+<path d="M176 146 L250 138 L250 180 L176 180 Z" fill="#857fa6"/><path d="M176 146 L250 138 L250 180 L176 180 Z" fill="url(#al-h)"/>
+<path d="M180 74 L212 74 C226 78 236 88 242 100 L232 102 C226 92 220 88 210 88 L180 88 Z" fill="#dcd7ef"/>
+</g>
+<use href="#al-eye" fill="none" stroke="#2b2236" stroke-width="4.98"/>
+<path d="M194 78 L194 170" stroke="#2b2236" stroke-width="3.49"/>
+<ellipse cx="216" cy="124" rx="21" ry="37" fill="#3e3456" stroke="#2b2236" stroke-width="3.98"/>
+<ellipse cx="218" cy="124" rx="13" ry="25" fill="url(#al-glow)"/>
+<ellipse cx="213" cy="112" rx="4" ry="7" fill="#ffffff"/>
+</g>
+</g>
+</svg>

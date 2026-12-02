@@ -16,7 +16,7 @@
   <path id="rb-head" d="M144 32 C144 20 152 14 164 14 L192 16 C204 17 212 26 211 40 L209 56 C208 64 200 70 190 70 L158 70 C150 70 144 64 144 56 Z"/>
   <path id="rb-fin" d="M150 22 L140 0 L158 4 L168 20 Z"/>
   <path id="rb-uarm" d="M128 92 L160 92 L170 128 L140 134 Z"/>
-  <path id="rb-pad" d="M106 86 C106 62 126 48 148 50 C170 52 184 70 180 92 C178 104 170 110 158 110 L120 110 C112 110 106 100 106 86 Z"/>
+  <path id="rb-pad" d="M106 72 C106 66 110 62 116 61 L170 52 C178 51 184 56 184 64 L182 100 C182 106 177 110 171 110 L116 110 C110 110 106 105 106 99 Z"/>
   <path id="rb-farm" d="M150 114 L198 104 L204 140 L158 148 Z"/>
   <path id="rb-fist" d="M190 98 C190 90 196 84 204 84 L236 86 C246 87 254 95 254 106 L254 132 C254 142 246 150 236 150 L206 150 C197 150 190 143 190 134 Z"/>
   <g id="rb-up"><use href="#rb-pack"/><use href="#rb-pipe"/><use href="#rb-hip"/><use href="#rb-torso"/><use href="#rb-head"/><use href="#rb-fin"/><use href="#rb-uarm"/><use href="#rb-pad"/><use href="#rb-farm"/><use href="#rb-fist"/></g>
@@ -123,12 +123,11 @@
   <use href="#rb-pad" fill="#e9eef6"/>
   <g clip-path="url(#rb-cPad)">
     <path d="M100 86 L138 88 L186 66 L186 116 L100 116 Z" fill="#a9b6cf"/>
-    <path d="M118 66 L140 54 L156 54 L124 76 Z" fill="#ffffff"/>
+    <path d="M112 68 L170 58 L160 66 L118 74 L116 92 L112 92 Z" fill="#ffffff"/>
     <path d="M100 98 L190 92 L190 116 L100 116 Z" fill="#ff3348"/>
     <path d="M100 106 L190 100 L190 116 L100 116 Z" fill="#b8162e"/>
     <path d="M100 96 L190 90 L190 94 L100 100 Z" fill="#15121c"/>
-    <path d="M150 70 C150 66 153 63 157 63 C161 63 164 66 164 70 C164 74 161 77 157 77 C153 77 150 74 150 70 Z" fill="#6f7c99"/>
-    <path d="M152 68 L157 65 L158 68 Z" fill="#ffffff"/>
+    <path d="M160 72 C160 68 163 65 167 65 C171 65 174 68 174 72 C174 76 171 79 167 79 C163 79 160 76 160 72 Z" fill="#6f7c99"/>
   </g>
   <use href="#rb-pad" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
   <use href="#rb-fist" fill="#ffc81e"/>

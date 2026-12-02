@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 216" width="256" height="216">
+<g transform="translate(17.15 -5.43) scale(0.8610)">
+<defs>
+  <path id="t-kasa" d="M4 30 Q34 48 66 48 L190 48 Q222 48 252 30 L246 62 Q220 72 190 72 L66 72 Q36 72 10 62 Z"/><path id="t-shim" d="M34 70 L222 70 L222 90 L34 90 Z"/><path id="t-nuki" d="M18 108 L238 108 L238 130 L18 130 Z"/><path id="t-gaku" d="M106 82 L150 82 L150 116 L106 116 Z"/>
+  <path id="t-pl" d="M50 86 L82 86 L86 204 L46 204 Z"/><path id="t-pr" d="M174 86 L206 86 L210 204 L170 204 Z"/><path id="t-kl" d="M40 196 L92 196 L94 232 L38 232 Z"/><path id="t-kr" d="M164 196 L216 196 L218 232 L162 232 Z"/>
+  <path id="t-bolt" d="M120 112 L148 112 L136 146 L156 146 L118 230 L126 170 L104 170 Z"/>
+  <g id="t-pil"><use href="#t-pl"/><use href="#t-pr"/></g>
+  <g id="t-kam"><use href="#t-kl"/><use href="#t-kr"/></g>
+  <g id="t-all"><use href="#t-kasa"/><use href="#t-shim"/><use href="#t-nuki"/><use href="#t-gaku"/><use href="#t-pil"/><use href="#t-kam"/><use href="#t-bolt"/></g>
+  <clipPath id="t-cKasa"><use href="#t-kasa"/></clipPath>
+  <clipPath id="t-cPil"><use href="#t-pl"/><use href="#t-pr"/></clipPath>
+  <clipPath id="t-cNuki"><use href="#t-nuki"/><use href="#t-shim"/></clipPath>
+  <clipPath id="t-cKam"><use href="#t-kl"/><use href="#t-kr"/></clipPath>
+  <clipPath id="t-cBolt"><use href="#t-bolt"/></clipPath>
+  <clipPath id="t-cGaku"><use href="#t-gaku"/></clipPath>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<use href="#t-all" transform="translate(2.5 2.5)" fill="#6b4310" stroke="#6b4310" stroke-width="28"/>
+<use href="#t-all" transform="translate(-2 -2)" fill="#ffe08a" stroke="#ffe08a" stroke-width="26"/>
+<use href="#t-all" fill="#dba32a" stroke="#dba32a" stroke-width="24"/>
+<use href="#t-all" fill="#1a1012" stroke="#1a1012" stroke-width="10"/>
+</g>
+<!-- lightning crackling through the gate -->
+<use href="#t-bolt" fill="#dba32a"/>
+<g clip-path="url(#t-cBolt)">
+  <path d="M100 100 L132 100 L120 170 L96 180 Z" fill="#ffd866"/>
+  <path d="M136 146 L170 140 L130 240 L110 240 Z" fill="#8a5a12"/>
+  <path d="M124 116 L136 116 L126 150 L120 150 Z" fill="#fff6c8"/>
+</g>
+<use href="#t-bolt" fill="none" stroke="#1a1012" stroke-width="5" stroke-linejoin="round"/>
+<!-- pillars -->
+<use href="#t-pil" fill="#d8342a"/>
+<g clip-path="url(#t-cPil)">
+  <path d="M70 80 L100 80 L100 210 L72 210 Z" fill="#8f1a1c"/>
+  <path d="M194 80 L224 80 L224 210 L196 210 Z" fill="#8f1a1c"/>
+  <path d="M52 92 L60 92 L58 196 L50 196 Z" fill="#ff6a3d"/>
+  <path d="M176 92 L184 92 L182 196 L174 196 Z" fill="#ff6a3d"/>
+</g>
+<g fill="none" stroke="#1a1012" stroke-width="5"><use href="#t-pl"/><use href="#t-pr"/></g>
+<!-- bases (black lacquer, gold band) -->
+<use href="#t-kam" fill="#1d1416"/>
+<g clip-path="url(#t-cKam)">
+  <rect x="30" y="196" width="200" height="10" fill="#dba32a"/>
+  <rect x="30" y="196" width="200" height="4" fill="#ffd866"/>
+  <path d="M44 210 L54 210 L54 228 L44 228 Z M168 210 L178 210 L178 228 L168 228 Z" fill="#9a8486"/>
+</g>
+<g fill="none" stroke="#1a1012" stroke-width="5"><use href="#t-kl"/><use href="#t-kr"/></g>
+<!-- beams -->
+<use href="#t-shim" fill="#d8342a"/><use href="#t-nuki" fill="#d8342a"/>
+<g clip-path="url(#t-cNuki)">
+  <rect x="0" y="122" width="260" height="10" fill="#8f1a1c"/>
+  <rect x="0" y="84" width="260" height="8" fill="#8f1a1c"/>
+  <rect x="0" y="108" width="260" height="5" fill="#ff6a3d"/>
+</g>
+<g fill="none" stroke="#1a1012" stroke-width="5"><use href="#t-shim"/><use href="#t-nuki"/></g>
+<!-- top beam: black lacquer, gold-leafed top face and end caps -->
+<use href="#t-kasa" fill="#1d1416"/>
+<g clip-path="url(#t-cKasa)">
+  <path d="M0 20 Q34 40 66 40 L190 40 Q222 40 260 20 L260 40 Q222 58 190 58 L66 58 Q34 58 0 40 Z" fill="#dba32a"/>
+  <path d="M0 20 Q34 40 66 40 L190 40 Q222 40 260 20 L260 28 Q222 48 190 48 L66 48 Q34 48 0 28 Z" fill="#ffd866"/>
+  <path d="M0 20 L30 20 L34 80 L0 80 Z M226 20 L260 20 L260 80 L222 80 Z" fill="#dba32a"/>
+  <path d="M60 62 L150 62" stroke="#9a8486" stroke-width="4" stroke-linecap="round"/>
+</g>
+<use href="#t-kasa" fill="none" stroke="#1a1012" stroke-width="5"/>
+<!-- plaque with bolt crest -->
+<use href="#t-gaku" fill="#dba32a"/>
+<g clip-path="url(#t-cGaku)"><path d="M100 76 L156 76 L100 120 Z" fill="#ffd866"/></g>
+<use href="#t-gaku" fill="none" stroke="#1a1012" stroke-width="5"/>
+<rect x="114" y="89" width="28" height="20" fill="#d8342a" stroke="#1a1012" stroke-width="3"/>
+<path d="M126 91 L134 91 L130 98 L136 98 L124 108 L127 101 L121 101 Z" fill="#ffd866"/>
+</g>
+</svg>

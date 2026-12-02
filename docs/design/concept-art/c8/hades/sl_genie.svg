@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 214 256" width="214" height="256">
+<g transform="translate(-0.85 15.14) scale(0.7899)">
+<defs>
+  <path id="gn-tail" d="M104 200 L208 200 L210 222 A28 28 0 0 1 166 262 A30 30 0 0 1 112 270 A25 25 0 0 1 76 266 C50 274 24 262 20 238 C16 220 32 208 46 216 C38 224 40 242 62 244 C84 244 100 226 104 200 Z"/>
+  <path id="gn-hair" d="M154 22 C140 0 106 -8 80 6 C98 6 110 12 116 20 C96 20 78 32 74 50 C92 36 124 34 148 34 Z"/>
+  <path id="gn-torso" d="M74 104 C100 92 200 92 228 104 L232 140 L212 204 L98 204 L72 140 Z"/>
+  <path id="gn-head" d="M134 56 C134 30 152 14 174 14 C196 14 210 30 210 52 L218 66 L210 70 L210 78 C208 90 198 96 186 98 L162 98 C146 94 134 78 134 56 Z"/>
+  <path id="gn-ear" d="M142 50 L118 36 L132 72 Z"/>
+  <path id="gn-beard" d="M168 92 L206 86 C206 104 196 120 180 132 C180 114 176 102 168 92 Z"/>
+  <path id="gn-armL" d="M40 132 C40 106 60 96 82 98 C100 102 108 120 104 140 L100 186 C98 200 78 204 62 198 C46 190 40 166 40 132 Z"/>
+  <path id="gn-armR" d="M208 102 C232 96 252 114 250 138 L246 184 C244 198 226 202 212 194 Z"/>
+  <path id="gn-fa1" d="M236 170 C250 178 244 202 228 202 L94 168 C78 164 82 140 98 142 Z"/>
+  <path id="gn-fist1" d="M68 146 C68 130 84 124 98 128 C110 132 112 150 104 160 C96 168 72 164 68 146 Z"/>
+  <path id="gn-fa2" d="M54 180 C42 190 50 210 66 208 L210 174 C226 170 224 144 206 146 Z"/>
+  <path id="gn-fist2" d="M194 152 C196 136 214 130 228 136 C240 142 238 160 226 168 C214 174 194 166 194 152 Z"/>
+  <path id="gn-belt" d="M96 192 L212 190 L208 210 L100 212 Z"/>
+  <g id="gn-all"><use href="#gn-tail"/><use href="#gn-hair"/><use href="#gn-torso"/><use href="#gn-head"/><use href="#gn-ear"/><use href="#gn-beard"/><use href="#gn-armL"/><use href="#gn-armR"/><use href="#gn-fa1"/><use href="#gn-fa2"/><use href="#gn-fist1"/><use href="#gn-fist2"/><use href="#gn-belt"/></g>
+  <clipPath id="gn-cTail"><use href="#gn-tail"/></clipPath>
+  <clipPath id="gn-cHair"><use href="#gn-hair"/></clipPath>
+  <clipPath id="gn-cTorso"><use href="#gn-torso"/></clipPath>
+  <clipPath id="gn-cHead"><use href="#gn-head"/></clipPath>
+  <clipPath id="gn-cArmL"><use href="#gn-armL"/></clipPath>
+  <clipPath id="gn-cArmR"><use href="#gn-armR"/></clipPath>
+  <clipPath id="gn-cFa1"><use href="#gn-fa1"/></clipPath>
+  <clipPath id="gn-cFa2"><use href="#gn-fa2"/></clipPath>
+  <clipPath id="gn-cBelt"><use href="#gn-belt"/></clipPath>
+  <clipPath id="gn-cBeard"><use href="#gn-beard"/></clipPath>
+  <mask id="gn-rhead"><use href="#gn-head" fill="#fff"/><use href="#gn-head" transform="translate(-6 -5)" fill="#000"/></mask>
+  <mask id="gn-rarmR"><use href="#gn-armR" fill="#fff"/><use href="#gn-armR" transform="translate(-7 -5)" fill="#000"/></mask>
+  <mask id="gn-rarmL"><use href="#gn-armL" fill="#fff"/><use href="#gn-armL" transform="translate(-7 -5)" fill="#000"/></mask>
+  <mask id="gn-rfa2"><use href="#gn-fa2" fill="#fff"/><use href="#gn-fa2" transform="translate(-4 -6)" fill="#000"/></mask>
+  <mask id="gn-rfist2"><use href="#gn-fist2" fill="#fff"/><use href="#gn-fist2" transform="translate(-6 -5)" fill="#000"/></mask>
+  <mask id="gn-rtorso"><use href="#gn-torso" fill="#fff"/><use href="#gn-torso" transform="translate(-6 -5)" fill="#000"/></mask>
+  <linearGradient id="gn-smoke" x1="0" y1="0" x2="0.2" y2="1">
+    <stop offset="0" stop-color="#c3bcff"/>
+    <stop offset="1" stop-color="#7f70e0"/>
+  </linearGradient>
+  <radialGradient id="gn-eye" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#fffbe0"/>
+    <stop offset="0.45" stop-color="#ffd84a"/>
+    <stop offset="1" stop-color="#ffb02a" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<use href="#gn-all" fill="#0e0b14" stroke="#0e0b14" stroke-width="18" stroke-linejoin="round"/>
+<use href="#gn-all" transform="translate(3 3)" fill="#0e0b14" stroke="#0e0b14" stroke-width="18" stroke-linejoin="round"/>
+<use href="#gn-tail" fill="#9a8df0"/>
+<g clip-path="url(#gn-cTail)">
+  <circle cx="176" cy="226" r="22" fill="#c6befc"/>
+  <circle cx="128" cy="244" r="22" fill="#c6befc"/>
+  <circle cx="82" cy="244" r="17" fill="#c6befc"/>
+  <path d="M14 230 C18 214 34 208 44 214 C36 222 36 234 46 242 C30 242 20 238 14 230 Z" fill="#ece9ff"/>
+  <path d="M150 276 C176 272 200 258 214 236 L230 300 L100 300 Z" fill="#5e50c4"/>
+  <path d="M60 268 C80 274 104 280 130 282 L60 300 Z" fill="#5e50c4"/>
+  <path d="M116 236 C126 226 140 222 152 226" fill="none" stroke="#f1efff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M166 214 C174 206 186 204 196 208" fill="none" stroke="#f1efff" stroke-width="5" stroke-linecap="round"/>
+</g>
+<use href="#gn-tail" fill="none" stroke="#0e0b14" stroke-width="6" stroke-linejoin="round"/>
+<path d="M110 256 Q118 262 116 270 M160 248 Q170 254 168 262" fill="none" stroke="#0e0b14" stroke-width="4" stroke-linecap="round"/>
+<use href="#gn-hair" fill="#33398a"/>
+<g clip-path="url(#gn-cHair)">
+  <path d="M84 6 C110 0 138 8 152 26 C130 16 106 12 84 6 Z" fill="#8096f0"/>
+  <path d="M80 44 C98 32 120 30 142 32" fill="none" stroke="#5b6ed6" stroke-width="5"/>
+</g>
+<use href="#gn-hair" fill="none" stroke="#0e0b14" stroke-width="6" stroke-linejoin="round"/>
+<use href="#gn-torso" fill="#4aa6dc"/>
+<g clip-path="url(#gn-cTorso)">
+  <polygon points="110,94 170,94 160,108 130,118 118,140 110,140" fill="#8ad2f4"/>
+  <polygon points="170,100 200,100 196,150 170,170" fill="#2f6fb4"/>
+  <path d="M60 100 C80 94 104 92 120 94 L130 200 L60 200 Z" fill="#c2372c"/>
+  <path d="M60 100 C80 94 100 92 112 94 L104 120 L70 128 L60 130 Z" fill="#ef6a4c"/>
+  <path d="M240 100 C222 94 204 92 190 94 L184 200 L240 200 Z" fill="#86261f"/>
+  <path d="M240 110 C226 104 210 102 200 104 L196 200 L240 200 Z" fill="#1c1529"/>
+  <path d="M120 94 L130 200" stroke="#ffd36a" stroke-width="7"/>
+  <path d="M190 94 L184 200" stroke="#e9a227" stroke-width="7"/>
+</g>
+<use href="#gn-torso" fill="#ff7a36" mask="url(#gn-rtorso)"/>
+<use href="#gn-torso" fill="none" stroke="#0e0b14" stroke-width="6" stroke-linejoin="round"/>
+<path d="M125 94 L134 196 M185 94 L180 196" stroke="#0e0b14" stroke-width="3"/>
+<use href="#gn-ear" fill="#4aa6dc" stroke="#0e0b14" stroke-width="5" stroke-linejoin="round"/>
+<use href="#gn-head" fill="#4aa6dc"/>
+<g clip-path="url(#gn-cHead)">
+  <polygon points="120,0 200,0 190,20 172,24 158,40 152,70 120,70" fill="#8ad2f4"/>
+  <path d="M146 46 Q150 26 168 20 Q156 32 154 52 Z" fill="#dcf5ff"/>
+  <polygon points="192,60 232,56 232,110 170,110 186,92 196,76" fill="#2f6fb4"/>
+  <polygon points="160,40 214,36 214,58 196,60 176,56 162,58" fill="#2f6fb4"/>
+  <ellipse cx="194" cy="52" rx="17" ry="11" fill="url(#gn-eye)"/>
+  <path d="M182 52 L206 46 L202 56 Z" fill="#fffbe0"/>
+</g>
+<use href="#gn-head" fill="#ff7a36" mask="url(#gn-rhead)"/>
+<use href="#gn-head" fill="none" stroke="#0e0b14" stroke-width="6" stroke-linejoin="round"/>
+<path d="M178 40 L214 34" stroke="#0e0b14" stroke-width="7" stroke-linecap="round"/>
+<path d="M198 82 L210 80" stroke="#0e0b14" stroke-width="4" stroke-linecap="round"/>
+<circle cx="132" cy="80" r="7" fill="none" stroke="#0e0b14" stroke-width="9"/>
+<circle cx="132" cy="80" r="7" fill="none" stroke="#ffd36a" stroke-width="4"/>
+<rect x="144" y="16" width="18" height="16" rx="3" transform="rotate(-24 153 24)" fill="#e9a227" stroke="#0e0b14" stroke-width="5"/>
+<use href="#gn-beard" fill="#33398a"/>
+<g clip-path="url(#gn-cBeard)"><path d="M172 94 L202 88 L196 100 Z" fill="#8096f0"/></g>
+<use href="#gn-beard" fill="none" stroke="#0e0b14" stroke-width="5" stroke-linejoin="round"/>
+<use href="#gn-armR" fill="#2f6fb4"/>
+<g clip-path="url(#gn-cArmR)"><polygon points="226,120 260,110 260,200 222,200 230,170 224,146" fill="#1c1529"/><path d="M216 108 Q232 104 240 116 Q228 112 222 124 Z" fill="#8ad2f4"/></g>
+<use href="#gn-armR" fill="#ff7a36" mask="url(#gn-rarmR)"/>
+<use href="#gn-armR" fill="none" stroke="#0e0b14" stroke-width="6" stroke-linejoin="round"/>
+<use href="#gn-armL" fill="#4aa6dc"/>
+<g clip-path="url(#gn-cArmL)">
+  <polygon points="30,90 110,90 96,106 72,120 60,150 30,160" fill="#8ad2f4"/>
+  <path d="M56 126 Q60 108 76 102 Q66 116 64 134 Z" fill="#dcf5ff"/>
+  <polygon points="96,120 120,120 120,190 86,190" fill="#2f6fb4"/>
+  <polygon points="98,150 120,146 120,200 90,200" fill="#1c1529"/>
+</g>
+<use href="#gn-armL" fill="#ff7a36" mask="url(#gn-rarmL)"/>
+<use href="#gn-armL" fill="none" stroke="#0e0b14" stroke-width="6" stroke-linejoin="round"/>
+<use href="#gn-fa1" fill="#3f9ad2"/>
+<g clip-path="url(#gn-cFa1)">
+  <path d="M90 136 L240 172 L240 180 L90 146 Z" fill="#8ad2f4"/>
+  <path d="M86 160 L240 196 L240 210 L86 176 Z" fill="#2f6fb4"/>
+  <path d="M112 136 L140 142 L132 180 L104 174 Z" fill="#e9a227"/>
+  <path d="M112 136 L122 138 L114 176 L104 174 Z" fill="#ffd36a"/>
+  <path d="M132 140 L140 142 L132 180 L124 178 Z" fill="#a8621c"/>
+</g>
+<use href="#gn-fa1" fill="none" stroke="#0e0b14" stroke-width="6" stroke-linejoin="round"/>
+<use href="#gn-fist1" fill="#4aa6dc"/>
+<path d="M76 142 Q80 132 92 132 Q84 138 82 148 Z" fill="#dcf5ff"/>
+<use href="#gn-fist1" fill="none" stroke="#0e0b14" stroke-width="6" stroke-linejoin="round"/>
+<path d="M80 150 L94 148 M82 158 L98 156" stroke="#0e0b14" stroke-width="3.5" stroke-linecap="round"/>
+<use href="#gn-fa2" fill="#4aa6dc"/>
+<g clip-path="url(#gn-cFa2)">
+  <path d="M40 176 L212 136 L214 150 L40 190 Z" fill="#8ad2f4"/>
+  <path d="M40 204 L230 160 L230 190 L40 230 Z" fill="#2f6fb4"/>
+  <path d="M168 150 L196 144 L204 182 L176 188 Z" fill="#e9a227"/>
+  <path d="M168 150 L178 148 L186 186 L176 188 Z" fill="#ffd36a"/>
+  <path d="M188 146 L196 144 L204 182 L196 184 Z" fill="#a8621c"/>
+  <path d="M70 186 Q110 172 150 164" fill="none" stroke="#dcf5ff" stroke-width="5" stroke-linecap="round"/>
+</g>
+<use href="#gn-fa2" fill="#ff7a36" mask="url(#gn-rfa2)"/>
+<use href="#gn-fa2" fill="none" stroke="#0e0b14" stroke-width="6" stroke-linejoin="round"/>
+<use href="#gn-fist2" fill="#4aa6dc"/>
+<path d="M204 146 Q210 136 222 138 Q212 144 210 154 Z" fill="#dcf5ff"/>
+<path d="M226 150 C232 156 230 164 222 166 L214 160 Z" fill="#2f6fb4"/>
+<use href="#gn-fist2" fill="#ff7a36" mask="url(#gn-rfist2)"/>
+<use href="#gn-fist2" fill="none" stroke="#0e0b14" stroke-width="6" stroke-linejoin="round"/>
+<path d="M208 156 L222 154 M210 164 L224 162" stroke="#0e0b14" stroke-width="3.5" stroke-linecap="round"/>
+<use href="#gn-belt" fill="#e9a227"/>
+<g clip-path="url(#gn-cBelt)"><rect x="90" y="188" width="130" height="7" fill="#ffd36a"/><polygon points="176,188 220,188 220,216 172,216" fill="#a8621c"/></g>
+<use href="#gn-belt" fill="none" stroke="#0e0b14" stroke-width="5" stroke-linejoin="round"/>
+<path d="M154 192 L164 200 L154 208 L144 200 Z" fill="#ef6a4c" stroke="#0e0b14" stroke-width="3.5" stroke-linejoin="round"/>
+</g>
+</svg>

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 256" width="210" height="256">
+<g transform="translate(-22.678 24.127) scale(0.866)">
+<defs>
+<path id="jp-front" d="M54 128 L184 128 L184 232 L54 232 Z"/>
+<path id="jp-top" d="M54 128 L184 128 L210 108 L80 108 Z"/>
+<path id="jp-side" d="M184 128 L210 108 L210 212 L184 232 Z"/>
+<path id="jp-plinthF" d="M44 226 L194 226 L194 250 L44 250 Z"/>
+<path id="jp-plinthS" d="M194 226 L220 206 L220 230 L194 250 Z"/>
+<path id="jp-lever" d="M199 168 L208 176 L240 104 L231 98 Z"/>
+<circle id="jp-knob" cx="236" cy="92" r="15"/>
+<circle id="jp-wheelB" cx="143" cy="64" r="60"/>
+<circle id="jp-wheel" cx="136" cy="62" r="60"/>
+<path id="jp-stand" d="M114 104 L158 104 L168 124 L104 124 Z"/>
+<path id="jp-ptr" d="M124 -10 L148 -10 L136 14 Z"/>
+<g id="jp-sil"><use href="#jp-front"/><use href="#jp-top"/><use href="#jp-side"/><use href="#jp-plinthF"/><use href="#jp-plinthS"/><use href="#jp-lever"/><use href="#jp-knob"/><use href="#jp-wheelB"/><use href="#jp-wheel"/><use href="#jp-stand"/><use href="#jp-ptr"/></g>
+<clipPath id="jp-cFront"><use href="#jp-front"/></clipPath>
+<clipPath id="jp-cWheel"><circle cx="136" cy="62" r="49"/></clipPath>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<use href="#jp-sil" fill="#140c08" stroke="#140c08" stroke-width="18"/>
+<!-- plinth -->
+<use href="#jp-plinthF" fill="#7e4a24" stroke="#140c08" stroke-width="5"/>
+<use href="#jp-plinthS" fill="#5e3418" stroke="#140c08" stroke-width="5"/>
+<path d="M50 232 L188 232" stroke="#b27434" stroke-width="4"/>
+<!-- cabinet -->
+<use href="#jp-side" fill="#7e4a24" stroke="#140c08" stroke-width="5"/>
+<path d="M190 140 L204 130 M190 196 L204 186" stroke="#4a2a12" stroke-width="3"/>
+<use href="#jp-top" fill="#eab466" stroke="#140c08" stroke-width="5"/>
+<path d="M70 120 L120 120 M150 116 L190 116" stroke="#c48a3e" stroke-width="3"/>
+<use href="#jp-front" fill="#b27434"/>
+<g clip-path="url(#jp-cFront)">
+<rect x="50" y="124" width="140" height="16" fill="#cc8c44"/>
+<rect x="50" y="210" width="140" height="26" fill="#8e5428"/>
+<rect x="50" y="124" width="14" height="112" fill="#8e5428"/>
+<rect x="174" y="124" width="14" height="112" fill="#6e3e1c"/>
+<path d="M70 200 L86 200 M146 198 L166 198 M72 142 L84 142" stroke="#6e3e1c" stroke-width="3"/>
+</g>
+<use href="#jp-front" fill="none" stroke="#140c08" stroke-width="5"/>
+<path d="M64 128 L64 232 M174 128 L174 232" stroke="#140c08" stroke-width="3.5"/>
+<!-- reel window -->
+<rect x="70" y="144" width="98" height="50" rx="3" fill="#d8a038" stroke="#140c08" stroke-width="5"/>
+<rect x="76" y="150" width="86" height="38" fill="#1e1a14"/>
+<g fill="#f2e2b6"><rect x="78" y="152" width="24" height="34"/><rect x="107" y="152" width="24" height="34"/><rect x="136" y="152" width="24" height="34"/></g>
+<g fill="#c9b07c"><rect x="78" y="178" width="24" height="8"/><rect x="107" y="178" width="24" height="8"/><rect x="136" y="178" width="24" height="8"/></g>
+<g fill="#b8322a" shape-rendering="crispEdges">
+<path d="M84 160 h12 v3 h3 v6 h-3 v3 h-3 v3 h-6 v-3 h-3 v-3 h-3 v-6 h3 Z"/>
+<path d="M113 160 h12 v3 h3 v6 h-3 v3 h-3 v3 h-6 v-3 h-3 v-3 h-3 v-6 h3 Z"/>
+<path d="M142 160 h12 v3 h3 v6 h-3 v3 h-3 v3 h-6 v-3 h-3 v-3 h-3 v-6 h3 Z"/>
+</g>
+<g fill="#1e1a14" shape-rendering="crispEdges">
+<rect x="84" y="165" width="3" height="3"/><rect x="93" y="165" width="3" height="3"/><rect x="113" y="165" width="3" height="3"/><rect x="122" y="165" width="3" height="3"/><rect x="142" y="165" width="3" height="3"/><rect x="151" y="165" width="3" height="3"/>
+</g>
+<path d="M78 152 L102 152 M107 152 L131 152 M136 152 L160 152" stroke="#ffffff" stroke-width="2.5"/>
+<!-- coin tray -->
+<path d="M84 206 L156 206 L150 222 L90 222 Z" fill="#d8a038" stroke="#140c08" stroke-width="5"/>
+<path d="M96 212 L144 212" stroke="#5e3418" stroke-width="4"/>
+<!-- lever -->
+<path d="M196 158 L210 148 L210 182 L196 192 Z" fill="#827d70" stroke="#140c08" stroke-width="4"/>
+<use href="#jp-lever" fill="#c4bfae" stroke="#140c08" stroke-width="5"/>
+<use href="#jp-knob" fill="#b8322a" stroke="#140c08" stroke-width="5"/>
+<path d="M226 92 C226 86 230 82 236 81" fill="none" stroke="#f0644a" stroke-width="6"/>
+<path d="M236 104 C244 102 248 96 249 90" fill="none" stroke="#7c1e1c" stroke-width="5"/>
+<!-- stand -->
+<use href="#jp-stand" fill="#827d70" stroke="#140c08" stroke-width="5"/>
+<!-- wheel back (thickness) -->
+<use href="#jp-wheelB" fill="#55524a" stroke="#140c08" stroke-width="5"/>
+<use href="#jp-wheel" fill="#c4bfae" stroke="#140c08" stroke-width="5"/>
+<path d="M88 80 C80 50 98 14 136 6" fill="none" stroke="#efe9d6" stroke-width="5"/>
+<g clip-path="url(#jp-cWheel)" stroke="#140c08" stroke-width="3">
+<path d="M136 62 L154.4 17.6 L180.4 43.6 Z" fill="#b8322a"/>
+<path d="M136 62 L180.4 43.6 L180.4 80.4 Z" fill="#f2e2b6"/>
+<path d="M136 62 L180.4 80.4 L154.4 106.4 Z" fill="#b8322a"/>
+<path d="M136 62 L154.4 106.4 L117.6 106.4 Z" fill="#f2e2b6"/>
+<path d="M136 62 L117.6 106.4 L91.6 80.4 Z" fill="#b8322a"/>
+<path d="M136 62 L91.6 80.4 L91.6 43.6 Z" fill="#f2e2b6"/>
+<path d="M136 62 L91.6 43.6 L117.6 17.6 Z" fill="#b8322a"/>
+<path d="M136 62 L117.6 17.6 L154.4 17.6 Z" fill="#f2e2b6"/>
+<path d="M190 0 L190 120 L80 120 Z" fill="#140c08" opacity="0.28" stroke="none"/>
+<path d="M84 60 L136 8 L136 0 L80 0 Z" fill="#fff4d8" opacity="0.35" stroke="none"/>
+</g>
+<circle cx="136" cy="62" r="49" fill="none" stroke="#140c08" stroke-width="4"/>
+<g fill="#ffd27a" stroke="#140c08" stroke-width="2.5">
+<circle cx="136" cy="7" r="5"/><circle cx="175" cy="23" r="5"/><circle cx="191" cy="62" r="5"/><circle cx="175" cy="101" r="5"/><circle cx="136" cy="117" r="5"/><circle cx="97" cy="101" r="5"/><circle cx="81" cy="62" r="5"/><circle cx="97" cy="23" r="5"/>
+</g>
+<circle cx="136" cy="62" r="13" fill="#d8a038" stroke="#140c08" stroke-width="5"/>
+<circle cx="132" cy="58" r="4" fill="#ffe7a0"/>
+<use href="#jp-ptr" fill="#d8a038" stroke="#140c08" stroke-width="5"/>
+<path d="M128 -6 L136 -6" stroke="#ffe7a0" stroke-width="3"/>
+</g>
+</g>
+</svg>

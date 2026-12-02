@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 229.5" width="256" height="230">
+<g transform="scale(0.9452) translate(-13.34 -9.84)">
+<defs>
+  <pattern id="gt-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.5" cy="3.5" r="1.6" fill="#15121c" opacity="0.45"/></pattern>
+  <path id="gt-front" d="M30 92 C30 86 34 82 40 82 L174 82 C180 82 184 86 184 92 L184 226 C184 232 180 236 174 236 L40 236 C34 236 30 232 30 226 Z"/>
+  <path id="gt-top" d="M40 82 L58 56 L196 56 L184 84 Z"/>
+  <path id="gt-side" d="M182 84 L196 58 C200 58 204 62 204 66 L204 206 C204 212 200 216 196 220 L182 236 Z"/>
+  <path id="gt-handle" d="M96 52 C96 44 102 40 110 40 L140 40 C148 40 154 44 154 52 L154 60 L96 60 Z"/>
+  <path id="gt-gbody" d="M-34 -30 C-44 -46 -38 -60 -26 -58 C-16 -56 -14 -46 -8 -40 L8 -40 C14 -52 20 -64 32 -62 C44 -60 44 -44 36 -30 C48 -14 50 10 40 28 C28 50 -28 50 -40 28 C-50 10 -46 -14 -34 -30 Z"/>
+  <path id="gt-neck" d="M-8 -36 L-8 -124 L8 -124 L8 -36 Z"/>
+  <path id="gt-head" d="M-10 -120 L-14 -150 C-14 -158 -8 -162 -2 -160 L16 -152 C20 -150 20 -142 16 -138 L10 -120 Z"/>
+  <g id="gt-gtr"><use href="#gt-gbody"/><use href="#gt-neck"/><use href="#gt-head"/></g>
+  <g id="gt-amp"><use href="#gt-front"/><use href="#gt-top"/><use href="#gt-side"/><use href="#gt-handle"/></g>
+  <clipPath id="gt-cFront"><use href="#gt-front"/></clipPath>
+  <clipPath id="gt-cSide"><use href="#gt-side"/></clipPath>
+  <clipPath id="gt-cBody"><use href="#gt-gbody"/></clipPath>
+  <clipPath id="gt-cGrill"><path d="M44 120 L170 120 L170 222 L44 222 Z"/></clipPath>
+</defs>
+<g fill="#15121c" stroke="#15121c" stroke-width="18" stroke-linejoin="round">
+  <use href="#gt-amp"/>
+  <use href="#gt-gtr" transform="translate(190 176) rotate(24)"/>
+</g>
+<use href="#gt-handle" fill="#2c3040" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+<path d="M104 46 L146 46 L146 50 L104 50 Z" fill="#7b8196"/>
+<use href="#gt-top" fill="#ff7a88" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+<path d="M60 62 L120 62 L112 70 L54 72 Z" fill="#ffd0d6"/>
+<use href="#gt-side" fill="#b8162e"/>
+<g clip-path="url(#gt-cSide)">
+  <path d="M180 150 L210 120 L210 240 L180 240 Z" fill="#7d0d22"/>
+  <path d="M180 150 L210 120 L210 240 L180 240 Z" fill="url(#gt-ht)"/>
+</g>
+<use href="#gt-side" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+<use href="#gt-front" fill="#ff3348"/>
+<g clip-path="url(#gt-cFront)">
+  <path d="M30 200 L190 186 L190 240 L30 240 Z" fill="#b8162e"/>
+  <path d="M34 90 L120 86 L110 94 L42 96 L40 150 L34 156 Z" fill="#ff9aa5"/>
+  <path d="M40 92 L174 92 L174 114 L40 114 Z" fill="#ffc81e" stroke="#15121c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M42 94 L172 94 L172 99 L42 99 Z" fill="#fff27a"/>
+  <path d="M42 108 L172 108 L172 112 L42 112 Z" fill="#f08a12"/>
+</g>
+<use href="#gt-front" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+<g fill="#15121c">
+  <path d="M60 103 C60 99 63 96 67 96 C71 96 74 99 74 103 C74 107 71 110 67 110 C63 110 60 107 60 103 Z"/>
+  <path d="M84 103 C84 99 87 96 91 96 C95 96 98 99 98 103 C98 107 95 110 91 110 C87 110 84 107 84 103 Z"/>
+  <path d="M108 103 C108 99 111 96 115 96 C119 96 122 99 122 103 C122 107 119 110 115 110 C111 110 108 107 108 103 Z"/>
+</g>
+<path d="M64 99 L68 98 L67 103 Z M88 99 L92 98 L91 103 Z M112 99 L116 98 L115 103 Z" fill="#ffffff"/>
+<path d="M140 98 C140 96 142 94 144 94 L160 94 C162 94 164 96 164 98 L164 108 C164 110 162 112 160 112 L144 112 C142 112 140 110 140 108 Z" fill="#1ee8e0" stroke="#15121c" stroke-width="4"/>
+<path d="M44 124 C44 121 46 120 48 120 L166 120 C168 120 170 121 170 124 L170 218 C170 221 168 222 166 222 L48 222 C46 222 44 221 44 218 Z" fill="#2c3040" stroke="#15121c" stroke-width="5"/>
+<g clip-path="url(#gt-cGrill)">
+  <path d="M44 128 L170 128 M44 140 L170 140 M44 152 L170 152 M44 164 L170 164 M44 176 L170 176 M44 188 L170 188 M44 200 L170 200 M44 212 L170 212" stroke="#3d4357" stroke-width="5"/>
+  <path d="M120 120 L170 120 L170 222 L90 222 Z" fill="#1c1f2a" opacity="0.7"/>
+  <path d="M66 170 C66 148 84 132 106 132 C128 132 146 148 146 170 C146 192 128 208 106 208 C84 208 66 192 66 170 Z" fill="#a9b6cf" stroke="#15121c" stroke-width="5"/>
+  <path d="M76 170 C76 154 90 142 106 142 C122 142 136 154 136 170 C136 186 122 198 106 198 C90 198 76 186 76 170 Z" fill="#4a4f62"/>
+  <path d="M96 170 C96 164 100 160 106 160 C112 160 116 164 116 170 C116 176 112 180 106 180 C100 180 96 176 96 170 Z" fill="#15121c"/>
+  <path d="M78 156 C84 144 96 138 108 138 L100 146 C92 148 86 154 82 162 Z" fill="#e9eef6"/>
+  <path d="M100 164 L106 163 L102 168 Z" fill="#7b8196"/>
+</g>
+<path d="M30 226 L44 236 L30 236 Z M184 226 L170 236 L184 236 Z" fill="#a9b6cf" stroke="#15121c" stroke-width="4" stroke-linejoin="round"/>
+<g transform="translate(190 176) rotate(24)">
+  <use href="#gt-neck" fill="#f2c48a" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M2 -40 L8 -40 L8 -122 L2 -122 Z" fill="#c98a4a"/>
+  <path d="M-8 -60 L8 -60 M-8 -80 L8 -80 M-8 -100 L8 -100" stroke="#15121c" stroke-width="3"/>
+  <use href="#gt-head" fill="#2c3040" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M-8 -152 L-2 -156 L-6 -128 Z" fill="#7b8196"/>
+  <use href="#gt-gbody" fill="#ffc81e"/>
+  <g clip-path="url(#gt-cBody)">
+    <path d="M10 -70 L60 -70 L60 60 L-60 60 L-60 30 C-20 34 10 20 20 -10 Z" fill="#f08a12"/>
+    <path d="M-60 34 C-30 44 10 40 40 20 L60 10 L60 60 L-60 60 Z" fill="#b5510f"/>
+    <path d="M-60 34 C-30 44 10 40 40 20 L60 10 L60 60 L-60 60 Z" fill="url(#gt-ht)"/>
+    <path d="M-30 -52 C-36 -46 -40 -36 -38 -28 L-44 -10 L-46 -16 C-44 -32 -40 -44 -30 -52 Z" fill="#fff27a"/>
+    <path d="M-22 -40 L14 -40 L22 -18 L18 18 C10 30 -10 32 -22 22 L-26 -10 Z" fill="#f4f6fa" stroke="#15121c" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M6 -36 L18 -18 L16 14 C12 22 4 26 -4 26 L10 10 Z" fill="#a9b6cf"/>
+    <path d="M-12 -28 L10 -28 L10 -20 L-12 -20 Z M-12 -8 L10 -8 L10 0 L-12 0 Z" fill="#15121c"/>
+    <path d="M-14 14 L14 14 L14 20 L-14 20 Z" fill="#2c3040"/>
+  </g>
+  <use href="#gt-gbody" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M-3 -120 L-3 14 M3 -120 L3 14" stroke="#e9eef6" stroke-width="1.6"/>
+  <path d="M24 22 C24 19 26 17 29 17 C32 17 34 19 34 22 C34 25 32 27 29 27 C26 27 24 25 24 22 Z" fill="#15121c"/>
+</g>
+</g>
+</svg>

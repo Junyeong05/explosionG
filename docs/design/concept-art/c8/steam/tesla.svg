@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 255" width="256" height="255">
+<g transform="translate(10.01 11.16) scale(0.9218)">
+<defs>
+  <path id="ts-pl" d="M30 208 L64 190 L192 190 L226 208 L226 228 L192 248 L64 248 L30 228 Z"/>
+  <path id="ts-col" d="M90 98 L166 98 L166 192 L90 192 Z"/>
+  <path id="ts-c1" d="M74 182 C74 168 182 168 182 182 L182 196 C182 210 74 210 74 196 Z"/>
+  <path id="ts-c2" d="M82 102 C82 90 174 90 174 102 L174 112 C174 124 82 124 82 112 Z"/>
+  <ellipse id="ts-tor" cx="128" cy="68" rx="96" ry="46"/>
+  <circle id="ts-orb" cx="128" cy="40" r="28"/>
+  <g id="ts-all"><use href="#ts-pl"/><use href="#ts-col"/><use href="#ts-c1"/><use href="#ts-c2"/><use href="#ts-tor"/><use href="#ts-orb"/></g>
+  <clipPath id="ts-cAll"><use href="#ts-pl"/><use href="#ts-col"/><use href="#ts-c1"/><use href="#ts-c2"/><use href="#ts-tor"/></clipPath>
+  <clipPath id="ts-cPl"><use href="#ts-pl"/></clipPath>
+  <clipPath id="ts-cCol"><use href="#ts-col"/></clipPath>
+  <clipPath id="ts-cC1"><use href="#ts-c1"/></clipPath>
+  <clipPath id="ts-cC2"><use href="#ts-c2"/></clipPath>
+  <clipPath id="ts-cTor"><use href="#ts-tor"/></clipPath>
+  <filter id="ts-grit" x="0" y="0" width="1" height="1">
+    <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="4" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.11  0 0 0 0 0.04  0 0 0 -3.2 1.75"/>
+  </filter>
+  <radialGradient id="ts-glow" cx="0.42" cy="0.4" r="0.62">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset="0.3" stop-color="#c8f6ff"/>
+    <stop offset="0.7" stop-color="#3cc6ff"/>
+    <stop offset="1" stop-color="#1468c0"/>
+  </radialGradient>
+  <radialGradient id="ts-halo" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#aef3ff" stop-opacity="0.85"/>
+    <stop offset="1" stop-color="#3cc6ff" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<use href="#ts-all" fill="#24160d" stroke="#24160d" stroke-width="18" stroke-linejoin="round"/>
+<use href="#ts-pl" fill="#5a606c"/>
+<g clip-path="url(#ts-cPl)">
+  <polygon points="20,180 236,180 226,208 192,226 64,226 30,208" fill="#8a919e"/>
+  <polygon points="38,204 68,190 108,190 80,206" fill="#b4bbc6"/>
+  <polygon points="30,208 64,226 64,260 20,260" fill="#737a87"/>
+  <polygon points="192,226 226,208 236,208 236,260 192,260" fill="#3a3f49"/>
+  <path d="M64 226 L192 226" stroke="#c3cad4" stroke-width="3"/>
+  <circle cx="82" cy="238" r="5.5" fill="#d39b3c"/><circle cx="81" cy="237" r="2" fill="#fff3c4"/>
+  <circle cx="128" cy="238" r="5.5" fill="#d39b3c"/><circle cx="127" cy="237" r="2" fill="#fff3c4"/>
+  <circle cx="174" cy="238" r="5.5" fill="#a86e26"/>
+  <ellipse cx="128" cy="204" rx="62" ry="12" fill="#3a3f49"/>
+</g>
+<use href="#ts-pl" fill="none" stroke="#24160d" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M30 208 L64 226 L192 226 L226 208 M64 226 L64 248 M192 226 L192 248" fill="none" stroke="#24160d" stroke-width="3.5"/>
+<use href="#ts-col" fill="#b85f32"/>
+<g clip-path="url(#ts-cCol)">
+  <g fill="#e08a54"><path d="M90 118 Q128 126 166 118 L166 124 Q128 132 90 124 Z"/><path d="M90 132 Q128 140 166 132 L166 138 Q128 146 90 138 Z"/><path d="M90 146 Q128 154 166 146 L166 152 Q128 160 90 152 Z"/><path d="M90 160 Q128 168 166 160 L166 166 Q128 174 90 166 Z"/></g>
+  <rect x="98" y="98" width="11" height="96" fill="#ffc28e" opacity="0.9"/>
+  <rect x="146" y="98" width="20" height="96" fill="#7a3a1e"/>
+  <g fill="none" stroke="#4a2212" stroke-width="3"><path d="M90 128 Q128 136 166 128"/><path d="M90 142 Q128 150 166 142"/><path d="M90 156 Q128 164 166 156"/><path d="M90 170 Q128 178 166 170"/></g>
+</g>
+<use href="#ts-col" fill="none" stroke="#24160d" stroke-width="4.5"/>
+<use href="#ts-c1" fill="#d39b3c"/>
+<g clip-path="url(#ts-cC1)"><rect x="74" y="166" width="24" height="46" fill="#f2cf78"/><rect x="158" y="166" width="26" height="46" fill="#6e4416"/><path d="M76 180 C76 172 180 172 180 180" fill="none" stroke="#fff3c4" stroke-width="4"/><g fill="#6e4416"><circle cx="104" cy="196" r="3.5"/><circle cx="128" cy="198" r="3.5"/><circle cx="152" cy="196" r="3.5"/></g></g>
+<use href="#ts-c1" fill="none" stroke="#24160d" stroke-width="4.5"/>
+<use href="#ts-c2" fill="#d39b3c"/>
+<g clip-path="url(#ts-cC2)"><rect x="82" y="88" width="22" height="40" fill="#f2cf78"/><rect x="152" y="88" width="24" height="40" fill="#6e4416"/></g>
+<use href="#ts-c2" fill="none" stroke="#24160d" stroke-width="4.5"/>
+<use href="#ts-tor" fill="#5b3a14"/>
+<g clip-path="url(#ts-cTor)">
+  <ellipse cx="128" cy="63" rx="95" ry="41" fill="#8c5a1e"/>
+  <ellipse cx="128" cy="57" rx="93" ry="35" fill="#c98f34"/>
+  <ellipse cx="127" cy="50" rx="89" ry="28" fill="#e8b85a"/>
+  <ellipse cx="125" cy="45" rx="80" ry="20" fill="#f6d27a"/>
+  <path d="M44 52 C56 32 92 24 124 24" fill="none" stroke="#fffbe6" stroke-width="7" stroke-linecap="round"/>
+  <path d="M58 92 C94 104 162 104 198 92" fill="none" stroke="#c98f34" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="128" cy="52" rx="46" ry="15" fill="#9fe6ff"/>
+  <ellipse cx="128" cy="54" rx="43" ry="12" fill="#3b2410"/>
+</g>
+<rect x="-40" y="-40" width="336" height="336" filter="url(#ts-grit)" clip-path="url(#ts-cAll)" opacity="0.55"/>
+<use href="#ts-tor" fill="none" stroke="#24160d" stroke-width="4.5"/>
+<path d="M112 56 L112 68 M144 56 L144 68" stroke="#d39b3c" stroke-width="8"/>
+<circle cx="128" cy="40" r="46" fill="url(#ts-halo)"/>
+<use href="#ts-orb" fill="url(#ts-glow)"/>
+<use href="#ts-orb" fill="none" stroke="#24160d" stroke-width="4.5"/>
+<path d="M115 29 Q121 21 132 20" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M30 64 L12 52 L22 42 L2 30" stroke="#1468c0" stroke-width="10"/>
+  <path d="M30 64 L12 52 L22 42 L2 30" stroke="#e8fbff" stroke-width="4.5"/>
+  <path d="M226 64 L244 52 L234 42 L254 30" stroke="#1468c0" stroke-width="10"/>
+  <path d="M226 64 L244 52 L234 42 L254 30" stroke="#e8fbff" stroke-width="4.5"/>
+</g>
+</g>
+</svg>

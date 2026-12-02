@@ -1,71 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 172" width="256" height="172">
-<g transform="translate(12.00 -15.25) scale(0.9597)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 177" width="256" height="177">
+<g transform="translate(11.70 -10.31) scale(0.9455)">
 <defs>
-  <!-- bell pipe: leadpipe to flaring bell -->
-  <path id="tb" d="M30 112 L30 90 L132 88 C160 86 182 70 200 44 C206 36 214 34 220 40 C238 60 244 120 226 158 C222 166 214 168 208 162 C186 140 162 116 134 114 Z"/>
-  <!-- lower loop -->
-  <path id="tl" fill-rule="evenodd" d="M78 100 L150 100 C176 100 190 116 190 136 C190 158 176 174 150 174 L78 174 C56 174 42 158 42 137 C42 116 56 100 78 100 Z M82 124 L146 124 C160 124 166 130 166 137 C166 144 160 150 146 150 L82 150 C72 150 66 144 66 137 C66 130 72 124 82 124 Z"/>
-  <!-- mouthpiece -->
-  <path id="tm" d="M4 84 C4 80 8 78 12 80 L34 92 L34 110 L12 122 C8 124 4 122 4 118 Z"/>
-  <!-- valves -->
-  <path id="tv" d="M88 58 L144 58 L144 124 L88 124 Z"/>
-  <g id="tcaps"><rect x="84" y="38" width="20" height="18" rx="7"/><rect x="106" y="38" width="20" height="18" rx="7"/><rect x="128" y="38" width="20" height="18" rx="7"/><rect x="90" y="52" width="8" height="10"/><rect x="112" y="52" width="8" height="10"/><rect x="134" y="52" width="8" height="10"/></g>
+  <path id="tb" d="M28 114 L28 90 L136 88 C160 86 180 70 196 42 C202 32 212 30 220 36 C240 56 248 124 230 166 C226 174 216 176 210 170 C190 146 164 118 136 116 Z"/>
+  <path id="tl" fill-rule="evenodd" d="M80 102 L152 102 C178 102 192 118 192 138 C192 160 178 176 152 176 L80 176 C58 176 44 160 44 139 C44 118 58 102 80 102 Z M84 126 L148 126 C162 126 168 132 168 139 C168 146 162 152 148 152 L84 152 C74 152 68 146 68 139 C68 132 74 126 84 126 Z"/>
+  <path id="tm" d="M4 86 C4 82 8 80 12 82 L32 92 L32 112 L12 122 C8 124 4 122 4 118 Z"/>
+  <path id="tv" d="M86 72 C86 66 90 64 96 64 L140 64 C146 64 150 66 150 72 L150 124 L86 124 Z"/>
+  <g id="tcaps"><ellipse cx="97" cy="48" rx="13" ry="9"/><ellipse cx="118" cy="48" rx="13" ry="9"/><ellipse cx="139" cy="48" rx="13" ry="9"/><rect x="92" y="50" width="10" height="16"/><rect x="113" y="50" width="10" height="16"/><rect x="134" y="50" width="10" height="16"/></g>
   <g id="tall"><use href="#tl"/><use href="#tb"/><use href="#tm"/><use href="#tv"/><use href="#tcaps"/></g>
   <clipPath id="tcb"><use href="#tb"/></clipPath>
   <clipPath id="tcl"><use href="#tl"/></clipPath>
   <clipPath id="tcv"><use href="#tv"/></clipPath>
 </defs>
-<g transform="rotate(-4 128 110)">
-<g fill="#1c1410" stroke="#1c1410" stroke-width="14" stroke-linejoin="round">
-  <use href="#tall"/><use href="#tall" transform="translate(2.5 3)"/>
+<g transform="rotate(-5 128 110)">
+<g fill="#1c1410" stroke="#1c1410" stroke-width="13" stroke-linejoin="round">
+  <use href="#tall"/><use href="#tall" transform="translate(3 3.5)"/>
 </g>
 <!-- lower loop -->
 <use href="#tl" fill="#e0a832"/>
 <g clip-path="url(#tcl)">
-  <path d="M30 96 L200 96 L200 108 L80 108 C62 110 52 120 50 140 L30 140 Z" fill="#f8d56a"/>
-  <path d="M30 160 C44 172 60 172 80 166 L150 166 C170 166 182 156 186 140 L200 140 L200 190 L30 190 Z" fill="#a8701e"/>
-  <path d="M60 136 L170 136 L170 152 L60 152 Z" fill="#a8701e" opacity="0"/>
-  <path d="M66 137 C66 146 74 150 82 150 L146 150 C156 150 164 146 166 138 L172 138 L172 154 L60 154 Z" fill="#f8d56a"/>
+  <path d="M30 96 L200 96 L200 110 L82 110 C64 112 54 122 52 142 L30 142 Z" fill="#f8d56a"/>
+  <path d="M30 162 C44 174 60 174 82 168 L152 168 C172 168 184 158 188 142 L200 142 L200 190 L30 190 Z" fill="#a8701e"/>
+  <path d="M68 139 C68 148 76 152 84 152 L148 152 C158 152 166 148 168 140 L174 140 L174 156 L62 156 Z" fill="#f8d56a"/>
 </g>
-<use href="#tl" fill="none" stroke="#1c1410" stroke-width="7"/>
+<use href="#tl" fill="none" stroke="#1c1410" stroke-width="6.5"/>
 <!-- mouthpiece -->
-<use href="#tm" fill="#c7d0d6"/>
-<path d="M4 104 L34 102 L34 110 L12 122 C8 124 4 122 4 118 Z" fill="#8d9aa6"/>
-<use href="#tm" fill="none" stroke="#1c1410" stroke-width="7" stroke-linejoin="round"/>
+<use href="#tm" fill="#d8d0c8"/>
+<path d="M4 106 L32 104 L32 112 L12 122 C8 124 4 122 4 118 Z" fill="#9a94a0"/>
+<use href="#tm" fill="none" stroke="#1c1410" stroke-width="6.5" stroke-linejoin="round"/>
 <!-- bell pipe -->
 <use href="#tb" fill="#e0a832"/>
 <g clip-path="url(#tcb)">
-  <path d="M20 80 L132 80 C160 78 180 60 198 30 L214 30 C196 66 168 92 132 96 L20 98 Z" fill="#f8d56a"/>
-  <path d="M20 106 L134 106 C164 108 190 130 214 160 L240 170 L20 170 Z" fill="#a8701e"/>
-  <!-- bell mouth (opening facing right) -->
-  <ellipse cx="226" cy="100" rx="16" ry="58" fill="#7a4a12" transform="rotate(8 226 100)"/>
-  <ellipse cx="230" cy="102" rx="9" ry="46" fill="#4a2a0c" transform="rotate(8 230 102)"/>
+  <path d="M20 80 L136 80 C160 78 178 60 194 28 L212 28 C196 66 170 94 136 98 L20 100 Z" fill="#f8d56a"/>
+  <path d="M20 106 L136 108 C166 110 194 134 218 166 L240 176 L20 176 Z" fill="#a8701e"/>
+  <ellipse cx="230" cy="102" rx="16" ry="62" fill="#c08024" transform="rotate(8 230 102)"/>
+  <ellipse cx="235" cy="106" rx="8" ry="38" fill="#5a340e" transform="rotate(8 235 106)"/>
+  <path d="M221 52 C228 72 230 118 222 148" fill="none" stroke="#f8d56a" stroke-width="5" stroke-linecap="round"/>
 </g>
-<use href="#tb" fill="none" stroke="#1c1410" stroke-width="7" stroke-linejoin="round"/>
-<ellipse cx="226" cy="100" rx="16" ry="58" fill="none" stroke="#1c1410" stroke-width="7" transform="rotate(8 226 100)"/>
+<use href="#tb" fill="none" stroke="#1c1410" stroke-width="6.5" stroke-linejoin="round"/>
+<ellipse cx="230" cy="102" rx="16" ry="62" fill="none" stroke="#1c1410" stroke-width="6.5" transform="rotate(8 230 102)"/>
 <!-- ferrule rings -->
 <g fill="#f5e6c0" stroke="#1c1410" stroke-width="6">
-  <rect x="44" y="84" width="12" height="34" rx="4"/>
-  <rect x="150" y="80" width="12" height="38" rx="4" transform="rotate(-14 156 99)"/>
+  <rect x="42" y="84" width="12" height="36" rx="5"/>
+  <rect x="154" y="80" width="12" height="40" rx="5" transform="rotate(-16 160 100)"/>
 </g>
-<!-- valve block -->
+<!-- valve casing -->
 <use href="#tv" fill="#e0a832"/>
 <g clip-path="url(#tcv)">
-  <rect x="80" y="50" width="70" height="12" fill="#f8d56a"/>
-  <rect x="88" y="58" width="10" height="70" fill="#f8d56a"/>
-  <rect x="134" y="58" width="12" height="70" fill="#a8701e"/>
-  <rect x="80" y="112" width="70" height="14" fill="#a8701e"/>
+  <rect x="80" y="58" width="76" height="14" fill="#f8d56a"/>
+  <rect x="86" y="58" width="10" height="70" fill="#f8d56a"/>
+  <rect x="138" y="58" width="14" height="70" fill="#a8701e"/>
+  <rect x="80" y="110" width="76" height="16" fill="#a8701e"/>
 </g>
-<g fill="none" stroke="#1c1410" stroke-width="6"><path d="M106 60 L106 122"/><path d="M126 60 L126 122"/></g>
-<use href="#tv" fill="none" stroke="#1c1410" stroke-width="7" stroke-linejoin="round"/>
-<!-- finger buttons (cream) -->
+<g fill="none" stroke="#1c1410" stroke-width="6"><path d="M107 68 L107 122"/><path d="M129 68 L129 122"/></g>
+<use href="#tv" fill="none" stroke="#1c1410" stroke-width="6.5" stroke-linejoin="round"/>
+<!-- finger buttons (cream pearl) -->
 <use href="#tcaps" fill="#f5e6c0"/>
-<g fill="#d9c193"><rect x="96" y="44" width="8" height="12" rx="3"/><rect x="118" y="44" width="8" height="12" rx="3"/><rect x="140" y="44" width="8" height="12" rx="3"/></g>
+<g fill="#d9c193"><path d="M110 48 A13 9 0 0 1 98 57 L98 52 Z"/><path d="M131 48 A13 9 0 0 1 119 57 L119 52 Z"/><path d="M152 48 A13 9 0 0 1 140 57 L140 52 Z"/></g>
+<g fill="#ffffff"><ellipse cx="92" cy="45" rx="4" ry="2.4"/><ellipse cx="113" cy="45" rx="4" ry="2.4"/><ellipse cx="134" cy="45" rx="4" ry="2.4"/></g>
 <use href="#tcaps" fill="none" stroke="#1c1410" stroke-width="6" stroke-linejoin="round"/>
-<!-- big white shine on the bell -->
-<path d="M168 76 C182 66 194 52 204 40 C208 36 212 40 210 44 C202 60 190 74 176 84 C170 88 164 82 168 76 Z" fill="#ffffff"/>
-<circle cx="160" cy="90" r="4.5" fill="#ffffff"/>
-<path d="M58 92 L82 92" stroke="#fff4c8" stroke-width="4" stroke-linecap="round"/>
+<!-- glint on the bell -->
+<path d="M170 76 C184 66 194 52 202 38 C206 32 212 36 210 42 C202 60 190 76 178 86 C172 90 166 82 170 76 Z" fill="#ffffff"/>
+<circle cx="160" cy="92" r="4.5" fill="#ffffff"/>
+<path d="M60 93 L82 93" stroke="#fff4c8" stroke-width="4" stroke-linecap="round"/>
+<path d="M96 108 L150 108" stroke="#fff4c8" stroke-width="0"/>
 </g>
 </g>
 </svg>

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 193.4 256" width="193" height="256">
+<g transform="scale(0.8945) translate(-20.90 21.10)">
+<defs>
+  <filter id="bt-tex" filterUnits="userSpaceOnUse" x="-40" y="-50" width="340" height="350">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.1" numOctaves="2" seed="7"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.03  0 0 0 0 0.07  0 0 0 -3 1.7"/>
+  </filter>
+  <filter id="bt-tex2" filterUnits="userSpaceOnUse" x="-40" y="-50" width="340" height="350">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.1" numOctaves="2" seed="12"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.86  0 0 0 0 0.72  0 0 0 0 0.98  0 0 0 3 -1.8"/>
+  </filter>
+  <linearGradient id="bt-crack" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fbefff"/><stop offset="0.45" stop-color="#c98bff"/><stop offset="1" stop-color="#7a2fd0"/>
+  </linearGradient>
+  <radialGradient id="bt-core" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#f0d8ff"/><stop offset="0.7" stop-color="#b064ff"/><stop offset="1" stop-color="#5a1fa0"/>
+  </radialGradient>
+  <linearGradient id="bt-rim" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#c29ae0"/><stop offset="0.45" stop-color="#6e4f86"/><stop offset="0.65" stop-color="#9a3fd8"/><stop offset="1" stop-color="#d48cff"/>
+  </linearGradient>
+  <path id="bt-base" d="M36 216 L50 198 L82 200 L100 192 L130 198 L160 190 L190 198 L210 196 L222 214 L216 236 L192 248 L140 250 L92 250 L54 244 L38 232 Z"/>
+  <path id="bt-left" d="M48 66 L94 118 L98 212 L60 212 L58 150 Z"/>
+  <path id="bt-right" d="M214 90 L194 160 L192 212 L156 212 L162 132 Z"/>
+  <path id="bt-spire" d="M124 -6 L164 54 L174 140 L168 214 L84 214 L80 140 L90 56 Z"/>
+  <clipPath id="bt-cBase"><use href="#bt-base"/></clipPath>
+  <clipPath id="bt-cLeft"><use href="#bt-left"/></clipPath>
+  <clipPath id="bt-cRight"><use href="#bt-right"/></clipPath>
+  <clipPath id="bt-cSpire"><use href="#bt-spire"/></clipPath>
+  <mask id="bt-mt-spire" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#bt-spire" fill="#fff"/><use href="#bt-spire" fill="#000" transform="translate(8 5)"/></mask>
+  <mask id="bt-mb-spire" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#bt-spire" fill="#fff"/><use href="#bt-spire" fill="#000" transform="translate(-9 -6)"/></mask>
+  <mask id="bt-mt-left" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#bt-left" fill="#fff"/><use href="#bt-left" fill="#000" transform="translate(7 5)"/></mask>
+  <mask id="bt-mb-left" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#bt-left" fill="#fff"/><use href="#bt-left" fill="#000" transform="translate(-8 -6)"/></mask>
+  <mask id="bt-mt-right" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#bt-right" fill="#fff"/><use href="#bt-right" fill="#000" transform="translate(7 5)"/></mask>
+  <mask id="bt-mb-right" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#bt-right" fill="#fff"/><use href="#bt-right" fill="#000" transform="translate(-8 -6)"/></mask>
+  <mask id="bt-mt-base" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#bt-base" fill="#fff"/><use href="#bt-base" fill="#000" transform="translate(7 7)"/></mask>
+  <mask id="bt-mb-base" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#bt-base" fill="#fff"/><use href="#bt-base" fill="#000" transform="translate(-9 -8)"/></mask>
+</defs>
+<g fill="#0c0710" stroke="#0c0710" stroke-width="14" stroke-linejoin="round">
+  <use href="#bt-base"/><use href="#bt-left"/><use href="#bt-right"/><use href="#bt-spire"/>
+</g>
+<use href="#bt-left" fill="#3e2a4c"/>
+<g clip-path="url(#bt-cLeft)">
+  <path d="M48 66 L94 118 L74 214 L40 214 Z" fill="#7a5a94"/>
+  <path d="M48 66 L70 92 L62 150 L54 120 Z" fill="#b48ad6"/>
+  <path d="M84 150 L96 140 M82 166 L98 154 M84 182 L100 170" stroke="#0c0710" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M74 110 L70 150 L80 176" fill="none" stroke="url(#bt-crack)" stroke-width="4" stroke-linecap="round"/>
+</g>
+<rect x="-80" y="-80" width="440" height="440" fill="#d8b8f4" mask="url(#bt-mt-left)"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#b064ff" mask="url(#bt-mb-left)"/>
+<use href="#bt-left" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#bt-right" fill="#2a1b34"/>
+<g clip-path="url(#bt-cRight)">
+  <path d="M214 90 L180 150 L176 214 L156 214 L162 132 Z" fill="#4a3358"/>
+  <path d="M214 90 L194 160 L196 214 L188 214 L188 150 Z" fill="#9a3fd8"/>
+  <path d="M170 150 L180 140 M168 168 L182 156 M168 186 L184 172" stroke="#0c0710" stroke-width="3.2" stroke-linecap="round"/>
+</g>
+<rect x="-80" y="-80" width="440" height="440" fill="#d8b8f4" mask="url(#bt-mt-right)"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#b064ff" mask="url(#bt-mb-right)"/>
+<use href="#bt-right" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#bt-base" fill="#3e2a4c"/>
+<g clip-path="url(#bt-cBase)">
+  <path d="M30 196 L84 200 L76 218 L94 228 L86 256 L30 256 Z" fill="#6a5080"/>
+  <path d="M38 214 L50 200 L80 202 L72 212 Z" fill="#8c6fa3"/>
+  <path d="M150 234 L180 224 L200 228 L226 212 L226 260 L140 260 Z" fill="#160d1e"/>
+  <rect x="-40" y="-50" width="340" height="350" filter="url(#bt-tex)" opacity="0.5"/>
+  <path d="M76 218 L94 228 L130 226 L168 230 L198 222" fill="none" stroke="#0c0710" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M112 228 L106 250 M152 230 L158 250" stroke="#0c0710" stroke-width="4"/>
+  <path d="M184 238 L196 226 M194 242 L208 228" stroke="#0c0710" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M100 226 L120 218 L140 226" fill="none" stroke="url(#bt-crack)" stroke-width="4" stroke-linecap="round"/>
+</g>
+<rect x="-80" y="-80" width="440" height="440" fill="#cfaef0" mask="url(#bt-mt-base)"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#ff9a3a" mask="url(#bt-mb-base)"/>
+<use href="#bt-base" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#bt-spire" fill="#3a2848"/>
+<g clip-path="url(#bt-cSpire)">
+  <path d="M124 -6 L90 56 L80 140 L84 214 L126 214 L130 140 L126 60 Z" fill="#7a5a94"/>
+  <path d="M124 -6 L90 56 L84 130 L104 66 L120 24 Z" fill="#c29ae0"/>
+  <path d="M120 10 L104 48 L110 50 Z" fill="#efe0ff"/>
+  <path d="M84 150 L104 146 L98 176 L86 180 Z" fill="#6a5080"/>
+  <path d="M130 140 L126 60 L124 -6 L164 54 L174 140 L168 214 L126 214 Z" fill="#2a1b34"/>
+  <rect x="-40" y="-50" width="340" height="350" filter="url(#bt-tex)" opacity="0.55"/>
+  <rect x="-40" y="-50" width="340" height="350" filter="url(#bt-tex2)" opacity="0.3"/>
+  <path d="M150 150 L166 138 M148 168 L170 150 M150 186 L172 168 M152 202 L172 186 M146 92 L162 80 M146 108 L166 94" stroke="#0c0710" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M124 26 L118 62 L128 84 L120 104" fill="none" stroke="#0c0710" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M124 26 L118 62 L128 84 L120 104" fill="none" stroke="url(#bt-crack)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M120 170 L110 190 L118 214 M136 168 L150 186 L146 214" fill="none" stroke="#0c0710" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M120 170 L110 190 L118 214 M136 168 L150 186 L146 214" fill="none" stroke="url(#bt-crack)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="-80" y="-80" width="440" height="440" fill="#d8b8f4" mask="url(#bt-mt-spire)"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#b064ff" mask="url(#bt-mb-spire)"/>
+<use href="#bt-spire" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<path d="M128 96 C150 114 154 150 128 182 C102 150 106 114 128 96 Z" fill="#0c0710" stroke="#0c0710" stroke-width="8" stroke-linejoin="round"/>
+<path d="M128 104 C146 120 148 150 128 174 C108 150 110 120 128 104 Z" fill="url(#bt-core)"/>
+<path d="M123 120 C120 134 120 148 125 160 C116 148 115 132 123 120 Z" fill="#ffffff"/>
+</g>
+</svg>

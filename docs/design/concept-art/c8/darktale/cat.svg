@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 256" width="250" height="256">
+<g transform="translate(-1.408 13.171) scale(0.955)">
+<defs>
+<filter id="ct-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="4.5"/></filter>
+<path id="ct-tail" d="M76 204 C52 212 28 206 22 186 C18 170 26 160 38 162"/>
+<path id="ct-footB" d="M82 218 L118 218 C122 226 120 234 114 236 L80 236 C74 232 76 222 82 218 Z"/>
+<path id="ct-footF" d="M146 218 L182 218 C192 220 194 230 188 236 L146 236 C140 232 140 222 146 218 Z"/>
+<path id="ct-cloak" d="M118 68 C140 58 170 64 178 88 L198 196 C202 214 192 226 174 226 L82 226 C64 226 56 212 62 196 L96 98 C100 82 106 72 118 68 Z"/>
+<path id="ct-earL" d="M122 46 L112 6 L150 30 Z"/>
+<path id="ct-earR" d="M158 30 L186 4 L190 46 Z"/>
+<path id="ct-hood" d="M106 78 C104 48 124 26 152 26 C178 26 194 44 192 72 C190 94 172 106 150 106 C128 106 108 96 106 78 Z"/>
+<path id="ct-face" d="M150 54 C166 46 188 50 202 62 L214 72 C220 78 216 88 208 88 L200 90 C192 100 178 104 166 100 C152 94 146 72 150 54 Z"/>
+<path id="ct-arm" d="M162 118 C176 112 190 118 194 128 L210 138 C218 144 214 156 206 156 L186 154 C172 150 160 140 158 128 Z"/>
+<circle id="ct-paw" cx="208" cy="148" r="12"/>
+<circle id="ct-fire" cx="216" cy="114" r="30"/>
+<path id="ct-flame" d="M190 102 C186 82 196 66 210 56 C208 70 214 76 220 72 C226 66 224 56 220 48 C236 58 246 78 244 100 Z"/>
+<g id="ct-sil"><use href="#ct-footB"/><use href="#ct-footF"/><use href="#ct-cloak"/><use href="#ct-earL"/><use href="#ct-earR"/><use href="#ct-hood"/><use href="#ct-face"/><use href="#ct-arm"/><use href="#ct-paw"/><use href="#ct-fire"/><use href="#ct-flame"/></g>
+<clipPath id="ct-cCloak"><use href="#ct-cloak"/></clipPath>
+<clipPath id="ct-cHood"><use href="#ct-hood"/></clipPath>
+<clipPath id="ct-cFace"><use href="#ct-face"/></clipPath>
+<clipPath id="ct-cArm"><use href="#ct-arm"/></clipPath>
+<radialGradient id="ct-fg" cx="0.42" cy="0.45" r="0.6"><stop offset="0" stop-color="#fffbe0"/><stop offset="0.35" stop-color="#ffd84a"/><stop offset="0.75" stop-color="#f26a2a"/><stop offset="1" stop-color="#c8321e"/></radialGradient>
+<linearGradient id="ct-fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb43a"/><stop offset="1" stop-color="#e8401e"/></linearGradient>
+</defs>
+<g filter="url(#ct-rough)" stroke-linejoin="round" stroke-linecap="round">
+<use href="#ct-tail" fill="none" stroke="#1f140d" stroke-width="34"/>
+<use href="#ct-sil" fill="#1f140d" stroke="#1f140d" stroke-width="18"/>
+<!-- tail -->
+<use href="#ct-tail" fill="none" stroke="#9a5424" stroke-width="16"/>
+<path d="M70 202 C50 206 32 200 26 186 C24 176 28 168 34 166" fill="none" stroke="#d0803a" stroke-width="8"/>
+<path d="M44 196 L40 208 M58 198 L56 210" stroke="#1f140d" stroke-width="3.5"/>
+<!-- feet -->
+<use href="#ct-footB" fill="#5a3a22" stroke="#1f140d" stroke-width="5"/>
+<use href="#ct-footF" fill="#7a4e2c" stroke="#1f140d" stroke-width="5"/>
+<path d="M150 222 L184 222" stroke="#b07a48" stroke-width="4"/>
+<!-- cloak -->
+<use href="#ct-cloak" fill="#6f8a3a"/>
+<g clip-path="url(#ct-cCloak)">
+<path d="M90 60 L130 60 C114 100 100 150 92 230 L50 230 Z" fill="#a8b860"/>
+<path d="M150 60 L210 60 L210 230 L150 230 C176 190 176 120 150 60 Z" fill="#4a5e26"/>
+<path d="M164 130 L176 138 M166 150 L178 158 M168 170 L180 178 M170 190 L182 198" stroke="#1f140d" stroke-width="4"/>
+<path d="M120 120 C114 160 112 190 114 226 M144 124 C146 160 148 196 146 226" fill="none" stroke="#1f140d" stroke-width="3.5"/>
+<path d="M56 206 L200 206 L200 230 L56 230 Z" fill="#c8942e"/>
+<path d="M56 206 L200 206" stroke="#1f140d" stroke-width="3.5"/>
+<path d="M60 212 L110 212" stroke="#f0c860" stroke-width="3.5"/>
+<rect x="60" y="148" width="150" height="10" fill="#d9c49a"/>
+<path d="M60 148 L210 148 M60 158 L210 158" stroke="#1f140d" stroke-width="3"/>
+</g>
+<use href="#ct-cloak" fill="none" stroke="#1f140d" stroke-width="5"/>
+<!-- ears -->
+<use href="#ct-earL" fill="#d0803a" stroke="#1f140d" stroke-width="5"/>
+<path d="M124 38 L118 16 L138 30 Z" fill="#e8a49a"/>
+<use href="#ct-earR" fill="#9a5424" stroke="#1f140d" stroke-width="5"/>
+<path d="M164 30 L182 14 L184 38 Z" fill="#c87068"/>
+<!-- hood -->
+<use href="#ct-hood" fill="#6f8a3a"/>
+<g clip-path="url(#ct-cHood)">
+<path d="M100 80 C100 50 120 30 146 28 L130 20 L96 20 L96 90 Z" fill="#a8b860"/>
+<path d="M120 96 C140 104 170 104 196 84 L196 112 L120 112 Z" fill="#4a5e26"/>
+<path d="M132 34 L138 40" stroke="#1f140d" stroke-width="3.5"/>
+</g>
+<use href="#ct-hood" fill="none" stroke="#1f140d" stroke-width="5"/>
+<path d="M148 46 C140 60 140 84 152 100" fill="none" stroke="#2e3a14" stroke-width="8"/>
+<!-- face -->
+<use href="#ct-face" fill="#d0803a"/>
+<g clip-path="url(#ct-cFace)">
+<path d="M150 50 C166 44 186 48 200 58 L200 64 C186 58 166 56 152 62 Z" fill="#f0b070"/>
+<path d="M156 94 C176 96 196 92 218 82 L218 110 L150 110 Z" fill="#9a5424"/>
+<path d="M176 64 L182 72 M188 62 L192 70" stroke="#1f140d" stroke-width="3.5"/>
+<path d="M190 80 C198 86 208 86 216 82 L216 96 L190 96 Z" fill="#f3e6c6"/>
+</g>
+<use href="#ct-face" fill="none" stroke="#1f140d" stroke-width="5"/>
+<path d="M178 74 C184 68 194 70 196 76 C192 82 182 82 178 78 Z" fill="#ffd84a" stroke="#1f140d" stroke-width="3"/>
+<path d="M186 71 L187 81" stroke="#1f140d" stroke-width="3"/>
+<path d="M208 74 L216 76 L210 82 Z" fill="#e8a49a" stroke="#1f140d" stroke-width="2.5"/>
+<path d="M200 88 L226 92 M198 92 L222 100" stroke="#1f140d" stroke-width="2.5"/>
+<!-- clasp -->
+<circle cx="150" cy="108" r="10" fill="#e0b048" stroke="#1f140d" stroke-width="4"/>
+<circle cx="147" cy="105" r="3" fill="#fff0b0"/>
+<!-- sleeve + paw -->
+<use href="#ct-arm" fill="#6f8a3a"/>
+<g clip-path="url(#ct-cArm)"><path d="M156 140 L220 146 L220 160 L156 160 Z" fill="#4a5e26"/><path d="M164 118 C176 114 188 118 194 126" fill="none" stroke="#a8b860" stroke-width="6"/></g>
+<use href="#ct-arm" fill="none" stroke="#1f140d" stroke-width="5"/>
+<use href="#ct-paw" fill="#d0803a" stroke="#1f140d" stroke-width="5"/>
+<!-- fire -->
+<use href="#ct-flame" fill="url(#ct-fl)" stroke="#1f140d" stroke-width="5"/>
+<use href="#ct-fire" fill="url(#ct-fg)" stroke="#1f140d" stroke-width="5"/>
+<path d="M200 108 C202 98 210 92 218 92" fill="none" stroke="#ffffff" stroke-width="5"/>
+<path d="M202 150 C206 144 212 142 216 144" fill="none" stroke="#1f140d" stroke-width="3"/>
+</g>
+</g>
+</svg>

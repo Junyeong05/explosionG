@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 205" width="256" height="205">
+<g transform="translate(20.251 11.911) scale(0.798)">
+<defs>
+<pattern id="uf-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 L0 7" stroke="#2b2236" stroke-width="2.56"/></pattern>
+<path id="uf-beam" d="M110 168 L160 168 L180 222 C164 232 106 232 90 222 Z"/>
+<path id="uf-mast" d="M114 50 L100 16 L110 12 L126 46 Z"/>
+<ellipse id="uf-dish" cx="102" cy="12" rx="18" ry="8"/>
+<path id="uf-vaneL" d="M30 110 L-4 84 C-9 80 -5 73 1 75 L46 100 Z"/>
+<path id="uf-vaneR" d="M240 110 L274 84 C279 80 275 73 269 75 L224 100 Z"/>
+<path id="uf-dome" d="M84 104 C84 62 106 36 135 36 C164 36 186 62 186 104 Z"/>
+<path id="uf-lower" d="M12 116 C14 148 70 176 135 176 C200 176 256 148 258 116 Z"/>
+<ellipse id="uf-rim" cx="135" cy="116" rx="124" ry="40"/>
+<ellipse id="uf-top" cx="135" cy="104" rx="98" ry="27"/>
+<g id="uf-sil"><use href="#uf-mast"/><use href="#uf-dish"/><use href="#uf-vaneL"/><use href="#uf-vaneR"/><use href="#uf-dome"/><use href="#uf-lower"/><use href="#uf-rim"/></g>
+<clipPath id="uf-cRim"><use href="#uf-rim"/></clipPath>
+<clipPath id="uf-cLower"><use href="#uf-lower"/></clipPath>
+<clipPath id="uf-cTop"><use href="#uf-top"/></clipPath>
+<clipPath id="uf-cDome"><use href="#uf-dome"/></clipPath>
+<clipPath id="uf-cBeam"><use href="#uf-beam"/></clipPath>
+<radialGradient id="uf-em" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#7ff0ea"/></radialGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<!-- beam: flat bands -->
+<use href="#uf-beam" fill="#9ff0ea"/>
+<g clip-path="url(#uf-cBeam)"><path d="M120 160 L112 240 L128 240 L132 160 Z M144 160 L146 240 L160 240 L154 160 Z" fill="#e8fffb"/><path d="M160 160 L200 160 L200 240 L170 240 Z" fill="#5fc8c4"/></g>
+<use href="#uf-beam" fill="none" stroke="#2b2236" stroke-width="5.83"/>
+<use href="#uf-sil" fill="#2b2236" stroke="#2b2236" stroke-width="18.64"/>
+<!-- mast -->
+<use href="#uf-mast" fill="#aaa4c6" stroke="#2b2236" stroke-width="5.83"/>
+<use href="#uf-dish" fill="#e8475a" stroke="#2b2236" stroke-width="5.83"/>
+<path d="M88 10 C94 6 104 5 112 6" fill="none" stroke="#ff8a8a" stroke-width="4.08"/>
+<!-- vanes -->
+<use href="#uf-vaneL" fill="#7dc9bd" stroke="#2b2236" stroke-width="5.83"/>
+<path d="M2 80 L44 102" stroke="#c2f0e6" stroke-width="4.66"/>
+<use href="#uf-vaneR" fill="#4f9e9a" stroke="#2b2236" stroke-width="5.83"/>
+<path d="M268 80 L230 100" stroke="#7dc9bd" stroke-width="4.66"/>
+<!-- underside -->
+<use href="#uf-lower" fill="#aaa4c6"/>
+<g clip-path="url(#uf-cLower)">
+<path d="M150 120 L270 120 L270 190 L130 190 Z" fill="#857fa6"/><path d="M150 120 L270 120 L270 190 L130 190 Z" fill="url(#uf-h)"/>
+<path d="M0 120 C20 140 60 160 110 168" fill="none" stroke="#2b2236" stroke-width="3.5"/>
+</g>
+<use href="#uf-lower" fill="none" stroke="#2b2236" stroke-width="5.83"/>
+<ellipse cx="135" cy="168" rx="34" ry="11" fill="url(#uf-em)" stroke="#2b2236" stroke-width="4.66"/>
+<!-- rim band -->
+<use href="#uf-rim" fill="#f2896a"/>
+<g clip-path="url(#uf-cRim)">
+<path d="M160 100 L270 90 L270 170 L150 170 Z" fill="#c9644f"/><path d="M160 100 L270 90 L270 170 L150 170 Z" fill="url(#uf-h)"/>
+<path d="M8 118 C8 96 50 78 104 74 L104 84 C56 88 20 102 20 120 Z" fill="#ffb491"/>
+</g>
+<use href="#uf-rim" fill="none" stroke="#2b2236" stroke-width="5.83"/>
+<!-- top deck -->
+<use href="#uf-top" fill="#f2d4a0"/>
+<g clip-path="url(#uf-cTop)">
+<path d="M150 90 L240 90 L240 140 L120 140 C150 124 160 108 150 90 Z" fill="#d4a271"/><path d="M150 90 L240 90 L240 140 L120 140 C150 124 160 108 150 90 Z" fill="url(#uf-h)"/>
+<path d="M36 106 C38 88 78 76 130 74 L130 84 C84 86 52 94 46 108 Z" fill="#fff0d0"/>
+</g>
+<use href="#uf-top" fill="none" stroke="#2b2236" stroke-width="5.83"/>
+<!-- rim slots + lights -->
+<g fill="#2b2236"><rect x="50" y="138" width="14" height="6" rx="2" transform="rotate(16 57 141)"/><rect x="86" y="148" width="14" height="6" rx="2" transform="rotate(7 93 151)"/><rect x="170" y="148" width="14" height="6" rx="2" transform="rotate(-7 177 151)"/><rect x="206" y="138" width="14" height="6" rx="2" transform="rotate(-16 213 141)"/></g>
+<g stroke="#2b2236" stroke-width="4.66"><circle cx="26" cy="124" r="8" fill="#ffd659"/><circle cx="135" cy="155" r="10" fill="#e8475a"/><circle cx="244" cy="124" r="8" fill="#ffd659"/></g>
+<g fill="#ffffff"><circle cx="24" cy="121" r="2.5"/><circle cx="132" cy="152" r="3"/><circle cx="242" cy="121" r="2.5"/></g>
+<!-- dome -->
+<use href="#uf-dome" fill="#7dc9bd"/>
+<g clip-path="url(#uf-cDome)">
+<path d="M122 104 C120 88 126 78 136 78 C146 78 152 88 150 104 Z" fill="#e8475a" stroke="#2b2236" stroke-width="4.66"/>
+<path d="M128 86 L134 84 L134 90 Z M140 84 L146 86 L140 90 Z" fill="#2b2236"/>
+<path d="M150 36 C170 50 180 76 182 110 L200 110 L200 30 Z" fill="#4f9e9a"/><path d="M150 36 C170 50 180 76 182 110 L200 110 L200 30 Z" fill="url(#uf-h)"/>
+<path d="M88 100 C88 66 106 42 132 38 L132 48 C112 52 98 72 98 100 Z" fill="#c2f0e6"/>
+</g>
+<use href="#uf-dome" fill="none" stroke="#2b2236" stroke-width="5.83"/>
+<path d="M110 46 C102 62 100 82 102 104 M160 46 C168 62 170 82 168 104" fill="none" stroke="#2b2236" stroke-width="3.5"/>
+</g>
+</g>
+</svg>

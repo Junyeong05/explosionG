@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 241" width="256" height="241">
+<g transform="translate(6.74 6.76) scale(0.9400)">
+<defs>
+  <filter id="halo" x="-30%" y="-30%" width="160%" height="160%"><feMorphology operator="dilate" radius="2"/><feGaussianBlur stdDeviation="5"/></filter>
+  <radialGradient id="eyeg"><stop offset="0" stop-color="#fff7d6"/><stop offset="0.3" stop-color="#ffc53d" stop-opacity="0.9"/><stop offset="1" stop-color="#ff8a1e" stop-opacity="0"/></radialGradient>
+  <path id="far" d="M162 108 C168 80 178 56 194 34 L196 4 L212 26 L226 6 L232 38 L252 32 L242 60 L254 76 L232 80 C210 88 192 104 182 122 Z"/><path id="near" d="M142 122 C138 96 122 68 98 46 L86 4 L80 32 L60 6 L60 36 L38 16 L42 44 L18 32 L28 56 L4 56 L22 72 L30 84 L44 86 L50 98 L64 100 L72 112 L86 114 L94 128 L112 150 Z"/><path id="bd" d="M84 100 C106 86 138 90 162 106 C182 120 194 136 198 152 L178 180 C156 174 134 162 116 146 C98 132 86 118 84 100 Z"/><path id="hd" d="M180 140 C192 132 210 134 220 146 C228 150 236 160 240 172 C244 184 242 196 234 204 L230 190 C224 194 216 194 210 190 C198 184 186 172 178 158 Z"/><path id="tl" d="M96 110 L50 82 L56 100 L36 100 L48 116 L34 128 L92 128 Z"/><path id="lg" d="M150 156 C160 172 168 186 172 198 L186 196 L180 210 L196 214 L180 220 L184 236 L170 226 L162 238 L158 220 C150 204 140 186 134 168 Z"/>
+  <clipPath id="c_far"><use href="#far"/></clipPath><clipPath id="cr_far"><use href="#far" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_near"><use href="#near"/></clipPath><clipPath id="cr_near"><use href="#near" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_bd"><use href="#bd"/></clipPath><clipPath id="cr_bd"><use href="#bd" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_hd"><use href="#hd"/></clipPath><clipPath id="cr_hd"><use href="#hd" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_tl"><use href="#tl"/></clipPath><clipPath id="cr_tl"><use href="#tl" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_lg"><use href="#lg"/></clipPath><clipPath id="cr_lg"><use href="#lg" transform="translate(-8.0 -10)"/></clipPath>
+</defs>
+<g filter="url(#halo)" opacity="0.5" fill="#8fb0ff"><use href="#far"/><use href="#tl"/><use href="#lg"/><use href="#bd"/><use href="#hd"/><use href="#near"/></g>
+<g fill="#131826" stroke="#131826" stroke-width="6" stroke-linejoin="round"><use href="#far"/><use href="#tl"/><use href="#lg"/><use href="#bd"/><use href="#hd"/><use href="#near"/></g>
+
+<g clip-path="url(#c_far)">
+  <use href="#far" fill="#46587c"/>
+  <use href="#far" fill="#8a9fc2" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_far)"><use href="#far" fill="#566a91" transform="translate(5.6 7)"/></g>
+</g>
+<g stroke="#131826" stroke-width="3" stroke-linecap="round"><path d="M206 30 L196 66"/><path d="M228 42 L206 80"/><path d="M242 64 L214 90"/></g>
+<g clip-path="url(#c_tl)">
+  <use href="#tl" fill="#6f83a8"/>
+  <use href="#tl" fill="#f4f7fc" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_tl)"><use href="#tl" fill="#6f83a8" transform="translate(5.6 7)"/></g>
+</g>
+<g clip-path="url(#c_lg)">
+  <use href="#lg" fill="#6f83a8"/>
+  <use href="#lg" fill="#f4f7fc" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_lg)"><use href="#lg" fill="#6f83a8" transform="translate(5.6 7)"/></g>
+</g>
+<g stroke="#131826" stroke-width="3" stroke-linecap="round"><path d="M176 206 L186 198"/><path d="M174 216 L190 214"/><path d="M168 222 L176 232"/></g>
+<g clip-path="url(#c_bd)">
+  <use href="#bd" fill="#6f83a8"/>
+  <use href="#bd" fill="#f4f7fc" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_bd)"><use href="#bd" fill="#a9b9d4" transform="translate(5.6 7)"/></g>
+</g>
+<g fill="none" stroke="#6f83a8" stroke-width="4" stroke-linecap="round"><path d="M120 120 L128 128 L136 120"/><path d="M140 134 L148 142 L156 134"/></g>
+<g clip-path="url(#c_hd)">
+  <use href="#hd" fill="#9fb1cf"/>
+  <use href="#hd" fill="#ffffff" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_hd)"><use href="#hd" fill="#dde6f2" transform="translate(5.6 7)"/></g>
+</g>
+<path d="M222 150 C232 160 240 176 238 192 L234 204 L230 190 C226 178 220 168 214 162 Z" fill="#8fa3c4"/>
+<path d="M214 168 C220 176 226 184 230 190" stroke="#131826" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g clip-path="url(#c_near)">
+  <use href="#near" fill="#6f83a8"/>
+  <use href="#near" fill="#f4f7fc" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_near)"><use href="#near" fill="#a9b9d4" transform="translate(5.6 7)"/></g>
+</g>
+<g stroke="#131826" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M80 34 L90 56"/><path d="M60 38 L74 62"/><path d="M42 46 L60 70"/><path d="M28 58 L48 78"/><path d="M118 118 C100 96 76 80 50 74"/></g>
+<circle cx="204" cy="156" r="19.5" fill="url(#eyeg)"/><circle cx="204" cy="156" r="9.0" fill="#131826"/><circle cx="204" cy="156" r="6.5" fill="#ffcf4a"/><circle cx="202.7" cy="154.7" r="3.6" fill="#fffbe8"/>
+
+</g>
+</svg>

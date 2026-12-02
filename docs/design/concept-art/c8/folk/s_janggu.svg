@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="11.4 -0.7 233.8 244" width="234" height="244"><g transform="scale(0.9297)">
+<defs>
+  <!-- barrel body, axis pointing to front-left -->
+  <path id="sj-body" d="M84 22 C130 12 176 18 204 34 C232 60 240 90 240 114 C240 140 232 168 204 192 C176 208 130 214 84 204 Z"/>
+  <ellipse id="sj-head" cx="84" cy="113" rx="54" ry="91"/>
+  <!-- stand: splayed legs + cross rail -->
+  <path id="sj-legA" d="M64 184 L100 184 L80 244 L42 244 Z"/>
+  <path id="sj-legB" d="M190 180 L226 180 L246 244 L208 244 Z"/>
+  <path id="sj-rail" d="M54 214 L232 214 L232 232 L54 232 Z"/>
+  <g id="sj-sil"><use href="#sj-legA"/><use href="#sj-legB"/><use href="#sj-rail"/><use href="#sj-body"/><use href="#sj-head"/></g>
+  <clipPath id="sj-cBody"><use href="#sj-body"/></clipPath>
+  <clipPath id="sj-cHead"><use href="#sj-head"/></clipPath>
+</defs>
+
+<use href="#sj-sil" fill="#1b2044" stroke="#1b2044" stroke-width="16" stroke-linejoin="round"/>
+
+<!-- stand: teal lacquer -->
+<use href="#sj-rail" fill="#1f9a8c"/><rect x="54" y="224" width="178" height="8" fill="#126a63"/>
+<use href="#sj-rail" fill="none" stroke="#1b2044" stroke-width="6" stroke-linejoin="round"/>
+<use href="#sj-legA" fill="#1f9a8c"/><path d="M88 184 L100 184 L80 244 L68 244 Z" fill="#126a63"/>
+<use href="#sj-legA" fill="none" stroke="#1b2044" stroke-width="6" stroke-linejoin="round"/>
+<use href="#sj-legB" fill="#1f9a8c"/><path d="M214 180 L226 180 L246 244 L232 244 Z" fill="#126a63"/>
+<use href="#sj-legB" fill="none" stroke="#1b2044" stroke-width="6" stroke-linejoin="round"/>
+<g fill="#f5c02e" stroke="#1b2044" stroke-width="4"><rect x="38" y="232" width="46" height="12"/><rect x="204" y="232" width="46" height="12"/></g>
+
+<!-- barrel body: vermilion, one cel shadow, dancheong band -->
+<use href="#sj-body" fill="#e8492f"/>
+<g clip-path="url(#sj-cBody)">
+  <path d="M60 150 C120 170 180 166 250 130 L250 230 L60 230 Z" fill="#a82e22"/>
+  <path d="M120 30 C160 26 192 34 214 50" stroke="#ff9a70" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <!-- band -->
+  <path d="M150 0 L190 0 L190 240 L150 240 Z" fill="#1f9a8c"/>
+  <path d="M150 140 L190 128 L190 240 L150 240 Z" fill="#126a63"/>
+  <g fill="#f5c02e" stroke="#1b2044" stroke-width="3"><path d="M170 40 L182 56 L170 72 L158 56 Z"/><path d="M170 96 L182 112 L170 128 L158 112 Z"/><path d="M170 152 L182 168 L170 184 L158 168 Z"/></g>
+  <path d="M150 0 L150 240 M190 0 L190 240" stroke="#1b2044" stroke-width="4.5"/>
+  <path d="M156 4 L156 236 M184 4 L184 236" stroke="#f6f1e4" stroke-width="3"/>
+</g>
+<use href="#sj-body" fill="none" stroke="#1b2044" stroke-width="6" stroke-linejoin="round"/>
+
+<!-- drum head: hide rim + tacks, painted cloud-flower medallion -->
+<use href="#sj-head" fill="#f6f1e4"/>
+<g clip-path="url(#sj-cHead)">
+  <path d="M110 20 C150 60 150 170 110 210 L150 210 L150 20 Z" fill="#c9c4b6"/>
+</g>
+<ellipse cx="84" cy="113" rx="54" ry="91" fill="none" stroke="#e8492f" stroke-width="12"/>
+<ellipse cx="84" cy="113" rx="54" ry="91" fill="none" stroke="#1b2044" stroke-width="6"/>
+
+<g fill="#f5c02e" stroke="#1b2044" stroke-width="2.8">
+  <circle cx="84" cy="22" r="5"/><circle cx="119" cy="40" r="5"/><circle cx="136" cy="80" r="5"/><circle cx="137" cy="122" r="5"/><circle cx="128" cy="164" r="5"/><circle cx="109" cy="194" r="5"/><circle cx="76" cy="204" r="5"/><circle cx="46" cy="184" r="5"/><circle cx="32" cy="144" r="5"/><circle cx="30" cy="100" r="5"/><circle cx="38" cy="58" r="5"/><circle cx="56" cy="30" r="5"/>
+</g>
+<!-- medallion: one bold cloud swirl -->
+<path d="M84 50 C116 50 128 92 118 126 C108 160 70 170 58 146 C48 126 62 104 82 108 C98 112 98 132 86 134 C78 136 74 128 78 124 C66 126 70 146 86 146 C108 146 114 112 104 92 C96 74 76 66 60 76 C64 60 74 50 84 50 Z" fill="#1f9a8c" stroke="#1b2044" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M90 60 C104 64 112 78 114 96" stroke="#7ae0cf" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="66" cy="178" r="7" fill="#e8492f" stroke="#1b2044" stroke-width="3.5"/><circle cx="104" cy="50" r="6" fill="#e8492f" stroke="#1b2044" stroke-width="3.5"/>
+<path d="M44 70 C48 52 56 40 64 34" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round"/>
+</g></svg>

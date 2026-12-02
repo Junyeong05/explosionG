@@ -1,10 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 189" width="256" height="189">
-<g transform="translate(-4.453 -9.895) scale(1.011)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 201" width="256" height="201">
+<g transform="translate(-1.624 4.948) scale(1.006)">
 <defs>
-<path id="sk-scarf" d="M126 66 C108 56 88 48 68 50 C56 51 46 46 34 36 C38 54 48 62 60 68 C50 72 42 78 36 92 C52 88 70 84 84 84 C100 82 112 82 124 86 Z"/>
-<path id="sk-fin" d="M46 128 L22 92 C19 86 24 80 31 84 L80 118 Z"/>
-<path id="sk-hull" d="M30 134 C30 122 40 116 54 116 L96 120 C110 121 124 114 138 106 L166 92 L172 162 L58 162 C42 162 30 150 30 134 Z"/>
-<path id="sk-pad" d="M46 158 L190 158 C198 158 202 164 200 171 L196 180 L60 180 C50 180 44 170 46 158 Z"/>
+<pattern id="sk-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 L0 7" stroke="#2b2236" stroke-width="2.03"/></pattern>
+<path id="sk-scarf" d="M128 64 C110 54 90 46 70 48 C56 49 44 42 32 32 C36 50 46 60 58 66 C48 70 40 76 32 90 C50 86 70 82 86 82 C102 80 114 80 126 84 Z"/>
+<path id="sk-fin" d="M50 132 L18 98 C14 92 20 85 27 88 L86 120 Z"/>
+<path id="sk-hull" d="M26 138 C26 126 36 118 50 118 L96 122 C112 122 126 116 140 108 L166 94 L172 164 L56 164 C38 164 26 152 26 138 Z"/>
+<path id="sk-pad" d="M56 158 L188 158 C196 158 200 164 198 171 L194 180 L70 180 C60 180 54 170 56 158 Z"/>
+<path id="sk-bag" d="M60 128 L96 128 Q102 128 102 134 L102 156 Q102 164 94 164 L64 164 Q56 164 56 156 L56 134 Q56 128 60 128 Z"/>
 <path id="sk-drum" d="M170 82 L220 82 L220 174 L170 174 C157 174 149 152 149 128 C149 104 157 82 170 82 Z"/>
 <ellipse id="sk-face" cx="220" cy="128" rx="21" ry="46"/>
 <path id="sk-leg" d="M96 104 L134 108 C145 110 147 121 141 127 L137 147 L118 147 L120 129 L100 125 C89 122 87 106 96 104 Z"/>
@@ -12,13 +14,14 @@
 <path id="sk-torso" d="M84 118 C78 96 90 74 112 63 C128 56 146 60 153 75 L149 92 C137 103 119 111 108 121 Z"/>
 <path id="sk-arm" d="M124 74 C136 65 151 68 158 79 L181 89 C188 92 187 103 179 104 L152 99 C139 96 127 89 124 74 Z"/>
 <path id="sk-glove" d="M173 87 C182 84 192 89 192 98 C192 105 185 109 176 107 C169 105 167 92 173 87 Z"/>
+<path id="sk-crest" d="M146 34 C146 20 156 10 170 10 C166 18 166 26 168 34 Z"/>
 <path id="sk-head" d="M131 52 C131 37 143 27 158 29 C173 31 181 44 179 58 C177 69 168 73 156 73 L142 71 C135 67 131 60 131 52 Z"/>
-<path id="sk-visor" d="M154 43 L180 46 C182 52 182 59 179 63 L157 63 C150 59 149 47 154 43 Z"/>
-<g id="sk-sil"><use href="#sk-scarf"/><use href="#sk-fin"/><use href="#sk-hull"/><use href="#sk-pad"/><use href="#sk-drum"/><use href="#sk-face"/><use href="#sk-leg"/><use href="#sk-boot"/><use href="#sk-torso"/><use href="#sk-arm"/><use href="#sk-glove"/><use href="#sk-head"/></g>
+<g id="sk-sil"><use href="#sk-scarf"/><use href="#sk-fin"/><use href="#sk-hull"/><use href="#sk-pad"/><use href="#sk-bag"/><use href="#sk-drum"/><use href="#sk-face"/><use href="#sk-leg"/><use href="#sk-boot"/><use href="#sk-torso"/><use href="#sk-arm"/><use href="#sk-glove"/><use href="#sk-crest"/><use href="#sk-head"/></g>
 <clipPath id="sk-cScarf"><use href="#sk-scarf"/></clipPath>
 <clipPath id="sk-cFin"><use href="#sk-fin"/></clipPath>
 <clipPath id="sk-cHull"><use href="#sk-hull"/></clipPath>
 <clipPath id="sk-cPad"><use href="#sk-pad"/></clipPath>
+<clipPath id="sk-cBag"><use href="#sk-bag"/></clipPath>
 <clipPath id="sk-cDrum"><use href="#sk-drum"/></clipPath>
 <clipPath id="sk-cFace"><use href="#sk-face"/></clipPath>
 <clipPath id="sk-cLeg"><use href="#sk-leg"/></clipPath>
@@ -30,95 +33,105 @@
 </radialGradient>
 </defs>
 <g stroke-linejoin="round" stroke-linecap="round">
-<use href="#sk-sil" fill="#2b2236" stroke="#2b2236" stroke-width="18"/>
+<use href="#sk-sil" fill="#2b2236" stroke="#2b2236" stroke-width="14.79"/>
 <!-- scarf -->
 <use href="#sk-scarf" fill="#e8475a"/>
 <g clip-path="url(#sk-cScarf)">
-<path d="M30 76 C50 70 70 66 90 68 L130 72 L130 100 L30 100 Z" fill="#ad2c47"/>
-<path d="M126 64 C108 54 88 46 68 48 C56 49 46 44 34 34" fill="none" stroke="#ff8a8a" stroke-width="10"/>
-<path d="M58 78 L66 88 M70 76 L78 86 M82 76 L90 86" stroke="#2b2236" stroke-width="2.5"/>
+<path d="M28 76 C50 70 70 66 90 68 L130 72 L130 100 L28 100 Z" fill="#b8344c"/><path d="M28 76 C50 70 70 66 90 68 L130 72 L130 100 L28 100 Z" fill="url(#sk-h)"/>
+<path d="M30 30 C44 42 56 47 70 46 C90 44 110 52 130 62 L130 56 L30 24 Z" fill="#ff8a8a"/>
 </g>
-<use href="#sk-scarf" fill="none" stroke="#2b2236" stroke-width="5"/>
+<use href="#sk-scarf" fill="none" stroke="#2b2236" stroke-width="4.62"/>
+<path d="M60 66 C76 62 96 64 112 70" fill="none" stroke="#2b2236" stroke-width="2.77"/>
 <!-- fin -->
 <use href="#sk-fin" fill="#f2896a"/>
 <g clip-path="url(#sk-cFin)">
-<path d="M10 100 L60 100 L90 130 L10 130 Z" fill="#c75f4c"/>
-<path d="M22 92 C19 86 24 80 31 84 L80 118" fill="none" stroke="#ffbf9c" stroke-width="10"/>
+<path d="M10 104 L56 104 L96 132 L10 132 Z" fill="#c9644f"/><path d="M10 104 L56 104 L96 132 L10 132 Z" fill="url(#sk-h)"/>
+<path d="M12 92 L28 84 L86 116 L80 122 L26 94 Z" fill="#ffb491"/>
 </g>
-<use href="#sk-fin" fill="none" stroke="#2b2236" stroke-width="5"/>
+<use href="#sk-fin" fill="none" stroke="#2b2236" stroke-width="4.62"/>
 <!-- pad -->
 <use href="#sk-pad" fill="#aaa4c6"/>
 <g clip-path="url(#sk-cPad)">
-<rect x="40" y="170" width="170" height="14" fill="#7a7499"/>
-<path d="M46 158 L190 158" stroke="#dcd7ef" stroke-width="8"/>
-<path d="M150 158 L150 180 M110 158 L110 180" stroke="#2b2236" stroke-width="4"/>
+<rect x="40" y="170" width="170" height="14" fill="#857fa6"/><rect x="40" y="170" width="170" height="14" fill="url(#sk-h)"/>
+<path d="M110 158 L110 180 M150 158 L150 180" stroke="#2b2236" stroke-width="3.24"/>
 </g>
-<use href="#sk-pad" fill="none" stroke="#2b2236" stroke-width="5"/>
+<use href="#sk-pad" fill="none" stroke="#2b2236" stroke-width="4.62"/>
 <!-- hull -->
-<use href="#sk-hull" fill="#f2cf98"/>
+<use href="#sk-hull" fill="#f2d4a0"/>
 <g clip-path="url(#sk-cHull)">
-<path d="M20 146 C60 148 120 146 180 138 L180 170 L20 170 Z" fill="#cf9a68"/>
-<path d="M30 134 C30 122 40 116 54 116 L96 120 C110 121 124 114 138 106 L166 92" fill="none" stroke="#fff3da" stroke-width="12"/>
-<path d="M60 150 L69 162 M74 150 L83 162 M88 150 L97 162 M102 150 L111 162" stroke="#2b2236" stroke-width="2.5"/>
-<path d="M44 132 L96 136 C112 136 128 130 146 120" fill="none" stroke="#e8475a" stroke-width="7"/>
+<path d="M20 148 C60 150 120 148 180 140 L180 170 L20 170 Z" fill="#d4a271"/><path d="M20 148 C60 150 120 148 180 140 L180 170 L20 170 Z" fill="url(#sk-h)"/>
+<path d="M20 118 L50 112 L96 116 L140 102 L170 86 L170 100 L140 114 L96 130 L50 126 L20 132 Z" fill="#fff0d0"/>
+<path d="M30 134 L96 138 C112 138 128 132 148 122" fill="none" stroke="#e8475a" stroke-width="6.47"/>
+<path d="M30 134 L96 138 C112 138 128 132 148 122" fill="none" stroke="#2b2236" stroke-width="1.66" stroke-dasharray="0.1 9"/>
 </g>
-<use href="#sk-hull" fill="none" stroke="#2b2236" stroke-width="5"/>
+<use href="#sk-hull" fill="none" stroke="#2b2236" stroke-width="4.62"/>
+<path d="M118 124 L122 160" stroke="#2b2236" stroke-width="2.77"/>
+<!-- saddle bag -->
+<use href="#sk-bag" fill="#7dc9bd"/>
+<g clip-path="url(#sk-cBag)">
+<rect x="50" y="148" width="60" height="20" fill="#4f9e9a"/><rect x="50" y="148" width="60" height="20" fill="url(#sk-h)"/>
+<rect x="50" y="124" width="60" height="9" fill="#b6eee3"/>
+</g>
+<use href="#sk-bag" fill="none" stroke="#2b2236" stroke-width="4.62"/>
+<path d="M58 140 L100 140" stroke="#2b2236" stroke-width="2.77"/>
+<rect x="72" y="136" width="12" height="10" rx="2" fill="#f2896a" stroke="#2b2236" stroke-width="2.77"/>
 <!-- drum -->
-<use href="#sk-drum" fill="#6cc4bc"/>
+<use href="#sk-drum" fill="#78c8bc"/>
 <g clip-path="url(#sk-cDrum)">
-<path d="M140 144 L230 140 L230 180 L140 180 Z" fill="#3f8e94"/>
-<path d="M151 122 C152 100 159 82 170 82 L220 82" fill="none" stroke="#b6eee3" stroke-width="13"/>
-<path d="M176 100 L204 100 M176 110 L204 110" stroke="#2b2236" stroke-width="4"/>
-<path d="M162 152 L170 164 M174 152 L182 164 M186 152 L194 164" stroke="#2b2236" stroke-width="2.5"/>
+<path d="M140 144 L230 140 L230 180 L140 180 Z" fill="#4f9e9a"/><path d="M140 144 L230 140 L230 180 L140 180 Z" fill="url(#sk-h)"/>
+<path d="M146 120 C148 98 156 80 170 78 L224 78 L224 94 L172 94 C164 96 160 104 159 120 Z" fill="#c2f0e6"/>
+<path d="M178 104 L206 104 M178 114 L206 114 M178 124 L206 124" stroke="#2b2236" stroke-width="3.24"/>
 </g>
-<use href="#sk-drum" fill="none" stroke="#2b2236" stroke-width="5"/>
-<path d="M170 82 L170 174" stroke="#2b2236" stroke-width="4"/>
+<use href="#sk-drum" fill="none" stroke="#2b2236" stroke-width="4.62"/>
+<path d="M170 82 L170 174 M206 82 L206 174" stroke="#2b2236" stroke-width="3.24"/>
+<g fill="#2b2236"><circle cx="176" cy="90" r="2.4"/><circle cx="176" cy="166" r="2.4"/><circle cx="200" cy="90" r="2.4"/><circle cx="200" cy="166" r="2.4"/></g>
 <!-- intake -->
 <use href="#sk-face" fill="#bdb6d8"/>
 <g clip-path="url(#sk-cFace)">
-<path d="M196 90 C204 80 214 80 222 82 L222 100 C214 100 206 104 200 112 Z" fill="#ece8f8"/>
-<path d="M226 150 L250 140 L250 180 L210 180 Z" fill="#8a84a8"/>
+<path d="M196 92 C204 80 214 80 224 82 L224 98 C214 98 206 104 200 112 Z" fill="#ece8f8"/>
+<path d="M226 150 L250 140 L250 180 L210 180 Z" fill="#8a84a8"/><path d="M226 150 L250 140 L250 180 L210 180 Z" fill="url(#sk-h)"/>
 </g>
-<use href="#sk-face" fill="none" stroke="#2b2236" stroke-width="5"/>
-<ellipse cx="222" cy="128" rx="12" ry="32" fill="url(#sk-glow)" stroke="#2b2236" stroke-width="4"/>
-<ellipse cx="219" cy="116" rx="3.5" ry="9" fill="#ffffff"/>
+<use href="#sk-face" fill="none" stroke="#2b2236" stroke-width="4.62"/>
+<ellipse cx="222" cy="128" rx="12" ry="32" fill="url(#sk-glow)" stroke="#2b2236" stroke-width="3.7"/>
+<path d="M222 100 L222 156 M214 112 L230 144 M230 112 L214 144" stroke="#43cfd0" stroke-width="2.31"/>
 <!-- leg -->
 <use href="#sk-leg" fill="#aaa4c6"/>
 <g clip-path="url(#sk-cLeg)">
-<path d="M96 122 L146 116 L146 150 L96 150 Z" fill="#7a7499"/>
-<path d="M96 104 L134 108 C145 110 147 121 141 127" fill="none" stroke="#dcd7ef" stroke-width="8"/>
+<path d="M96 122 L146 116 L146 150 L96 150 Z" fill="#857fa6"/><path d="M96 122 L146 116 L146 150 L96 150 Z" fill="url(#sk-h)"/>
+<path d="M92 100 L136 104 L146 112 L140 116 L132 112 L94 110 Z" fill="#dcd7ef"/>
 </g>
-<use href="#sk-leg" fill="none" stroke="#2b2236" stroke-width="5"/>
-<use href="#sk-boot" fill="#6d5f8c" stroke="#2b2236" stroke-width="5"/>
-<path d="M112 147 L138 147" stroke="#9e90bf" stroke-width="5"/>
+<use href="#sk-leg" fill="none" stroke="#2b2236" stroke-width="4.62"/>
+<path d="M120 130 L136 132" stroke="#2b2236" stroke-width="2.77"/>
+<use href="#sk-boot" fill="#6d5f8c" stroke="#2b2236" stroke-width="4.62"/>
+<path d="M110 147 L144 147" stroke="#2b2236" stroke-width="2.77"/>
 <!-- torso -->
 <use href="#sk-torso" fill="#f2896a"/>
 <g clip-path="url(#sk-cTorso)">
-<path d="M96 124 C110 108 132 96 156 88 L160 130 L90 130 Z" fill="#c75f4c"/>
-<path d="M84 118 C78 96 90 74 112 63 C128 56 146 60 153 75" fill="none" stroke="#ffbf9c" stroke-width="11"/>
-<path d="M118 108 L124 118 M128 102 L134 112 M138 97 L144 107" stroke="#2b2236" stroke-width="2.5"/>
+<path d="M96 124 C110 108 132 96 156 88 L160 130 L90 130 Z" fill="#c9644f"/><path d="M96 124 C110 108 132 96 156 88 L160 130 L90 130 Z" fill="url(#sk-h)"/>
+<path d="M76 116 C72 92 86 70 110 58 C128 52 146 56 156 70 L148 74 C140 64 126 62 112 68 C94 78 86 96 88 114 Z" fill="#ffb491"/>
 </g>
-<use href="#sk-torso" fill="none" stroke="#2b2236" stroke-width="5"/>
+<use href="#sk-torso" fill="none" stroke="#2b2236" stroke-width="4.62"/>
+<path d="M98 112 C100 96 108 84 120 76" fill="none" stroke="#2b2236" stroke-width="2.77"/>
 <!-- arm -->
-<use href="#sk-arm" fill="#f2cf98"/>
+<use href="#sk-arm" fill="#f2d4a0"/>
 <g clip-path="url(#sk-cArm)">
-<path d="M124 86 L186 96 L188 110 L124 110 Z" fill="#cf9a68"/>
-<path d="M124 74 C136 65 151 68 158 79 L181 89" fill="none" stroke="#fff3da" stroke-width="8"/>
+<path d="M124 86 L186 96 L188 110 L124 110 Z" fill="#d4a271"/><path d="M124 86 L186 96 L188 110 L124 110 Z" fill="url(#sk-h)"/>
+<path d="M120 72 C134 62 150 64 160 76 L184 86 L182 92 L156 84 C148 74 136 72 126 80 Z" fill="#fff0d0"/>
 </g>
-<use href="#sk-arm" fill="none" stroke="#2b2236" stroke-width="5"/>
-<use href="#sk-glove" fill="#6d5f8c" stroke="#2b2236" stroke-width="5"/>
-<path d="M176 91 C180 89 185 90 187 93" fill="none" stroke="#9e90bf" stroke-width="3.5"/>
+<use href="#sk-arm" fill="none" stroke="#2b2236" stroke-width="4.62"/>
+<path d="M150 74 L146 96" stroke="#2b2236" stroke-width="2.77"/>
+<use href="#sk-glove" fill="#6d5f8c" stroke="#2b2236" stroke-width="4.62"/>
 <!-- head -->
-<use href="#sk-head" fill="#e6e2f3"/>
+<use href="#sk-crest" fill="#e8475a" stroke="#2b2236" stroke-width="4.62"/>
+<use href="#sk-head" fill="#ebe7f5"/>
 <g clip-path="url(#sk-cHead)">
-<path d="M128 66 C146 68 166 66 184 56 L184 80 L128 80 Z" fill="#aaa4c6"/>
-<path d="M132 52 C132 38 144 29 158 31" fill="none" stroke="#ffffff" stroke-width="8"/>
-<path d="M140 66 L146 72 M150 66 L156 72" stroke="#2b2236" stroke-width="2.5"/>
+<path d="M128 66 C146 68 166 66 184 56 L184 80 L128 80 Z" fill="#aaa4c6"/><path d="M128 66 C146 68 166 66 184 56 L184 80 L128 80 Z" fill="url(#sk-h)"/>
+<path d="M128 50 C128 36 142 26 158 26 L158 34 C146 34 138 42 136 52 Z" fill="#ffffff"/>
 </g>
-<use href="#sk-head" fill="none" stroke="#2b2236" stroke-width="5"/>
-<use href="#sk-visor" fill="#3f8e94" stroke="#2b2236" stroke-width="4"/>
-<path d="M158 48 L178 50" stroke="#b6eee3" stroke-width="4"/>
-<path d="M142 34 C138 28 140 22 146 20" fill="none" stroke="#2b2236" stroke-width="5"/>
+<use href="#sk-head" fill="none" stroke="#2b2236" stroke-width="4.62"/>
+<path d="M154 44 L180 47 C182 53 182 59 179 63 L157 63 C150 59 149 47 154 44 Z" fill="#2b2236"/>
+<path d="M160 50 L176 51 L176 57 L160 57 Z" fill="#7ff0ea"/>
+<path d="M140 60 C144 64 150 66 156 66" fill="none" stroke="#2b2236" stroke-width="2.77"/>
 </g>
 </g>
 </svg>

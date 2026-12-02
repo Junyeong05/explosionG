@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 175" width="256" height="175">
+<g transform="translate(13.713 -15.392) scale(0.894)">
+<defs>
+<pattern id="rc-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 L0 7" stroke="#2b2236" stroke-width="2.29"/></pattern>
+<path id="rc-flame" d="M46 92 C30 84 12 94 -4 112 C12 128 30 138 46 138 C38 124 38 104 46 92 Z"/>
+<path id="rc-fin" d="M86 86 L60 44 C57 37 64 31 71 36 L130 86 Z"/>
+<path id="rc-canard" d="M196 84 L206 58 C208 53 215 53 216 59 L216 86 Z"/>
+<path id="rc-nozzle" d="M72 96 L48 84 C42 100 42 126 48 142 L72 132 Z"/>
+<path id="rc-roll" d="M112 64 L170 64 Q178 64 178 74 Q178 84 170 84 L112 84 Q104 84 104 74 Q104 64 112 64 Z"/>
+<path id="rc-body" d="M70 80 L200 80 C228 82 248 98 254 114 C248 130 228 146 200 148 L70 148 Z"/>
+<path id="rc-deck" d="M38 150 L226 150 C236 150 240 157 237 164 L234 170 L46 170 C38 170 34 160 38 150 Z"/>
+<path id="rc-runner" d="M30 196 L214 196 C238 196 254 182 254 162 C254 146 243 136 230 138 L230 150 C238 150 242 156 242 162 C242 176 230 184 214 184 L30 184 C22 184 22 196 30 196 Z"/>
+<path id="rc-strut" d="M62 168 L76 168 L76 188 L62 188 Z M124 168 L138 168 L138 188 L124 188 Z M186 168 L200 168 L200 188 L186 188 Z"/>
+<g id="rc-sil"><use href="#rc-fin"/><use href="#rc-canard"/><use href="#rc-nozzle"/><use href="#rc-roll"/><use href="#rc-body"/><use href="#rc-deck"/><use href="#rc-runner"/><use href="#rc-strut"/></g>
+<clipPath id="rc-cBody"><use href="#rc-body"/></clipPath>
+<clipPath id="rc-cFin"><use href="#rc-fin"/></clipPath>
+<clipPath id="rc-cDeck"><use href="#rc-deck"/></clipPath>
+<clipPath id="rc-cRun"><use href="#rc-runner"/></clipPath>
+<clipPath id="rc-cNoz"><use href="#rc-nozzle"/></clipPath>
+<clipPath id="rc-cRoll"><use href="#rc-roll"/></clipPath>
+<linearGradient id="rc-fire" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#fffbe0"/><stop offset="0.35" stop-color="#ffd659"/><stop offset="0.75" stop-color="#ff8a3d"/><stop offset="1" stop-color="#e8475a"/>
+</linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<use href="#rc-flame" fill="url(#rc-fire)" stroke="#2b2236" stroke-width="5.2"/>
+<path d="M42 102 C32 100 22 106 14 113 C22 120 32 124 42 124 C40 116 40 108 42 102 Z" fill="#fffbe0"/>
+<use href="#rc-sil" fill="#2b2236" stroke="#2b2236" stroke-width="16.65"/>
+<!-- runner -->
+<use href="#rc-runner" fill="#aaa4c6"/>
+<g clip-path="url(#rc-cRun)">
+<path d="M20 190 L216 190 C236 190 250 178 252 160 L262 160 L262 200 L20 200 Z" fill="#857fa6"/><path d="M20 190 L216 190 C236 190 250 178 252 160 L262 160 L262 200 L20 200 Z" fill="url(#rc-h)"/>
+</g>
+<use href="#rc-runner" fill="none" stroke="#2b2236" stroke-width="5.2"/>
+<use href="#rc-strut" fill="#857fa6" stroke="#2b2236" stroke-width="5.2"/>
+<!-- deck -->
+<use href="#rc-deck" fill="#f2896a"/>
+<g clip-path="url(#rc-cDeck)">
+<rect x="30" y="161" width="214" height="12" fill="#c9644f"/><rect x="30" y="161" width="214" height="12" fill="url(#rc-h)"/>
+<rect x="30" y="148" width="214" height="5" fill="#ffb491"/>
+</g>
+<use href="#rc-deck" fill="none" stroke="#2b2236" stroke-width="5.2"/>
+<path d="M96 150 L96 170 M158 150 L158 170 M214 150 L214 170" stroke="#2b2236" stroke-width="3.12"/>
+<!-- fins -->
+<use href="#rc-fin" fill="#7dc9bd"/>
+<g clip-path="url(#rc-cFin)">
+<path d="M88 58 L140 92 L80 92 Z" fill="#4f9e9a"/><path d="M88 58 L140 92 L80 92 Z" fill="url(#rc-h)"/>
+<path d="M54 44 L66 32 L80 44 L72 52 Z" fill="#c2f0e6"/>
+</g>
+<use href="#rc-fin" fill="none" stroke="#2b2236" stroke-width="5.2"/>
+<path d="M74 52 L100 80" stroke="#2b2236" stroke-width="3.12"/>
+<use href="#rc-canard" fill="#7dc9bd" stroke="#2b2236" stroke-width="5.2"/>
+<!-- nozzle -->
+<use href="#rc-nozzle" fill="#aaa4c6"/>
+<g clip-path="url(#rc-cNoz)"><rect x="40" y="118" width="40" height="30" fill="#857fa6"/><rect x="40" y="118" width="40" height="30" fill="url(#rc-h)"/></g>
+<use href="#rc-nozzle" fill="none" stroke="#2b2236" stroke-width="5.2"/>
+<path d="M60 92 L60 136" stroke="#2b2236" stroke-width="3.12"/>
+<!-- body -->
+<use href="#rc-body" fill="#f2d4a0"/>
+<g clip-path="url(#rc-cBody)">
+<path d="M60 124 L210 124 C232 122 246 116 258 108 L262 160 L60 160 Z" fill="#d4a271"/><path d="M60 124 L210 124 C232 122 246 116 258 108 L262 160 L60 160 Z" fill="url(#rc-h)"/>
+<path d="M60 76 L200 76 C224 78 240 88 250 100 L240 102 C230 94 216 90 200 90 L60 90 Z" fill="#fff0d0"/>
+<rect x="200" y="70" width="70" height="90" fill="#e8475a"/>
+<path d="M200 124 C226 122 244 116 262 106 L262 160 L200 160 Z" fill="#b8344c"/><path d="M200 124 C226 122 244 116 262 106 L262 160 L200 160 Z" fill="url(#rc-h)"/>
+<path d="M200 76 C224 78 240 88 250 100 L240 102 C230 94 216 90 200 90 Z" fill="#ff8a8a"/>
+<rect x="84" y="70" width="14" height="90" fill="#aaa4c6"/><rect x="84" y="124" width="14" height="36" fill="#857fa6"/>
+<rect x="176" y="70" width="14" height="90" fill="#aaa4c6"/><rect x="176" y="124" width="14" height="36" fill="#857fa6"/>
+</g>
+<use href="#rc-body" fill="none" stroke="#2b2236" stroke-width="5.2"/>
+<path d="M84 80 L84 148 M98 80 L98 148 M176 80 L176 148 M190 80 L190 148 M200 82 C204 100 204 128 200 146" fill="none" stroke="#2b2236" stroke-width="3.64"/>
+<g fill="#2b2236"><circle cx="91" cy="92" r="2.4"/><circle cx="91" cy="136" r="2.4"/><circle cx="183" cy="92" r="2.4"/><circle cx="183" cy="136" r="2.4"/></g>
+<!-- access panel -->
+<path d="M120 98 L158 98 L158 120 L120 120 Z" fill="none" stroke="#2b2236" stroke-width="3.64"/>
+<g fill="#2b2236"><circle cx="125" cy="103" r="2.2"/><circle cx="153" cy="103" r="2.2"/><circle cx="125" cy="115" r="2.2"/><circle cx="153" cy="115" r="2.2"/></g>
+<!-- ropes -->
+<path d="M112 150 L128 80 M148 80 L162 150" fill="none" stroke="#2b2236" stroke-width="12.49"/>
+<path d="M112 150 L128 80 M148 80 L162 150" fill="none" stroke="#fff0d0" stroke-width="6.24"/>
+<path d="M116 136 L122 138 M120 118 L126 120 M124 100 L130 102 M152 100 L158 98 M156 118 L162 116 M160 136 L166 134" stroke="#2b2236" stroke-width="2.29"/>
+<!-- bedroll -->
+<use href="#rc-roll" fill="#aaa4c6"/>
+<g clip-path="url(#rc-cRoll)"><rect x="100" y="76" width="82" height="10" fill="#857fa6"/><rect x="100" y="76" width="82" height="10" fill="url(#rc-h)"/><rect x="100" y="62" width="82" height="6" fill="#dcd7ef"/></g>
+<use href="#rc-roll" fill="none" stroke="#2b2236" stroke-width="5.2"/>
+<path d="M126 64 L126 84 M156 64 L156 84" stroke="#e8475a" stroke-width="5.2"/>
+<path d="M170 68 C175 70 175 78 170 80 C166 78 166 72 170 70" fill="none" stroke="#2b2236" stroke-width="2.6"/>
+</g>
+</g>
+</svg>

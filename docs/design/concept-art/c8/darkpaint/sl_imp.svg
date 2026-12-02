@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 238.3" width="256" height="238">
+<g transform="scale(0.9817) translate(-3.62 6.38)">
+<defs>
+  <filter id="im-tex" filterUnits="userSpaceOnUse" x="-40" y="-50" width="340" height="350">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.1" numOctaves="2" seed="7"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.03  0 0 0 0 0.07  0 0 0 -3 1.7"/>
+  </filter>
+  <filter id="im-tex2" filterUnits="userSpaceOnUse" x="-40" y="-50" width="340" height="350">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.1" numOctaves="2" seed="12"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.86  0 0 0 0 0.72  0 0 0 0 0.98  0 0 0 3 -1.8"/>
+  </filter>
+  <radialGradient id="im-ball" cx="0.45" cy="0.6" r="0.6">
+    <stop offset="0" stop-color="#fffbe0"/><stop offset="0.35" stop-color="#ffe070"/><stop offset="0.7" stop-color="#ff8a1e"/><stop offset="1" stop-color="#d8320e"/>
+  </radialGradient>
+  <radialGradient id="im-eye" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#fffbe0"/><stop offset="0.6" stop-color="#ffd45c"/><stop offset="1" stop-color="#ff7a1a"/>
+  </radialGradient>
+  <path id="im-wingF" d="M130 92 C132 64 150 36 178 16 C180 36 178 52 170 66 C164 62 156 64 152 72 C146 68 138 72 136 84 Z"/>
+  <path id="im-legF" d="M100 150 C112 144 126 150 130 164 L132 182 C134 192 126 196 118 194 L96 198 C90 200 86 192 92 188 L108 180 L100 168 Z"/>
+  <path id="im-wing" d="M116 96 C100 62 68 30 22 8 C28 30 28 50 18 68 C36 64 50 70 56 86 C66 78 82 80 90 94 C98 90 108 94 114 106 Z"/>
+  <path id="im-tail" d="M100 146 C78 158 62 180 54 202 C50 212 42 214 38 206 C44 186 60 160 90 138 Z"/>
+  <path id="im-barb" d="M24 188 L54 194 L42 222 Z"/>
+  <path id="im-body" d="M98 112 C102 92 122 84 142 88 C160 92 172 108 170 128 C168 150 152 166 130 168 C110 170 94 156 94 136 Z"/>
+  <path id="im-leg" d="M114 146 C128 138 144 146 150 162 L154 182 C156 192 148 198 140 196 L116 202 L100 206 C92 208 88 198 96 194 L120 186 L112 168 Z"/>
+  <path id="im-hornF" d="M188 62 C192 42 186 22 172 10 C176 28 176 44 174 62 Z"/>
+  <path id="im-head" d="M148 90 C146 70 162 56 182 56 C202 56 214 70 214 86 L226 94 C230 98 228 104 222 104 L212 106 C208 118 196 124 182 124 C162 124 148 110 148 90 Z"/>
+  <path id="im-horn" d="M168 62 C160 42 146 30 126 26 C140 36 148 52 150 68 Z"/>
+  <path id="im-ear" d="M156 82 L132 74 L152 96 Z"/>
+  <path id="im-arm" d="M146 106 C156 100 168 104 172 114 L188 126 C196 120 208 124 208 136 C208 146 198 152 188 148 L162 136 C150 130 142 120 146 106 Z"/>
+  <path id="im-orb" d="M196 140 C196 124 208 114 222 114 C226 104 224 96 220 88 C232 94 238 104 238 116 C246 122 250 132 250 142 C250 158 238 168 222 168 C206 168 196 156 196 140 Z"/>
+  <g id="im-sil"><use href="#im-wingF"/><use href="#im-legF"/><use href="#im-wing"/><use href="#im-tail"/><use href="#im-barb"/><use href="#im-body"/><use href="#im-leg"/><use href="#im-hornF"/><use href="#im-head"/><use href="#im-horn"/><use href="#im-ear"/><use href="#im-arm"/><use href="#im-orb"/></g>
+  <clipPath id="im-cWing"><use href="#im-wing"/></clipPath>
+  <clipPath id="im-cBody"><use href="#im-body"/></clipPath>
+  <clipPath id="im-cHead"><use href="#im-head"/></clipPath>
+  <clipPath id="im-cLeg"><use href="#im-leg"/></clipPath>
+  <clipPath id="im-cArm"><use href="#im-arm"/></clipPath>
+  <clipPath id="im-cHorn"><use href="#im-horn"/></clipPath>
+  <clipPath id="im-cTail"><use href="#im-tail"/></clipPath>
+  <mask id="im-mt-wing" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-wing" fill="#fff"/><use href="#im-wing" fill="#000" transform="translate(7 7)"/></mask>
+  <mask id="im-mt-body" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-body" fill="#fff"/><use href="#im-body" fill="#000" transform="translate(6 6)"/></mask>
+  <mask id="im-mb-body" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-body" fill="#fff"/><use href="#im-body" fill="#000" transform="translate(-8 -6)"/></mask>
+  <mask id="im-mt-head" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-head" fill="#fff"/><use href="#im-head" fill="#000" transform="translate(6 6)"/></mask>
+  <mask id="im-mb-head" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-head" fill="#fff"/><use href="#im-head" fill="#000" transform="translate(-8 -4)"/></mask>
+  <mask id="im-mt-leg" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-leg" fill="#fff"/><use href="#im-leg" fill="#000" transform="translate(6 6)"/></mask>
+  <mask id="im-mb-leg" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-leg" fill="#fff"/><use href="#im-leg" fill="#000" transform="translate(-8 -6)"/></mask>
+  <mask id="im-mt-arm" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-arm" fill="#fff"/><use href="#im-arm" fill="#000" transform="translate(5 6)"/></mask>
+  <mask id="im-mb-arm" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-arm" fill="#fff"/><use href="#im-arm" fill="#000" transform="translate(-6 -6)"/></mask>
+  <mask id="im-mt-tail" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-tail" fill="#fff"/><use href="#im-tail" fill="#000" transform="translate(5 5)"/></mask>
+  <mask id="im-mb-tail" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-tail" fill="#fff"/><use href="#im-tail" fill="#000" transform="translate(-6 -6)"/></mask>
+</defs>
+<use href="#im-sil" fill="#0c0710" stroke="#0c0710" stroke-width="14" stroke-linejoin="round"/>
+<use href="#im-wingF" fill="#4a1424" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<path d="M136 84 C140 60 156 36 176 20" fill="none" stroke="#8a3a52" stroke-width="5" stroke-linecap="round"/>
+<use href="#im-legF" fill="#4a1424" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#im-wing" fill="#5a1a30"/>
+<g clip-path="url(#im-cWing)">
+  <path d="M116 96 C100 62 68 30 22 8 L40 6 C80 26 108 58 122 94 Z" fill="#c86a7a"/>
+  <path d="M22 8 C40 24 60 40 74 58 L56 86 C50 70 36 64 18 68 Z" fill="#6a2440"/>
+  <rect x="-40" y="-50" width="340" height="350" filter="url(#im-tex)" opacity="0.45"/>
+  <path d="M22 8 L56 86 M30 14 L90 94" fill="none" stroke="#0c0710" stroke-width="5" stroke-linecap="round"/>
+  <path d="M28 12 L58 80 M36 16 L88 86" fill="none" stroke="#b86a86" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M60 60 L72 50 M66 70 L80 60 M76 78 L90 68" stroke="#0c0710" stroke-width="3" stroke-linecap="round"/>
+</g>
+<rect x="-80" y="-80" width="440" height="440" fill="#e8a0b4" mask="url(#im-mt-wing)"/>
+<use href="#im-wing" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#im-tail" fill="#8a2a40"/>
+<g clip-path="url(#im-cTail)"><path d="M30 200 C50 170 70 150 100 138 L104 150 C76 162 58 182 46 210 Z" fill="#4a1424"/></g>
+<rect x="-80" y="-80" width="440" height="440" fill="#e8a0b4" mask="url(#im-mt-tail)"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#ff9a3a" mask="url(#im-mb-tail)"/>
+<use href="#im-tail" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#im-barb" fill="#a8304a" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<path d="M30 190 L50 194 L40 210 Z" fill="#e26a5a"/>
+<use href="#im-body" fill="#8a2a40"/>
+<g clip-path="url(#im-cBody)">
+  <path d="M90 140 C110 150 140 150 166 130 L180 130 L180 180 L90 180 Z" fill="#4a1424"/>
+  <path d="M100 108 C106 94 120 88 134 88 L124 96 C114 98 106 106 104 118 Z" fill="#c86a7a"/>
+  <path d="M160 102 C168 110 172 120 170 132 L160 136 C162 124 160 112 154 106 Z" fill="#ff8a3a"/>
+  <rect x="-40" y="-50" width="340" height="350" filter="url(#im-tex)" opacity="0.5"/><rect x="-40" y="-50" width="340" height="350" filter="url(#im-tex2)" opacity="0.25"/>
+  <path d="M120 124 C128 130 136 132 146 130 M122 138 C130 144 140 144 150 140" fill="none" stroke="#0c0710" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M104 150 L116 140 M110 160 L124 148 M120 164 L134 154" stroke="#0c0710" stroke-width="3" stroke-linecap="round"/>
+</g>
+<rect x="-80" y="-80" width="440" height="440" fill="#e8a0b4" mask="url(#im-mt-body)"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#ff9a3a" mask="url(#im-mb-body)"/>
+<use href="#im-body" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#im-leg" fill="#8a2a40"/>
+<g clip-path="url(#im-cLeg)">
+  <path d="M90 186 L156 180 L156 210 L90 210 Z" fill="#4a1424"/>
+  <path d="M140 150 C148 156 152 166 152 178 L144 180 C144 168 140 160 134 154 Z" fill="#ff8a3a"/>
+  <path d="M118 148 C124 144 132 144 138 146 L128 152 C124 152 120 154 118 158 Z" fill="#c86a7a"/>
+</g>
+<rect x="-80" y="-80" width="440" height="440" fill="#e8a0b4" mask="url(#im-mt-leg)"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#ff9a3a" mask="url(#im-mb-leg)"/>
+<use href="#im-leg" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<path d="M96 200 L86 208 M104 202 L96 212" stroke="#0c0710" stroke-width="4" stroke-linecap="round"/>
+<use href="#im-hornF" fill="#8a7458" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#im-head" fill="#8a2a40"/>
+<g clip-path="url(#im-cHead)">
+  <path d="M144 100 C160 116 190 120 214 104 L232 104 L232 130 L144 130 Z" fill="#4a1424"/>
+  <path d="M196 64 C206 70 212 80 214 90 L226 96 L222 104 L206 100 C206 88 202 76 194 70 Z" fill="#ff8a3a"/>
+  <path d="M206 88 L224 96 L220 102 L206 98 Z" fill="#ffd45c"/>
+  <path d="M152 82 C156 68 168 60 180 58 L170 66 C162 70 158 76 156 86 Z" fill="#c86a7a"/>
+  <path d="M164 92 L172 84 M160 100 L170 92" stroke="#0c0710" stroke-width="3" stroke-linecap="round"/>
+</g>
+<rect x="-80" y="-80" width="440" height="440" fill="#e8a0b4" mask="url(#im-mt-head)"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#ffb040" mask="url(#im-mb-head)"/>
+<use href="#im-head" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#im-ear" fill="#5a1a30" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<path d="M222 104 C210 108 198 108 186 104 C190 112 200 116 210 114 C216 112 220 108 222 104 Z" fill="#0c0710"/>
+<path d="M194 106 L198 113 L201 107 Z M206 107 L208 113 L212 106 Z" fill="#f4e8d0"/>
+<path d="M184 82 L204 78 L200 90 L186 90 Z" fill="#0c0710"/>
+<path d="M188 84 L200 82 L198 88 L189 88 Z" fill="url(#im-eye)"/>
+<use href="#im-horn" fill="#c8b08a"/>
+<g clip-path="url(#im-cHorn)">
+  <path d="M120 20 C140 30 152 44 158 70 L150 70 C146 52 136 38 120 30 Z" fill="#8a7458"/>
+  <path d="M128 26 C144 32 156 44 162 58 L166 52 C158 40 146 30 130 24 Z" fill="#ffe0a0"/>
+</g>
+<use href="#im-horn" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#im-arm" fill="#8a2a40"/>
+<g clip-path="url(#im-cArm)">
+  <path d="M150 124 C164 136 180 144 210 140 L210 156 L140 156 Z" fill="#4a1424"/>
+  <path d="M168 110 L190 124 L196 120 C202 120 206 124 206 130 L190 130 L166 118 Z" fill="#ff8a3a"/>
+</g>
+<rect x="-80" y="-80" width="440" height="440" fill="#e8a0b4" mask="url(#im-mt-arm)"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#ffb040" mask="url(#im-mb-arm)"/>
+<use href="#im-arm" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#im-orb" fill="url(#im-ball)"/>
+<path d="M204 150 C210 160 222 164 234 160 C224 158 214 154 208 144 Z" fill="#c8360e"/>
+<path d="M222 120 C226 112 226 104 222 96 C230 104 232 114 228 122 Z" fill="#fff6c8"/>
+<use href="#im-orb" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<path d="M198 132 C192 128 192 140 200 142 Z" fill="#8a2a40" stroke="#0c0710" stroke-width="4" stroke-linejoin="round"/>
+</g>
+</svg>

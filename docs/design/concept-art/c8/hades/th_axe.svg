@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 223 256" width="223" height="256">
+<g transform="translate(18.34 37.64) scale(0.8215)">
+<defs>
+  <path id="ax-bR" d="M138 44 C168 40 194 22 214 -8 C250 26 252 122 214 156 C194 126 168 108 138 104 Z"/>
+  <path id="ax-bL" d="M118 44 C88 40 62 22 42 -8 C6 26 4 122 42 156 C62 126 88 108 118 104 Z"/>
+  <path id="ax-sock" d="M106 28 L150 28 L154 50 L150 118 L106 118 L102 50 Z"/>
+  <path id="ax-fin" d="M112 30 L128 0 L144 30 Z"/>
+  <path id="ax-haft" d="M111 114 L145 114 L143 212 L113 212 Z"/>
+  <path id="ax-pom" d="M104 208 L152 208 L148 230 L128 252 L108 230 Z"/>
+  <g id="ax-all"><use href="#ax-bR"/><use href="#ax-bL"/><use href="#ax-sock"/><use href="#ax-fin"/><use href="#ax-haft"/><use href="#ax-pom"/></g>
+  <clipPath id="ax-cR"><use href="#ax-bR"/></clipPath>
+  <clipPath id="ax-cL"><use href="#ax-bL"/></clipPath>
+  <clipPath id="ax-cS"><use href="#ax-sock"/></clipPath>
+  <clipPath id="ax-cH"><use href="#ax-haft"/></clipPath>
+  <clipPath id="ax-cP"><use href="#ax-pom"/></clipPath>
+  <clipPath id="ax-cF"><use href="#ax-fin"/></clipPath>
+  <mask id="ax-rR"><use href="#ax-bR" fill="#fff"/><use href="#ax-bR" transform="translate(-7 -7)" fill="#000"/></mask>
+  <mask id="ax-rL"><use href="#ax-bL" fill="#fff"/><use href="#ax-bL" transform="translate(-6 -7)" fill="#000"/></mask>
+  <mask id="ax-rH"><use href="#ax-haft" fill="#fff"/><use href="#ax-haft" transform="translate(-7 -3)" fill="#000"/></mask>
+</defs>
+<g transform="rotate(-18 128 128)">
+<use href="#ax-all" fill="#0e0b14" stroke="#0e0b14" stroke-width="18" stroke-linejoin="round"/>
+<use href="#ax-all" transform="translate(3 3)" fill="#0e0b14" stroke="#0e0b14" stroke-width="18" stroke-linejoin="round"/>
+<use href="#ax-bR" fill="#8ea3c0"/>
+<g clip-path="url(#ax-cR)">
+  <polygon points="130,-20 260,-20 260,36 222,48 198,42 172,54 130,58" fill="#c4d4e6"/>
+  <polygon points="130,80 166,74 184,88 204,80 232,92 260,86 260,170 130,170" fill="#4c5a86"/>
+  <polygon points="150,96 172,92 186,104 204,98 222,108 222,170 150,170" fill="#1c1529"/>
+  <path d="M214 -8 C250 26 252 122 214 156 L204 140 C232 104 232 44 206 6 Z" fill="#e8f0f8"/>
+  <path d="M218 84 C218 116 212 134 204 140 L214 156 C240 128 248 104 248 84 Z" fill="#8ea3c0"/>
+  <path d="M150 56 Q176 48 198 28 Q186 52 158 64 Z" fill="#ffffff"/>
+  <path d="M162 70 L196 60" stroke="#e8f0f8" stroke-width="4" stroke-linecap="round"/>
+</g>
+<use href="#ax-bR" fill="#ff7a36" mask="url(#ax-rR)"/>
+<use href="#ax-bR" fill="none" stroke="#0e0b14" stroke-width="7" stroke-linejoin="round"/>
+<path d="M206 6 C232 44 232 104 204 140" fill="none" stroke="#0e0b14" stroke-width="4"/>
+<use href="#ax-bL" fill="#8ea3c0"/>
+<g clip-path="url(#ax-cL)">
+  <polygon points="-10,-20 126,-20 126,58 90,54 70,46 40,52 -10,38" fill="#c4d4e6"/>
+  <polygon points="-10,90 20,84 46,94 70,82 92,90 126,84 126,170 -10,170" fill="#4c5a86"/>
+  <polygon points="40,104 60,96 78,104 100,98 118,104 118,170 40,170" fill="#1c1529"/>
+  <path d="M42 -8 C6 26 4 122 42 156 L52 140 C24 104 24 44 50 6 Z" fill="#f4f9ff"/>
+  <path d="M38 84 C38 116 44 134 52 140 L42 156 C16 128 8 104 8 84 Z" fill="#8ea3c0"/>
+  <path d="M26 42 Q32 18 46 6 Q36 34 34 70 Z" fill="#ffffff"/>
+  <path d="M104 56 Q80 50 62 32 Q72 54 96 64 Z" fill="#e8f0f8"/>
+</g>
+<use href="#ax-bL" fill="#ff7a36" mask="url(#ax-rL)"/>
+<use href="#ax-bL" fill="none" stroke="#0e0b14" stroke-width="7" stroke-linejoin="round"/>
+<path d="M50 6 C24 44 24 104 52 140" fill="none" stroke="#0e0b14" stroke-width="4"/>
+<use href="#ax-fin" fill="#eaa52a"/>
+<g clip-path="url(#ax-cF)"><polygon points="100,0 128,0 128,40 100,40" fill="#ffd66e"/><polygon points="134,0 160,0 160,40 136,40" fill="#1c1529"/></g>
+<use href="#ax-fin" fill="none" stroke="#0e0b14" stroke-width="7" stroke-linejoin="round"/>
+<use href="#ax-sock" fill="#eaa52a"/>
+<g clip-path="url(#ax-cS)">
+  <polygon points="96,24 122,24 118,124 96,124" fill="#ffd66e"/>
+  <polygon points="96,24 160,24 160,38 96,38" fill="#fff2b0"/>
+  <polygon points="140,24 160,24 160,124 136,124 142,92 137,62" fill="#1c1529"/>
+  <polygon points="96,102 160,98 160,124 96,124" fill="#a8621c"/>
+  <path d="M128 50 L146 72 L128 94 L110 72 Z" fill="#86261f"/>
+  <path d="M128 50 L146 72 L110 72 Z" fill="#ff6a4c"/>
+  <path d="M119 64 L126 57" stroke="#ffe3cf" stroke-width="4" stroke-linecap="round"/>
+</g>
+<use href="#ax-sock" fill="none" stroke="#0e0b14" stroke-width="7" stroke-linejoin="round"/>
+<path d="M128 50 L146 72 L128 94 L110 72 Z" fill="none" stroke="#0e0b14" stroke-width="5" stroke-linejoin="round"/>
+<use href="#ax-haft" fill="#c9392d"/>
+<g clip-path="url(#ax-cH)">
+  <rect x="100" y="100" width="22" height="120" fill="#f0704f"/>
+  <polygon points="134,100 160,100 160,220 130,220 136,180 130,140" fill="#1c1529"/>
+  <path d="M104 140 L152 126 M104 162 L152 148 M104 184 L152 170 M104 206 L152 192" stroke="#0e0b14" stroke-width="5"/>
+  <path d="M117 136 L126 133 M117 158 L126 155 M117 180 L126 177" stroke="#ffc2a2" stroke-width="3.5" stroke-linecap="round"/>
+</g>
+<use href="#ax-haft" fill="#ff7a36" mask="url(#ax-rH)"/>
+<use href="#ax-haft" fill="none" stroke="#0e0b14" stroke-width="7" stroke-linejoin="round"/>
+<use href="#ax-pom" fill="#eaa52a"/>
+<g clip-path="url(#ax-cP)">
+  <polygon points="96,204 126,204 124,256 96,256" fill="#ffd66e"/>
+  <polygon points="136,204 160,204 160,256 130,256" fill="#1c1529"/>
+  <polygon points="96,204 160,204 160,214 96,214" fill="#fff2b0"/>
+</g>
+<use href="#ax-pom" fill="none" stroke="#0e0b14" stroke-width="7" stroke-linejoin="round"/>
+</g>
+</g>
+</svg>

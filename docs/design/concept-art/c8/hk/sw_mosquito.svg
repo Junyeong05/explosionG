@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 199" width="256" height="199">
+<g transform="translate(1.03 -8.07) scale(0.8879)">
+<defs>
+  <path id="q-wb" d="M124 98 C100 86 64 76 30 76 C16 76 14 88 26 92 C56 102 90 108 118 112 Z"/>
+  <path id="q-wa" d="M140 94 C126 70 96 44 56 30 C40 24 32 36 42 44 C66 64 96 88 124 106 Z"/>
+  <path id="q-lb" d="M118 122 C106 136 96 148 90 160 L64 208 L53 201 L77 155 C85 140 95 126 104 116 Z"/>
+  <path id="q-abd" d="M118 106 C96 104 62 112 36 128 C20 138 16 152 28 156 C52 162 90 146 116 130 C126 124 128 110 118 106 Z"/>
+  <path id="q-thx" d="M108 112 C108 92 124 82 142 84 C158 86 166 100 164 116 C162 130 148 138 132 138 C116 138 108 126 108 112 Z"/>
+  <path id="q-lm" d="M137 130 C142 146 143 160 141 172 L129 214 L116 211 L127 171 C129 160 127 148 122 136 Z"/>
+  <path id="q-lf" d="M154 124 C167 135 177 149 183 163 L206 206 L191 210 L169 169 C163 157 153 145 142 135 Z"/>
+  <path id="q-pr" d="M190 122 C214 132 240 144 268 160 C242 154 214 146 186 136 Z"/>
+  <path id="q-ha" d="M180 90 C182 72 190 56 204 42 C207 39 211 42 209 46 C200 60 194 74 192 92 Z"/>
+  <path id="q-hd" d="M156 108 C156 92 168 82 184 82 C200 82 212 94 212 110 C212 124 204 134 192 138 C178 142 162 136 158 124 C156 118 156 114 156 108 Z"/>
+  <g id="q-sil">
+    <use href="#q-wb"/><use href="#q-wa"/><use href="#q-lb"/><use href="#q-abd"/><use href="#q-thx"/>
+    <use href="#q-lm"/><use href="#q-lf"/><use href="#q-pr"/><use href="#q-ha"/><use href="#q-hd"/>
+  </g>
+  <clipPath id="q-cwa"><use href="#q-wa"/></clipPath>
+  <clipPath id="q-cwb"><use href="#q-wb"/></clipPath>
+  <clipPath id="q-cabd"><use href="#q-abd"/></clipPath>
+  <clipPath id="q-cthx"><use href="#q-thx"/></clipPath>
+  <clipPath id="q-chd"><use href="#q-hd"/></clipPath>
+  <linearGradient id="q-pg" x1="0" y1="0" x2="1" y2="0.3">
+    <stop offset="0" stop-color="#e2541a"/><stop offset="0.55" stop-color="#ffb23a"/><stop offset="1" stop-color="#fff4c4"/>
+  </linearGradient>
+  <radialGradient id="q-glow" cx="0.45" cy="0.45" r="0.6">
+    <stop offset="0" stop-color="#fff6c8"/><stop offset="0.45" stop-color="#ffb43c"/><stop offset="1" stop-color="#e85a12"/>
+  </radialGradient>
+</defs>
+
+<g fill="#5fb3d8" stroke="#5fb3d8" stroke-width="22" stroke-linejoin="round"><use href="#q-sil"/></g>
+<g fill="#d6f3ff" stroke="#d6f3ff" stroke-width="14" stroke-linejoin="round"><use href="#q-sil" transform="translate(-3 -3)"/></g>
+<g fill="#07090f" stroke="#07090f" stroke-width="8" stroke-linejoin="round"><use href="#q-sil"/></g>
+
+<!-- wings -->
+<use href="#q-wb" fill="#a9d2e4"/>
+<g clip-path="url(#q-cwb)"><path d="M10 70 C50 76 90 86 130 100 L130 60 Z" fill="#e6f7fd"/><path d="M20 94 C60 104 92 110 130 114 L130 130 L10 130 Z" fill="#6f9cb6"/></g>
+<path d="M116 106 C90 98 60 90 32 84" fill="none" stroke="#07090f" stroke-width="4" stroke-linecap="round"/>
+<use href="#q-wa" fill="#b6dbea"/>
+<g clip-path="url(#q-cwa)">
+  <path d="M30 20 C60 34 92 56 116 84 L60 84 L30 50 Z" fill="#ecfaff"/>
+  <path d="M146 76 C140 92 132 102 122 110 L150 116 Z" fill="#76a3bc"/>
+</g>
+<path d="M128 100 C108 78 82 56 50 38" fill="none" stroke="#07090f" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M104 76 C112 68 118 62 124 58" fill="none" stroke="#07090f" stroke-width="3.5" stroke-linecap="round"/>
+
+<!-- back leg -->
+<use href="#q-lb" fill="#121828"/>
+<path d="M104 126 C96 136 88 148 82 160" fill="none" stroke="#3a4f7c" stroke-width="5" stroke-linecap="round"/>
+
+<!-- abdomen: segmented -->
+<use href="#q-abd" fill="#151b2d"/>
+<g clip-path="url(#q-cabd)">
+  <path d="M10 150 C50 152 92 136 130 116 L130 170 L10 170 Z" fill="#090c15"/>
+  <path d="M14 140 C30 124 64 110 96 106 C108 104 116 104 122 106 C96 112 64 122 40 138 C30 144 22 150 16 154 Z" fill="#2d3c60"/>
+  <path d="M96 104 C92 116 92 128 96 140" fill="none" stroke="#07090f" stroke-width="3.5"/>
+  <path d="M74 110 C70 122 70 134 74 148" fill="none" stroke="#07090f" stroke-width="3.5"/>
+  <path d="M52 118 C48 128 48 140 52 154" fill="none" stroke="#07090f" stroke-width="3.5"/>
+</g>
+<path d="M30 134 C50 120 76 112 100 108" fill="none" stroke="#7da4d8" stroke-width="3" stroke-linecap="round"/>
+
+<!-- thorax hump -->
+<use href="#q-thx" fill="#161d30"/>
+<g clip-path="url(#q-cthx)">
+  <path d="M100 122 C120 142 150 140 170 112 L170 150 L100 150 Z" fill="#090c15"/>
+  <path d="M104 114 C106 94 122 86 140 86 C152 86 160 92 164 100 C148 94 130 96 118 106 C112 112 108 118 106 126 Z" fill="#2f3f66"/>
+</g>
+<path d="M114 100 C120 92 130 87 140 86" fill="none" stroke="#8cb4e6" stroke-width="3" stroke-linecap="round"/>
+
+<!-- front legs -->
+<use href="#q-lm" fill="#131a2b"/>
+<use href="#q-lf" fill="#131a2b"/>
+<path d="M130 140 C134 152 134 164 132 176" fill="none" stroke="#3a4f7c" stroke-width="5" stroke-linecap="round"/>
+<path d="M150 134 C160 144 168 156 174 168" fill="none" stroke="#3a4f7c" stroke-width="5" stroke-linecap="round"/>
+
+<!-- glowing proboscis -->
+<use href="#q-pr" fill="url(#q-pg)"/>
+<path d="M196 128 C220 136 240 146 258 156" fill="none" stroke="#fff6d0" stroke-width="2.5" stroke-linecap="round"/>
+<use href="#q-pr" fill="none" stroke="#07090f" stroke-width="3.5"/>
+
+<!-- horn -->
+<use href="#q-ha" fill="#d9dfe8"/>
+<path d="M184 88 C186 72 194 58 204 46" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+<use href="#q-ha" fill="none" stroke="#07090f" stroke-width="4"/>
+
+<!-- mask -->
+<use href="#q-hd" fill="#d8dee7"/>
+<g clip-path="url(#q-chd)">
+  <path d="M150 124 C170 140 196 142 216 118 L216 150 L150 150 Z" fill="#8b95a9"/>
+  <path d="M154 104 C158 90 170 84 186 84 C196 84 204 88 208 94 C194 90 178 94 168 102 C162 106 160 112 158 118 Z" fill="#ffffff"/>
+</g>
+<use href="#q-hd" fill="none" stroke="#07090f" stroke-width="4.5"/>
+<path d="M182 93 L208 104 C210 116 204 126 194 126 C186 125 180 114 182 93 Z" fill="#07090f"/>
+<path d="M188 102 L203 108 C204 115 200 120 194 120 C189 119 187 112 188 102 Z" fill="url(#q-glow)"/>
+<path d="M164 98 L172 101 C172 111 170 119 166 121 C162 118 161 106 164 98 Z" fill="#07090f"/>
+</g>
+</svg>

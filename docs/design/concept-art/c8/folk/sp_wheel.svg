@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15.7 -15.7 244 244" width="244" height="244"><g transform="scale(0.8306)">
+<defs>
+  <g id="sw-knob"><path d="M-9 -96 L9 -96 L9 -108 C20 -110 24 -124 16 -131 C10 -137 -10 -137 -16 -131 C-24 -124 -20 -110 -9 -108 Z"/></g>
+  <path id="sw-spoke" d="M-9 -30 L9 -30 L15 -80 L-15 -80 Z"/>
+  <g id="sw-knobs"><use href="#sw-knob"/><use href="#sw-knob" transform="rotate(45)"/><use href="#sw-knob" transform="rotate(90)"/><use href="#sw-knob" transform="rotate(135)"/><use href="#sw-knob" transform="rotate(180)"/><use href="#sw-knob" transform="rotate(225)"/><use href="#sw-knob" transform="rotate(270)"/><use href="#sw-knob" transform="rotate(315)"/></g>
+  <g id="sw-spokes"><use href="#sw-spoke"/><use href="#sw-spoke" transform="rotate(45)"/><use href="#sw-spoke" transform="rotate(90)"/><use href="#sw-spoke" transform="rotate(135)"/><use href="#sw-spoke" transform="rotate(180)"/><use href="#sw-spoke" transform="rotate(225)"/><use href="#sw-spoke" transform="rotate(270)"/><use href="#sw-spoke" transform="rotate(315)"/></g>
+  <path id="sw-rim" d="M0 -102 A102 102 0 1 1 -0.1 -102 Z M0 -76 A76 76 0 1 0 0.1 -76 Z" fill-rule="evenodd"/>
+  <clipPath id="sw-cRim"><path d="M0 -102 A102 102 0 1 1 -0.1 -102 Z M0 -76 A76 76 0 1 0 0.1 -76 Z" clip-rule="evenodd"/></clipPath>
+  <clipPath id="sw-cSpokes"><use href="#sw-spokes"/></clipPath>
+  <clipPath id="sw-cKnobs"><use href="#sw-knobs"/></clipPath>
+</defs>
+<g transform="translate(128 128) rotate(22.5)">
+  <!-- outline -->
+  <g fill="#1b2044" stroke="#1b2044" stroke-width="16" stroke-linejoin="round">
+    <use href="#sw-knobs"/><use href="#sw-rim"/><use href="#sw-spokes"/><circle r="36"/>
+  </g>
+  <!-- knob handles: yellow, cel shadow toward bottom-right (world) -->
+  <use href="#sw-knobs" fill="#f5c02e"/>
+  <g clip-path="url(#sw-cKnobs)" transform="rotate(-22.5)"><path d="M-160 40 L160 -60 L160 160 L-160 160 Z" fill="#c98a14"/></g>
+  <use href="#sw-knobs" fill="none" stroke="#1b2044" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- spokes -->
+  <use href="#sw-spokes" fill="#f5c02e"/>
+  <g clip-path="url(#sw-cSpokes)" transform="rotate(-22.5)"><path d="M-160 40 L160 -60 L160 160 L-160 160 Z" fill="#c98a14"/></g>
+  <use href="#sw-spokes" fill="none" stroke="#1b2044" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- rim: vermilion, cel shadow lower-right, dancheong diamonds -->
+  <use href="#sw-rim" fill="#e8492f"/>
+  <g clip-path="url(#sw-cRim)" transform="rotate(-22.5)">
+    <path d="M-160 40 L160 -60 L160 160 L-160 160 Z" fill="#a82e22"/>
+    <path d="M-104 -10 C-100 -56 -60 -96 -10 -102 L-10 -90 C-54 -84 -86 -52 -92 -10 Z" fill="#ff9a70"/>
+  </g>
+  <g fill="#f6f1e4" stroke="#1b2044" stroke-width="3">
+    <path d="M0 -98 L7 -89 L0 -80 L-7 -89 Z" transform="rotate(22.5)"/><path d="M0 -98 L7 -89 L0 -80 L-7 -89 Z" transform="rotate(67.5)"/><path d="M0 -98 L7 -89 L0 -80 L-7 -89 Z" transform="rotate(112.5)"/><path d="M0 -98 L7 -89 L0 -80 L-7 -89 Z" transform="rotate(157.5)"/>
+    <path d="M0 -98 L7 -89 L0 -80 L-7 -89 Z" transform="rotate(202.5)"/><path d="M0 -98 L7 -89 L0 -80 L-7 -89 Z" transform="rotate(247.5)"/><path d="M0 -98 L7 -89 L0 -80 L-7 -89 Z" transform="rotate(292.5)"/><path d="M0 -98 L7 -89 L0 -80 L-7 -89 Z" transform="rotate(337.5)"/>
+  </g>
+  <use href="#sw-rim" fill="none" stroke="#1b2044" stroke-width="6"/>
+  <!-- hub: teal, lotus -->
+  <circle r="36" fill="#1f9a8c"/>
+  <g transform="rotate(-22.5)"><path d="M-36 0 A36 36 0 0 1 26 -25 L0 0 Z" fill="#5fd0bf"/><path d="M36 4 A36 36 0 0 1 -20 30 L0 0 Z" fill="#126a63"/></g>
+  <circle r="36" fill="none" stroke="#1b2044" stroke-width="6"/>
+  <g fill="#f6f1e4" stroke="#1b2044" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M0 0 C-8 -10 -8 -20 0 -27 C8 -20 8 -10 0 0 Z"/><path d="M0 0 C-8 -10 -8 -20 0 -27 C8 -20 8 -10 0 0 Z" transform="rotate(90)"/><path d="M0 0 C-8 -10 -8 -20 0 -27 C8 -20 8 -10 0 0 Z" transform="rotate(180)"/><path d="M0 0 C-8 -10 -8 -20 0 -27 C8 -20 8 -10 0 0 Z" transform="rotate(270)"/>
+  </g>
+  <circle r="9" fill="#e8492f" stroke="#1b2044" stroke-width="4"/>
+</g>
+</g></svg>

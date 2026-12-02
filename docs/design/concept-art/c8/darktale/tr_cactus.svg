@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 187" width="256" height="187">
+<g transform="translate(20.233 -18.841) scale(0.851)">
+<defs>
+<filter id="tc-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="4.5"/></filter>
+<path id="tc-thorn" d="M-10 2 L10 2 L2 -28 Z"/>
+<path id="tc-leaf" d="M0 0 C10 -16 32 -16 44 0 C32 14 10 14 0 0 Z"/>
+<path id="tc-vA" d="M36 130 C36 84 110 62 172 72 C226 82 240 128 206 158"/>
+<path id="tc-vB" d="M62 176 C28 152 46 100 108 94 C168 88 222 104 226 150"/>
+<path id="tc-vC" d="M208 158 C176 190 92 198 60 174 C40 156 66 124 106 132 C146 140 172 164 148 190"/>
+<g id="tc-thorns">
+<use href="#tc-thorn" transform="translate(40 100) rotate(-62)"/>
+<use href="#tc-thorn" transform="translate(76 76) rotate(-30)"/>
+<use href="#tc-thorn" transform="translate(128 66) rotate(-4)"/>
+<use href="#tc-thorn" transform="translate(178 72) rotate(26)"/>
+<use href="#tc-thorn" transform="translate(222 102) rotate(64)"/>
+<use href="#tc-thorn" transform="translate(234 140) rotate(96)"/>
+<use href="#tc-thorn" transform="translate(212 170) rotate(130)"/>
+<use href="#tc-thorn" transform="translate(166 196) rotate(160)"/>
+<use href="#tc-thorn" transform="translate(110 200) rotate(194)"/>
+<use href="#tc-thorn" transform="translate(64 186) rotate(226)"/>
+<use href="#tc-thorn" transform="translate(32 150) rotate(254)"/>
+<use href="#tc-thorn" transform="translate(140 108) rotate(-20)"/>
+<use href="#tc-thorn" transform="translate(96 150) rotate(200)"/>
+</g>
+</defs>
+<g filter="url(#tc-rough)" stroke-linejoin="round" stroke-linecap="round">
+<!-- outline pass -->
+<g fill="#1f140d" stroke="#1f140d" stroke-width="12"><use href="#tc-thorns"/><use href="#tc-leaf" transform="translate(30 92) rotate(-150)"/><use href="#tc-leaf" transform="translate(206 176) rotate(30)"/><use href="#tc-leaf" transform="translate(190 76) rotate(-60)"/></g>
+<g fill="none" stroke="#1f140d" stroke-width="40"><use href="#tc-vA"/><use href="#tc-vB"/><use href="#tc-vC"/></g>
+<!-- thorns -->
+<g fill="#e6d4ac" stroke="#1f140d" stroke-width="4"><use href="#tc-thorns"/></g>
+<!-- leaves -->
+<g stroke="#1f140d" stroke-width="5">
+<use href="#tc-leaf" transform="translate(30 92) rotate(-150)" fill="#a8c060"/>
+<use href="#tc-leaf" transform="translate(206 176) rotate(30)" fill="#7e9a40"/>
+<use href="#tc-leaf" transform="translate(190 76) rotate(-60)" fill="#a8c060"/>
+</g>
+<!-- vine A (back) -->
+<use href="#tc-vA" fill="none" stroke="#4a5e26" stroke-width="24"/>
+<use href="#tc-vA" transform="translate(-2.5 -3)" fill="none" stroke="#6f8a3a" stroke-width="15"/>
+<use href="#tc-vA" transform="translate(-5 -6)" fill="none" stroke="#a8b860" stroke-width="5"/>
+<!-- vine B -->
+<use href="#tc-vB" fill="none" stroke="#1f140d" stroke-width="34"/>
+<use href="#tc-vB" fill="none" stroke="#4a5e26" stroke-width="24"/>
+<use href="#tc-vB" transform="translate(-2.5 -3)" fill="none" stroke="#6f8a3a" stroke-width="15"/>
+<use href="#tc-vB" transform="translate(-5 -6)" fill="none" stroke="#a8b860" stroke-width="5"/>
+<!-- vine C (front) -->
+<use href="#tc-vC" fill="none" stroke="#1f140d" stroke-width="34"/>
+<use href="#tc-vC" fill="none" stroke="#4a5e26" stroke-width="24"/>
+<use href="#tc-vC" transform="translate(-2.5 -3)" fill="none" stroke="#6f8a3a" stroke-width="15"/>
+<use href="#tc-vC" transform="translate(-5 -6)" fill="none" stroke="#a8b860" stroke-width="5"/>
+<!-- hatching on undersides -->
+<path d="M90 184 L96 192 M104 188 L110 196 M150 186 L156 194 M190 168 L196 176 M216 146 L224 150 M52 160 L44 166" stroke="#1f140d" stroke-width="4"/>
+<!-- red thorn buds -->
+<g stroke="#1f140d" stroke-width="4"><circle cx="118" cy="126" r="9" fill="#a8332c"/><circle cx="182" cy="122" r="8" fill="#a8332c"/></g>
+<circle cx="115" cy="123" r="3" fill="#e87060"/><circle cx="179" cy="119" r="3" fill="#e87060"/>
+</g>
+</g>
+</svg>

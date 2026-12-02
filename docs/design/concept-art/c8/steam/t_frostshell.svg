@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 229" width="256" height="229">
+<g transform="translate(2.17 -35.16) scale(1.0158)">
+<defs>
+  <path id="fr-pl" d="M34 210 L68 194 L188 194 L222 210 L222 226 L188 244 L68 244 L34 226 Z"/>
+  <path id="fr-box" d="M96 172 L108 156 L206 156 L194 172 L194 210 L96 210 Z"/>
+  <g id="fr-barrel-l">
+    <path d="M-50 -42 L42 -36 L42 36 L-50 42 Z"/>
+    <circle cx="-50" cy="0" r="42"/>
+    <rect x="38" y="-48" width="26" height="96" rx="6"/>
+  </g>
+  <path id="fr-tank" d="M20 70 C20 58 88 58 88 70 L88 186 C88 198 20 198 20 186 Z"/>
+  <path id="fr-cap1" d="M14 64 C14 50 94 50 94 64 L94 76 C94 90 14 90 14 76 Z"/>
+  <path id="fr-cap2" d="M14 178 C14 166 94 166 94 178 L94 190 C94 204 14 204 14 190 Z"/>
+  <path id="fr-pipe" d="M88 136 L112 136 Q126 136 126 150 L126 172 L110 172 L110 152 L88 152 Z"/>
+  <g id="fr-all"><use href="#fr-pl"/><use href="#fr-box"/><use href="#fr-barrel-l" transform="translate(152 132) rotate(-52)"/><use href="#fr-tank"/><use href="#fr-cap1"/><use href="#fr-cap2"/><use href="#fr-pipe"/></g>
+  <clipPath id="fr-cPl"><use href="#fr-pl"/></clipPath>
+  <clipPath id="fr-cBox"><use href="#fr-box"/></clipPath>
+  <clipPath id="fr-cTube"><path d="M-50 -42 L42 -36 L42 36 L-50 42 Z"/><circle cx="-50" cy="0" r="42"/></clipPath>
+  <clipPath id="fr-cLip"><rect x="38" y="-48" width="26" height="96" rx="6"/></clipPath>
+  <clipPath id="fr-cTank"><use href="#fr-tank"/></clipPath>
+  <clipPath id="fr-cCap1"><use href="#fr-cap1"/></clipPath>
+  <clipPath id="fr-cCap2"><use href="#fr-cap2"/></clipPath>
+  <linearGradient id="fr-liq" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#e8fdff"/>
+    <stop offset="0.35" stop-color="#9ef0ff"/>
+    <stop offset="0.8" stop-color="#3fc3e6"/>
+    <stop offset="1" stop-color="#1d7fa6"/>
+  </linearGradient>
+  <radialGradient id="fr-halo" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#c9f7ff" stop-opacity="0.8"/>
+    <stop offset="1" stop-color="#7fe3ff" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<use href="#fr-all" fill="#24160d" stroke="#24160d" stroke-width="18" stroke-linejoin="round"/>
+<use href="#fr-pl" fill="#5a606c"/>
+<g clip-path="url(#fr-cPl)">
+  <polygon points="26,186 232,186 222,210 188,226 68,226 34,210" fill="#8a919e"/>
+  <polygon points="34,210 68,226 68,260 26,260" fill="#737a87"/>
+  <polygon points="188,226 222,210 232,210 232,260 188,260" fill="#3a3f49"/>
+  <path d="M40 208 Q52 200 70 202 Q84 196 98 200 L96 206 Q80 204 70 208 Q54 206 44 212 Z" fill="#f2fdff"/>
+  <path d="M68 226 L188 226" stroke="#c3cad4" stroke-width="3"/>
+  <circle cx="128" cy="237" r="5" fill="#d39b3c"/><circle cx="170" cy="236" r="5" fill="#a86e26"/>
+</g>
+<use href="#fr-pl" fill="none" stroke="#24160d" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M34 210 L68 226 L188 226 L222 210 M68 226 L68 244 M188 226 L188 244" fill="none" stroke="#24160d" stroke-width="3.5"/>
+<use href="#fr-box" fill="#d39b3c"/>
+<g clip-path="url(#fr-cBox)">
+  <polygon points="96,172 108,156 206,156 194,172" fill="#f2cf78"/>
+  <polygon points="194,172 206,156 216,156 216,212 194,212" fill="#6e4416"/>
+  <rect x="86" y="198" width="120" height="14" fill="#a86e26"/>
+  <g fill="#6e4416"><circle cx="110" cy="188" r="4"/><circle cx="148" cy="188" r="4"/><circle cx="182" cy="188" r="4"/></g>
+</g>
+<use href="#fr-box" fill="none" stroke="#24160d" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M96 172 L194 172 L206 156 M194 172 L194 210" fill="none" stroke="#24160d" stroke-width="3.5"/>
+<g transform="translate(152 132) rotate(-52)">
+  <g clip-path="url(#fr-cTube)">
+    <rect x="-100" y="-50" width="150" height="100" fill="#5a606c"/>
+    <rect x="-100" y="-50" width="150" height="40" fill="#8a919e"/>
+    <rect x="-100" y="-34" width="150" height="12" fill="#c3cad4"/>
+    <rect x="-100" y="-29" width="150" height="4" fill="#eef1f5"/>
+    <rect x="-100" y="16" width="150" height="34" fill="#3a3f49"/>
+    <rect x="-100" y="26" width="150" height="5" fill="#737a87"/>
+    <rect x="-14" y="-50" width="14" height="100" fill="#d39b3c"/>
+    <rect x="-14" y="-50" width="14" height="34" fill="#f2cf78"/>
+    <rect x="-14" y="16" width="14" height="34" fill="#6e4416"/>
+    <path d="M10 -40 Q22 -46 34 -38 L34 -30 Q22 -36 10 -32 Z" fill="#f2fdff"/>
+  </g>
+  <path d="M-50 -42 L42 -36 L42 36 L-50 42" fill="none" stroke="#24160d" stroke-width="4.5"/>
+  <path d="M-14 -44 L-14 44 M0 -43 L0 43" stroke="#24160d" stroke-width="3.5"/>
+  <rect x="38" y="-48" width="26" height="96" rx="6" fill="#d39b3c"/>
+  <g clip-path="url(#fr-cLip)">
+    <rect x="36" y="-50" width="30" height="30" fill="#f2cf78"/>
+    <rect x="36" y="18" width="30" height="32" fill="#6e4416"/>
+  </g>
+  <rect x="38" y="-48" width="26" height="96" rx="6" fill="none" stroke="#24160d" stroke-width="4.5"/>
+  <ellipse cx="64" cy="0" rx="9" ry="36" fill="#24160d"/>
+  <ellipse cx="65" cy="0" rx="6" ry="28" fill="#7fe3ff"/>
+  <ellipse cx="66" cy="-4" rx="3" ry="16" fill="#e8fdff"/>
+  <path d="M34 -50 Q40 -62 52 -58 Q60 -66 68 -56 Q74 -50 68 -44 L36 -44 Z" fill="#f2fdff" stroke="#24160d" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<g fill="#c9f7ff" stroke="#24160d" stroke-width="3.5" stroke-linejoin="round">
+  <path d="M204 126 L212 124 L208 144 Z"/>
+  <path d="M212 120 L222 116 L218 140 Z"/>
+  <path d="M222 112 L230 106 L228 124 Z"/>
+</g>
+<circle cx="214" cy="80" r="30" fill="url(#fr-halo)"/>
+<use href="#fr-pipe" fill="#b85f32" stroke="#24160d" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M90 140 L112 140 Q121 140 121 150 L121 170" fill="none" stroke="#ffc28e" stroke-width="3.5"/>
+<use href="#fr-tank" fill="url(#fr-liq)"/>
+<g clip-path="url(#fr-cTank)">
+  <rect x="20" y="60" width="70" height="24" fill="#d9f6ff"/>
+  <g fill="#ffffff"><circle cx="44" cy="164" r="5"/><circle cx="56" cy="140" r="3.5"/><circle cx="40" cy="118" r="4"/><circle cx="60" cy="104" r="3"/></g>
+  <rect x="26" y="84" width="8" height="96" fill="#ffffff" opacity="0.85"/>
+  <path d="M20 96 Q34 88 44 100 Q30 104 20 112 Z" fill="#ffffff"/>
+  <rect x="74" y="60" width="16" height="130" fill="#1d7fa6" opacity="0.6"/>
+</g>
+<use href="#fr-tank" fill="none" stroke="#24160d" stroke-width="4.5"/>
+<path d="M20 128 L88 128" stroke="#24160d" stroke-width="9"/>
+<path d="M20 128 L88 128" stroke="#d39b3c" stroke-width="4"/>
+<use href="#fr-cap1" fill="#d39b3c"/>
+<g clip-path="url(#fr-cCap1)"><ellipse cx="54" cy="62" rx="40" ry="12" fill="#f2cf78"/><ellipse cx="50" cy="60" rx="26" ry="6" fill="#fff3c4"/><rect x="76" y="50" width="20" height="44" fill="#6e4416"/><path d="M40 52 Q54 46 70 52 Q60 56 48 56 Z" fill="#f2fdff"/></g>
+<use href="#fr-cap1" fill="none" stroke="#24160d" stroke-width="4.5"/>
+<use href="#fr-cap2" fill="#d39b3c"/>
+<g clip-path="url(#fr-cCap2)"><rect x="12" y="164" width="22" height="44" fill="#f2cf78"/><rect x="76" y="164" width="20" height="44" fill="#6e4416"/></g>
+<use href="#fr-cap2" fill="none" stroke="#24160d" stroke-width="4.5"/>
+<path d="M14 178 C14 190 94 190 94 178" fill="none" stroke="#24160d" stroke-width="3.5"/>
+</g>
+</svg>

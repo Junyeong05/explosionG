@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 217 256" width="217" height="256">
+<g transform="translate(-20.32 -3.98) scale(0.9758)">
+<defs>
+  <path id="dr-pl" d="M48 214 L78 198 L178 198 L208 214 L208 232 L178 250 L78 250 L48 232 Z"/>
+  <path id="dr-ped" d="M100 150 L156 150 L162 206 L94 206 Z"/>
+  <circle id="dr-hub" cx="128" cy="150" r="30"/>
+  <ellipse id="dr-dish" cx="132" cy="102" rx="106" ry="66" transform="rotate(-35 132 102)"/>
+  <g id="dr-all"><use href="#dr-pl"/><use href="#dr-ped"/><use href="#dr-hub"/><use href="#dr-dish"/></g>
+  <clipPath id="dr-cPl"><use href="#dr-pl"/></clipPath>
+  <clipPath id="dr-cPed"><use href="#dr-ped"/></clipPath>
+  <clipPath id="dr-cHub"><use href="#dr-hub"/></clipPath>
+  <clipPath id="dr-cDish"><use href="#dr-dish"/></clipPath>
+  <radialGradient id="dr-fire" cx="0.42" cy="0.4" r="0.62">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset="0.3" stop-color="#fff0b0"/>
+    <stop offset="0.7" stop-color="#ff8a3a"/>
+    <stop offset="1" stop-color="#c7361a"/>
+  </radialGradient>
+  <radialGradient id="dr-halo" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#ffd27a" stop-opacity="0.9"/>
+    <stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="dr-spill" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#ffb27a" stop-opacity="0.8"/>
+    <stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<use href="#dr-all" fill="#24160d" stroke="#24160d" stroke-width="18" stroke-linejoin="round"/>
+<use href="#dr-pl" fill="#5a606c"/>
+<g clip-path="url(#dr-cPl)">
+  <polygon points="40,190 216,190 208,214 178,230 78,230 48,214" fill="#8a919e"/>
+  <polygon points="56,210 82,198 116,198 92,212" fill="#b4bbc6"/>
+  <polygon points="48,214 78,230 78,260 40,260" fill="#737a87"/>
+  <polygon points="178,230 208,214 216,214 216,260 178,260" fill="#3a3f49"/>
+  <path d="M78 230 L178 230" stroke="#c3cad4" stroke-width="3"/>
+  <circle cx="94" cy="241" r="5" fill="#d39b3c"/><circle cx="128" cy="242" r="5" fill="#d39b3c"/><circle cx="162" cy="241" r="5" fill="#a86e26"/>
+</g>
+<use href="#dr-pl" fill="none" stroke="#24160d" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M48 214 L78 230 L178 230 L208 214 M78 230 L78 250 M178 230 L178 250" fill="none" stroke="#24160d" stroke-width="3.5"/>
+<use href="#dr-ped" fill="#d39b3c"/>
+<g clip-path="url(#dr-cPed)"><rect x="90" y="146" width="20" height="64" fill="#f2cf78"/><rect x="140" y="146" width="24" height="64" fill="#6e4416"/><path d="M96 186 L160 186" stroke="#6e4416" stroke-width="4"/></g>
+<use href="#dr-ped" fill="none" stroke="#24160d" stroke-width="4.5" stroke-linejoin="round"/>
+<use href="#dr-hub" fill="#b85f32"/>
+<g clip-path="url(#dr-cHub)"><circle cx="120" cy="142" r="24" fill="#e08a54"/><circle cx="116" cy="138" r="12" fill="#ffc28e"/><path d="M150 140 A30 30 0 0 1 130 180 L170 190 Z" fill="#7a3a1e"/></g>
+<use href="#dr-hub" fill="none" stroke="#24160d" stroke-width="4.5"/>
+<use href="#dr-dish" fill="#d39b3c"/>
+<g clip-path="url(#dr-cDish)">
+  <g transform="rotate(-35 132 102)">
+    <ellipse cx="132" cy="102" rx="106" ry="66" fill="#a86e26"/>
+    <ellipse cx="128" cy="98" rx="104" ry="63" fill="#f2cf78"/>
+    <path d="M30 96 C34 62 80 38 132 36" fill="none" stroke="#fff3c4" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="134" cy="104" rx="92" ry="54" fill="#3a3f49"/>
+    <ellipse cx="140" cy="108" rx="82" ry="46" fill="#5a606c"/>
+    <ellipse cx="148" cy="112" rx="66" ry="36" fill="#8a919e"/>
+    <ellipse cx="156" cy="114" rx="46" ry="24" fill="#b4bbc6"/>
+    <ellipse cx="162" cy="114" rx="22" ry="11" fill="#e2e7ee"/>
+    <g stroke="#3a3f49" stroke-width="3">
+      <path d="M140 108 L48 108"/><path d="M140 108 L226 108"/><path d="M140 108 L100 58"/><path d="M140 108 L182 58"/><path d="M140 108 L102 156"/><path d="M140 108 L182 156"/>
+    </g>
+    <circle cx="140" cy="108" r="11" fill="#6e4416"/><circle cx="138" cy="106" r="5" fill="#d39b3c"/>
+    <g fill="#6e4416"><circle cx="40" cy="104" r="4"/><circle cx="70" cy="56" r="4"/><circle cx="132" cy="40" r="4"/><circle cx="198" cy="56" r="4"/><circle cx="230" cy="102" r="4"/><circle cx="196" cy="152" r="4"/><circle cx="130" cy="166" r="4"/><circle cx="66" cy="150" r="4"/></g>
+  </g>
+  <ellipse cx="170" cy="86" rx="62" ry="46" fill="url(#dr-spill)"/>
+</g>
+<use href="#dr-dish" fill="none" stroke="#24160d" stroke-width="4.5"/>
+<g stroke-linecap="round">
+  <path d="M164 146 L184 70 M54 126 L184 70 M184 36 L184 70" stroke="#24160d" stroke-width="12"/>
+  <path d="M164 146 L184 70 M54 126 L184 70 M184 36 L184 70" stroke="#d39b3c" stroke-width="6"/>
+  <path d="M60 122 L176 72" stroke="#fff3c4" stroke-width="2.5"/>
+</g>
+<circle cx="184" cy="68" r="40" fill="url(#dr-halo)"/>
+<path d="M184 46 L200 68 L184 90 L168 68 Z" fill="url(#dr-fire)" stroke="#24160d" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M178 60 L184 52" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+<g stroke-linecap="round"><path d="M206 52 L222 40" stroke="#c7361a" stroke-width="9"/><path d="M206 52 L222 40" stroke="#fff0b0" stroke-width="4"/></g>
+</g>
+</svg>

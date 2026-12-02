@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 184" width="256" height="184">
+<g transform="translate(8.61 8.70) scale(0.9255)">
+<defs>
+  <filter id="halo" x="-30%" y="-30%" width="160%" height="160%"><feMorphology operator="dilate" radius="2"/><feGaussianBlur stdDeviation="5"/></filter>
+  <radialGradient id="eyeg"><stop offset="0" stop-color="#fff7d6"/><stop offset="0.3" stop-color="#ffc53d" stop-opacity="0.9"/><stop offset="1" stop-color="#ff8a1e" stop-opacity="0"/></radialGradient>
+  <path id="far" d="M170 108 C180 82 186 58 182 36 L190 4 L202 32 L220 12 L218 44 L240 36 L226 62 L236 76 C214 80 196 96 186 114 Z"/><path id="near" d="M146 118 C150 90 142 64 126 42 L110 2 L100 34 L76 8 L74 40 L48 22 L54 52 L26 46 L44 70 L22 82 C50 90 78 104 94 128 Z"/><path id="bd" d="M54 144 C70 122 104 112 140 110 C160 108 172 92 192 84 C208 78 226 82 236 92 L256 120 C246 124 236 126 226 126 C222 132 216 136 210 138 L216 150 L202 146 L204 158 L190 150 L186 160 L176 154 C150 162 114 166 86 164 C70 162 60 154 54 144 Z"/><path id="tl" d="M74 134 L10 112 L20 134 L2 146 L20 156 L10 178 L78 160 Z"/>
+  <clipPath id="c_far"><use href="#far"/></clipPath><clipPath id="cr_far"><use href="#far" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_near"><use href="#near"/></clipPath><clipPath id="cr_near"><use href="#near" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_bd"><use href="#bd"/></clipPath><clipPath id="cr_bd"><use href="#bd" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_tl"><use href="#tl"/></clipPath><clipPath id="cr_tl"><use href="#tl" transform="translate(-8.0 -10)"/></clipPath>
+</defs>
+<g filter="url(#halo)" opacity="0.5" fill="#8fb0ff"><use href="#far"/><use href="#tl"/><use href="#bd"/><use href="#near"/></g>
+<g fill="#131826" stroke="#131826" stroke-width="6" stroke-linejoin="round"><use href="#far"/><use href="#tl"/><use href="#bd"/><use href="#near"/></g>
+
+<g clip-path="url(#c_far)">
+  <use href="#far" fill="#46587c"/>
+  <use href="#far" fill="#8a9fc2" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_far)"><use href="#far" fill="#566a91" transform="translate(5.6 7)"/></g>
+</g>
+<g stroke="#131826" stroke-width="3" stroke-linecap="round"><path d="M196 36 L192 62"/><path d="M216 46 L204 70"/></g>
+<g clip-path="url(#c_tl)">
+  <use href="#tl" fill="#6f83a8"/>
+  <use href="#tl" fill="#f4f7fc" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_tl)"><use href="#tl" fill="#a9b9d4" transform="translate(5.6 7)"/></g>
+</g>
+<path d="M74 144 L18 134 M76 152 L20 156" stroke="#131826" stroke-width="3.5" stroke-linecap="round"/>
+<g clip-path="url(#c_bd)">
+  <use href="#bd" fill="#6f83a8"/>
+  <use href="#bd" fill="#f4f7fc" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_bd)"><use href="#bd" fill="#a9b9d4" transform="translate(5.6 7)"/></g>
+</g>
+<path d="M226 104 C236 104 246 110 256 120 C246 120 236 118 228 116 Z" fill="#f4f7fc"/>
+<path d="M226 117 L246 120" stroke="#131826" stroke-width="3" stroke-linecap="round"/>
+<g clip-path="url(#c_near)">
+  <use href="#near" fill="#6f83a8"/>
+  <use href="#near" fill="#f4f7fc" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_near)"><use href="#near" fill="#a9b9d4" transform="translate(5.6 7)"/></g>
+</g>
+<g stroke="#131826" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M100 36 L114 64"/><path d="M74 42 L96 76"/><path d="M54 54 L82 88"/><path d="M44 72 L70 100"/></g>
+<circle cx="208" cy="100" r="21.0" fill="url(#eyeg)"/><circle cx="208" cy="100" r="9.5" fill="#131826"/><circle cx="208" cy="100" r="7" fill="#ffcf4a"/><circle cx="206.6" cy="98.6" r="3.9" fill="#fffbe8"/>
+
+</g>
+</svg>

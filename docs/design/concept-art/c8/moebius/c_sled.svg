@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 198" width="256" height="198">
+<g transform="translate(-12.84 -7.329) scale(0.933)">
+<defs>
+<pattern id="sd-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 L0 7" stroke="#2b2236" stroke-width="2.19"/></pattern>
+<path id="sd-ring" fill-rule="evenodd" d="M62 24 C81 24 94 50 94 84 C94 118 81 144 62 144 C43 144 30 118 30 84 C30 50 43 24 62 24 Z M62 42 C52 42 46 60 46 84 C46 108 52 126 62 126 C72 126 78 108 78 84 C78 60 72 42 62 42 Z"/>
+<path id="sd-pylon" d="M48 122 L78 122 L88 152 L40 152 Z"/>
+<path id="sd-hull" d="M36 136 C36 124 44 118 56 118 L184 110 C204 110 222 120 236 136 L240 150 L224 176 L60 180 C46 180 36 170 36 156 Z"/>
+<path id="sd-ram" d="M212 122 L266 160 L234 192 L204 174 Z"/>
+<path id="sd-c1" d="M232 130 L242 98 L256 136 Z"/>
+<path id="sd-c2" d="M252 146 L270 126 L272 156 Z"/>
+<path id="sd-ski" d="M44 188 L228 188 C240 188 248 196 242 204 L54 204 C44 204 38 192 44 188 Z"/>
+<path id="sd-can" d="M112 118 C114 92 132 78 152 80 C170 82 180 98 180 116 Z"/>
+<g id="sd-sil"><use href="#sd-ring"/><use href="#sd-pylon"/><use href="#sd-hull"/><use href="#sd-ram"/><use href="#sd-c1"/><use href="#sd-c2"/><use href="#sd-ski"/><use href="#sd-can"/><ellipse cx="62" cy="84" rx="20" ry="44"/></g>
+<clipPath id="sd-cRing"><use href="#sd-ring"/></clipPath>
+<clipPath id="sd-cHull"><use href="#sd-hull"/></clipPath>
+<clipPath id="sd-cSki"><use href="#sd-ski"/></clipPath>
+<clipPath id="sd-cCan"><use href="#sd-can"/></clipPath>
+<clipPath id="sd-cPyl"><use href="#sd-pylon"/></clipPath>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<use href="#sd-sil" fill="#2b2236" stroke="#2b2236" stroke-width="15.95"/>
+<!-- ski -->
+<use href="#sd-ski" fill="#aaa4c6"/>
+<g clip-path="url(#sd-cSki)"><rect x="36" y="197" width="214" height="10" fill="#857fa6"/><rect x="36" y="197" width="214" height="10" fill="url(#sd-h)"/></g>
+<use href="#sd-ski" fill="none" stroke="#2b2236" stroke-width="4.99"/>
+<path d="M90 180 L90 188 M180 178 L180 188" stroke="#2b2236" stroke-width="7.98"/>
+<!-- fan -->
+<ellipse cx="62" cy="84" rx="18" ry="42" fill="#3e3456"/>
+<path d="M62 84 L50 48 C57 44 66 46 69 53 Z M62 84 L74 120 C67 124 58 122 55 115 Z M62 84 L46 96 C42 89 44 79 49 77 Z M62 84 L78 72 C82 79 80 89 75 91 Z" fill="#dcd7ef" stroke="#2b2236" stroke-width="2.99"/>
+<path d="M62 42 L62 126 M44 84 L80 84" stroke="#2b2236" stroke-width="3.99"/>
+<circle cx="62" cy="84" r="8" fill="#e8475a" stroke="#2b2236" stroke-width="3.99"/>
+<use href="#sd-pylon" fill="#aaa4c6"/>
+<g clip-path="url(#sd-cPyl)"><path d="M64 120 L92 120 L92 156 L70 156 Z" fill="#857fa6"/><path d="M64 120 L92 120 L92 156 L70 156 Z" fill="url(#sd-h)"/></g>
+<use href="#sd-pylon" fill="none" stroke="#2b2236" stroke-width="4.99"/>
+<use href="#sd-ring" fill="#f2d4a0"/>
+<g clip-path="url(#sd-cRing)">
+<path d="M72 20 L100 20 L100 150 L44 150 C70 132 86 112 86 84 C86 58 80 36 72 20 Z" fill="#d4a271"/><path d="M72 20 L100 20 L100 150 L44 150 C70 132 86 112 86 84 C86 58 80 36 72 20 Z" fill="url(#sd-h)"/>
+<path d="M26 104 C24 64 38 26 62 22 L62 32 C46 36 36 64 36 104 Z" fill="#fff0d0"/>
+</g>
+<use href="#sd-ring" fill="none" stroke="#2b2236" stroke-width="4.99"/>
+<g fill="#2b2236"><circle cx="40" cy="70" r="2.4"/><circle cx="44" cy="112" r="2.4"/><circle cx="56" cy="36" r="2.4"/></g>
+<!-- hull -->
+<use href="#sd-hull" fill="#8cc4e6"/>
+<g clip-path="url(#sd-cHull)">
+<path d="M30 154 L250 142 L250 190 L30 190 Z" fill="#5f90c2"/><path d="M30 154 L250 142 L250 190 L30 190 Z" fill="url(#sd-h)"/>
+<path d="M30 112 L184 104 C206 104 226 114 242 132 L232 136 C220 124 204 120 184 120 L56 128 L30 130 Z" fill="#d4eefc"/>
+<path d="M50 142 L196 136 L226 152" fill="none" stroke="#e8475a" stroke-width="7.98"/>
+<path d="M50 142 L196 136 L226 152" fill="none" stroke="#2b2236" stroke-width="1.99" stroke-dasharray="0.1 10"/>
+</g>
+<use href="#sd-hull" fill="none" stroke="#2b2236" stroke-width="4.99"/>
+<path d="M104 120 L108 178 M200 114 L196 176" stroke="#2b2236" stroke-width="2.99"/>
+<g fill="#2b2236"><circle cx="88" cy="128" r="2.4"/><circle cx="96" cy="128" r="2.4"/></g>
+<!-- canopy -->
+<use href="#sd-can" fill="#5fb8b0"/>
+<g clip-path="url(#sd-cCan)">
+<path d="M136 122 C134 102 140 92 152 92 C164 92 170 102 168 122 Z" fill="#e8475a" stroke="#2b2236" stroke-width="3.99"/>
+<path d="M146 98 L168 100 L168 108 L148 108 Z" fill="#2b2236"/>
+<path d="M150 80 L190 80 L190 120 L172 120 C174 104 166 88 150 80 Z" fill="#3f8e94"/><path d="M150 80 L190 80 L190 120 L172 120 C174 104 166 88 150 80 Z" fill="url(#sd-h)"/>
+<path d="M114 110 C116 92 130 80 148 78 L148 86 C134 88 124 96 122 110 Z" fill="#c2f0e6"/>
+</g>
+<use href="#sd-can" fill="none" stroke="#2b2236" stroke-width="4.99"/>
+<path d="M146 80 C138 92 136 104 138 118" fill="none" stroke="#2b2236" stroke-width="2.99"/>
+<!-- ice ram + crystals -->
+<use href="#sd-c1" fill="#d8f8fc" stroke="#2b2236" stroke-width="4.99"/>
+<path d="M242 98 L246 134 L256 136 Z" fill="#8ad2e2"/>
+<use href="#sd-c2" fill="#d8f8fc" stroke="#2b2236" stroke-width="4.99"/>
+<path d="M270 126 L264 150 L272 156 Z" fill="#8ad2e2"/>
+<use href="#sd-ram" fill="#c4f2f8"/>
+<path d="M212 122 L266 160 L232 164 Z" fill="#f4feff"/>
+<path d="M232 164 L266 160 L234 192 L204 174 Z" fill="#7cc4dc"/><path d="M232 164 L266 160 L234 192 L204 174 Z" fill="url(#sd-h)"/>
+<use href="#sd-ram" fill="none" stroke="#2b2236" stroke-width="4.99"/>
+<path d="M212 122 L232 164 L266 160 M232 164 L234 192" fill="none" stroke="#2b2236" stroke-width="2.99"/>
+</g>
+</g>
+</svg>

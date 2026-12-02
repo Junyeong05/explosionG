@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 237" width="256" height="237">
+<g transform="translate(-0.98 23.70) scale(0.9139)">
+<defs>
+  <path id="l-lb" d="M70 158 C64 172 56 182 46 192 L28 208 L20 198 L36 182 C46 172 52 160 56 150 Z"/>
+  <path id="l-lm" d="M154 164 C157 178 155 190 150 200 L142 214 L130 208 L138 196 C142 186 142 176 140 166 Z"/>
+  <path id="l-lf" d="M192 158 C201 168 207 180 209 192 L211 212 L197 212 L195 196 C193 184 187 174 180 166 Z"/>
+  <path id="l-fz" d="M98 52 C94 36 86 22 74 10 L84 2 C98 16 108 32 112 50 Z"/>
+  <path id="l-sh" d="M24 168 C16 110 54 50 118 44 C178 40 216 90 220 146 C222 160 216 170 202 172 L40 176 C30 176 25 174 24 168 Z"/>
+  <path id="l-pn" d="M196 102 C214 104 230 118 234 136 C236 150 228 162 214 166 L196 168 Z"/>
+  <path id="l-hn" d="M232 128 C236 114 242 100 252 90 C256 86 260 90 258 94 C252 106 248 118 246 130 Z"/>
+  <path id="l-hd" d="M214 130 C222 120 238 118 250 124 C262 132 266 150 258 162 C250 172 234 174 222 168 C212 160 208 142 214 130 Z"/>
+  <g id="l-sil">
+    <use href="#l-lb"/><use href="#l-lm"/><use href="#l-lf"/><use href="#l-fz"/><use href="#l-sh"/><use href="#l-pn"/><use href="#l-hn"/><use href="#l-hd"/>
+  </g>
+  <clipPath id="l-csh"><use href="#l-sh"/></clipPath>
+  <clipPath id="l-chd"><use href="#l-hd"/></clipPath>
+  <radialGradient id="l-glow" cx="0.4" cy="0.38" r="0.64">
+    <stop offset="0" stop-color="#fff8d2"/><stop offset="0.35" stop-color="#ffc046"/><stop offset="0.8" stop-color="#ee6216"/><stop offset="1" stop-color="#b23a0e"/>
+  </radialGradient>
+</defs>
+
+<g fill="#5fb3d8" stroke="#5fb3d8" stroke-width="22" stroke-linejoin="round"><use href="#l-sil"/></g>
+<g fill="#d6f3ff" stroke="#d6f3ff" stroke-width="14" stroke-linejoin="round"><use href="#l-sil" transform="translate(-3 -3)"/></g>
+<g fill="#07090f" stroke="#07090f" stroke-width="8" stroke-linejoin="round"><use href="#l-sil"/></g>
+
+<!-- legs -->
+<use href="#l-lb" fill="#121828"/>
+<use href="#l-lm" fill="#131a2b"/>
+<use href="#l-lf" fill="#131a2b"/>
+<path d="M148 170 C150 182 148 192 144 200" fill="none" stroke="#3a4f7c" stroke-width="5" stroke-linecap="round"/>
+<path d="M190 166 C196 174 200 184 202 196" fill="none" stroke="#3a4f7c" stroke-width="5" stroke-linecap="round"/>
+
+<!-- fuse -->
+<use href="#l-fz" fill="#2a2f3c"/>
+<path d="M100 44 C96 32 90 22 80 12" fill="none" stroke="#8a93a6" stroke-width="3.5" stroke-linecap="round"/>
+
+<!-- shell -->
+<use href="#l-sh" fill="#151b2d"/>
+<g clip-path="url(#l-csh)">
+  <path d="M10 150 C60 172 160 170 232 128 L232 190 L10 190 Z" fill="#090c15"/>
+  <path d="M12 140 C14 88 56 50 112 46 C150 44 182 60 202 84 C170 66 130 62 96 72 C58 84 32 110 22 150 Z" fill="#2d3c60"/>
+  <path d="M118 46 C130 80 132 120 122 172" fill="none" stroke="#07090f" stroke-width="4.5"/>
+</g>
+<path d="M30 112 C42 84 70 62 104 54" fill="none" stroke="#7a9fd4" stroke-width="3.5" stroke-linecap="round"/>
+<!-- glowing blooms -->
+<g stroke="#07090f" stroke-width="4.5">
+  <circle cx="74" cy="112" r="23" fill="url(#l-glow)"/>
+  <circle cx="164" cy="92" r="19" fill="url(#l-glow)"/>
+  <circle cx="170" cy="142" r="16" fill="url(#l-glow)"/>
+  <circle cx="92" cy="156" r="13" fill="url(#l-glow)"/>
+</g>
+<path d="M60 104 C62 98 66 94 72 92" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M152 86 C154 80 158 77 163 76" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+
+<!-- pronotum -->
+<use href="#l-pn" fill="#161d30"/>
+<path d="M200 108 C212 112 222 120 228 132" fill="none" stroke="#7a9fd4" stroke-width="3" stroke-linecap="round"/>
+
+<!-- horn + mask -->
+<use href="#l-hn" fill="#d3d9e3"/>
+<path d="M238 124 C240 112 246 102 252 94" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+<use href="#l-hn" fill="none" stroke="#07090f" stroke-width="4"/>
+<use href="#l-hd" fill="#d3d9e3"/>
+<g clip-path="url(#l-chd)">
+  <path d="M206 154 C224 174 250 176 268 150 L268 190 L206 190 Z" fill="#8b95a9"/>
+  <path d="M210 140 C214 126 228 120 242 120 C252 120 258 124 262 130 C248 126 234 128 226 134 C220 138 216 144 214 152 Z" fill="#ffffff"/>
+</g>
+<use href="#l-hd" fill="none" stroke="#07090f" stroke-width="4.5"/>
+<path d="M232 134 L258 144 C259 154 254 161 246 161 C238 160 232 152 232 134 Z" fill="#07090f"/>
+<path d="M238 142 L252 147 C253 152 250 156 245 156 C241 155 238 150 238 142 Z" fill="url(#l-glow)"/>
+
+<!-- spark -->
+<path d="M74 -16 L80 -1 L96 -4 L84 7 L92 21 L76 13 L64 24 L66 8 L52 1 L68 -1 Z" fill="#ffd66b" stroke="#07090f" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="74" cy="5" r="5" fill="#ffffff"/>
+</g>
+</svg>

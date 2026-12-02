@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 209.7 256" width="210" height="256">
+<g transform="scale(0.9361) translate(-4.76 12.99)">
+<defs>
+  <filter id="hr-tex" filterUnits="userSpaceOnUse" x="-40" y="-50" width="340" height="350">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.1" numOctaves="2" seed="7"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.03  0 0 0 0 0.07  0 0 0 -3 1.7"/>
+  </filter>
+  <filter id="hr-tex2" filterUnits="userSpaceOnUse" x="-40" y="-50" width="340" height="350">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.1" numOctaves="2" seed="12"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.86  0 0 0 0 0.72  0 0 0 0 0.98  0 0 0 3 -1.8"/>
+  </filter>
+  <linearGradient id="hr-fire" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#ff7a1a"/><stop offset="0.45" stop-color="#d8320e"/><stop offset="1" stop-color="#6a1006"/>
+  </linearGradient>
+  <linearGradient id="hr-mid" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#ffd04a"/><stop offset="0.6" stop-color="#ff8a1e"/><stop offset="1" stop-color="#f05a14"/>
+  </linearGradient>
+  <radialGradient id="hr-core" cx="0.5" cy="0.85" r="0.75">
+    <stop offset="0" stop-color="#fffbe0"/><stop offset="0.5" stop-color="#ffe58a"/><stop offset="1" stop-color="#ffb02e"/>
+  </radialGradient>
+  <radialGradient id="hr-eye" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#fffbe0"/><stop offset="0.45" stop-color="#ffd45c"/><stop offset="1" stop-color="#ff5a14"/>
+  </radialGradient>
+  <path id="hr-flame" d="M58 200 C44 172 48 144 62 120 L56 112 C60 96 64 84 58 60 C78 70 92 84 98 104 L102 100 C104 72 110 26 126 -30 C134 4 142 30 146 58 L152 50 C152 70 152 86 152 100 C162 82 174 66 198 54 C190 74 188 92 192 110 L200 114 C210 146 208 176 198 200 Z"/>
+  <path id="hr-skull" d="M76 186 C72 150 98 124 128 124 C160 124 184 150 180 186 C180 200 174 210 166 216 L162 238 C160 246 152 250 144 250 L112 250 C104 250 96 246 94 238 L90 216 C82 210 76 200 76 186 Z"/>
+  <path id="hr-eyeL" d="M88 194 L94 178 L118 174 L124 190 L114 206 L98 208 Z"/>
+  <path id="hr-eyeR" d="M168 194 L162 178 L138 174 L132 190 L142 206 L158 208 Z"/>
+  <clipPath id="hr-cFlame"><use href="#hr-flame"/></clipPath>
+  <clipPath id="hr-cSkull"><use href="#hr-skull"/></clipPath>
+</defs>
+<g transform="rotate(-34 128 150)">
+<g fill="#0c0710" stroke="#0c0710" stroke-width="14" stroke-linejoin="round"><use href="#hr-flame"/><use href="#hr-skull"/></g>
+<use href="#hr-flame" fill="url(#hr-fire)"/>
+<g clip-path="url(#hr-cFlame)">
+  <path d="M72 198 C62 172 68 148 80 128 L76 120 C82 108 88 98 86 80 C102 92 110 108 110 124 C116 92 120 56 128 10 C134 46 142 84 142 116 C150 104 160 92 176 84 C170 104 172 122 178 140 C188 164 186 184 178 200 Z" fill="url(#hr-mid)"/>
+  <path d="M90 200 C84 178 90 160 100 146 C106 134 108 122 106 110 C116 118 120 130 120 142 C124 120 126 98 130 72 C134 98 136 122 136 142 C142 132 150 124 160 120 C154 134 156 150 162 164 C168 180 166 192 160 202 Z" fill="url(#hr-core)"/>
+  <path d="M80 128 C74 112 78 98 86 84 C84 100 86 114 94 124 Z" fill="#6a1006"/>
+  <path d="M176 84 C170 98 168 110 170 124 C174 110 178 98 188 88 Z" fill="#6a1006"/>
+  <path d="M126 -20 C122 12 116 42 112 70 C120 46 126 22 132 -2 Z" fill="#3a0804"/>
+  <path d="M148 36 C150 60 148 80 144 98 C152 80 156 60 154 38 Z" fill="#6a1006"/>
+  <path d="M64 150 C60 170 62 186 70 200 L60 200 C54 184 56 166 64 150 Z" fill="#3a0804"/>
+  <path d="M198 132 C204 156 202 180 196 200 L188 200 C196 178 198 156 198 132 Z" fill="#ffb02e"/>
+</g>
+<use href="#hr-skull" fill="#8e7656"/>
+<g clip-path="url(#hr-cSkull)">
+  <path d="M70 118 L190 118 L190 162 L178 166 L170 158 L156 164 L142 158 L128 166 L112 160 L98 168 L86 162 L70 172 Z" fill="#e8b468"/>
+  <path d="M70 118 L190 118 L190 140 L176 144 L162 138 L146 144 L130 138 L116 146 L100 140 L86 148 L70 150 Z" fill="#ffe2a2"/>
+  <path d="M92 134 L110 128 L104 140 L96 142 Z M132 128 L150 126 L144 134 Z" fill="#fff8e0"/>
+  <path d="M146 172 L158 166 L168 174 L166 186 L180 190 L188 260 L120 260 L126 248 L140 244 L148 230 L144 218 L156 212 L150 198 L160 190 Z" fill="#4c3560"/>
+  <path d="M160 200 L174 196 L190 200 L190 260 L138 260 L148 248 L156 236 L152 222 L164 214 Z" fill="#2a1b34"/>
+  <path d="M70 196 L78 204 L84 222 L92 236 L94 260 L70 260 Z" fill="#4c3560"/>
+  <rect x="-40" y="-50" width="340" height="350" filter="url(#hr-tex)" opacity="0.45"/><rect x="-40" y="-50" width="340" height="350" filter="url(#hr-tex2)" opacity="0.2"/>
+  <path d="M100 228 L154 228 L152 248 L102 248 Z" fill="#d8c29a"/>
+  <path d="M100 236 L154 234 L152 248 L102 248 Z" fill="#a08460"/>
+  <path d="M130 228 L154 228 L152 248 L130 248 Z" fill="#4c3560"/>
+  <path d="M100 228 L156 228 L156 232 L100 232 Z" fill="#0c0710"/>
+  <path d="M112 230 L113 250 M123 230 L124 250 M134 230 L134 250 M144 230 L143 250" stroke="#0c0710" stroke-width="4"/>
+  <path d="M120 126 L126 144 L116 154 L124 166" fill="none" stroke="#0c0710" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M168 146 L158 156 L164 166" fill="none" stroke="#0c0710" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M152 206 L166 196 M150 216 L170 202 M152 226 L174 210 M156 236 L176 220 M160 246 L178 232 M78 206 L86 218 M80 220 L90 234 M150 176 L162 170 M152 186 L166 180" fill="none" stroke="#0c0710" stroke-width="3.2" stroke-linecap="round"/>
+</g>
+<use href="#hr-skull" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#hr-eyeL" fill="#0c0710" stroke="#0c0710" stroke-width="3" stroke-linejoin="round"/>
+<use href="#hr-eyeR" fill="#0c0710" stroke="#0c0710" stroke-width="3" stroke-linejoin="round"/>
+<path d="M100 192 C100 187 104 184 108 184 C112 184 116 187 116 192 C116 197 112 200 108 200 C104 200 100 197 100 192 Z" fill="url(#hr-eye)"/>
+<path d="M140 192 C140 187 144 184 148 184 C152 184 156 187 156 192 C156 197 152 200 148 200 C144 200 140 197 140 192 Z" fill="url(#hr-eye)"/>
+<path d="M128 206 L118 222 L128 219 L138 222 Z" fill="#0c0710"/>
+<path d="M84 160 C82 140 100 126 120 124" fill="none" stroke="#fff1b8" stroke-width="5" stroke-linecap="round"/>
+</g>
+</g>
+</svg>

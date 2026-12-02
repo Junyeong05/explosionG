@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 136.1" width="256" height="136">
+<g transform="scale(0.7990) translate(18.82 -24.93)">
+<defs>
+  <pattern id="dr-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.5" cy="3.5" r="1.6" fill="#15121c" opacity="0.45"/></pattern>
+  <path id="dr-rotFL" d="M48 62 C48 55 64 50 84 50 C104 50 120 55 120 62 C120 69 104 74 84 74 C64 74 48 69 48 62 Z"/>
+  <path id="dr-rotFR" d="M150 58 C150 51 166 46 186 46 C206 46 222 51 222 58 C222 65 206 70 186 70 C166 70 150 65 150 58 Z"/>
+  <path id="dr-postFL" d="M78 64 L90 64 L92 98 L76 98 Z"/>
+  <path id="dr-postFR" d="M180 60 L192 60 L194 96 L178 96 Z"/>
+  <path id="dr-armL" d="M88 104 L40 92 L36 106 L86 120 Z"/>
+  <path id="dr-armR" d="M178 100 L224 88 L228 102 L180 116 Z"/>
+  <path id="dr-motL" d="M24 84 C24 80 28 78 34 78 L46 78 C52 78 54 80 54 84 L54 102 C54 106 50 108 46 108 L32 108 C26 108 24 106 24 102 Z"/>
+  <path id="dr-motR" d="M214 80 C214 76 218 74 224 74 L236 74 C242 74 244 76 244 80 L244 98 C244 102 240 104 236 104 L222 104 C216 104 214 102 214 98 Z"/>
+  <path id="dr-rotL" d="M-8 76 C-8 67 14 60 40 60 C66 60 88 67 88 76 C88 85 66 92 40 92 C14 92 -8 85 -8 76 Z"/>
+  <path id="dr-rotR" d="M182 72 C182 63 204 56 230 56 C256 56 278 63 278 72 C278 81 256 88 230 88 C204 88 182 81 182 72 Z"/>
+  <path id="dr-body" d="M66 112 C70 92 94 82 128 82 L172 84 C196 86 212 100 212 118 L210 130 C208 146 192 156 172 156 L102 156 C80 156 64 144 64 126 Z"/>
+  <path id="dr-cam" d="M118 150 C118 140 128 134 140 134 C152 134 162 140 162 152 C162 166 152 176 140 176 C128 176 118 166 118 150 Z"/>
+  <g id="dr-far"><use href="#dr-rotFL"/><use href="#dr-rotFR"/><use href="#dr-postFL"/><use href="#dr-postFR"/></g>
+  <g id="dr-near"><use href="#dr-armL"/><use href="#dr-armR"/><use href="#dr-motL"/><use href="#dr-motR"/><use href="#dr-cam"/><use href="#dr-body"/><use href="#dr-rotL"/><use href="#dr-rotR"/></g>
+  <clipPath id="dr-cBody"><use href="#dr-body"/></clipPath>
+  <clipPath id="dr-cRotL"><use href="#dr-rotL"/></clipPath>
+  <clipPath id="dr-cRotR"><use href="#dr-rotR"/></clipPath>
+  <clipPath id="dr-cCam"><use href="#dr-cam"/></clipPath>
+</defs>
+<g transform="rotate(8 130 120)">
+<g fill="#15121c" stroke="#15121c" stroke-width="18" stroke-linejoin="round"><use href="#dr-far"/><use href="#dr-near"/></g>
+<g stroke="#15121c" stroke-width="6" stroke-linejoin="round">
+  <use href="#dr-postFL" fill="#2c3040"/><use href="#dr-postFR" fill="#2c3040"/>
+  <use href="#dr-rotFL" fill="#5fb8c8"/><use href="#dr-rotFR" fill="#5fb8c8"/>
+</g>
+<path d="M60 60 C70 56 86 55 100 57 M162 56 C172 52 188 51 202 53" fill="none" stroke="#b5f5ff" stroke-width="4" stroke-linecap="round"/>
+<g stroke="#15121c" stroke-width="6" stroke-linejoin="round">
+  <use href="#dr-armL" fill="#4a4f62"/><use href="#dr-armR" fill="#4a4f62"/>
+  <use href="#dr-motL" fill="#4a4f62"/><use href="#dr-motR" fill="#4a4f62"/>
+</g>
+<path d="M30 84 L36 84 L36 102 L30 102 Z M220 80 L226 80 L226 98 L220 98 Z" fill="#7b8196"/>
+<path d="M44 96 L84 106 L84 110 L42 100 Z M182 104 L222 92 L224 96 L184 108 Z" fill="#7b8196"/>
+<use href="#dr-cam" fill="#4a4f62"/>
+<g clip-path="url(#dr-cCam)">
+  <path d="M110 160 L170 148 L170 180 L110 180 Z" fill="#2c3040"/>
+  <path d="M142 142 C150 140 158 146 160 154 C160 162 154 168 146 168 C140 166 136 160 138 152 Z" fill="#15121c"/>
+  <path d="M144 146 C150 146 156 150 156 156 C156 162 150 164 146 162 C142 160 141 150 144 146 Z" fill="#1ee8e0"/>
+  <path d="M146 148 L152 149 L147 155 Z" fill="#d8fffb"/>
+</g>
+<use href="#dr-cam" fill="none" stroke="#15121c" stroke-width="6"/>
+<use href="#dr-body" fill="#ff3348"/>
+<g clip-path="url(#dr-cBody)">
+  <path d="M56 132 L120 128 L216 112 L216 160 L56 160 Z" fill="#b8162e"/>
+  <path d="M56 146 L216 134 L216 160 L56 160 Z" fill="#7d0d22"/>
+  <path d="M56 146 L216 134 L216 160 L56 160 Z" fill="url(#dr-ht)"/>
+  <path d="M74 106 C80 92 96 86 116 86 L160 86 L144 94 L100 96 L80 116 Z" fill="#ff9aa5"/>
+  <path d="M98 100 L170 98 L168 116 L98 120 Z" fill="#e9eef6"/>
+  <path d="M98 112 L168 108 L168 116 L98 120 Z" fill="#a9b6cf"/>
+  <path d="M176 94 C190 96 204 104 210 116 L212 128 L176 124 Z" fill="#15121c"/>
+  <path d="M180 100 C192 102 202 108 206 118 L180 118 Z" fill="#1ee8e0"/>
+  <path d="M184 103 L194 105 L186 112 Z" fill="#d8fffb"/>
+  <path d="M72 128 C72 124 75 122 78 122 C81 122 84 124 84 128 C84 132 81 134 78 134 C75 134 72 132 72 128 Z" fill="#ffd21f"/>
+</g>
+<use href="#dr-body" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+<path d="M104 104 L112 104 M120 103 L128 103 M136 102 L144 102" stroke="#15121c" stroke-width="4" stroke-linecap="round"/>
+<use href="#dr-rotL" fill="#bdf3ff"/>
+<g clip-path="url(#dr-cRotL)">
+  <path d="M-10 80 C20 90 60 90 90 78 L90 96 L-10 96 Z" fill="#5fb8c8"/>
+  <path d="M4 70 C20 64 44 63 62 66" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M30 82 C46 84 62 82 74 78" fill="none" stroke="#2f7d8e" stroke-width="4" stroke-linecap="round"/>
+</g>
+<use href="#dr-rotL" fill="none" stroke="#15121c" stroke-width="6"/>
+<use href="#dr-rotR" fill="#bdf3ff"/>
+<g clip-path="url(#dr-cRotR)">
+  <path d="M180 76 C210 86 250 86 280 74 L280 92 L180 92 Z" fill="#5fb8c8"/>
+  <path d="M194 66 C210 60 234 59 252 62" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M220 78 C236 80 252 78 264 74" fill="none" stroke="#2f7d8e" stroke-width="4" stroke-linecap="round"/>
+</g>
+<use href="#dr-rotR" fill="none" stroke="#15121c" stroke-width="6"/>
+<path d="M34 70 C34 68 37 66 40 66 C43 66 46 68 46 70 C46 72 43 74 40 74 C37 74 34 72 34 70 Z M224 66 C224 64 227 62 230 62 C233 62 236 64 236 66 C236 68 233 70 230 70 C227 70 224 68 224 66 Z" fill="#15121c"/>
+</g>
+</g>
+</svg>

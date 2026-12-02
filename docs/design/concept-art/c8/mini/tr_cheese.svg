@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 148" width="256" height="148">
+<g transform="translate(-4.45 -58.71) scale(1.0111)">
+<defs>
+  <filter id="mb" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="ao" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="wg" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.35" numOctaves="2" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.24  0 0 0 0 0.11  0 0 0 -2.2 1.25"/></filter>
+  <filter id="mg" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.25" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.16  0 0 0 0 0.14  0 0 0 -2.4 1.3"/></filter>
+  <linearGradient id="soft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.18"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.22"/></linearGradient>
+
+  <path id="bd" d="M46 104 L214 104 L238 158 L238 182 L18 182 L18 158 Z"/>
+  <path id="ch" d="M150 128 L208 74 C214 70 222 72 226 78 L244 108 L244 142 C244 148 240 152 234 152 L156 152 C150 152 146 148 146 142 Z"/>
+  <path id="co" d="M104 118 C104 104 114 96 128 96 C142 96 152 104 152 118 L152 148 C152 160 142 168 128 168 C114 168 104 160 104 148 Z"/>
+  <g id="sil"><use href="#bd"/><use href="#ch"/><use href="#co"/></g>
+  <clipPath id="cb"><use href="#bd"/></clipPath>
+  <clipPath id="cc"><use href="#ch"/></clipPath>
+
+</defs>
+<ellipse cx="134" cy="182" rx="114" ry="12" fill="#000" opacity="0.55" filter="url(#mb)"/>
+<g fill="#2b1a12" stroke="#2b1a12" stroke-width="12" stroke-linejoin="round"><use href="#sil"/></g>
+<!-- board -->
+<use href="#bd" fill="#8a5a33"/>
+<g clip-path="url(#cb)">
+  <path d="M0 158 L60 158 L60 190 L0 190 Z" fill="#a46c3c"/>
+  <path d="M190 158 L256 158 L256 190 L190 190 Z" fill="#6e4426"/>
+  <path d="M46 104 L214 104 L238 158 L18 158 Z" fill="#d9ab72"/>
+  <path d="M46 104 L214 104 L222 122 L38 122 Z" fill="#e6bc84"/>
+  <path d="M46 104 L64 104 L40 158 L18 158 Z" fill="#f0cc98"/>
+  <path d="M214 104 L238 158 L214 158 L198 104 Z" fill="#c08c55"/>
+  <g fill="none" stroke="#a8743f" stroke-width="2.5" stroke-linecap="round">
+    <path d="M60 114 q 16 -3 32 0 t 32 0"/><path d="M48 134 q 18 -3 36 0 t 36 0 t 36 0"/><path d="M160 116 q 14 -3 28 0"/><path d="M70 148 q 20 -3 40 0 t 40 0"/><path d="M172 140 q 14 -3 28 0 t 28 0"/>
+  </g>
+  <g fill="none" stroke="#7a4c2a" stroke-width="2.5" stroke-linecap="round"><path d="M36 170 q 20 -3 40 0 t 40 0"/><path d="M140 168 q 20 -3 40 0 t 40 0"/></g>
+  <rect x="16" y="100" width="226" height="86" filter="url(#wg)" opacity="0.35"/>
+  <rect x="0" y="96" width="256" height="90" fill="url(#soft)"/>
+</g>
+<path d="M18 158 L238 158" fill="none" stroke="#2b1a12" stroke-width="6" stroke-linecap="round"/>
+<path d="M50 107 L200 107" stroke="#fbe2b8" stroke-width="3" stroke-dasharray="7 3 2 4 10 3 3 5" stroke-linecap="round" fill="none"/>
+<path d="M24 162 L150 162" stroke="#d29a62" stroke-width="3" stroke-dasharray="7 3 2 4 10 3 3 5" stroke-linecap="round" fill="none"/>
+<!-- snap bar (flat, armed): chunky iron U -->
+<g stroke-linejoin="round" stroke-linecap="round" fill="none">
+  <path d="M120 110 L58 110 L40 150 L118 150" stroke="#2b1a12" stroke-width="17"/>
+  <path d="M120 110 L58 110 L40 150 L118 150" stroke="#7d756c" stroke-width="8"/>
+  <path d="M118 107 L58 107 L42 142" stroke="#ece5d8" stroke-width="3.5" stroke-dasharray="7 3 2 4 10 3 3 5" stroke-linecap="round" fill="none"/>
+</g>
+<!-- holding arm -->
+<path d="M44 150 L150 132" stroke="#2b1a12" stroke-width="12" stroke-linecap="round"/>
+<path d="M44 150 L150 132" stroke="#b5afa4" stroke-width="5" stroke-linecap="round"/>
+<!-- staples -->
+<g fill="#b8b0a4" stroke="#2b1a12" stroke-width="3"><rect x="62" y="104" width="10" height="7" rx="2"/><rect x="34" y="144" width="12" height="8" rx="2"/></g>
+<!-- coil spring seen end-on (back to front) -->
+<use href="#co" fill="#4e4844"/>
+<g fill="none" stroke-width="7">
+  <circle cx="129" cy="112" r="15" stroke="#2b1a12" stroke-width="12"/><circle cx="129" cy="112" r="15" stroke="#7d756c"/>
+  <circle cx="128.6" cy="122" r="15" stroke="#2b1a12" stroke-width="12"/><circle cx="128.6" cy="122" r="15" stroke="#a49e94"/>
+  <circle cx="128.3" cy="132" r="15" stroke="#2b1a12" stroke-width="12"/><circle cx="128.3" cy="132" r="15" stroke="#b5afa4"/>
+  <circle cx="128" cy="142" r="15" stroke="#2b1a12" stroke-width="12"/><circle cx="128" cy="142" r="15" stroke="#b8b0a4"/>
+  <circle cx="127.6" cy="152" r="15" stroke="#2b1a12" stroke-width="12"/><circle cx="127.6" cy="152" r="15" stroke="#c4bcb0"/>
+</g>
+<path d="M115 146 A15 15 0 0 1 122 139" fill="none" stroke="#f4efe4" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M140 158 A15 15 0 0 1 132 166" fill="none" stroke="#6e6860" stroke-width="3.5" stroke-linecap="round"/>
+<ellipse cx="200" cy="154" rx="46" ry="9" fill="#2b1a12" opacity="0.5" filter="url(#ao)"/>
+<!-- bait plate -->
+<ellipse cx="196" cy="150" rx="40" ry="10" fill="#9c7a32" stroke="#2b1a12" stroke-width="5"/>
+<!-- cheese wedge -->
+<use href="#ch" fill="#e9b53a"/>
+<g clip-path="url(#cc)">
+  <!-- top face -->
+  <path d="M140 128 L208 66 L250 104 L250 118 L150 130 Z" fill="#ffe08a"/>
+  <path d="M206 72 L250 104 L250 110 L214 84 Z" fill="#fff2c0"/>
+  <!-- front face shading -->
+  <path d="M200 124 L250 116 L250 160 L196 160 Z" fill="#c8902a"/>
+  <path d="M146 130 L170 128 L166 160 L140 160 Z" fill="#f6ca58"/>
+  <!-- holes -->
+  <g fill="#a8681e"><ellipse cx="176" cy="140" rx="8" ry="6"/><ellipse cx="216" cy="134" rx="6" ry="5"/><ellipse cx="200" cy="146" rx="4" ry="3.5"/><ellipse cx="230" cy="146" rx="5" ry="4"/></g>
+  <g fill="#7a4a14"><ellipse cx="177" cy="141.5" rx="6" ry="4"/><ellipse cx="217" cy="135.5" rx="4.5" ry="3.5"/><ellipse cx="231" cy="147.5" rx="3.5" ry="2.8"/></g>
+  <g fill="#e0a43a"><ellipse cx="196" cy="100" rx="6" ry="3.5"/><ellipse cx="220" cy="96" rx="4" ry="2.4"/></g>
+</g>
+<path d="M150 128 L226 118 L244 108" fill="none" stroke="#2b1a12" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M226 118 L230 150" fill="none" stroke="#2b1a12" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+</g>
+</svg>

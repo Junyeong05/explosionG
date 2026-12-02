@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 177" width="256" height="177">
+<g transform="translate(6.74 -15.84) scale(0.9400)">
+<defs>
+  <filter id="halo" x="-30%" y="-30%" width="160%" height="160%"><feMorphology operator="dilate" radius="2"/><feGaussianBlur stdDeviation="5"/></filter>
+  <radialGradient id="eyeg"><stop offset="0" stop-color="#fff7d6"/><stop offset="0.3" stop-color="#ffc53d" stop-opacity="0.9"/><stop offset="1" stop-color="#ff8a1e" stop-opacity="0"/></radialGradient>
+  <path id="far" d="M150 116 C162 92 176 66 196 46 L204 36 L206 48 C222 50 240 58 254 70 C238 78 230 96 228 116 C218 112 206 114 200 122 C194 132 192 142 194 152 C182 144 168 142 156 146 Z"/><path id="near" d="M122 118 C112 92 96 64 72 40 L64 28 L62 42 C46 44 22 50 4 62 C24 72 36 92 40 118 C52 112 66 114 74 124 C80 136 82 148 80 158 C94 148 108 146 120 150 Z"/><path id="bd" d="M112 132 C110 112 120 98 136 96 C152 96 162 108 162 128 C162 150 156 170 138 178 C122 172 114 152 112 132 Z"/><path id="hd" d="M122 104 L116 58 L136 82 L150 54 L154 88 C164 92 172 100 174 108 C168 112 160 116 150 118 C138 120 124 116 122 104 Z"/><path id="ft" d="M126 172 L120 190 L130 182 L134 194 L140 182 L148 190 L146 172 Z"/>
+  <clipPath id="c_far"><use href="#far"/></clipPath><clipPath id="cr_far"><use href="#far" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_near"><use href="#near"/></clipPath><clipPath id="cr_near"><use href="#near" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_bd"><use href="#bd"/></clipPath><clipPath id="cr_bd"><use href="#bd" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_hd"><use href="#hd"/></clipPath><clipPath id="cr_hd"><use href="#hd" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_ft"><use href="#ft"/></clipPath><clipPath id="cr_ft"><use href="#ft" transform="translate(-8.0 -10)"/></clipPath>
+</defs>
+<g filter="url(#halo)" opacity="0.5" fill="#8fb0ff"><use href="#far"/><use href="#near"/><use href="#ft"/><use href="#bd"/><use href="#hd"/></g>
+<g fill="#131826" stroke="#131826" stroke-width="6" stroke-linejoin="round"><use href="#far"/><use href="#near"/><use href="#ft"/><use href="#bd"/><use href="#hd"/></g>
+
+<g clip-path="url(#c_far)">
+  <use href="#far" fill="#46587c"/>
+  <use href="#far" fill="#8a9fc2" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_far)"><use href="#far" fill="#566a91" transform="translate(5.6 7)"/></g>
+</g>
+<g stroke="#131826" stroke-width="3" stroke-linecap="round" fill="none"><path d="M204 48 L248 68"/><path d="M204 50 L228 112"/><path d="M202 52 L196 148"/></g>
+<g clip-path="url(#c_ft)">
+  <use href="#ft" fill="#6f83a8"/>
+  <use href="#ft" fill="#f4f7fc" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_ft)"><use href="#ft" fill="#6f83a8" transform="translate(5.6 7)"/></g>
+</g>
+<g clip-path="url(#c_bd)">
+  <use href="#bd" fill="#6f83a8"/>
+  <use href="#bd" fill="#f4f7fc" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_bd)"><use href="#bd" fill="#a9b9d4" transform="translate(5.6 7)"/></g>
+</g>
+<g clip-path="url(#c_near)">
+  <use href="#near" fill="#6f83a8"/>
+  <use href="#near" fill="#f4f7fc" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_near)"><use href="#near" fill="#a9b9d4" transform="translate(5.6 7)"/></g>
+</g>
+<g stroke="#131826" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M64 44 L10 62"/><path d="M66 46 L42 114"/><path d="M70 48 L80 150"/><path d="M72 44 L118 118"/></g>
+<g clip-path="url(#c_hd)">
+  <use href="#hd" fill="#6f83a8"/>
+  <use href="#hd" fill="#f4f7fc" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_hd)"><use href="#hd" fill="#a9b9d4" transform="translate(5.6 7)"/></g>
+</g>
+<path d="M126 70 L134 88 M148 62 L148 86" stroke="#131826" stroke-width="3" stroke-linecap="round"/>
+<path d="M162 112 L166 120 L170 110 Z" fill="#f4f7fc"/>
+<circle cx="156" cy="102" r="19.5" fill="url(#eyeg)"/><circle cx="156" cy="102" r="9.0" fill="#131826"/><circle cx="156" cy="102" r="6.5" fill="#ffcf4a"/><circle cx="154.7" cy="100.7" r="3.6" fill="#fffbe8"/>
+
+</g>
+</svg>

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 248" width="256" height="248">
+<g transform="translate(2.56 19.88) scale(0.9361)">
+<defs>
+  <path id="tr-body" d="M20 78 C20 66 30 60 44 58 L206 58 C222 60 238 76 242 100 L242 184 L20 184 Z"/>
+  <path id="tr-roof" d="M14 66 C40 40 214 38 236 64 L236 74 L14 74 Z"/>
+  <path id="tr-cl" d="M64 34 L190 34 L196 50 L58 50 Z"/>
+  <path id="tr-frame" d="M28 182 L234 182 L234 200 L28 200 Z"/>
+  <path id="tr-cow" d="M232 184 L254 212 L222 212 L222 184 Z"/>
+  <circle id="tr-w1" cx="60" cy="206" r="21"/>
+  <circle id="tr-w2" cx="104" cy="206" r="21"/>
+  <circle id="tr-w3" cx="158" cy="206" r="21"/>
+  <circle id="tr-w4" cx="202" cy="206" r="21"/>
+  <g id="tr-all"><use href="#tr-body"/><use href="#tr-roof"/><use href="#tr-cl"/><use href="#tr-frame"/><use href="#tr-cow"/><use href="#tr-w1"/><use href="#tr-w2"/><use href="#tr-w3"/><use href="#tr-w4"/></g>
+  <clipPath id="tr-cBody"><use href="#tr-body"/></clipPath>
+  <clipPath id="tr-cRoof"><use href="#tr-roof"/></clipPath>
+  <clipPath id="tr-cCl"><use href="#tr-cl"/></clipPath>
+  <radialGradient id="tr-win" cx="0.5" cy="0.55" r="0.65">
+    <stop offset="0" stop-color="#fff6cf"/>
+    <stop offset="0.5" stop-color="#ffcf6b"/>
+    <stop offset="1" stop-color="#e0861c"/>
+  </radialGradient>
+  <radialGradient id="tr-lamp" cx="0.45" cy="0.45" r="0.6">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset="0.4" stop-color="#fff0b0"/>
+    <stop offset="1" stop-color="#ff9a3a"/>
+  </radialGradient>
+  <radialGradient id="tr-spark" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset="0.4" stop-color="#bff4ff"/>
+    <stop offset="1" stop-color="#3cc6ff" stop-opacity="0"/>
+  </radialGradient>
+  <g id="tr-wheel">
+    <circle r="21" fill="#5a606c"/>
+    <path d="M-21 0 A21 21 0 0 1 0 -21 L0 -15 A15 15 0 0 0 -15 0 Z" fill="#8a919e"/>
+    <circle r="13" fill="#3a3f49"/>
+    <path d="M0 -13 L0 13 M-13 0 L13 0 M-9 -9 L9 9 M-9 9 L9 -9" stroke="#a86e26" stroke-width="3"/>
+    <circle r="6" fill="#d39b3c"/><circle cx="-1.5" cy="-1.5" r="2.5" fill="#fff3c4"/>
+  </g>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <path d="M108 40 L146 14 M150 40 L112 14 M98 12 L162 12" stroke="#24160d" stroke-width="15"/>
+  <path d="M108 40 L146 14 M150 40 L112 14" stroke="#5a606c" stroke-width="6"/>
+  <path d="M98 12 L162 12" stroke="#d39b3c" stroke-width="7"/>
+  <path d="M100 10 L130 10" stroke="#fff3c4" stroke-width="2.5"/>
+</g>
+<use href="#tr-all" fill="#24160d" stroke="#24160d" stroke-width="18" stroke-linejoin="round"/>
+<use href="#tr-body" fill="#d39b3c"/>
+<g clip-path="url(#tr-cBody)">
+  <rect x="10" y="56" width="240" height="22" fill="#f2cf78"/>
+  <rect x="10" y="56" width="240" height="6" fill="#fff3c4"/>
+  <rect x="10" y="164" width="240" height="24" fill="#a86e26"/>
+  <rect x="10" y="132" width="240" height="16" fill="#b85f32"/>
+  <rect x="10" y="132" width="240" height="5" fill="#e08a54"/>
+  <rect x="10" y="146" width="240" height="3" fill="#7a3a1e"/>
+  <path d="M228 74 C236 84 240 94 240 110 L240 184 L230 184 L230 110 C230 96 226 86 220 78 Z" fill="#6e4416"/>
+  <g stroke="#24160d" stroke-width="4">
+    <path d="M32 126 L32 92 Q32 80 46 80 L54 80 Q68 80 68 92 L68 126 Z" fill="url(#tr-win)"/>
+    <path d="M78 126 L78 92 Q78 80 92 80 L100 80 Q114 80 114 92 L114 126 Z" fill="url(#tr-win)"/>
+    <path d="M124 126 L124 92 Q124 80 138 80 L146 80 Q160 80 160 92 L160 126 Z" fill="url(#tr-win)"/>
+    <path d="M170 126 L170 92 Q170 80 184 80 L192 80 Q206 80 206 92 L206 126 Z" fill="url(#tr-win)"/>
+  </g>
+  <path d="M212 126 L212 84 Q222 84 230 98 L234 126 Z" fill="#9fe6ff" stroke="#24160d" stroke-width="4"/>
+  <path d="M216 90 L222 92 L220 108" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="#fff3c4" stroke-width="3" stroke-linecap="round"><path d="M38 88 L38 100"/><path d="M84 88 L84 100"/><path d="M130 88 L130 100"/><path d="M176 88 L176 100"/></g>
+  <g fill="#6e4416"><circle cx="30" cy="156" r="3.5"/><circle cx="72" cy="156" r="3.5"/><circle cx="118" cy="156" r="3.5"/><circle cx="164" cy="156" r="3.5"/><circle cx="210" cy="156" r="3.5"/></g>
+  <path d="M73 150 L73 184 M119 150 L119 184 M165 150 L165 184" stroke="#6e4416" stroke-width="3"/>
+  <circle cx="226" cy="164" r="13" fill="#24160d"/>
+  <circle cx="226" cy="164" r="9.5" fill="url(#tr-lamp)"/>
+</g>
+<use href="#tr-body" fill="none" stroke="#24160d" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M238 158 L256 150 L256 178 L238 170 Z" fill="#fff0b0" opacity="0.55"/>
+<use href="#tr-roof" fill="#b85f32"/>
+<g clip-path="url(#tr-cRoof)">
+  <path d="M10 70 C40 46 210 44 240 70 L240 60 C210 36 40 38 10 60 Z" fill="#ffc28e"/>
+  <path d="M14 66 C40 50 120 46 160 46 C110 50 50 54 24 70 Z" fill="#ffe0c2"/>
+  <rect x="0" y="68" width="250" height="8" fill="#7a3a1e"/>
+</g>
+<use href="#tr-roof" fill="none" stroke="#24160d" stroke-width="4.5" stroke-linejoin="round"/>
+<use href="#tr-cl" fill="#a86e26"/>
+<g clip-path="url(#tr-cCl)"><rect x="50" y="30" width="160" height="8" fill="#f2cf78"/><g fill="#ffcf6b"><rect x="72" y="40" width="20" height="6"/><rect x="104" y="40" width="20" height="6"/><rect x="136" y="40" width="20" height="6"/><rect x="168" y="40" width="16" height="6"/></g></g>
+<use href="#tr-cl" fill="none" stroke="#24160d" stroke-width="4.5" stroke-linejoin="round"/>
+<use href="#tr-frame" fill="#5a606c"/>
+<rect x="28" y="182" width="206" height="5" fill="#8a919e"/>
+<use href="#tr-frame" fill="none" stroke="#24160d" stroke-width="4.5"/>
+<use href="#tr-cow" fill="#3a3f49"/>
+<path d="M226 190 L240 210 M234 186 L248 206" stroke="#8a919e" stroke-width="4"/>
+<use href="#tr-cow" fill="none" stroke="#24160d" stroke-width="4.5" stroke-linejoin="round"/>
+<use href="#tr-wheel" transform="translate(60 206)"/>
+<use href="#tr-wheel" transform="translate(104 206)"/>
+<use href="#tr-wheel" transform="translate(158 206)"/>
+<use href="#tr-wheel" transform="translate(202 206)"/>
+<g fill="none" stroke="#24160d" stroke-width="4.5"><use href="#tr-w1"/><use href="#tr-w2"/><use href="#tr-w3"/><use href="#tr-w4"/></g>
+<circle cx="132" cy="8" r="22" fill="url(#tr-spark)"/>
+<path d="M132 -6 L136 4 L148 8 L136 12 L132 22 L128 12 L116 8 L128 4 Z" fill="#ffffff"/>
+</g>
+</svg>

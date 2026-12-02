@@ -1,60 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 253" width="256" height="253">
-<g transform="translate(-2.72 10.67) scale(0.9455)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<g transform="translate(0.88 11.90) scale(0.9382)">
 <defs>
-  <ellipse id="bb" cx="112" cy="150" rx="94" ry="88"/>
-  <path id="bc" d="M150 62 L182 36 C188 32 196 34 200 40 L214 58 C218 64 216 72 210 76 L180 98 Z"/>
-  <path id="bf" d="M200 44 C206 32 210 24 220 20 C230 16 238 20 236 28" fill="none"/>
-  <path id="bs" d="M236 4 L242 18 L256 16 L246 28 L254 40 L240 36 L234 50 L230 36 L216 36 L226 26 L220 12 L232 18 Z"/>
+  <ellipse id="bb" cx="110" cy="154" rx="96" ry="88"/>
+  <path id="bc" d="M146 70 L178 42 C184 37 192 38 197 44 L212 62 C216 68 215 76 209 80 L178 104 Z"/>
+  <path id="bf" d="M196 48 C202 30 214 22 226 26 C238 30 236 46 224 46 C216 46 216 34 226 30" fill="none"/>
+  <path id="bs" d="M224 2 L232 18 L250 12 L240 28 L254 40 L236 40 L234 58 L224 44 L208 52 L214 36 L200 26 L218 24 Z"/>
   <g id="ball"><use href="#bb"/><use href="#bc"/><use href="#bs"/></g>
   <clipPath id="bcb"><use href="#bb"/></clipPath>
   <clipPath id="bcc"><use href="#bc"/></clipPath>
 </defs>
-<g fill="#1c1410" stroke="#1c1410" stroke-width="14" stroke-linejoin="round">
-  <use href="#ball"/><use href="#ball" transform="translate(2.5 3)"/>
+<g fill="#1c1410" stroke="#1c1410" stroke-width="13" stroke-linejoin="round">
+  <use href="#ball"/><use href="#ball" transform="translate(3 3.5)"/>
 </g>
-<use href="#bf" stroke="#1c1410" stroke-width="26" stroke-linecap="round"/>
+<use href="#bf" stroke="#1c1410" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
 <!-- fuse rope -->
-<use href="#bf" stroke="#d9c193" stroke-width="12" stroke-linecap="round"/>
-<path d="M202 40 C207 30 211 26 219 23" fill="none" stroke="#f5e6c0" stroke-width="5" stroke-linecap="round"/>
-<g stroke="#1c1410" stroke-width="3.5" stroke-linecap="round"><path d="M203 46 L211 41"/><path d="M207 34 L215 32"/><path d="M216 23 L221 29"/><path d="M227 18 L229 25"/></g>
+<use href="#bf" stroke="#d9c193" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M198 42 C204 30 212 25 222 26" fill="none" stroke="#f5e6c0" stroke-width="6" stroke-linecap="round"/>
+<g stroke="#1c1410" stroke-width="3.5" stroke-linecap="round"><path d="M195 52 L205 48"/><path d="M200 36 L209 36"/><path d="M211 24 L215 32"/><path d="M225 21 L225 30"/><path d="M236 32 L229 36"/></g>
 <!-- brass cap -->
 <use href="#bc" fill="#e0a832"/>
 <g clip-path="url(#bcc)">
-  <path d="M140 60 L184 24 L196 36 L156 72 Z" fill="#f8d56a"/>
-  <path d="M176 104 L222 66 L230 80 L186 112 Z" fill="#a8701e"/>
+  <path d="M136 68 L180 30 L192 42 L152 80 Z" fill="#f8d56a"/>
+  <path d="M174 110 L222 70 L230 84 L184 118 Z" fill="#a8701e"/>
 </g>
-<use href="#bc" fill="none" stroke="#1c1410" stroke-width="7" stroke-linejoin="round"/>
-<path d="M168 52 L192 82" stroke="#1c1410" stroke-width="6" stroke-linecap="round"/>
+<use href="#bc" fill="none" stroke="#1c1410" stroke-width="6.5" stroke-linejoin="round"/>
+<path d="M164 58 L190 88" stroke="#1c1410" stroke-width="6" stroke-linecap="round"/>
 <!-- spark -->
 <use href="#bs" fill="#f08a2a"/>
-<path d="M236 14 L240 24 L248 23 L242 30 L246 37 L238 34 L234 42 L232 34 L224 33 L230 28 L227 20 L234 23 Z" fill="#ffe27a"/>
+<path d="M225 14 L230 24 L242 21 L235 31 L244 38 L232 38 L230 48 L224 40 L214 44 L218 34 L210 28 L222 27 Z" fill="#ffe27a"/>
+<circle cx="226" cy="32" r="5" fill="#ffffff"/>
 <!-- body -->
-<use href="#bb" fill="#44609a"/>
+<use href="#bb" fill="#3e5488"/>
 <g clip-path="url(#bcb)">
-  <path d="M10 160 C10 96 56 58 116 58 C76 74 46 110 42 160 C40 196 54 222 74 240 L10 240 Z" fill="#7f9fd6"/>
-  <path d="M206 128 C210 196 166 236 112 240 L220 244 Z" fill="#2f4472"/>
-  <path d="M206 150 C200 200 160 232 112 236 C150 226 182 200 190 150 Z" fill="#2f4472"/>
+  <path d="M8 164 C8 100 54 62 114 62 C74 78 44 114 40 164 C38 200 52 226 72 246 L8 246 Z" fill="#7896cc"/>
+  <path d="M8 164 C8 120 30 88 62 74 C40 96 26 124 24 160 C22 190 30 214 44 232 L8 232 Z" fill="#a9c0e4"/>
+  <path d="M206 132 C210 200 166 240 110 244 L220 248 Z" fill="#2b3d68"/>
+  <path d="M206 154 C200 204 160 236 110 240 C150 230 182 204 192 154 Z" fill="#2b3d68"/>
+  <!-- bounce light -->
+  <path d="M196 168 C190 200 166 224 134 234 L132 228 C162 218 182 196 188 168 Z" fill="#5d78ad"/>
 </g>
-<!-- glowing fissures: it will split -->
+<!-- glowing fissures -->
 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
   <g stroke="#1c1410" stroke-width="13">
-    <path d="M160 80 L146 108 L162 128 L138 156 L152 184 L128 212 L134 236"/>
-    <path d="M146 108 L112 116 L96 98 L70 104"/>
-    <path d="M138 156 L104 164 L88 190 L60 196"/>
+    <path d="M156 88 L142 114 L158 134 L134 162 L150 190 L124 218 L130 242"/>
+    <path d="M142 114 L108 122 L92 104 L66 110"/>
+    <path d="M134 162 L100 170 L84 196 L56 202"/>
   </g>
   <g stroke="#f08a2a" stroke-width="7">
-    <path d="M160 80 L146 108 L162 128 L138 156 L152 184 L128 212 L134 236"/>
-    <path d="M146 108 L112 116 L96 98 L70 104"/>
-    <path d="M138 156 L104 164 L88 190 L60 196"/>
+    <path d="M156 88 L142 114 L158 134 L134 162 L150 190 L124 218 L130 242"/>
+    <path d="M142 114 L108 122 L92 104 L66 110"/>
+    <path d="M134 162 L100 170 L84 196 L56 202"/>
   </g>
   <g stroke="#ffe27a" stroke-width="3">
-    <path d="M158 84 L146 108 L160 128 L138 156 L150 184 L130 210"/>
-    <path d="M144 109 L112 116 L96 100"/>
-    <path d="M136 157 L104 164 L90 188"/>
+    <path d="M154 92 L142 114 L156 134 L134 162 L148 190 L126 216"/>
+    <path d="M140 115 L108 122 L92 106"/>
+    <path d="M132 163 L100 170 L86 194"/>
   </g>
 </g>
-<!-- big white shine -->
-<path d="M44 128 C50 104 66 88 86 82 C94 80 98 86 92 90 C76 100 64 114 58 134 C56 142 46 144 44 136 Z" fill="#ffffff"/>
-<circle cx="46" cy="156" r="6" fill="#ffffff"/>
+<!-- glint -->
+<path d="M71.1 118.3 L64.9 137.8 A15 31 38 1 1 83.4 121.1 Z" fill="#ffffff"/>
+<circle cx="44" cy="156" r="7" fill="#ffffff"/>
 </g>
 </svg>

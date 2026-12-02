@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 249" width="256" height="249">
+<g transform="translate(-12.01 -1.29) scale(1.0938)">
+<defs>
+  <filter id="mb" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="ao" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="wg" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.35" numOctaves="2" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.24  0 0 0 0 0.11  0 0 0 -2.2 1.25"/></filter>
+  <filter id="mg" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.25" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.16  0 0 0 0 0.14  0 0 0 -2.4 1.3"/></filter>
+  <linearGradient id="soft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.18"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.22"/></linearGradient>
+  <path id="bw" d="M24 112 C24 92 72 76 128 76 C184 76 232 92 232 112 C232 150 190 184 128 184 C66 184 24 150 24 112 Z"/>
+  <path id="lg" d="M50 156 L78 168 L72 200 C71 205 67 207 62 206 L44 203 C39 202 37 198 39 193 Z M178 168 L206 156 L217 193 C219 198 217 202 212 203 L194 206 C189 207 185 205 184 200 Z M114 178 L142 178 L143 210 C143 214 139 216 135 216 L121 216 C117 216 113 214 113 210 Z"/>
+  <path id="fl" d="M114 80 C102 64 108 46 122 32 C120 44 126 48 132 42 C132 28 140 18 148 14 C146 30 160 42 158 60 C157 72 150 80 142 84 Z"/>
+  <path id="heap" d="M44 104 C54 80 86 66 128 64 C170 66 202 80 212 104 C190 118 162 122 128 122 C94 122 66 118 44 104 Z"/>
+  <g id="sil"><use href="#bw"/><use href="#lg"/><use href="#fl"/><use href="#heap"/></g>
+  <clipPath id="cbw"><use href="#bw"/></clipPath>
+  <clipPath id="cheap"><use href="#heap"/></clipPath>
+  <clipPath id="clg"><use href="#lg"/></clipPath>
+  <radialGradient id="glow" cx="0.5" cy="0.6" r="0.55"><stop offset="0" stop-color="#ffe680"/><stop offset="0.45" stop-color="#ff9a2e"/><stop offset="1" stop-color="#c8401c"/></radialGradient>
+  <linearGradient id="flg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a24"/><stop offset="0.55" stop-color="#ffc24a"/><stop offset="1" stop-color="#fff2b0"/></linearGradient>
+</defs>
+<ellipse cx="134" cy="206" rx="92" ry="13" fill="#000" opacity="0.55" filter="url(#mb)"/>
+<g fill="#2b1a12" stroke="#2b1a12" stroke-width="12" stroke-linejoin="round"><use href="#sil"/></g>
+<!-- stubby legs -->
+<use href="#lg" fill="#7d756c"/>
+<g clip-path="url(#clg)">
+  <path d="M34 150 L60 150 L54 212 L34 212 Z" fill="#b8b0a4"/>
+  <path d="M110 170 L126 170 L124 220 L110 220 Z" fill="#b8b0a4"/>
+  <path d="M186 160 L222 160 L222 212 L196 212 Z" fill="#4e4844"/>
+  <path d="M132 170 L148 170 L148 220 L134 220 Z" fill="#4e4844"/>
+  <path d="M30 198 L224 198 L224 220 L30 220 Z" fill="#4e4844"/>
+</g>
+<g fill="none" stroke="#2b1a12" stroke-width="5"><use href="#lg"/></g>
+<!-- bowl: forged iron, rust -->
+<use href="#bw" fill="#7d756c"/>
+<g clip-path="url(#cbw)">
+  <path d="M16 106 L76 106 C70 134 72 160 86 190 L16 190 Z" fill="#a69e92"/>
+  <path d="M16 106 L44 106 C40 128 44 150 52 170 L16 170 Z" fill="#c4bcb0"/>
+  <path d="M176 106 L240 106 L240 190 L158 190 C178 164 184 136 176 106 Z" fill="#4e4844"/>
+  <g fill="#9a5228"><path d="M96 138 C106 132 116 138 112 148 C104 152 94 150 96 138 Z"/><path d="M150 156 C160 150 170 156 164 166 C156 168 148 166 150 156 Z"/><path d="M58 124 C66 122 70 128 64 132 Z"/><path d="M190 128 C196 126 200 132 194 136 Z"/></g>
+  <rect x="16" y="76" width="224" height="114" filter="url(#mg)" opacity="0.45"/>
+  <rect x="0" y="76" width="256" height="114" fill="url(#soft)"/>
+</g>
+<path d="M24 112 C24 126 72 140 128 140 C184 140 232 126 232 112" fill="none" stroke="#2b1a12" stroke-width="6" stroke-linecap="round"/>
+<path d="M34 134 C40 152 54 166 72 174" stroke="#ece5d8" stroke-width="3.5" stroke-dasharray="7 3 2 4 10 3 3 5" stroke-linecap="round" fill="none"/>
+<g fill="#c4bcb0" stroke="#2b1a12" stroke-width="2.5"><circle cx="50" cy="128" r="4.5"/><circle cx="92" cy="138" r="4.5"/><circle cx="164" cy="138" r="4.5"/><circle cx="206" cy="128" r="4.5"/></g>
+<!-- rim -->
+<ellipse cx="128" cy="108" rx="100" ry="30" fill="#a69e92" stroke="#2b1a12" stroke-width="6"/>
+<path d="M228 108 C228 124 184 138 128 138 C90 138 56 130 38 118 C64 126 96 130 128 130 C176 130 214 120 226 104 Z" fill="#6e665e"/>
+<ellipse cx="128" cy="108" rx="86" ry="23" fill="#2e2420"/>
+<path d="M30 104 C38 90 78 80 128 80" stroke="#f4eee2" stroke-width="4.5" stroke-dasharray="7 3 2 4 10 3 3 5" stroke-linecap="round" fill="none"/>
+<!-- glowing coal heap -->
+<use href="#heap" fill="url(#glow)"/>
+<g clip-path="url(#cheap)">
+  <g fill="#3a2a24" stroke="#2b1a12" stroke-width="3">
+    <path d="M46 106 L60 90 L82 94 L86 110 L64 118 Z"/>
+    <path d="M86 114 L92 96 L112 92 L118 106 L106 120 Z"/>
+    <path d="M154 108 L160 92 L182 90 L192 102 L178 118 Z"/>
+    <path d="M186 110 L196 96 L212 102 L210 116 Z"/>
+    <path d="M116 122 L124 106 L146 106 L152 122 Z"/>
+    <path d="M70 84 L84 74 L98 80 L94 92 L76 94 Z"/>
+    <path d="M164 80 L178 74 L190 84 L180 92 Z"/>
+  </g>
+  <g fill="#ff8a2a"><path d="M62 94 L80 98 L68 104 Z"/><path d="M162 96 L180 94 L168 100 Z"/><path d="M76 80 L92 82 L80 88 Z"/><path d="M124 110 L142 110 L132 116 Z"/></g>
+</g>
+<!-- grate bar -->
+<path d="M52 110 L204 100" stroke="#2b1a12" stroke-width="11" stroke-linecap="round"/>
+<path d="M52 110 L204 100" stroke="#a69e92" stroke-width="4.5" stroke-linecap="round"/>
+<!-- flame tongue -->
+<use href="#fl" fill="url(#flg)"/>
+<path d="M122 80 C114 68 118 58 126 52 C126 62 132 64 138 56 C142 66 140 76 134 82 Z" fill="#fff6d0"/>
+</g>
+</svg>

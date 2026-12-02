@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 234 256" width="234" height="256">
+<g transform="translate(6.94 17.08) scale(0.8548)">
+<defs>
+  <path id="b-hoju" d="M128 4 Q144 22 146 38 Q146 52 128 54 Q110 52 110 38 Q112 22 128 4 Z"/><path id="b-roof" d="M128 46 L214 80 Q228 84 240 72 L238 92 Q226 106 204 104 L52 104 Q30 106 18 92 L16 72 Q28 84 42 80 Z"/><path id="b-box" d="M72 102 L184 102 L184 164 L72 164 Z"/><path id="b-plat" d="M50 162 L206 162 L214 184 L42 184 Z"/>
+  <path id="b-pole" d="M102 182 L154 182 L158 232 L98 232 Z"/><path id="b-base" d="M58 228 L198 228 L212 254 L44 254 Z"/><path id="b-bolt" d="M222 166 L150 198 L172 204 L40 250 L108 210 L86 204 L176 174 Z"/>
+  <g id="b-all"><use href="#b-hoju"/><use href="#b-roof"/><use href="#b-box"/><use href="#b-plat"/><use href="#b-pole"/><use href="#b-base"/><use href="#b-bolt"/></g>
+  <clipPath id="b-cRoof"><use href="#b-roof"/></clipPath>
+  <clipPath id="b-cBox"><use href="#b-box"/></clipPath>
+  <clipPath id="b-cPlat"><use href="#b-plat"/></clipPath>
+  <clipPath id="b-cPole"><use href="#b-pole"/></clipPath>
+  <clipPath id="b-cBase"><use href="#b-base"/></clipPath>
+  <clipPath id="b-cHoju"><use href="#b-hoju"/></clipPath>
+  <clipPath id="b-cBolt"><use href="#b-bolt"/></clipPath>
+  <radialGradient id="b-glow" cx="0.42" cy="0.4" r="0.62"><stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#fff6c8"/><stop offset="0.75" stop-color="#ffd866"/><stop offset="1" stop-color="#dba32a"/></radialGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<use href="#b-all" transform="translate(2.5 2.5)" fill="#6b4310" stroke="#6b4310" stroke-width="28"/>
+<use href="#b-all" transform="translate(-2 -2)" fill="#ffe08a" stroke="#ffe08a" stroke-width="26"/>
+<use href="#b-all" fill="#dba32a" stroke="#dba32a" stroke-width="24"/>
+<use href="#b-all" fill="#1a1012" stroke="#1a1012" stroke-width="10"/>
+</g>
+<!-- base -->
+<use href="#b-base" fill="#d8342a"/>
+<g clip-path="url(#b-cBase)"><rect x="40" y="242" width="180" height="14" fill="#8f1a1c"/><rect x="40" y="228" width="180" height="6" fill="#ff6a3d"/></g>
+<use href="#b-base" fill="none" stroke="#1a1012" stroke-width="5"/>
+<!-- pillar -->
+<use href="#b-pole" fill="#1d1416"/>
+<g clip-path="url(#b-cPole)"><rect x="100" y="176" width="16" height="60" fill="#4a3a3d"/><rect x="106" y="186" width="5" height="40" fill="#9a8486"/></g>
+<use href="#b-pole" fill="none" stroke="#1a1012" stroke-width="5"/>
+<!-- platform -->
+<use href="#b-plat" fill="#1d1416"/>
+<g clip-path="url(#b-cPlat)"><path d="M40 158 L216 158 L218 170 L38 170 Z" fill="#dba32a"/><path d="M40 158 L216 158 L216 163 L40 163 Z" fill="#ffd866"/></g>
+<use href="#b-plat" fill="none" stroke="#1a1012" stroke-width="5"/>
+<!-- gold lightning wrapped across the pillar -->
+<use href="#b-bolt" fill="#dba32a"/>
+<g clip-path="url(#b-cBolt)">
+  <path d="M222 160 L150 190 L60 226 L40 226 L40 160 Z" fill="#ffd866"/>
+  <path d="M140 210 L200 190 L200 260 L40 260 Z" fill="#8a5a12"/>
+</g>
+<use href="#b-bolt" fill="none" stroke="#1a1012" stroke-width="5" stroke-linejoin="round"/>
+<path d="M196 178 L160 194" stroke="#fff6c8" stroke-width="4" stroke-linecap="round"/>
+<!-- firebox with round moon window -->
+<use href="#b-box" fill="#d8342a"/>
+<g clip-path="url(#b-cBox)">
+  <rect x="160" y="96" width="30" height="70" fill="#8f1a1c"/>
+  <rect x="72" y="102" width="10" height="62" fill="#ff6a3d"/>
+  <path d="M72 102 L92 102 L92 108 L78 108 L78 122 L72 122 Z M184 102 L164 102 L164 108 L178 108 L178 122 L184 122 Z M72 164 L92 164 L92 158 L78 158 L78 144 L72 144 Z M184 164 L164 164 L164 158 L178 158 L178 144 L184 144 Z" fill="#dba32a"/>
+</g>
+<use href="#b-box" fill="none" stroke="#1a1012" stroke-width="5"/>
+<circle cx="128" cy="133" r="25" fill="url(#b-glow)" stroke="#1a1012" stroke-width="5"/>
+<!-- roof -->
+<use href="#b-roof" fill="#1d1416"/>
+<g clip-path="url(#b-cRoof)">
+  <path d="M128 46 L128 104 L0 104 L0 60 Z" fill="#4a3a3d"/>
+  <path d="M10 88 Q28 98 52 96 L204 96 Q228 98 246 88 L246 110 L10 110 Z" fill="#dba32a"/>
+  <path d="M10 88 Q28 98 52 96 L204 96 Q228 98 246 88 L246 92 Q228 102 204 100 L52 100 Q28 102 10 92 Z" fill="#ffd866"/>
+  <path d="M128 46 L128 96" stroke="#dba32a" stroke-width="6"/>
+  <path d="M60 76 Q90 62 116 54" stroke="#9a8486" stroke-width="5" stroke-linecap="round" fill="none"/>
+</g>
+<use href="#b-roof" fill="none" stroke="#1a1012" stroke-width="5" stroke-linejoin="round"/>
+<!-- jewel finial -->
+<use href="#b-hoju" fill="#dba32a"/>
+<g clip-path="url(#b-cHoju)"><path d="M100 0 L128 0 L128 60 L100 60 Z" fill="#ffd866"/><path d="M136 30 L150 30 L150 60 L130 60 Z" fill="#8a5a12"/></g>
+<use href="#b-hoju" fill="none" stroke="#1a1012" stroke-width="5"/>
+<circle cx="122" cy="34" r="4" fill="#fff6c8"/>
+</g>
+</svg>

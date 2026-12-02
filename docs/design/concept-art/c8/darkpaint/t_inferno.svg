@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180.1 256" width="180" height="256">
+<g transform="scale(0.8625) translate(-24.60 33.40)">
+<defs>
+  <filter id="if-tex" filterUnits="userSpaceOnUse" x="-40" y="-50" width="340" height="350">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.1" numOctaves="2" seed="7"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.03  0 0 0 0 0.07  0 0 0 -3 1.7"/>
+  </filter>
+  <filter id="if-tex2" filterUnits="userSpaceOnUse" x="-40" y="-50" width="340" height="350">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.1" numOctaves="2" seed="12"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.86  0 0 0 0 0.72  0 0 0 0 0.98  0 0 0 3 -1.8"/>
+  </filter>
+  <linearGradient id="if-fire" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#ff8a1e"/><stop offset="0.5" stop-color="#d8320e"/><stop offset="1" stop-color="#6a1006"/>
+  </linearGradient>
+  <linearGradient id="if-mid" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#ffe070"/><stop offset="0.55" stop-color="#ff9a24"/><stop offset="1" stop-color="#f05a14"/>
+  </linearGradient>
+  <radialGradient id="if-core" cx="0.5" cy="1" r="0.8">
+    <stop offset="0" stop-color="#fffbe0"/><stop offset="0.5" stop-color="#ffe58a"/><stop offset="1" stop-color="#ffb02e"/>
+  </radialGradient>
+  <linearGradient id="if-glow" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ff6a1a" stop-opacity="0.9"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="if-seam" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff6c8"/><stop offset="0.4" stop-color="#ffb02e"/><stop offset="1" stop-color="#e2380f"/>
+  </linearGradient>
+  <radialGradient id="if-win" cx="0.5" cy="0.75" r="0.75">
+    <stop offset="0" stop-color="#fff6c8"/><stop offset="0.5" stop-color="#ffb02e"/><stop offset="1" stop-color="#c8360e"/>
+  </radialGradient>
+  <path id="if-flame" d="M60 92 C46 66 54 40 72 24 C72 42 80 52 90 56 C86 30 96 4 120 -18 C116 10 124 26 134 32 C138 12 152 -6 174 -14 C166 12 172 30 184 38 C190 30 194 18 194 6 C210 32 210 64 196 92 Z"/>
+  <path id="if-top" d="M56 66 L64 62 L92 64 L94 84 L110 86 L110 72 L118 68 L146 70 L146 86 L164 84 L164 66 L172 62 L198 64 L200 104 L56 104 Z"/>
+  <path id="if-corbel" d="M48 96 L208 96 L204 120 C184 128 72 128 52 120 Z"/>
+  <path id="if-tower" d="M64 114 L192 114 L204 210 L196 218 L60 218 L52 210 Z"/>
+  <path id="if-base" d="M40 210 L52 196 L80 198 L96 192 L130 196 L160 192 L184 198 L204 194 L218 208 L214 232 L196 244 L150 248 L104 248 L60 244 L42 232 Z"/>
+  <clipPath id="if-cFlame"><use href="#if-flame"/></clipPath>
+  <clipPath id="if-cTop"><use href="#if-top"/></clipPath>
+  <clipPath id="if-cCorbel"><use href="#if-corbel"/></clipPath>
+  <clipPath id="if-cTower"><use href="#if-tower"/></clipPath>
+  <clipPath id="if-cBase"><use href="#if-base"/></clipPath>
+  <mask id="if-mt-tower" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#if-tower" fill="#fff"/><use href="#if-tower" fill="#000" transform="translate(8 4)"/></mask>
+  <mask id="if-mb-tower" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#if-tower" fill="#fff"/><use href="#if-tower" fill="#000" transform="translate(-10 -6)"/></mask>
+  <mask id="if-mt-base" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#if-base" fill="#fff"/><use href="#if-base" fill="#000" transform="translate(7 7)"/></mask>
+  <mask id="if-mb-base" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#if-base" fill="#fff"/><use href="#if-base" fill="#000" transform="translate(-9 -8)"/></mask>
+  <mask id="if-mt-top" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#if-top" fill="#fff"/><use href="#if-top" fill="#000" transform="translate(8 6)"/></mask>
+  <mask id="if-mb-corbel" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#if-corbel" fill="#fff"/><use href="#if-corbel" fill="#000" transform="translate(-9 -6)"/></mask>
+</defs>
+<g fill="#0c0710" stroke="#0c0710" stroke-width="14" stroke-linejoin="round">
+  <use href="#if-flame"/><use href="#if-top"/><use href="#if-corbel"/><use href="#if-tower"/><use href="#if-base"/>
+</g>
+<use href="#if-flame" fill="url(#if-fire)"/>
+<g clip-path="url(#if-cFlame)">
+  <path d="M72 96 C62 76 66 58 78 44 C80 58 88 68 100 72 C96 48 104 24 122 6 C120 30 128 46 140 52 C144 34 156 18 172 8 C168 30 174 48 184 56 C188 50 190 42 192 34 C200 54 198 78 188 98 Z" fill="url(#if-mid)"/>
+  <path d="M92 100 C88 86 92 74 100 66 C104 78 110 84 120 88 C118 70 124 52 136 40 C136 58 142 70 152 76 C154 64 160 54 170 48 C166 62 170 74 176 82 C180 90 178 98 172 104 Z" fill="url(#if-core)"/>
+  <path d="M120 -8 C110 10 104 30 104 48 C112 30 118 14 128 2 Z M172 -4 C162 10 158 26 158 40 C164 26 170 14 180 6 Z" fill="#3a0804"/>
+  <path d="M60 76 C58 58 64 44 72 34 C70 50 72 64 78 76 Z" fill="#3a0804"/>
+</g>
+<use href="#if-base" fill="#3e2a4c"/>
+<g clip-path="url(#if-cBase)">
+  <path d="M30 196 L82 200 L74 218 L92 226 L84 250 L30 250 Z" fill="#6a5080"/>
+  <path d="M150 232 L178 222 L196 226 L224 212 L224 260 L140 260 Z" fill="#241830"/>
+  <rect x="-40" y="-50" width="340" height="350" filter="url(#if-tex)" opacity="0.55"/>
+  <path d="M74 218 L92 226 L130 224 L168 228 L196 220" fill="none" stroke="#0c0710" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M110 226 L104 248 M150 228 L156 248 M60 222 L56 240" stroke="#0c0710" stroke-width="4"/>
+  <path d="M182 236 L194 224 M192 240 L206 226 M170 242 L182 230" stroke="#0c0710" stroke-width="3.2" stroke-linecap="round"/>
+</g>
+<rect x="-80" y="-80" width="440" height="440" fill="#cfaef0" mask="url(#if-mt-base)"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#ff9a3a" mask="url(#if-mb-base)"/>
+<use href="#if-base" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#if-tower" fill="#4a3358"/>
+<g clip-path="url(#if-cTower)">
+  <path d="M40 110 L100 110 L96 140 L102 168 L94 194 L100 224 L40 224 Z" fill="#6a5080"/>
+  <path d="M62 122 L84 120 L80 138 L66 140 Z M60 172 L78 170 L76 190 L58 192 Z" fill="#a284bc"/>
+  <path d="M68 144 L92 142 L90 164 L64 166 Z" fill="#8466a0"/>
+  <path d="M160 110 L216 110 L216 224 L152 224 L162 196 L154 170 L164 142 Z" fill="#2a1b34"/>
+  <rect x="-40" y="-50" width="340" height="350" filter="url(#if-tex)" opacity="0.6"/>
+  <rect x="-40" y="-50" width="340" height="350" filter="url(#if-tex2)" opacity="0.35"/>
+  <rect x="40" y="110" width="180" height="56" fill="url(#if-glow)"/>
+  <path d="M56 142 L100 140 L150 142 L200 140 M54 170 L96 168 L156 170 L204 168 M52 196 L104 194 L150 196 L206 194" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M92 114 L94 142 M146 116 L144 142 M68 142 L70 170 M118 140 L120 170 M176 142 L174 170 M92 170 L94 196 M158 170 L156 196 M76 196 L74 220 M128 196 L130 220 M180 196 L178 220" stroke="#0c0710" stroke-width="4.5"/>
+  <path d="M150 116 L142 136 L152 150 L140 172 L150 190 L138 218" fill="none" stroke="#0c0710" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M150 116 L142 136 L152 150 L140 172 L150 190 L138 218" fill="none" stroke="url(#if-seam)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M168 206 L184 190 M176 214 L194 196 M186 216 L200 202 M168 180 L184 164 M176 186 L194 170 M180 158 L194 144" stroke="#0c0710" stroke-width="3.2" stroke-linecap="round"/>
+</g>
+<rect x="-80" y="-80" width="440" height="440" fill="#cfaef0" mask="url(#if-mt-tower)"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#ff9a3a" mask="url(#if-mb-tower)"/>
+<use href="#if-tower" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<path d="M88 206 L88 176 C88 162 118 162 118 176 L118 206 Z" fill="#0c0710" stroke="#0c0710" stroke-width="6" stroke-linejoin="round"/>
+<path d="M92 204 L92 177 C92 168 114 168 114 177 L114 204 Z" fill="url(#if-win)"/>
+<path d="M103 204 L103 170" stroke="#0c0710" stroke-width="3.5"/>
+<use href="#if-corbel" fill="#4a3358"/>
+<g clip-path="url(#if-cCorbel)">
+  <path d="M40 90 L216 90 L216 106 L40 106 Z" fill="#ff8a1e"/>
+  <path d="M40 90 L216 90 L216 99 L40 99 Z" fill="#ffd45c"/>
+  <path d="M164 106 L216 104 L216 130 L156 130 Z" fill="#2a1b34"/>
+  <path d="M66 108 L76 108 L74 124 L66 122 Z M98 110 L108 110 L108 126 L98 126 Z M130 110 L140 110 L140 126 L130 126 Z M162 110 L172 108 L172 124 L162 126 Z" fill="#0c0710"/>
+</g>
+<rect x="-80" y="-80" width="440" height="440" fill="#ff9a3a" mask="url(#if-mb-corbel)"/>
+<use href="#if-corbel" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#if-top" fill="#5a4070"/>
+<g clip-path="url(#if-cTop)">
+  <path d="M50 58 L206 58 L206 78 L50 78 Z" fill="#ff9a24"/>
+  <path d="M50 58 L206 58 L206 70 L50 70 Z" fill="#ffe070"/>
+  <path d="M94 78 L110 78 L110 92 L94 92 Z M146 78 L164 78 L164 92 L146 92 Z" fill="#ffb02e"/>
+  <path d="M56 78 L72 78 L70 104 L56 104 Z" fill="#8466a0"/>
+  <path d="M172 76 L206 74 L206 110 L170 110 Z" fill="#2a1b34"/>
+  <path d="M178 82 L192 74 M178 94 L196 82" stroke="#0c0710" stroke-width="3.2" stroke-linecap="round"/>
+</g>
+<rect x="-80" y="-80" width="440" height="440" fill="#cfaef0" mask="url(#if-mt-top)"/>
+<use href="#if-top" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+</g>
+</svg>

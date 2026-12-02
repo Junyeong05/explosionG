@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9.7 -9.9 244 235.1" width="244" height="235"><g transform="scale(0.8509)">
+<defs>
+  <!-- flute in local frame: horizontal, placed with translate(132 92) rotate(-18) -->
+  <path id="sf-body" d="M-112 -24 L112 -24 L112 24 L-112 24 Z"/>
+  <path id="sf-capL" d="M-122 -28 L-96 -28 L-96 28 L-122 28 Z"/>
+  <path id="sf-capR" d="M96 -28 L122 -28 L122 28 L96 28 Z"/>
+  <!-- knot + tassel, world space -->
+  <path id="sf-cord" d="M66 112 L82 112 L82 150 L66 150 Z"/>
+  <path id="sf-knot" d="M74 132 C60 118 34 120 32 140 C30 156 46 160 56 156 C42 168 44 190 62 192 C70 192 74 186 74 180 C74 186 78 192 86 192 C104 190 106 168 92 156 C102 160 118 156 116 140 C114 120 88 118 74 132 Z"/>
+  <path id="sf-cap" d="M58 186 L90 186 L94 204 L54 204 Z"/>
+  <path id="sf-tassel" d="M56 202 L92 202 L108 246 L40 246 Z"/>
+  <path id="sf-puff" d="M218 46 C204 44 196 30 204 18 C212 6 230 4 240 12 C252 20 252 40 240 46 C232 52 222 46 224 38 C226 30 236 32 236 38 C234 26 216 22 212 34 C210 40 214 46 218 46 Z"/>
+  <g id="sf-sil">
+    <g transform="translate(132 92) rotate(-18)"><use href="#sf-body"/><use href="#sf-capL"/><use href="#sf-capR"/></g>
+    <use href="#sf-cord"/><use href="#sf-knot"/><use href="#sf-cap"/><use href="#sf-tassel"/><use href="#sf-puff"/>
+  </g>
+  <clipPath id="sf-cBody"><use href="#sf-body"/></clipPath>
+  <clipPath id="sf-cKnot"><use href="#sf-knot"/></clipPath>
+  <clipPath id="sf-cTassel"><use href="#sf-tassel"/></clipPath>
+</defs>
+
+<use href="#sf-sil" fill="#1b2044" stroke="#1b2044" stroke-width="16" stroke-linejoin="round"/>
+
+<!-- cord -->
+<use href="#sf-cord" fill="#e8492f" stroke="#1b2044" stroke-width="5"/>
+
+<g transform="translate(132 92) rotate(-18)">
+  <!-- bamboo body: yellow, cel shadow underside, nodes -->
+  <use href="#sf-body" fill="#f5c02e"/>
+  <g clip-path="url(#sf-cBody)">
+    <rect x="-120" y="6" width="240" height="20" fill="#c98a14"/>
+    <rect x="-120" y="-18" width="240" height="6" fill="#fff1a8"/>
+    <g stroke="#1b2044" stroke-width="4.5"><path d="M-56 -26 L-56 26"/><path d="M8 -26 L8 26"/><path d="M64 -26 L64 26"/></g>
+    <g fill="#e8492f"><rect x="-62" y="-26" width="6" height="52"/><rect x="2" y="-26" width="6" height="52"/><rect x="58" y="-26" width="6" height="52"/></g>
+  </g>
+  <use href="#sf-body" fill="none" stroke="#1b2044" stroke-width="6" stroke-linejoin="round"/>
+  <!-- blow hole + finger holes -->
+  <ellipse cx="-80" cy="-4" rx="9" ry="7" fill="#1b2044"/>
+  <g fill="#1b2044"><ellipse cx="22" cy="-4" rx="6.5" ry="5.5"/><ellipse cx="40" cy="-4" rx="6.5" ry="5.5"/><ellipse cx="78" cy="-4" rx="6.5" ry="5.5"/></g>
+  <!-- membrane window (teal) -->
+  <rect x="-40" y="-12" width="26" height="16" fill="#1f9a8c" stroke="#1b2044" stroke-width="4"/>
+  <!-- end caps: teal lacquer -->
+  <use href="#sf-capL" fill="#1f9a8c"/><rect x="-122" y="8" width="26" height="20" fill="#126a63"/>
+  <use href="#sf-capL" fill="none" stroke="#1b2044" stroke-width="6" stroke-linejoin="round"/>
+  <use href="#sf-capR" fill="#1f9a8c"/><rect x="96" y="8" width="26" height="20" fill="#126a63"/>
+  <use href="#sf-capR" fill="none" stroke="#1b2044" stroke-width="6" stroke-linejoin="round"/>
+  <g stroke="#7ae0cf" stroke-width="4" stroke-linecap="round"><path d="M-116 -20 L-102 -20"/><path d="M102 -20 L116 -20"/></g>
+</g>
+
+<!-- butterfly knot: vermilion, cel shadow, teal centre -->
+<use href="#sf-knot" fill="#e8492f"/>
+<g clip-path="url(#sf-cKnot)">
+  <path d="M74 150 L130 140 L130 200 L74 200 Z" fill="#a82e22"/>
+  <path d="M40 132 C46 126 56 124 64 128" stroke="#ff9a70" stroke-width="5" fill="none" stroke-linecap="round"/>
+</g>
+<use href="#sf-knot" fill="none" stroke="#1b2044" stroke-width="6" stroke-linejoin="round"/>
+<g stroke="#1b2044" stroke-width="4" fill="none" stroke-linecap="round"><path d="M46 140 C54 144 62 148 68 150"/><path d="M102 140 C94 144 86 148 80 150"/><path d="M62 178 C66 170 70 164 72 160"/><path d="M86 178 C82 170 78 164 76 160"/></g>
+<rect x="64" y="144" width="20" height="20" fill="#1f9a8c" stroke="#1b2044" stroke-width="4.5" transform="rotate(45 74 154)"/>
+<!-- tassel cap + tassel -->
+<use href="#sf-cap" fill="#f5c02e" stroke="#1b2044" stroke-width="5.5" stroke-linejoin="round"/>
+<use href="#sf-tassel" fill="#e8492f"/>
+<g clip-path="url(#sf-cTassel)">
+  <path d="M78 200 L120 200 L120 250 L80 250 Z" fill="#a82e22"/>
+  <g stroke="#1b2044" stroke-width="3.5"><path d="M66 206 L58 246"/><path d="M74 206 L72 246"/><path d="M82 206 L88 246"/><path d="M90 206 L102 246"/></g>
+</g>
+<use href="#sf-tassel" fill="none" stroke="#1b2044" stroke-width="6" stroke-linejoin="round"/>
+
+<!-- hypnotic swirl puff from the end -->
+<use href="#sf-puff" fill="#f6f1e4" stroke="#1b2044" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M240 18 C246 26 246 36 242 42" stroke="#1f9a8c" stroke-width="5" fill="none" stroke-linecap="round"/>
+</g></svg>

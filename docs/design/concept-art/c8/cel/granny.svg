@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 221.4 256" width="221" height="256">
+<g transform="scale(0.9343) translate(-14.75 15.25)">
+<defs>
+  <pattern id="gr-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.5" cy="3.5" r="1.6" fill="#15121c" opacity="0.45"/></pattern>
+  <path id="gr-fLeg" d="M100 166 L134 166 L126 204 L122 222 L128 230 C132 236 128 242 120 242 L84 242 C76 242 74 232 82 228 L94 222 L98 200 Z"/>
+  <path id="gr-nLeg" d="M136 166 L170 164 L186 202 L188 222 L208 226 C218 228 218 242 206 242 L164 242 C156 242 154 232 160 228 L160 210 L142 196 Z"/>
+  <path id="gr-pack" d="M30 68 C30 60 35 54 42 54 C49 54 52 58 53 62 C54 56 59 52 65 52 C72 52 76 56 76 62 C77 56 82 52 88 52 C95 52 99 56 100 62 C101 56 106 52 112 52 C119 52 124 58 124 66 L124 170 C124 177 119 182 112 182 L42 182 C35 182 30 177 30 170 Z"/>
+  <path id="gr-torso" d="M98 96 C100 82 112 74 128 74 L158 74 C174 74 184 86 184 102 L182 160 C182 172 174 178 162 178 L114 178 C102 178 96 170 96 158 Z"/>
+  <path id="gr-face" d="M146 50 L192 50 C200 50 204 58 202 66 L208 74 C212 80 208 86 202 86 L196 88 C192 96 184 100 176 100 L158 100 C150 100 144 94 144 86 Z"/>
+  <path id="gr-hat" d="M132 52 C132 28 152 14 172 14 C192 14 206 28 206 48 L218 50 C224 52 224 60 216 60 L132 60 C126 60 126 52 132 52 Z"/>
+  <path id="gr-arm" d="M140 94 C146 84 162 84 168 94 L180 122 L198 118 C208 116 214 124 212 132 L210 140 C208 148 200 152 192 150 L174 146 C166 144 160 138 158 130 Z"/>
+  <path id="gr-glove" d="M190 114 C200 110 214 114 218 124 L220 136 C220 146 212 154 200 152 L190 150 C182 148 180 138 182 128 Z"/>
+  <g id="gr-low"><use href="#gr-fLeg"/><use href="#gr-nLeg"/></g>
+  <g id="gr-up"><use href="#gr-pack"/><use href="#gr-torso"/><use href="#gr-face"/><use href="#gr-hat"/><use href="#gr-arm"/><use href="#gr-glove"/></g>
+  <clipPath id="gr-cPack"><use href="#gr-pack"/></clipPath>
+  <clipPath id="gr-cTorso"><use href="#gr-torso"/></clipPath>
+  <clipPath id="gr-cFace"><use href="#gr-face"/></clipPath>
+  <clipPath id="gr-cHat"><use href="#gr-hat"/></clipPath>
+  <clipPath id="gr-cArm"><use href="#gr-arm"/></clipPath>
+  <clipPath id="gr-cGlove"><use href="#gr-glove"/></clipPath>
+  <clipPath id="gr-cNLeg"><use href="#gr-nLeg"/></clipPath>
+  <clipPath id="gr-cFLeg"><use href="#gr-fLeg"/></clipPath>
+  <radialGradient id="gr-spark"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#fff27a"/><stop offset="1" stop-color="#ff8a1e"/></radialGradient>
+</defs>
+<g fill="#15121c" stroke="#15121c" stroke-width="18" stroke-linejoin="round">
+  <use href="#gr-low"/>
+  <use href="#gr-up" transform="rotate(6 140 180)"/>
+  <path d="M74 50 C70 36 60 30 50 26" fill="none" transform="rotate(6 140 180)"/>
+</g>
+<use href="#gr-fLeg" fill="#0f7484"/>
+<g clip-path="url(#gr-cFLeg)">
+  <path d="M110 160 L140 160 L140 250 L100 250 L116 214 Z" fill="#0a4f5c"/>
+  <path d="M70 222 L140 222 L140 250 L70 250 Z" fill="#2c3040"/>
+  <path d="M80 226 L112 226 L110 230 L80 230 Z" fill="#7b8196"/>
+</g>
+<use href="#gr-fLeg" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+<use href="#gr-nLeg" fill="#1fb5c4"/>
+<g clip-path="url(#gr-cNLeg)">
+  <path d="M160 160 L196 160 L196 226 L170 226 L174 204 Z" fill="#0f7484"/>
+  <path d="M140 196 L160 210 L164 226 L140 226 Z" fill="#0f7484"/>
+  <path d="M140 172 L152 170 L160 196 L150 196 Z" fill="#8ff3f0"/>
+  <path d="M150 220 L222 220 L222 250 L150 250 Z" fill="#4a4f62"/>
+  <path d="M150 234 L222 232 L222 250 L150 250 Z" fill="#2c3040"/>
+  <path d="M160 224 L200 226 L198 230 L162 229 Z" fill="#9aa1b8"/>
+  <path d="M160 200 L192 198 L192 206 L160 208 Z" fill="#ffe14d"/>
+</g>
+<use href="#gr-nLeg" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+<g transform="rotate(6 140 180)">
+  <path d="M74 54 C70 38 60 30 48 26" fill="none" stroke="#15121c" stroke-width="12" stroke-linecap="round"/>
+  <path d="M74 54 C70 38 60 30 48 26" fill="none" stroke="#e9d4a0" stroke-width="5" stroke-linecap="round"/>
+  <path d="M46 4 L52 18 L66 12 L56 24 L70 32 L54 31 L50 46 L44 32 L28 36 L40 25 L28 14 L42 18 Z" fill="url(#gr-spark)" stroke="#15121c" stroke-width="5" stroke-linejoin="round"/>
+  <use href="#gr-pack" fill="#ff3348"/>
+  <g clip-path="url(#gr-cPack)">
+    <path d="M44 56 L56 56 L56 186 L44 186 Z M67 56 L78 56 L78 186 L67 186 Z M90 56 L101 56 L101 186 L90 186 Z M113 56 L126 56 L126 186 L113 186 Z" fill="#b8162e"/>
+    <path d="M33 66 L39 60 L39 120 L33 124 Z M56 64 L61 59 L61 120 L56 124 Z M79 64 L84 59 L84 120 L79 124 Z M102 64 L107 59 L107 120 L102 124 Z" fill="#ff9aa5"/>
+    <path d="M28 150 L128 146 L128 190 L28 190 Z" fill="#7d0d22"/>
+    <path d="M28 150 L128 146 L128 190 L28 190 Z" fill="url(#gr-ht)"/>
+    <path d="M53 60 L54 186 M76 60 L77 186 M100 60 L101 186" stroke="#15121c" stroke-width="5"/>
+    <path d="M26 82 L128 78 L128 96 L26 100 Z" fill="#2c3040"/>
+    <path d="M26 82 L128 78 L128 83 L26 87 Z" fill="#7b8196"/>
+    <path d="M26 156 L128 152 L128 168 L26 172 Z" fill="#2c3040"/>
+    <path d="M58 108 L98 106 L98 138 L58 140 Z" fill="#2c3040" stroke="#15121c" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M64 114 L92 113 L92 124 L64 125 Z" fill="#1ee8e0"/>
+    <path d="M64 120 L92 119 L92 124 L64 125 Z" fill="#0a9fb0"/>
+    <path d="M70 130 C70 128 72 126 74 126 C76 126 78 128 78 130 C78 132 76 134 74 134 C72 134 70 132 70 130 Z" fill="#ffd21f"/>
+  </g>
+  <use href="#gr-pack" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+  <use href="#gr-torso" fill="#1fb5c4"/>
+  <g clip-path="url(#gr-cTorso)">
+    <path d="M150 70 L190 70 L190 182 L120 182 L140 130 Z" fill="#0f7484"/>
+    <path d="M90 150 L190 140 L190 182 L90 182 Z" fill="#0a4f5c"/>
+    <path d="M90 150 L190 140 L190 182 L90 182 Z" fill="url(#gr-ht)"/>
+    <path d="M90 116 L190 110 L190 124 L90 130 Z" fill="#ffe14d"/>
+    <path d="M90 124 L190 118 L190 124 L90 130 Z" fill="#e08a00"/>
+    <path d="M128 80 L156 78 L146 86 L132 88 L126 110 L122 110 Z" fill="#8ff3f0"/>
+    <path d="M108 74 L124 74 L132 178 L116 178 Z" fill="#4a4f62"/>
+    <path d="M108 74 L114 74 L122 178 L116 178 Z" fill="#7b8196"/>
+  </g>
+  <use href="#gr-torso" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+  <use href="#gr-face" fill="#f2b38a"/>
+  <g clip-path="url(#gr-cFace)">
+    <path d="M140 84 L214 80 L214 104 L140 104 Z" fill="#c77b52"/>
+    <path d="M146 56 L178 56 L174 74 L146 78 Z" fill="#d9946a"/>
+    <path d="M160 82 C168 80 182 80 196 84 L198 92 C190 100 170 102 160 96 Z" fill="#e9eef6"/>
+    <path d="M160 92 C170 96 186 96 196 90 L196 96 C186 102 170 102 160 98 Z" fill="#a9b6cf"/>
+  </g>
+  <use href="#gr-face" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M150 64 L206 60 L206 76 L152 78 Z" fill="#15121c"/>
+  <path d="M176 62 C176 60 178 58 180 58 L200 58 C203 58 205 60 205 63 L205 73 C205 76 203 78 200 78 L181 78 C178 78 176 76 176 73 Z" fill="#1ee8e0" stroke="#15121c" stroke-width="5"/>
+  <path d="M180 61 L192 61 L184 69 L180 69 Z" fill="#d8fffb"/>
+  <path d="M180 72 L204 70 L204 75 L181 76 Z" fill="#0a9fb0"/>
+  <use href="#gr-hat" fill="#ffc81e"/>
+  <g clip-path="url(#gr-cHat)">
+    <path d="M128 44 C150 48 180 46 210 36 L230 36 L230 64 L128 64 Z" fill="#f08a12"/>
+    <path d="M128 54 L230 50 L230 64 L128 64 Z" fill="#b5510f"/>
+    <path d="M142 40 C146 28 156 22 168 20 L160 28 C154 32 150 38 148 46 Z" fill="#fff27a"/>
+    <path d="M166 16 L178 16 L178 52 L166 52 Z" fill="#fff27a"/>
+    <path d="M172 16 L178 16 L178 52 L172 52 Z" fill="#f08a12"/>
+  </g>
+  <use href="#gr-hat" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M196 30 C196 26 200 24 204 26 L210 30 C212 34 210 40 206 40 L200 40 C196 40 194 36 196 30 Z" fill="#ffffff" stroke="#15121c" stroke-width="5"/>
+  <use href="#gr-arm" fill="#1fb5c4"/>
+  <g clip-path="url(#gr-cArm)">
+    <path d="M136 118 L170 118 L182 132 L214 126 L214 160 L136 160 Z" fill="#0f7484"/>
+    <path d="M146 94 C150 88 156 86 162 88 L156 94 C152 96 150 100 150 104 Z" fill="#8ff3f0"/>
+    <path d="M150 108 L172 104 L174 112 L152 116 Z" fill="#ffe14d"/>
+  </g>
+  <use href="#gr-arm" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+  <use href="#gr-glove" fill="#ffc81e"/>
+  <g clip-path="url(#gr-cGlove)">
+    <path d="M178 138 L224 130 L224 160 L178 160 Z" fill="#f08a12"/>
+    <path d="M190 118 C196 114 204 114 210 118 L200 122 C196 122 192 124 190 128 Z" fill="#fff27a"/>
+  </g>
+  <use href="#gr-glove" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M200 132 L214 130 M198 140 L214 138" stroke="#15121c" stroke-width="4" stroke-linecap="round"/>
+</g>
+</g>
+</svg>

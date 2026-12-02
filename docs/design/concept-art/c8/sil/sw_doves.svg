@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 238" width="256" height="238">
+<g transform="translate(-32.79 -19.91) scale(1.0938)">
+<defs>
+  <filter id="halo" x="-30%" y="-30%" width="160%" height="160%"><feMorphology operator="dilate" radius="2"/><feGaussianBlur stdDeviation="5"/></filter>
+  <radialGradient id="eyeg"><stop offset="0" stop-color="#fff7d6"/><stop offset="0.3" stop-color="#ffc53d" stop-opacity="0.9"/><stop offset="1" stop-color="#ff8a1e" stop-opacity="0"/></radialGradient>
+  <path id="far" d="M184 118 C166 86 122 48 40 28 C62 42 86 62 98 82 C106 96 114 108 126 114 C144 120 164 122 182 122 Z"/><path id="near" d="M190 138 C170 170 120 206 40 226 C60 210 84 192 98 172 C104 160 112 150 124 144 C142 136 166 134 186 134 Z"/><path id="bd" d="M116 128 C132 112 166 104 196 104 C216 104 230 112 236 122 L254 128 L236 134 C228 146 212 152 192 152 C160 152 132 144 116 128 Z"/><path id="tl" d="M124 120 L58 92 L82 128 L58 166 L126 138 Z"/>
+  <clipPath id="c_far"><use href="#far"/></clipPath><clipPath id="cr_far"><use href="#far" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_near"><use href="#near"/></clipPath><clipPath id="cr_near"><use href="#near" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_bd"><use href="#bd"/></clipPath><clipPath id="cr_bd"><use href="#bd" transform="translate(-8.0 -10)"/></clipPath><clipPath id="c_tl"><use href="#tl"/></clipPath><clipPath id="cr_tl"><use href="#tl" transform="translate(-8.0 -10)"/></clipPath>
+</defs>
+<g filter="url(#halo)" opacity="0.5" fill="#8fb0ff"><use href="#far"/><use href="#tl"/><use href="#bd"/><use href="#near"/></g>
+<g fill="#131826" stroke="#131826" stroke-width="6" stroke-linejoin="round"><use href="#far"/><use href="#tl"/><use href="#bd"/><use href="#near"/></g>
+
+<g clip-path="url(#c_far)">
+  <use href="#far" fill="#46587c"/>
+  <use href="#far" fill="#8a9fc2" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_far)"><use href="#far" fill="#566a91" transform="translate(5.6 7)"/></g>
+</g>
+<path d="M170 118 C140 100 108 74 72 50" stroke="#131826" stroke-width="3" stroke-linecap="round" fill="none"/>
+<g clip-path="url(#c_tl)">
+  <use href="#tl" fill="#6f83a8"/>
+  <use href="#tl" fill="#f4f7fc" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_tl)"><use href="#tl" fill="#6f83a8" transform="translate(5.6 7)"/></g>
+</g>
+<path d="M120 128 L88 128" stroke="#131826" stroke-width="3" stroke-linecap="round"/>
+<g clip-path="url(#c_bd)">
+  <use href="#bd" fill="#6f83a8"/>
+  <use href="#bd" fill="#f4f7fc" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_bd)"><use href="#bd" fill="#a9b9d4" transform="translate(5.6 7)"/></g>
+</g>
+<path d="M236 122 L254 128 L236 130 Z" fill="#f4f7fc"/>
+<g clip-path="url(#c_near)">
+  <use href="#near" fill="#6f83a8"/>
+  <use href="#near" fill="#f4f7fc" transform="translate(-8.0 -10)"/>
+  <g clip-path="url(#cr_near)"><use href="#near" fill="#a9b9d4" transform="translate(5.6 7)"/></g>
+</g>
+<path d="M176 142 C150 162 112 190 70 210" stroke="#131826" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+<circle cx="214" cy="120" r="19.5" fill="url(#eyeg)"/><circle cx="214" cy="120" r="9.0" fill="#131826"/><circle cx="214" cy="120" r="6.5" fill="#ffcf4a"/><circle cx="212.7" cy="118.7" r="3.6" fill="#fffbe8"/>
+
+</g>
+</svg>

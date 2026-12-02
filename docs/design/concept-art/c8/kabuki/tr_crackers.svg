@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 256" width="220" height="256">
+<g transform="translate(-9.59 38.44) scale(0.8312)">
+<defs>
+  <path id="r-front" d="M36 140 L206 140 L206 236 L36 236 Z"/><path id="r-side" d="M206 140 L242 110 L242 204 L206 236 Z"/><path id="r-top" d="M36 140 L72 110 L242 110 L206 140 Z"/>
+  <g id="r-crs"><rect x="65.0" y="46" width="26" height="104" rx="5" transform="rotate(-12 78 150)"/><rect x="99.0" y="30" width="26" height="104" rx="5" transform="rotate(-5 112 134)"/><rect x="133.0" y="22" width="26" height="104" rx="5" transform="rotate(3 146 126)"/><rect x="167.0" y="34" width="26" height="104" rx="5" transform="rotate(10 180 138)"/><rect x="197.0" y="52" width="26" height="104" rx="5" transform="rotate(16 210 156)"/></g>
+  <path id="r-spark" d="M172.0 -22.0 L177.7 -3.7 L196.0 2.0 L177.7 7.7 L172.0 26.0 L166.3 7.7 L148.0 2.0 L166.3 -3.7 Z"/>
+  <g id="r-all"><use href="#r-crs"/><use href="#r-front"/><use href="#r-side"/><use href="#r-top"/><use href="#r-spark"/></g>
+  <clipPath id="r-cFront"><use href="#r-front"/></clipPath>
+  <clipPath id="r-cSide"><use href="#r-side"/></clipPath>
+  <clipPath id="r-cCrs"><rect x="65.0" y="46" width="26" height="104" rx="5" transform="rotate(-12 78 150)"/><rect x="99.0" y="30" width="26" height="104" rx="5" transform="rotate(-5 112 134)"/><rect x="133.0" y="22" width="26" height="104" rx="5" transform="rotate(3 146 126)"/><rect x="167.0" y="34" width="26" height="104" rx="5" transform="rotate(10 180 138)"/><rect x="197.0" y="52" width="26" height="104" rx="5" transform="rotate(16 210 156)"/></clipPath>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<use href="#r-all" transform="translate(2.5 2.5)" fill="#6b4310" stroke="#6b4310" stroke-width="28"/>
+<use href="#r-all" transform="translate(-2 -2)" fill="#ffe08a" stroke="#ffe08a" stroke-width="26"/>
+<use href="#r-all" fill="#dba32a" stroke="#dba32a" stroke-width="24"/>
+<use href="#r-all" fill="#1a1012" stroke="#1a1012" stroke-width="10"/>
+</g>
+<!-- fuse -->
+<path d="M146 22 Q140 4 152 -2 Q164 -8 170 4" fill="none" stroke="#1a1012" stroke-width="9" stroke-linecap="round"/>
+<path d="M146 22 Q140 4 152 -2 Q164 -8 170 4" fill="none" stroke="#dba32a" stroke-width="4" stroke-linecap="round"/>
+<!-- firecrackers: red paper tubes, gold bands, black caps -->
+<use href="#r-crs" fill="#d8342a"/>
+<g clip-path="url(#r-cCrs)">
+  <g transform="rotate(-12 78 150)"><rect x="81" y="46" width="12" height="104" fill="#8f1a1c"/><rect x="67" y="46" width="6" height="104" fill="#ff6a3d"/><rect x="64" y="46" width="28" height="12" fill="#1d1416"/><rect x="64" y="68" width="28" height="10" fill="#dba32a"/><rect x="64" y="68" width="10" height="10" fill="#ffd866"/></g><g transform="rotate(-5 112 134)"><rect x="115" y="30" width="12" height="104" fill="#8f1a1c"/><rect x="101" y="30" width="6" height="104" fill="#ff6a3d"/><rect x="98" y="30" width="28" height="12" fill="#1d1416"/><rect x="98" y="52" width="28" height="10" fill="#dba32a"/><rect x="98" y="52" width="10" height="10" fill="#ffd866"/></g><g transform="rotate(3 146 126)"><rect x="149" y="22" width="12" height="104" fill="#8f1a1c"/><rect x="135" y="22" width="6" height="104" fill="#ff6a3d"/><rect x="132" y="22" width="28" height="12" fill="#1d1416"/><rect x="132" y="44" width="28" height="10" fill="#dba32a"/><rect x="132" y="44" width="10" height="10" fill="#ffd866"/></g><g transform="rotate(10 180 138)"><rect x="183" y="34" width="12" height="104" fill="#8f1a1c"/><rect x="169" y="34" width="6" height="104" fill="#ff6a3d"/><rect x="166" y="34" width="28" height="12" fill="#1d1416"/><rect x="166" y="56" width="28" height="10" fill="#dba32a"/><rect x="166" y="56" width="10" height="10" fill="#ffd866"/></g><g transform="rotate(16 210 156)"><rect x="213" y="52" width="12" height="104" fill="#8f1a1c"/><rect x="199" y="52" width="6" height="104" fill="#ff6a3d"/><rect x="196" y="52" width="28" height="12" fill="#1d1416"/><rect x="196" y="74" width="28" height="10" fill="#dba32a"/><rect x="196" y="74" width="10" height="10" fill="#ffd866"/></g>
+  <rect x="0" y="88" width="260" height="14" fill="#dba32a"/>
+  <rect x="0" y="88" width="260" height="5" fill="#ffd866"/>
+</g>
+<g fill="none" stroke="#1a1012" stroke-width="4.5"><rect x="65.0" y="46" width="26" height="104" rx="5" transform="rotate(-12 78 150)"/><rect x="99.0" y="30" width="26" height="104" rx="5" transform="rotate(-5 112 134)"/><rect x="133.0" y="22" width="26" height="104" rx="5" transform="rotate(3 146 126)"/><rect x="167.0" y="34" width="26" height="104" rx="5" transform="rotate(10 180 138)"/><rect x="197.0" y="52" width="26" height="104" rx="5" transform="rotate(16 210 156)"/></g>
+<!-- box: open top -->
+<use href="#r-top" fill="#0c0809"/>
+<use href="#r-top" fill="none" stroke="#1a1012" stroke-width="5" stroke-linejoin="round"/>
+<use href="#r-side" fill="#8f1a1c"/>
+<g clip-path="url(#r-cSide)"><path d="M206 140 L242 110 L242 124 L206 154 Z" fill="#8a5a12"/></g>
+<use href="#r-side" fill="none" stroke="#1a1012" stroke-width="5" stroke-linejoin="round"/>
+<use href="#r-front" fill="#d8342a"/>
+<g clip-path="url(#r-cFront)">
+  <rect x="36" y="216" width="180" height="24" fill="#8f1a1c"/>
+  <rect x="36" y="140" width="180" height="14" fill="#dba32a"/>
+  <rect x="36" y="140" width="180" height="5" fill="#ffd866"/>
+  <path d="M36 154 L60 154 L60 162 L44 162 L44 236 L36 236 Z M206 154 L182 154 L182 162 L198 162 L198 236 L206 236 Z" fill="#dba32a"/>
+</g>
+<use href="#r-front" fill="none" stroke="#1a1012" stroke-width="5"/>
+<!-- big crest: gold disc with a flame -->
+<circle cx="121" cy="192" r="30" fill="#8a5a12" stroke="#1a1012" stroke-width="5"/>
+<circle cx="119" cy="190" r="25" fill="#dba32a"/>
+<path d="M100 186 A20 20 0 0 1 116 170" fill="none" stroke="#ffd866" stroke-width="5" stroke-linecap="round"/>
+<path d="M120 174 Q136 188 132 202 Q128 212 120 212 Q108 212 106 200 Q106 190 114 184 Q114 194 120 196 Q124 186 120 174 Z" fill="#d8342a" stroke="#1a1012" stroke-width="3.5" stroke-linejoin="round"/>
+<!-- spark -->
+<use href="#r-spark" fill="#ffd866"/>
+<path d="M180.5 -6.5 L176.0 2.0 L180.5 10.5 L172.0 6.0 L163.5 10.5 L168.0 2.0 L163.5 -6.5 L172.0 -2.0 Z" fill="#fff6c8"/>
+<use href="#r-spark" fill="none" stroke="#1a1012" stroke-width="4" stroke-linejoin="round"/>
+</g>
+</svg>

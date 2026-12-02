@@ -1,61 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 175" width="256" height="175">
-<g transform="translate(5.04 -33.59) scale(0.8807)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 159" width="256" height="159">
+<g transform="translate(2.88 -47.58) scale(0.8719)">
 <defs>
-  <path id="fh" d="M-4 -12 L24 -12 C32 -18 62 -20 78 -17 C92 -14 98 -7 98 0 C98 7 92 14 78 17 C62 20 32 18 24 12 L-4 12 Z"/>
-  <path id="fp" d="M10 128 C10 86 50 54 100 54 C150 54 190 86 190 128 L190 144 C190 186 150 218 100 218 C50 218 10 186 10 144 Z"/>
-  <g id="fall"><use href="#fp"/><use href="#fh" transform="translate(180 120) rotate(-30)"/></g>
+  <path id="fh" d="M-8 -13 L26 -13 C40 -18 68 -22 86 -20 C100 -18 106 -9 106 0 C106 9 100 18 86 20 C68 22 40 18 26 13 L-8 13 Z"/>
+  <path id="fp" d="M12 138 C12 104 50 78 96 78 C142 78 180 104 180 138 C180 148 177 158 172 164 C164 194 134 218 96 218 C58 218 28 194 20 164 C15 158 12 148 12 138 Z"/>
+  <g id="fall"><use href="#fp"/><use href="#fh" transform="translate(176 130) rotate(-28)"/></g>
   <clipPath id="fcp"><use href="#fp"/></clipPath>
-  <clipPath id="fci"><ellipse cx="100" cy="129" rx="76" ry="61"/></clipPath>
-  <clipPath id="fch"><use href="#fh" transform="translate(180 120) rotate(-30)"/></clipPath>
+  <clipPath id="fci"><ellipse cx="96" cy="140" rx="70" ry="48"/></clipPath>
+  <clipPath id="fch"><use href="#fh" transform="translate(176 130) rotate(-28)"/></clipPath>
 </defs>
-<g fill="#1c1410" stroke="#1c1410" stroke-width="14" stroke-linejoin="round">
-  <use href="#fall"/><use href="#fall" transform="translate(2.5 3)"/>
+<g fill="#1c1410" stroke="#1c1410" stroke-width="13" stroke-linejoin="round">
+  <use href="#fall"/><use href="#fall" transform="translate(3 3.5)"/>
 </g>
-<!-- handle -->
+<!-- handle: red lacquered wood, brass ferrule -->
 <g clip-path="url(#fch)">
-  <g transform="translate(180 120) rotate(-30)">
-    <rect x="-10" y="-24" width="120" height="48" fill="#c8412f"/>
-    <path d="M22 -24 L110 -24 L110 -8 C80 -10 50 -10 22 -6 Z" fill="#e8674c"/>
-    <path d="M22 9 C50 7 80 7 110 8 L110 24 L22 24 Z" fill="#8e2a22"/>
-    <path d="M40 -12 C54 -14 68 -14 80 -12" stroke="#ffd9c8" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <rect x="-10" y="-24" width="34" height="48" fill="#e0a832"/>
-    <rect x="-10" y="-24" width="34" height="14" fill="#f8d56a"/>
-    <rect x="-10" y="8" width="34" height="16" fill="#a8701e"/>
+  <g transform="translate(176 130) rotate(-28)">
+    <rect x="-12" y="-26" width="124" height="52" fill="#c8412f"/>
+    <path d="M26 -26 L112 -26 L112 -9 C82 -11 52 -11 26 -6 Z" fill="#e8674c"/>
+    <path d="M26 9 C52 8 82 8 112 9 L112 26 L26 26 Z" fill="#8e2a22"/>
+    <path d="M90 12 C98 10 102 6 103 2 L106 2 L106 14 Z" fill="#c8412f"/>
+    <rect x="-12" y="-26" width="38" height="52" fill="#e0a832"/>
+    <rect x="-12" y="-26" width="38" height="15" fill="#f8d56a"/>
+    <rect x="-12" y="8" width="38" height="18" fill="#a8701e"/>
   </g>
 </g>
-<g transform="translate(180 120) rotate(-30)" fill="none" stroke="#1c1410" stroke-width="7" stroke-linecap="round">
-  <path d="M24 -12 L24 12"/>
-  <circle cx="82" cy="0" r="7" fill="#1c1410" stroke="none"/>
-  <circle cx="10" cy="0" r="3.5" fill="#1c1410" stroke="none"/>
+<g transform="translate(176 130) rotate(-28)">
+  <path d="M44 -13 C58 -15 72 -15 84 -13" stroke="#ffd9c8" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M26 -13 L26 13" stroke="#1c1410" stroke-width="6.5"/>
+  <circle cx="88" cy="0" r="7" fill="#1c1410"/>
+  <circle cx="12" cy="0" r="3.5" fill="#1c1410"/>
 </g>
-<!-- pan body -->
-<use href="#fp" fill="#6f7b88"/>
+<!-- outer wall -->
+<use href="#fp" fill="#857e8b"/>
 <g clip-path="url(#fcp)">
-  <path d="M0 140 C20 196 60 220 100 220 L100 230 L0 230 Z" fill="#a9b5c0"/>
-  <path d="M120 222 C160 214 186 188 196 150 L200 230 L120 230 Z" fill="#4e5966"/>
+  <path d="M0 140 C14 186 50 214 96 220 L96 230 L0 230 Z" fill="#b5adb0"/>
+  <path d="M120 222 C150 214 176 190 186 150 L192 230 L120 230 Z" fill="#5c5662"/>
+  <path d="M150 204 C164 194 172 182 176 168 L182 168 C178 186 168 200 154 210 Z" fill="#857e8b"/>
 </g>
 <!-- rim top -->
-<ellipse cx="100" cy="128" rx="90" ry="74" fill="#c7d0d6"/>
-<path d="M190 128 C190 168 150 202 100 202 C60 202 30 182 16 150 C40 176 70 190 100 190 C146 190 180 162 186 124 Z" fill="#8d9aa6"/>
-<!-- inside -->
-<ellipse cx="100" cy="129" rx="76" ry="61" fill="#56616e"/>
+<ellipse cx="96" cy="138" rx="84" ry="60" fill="#d8d0c8"/>
+<path d="M180 138 C180 172 142 198 96 198 C60 198 30 182 16 158 C40 176 66 186 96 186 C138 186 172 164 176 132 Z" fill="#a69ea3"/>
+<!-- inside: dark cast iron -->
+<ellipse cx="96" cy="140" rx="70" ry="48" fill="#2c313c"/>
 <g clip-path="url(#fci)">
-  <ellipse cx="100" cy="142" rx="74" ry="56" fill="#7b8896"/>
-  <path d="M30 142 C30 110 60 92 100 90 C80 100 62 118 58 150 C56 166 60 180 66 190 L20 190 Z" fill="#a3afbb"/>
-  <path d="M176 134 C170 170 140 196 100 198 L180 200 Z" fill="#65717e"/>
+  <ellipse cx="96" cy="150" rx="66" ry="40" fill="#414958"/>
+  <path d="M34 150 C34 128 60 112 96 110 C76 118 62 134 60 154 C58 168 64 180 72 190 L24 190 Z" fill="#59647a"/>
+  <path d="M162 146 C156 172 130 190 96 192 L170 196 Z" fill="#363c49"/>
 </g>
-<g fill="none" stroke="#1c1410" stroke-width="7" stroke-linejoin="round">
-  <ellipse cx="100" cy="129" rx="76" ry="61"/>
-  <path d="M26 132 C26 100 58 84 100 84" stroke-width="0"/>
-</g>
-<path d="M28 150 C38 180 66 198 100 198 C136 198 164 180 174 150" fill="none" stroke="#1c1410" stroke-width="6" stroke-linecap="round" opacity="0.45"/>
-<!-- big white shine on the cooking surface -->
-<path d="M58 120 C66 106 82 98 96 98 C102 98 102 104 96 106 C84 110 74 118 68 130 C64 138 56 138 56 130 C56 126 56 124 58 120 Z" fill="#ffffff"/>
-<circle cx="56" cy="146" r="5" fill="#ffffff"/>
+<ellipse cx="96" cy="140" rx="70" ry="48" fill="none" stroke="#1c1410" stroke-width="6.5"/>
+<!-- glint -->
+<path d="M52 134 C60 120 76 112 92 112 C98 112 98 118 92 120 C80 124 70 132 64 142 C60 150 52 150 52 142 C52 139 51 137 52 134 Z" fill="#ffffff"/>
+<circle cx="52" cy="160" r="5" fill="#ffffff"/>
 <!-- rim light -->
-<path d="M22 110 C34 80 64 62 100 60" fill="none" stroke="#f5f8fa" stroke-width="5" stroke-linecap="round"/>
-<path d="M120 62 C140 64 154 70 166 78" fill="none" stroke="#f5f8fa" stroke-width="4" stroke-linecap="round"/>
-<!-- rivets where the handle meets -->
-<g fill="#1c1410"><circle cx="176" cy="104" r="4.5"/><circle cx="184" cy="122" r="4.5"/></g>
+<path d="M22 124 C34 96 62 84 96 84" fill="none" stroke="#fbf6ee" stroke-width="5" stroke-linecap="round"/>
+<path d="M116 85 C134 87 148 92 160 100" fill="none" stroke="#fbf6ee" stroke-width="4" stroke-linecap="round"/>
+<!-- rivets at the handle -->
+<g fill="#1c1410"><circle cx="170" cy="112" r="4.5"/><circle cx="178" cy="130" r="4.5"/></g>
+<g fill="#ffffff"><circle cx="169" cy="110.6" r="1.5"/><circle cx="177" cy="128.6" r="1.5"/></g>
 </g>
 </svg>

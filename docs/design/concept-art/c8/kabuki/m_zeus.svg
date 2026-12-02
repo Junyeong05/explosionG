@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 255 256" width="255" height="256">
+<g transform="translate(12.54 22.86) scale(0.8929)">
+<defs>
+  <path id="z-ring" d="M30 118 A98 98 0 1 1 226 118 A98 98 0 1 1 30 118 Z" fill="none"/>
+  <path id="z-mane" d="M128.0 28.0 L140.5 55.2 L162.4 34.9 L163.6 64.8 L191.6 54.4 L181.2 82.4 L211.1 83.6 L190.8 105.5 L218.0 118.0 L190.8 130.5 L211.1 152.4 L181.2 153.6 L191.6 181.6 L163.6 171.2 L162.4 201.1 L140.5 180.8 L128.0 208.0 L115.5 180.8 L93.6 201.1 L92.4 171.2 L64.4 181.6 L74.8 153.6 L44.9 152.4 L65.2 130.5 L38.0 118.0 L65.2 105.5 L44.9 83.6 L74.8 82.4 L64.4 54.4 L92.4 64.8 L93.6 34.9 L115.5 55.2 Z"/>
+  <path id="z-face" d="M84 104 Q82 76 104 70 L152 70 Q174 76 172 104 L170 142 Q166 172 140 184 L116 184 Q90 172 86 142 Z"/>
+  <path id="z-horns" d="M106 76 Q82 58 80 22 Q96 40 118 66 Z M150 76 Q174 58 176 22 Q160 40 138 66 Z"/>
+  <path id="z-sh" d="M52 236 Q50 200 92 186 L164 186 Q206 200 204 236 Z"/>
+  <g id="z-drums"><circle cx="212.9" cy="167.0" r="22"/><circle cx="224.5" cy="101.0" r="22"/><circle cx="191.0" cy="42.9" r="22"/><circle cx="128.0" cy="20.0" r="22"/><circle cx="65.0" cy="42.9" r="22"/><circle cx="31.5" cy="101.0" r="22"/><circle cx="43.1" cy="167.0" r="22"/></g>
+  <g id="z-all"><use href="#z-ring" stroke="#000" stroke-width="18"/><use href="#z-drums"/><use href="#z-mane"/><g transform="translate(128 128) scale(1.1) translate(-128 -128)"><use href="#z-horns"/><use href="#z-face"/></g><use href="#z-sh"/></g>
+  <clipPath id="z-cFace"><use href="#z-face"/></clipPath>
+  <clipPath id="z-cMane"><use href="#z-mane"/></clipPath>
+  <clipPath id="z-cSh"><use href="#z-sh"/></clipPath>
+  <clipPath id="z-cHorns"><use href="#z-horns"/></clipPath>
+  <clipPath id="z-cDrums"><circle cx="212.9" cy="167.0" r="22"/><circle cx="224.5" cy="101.0" r="22"/><circle cx="191.0" cy="42.9" r="22"/><circle cx="128.0" cy="20.0" r="22"/><circle cx="65.0" cy="42.9" r="22"/><circle cx="31.5" cy="101.0" r="22"/><circle cx="43.1" cy="167.0" r="22"/></clipPath>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<use href="#z-all" transform="translate(2.5 2.5)" fill="#6b4310" stroke="#6b4310" stroke-width="28"/>
+<use href="#z-all" transform="translate(-2 -2)" fill="#ffe08a" stroke="#ffe08a" stroke-width="26"/>
+<use href="#z-all" fill="#dba32a" stroke="#dba32a" stroke-width="24"/>
+<use href="#z-all" fill="#1a1012" stroke="#1a1012" stroke-width="10"/>
+</g>
+<!-- drum ring band -->
+<use href="#z-ring" stroke="#8f1a1c" stroke-width="16"/>
+<path d="M30 118 A98 98 0 0 1 128 20" fill="none" stroke="#d8342a" stroke-width="10"/>
+<path d="M36 98 A92 92 0 0 1 88 34" fill="none" stroke="#ff6a3d" stroke-width="4" stroke-linecap="round"/>
+<!-- drums: red shell, gold skin, black tomoe -->
+<use href="#z-drums" fill="#8f1a1c"/>
+<g clip-path="url(#z-cDrums)"><circle cx="209.9" cy="164.0" r="21" fill="#d8342a"/><circle cx="221.5" cy="98.0" r="21" fill="#d8342a"/><circle cx="188.0" cy="39.9" r="21" fill="#d8342a"/><circle cx="125.0" cy="17.0" r="21" fill="#d8342a"/><circle cx="62.0" cy="39.9" r="21" fill="#d8342a"/><circle cx="28.5" cy="98.0" r="21" fill="#d8342a"/><circle cx="40.1" cy="164.0" r="21" fill="#d8342a"/></g>
+<circle cx="212.9" cy="167.0" r="15.5" fill="#8a5a12"/><circle cx="211.4" cy="165.5" r="14" fill="#dba32a"/><path d="M201.9 165.0 A12 12 0 0 1 210.9 156.0" fill="none" stroke="#ffd866" stroke-width="3.5" stroke-linecap="round"/><circle cx="224.5" cy="101.0" r="15.5" fill="#8a5a12"/><circle cx="223.0" cy="99.5" r="14" fill="#dba32a"/><path d="M213.5 99.0 A12 12 0 0 1 222.5 90.0" fill="none" stroke="#ffd866" stroke-width="3.5" stroke-linecap="round"/><circle cx="191.0" cy="42.9" r="15.5" fill="#8a5a12"/><circle cx="189.5" cy="41.4" r="14" fill="#dba32a"/><path d="M180.0 40.9 A12 12 0 0 1 189.0 31.9" fill="none" stroke="#ffd866" stroke-width="3.5" stroke-linecap="round"/><circle cx="128.0" cy="20.0" r="15.5" fill="#8a5a12"/><circle cx="126.5" cy="18.5" r="14" fill="#dba32a"/><path d="M117.0 18.0 A12 12 0 0 1 126.0 9.0" fill="none" stroke="#ffd866" stroke-width="3.5" stroke-linecap="round"/><circle cx="65.0" cy="42.9" r="15.5" fill="#8a5a12"/><circle cx="63.5" cy="41.4" r="14" fill="#dba32a"/><path d="M54.0 40.9 A12 12 0 0 1 63.0 31.9" fill="none" stroke="#ffd866" stroke-width="3.5" stroke-linecap="round"/><circle cx="31.5" cy="101.0" r="15.5" fill="#8a5a12"/><circle cx="30.0" cy="99.5" r="14" fill="#dba32a"/><path d="M20.5 99.0 A12 12 0 0 1 29.5 90.0" fill="none" stroke="#ffd866" stroke-width="3.5" stroke-linecap="round"/><circle cx="43.1" cy="167.0" r="15.5" fill="#8a5a12"/><circle cx="41.6" cy="165.5" r="14" fill="#dba32a"/><path d="M32.1 165.0 A12 12 0 0 1 41.1 156.0" fill="none" stroke="#ffd866" stroke-width="3.5" stroke-linecap="round"/>
+<g fill="#1a1012"><circle cx="212.9" cy="161.5" r="4.6"/><path d="M212.9 161.5 Q222.1 159.3 223.7 168.9" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="217.6" cy="169.8" r="4.6"/><path d="M217.6 169.8 Q215.0 178.8 205.8 175.4" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="208.1" cy="169.8" r="4.6"/><path d="M208.1 169.8 Q201.6 162.9 209.1 156.7" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="224.5" cy="95.5" r="4.6"/><path d="M224.5 95.5 Q233.7 93.3 235.3 102.9" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="229.3" cy="103.7" r="4.6"/><path d="M229.3 103.7 Q226.6 112.8 217.4 109.4" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="219.7" cy="103.7" r="4.6"/><path d="M219.7 103.7 Q213.2 96.9 220.7 90.6" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="191.0" cy="37.4" r="4.6"/><path d="M191.0 37.4 Q200.2 35.2 201.8 44.8" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="195.8" cy="45.7" r="4.6"/><path d="M195.8 45.7 Q193.1 54.7 183.9 51.4" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="186.2" cy="45.7" r="4.6"/><path d="M186.2 45.7 Q179.7 38.8 187.2 32.6" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="128.0" cy="14.5" r="4.6"/><path d="M128.0 14.5 Q137.2 12.3 138.8 21.9" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="132.8" cy="22.8" r="4.6"/><path d="M132.8 22.8 Q130.1 31.8 120.9 28.4" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="123.2" cy="22.8" r="4.6"/><path d="M123.2 22.8 Q116.7 15.9 124.2 9.7" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="65.0" cy="37.4" r="4.6"/><path d="M65.0 37.4 Q74.2 35.2 75.8 44.8" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="69.8" cy="45.7" r="4.6"/><path d="M69.8 45.7 Q67.1 54.7 57.9 51.4" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="60.2" cy="45.7" r="4.6"/><path d="M60.2 45.7 Q53.7 38.8 61.2 32.6" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="31.5" cy="95.5" r="4.6"/><path d="M31.5 95.5 Q40.7 93.3 42.3 102.9" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="36.3" cy="103.7" r="4.6"/><path d="M36.3 103.7 Q33.6 112.8 24.4 109.4" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="26.7" cy="103.7" r="4.6"/><path d="M26.7 103.7 Q20.2 96.9 27.7 90.6" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="43.1" cy="161.5" r="4.6"/><path d="M43.1 161.5 Q52.3 159.3 54.0 168.9" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="47.9" cy="169.8" r="4.6"/><path d="M47.9 169.8 Q45.2 178.8 36.1 175.4" fill="none" stroke="#1a1012" stroke-width="3.2"/><circle cx="38.4" cy="169.8" r="4.6"/><path d="M38.4 169.8 Q31.9 162.9 39.4 156.7" fill="none" stroke="#1a1012" stroke-width="3.2"/></g>
+<!-- mane -->
+<use href="#z-mane" fill="#1d1416"/>
+<g clip-path="url(#z-cMane)">
+  <path d="M30 30 L128 30 L128 118 L30 118 Z" fill="#4a3a3d" opacity="0.55"/>
+  <g fill="none" stroke="#9a8486" stroke-width="5" stroke-linecap="round">
+    <path d="M62 84 Q72 56 98 40"/><path d="M50 116 Q54 96 64 84"/><path d="M150 36 Q170 44 184 62"/>
+  </g>
+</g>
+<use href="#z-mane" fill="none" stroke="#1a1012" stroke-width="4"/>
+<!-- bust: black robe, red under-collar, gold collar bands -->
+<use href="#z-sh" fill="#1d1416"/>
+<g clip-path="url(#z-cSh)">
+  <path d="M40 180 L128 180 L128 250 L40 250 Z" fill="#4a3a3d" opacity="0.6"/>
+  <path d="M100 180 L128 236 L156 180 Z" fill="#d8342a"/>
+  <path d="M128 200 L156 180 L156 236 Z" fill="#8f1a1c"/>
+  <path d="M84 182 L100 182 L132 250 L116 250 Z" fill="#dba32a"/>
+  <path d="M172 182 L156 182 L124 250 L140 250 Z" fill="#8a5a12"/>
+  <path d="M84 182 L90 182 L122 250 L116 250 Z" fill="#ffd866"/>
+  <path d="M64 226 Q66 206 84 196" fill="none" stroke="#9a8486" stroke-width="5" stroke-linecap="round"/>
+</g>
+<use href="#z-sh" fill="none" stroke="#1a1012" stroke-width="5"/>
+<g transform="translate(128 128) scale(1.1) translate(-128 -128)">
+<!--HEAD-->
+<!-- horns -->
+<use href="#z-horns" fill="#dba32a"/>
+<g clip-path="url(#z-cHorns)">
+  <path d="M60 10 L100 10 L120 80 L104 80 Z" fill="#ffd866"/>
+  <path d="M150 80 L176 10 L200 10 L200 80 Z" fill="#8a5a12"/>
+</g>
+<use href="#z-horns" fill="none" stroke="#1a1012" stroke-width="5"/>
+<!-- face: red lacquer, gold kumadori -->
+<use href="#z-face" fill="#d8342a"/>
+<g clip-path="url(#z-cFace)">
+  <path d="M150 60 L190 60 L190 200 L120 200 L120 176 Q156 160 156 120 Z" fill="#8f1a1c"/>
+  <path d="M90 100 Q92 78 108 74 L130 74 Q104 82 100 104 Z" fill="#ff6a3d"/>
+  <!-- kumadori streaks (gold) -->
+  <g fill="#dba32a">
+    <path d="M100 122 Q78 112 80 82 Q92 100 110 110 Z"/>
+    <path d="M156 122 Q178 112 176 82 Q164 100 146 110 Z"/>
+    <path d="M92 134 Q98 154 114 162 Q96 164 88 146 Z"/>
+    <path d="M164 134 Q158 154 142 162 Q160 164 168 146 Z"/>
+  </g>
+  <path d="M100 122 Q86 114 84 96 Q92 106 106 112 Z" fill="#ffd866"/>
+  <!-- nose -->
+  <path d="M120 118 L136 118 L142 138 Q128 144 114 138 Z" fill="#8f1a1c"/>
+  <path d="M120 118 L128 118 L124 136 L114 138 Z" fill="#ff6a3d"/>
+</g>
+<!-- brows -->
+<g fill="#1d1416" stroke="#1a1012" stroke-width="3" stroke-linejoin="round">
+  <path d="M88 100 L124 108 L122 94 L96 80 Z"/><path d="M168 100 L132 108 L134 94 L160 80 Z"/>
+</g>
+<path d="M96 86 L118 96" stroke="#9a8486" stroke-width="3" stroke-linecap="round"/>
+<!-- eyes -->
+<g fill="#fff6c8" stroke="#1a1012" stroke-width="4" stroke-linejoin="round">
+  <path d="M96 118 Q108 104 124 114 Q110 126 96 118 Z"/><path d="M160 118 Q148 104 132 114 Q146 126 160 118 Z"/>
+</g>
+<g fill="#1a1012"><circle cx="112" cy="115" r="5"/><circle cx="144" cy="115" r="5"/></g>
+<!-- roaring mouth -->
+<path d="M104 150 Q128 140 152 150 L146 168 Q128 180 110 168 Z" fill="#1a1012"/>
+<path d="M106 150 Q128 142 150 150 L148 156 Q128 150 108 156 Z" fill="#ffd866"/>
+<g fill="#fff6c8"><path d="M110 154 L118 153 L115 168 Z"/><path d="M138 153 L146 154 L141 168 Z"/></g>
+<use href="#z-face" fill="none" stroke="#1a1012" stroke-width="5"/>
+</g>
+</g>
+</svg>

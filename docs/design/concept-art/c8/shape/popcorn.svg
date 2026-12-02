@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 201" width="256" height="201">
+<g transform="translate(5.31 19.76) scale(0.7916)">
+<defs>
+  <path id="pc-stock" d="M50 112 L20 106 Q12 106 12 114 L12 152 Q12 160 20 160 L32 160 L58 144 Z"/>
+  <path id="pc-rcv" d="M50 104 Q50 96 58 96 L138 96 Q146 96 146 104 L146 146 Q146 154 138 154 L58 154 Q50 154 50 146 Z"/>
+  <path id="pc-handle" d="M78 98 L82 76 Q84 70 90 70 L122 70 Q128 70 128 76 L124 98 L112 98 L114 84 L94 84 L92 98 Z"/>
+  <path id="pc-jacket" d="M142 104 L198 104 Q204 104 204 110 L204 140 Q204 146 198 146 L142 146 Z"/>
+  <path id="pc-mz" d="M200 98 Q200 94 204 94 L216 94 Q220 94 220 98 L220 152 Q220 156 216 156 L204 156 Q200 156 200 152 Z"/>
+  <path id="pc-grip" d="M66 150 L100 150 L92 194 Q90 204 80 204 L62 204 Q52 204 54 194 Z"/>
+  <circle id="pc-drum" cx="124" cy="178" r="32"/>
+  <path id="pc-burst" d="M226 30 L236 6 L244 32 L272 22 L256 46 L282 60 L252 64 L260 92 L236 74 L218 96 L216 68 L188 70 L206 52 L192 28 Z"/>
+  <path id="pc-s1" d="M164 20 L196 4 L188 38 Z"/>
+  <path id="pc-s2" d="M262 -6 L294 6 L268 26 Z"/>
+  <path id="pc-s3" d="M286 82 L298 114 L266 104 Z"/>
+  <path id="pc-s4" d="M226 100 L246 124 L216 124 Z"/>
+  <g id="pc-all"><use href="#pc-stock"/><use href="#pc-handle"/><use href="#pc-rcv"/><use href="#pc-jacket"/><use href="#pc-mz"/><use href="#pc-grip"/><use href="#pc-drum"/><use href="#pc-burst"/><use href="#pc-s1"/><use href="#pc-s2"/><use href="#pc-s3"/></g>
+  <clipPath id="pc-cStock"><use href="#pc-stock"/></clipPath>
+  <clipPath id="pc-cRcv"><use href="#pc-rcv"/></clipPath>
+  <clipPath id="pc-cJacket"><use href="#pc-jacket"/></clipPath>
+  <clipPath id="pc-cMz"><use href="#pc-mz"/></clipPath>
+  <clipPath id="pc-cGrip"><use href="#pc-grip"/></clipPath>
+  <clipPath id="pc-cDrum"><use href="#pc-drum"/></clipPath>
+  <clipPath id="pc-cBurst"><use href="#pc-burst"/></clipPath>
+  <clipPath id="pc-cHandle"><use href="#pc-handle"/></clipPath>
+  <clipPath id="pc-cS"><use href="#pc-s1"/><use href="#pc-s2"/><use href="#pc-s3"/></clipPath>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<use href="#pc-all" fill="#17131c" stroke="#17131c" stroke-width="18"/>
+
+<!-- fragment burst -->
+<use href="#pc-burst" fill="#ffd23f"/>
+<g clip-path="url(#pc-cBurst)">
+  <path d="M236 50 L300 50 L300 120 L190 120 Z" fill="#f59a1c"/>
+  <circle cx="232" cy="46" r="15" fill="#fff6c4"/>
+</g>
+<use href="#pc-burst" fill="none" stroke="#17131c" stroke-width="7"/>
+<use href="#pc-s1" fill="#fff1c9"/><use href="#pc-s2" fill="#fff1c9"/><use href="#pc-s3" fill="#fff1c9"/>
+<g clip-path="url(#pc-cS)" fill="#e0b46a"><path d="M188 38 L196 4 L200 40 Z"/><path d="M268 26 L294 6 L296 30 Z"/><path d="M266 104 L298 114 L270 118 Z"/></g>
+<g fill="none" stroke="#17131c" stroke-width="7"><use href="#pc-s1"/><use href="#pc-s2"/><use href="#pc-s3"/></g>
+
+<!-- stock -->
+<use href="#pc-stock" fill="#6f788d"/>
+<g clip-path="url(#pc-cStock)"><rect x="0" y="140" width="70" height="30" fill="#4b5263"/><rect x="0" y="100" width="70" height="14" fill="#a7b0c2"/></g>
+<use href="#pc-stock" fill="none" stroke="#17131c" stroke-width="7"/>
+<!-- carry handle -->
+<use href="#pc-handle" fill="#5a6276"/>
+<g clip-path="url(#pc-cHandle)"><rect x="70" y="66" width="70" height="10" fill="#a7b0c2"/></g>
+<use href="#pc-handle" fill="none" stroke="#17131c" stroke-width="7"/>
+<!-- grip -->
+<use href="#pc-grip" fill="#8a6a3e"/>
+<g clip-path="url(#pc-cGrip)"><path d="M86 140 L108 140 L100 210 L78 210 Z" fill="#664c2a"/></g>
+<use href="#pc-grip" fill="none" stroke="#17131c" stroke-width="7"/>
+<!-- receiver -->
+<use href="#pc-rcv" fill="#8a93a7"/>
+<g clip-path="url(#pc-cRcv)">
+  <rect x="40" y="134" width="120" height="30" fill="#5f677b"/>
+  <rect x="40" y="90" width="120" height="14" fill="#c9d0dd"/>
+</g>
+<use href="#pc-rcv" fill="none" stroke="#17131c" stroke-width="7"/>
+<path d="M64 112 L110 112" stroke="#ffffff" stroke-width="7"/>
+<rect x="114" y="110" width="22" height="14" rx="3" fill="#ffd23f" stroke="#17131c" stroke-width="5"/>
+<!-- cooling jacket -->
+<use href="#pc-jacket" fill="#8a93a7"/>
+<g clip-path="url(#pc-cJacket)">
+  <rect x="136" y="130" width="80" height="20" fill="#5f677b"/>
+  <rect x="136" y="100" width="80" height="10" fill="#c9d0dd"/>
+</g>
+<use href="#pc-jacket" fill="none" stroke="#17131c" stroke-width="7"/>
+<g fill="#17131c"><rect x="154" y="116" width="10" height="16" rx="4"/><rect x="172" y="116" width="10" height="16" rx="4"/></g>
+<!-- muzzle -->
+<use href="#pc-mz" fill="#5f677b"/>
+<g clip-path="url(#pc-cMz)"><rect x="196" y="90" width="10" height="40" fill="#a7b0c2"/></g>
+<use href="#pc-mz" fill="none" stroke="#17131c" stroke-width="7"/>
+<!-- drum magazine -->
+<use href="#pc-drum" fill="#ffd23f"/>
+<g clip-path="url(#pc-cDrum)">
+  <circle cx="132" cy="186" r="34" fill="#d99a1c"/>
+  <circle cx="118" cy="172" r="30" fill="#ffd23f"/>
+</g>
+<use href="#pc-drum" fill="none" stroke="#17131c" stroke-width="7"/>
+<circle cx="124" cy="178" r="12" fill="#8a93a7" stroke="#17131c" stroke-width="6"/>
+<path d="M104 162 Q110 154 120 152" fill="none" stroke="#ffffff" stroke-width="6"/>
+</g>
+</g>
+</svg>
