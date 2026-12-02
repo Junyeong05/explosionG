@@ -1,5 +1,6 @@
 import { WALL, WALL_UP } from '../data/wall';
 import { TEMPO, tempoBeat, tempoCap, tempoHp, tempoRate, tempoSize, tempoWalk } from '../data/fix-tempo';
+import { TENSION } from '../data/fix-tension';
 import { BALANCE, enemyHp, packInterval, packSize, runReward, xpToNext } from '../data/balance';
 import type { BossId } from '../data/bosses';
 import { getChapter, type ChapterDef } from '../data/chapters';
@@ -1181,6 +1182,7 @@ export class World implements SimApi {
     this.exp.onKill(e, depth, exploded);
     this.chaos?.onKill(e);
     this.gainXp(e.def.xp);
+    this.tensionKill(e);
 
     if (e.def.boss) {
       this.emit({ type: 'bossKill', x: e.x, y: e.y, final: e.isFinalBoss });
@@ -1661,5 +1663,39 @@ export class World implements SimApi {
     const k = tempoHp(this.wave);
     e.hp *= k;
     e.maxHp *= k;
+  }
+
+  // ─── 개선 tension ───
+  // 방어선 앞 긴장 (data/fix-tension.ts): 선 바로 앞에서 잡은 처치 = 아슬 → 경험치 조금 + 'clutch' 이벤트 (글 · 소리 · 멈칫은 그림 쪽).
+  // 도파민 모드 판만 (벽 · 미리보기 sandbox · 다른 실험 규칙은 그대로). 고치기 전 모습은 isOld('tension')
+
+  /** 판 시간 1초 안에 아슬 경험치를 준 시각 (perSec 상한) */
+  private readonly tensionAt: number[] = [];
+  /** 아슬로 더 준 경험치 합 (측정) */
+  tensionXpAll = 0;
+
+  /** 개선 tension 이 켜진 판인가 (sim 쪽: 아슬 경험치) */
+  get tensionOn(): boolean {
+    return !!this.chaos && !this.config.sandbox && !this.rules.core && !this.rules.pile && !this.wallOn && !this.isOld('tension');
+  }
+
+  /** 처치 하나: 선 위 clutch.zone 안이면 아슬 (보스 빼고) */
+  private tensionKill(e: Enemy): void {
+    if (!this.tensionOn || e.def.boss) return;
+    const C = TENSION.clutch;
+    const d = this.field.defenseLineY - e.y;
+    if (d < 0 || d > C.zone) return;
+    const at = this.tensionAt;
+    while (at.length && this.time - at[0] >= 1) at.shift();
+    let xp = 0;
+    if (at.length < C.perSec) {
+      at.push(this.time);
+      xp = this.xpNeeded * C.xpFrac;
+      this.tensionXpAll += xp;
+    }
+    this.emit({ type: 'clutch', x: e.x, y: e.y, d, xp });
+    // 막대가 정확히 xpFrac 만큼 차게: gainXp 가 곱하는 배율 (템포 · 무기 경험치) 을 미리 나눈다
+    const mul = (this.tempoOn && this.wave >= TEMPO.xpFrom ? TEMPO.xpMul : 1) * (this.chaos?.xpMul() ?? 1);
+    if (xp > 0) this.gainXp(xp / mul);
   }
 }

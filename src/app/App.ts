@@ -122,7 +122,8 @@ export class App {
 
   private frame(realDt: number): void {
     // 개선 punch: 화면 멈칫 (히트스톱) 도 슬로모션처럼 루프 시간에만 곱한다
-    const scale = this.slowmo.update(realDt) * this.renderer.punchStop(realDt);
+    // 개선 tension: 목숨 깎임 · 선 바로 앞 아슬 멈칫도 같은 길
+    const scale = this.slowmo.update(realDt) * this.renderer.punchStop(realDt) * this.renderer.tensionStop(realDt);
     // 배속은 슬로모션 위에 곱한다. sim 은 여전히 FIXED_DT 로만 진행 → 결과는 배속과 무관
     const speed = this.saves.data.settings.speed;
     this.loop.timeScale = this.paused ? 0 : scale * speed;
@@ -131,6 +132,10 @@ export class App {
       if (this.resultIn <= 0) this.finishRun();
     }
     this.renderer.draw(this.world, this.paused ? 0 : realDt * (this.world ? scale * speed : 1));
+    // 개선 tension: 그림 쪽이 고른 심장 박동 · 아슬 · 쿵 (고치기 전 모습이면 예전 소리만)
+    const tz = this.renderer.tensionTake();
+    this.sfx.tension(tz, this.renderer.tensionActive);
+    this.haptics.tension(tz, this.renderer.tensionActive);
   }
 
   private layout(): void {
