@@ -5,7 +5,7 @@
 ## 브랜치 · 로컬 (12-02)
 
 - 게임은 `claude/adoring-sagan-qq9qvc`, 디자인(화풍 · 무기 그림)은 `claude/happy-rubin-9wl2lw`. `main` 은 11-08 에 멈춰 있다
-- 로컬(유저 컴퓨터)에서: `node tools/setup-local.mjs [--design]` (설치 · 검사 · 디자인 브랜치를 `../explosionG-design` 에), 정리 [`docs/local-setup.md`](docs/local-setup.md). 포털은 `../portalShare` 에 클론. Artifact 로 못 올리면 `docs/showcase/*.html` · `docs/play/index.html` 을 그냥 연다
+- 로컬(유저 컴퓨터)에서: `node tools/setup-local.mjs [--design]` (설치 · 검사 · 디자인 브랜치를 옆 `<폴더>-design` 에). 유저 PC (Windows): `C:\Users\user\Desktop\projects\explosion`, 정리 [`docs/local-setup.md`](docs/local-setup.md). 포털은 `../portalShare` 에 클론. Artifact 로 못 올리면 `docs/showcase/*.html` · `docs/play/index.html` 을 그냥 연다
 
 ## 포털 보고 (portalShare)
 

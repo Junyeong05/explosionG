@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // 로컬(내 컴퓨터)에서 처음 한 번: 의존성 설치 → 타입 검사 → 테스트, 원하면 디자인 브랜치를 옆 폴더로.
 //   node tools/setup-local.mjs            설치 + 검사
-//   node tools/setup-local.mjs --design   + 디자인 브랜치를 ../explosionG-design 에 (git worktree)
+//   node tools/setup-local.mjs --design   + 디자인 브랜치를 옆 폴더 <이 폴더 이름>-design 에 (git worktree)
 //   node tools/setup-local.mjs --quick    설치만 (검사 건너뜀)
 // 정리: docs/local-setup.md
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -46,7 +46,7 @@ if (!args.has('--quick')) {
 }
 
 if (args.has('--design')) {
-  const dest = resolve(ROOT, '..', 'explosionG-design');
+  const dest = resolve(ROOT, '..', `${basename(ROOT)}-design`);
   step(`디자인 브랜치 → ${dest}`);
   if (existsSync(dest)) {
     console.log('  이미 있음, 건너뜀');

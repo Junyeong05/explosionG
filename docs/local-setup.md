@@ -18,13 +18,13 @@
 필요한 것: **Git**, **Node 20 이상** (CI 는 22, `.nvmrc`), 그리고 private 저장소에 들어갈 GitHub 로그인 (GitHub Desktop, 또는 `gh auth login`, 또는 Git 이 처음 묻는 창에서 로그인).
 
 ```bash
-git clone https://github.com/Junyeong05/explosionG.git
-cd explosionG
+git clone https://github.com/Junyeong05/explosionG.git C:\Users\user\Desktop\projects\explosion
+cd C:\Users\user\Desktop\projects\explosion
 git switch claude/adoring-sagan-qq9qvc
 node tools/setup-local.mjs --design
 ```
 
-마지막 줄이 하는 일: `npm ci` → 타입 검사 → 테스트 238개 → 디자인 브랜치를 옆 폴더 `../explosionG-design` 에 연다 (git worktree, 두 브랜치를 동시에 열어 둠). 검사를 건너뛰려면 `--quick`.
+마지막 줄이 하는 일: `npm ci` → 타입 검사 → 테스트 238개 → 디자인 브랜치를 옆 폴더 `<이 폴더 이름>-design` 에 연다 (예: `projects\explosion` → `projects\explosion-design`) (git worktree, 두 브랜치를 동시에 열어 둠). 검사를 건너뛰려면 `--quick`.
 
 ## 자주 쓰는 것
 
