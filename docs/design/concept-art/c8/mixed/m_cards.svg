@@ -1,60 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 233 256" width="233" height="256">
-<g transform="translate(-5.353 2.962) scale(0.944)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 247 256" width="247" height="256">
+<g transform="translate(-4.775 -10.219) scale(0.994)">
 <defs>
-<path id="mc-card" d="M88 96 L168 96 Q174 96 174 102 L174 218 Q174 224 168 224 L88 224 Q82 224 82 218 L82 102 Q82 96 88 96 Z"/>
-<path id="mc-blade" d="M98 100 L158 100 L128 14 Z"/>
-<path id="mc-guard" d="M92 90 L164 90 L164 104 L92 104 Z"/>
-<g id="mc-one"><use href="#mc-blade"/><use href="#mc-guard"/><use href="#mc-card"/><use href="#mc-card" transform="translate(5 5)"/></g>
-<g id="mc-sil"><use href="#mc-one" transform="rotate(-25 128 250)"/><use href="#mc-one" transform="rotate(25 128 250)"/><use href="#mc-one"/><path d="M78 214 L178 214 L178 232 L78 232 Z"/><circle cx="128" cy="226" r="18"/></g>
+<path id="mc-card" d="M86 92 L170 92 Q176 92 176 98 L176 218 Q176 224 170 224 L86 224 Q80 224 80 218 L80 98 Q80 92 86 92 Z"/>
+<g id="mc-one"><use href="#mc-card"/><use href="#mc-card" transform="translate(5 5)"/></g>
+<path id="mc-bladeAll" d="M188 83.3 L170.6 66.7 L36.2 226 Z"/>
+<path id="mc-bladeF" d="M188 83.3 L170.6 66.7 L142.9 99.7 L156.7 112.7 Z"/>
+<path id="mc-guard" d="M194.8 96.5 L201.6 89.3 L163.8 53.5 L157 60.7 Z"/>
+<path id="mc-grip" d="M187.2 76.9 L216.1 46.4 L205.9 36.8 L177 67.3 Z"/>
+<circle id="mc-pom" cx="216" cy="36" r="11"/>
+<g id="mc-sil"><use href="#mc-one" transform="rotate(-28 128 236)"/><use href="#mc-one" transform="rotate(28 128 236)"/><use href="#mc-one"/><use href="#mc-bladeAll"/><use href="#mc-guard"/><use href="#mc-grip"/><use href="#mc-pom"/></g>
 <clipPath id="mc-cCard"><use href="#mc-card"/></clipPath>
-<g id="mc-draw">
-<!-- blade: lo-fi 3D two facets -->
-<path d="M98 100 L128 14 L128 100 Z" fill="#e4e2d8"/>
-<path d="M128 14 L158 100 L128 100 Z" fill="#8f8b7e"/>
-<path d="M112 100 L128 52 L128 100 Z" fill="#c4bfae"/>
-<use href="#mc-blade" fill="none" stroke="#140c08" stroke-width="5"/>
-<path d="M128 18 L128 100" stroke="#140c08" stroke-width="3"/>
-<path d="M104 96 L126 30" stroke="#ffffff" stroke-width="3"/>
-<!-- card thickness -->
-<use href="#mc-card" transform="translate(5 5)" fill="#a88a5a" stroke="#140c08" stroke-width="5"/>
-<!-- card face -->
-<use href="#mc-card" fill="#e6cf9e"/>
+<g id="mc-face">
+<use href="#mc-card" transform="translate(5 5)" fill="#b89c6a" stroke="#140c08" stroke-width="4.68"/>
+<use href="#mc-card" fill="#e8d2a2"/>
 <g clip-path="url(#mc-cCard)">
-<rect x="80" y="94" width="96" height="22" fill="#f6e6bf"/>
-<rect x="80" y="196" width="96" height="30" fill="#c8ad7c"/>
-<rect x="92" y="112" width="72" height="62" fill="#d4ba88" stroke="#140c08" stroke-width="3"/>
-<path d="M86 186 L96 186 M150 206 L166 206" stroke="#8a6e44" stroke-width="2.5"/>
+<rect x="78" y="90" width="100" height="16" fill="#f8ead0"/>
+<rect x="78" y="204" width="100" height="24" fill="#d2b888"/>
+<rect x="92" y="112" width="72" height="66" fill="#dcc496" stroke="#140c08" stroke-width="2.81"/>
+<g fill="#c9ae7e" shape-rendering="crispEdges"><rect x="84" y="186" width="8" height="4"/><rect x="150" y="98" width="12" height="4"/><rect x="160" y="190" width="8" height="8"/><rect x="96" y="208" width="12" height="4"/></g>
 </g>
-<use href="#mc-card" fill="none" stroke="#140c08" stroke-width="5"/>
-<path d="M88 102 L168 102 L168 218 L88 218 Z" fill="none" stroke="#140c08" stroke-width="2.5"/>
-<use href="#mc-guard" fill="#d8a038" stroke="#140c08" stroke-width="5"/>
-<path d="M96 94 L160 94" stroke="#ffe7a0" stroke-width="3"/>
-<g fill="#b8322a" stroke="#140c08" stroke-width="2" shape-rendering="crispEdges"><rect x="140" y="182" width="8" height="10"/><rect x="152" y="182" width="8" height="10"/></g>
+<use href="#mc-card" fill="none" stroke="#140c08" stroke-width="4.68"/>
+<path d="M88 100 L168 100 L168 216 L88 216 Z" fill="none" stroke="#140c08" stroke-width="2.34"/>
+<g fill="#b8322a" stroke="#140c08" stroke-width="1.87" shape-rendering="crispEdges"><rect x="140" y="188" width="8" height="10"/><rect x="152" y="188" width="8" height="10"/></g>
 </g>
 </defs>
 <g stroke-linejoin="round" stroke-linecap="round">
-<use href="#mc-sil" fill="#140c08" stroke="#140c08" stroke-width="18"/>
-<g transform="rotate(-25 128 250)"><use href="#mc-draw"/>
-<g fill="#1e1610" shape-rendering="crispEdges"><path d="M116 124 h24 v6 h6 v18 h-6 v6 h-6 v6 h-12 v-6 h-6 v-6 h-6 v-18 h6 Z"/></g>
-<g fill="#d4ba88" shape-rendering="crispEdges"><rect x="116" y="136" width="8" height="8"/><rect x="132" y="136" width="8" height="8"/><rect x="126" y="152" width="4" height="6"/></g>
+<use href="#mc-sil" fill="#140c08" stroke="#140c08" stroke-width="14.03"/>
+<!-- blade behind the deck: tip pokes out lower-left -->
+<path d="M179.3 75 L36.2 226 L170.6 66.7 Z" fill="#e4e2d8"/>
+<path d="M179.3 75 L36.2 226 L188 83.3 Z" fill="#8f8b7e"/>
+<use href="#mc-bladeAll" fill="none" stroke="#140c08" stroke-width="4.68"/>
+<!-- left card: skull -->
+<g transform="rotate(-28 128 236)"><use href="#mc-face"/>
+<g fill="#1e1610" shape-rendering="crispEdges"><path d="M114 124 h28 v6 h6 v20 h-6 v6 h-6 v8 h-16 v-8 h-6 v-6 h-6 v-20 h6 Z"/></g>
+<g fill="#dcc496" shape-rendering="crispEdges"><rect x="116" y="136" width="8" height="8"/><rect x="132" y="136" width="8" height="8"/><rect x="126" y="148" width="4" height="4"/><rect x="122" y="158" width="4" height="6"/><rect x="130" y="158" width="4" height="6"/></g>
 </g>
-<g transform="rotate(25 128 250)"><use href="#mc-draw"/>
-<g fill="#1e1610" shape-rendering="crispEdges"><path d="M110 136 h36 v6 h6 v6 h-6 v6 h-36 v-6 h-6 v-6 h6 Z"/></g>
-<g fill="#d4ba88" shape-rendering="crispEdges"><rect x="122" y="140" width="12" height="12"/></g>
-<g fill="#b8322a" shape-rendering="crispEdges"><rect x="125" y="143" width="6" height="6"/></g>
+<!-- right card: feather -->
+<g transform="rotate(28 128 236)"><use href="#mc-face"/>
+<g fill="#1e1610" shape-rendering="crispEdges"><path d="M138 118 h8 v8 h-4 v8 h-4 v8 h-4 v8 h-4 v8 h-4 v8 h-6 v6 h-4 v-8 h4 v-8 h4 v-8 h4 v-8 h4 v-8 h4 v-8 h4 Z"/></g>
+<g fill="#b8322a" shape-rendering="crispEdges"><rect x="134" y="130" width="6" height="6"/><rect x="126" y="146" width="6" height="6"/></g>
 </g>
-<use href="#mc-draw"/>
-<g fill="#1e1610" shape-rendering="crispEdges">
-<rect x="125" y="116" width="6" height="34"/><rect x="113" y="148" width="30" height="6"/><rect x="125" y="154" width="6" height="12"/><rect x="122" y="164" width="12" height="6"/>
-</g>
-<g fill="#ffffff" shape-rendering="crispEdges"><rect x="125" y="116" width="3" height="30"/></g>
-<!-- twine + wax seal -->
-<path d="M76 212 L180 212 L180 232 L76 232 Z" fill="#b8322a" stroke="#140c08" stroke-width="5"/>
-<path d="M80 218 L176 218" stroke="#f0644a" stroke-width="4"/>
-<path d="M80 228 L176 228" stroke="#7c1e1c" stroke-width="3"/>
-<circle cx="128" cy="224" r="19" fill="#9c2620" stroke="#140c08" stroke-width="5"/>
-<path d="M116 218 C118 210 126 206 134 207" fill="none" stroke="#f0644a" stroke-width="5"/>
-<g fill="#5e1412" shape-rendering="crispEdges"><rect x="122" y="218" width="12" height="4"/><rect x="126" y="214" width="4" height="16"/></g>
+<!-- center card: eye -->
+<use href="#mc-face"/>
+<g fill="#1e1610" shape-rendering="crispEdges"><path d="M104 140 h12 v-6 h24 v6 h12 v6 h6 v6 h-6 v6 h-12 v6 h-24 v-6 h-12 v-6 h-6 v-6 h6 Z"/></g>
+<g fill="#dcc496" shape-rendering="crispEdges"><rect x="116" y="140" width="24" height="18"/></g>
+<g fill="#b8322a" shape-rendering="crispEdges"><rect x="122" y="140" width="12" height="18"/></g>
+<g fill="#1e1610" shape-rendering="crispEdges"><rect x="126" y="146" width="4" height="6"/></g>
+<!-- cut where the blade enters -->
+<path d="M140 98 L160 116" stroke="#140c08" stroke-width="5.61"/>
+<!-- front blade, guard, grip -->
+<path d="M179.3 75 L149.8 106.2 L142.9 99.7 L170.6 66.7 Z" fill="#ecebe2"/>
+<path d="M179.3 75 L149.8 106.2 L156.7 112.7 L188 83.3 Z" fill="#9a968a"/>
+<use href="#mc-bladeF" fill="none" stroke="#140c08" stroke-width="4.68"/>
+<path d="M176 72 L150 100" stroke="#ffffff" stroke-width="2.34"/>
+<use href="#mc-guard" fill="#d8a038" stroke="#140c08" stroke-width="4.68"/>
+<path d="M162 58 L196 90" stroke="#ffe7a0" stroke-width="2.81"/>
+<use href="#mc-grip" fill="#8e2a22" stroke="#140c08" stroke-width="4.68"/>
+<g fill="#5e1412" shape-rendering="crispEdges"><rect x="190" y="58" width="6" height="6"/><rect x="198" y="50" width="6" height="6"/><rect x="182" y="66" width="6" height="6"/></g>
+<path d="M180 66 L206 38" stroke="#d8574a" stroke-width="2.81"/>
+<use href="#mc-pom" fill="#d8a038" stroke="#140c08" stroke-width="4.68"/>
+<circle cx="212" cy="32" r="3.5" fill="#ffe7a0"/>
+<!-- wax seal -->
+<circle cx="128" cy="222" r="17" fill="#a8302a" stroke="#140c08" stroke-width="4.68"/>
+<path d="M117 216 C119 209 126 205 133 206" fill="none" stroke="#f0644a" stroke-width="3.74"/>
+<g fill="#5e1412" shape-rendering="crispEdges"><rect x="122" y="218" width="12" height="4"/><rect x="126" y="214" width="4" height="14"/></g>
 </g>
 </g>
 </svg>

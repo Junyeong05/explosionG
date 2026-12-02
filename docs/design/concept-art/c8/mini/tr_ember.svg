@@ -17,7 +17,7 @@
   <radialGradient id="glow" cx="0.5" cy="0.6" r="0.55"><stop offset="0" stop-color="#ffe680"/><stop offset="0.45" stop-color="#ff9a2e"/><stop offset="1" stop-color="#c8401c"/></radialGradient>
   <linearGradient id="flg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a24"/><stop offset="0.55" stop-color="#ffc24a"/><stop offset="1" stop-color="#fff2b0"/></linearGradient>
 </defs>
-<ellipse cx="134" cy="206" rx="92" ry="13" fill="#000" opacity="0.55" filter="url(#mb)"/>
+<ellipse cx="134" cy="206" rx="92" ry="13" fill="#000" opacity="0.42" filter="url(#mb)"/>
 <g fill="#2b1a12" stroke="#2b1a12" stroke-width="12" stroke-linejoin="round"><use href="#sil"/></g>
 <!-- stubby legs -->
 <use href="#lg" fill="#7d756c"/>

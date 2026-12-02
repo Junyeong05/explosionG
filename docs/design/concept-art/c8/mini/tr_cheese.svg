@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 148" width="256" height="148">
-<g transform="translate(-4.45 -58.71) scale(1.0111)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 147" width="256" height="147">
+<g transform="translate(-4.45 -58.57) scale(1.0111)">
 <defs>
   <filter id="mb" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
   <filter id="ao" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
@@ -15,7 +15,7 @@
   <clipPath id="cc"><use href="#ch"/></clipPath>
 
 </defs>
-<ellipse cx="134" cy="182" rx="114" ry="12" fill="#000" opacity="0.55" filter="url(#mb)"/>
+<ellipse cx="134" cy="182" rx="114" ry="12" fill="#000" opacity="0.42" filter="url(#mb)"/>
 <g fill="#2b1a12" stroke="#2b1a12" stroke-width="12" stroke-linejoin="round"><use href="#sil"/></g>
 <!-- board -->
 <use href="#bd" fill="#8a5a33"/>
