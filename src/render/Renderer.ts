@@ -282,7 +282,8 @@ export class Renderer {
     // 고유 색: 무기가 낸 연쇄의 고리는 그 무기 색 (파편은 연쇄 색 그대로 = 연쇄 길이)
     const ring = this.chaosFx.srcColors && e.src ? this.chaosFx.srcCol(e.src, color) : color;
     this.rings.add(e.x, e.y, e.radius * 0.25, e.radius, ring, big ? 0.6 : minor ? 0.22 : ring !== color ? 0.42 : 0.32, big ? 4 : s === 'tap' ? 2.5 : ring !== color ? 2.5 : 2);
-    this.burst(e.x, e.y, big ? 36 : s === 'tap' ? 10 : minor ? 2 : 5, color, 40, big ? 380 : 90 + e.radius * 2.4, big ? 0.7 : 0.4);
+    // 개선 ident: 무기가 낸 짧은 연쇄의 불똥은 그 무기 색 · 하나 덜 (chaosDraw.identBits · identBitN)
+    this.burst(e.x, e.y, this.chaosFx.identBitN(e.src, e.chainKills, big ? 36 : s === 'tap' ? 10 : minor ? 2 : 5), this.chaosFx.identBits(e.src, e.chainKills, color), 40, big ? 380 : 90 + e.radius * 2.4, big ? 0.7 : 0.4);
     if (e.crit) this.rings.add(e.x, e.y, e.radius, e.radius * 1.25, COLORS.gold, 0.3, 1.5);
     // 흔들림은 폭발 크기에 비례 (연쇄는 작게, 많이 쌓이면 커짐)
     this.shake.add(big ? 0.7 : s === 'tap' ? 0.12 : s === 'mine' ? 0.15 : 0.025 * (e.radius / BALANCE.chain.radius));
