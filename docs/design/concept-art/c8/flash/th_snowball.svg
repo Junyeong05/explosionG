@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 243" width="256" height="243">
+<g data-fit="1" transform="translate(-22.40 -19.36) scale(1.1569)">
 <defs>
 <path id="ice" d="M58 82 L108 40 L170 34 L216 74 L224 140 L184 198 L112 210 L50 170 L36 120 Z"/><clipPath id="c_ice"><use href="#ice"/></clipPath>
 <path id="snow" d="M74 74 C86 62 98 54 110 46 C124 40 144 38 160 42 C176 44 192 54 202 66 C194 72 184 68 176 74 C166 78 156 72 146 78 C134 82 124 76 114 80 C102 84 92 78 82 82 C74 84 70 80 74 74 Z"/><clipPath id="c_snow"><use href="#snow"/></clipPath>
@@ -12,4 +13,5 @@
 <g clip-path="url(#c_snow)"><path fill="#c4dcf2" d="M78 82 C92 78 102 84 114 80 C124 76 134 82 146 78 C156 72 166 78 176 74 C184 68 194 72 202 66 L208 90 L70 90 Z"/></g>
 <path d="M64 26 L70 42 L86 48 L70 54 L64 70 L58 54 L42 48 L58 42 Z" fill="#ffffff" stroke="#0a2552" stroke-width="5"/>
 </g>
+</g><!--fit-->
 </svg>

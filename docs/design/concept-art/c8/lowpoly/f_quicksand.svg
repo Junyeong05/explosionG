@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 202" width="256" height="202">
 <g transform="translate(-3.27 -37.88) scale(1.0255)">
+<polygon points="12.0,119.7 46.0,68.8 128.0,44.8 210.0,68.8 244.0,119.7 244.0,161.2 210.0,207.1 128.0,226.2 46.0,207.1 12.0,161.2" fill="#c98a48"/>
 <polygon points="46.0,68.8 128.0,44.8 168.7,97.1" fill="#c98d4f" stroke="#c98d4f" stroke-width="1.5" stroke-linejoin="round"/>
 <polygon points="46.0,68.8 168.7,97.1 112.7,92.1" fill="#976746" stroke="#976746" stroke-width="1.5" stroke-linejoin="round"/>
 <polygon points="128.0,44.8 210.0,68.8 202.0,122.8" fill="#eab76a" stroke="#eab76a" stroke-width="1.5" stroke-linejoin="round"/>

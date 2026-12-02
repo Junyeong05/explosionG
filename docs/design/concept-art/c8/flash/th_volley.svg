@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 230" width="256" height="230">
+<g data-fit="1" transform="translate(-17.54 -24.23) scale(1.0963)">
 <defs>
 <path id="body" d="M0 -44 C26 -44 40 -24 40 2 C40 30 24 48 0 48 C-24 48 -40 30 -40 2 C-40 -24 -26 -44 0 -44 Z"/><clipPath id="c_body"><use href="#body"/></clipPath>
 <path id="cap" d="M-12 -40 L12 -40 L13 -53 L-13 -53 Z"/><clipPath id="c_cap"><use href="#cap"/></clipPath>
@@ -22,4 +23,5 @@
 <use href="#gren" transform="translate(94 128) rotate(-20) scale(1.36)"/>
 <use href="#gren" transform="translate(166 146) rotate(16) scale(1.36)"/>
 </g>
+</g><!--fit-->
 </svg>

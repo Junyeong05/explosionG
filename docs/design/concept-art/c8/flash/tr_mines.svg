@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 38.8 256 183" width="256" height="183">
 <defs>
 <path id="side" d="M18 132 L18 158 C18 184 72 204 128 204 C184 204 238 184 238 158 L238 132 Z"/><clipPath id="c_side"><use href="#side"/></clipPath>
 <path id="top" d="M18 132 C18 106 72 86 128 86 C184 86 238 106 238 132 C238 158 184 178 128 178 C72 178 18 158 18 132 Z"/><clipPath id="c_top"><use href="#top"/></clipPath>

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 186" width="256" height="186">
-<g transform="translate(9.81 -9.538) scale(0.852)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 183" width="256" height="183">
+<g transform="translate(9.976 -9.097) scale(0.835)">
 <defs>
 <filter id="bo-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="4.5"/></filter>
 <path id="bo-tail" d="M42 100 C30 86 18 86 10 96"/>
@@ -23,73 +23,73 @@
 <clipPath id="bo-cMane"><use href="#bo-mane"/></clipPath>
 </defs>
 <g filter="url(#bo-rough)" stroke-linejoin="round" stroke-linecap="round">
-<use href="#bo-tail" fill="none" stroke="#1f140d" stroke-width="26.2"/>
-<use href="#bo-sil" fill="#1f140d" stroke="#1f140d" stroke-width="16.38"/>
-<use href="#bo-tail" fill="none" stroke="#a8764c" stroke-width="9.83"/>
+<use href="#bo-tail" fill="none" stroke="#1f140d" stroke-width="26.74"/>
+<use href="#bo-sil" fill="#1f140d" stroke="#1f140d" stroke-width="16.71"/>
+<use href="#bo-tail" fill="none" stroke="#a8764c" stroke-width="10.03"/>
 <!-- far legs -->
-<use href="#bo-legBf" fill="#946a48" stroke="#1f140d" stroke-width="5.46"/>
+<use href="#bo-legBf" fill="#946a48" stroke="#1f140d" stroke-width="5.57"/>
 <path d="M50 198 L72 198 L70 208 L48 208 Z" fill="#6e5236"/>
-<use href="#bo-legFf" fill="#946a48" stroke="#1f140d" stroke-width="5.46"/>
+<use href="#bo-legFf" fill="#946a48" stroke="#1f140d" stroke-width="5.57"/>
 <path d="M147 200 L168 200 L170 210 L146 210 Z" fill="#6e5236"/>
 <!-- mane -->
 <use href="#bo-mane" fill="#8a6040"/>
 <g clip-path="url(#bo-cMane)"><path d="M40 20 L196 20 L196 58 L40 76 Z" fill="#d4a474"/>
-<path d="M70 70 L72 56 M100 66 L104 48 M130 62 L132 44 M158 64 L162 50" stroke="#1f140d" stroke-width="3.82"/></g>
-<use href="#bo-mane" fill="none" stroke="#1f140d" stroke-width="5.46"/>
+<path d="M70 70 L72 56 M100 66 L104 48 M130 62 L132 44 M158 64 L162 50" stroke="#1f140d" stroke-width="3.9"/></g>
+<use href="#bo-mane" fill="none" stroke="#1f140d" stroke-width="5.57"/>
 <!-- body -->
 <use href="#bo-body" fill="#a8764c"/>
 <g clip-path="url(#bo-cBody)">
 <path d="M26 64 L120 64 C80 84 54 116 48 178 L26 178 Z" fill="#d4a474"/>
 <path d="M26 152 C80 168 140 172 216 148 L216 200 L26 200 Z" fill="#8a6040"/>
-<path d="M66 162 L72 172 M82 166 L88 176 M100 168 L106 178 M150 164 L156 174 M166 160 L172 170 M182 152 L188 162" stroke="#1f140d" stroke-width="4.37"/>
-<path d="M46 104 L52 112 M52 90 L58 98 M44 120 L50 128" stroke="#1f140d" stroke-width="3.82"/>
+<path d="M66 162 L72 172 M82 166 L88 176 M100 168 L106 178 M150 164 L156 174 M166 160 L172 170 M182 152 L188 162" stroke="#1f140d" stroke-width="4.46"/>
+<path d="M46 104 L52 112 M52 90 L58 98 M44 120 L50 128" stroke="#1f140d" stroke-width="3.9"/>
 </g>
-<use href="#bo-body" fill="none" stroke="#1f140d" stroke-width="5.46"/>
+<use href="#bo-body" fill="none" stroke="#1f140d" stroke-width="5.57"/>
 <!-- saddle cloth -->
 <use href="#bo-cloth" fill="#b23a30"/>
 <g clip-path="url(#bo-cCloth)">
 <path d="M78 56 L120 56 C108 76 102 98 100 140 L78 140 Z" fill="#dc5e4e"/>
 <path d="M140 56 L170 56 L170 140 L140 140 C150 110 150 80 140 56 Z" fill="#8a2c26"/>
 <path d="M84 110 L160 102 L160 114 L84 122 Z" fill="#e8bc50"/>
-<path d="M146 80 L154 88 M146 92 L154 100" stroke="#1f140d" stroke-width="4.37"/>
+<path d="M146 80 L154 88 M146 92 L154 100" stroke="#1f140d" stroke-width="4.46"/>
 </g>
-<use href="#bo-cloth" fill="none" stroke="#1f140d" stroke-width="5.46"/>
-<path d="M84 110 L160 102 M84 122 L160 114" stroke="#1f140d" stroke-width="3.28"/>
+<use href="#bo-cloth" fill="none" stroke="#1f140d" stroke-width="5.57"/>
+<path d="M84 110 L160 102 M84 122 L160 114" stroke="#1f140d" stroke-width="3.34"/>
 <!-- near legs -->
 <use href="#bo-legB" fill="#a8764c"/>
-<g clip-path="url(#bo-cLegB)"><path d="M84 140 L110 140 L96 216 L76 216 C84 190 90 160 84 140 Z" fill="#8a6040"/><path d="M62 146 C68 136 80 134 90 136" fill="none" stroke="#d4a474" stroke-width="6.55"/><path d="M84 168 L92 172 M80 184 L88 188" stroke="#1f140d" stroke-width="3.82"/></g>
-<use href="#bo-legB" fill="none" stroke="#1f140d" stroke-width="5.46"/>
+<g clip-path="url(#bo-cLegB)"><path d="M84 140 L110 140 L96 216 L76 216 C84 190 90 160 84 140 Z" fill="#8a6040"/><path d="M62 146 C68 136 80 134 90 136" fill="none" stroke="#d4a474" stroke-width="6.68"/><path d="M84 168 L92 172 M80 184 L88 188" stroke="#1f140d" stroke-width="3.9"/></g>
+<use href="#bo-legB" fill="none" stroke="#1f140d" stroke-width="5.57"/>
 <path d="M60 199 L84 202 L80 212 L56 208 Z" fill="#6e5236"/>
 <use href="#bo-legF" fill="#a8764c"/>
-<g clip-path="url(#bo-cLegF)"><path d="M190 140 L230 180 L230 220 L208 220 C210 190 200 166 190 140 Z" fill="#8a6040"/><path d="M172 150 L192 146" stroke="#d4a474" stroke-width="6.55"/><path d="M204 176 L212 174 M210 188 L218 186" stroke="#1f140d" stroke-width="3.82"/></g>
-<use href="#bo-legF" fill="none" stroke="#1f140d" stroke-width="5.46"/>
+<g clip-path="url(#bo-cLegF)"><path d="M190 140 L230 180 L230 220 L208 220 C210 190 200 166 190 140 Z" fill="#8a6040"/><path d="M172 150 L192 146" stroke="#d4a474" stroke-width="6.68"/><path d="M204 176 L212 174 M210 188 L218 186" stroke="#1f140d" stroke-width="3.9"/></g>
+<use href="#bo-legF" fill="none" stroke="#1f140d" stroke-width="5.57"/>
 <path d="M198 200 L222 194 L226 202 L204 212 Z" fill="#6e5236"/>
 <g transform="translate(-21.6 -15.6) scale(1.12)">
 <!-- ear -->
-<use href="#bo-ear" fill="#8a6040" stroke="#1f140d" stroke-width="5.46"/>
+<use href="#bo-ear" fill="#8a6040" stroke="#1f140d" stroke-width="5.57"/>
 <path d="M184 88 L184 70 L198 88 Z" fill="#d08a7a"/>
 <!-- head -->
 <use href="#bo-head" fill="#a8764c"/>
 <g clip-path="url(#bo-cHead)">
 <path d="M172 86 C200 86 224 104 240 132 L174 132 Z" fill="#d4a474"/>
 <path d="M178 148 C198 160 224 160 256 146 L256 180 L178 180 Z" fill="#8a6040"/>
-<path d="M196 156 L200 166 M208 158 L212 168 M184 150 L188 160" stroke="#1f140d" stroke-width="3.82"/>
+<path d="M196 156 L200 166 M208 158 L212 168 M184 150 L188 160" stroke="#1f140d" stroke-width="3.9"/>
 </g>
-<use href="#bo-head" fill="none" stroke="#1f140d" stroke-width="5.46"/>
+<use href="#bo-head" fill="none" stroke="#1f140d" stroke-width="5.57"/>
 <!-- chamfron -->
-<path d="M186 96 L226 116 L238 138 L208 136 L190 118 Z" fill="#a6a8a0" stroke="#1f140d" stroke-width="5.46"/>
-<path d="M190 100 L224 118 L228 126" fill="none" stroke="#e0e0d6" stroke-width="4.37"/>
+<path d="M186 96 L226 116 L238 138 L208 136 L190 118 Z" fill="#a6a8a0" stroke="#1f140d" stroke-width="5.57"/>
+<path d="M190 100 L224 118 L228 126" fill="none" stroke="#e0e0d6" stroke-width="4.46"/>
 <g fill="#1f140d"><circle cx="198" cy="110" r="2.8"/><circle cx="214" cy="120" r="2.8"/><circle cx="226" cy="132" r="2.8"/></g>
 <!-- snout + eye -->
-<ellipse cx="247" cy="150" rx="8" ry="13" fill="#e0a088" stroke="#1f140d" stroke-width="4.37"/>
+<ellipse cx="247" cy="150" rx="8" ry="13" fill="#e0a088" stroke="#1f140d" stroke-width="4.46"/>
 <ellipse cx="248" cy="147" rx="2" ry="3.5" fill="#1f140d"/>
 <path d="M198 140 C202 134 210 134 214 140 C210 144 202 144 198 140 Z" fill="#1f140d"/>
 <circle cx="208" cy="139" r="2.4" fill="#ff5a3a"/>
 <!-- tusks -->
-<use href="#bo-tuskF" fill="#c8b48a" stroke="#1f140d" stroke-width="4.37"/>
-<use href="#bo-tusk" fill="#efe0bc" stroke="#1f140d" stroke-width="5.46"/>
-<path d="M226 156 C244 154 256 142 262 128" fill="none" stroke="#fff8e4" stroke-width="4.37"/>
-<path d="M236 160 L240 154 M248 152 L250 146" stroke="#1f140d" stroke-width="3.28"/>
+<use href="#bo-tuskF" fill="#c8b48a" stroke="#1f140d" stroke-width="4.46"/>
+<use href="#bo-tusk" fill="#efe0bc" stroke="#1f140d" stroke-width="5.57"/>
+<path d="M226 156 C244 154 256 142 262 128" fill="none" stroke="#fff8e4" stroke-width="4.46"/>
+<path d="M236 160 L240 154 M248 152 L250 146" stroke="#1f140d" stroke-width="3.34"/>
 </g>
 </g>
 </g>
