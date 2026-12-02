@@ -18,6 +18,8 @@ export type SimEvent =
   /** 연쇄 환급으로 게이지 증가. x, y 는 환급을 만든 처치 위치 */
   | { type: 'refund'; x: number; y: number; chainKills: number }
   | { type: 'leak'; x: number; damage: number }
+  /** 개선 tension: 선 바로 앞에서 잡음 (아슬). d = 선까지 남은 px, xp = 더 준 경험치 (판 시간 1초 상한을 넘으면 0) */
+  | { type: 'clutch'; x: number; y: number; d: number; xp: number }
   /** 벽 (RunConfig.wall): 붙은 적이 벽을 쳤다 */
   | { type: 'wallHit'; x: number; damage: number }
   | { type: 'wave'; wave: number }

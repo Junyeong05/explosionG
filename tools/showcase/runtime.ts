@@ -95,6 +95,8 @@ export interface Scene {
   augs?: string[];
   /** 개선 punch: 처음에 보스 하나 (체력 배율), 죽으면 every 초 뒤 다시 */
   boss?: { id: string; hpMul: number; every?: number };
+  /** 개선 tension: run 장면에서 목숨을 이 값으로 (1 = 마지막 목숨: 심장 박동 · 테두리). 판은 안 끝난다 (스텝 동안은 가득) */
+  tensionLife?: number;
 }
 
 export interface Section {
@@ -149,6 +151,8 @@ class Stage {
   private acc = 0;
   private runs = 0;
   private leaks = 0;
+  /** 개선 tension: 아슬 처치 수 */
+  private clutch = 0;
   private drv: InputDriver | null = null;
   private bot: Bot | null = null;
   /** 개선 punch: 보스가 죽은 뒤 다시 나오기까지 */
@@ -218,6 +222,7 @@ class Stage {
     this.spawnT = 0;
     this.tapT = 1;
     this.leaks = 0;
+    this.clutch = 0;
   }
 
   resize(): void {
@@ -230,11 +235,20 @@ class Stage {
     const cmds: Command[] = [];
     // 개선 tempo: 실제 판 장면은 판이 적을 내고 봇이 탭 · 카드 고르기
     if (this.bot) {
+      // 개선 tension: 목숨을 정한 값으로 보여 줄 때도 스텝 동안은 가득 (판이 안 끝나게)
+      if (sc.tensionLife !== undefined) (w as unknown as { life: number }).life = w.stats.maxLife;
       w.step(FIXED_DT, this.bot.think(w, FIXED_DT));
       const evs = w.drainEvents();
       for (const e of evs) if (e.type === 'leak') this.leaks++;
+      for (const e of evs) if (e.type === 'clutch') this.clutch++;
       if (evs.length) this.r!.consume(evs);
-      (w as unknown as { life: number }).life = w.stats.maxLife;
+      // 개선 tension: 실제 판 장면도 소리 (켜면, 가운데 카드만)
+      const heavyRun = this.r!.punchTakeHeavy();
+      if (sfx && soundStage === this && evs.length) {
+        sfx.consume(evs);
+        sfx.punch(evs, heavyRun, this.r!.punchActive);
+      }
+      (w as unknown as { life: number }).life = sc.tensionLife ?? w.stats.maxLife;
       this.t += FIXED_DT;
       if (this.t >= (sc.seconds ?? 18)) this.reset();
       return;
@@ -315,7 +329,7 @@ class Stage {
   frame(realDt: number): void {
     if (!this.visible || !this.r || !this.w) return;
     // 개선 punch: 화면 멈칫 (히트스톱) 은 게임처럼 루프 시간에만 곱한다. 미리보기 속도를 따라가서 0.25× 면 네 배 길게 보인다
-    const stop = this.r.punchStop(realDt * speed);
+    const stop = this.r.punchStop(realDt * speed) * this.r.tensionStop(realDt * speed);
     this.acc += realDt * speed * stop;
     let n = 0;
     while (this.acc >= FIXED_DT && n < 6) {
@@ -325,6 +339,9 @@ class Stage {
     }
     if (n === 6) this.acc = 0;
     this.r.draw(this.w, realDt * speed * stop);
+    // 개선 tension: 심장 박동 · 아슬 · 쿵 소리
+    const tz = this.r.tensionTake();
+    if (sfx && soundStage === this) sfx.tension(tz, this.r.tensionActive);
     const left = Math.max(0, (this.scene.seconds ?? 18) - this.t);
     let opens = 0;
     if (this.scene.attach) for (const n of this.w.chaos!.opened.values()) opens += n;
@@ -339,8 +356,9 @@ class Stage {
     let shown = 0;
     if (this.scene.run) for (const e of this.w.enemies) if (!e.dead && e.y > 0) shown++;
     const pre = this.scene.run ? `웨이브 ${this.w.wave} · 화면 적 ${shown} · ` : this.scene.attach ? `열림 ${opens} · ` : this.scene.fuse ? `합성 ${fired} · ` : '';
-    const stops = this.r.punchActive ? ` · 멈칫 ${this.r.punch.stops}` : '';
-    this.stat.textContent = `${pre}처치 ${this.w.kills} · 놓침 ${this.leaks}${stops} · 다시 시작까지 ${left.toFixed(0)}초`;
+    const stops = this.r.punchActive ? ` · 멈칫 ${this.r.punch.stops + this.r.tension.stops}` : '';
+    const clutch = this.r.tensionActive ? ` · 아슬 ${this.clutch}` : '';
+    this.stat.textContent = `${pre}처치 ${this.w.kills} · 놓침 ${this.leaks}${clutch}${stops} · 다시 시작까지 ${left.toFixed(0)}초`;
   }
 
   /** 체감 (V): Scene.levelUps 때가 되면 레벨 업 카드 한 장을 띄우고 고른다 */

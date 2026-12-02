@@ -1,6 +1,9 @@
 import type { SimEvent } from '../sim/events';
 // 개선 punch
 import { PUNCH } from '../data/fix-punch';
+// 개선 tension
+import { TENSION } from '../data/fix-tension';
+import type { TensionCue } from './Tension';
 
 /** 펜타토닉: 연쇄 한 칸마다 음이 한 칸씩 올라가도 불협화음이 안 난다 */
 const PENTA = [0, 2, 4, 7, 9];
@@ -283,6 +286,85 @@ export class Sfx {
     g.gain.setValueAtTime(gain, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(f).connect(g).connect(this.punchBus!);
+    src.start(t);
+    src.stop(t + dur + 0.02);
+  }
+
+  // ─── 개선 tension: 마지막 목숨 심장 박동 · 아슬 · 목숨 깎일 때 쿵 (data/fix-tension.ts) ───
+  // 묶음 버스에 눌러 주기 (컴프레서). on = 이 판에 켜져 있나 (고치기 전 모습이면 예전 소리만)
+
+  private tzBus: GainNode | null = null;
+  private tzLast = { clutch: -9, thud: -9 };
+
+  tension(c: TensionCue, on: boolean): void {
+    if (!on || !this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+    if (c.beat === 0 && c.clutch === 0 && c.leak === 0) return;
+    const ctx = this.ctx;
+    if (!this.tzBus) {
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18;
+      comp.knee.value = 6;
+      comp.ratio.value = 5;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.2;
+      const bus = ctx.createGain();
+      bus.gain.value = 0.9;
+      bus.connect(comp).connect(this.master!);
+      this.tzBus = bus;
+    }
+    const S = TENSION.sfx;
+    const now = ctx.currentTime;
+    if (c.leak > 0 && now - this.tzLast.thud >= S.thudGap) {
+      // 쿵: 낮게 떨어지는 몸통 + 둔한 잡음 + 짧게 갈라지는 소리
+      this.tzLast.thud = now;
+      const k = Math.min(3, c.leak);
+      this.tzTone(105, 0.42 + 0.06 * k, 'sine', 0.5 + 0.05 * k, 30, 0);
+      this.tzNoise(0.3, 0.3, 600, 70, 0);
+      this.tzNoise(0.05, 0.1, 3200, 900, 0.01);
+    }
+    if (c.beat > 0) {
+      // 심장: 쿵 · 짝 (가까운 적이 있으면 조금 크게)
+      const g = c.fast ? 0.42 : 0.32;
+      this.tzTone(64, 0.12, 'sine', g, 46, 0);
+      this.tzTone(56, 0.11, 'sine', g * 0.7, 42, 0.19);
+    }
+    if (c.clutch > 0 && now - this.tzLast.clutch >= S.clutchGap) {
+      // 아슬: 짧게 오르는 두 음 (안도)
+      this.tzLast.clutch = now;
+      this.tzTone(784, 0.06, 'triangle', 0.08, 800, 0);
+      this.tzTone(1175, 0.11, 'triangle', 0.075, 1190, 0.055);
+    }
+  }
+
+  private tzTone(hz: number, dur: number, type: OscillatorType, gain: number, endHz: number, delay: number): void {
+    const ctx = this.ctx!;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(hz, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endHz), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g).connect(this.tzBus!);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  private tzNoise(dur: number, gain: number, cutoff: number, endCut: number, delay: number): void {
+    const ctx = this.ctx!;
+    const t = ctx.currentTime + delay;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(cutoff, t);
+    f.frequency.exponentialRampToValueAtTime(endCut, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(g).connect(this.tzBus!);
     src.start(t);
     src.stop(t + dur + 0.02);
   }

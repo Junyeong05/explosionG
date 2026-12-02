@@ -18,6 +18,9 @@ import { FEEL_V } from '../data/feel-v';
 // 개선 punch
 import { PUNCH, punchOnFor } from '../data/fix-punch';
 import { Punch } from '../feedback/Punch';
+// 개선 tension
+import { TENSION, tensionOnFor } from '../data/fix-tension';
+import { Tension, type TensionCue } from '../feedback/Tension';
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -158,6 +161,7 @@ export class Renderer {
     this.chainShown = this.chainPop = 0;
     this.chainResult = { kills: 0, links: 0, t: 0 };
     this.punchReset();
+    this.tensionReset();
   }
 
   /** 슬로모션과 함께 화면 가장자리 발광 */
@@ -171,6 +175,7 @@ export class Renderer {
   consume(events: readonly SimEvent[]): void {
     for (const e of events) {
       this.punchNote(e);
+      this.tensionNote(e);
       this.expFx.consume(e);
       this.chaosFx.consume(e);
       switch (e.type) {
@@ -320,6 +325,7 @@ export class Renderer {
     this.updateSmall(dt, world);
     this.feelFrame(world);
     this.punchFrame(world, dt);
+    this.tensionFrame(world, dt);
     this.bolts.update(dt);
     this.expFx.update(dt);
     this.chaosFx.update(dt);
@@ -366,6 +372,7 @@ export class Renderer {
     ctx.drawImage(this.bg, 0, 0, FW, FH);
     if (world?.wallOn) this.drawWall(world);
     else if (!world?.rules.core) this.drawDefenseLine();
+    this.tensionDrawLine();
 
     if (world) {
       if (world.rules.pile) this.drawPileLimit(world);
@@ -383,6 +390,7 @@ export class Renderer {
       }
       this.chaosFx.drawActors(world);
       this.drawCharging(world);
+      this.tensionDrawMarks();
     }
 
     ctx.globalCompositeOperation = 'lighter';
@@ -393,6 +401,7 @@ export class Renderer {
     this.punchDrawUnder();
     this.numbers.draw(ctx, FONT);
     this.punchDrawOver();
+    this.tensionDrawOver();
     if (world) this.expFx.drawOver(world);
     ctx.restore();
 
@@ -403,6 +412,7 @@ export class Renderer {
       this.drawHud(world, dt);
       this.expFx.drawHud(world);
       this.chaosFx.drawHud(world);
+      this.tensionDrawHud(world, dt);
     }
   }
 
@@ -1580,6 +1590,352 @@ export class Renderer {
       ctx.fillStyle = g.color;
       ctx.fillText(text, 0, 0);
       ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // ─── 개선 tension: 방어선 앞 긴장 (data/fix-tension.ts, feedback/Tension.ts). 그림 · 화면 시간만 (아슬 경험치는 sim) ───
+  // 고치기 전 모습 (RunConfig.olds 'tension') · 다듬기 전 (fxOld) · 벽 · 다른 판 규칙이면 아무것도 안 함.
+  // 네온 없음: 단단한 색 + 어두운 테두리, 판 위로는 선 눈금 (최대 9px) · 가까운 적 꺾쇠 · 글만 (화면을 물들이지 않음)
+
+  /** 신호 고르기 · 멈칫 시계. App.frame · 미리보기 runtime 이 tensionStop 으로 루프 시간에 곱한다 */
+  readonly tension = new Tension();
+  private tzOn = false;
+  /** 지난 프레임 목숨 (깎인 칸 번호) */
+  private tzLife = -1;
+  /** 그림 시계 (깜빡임) */
+  private tzTime = 0;
+  /** 선에 금: 자리 · 나이 */
+  private tzCracks: { x: number; t: number }[] = [];
+  /** "−N": 자리 · 수 · 나이 */
+  private tzMinus: { x: number; n: number; t: number }[] = [];
+  /** 깨진 목숨 칸: 칸 번호 · 나이 */
+  private tzLost: { i: number; t: number }[] = [];
+  /** 목숨 칸 조각 (HUD): 자리 · 빠르기 · 나이 · 돌기 */
+  private tzBits: { x: number; y: number; vx: number; vy: number; t: number; rot: number; spin: number }[] = [];
+  private tzFlash = 0;
+  /** 아슬 경험치 점: 처치 자리 → 경험치 막대 */
+  private tzOrbs: { x: number; y: number; t: number }[] = [];
+  private tzXpFlash = 0;
+  /** 선 눈금 색 (가까움 8칸) */
+  private readonly tzTickCols = Array.from({ length: 8 }, (_, k) => mixHex(TENSION.tick.far, TENSION.tick.near, k / 7));
+
+  /** 실제 시간으로 줄어드는 멈칫 (목숨 깎임 · 선 바로 앞 아슬): 멈춘 동안 0, 아니면 1 */
+  tensionStop(realDt: number): number {
+    return this.tension.update(realDt);
+  }
+
+  /** 소리 · 진동 몫 (심장 · 아슬 · 깎임) 을 가져가고 비운다 */
+  tensionTake(): TensionCue {
+    return this.tension.take();
+  }
+
+  /** 이 판에 긴장 개선이 켜져 있나 (소리 · 진동이 같이 본다) */
+  get tensionActive(): boolean {
+    return this.tzOn;
+  }
+
+  private tensionReset(): void {
+    this.tension.reset();
+    this.tzLife = -1;
+    this.tzCracks = [];
+    this.tzMinus = [];
+    this.tzLost = [];
+    this.tzBits = [];
+    this.tzOrbs = [];
+    this.tzFlash = this.tzXpFlash = 0;
+  }
+
+  /** 이벤트 하나: 아슬 → 글 · 경험치 점, 깎임 → 멈칫 · 흔들림 · 금 · −N · 목숨 칸 조각 · 테두리 */
+  private tensionNote(e: SimEvent): void {
+    if (!this.tzOn) return;
+    const t = this.punchW?.time ?? 0;
+    if (e.type === 'clutch') {
+      this.tension.note(e, t);
+      if (e.xp > 0 && this.tzOrbs.length < TENSION.clutch.orbMax) this.tzOrbs.push({ x: e.x, y: e.y, t: 0 });
+    } else if (e.type === 'leak') {
+      this.tension.note(e, t);
+      const L = TENSION.leak;
+      this.shake.add(L.shake);
+      this.tzFlash = 1;
+      this.tzCracks.push({ x: e.x, t: 0 });
+      if (this.tzCracks.length > 6) this.tzCracks.shift();
+      this.tzMinus.push({ x: e.x, n: e.damage, t: 0 });
+      if (this.tzMinus.length > 5) this.tzMinus.shift();
+      // 깎인 칸: 지난 프레임 목숨부터 아래로
+      const from = this.tzLife >= 0 ? this.tzLife : 0;
+      for (let k = 1; k <= Math.min(e.damage, 5); k++) {
+        const i = Math.floor(from - k);
+        if (i < 0) break;
+        this.tzLost.push({ i, t: 0 });
+        const cx = 16 + i * 15;
+        for (let j = 0; j < L.bits; j++) {
+          const a = (j / L.bits) * TAU + Math.random() * 0.6;
+          const v = 50 + Math.random() * 70;
+          this.tzBits.push({ x: cx, y: 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, t: 0, rot: Math.random() * TAU, spin: (Math.random() - 0.5) * 16 });
+        }
+      }
+      if (this.tzBits.length > 60) this.tzBits.splice(0, this.tzBits.length - 60);
+      this.tzLife = Math.max(0, from - e.damage);
+    }
+  }
+
+  /** 그리기 앞: 켜짐 · 신호 (선 눈금 · 적 표시 · 심장) · 글 · 조각 나이 */
+  private tensionFrame(w: World | null, dt: number): void {
+    this.tzOn = tensionOnFor(w);
+    this.tzTime += dt;
+    this.tzFlash = Math.max(0, this.tzFlash - dt / TENSION.leak.frameSec);
+    this.tzXpFlash = Math.max(0, this.tzXpFlash - dt * 3);
+    if (this.tzCracks.length) {
+      for (const c of this.tzCracks) c.t += dt;
+      this.tzCracks = this.tzCracks.filter((c) => c.t < TENSION.leak.crack);
+    }
+    if (this.tzMinus.length) {
+      for (const m of this.tzMinus) m.t += dt;
+      this.tzMinus = this.tzMinus.filter((m) => m.t < TENSION.leak.text);
+    }
+    if (this.tzLost.length) {
+      for (const l of this.tzLost) l.t += dt;
+      this.tzLost = this.tzLost.filter((l) => l.t < 0.35);
+    }
+    if (this.tzBits.length) {
+      for (const b of this.tzBits) {
+        b.t += dt;
+        b.vy += 320 * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.rot += b.spin * dt;
+      }
+      this.tzBits = this.tzBits.filter((b) => b.t < 0.6);
+    }
+    if (this.tzOrbs.length) {
+      for (const o of this.tzOrbs) o.t += dt;
+      const before = this.tzOrbs.length;
+      this.tzOrbs = this.tzOrbs.filter((o) => o.t < TENSION.clutch.orbSec);
+      if (this.tzOrbs.length < before) this.tzXpFlash = 1;
+    }
+    if (!this.tzOn || !w) {
+      if (!this.tzOn) this.tension.reset();
+      return;
+    }
+    this.tension.frame(w, dt);
+    this.tzLife = w.life;
+  }
+
+  /** 선 눈금: 선 zone 안 적 아래 선 위에 솟는 막대 (가까울수록 높고 주황, 아주 가까우면 깜빡) + 깎인 자리 금 */
+  private tensionDrawLine(): void {
+    if (!this.tzOn) return;
+    const ctx = this.ctx;
+    const K = TENSION.tick;
+    const cells = this.tension.cells;
+    const blinkOff = Math.floor(this.tzTime * K.blink * 2) % 2 === 1;
+    // 색 (8칸) × 깜빡 (2) 묶음마다 한 번에 칠한다 (막대 수십 개를 한 번씩 칠하지 않게)
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = K.edge;
+    for (let pass = 0; pass < 16; pass++) {
+      const col = pass & 7;
+      const dim = pass >= 8;
+      let any = false;
+      ctx.beginPath();
+      for (let i = 0; i < cells.length; i++) {
+        const v = cells[i];
+        if (v <= 0.01 || Math.min(7, Math.round(v * 7)) !== col || (v >= K.blinkQ && blinkOff) !== dim) continue;
+        const h = K.h0 + (K.h1 - K.h0) * v ** 1.3;
+        ctx.rect(i * K.cell + 1.5, LINE_Y - 1 - h, K.cell - 3, h - 1);
+        any = true;
+      }
+      if (!any) continue;
+      ctx.globalAlpha = dim ? 0.5 : 1;
+      ctx.fillStyle = this.tzTickCols[col];
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // 깎인 자리: 선이 갈라진 금 (어두운 홈 + 갈라진 선), 사라지며 옅어짐
+    for (const c of this.tzCracks) {
+      const a = 1 - c.t / TENSION.leak.crack;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = '#0b0c10';
+      ctx.fillRect(c.x - 7, LINE_Y - 3, 14, 6);
+      ctx.strokeStyle = '#ff4d6d';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(c.x - 7, LINE_Y);
+      ctx.lineTo(c.x - 3, LINE_Y - 5 - 6 * a);
+      ctx.lineTo(c.x + 1, LINE_Y + 2);
+      ctx.lineTo(c.x + 4, LINE_Y - 8 - 8 * a);
+      ctx.lineTo(c.x + 7, LINE_Y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /** 적 표시: 선 close 안 가장 가까운 몇 마리 아래에 꺾쇠 ⌄ (선 쪽, 아주 가까우면 두 겹), 가까울수록 크고 빨리 깜빡. 돌격형 ▼ 몸과 헷갈리지 않게 속이 빈 꺾쇠 */
+  private tensionDrawMarks(): void {
+    if (!this.tzOn || !this.tension.marks.length) return;
+    const ctx = this.ctx;
+    const M = TENSION.mark;
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    for (const m of this.tension.marks) {
+      const rate = M.blink[0] + (M.blink[1] - M.blink[0]) * m.q;
+      ctx.globalAlpha = Math.sin(this.tzTime * rate * TAU) > -0.3 ? 1 : 0.4;
+      const sz = M.s0 + (M.s1 - M.s0) * m.q;
+      const n = m.q >= 0.55 ? 2 : 1;
+      const y0 = Math.min(LINE_Y - 3 - sz * 0.55 - (n - 1) * sz * 0.6, m.y + m.r + M.gap + sz * 0.3);
+      ctx.beginPath();
+      for (let k = 0; k < n; k++) {
+        const y = y0 + k * sz * 0.6;
+        ctx.moveTo(m.x - sz, y - sz * 0.3);
+        ctx.lineTo(m.x, y + sz * 0.55);
+        ctx.lineTo(m.x + sz, y - sz * 0.3);
+      }
+      ctx.lineWidth = 4.2;
+      ctx.strokeStyle = M.edge;
+      ctx.stroke();
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = M.col;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /** 아슬 글 · "−N" (단단한 색 + 어두운 테두리) */
+  private tensionDrawOver(): void {
+    if (!this.tension.tags.length && !this.tzMinus.length) return;
+    const ctx = this.ctx;
+    const C = TENSION.clutch;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    for (const g of this.tension.tags) {
+      const q = g.t / C.life;
+      const pop = 1 + 0.5 * Math.max(0, 1 - g.pop / 0.12);
+      const px = Math.min(C.px + 4, C.px + (g.n - 1));
+      const x = clamp(g.x, 30, FW - 30);
+      // 선 바로 위 "−N" 과 안 겹치게 조금 위에
+      const y = clamp(g.y - 30 - 14 * q, 120, LINE_Y - 46);
+      ctx.globalAlpha = q > 0.7 ? (1 - q) / 0.3 : 1;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(pop, pop);
+      ctx.font = `900 ${px}px ${FONT}`;
+      const text = g.n > 1 ? `아슬 ×${g.n}` : '아슬!';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = C.edge;
+      ctx.strokeText(text, 0, 0);
+      ctx.fillStyle = C.col;
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
+    }
+    const L = TENSION.leak;
+    for (const m of this.tzMinus) {
+      const q = m.t / L.text;
+      const pop = 1 + 0.6 * Math.max(0, 1 - m.t / 0.12);
+      ctx.globalAlpha = q > 0.6 ? (1 - q) / 0.4 : 1;
+      ctx.save();
+      ctx.translate(clamp(m.x, 24, FW - 24), LINE_Y - 15 - 14 * q);
+      ctx.scale(pop, pop);
+      ctx.font = `900 ${L.px}px ${FONT}`;
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = TENSION.heart.edge;
+      ctx.strokeText(`−${m.n}`, 0, 0);
+      ctx.fillStyle = TENSION.heart.col;
+      ctx.fillText(`−${m.n}`, 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /** HUD: 마지막 목숨 테두리 · 뛰는 목숨 칸, 깎일 때 테두리 번쩍 · 깨진 칸 · 조각, 아슬 경험치 점 · 막대 반짝 */
+  private tensionDrawHud(w: World, _dt: number): void {
+    if (!this.tension.last && this.tzFlash <= 0 && !this.tzLost.length && !this.tzBits.length && !this.tzOrbs.length && this.tzXpFlash <= 0) return;
+    const ctx = this.ctx;
+    const H = TENSION.heart;
+    ctx.save();
+    // 마지막 목숨: 테두리 (판 가장자리 3px 만) 가 박동에 맞춰, 남은 칸이 뛴다
+    const p = this.tension.heartPulse();
+    if (this.tension.last) {
+      ctx.globalAlpha = H.alpha[0] + (H.alpha[1] - H.alpha[0]) * p;
+      ctx.strokeStyle = H.col;
+      ctx.lineWidth = H.frame;
+      ctx.strokeRect(H.frame / 2, H.frame / 2, FW - H.frame, FH - H.frame);
+      ctx.strokeStyle = H.edge;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(H.frame + 0.5, H.frame + 0.5, FW - 2 * H.frame - 1, FH - 2 * H.frame - 1);
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < Math.ceil(w.life); i++) {
+        ctx.save();
+        ctx.translate(16 + i * 15, 20);
+        polygon(ctx, 4, 5.5 * (1 + H.pulse * p), 0);
+        ctx.fillStyle = H.col;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = H.edge;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    // 깎일 때: 테두리 번쩍 (굵게 → 사라짐)
+    if (this.tzFlash > 0) {
+      const L = TENSION.leak;
+      ctx.globalAlpha = this.tzFlash;
+      ctx.strokeStyle = H.col;
+      ctx.lineWidth = L.frame * this.tzFlash;
+      ctx.strokeRect((L.frame * this.tzFlash) / 2, (L.frame * this.tzFlash) / 2, FW - L.frame * this.tzFlash, FH - L.frame * this.tzFlash);
+      ctx.globalAlpha = 1;
+    }
+    // 깨진 칸: 하얗게 번쩍 → 커지는 빈 테
+    for (const l of this.tzLost) {
+      const q = l.t / 0.35;
+      ctx.save();
+      ctx.translate(16 + l.i * 15, 20);
+      polygon(ctx, 4, 5.5 + 6 * q, 0);
+      ctx.globalAlpha = 1 - q;
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = q < 0.3 ? '#ffffff' : H.col;
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 조각
+    if (this.tzBits.length) {
+      ctx.fillStyle = H.col;
+      ctx.strokeStyle = H.edge;
+      ctx.lineWidth = 1;
+      for (const b of this.tzBits) {
+        ctx.globalAlpha = 1 - b.t / 0.6;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.rot);
+        ctx.fillRect(-1.8, -1.8, 3.6, 3.6);
+        ctx.strokeRect(-1.8, -1.8, 3.6, 3.6);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+    // 아슬 경험치 점: 처치 자리 → 경험치 막대 끝, 닿으면 막대가 반짝
+    const xpP = clamp(w.xp / w.xpNeeded, 0, 1);
+    const tx = 12 + (FW - 24) * xpP;
+    for (const o of this.tzOrbs) {
+      const q = easeOutCubic(Math.min(1, o.t / TENSION.clutch.orbSec));
+      const x = o.x + (tx - o.x) * q;
+      const y = o.y + (37 - o.y) * q - Math.sin(q * Math.PI) * 30;
+      ctx.beginPath();
+      ctx.arc(x, y, 3.2, 0, TAU);
+      ctx.fillStyle = '#c78bff';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = TENSION.clutch.edge;
+      ctx.stroke();
+    }
+    if (this.tzXpFlash > 0) {
+      ctx.globalAlpha = this.tzXpFlash;
+      ctx.fillStyle = '#e6c8ff';
+      ctx.fillRect(12, 35, (FW - 24) * xpP, 5);
+      ctx.globalAlpha = 1;
     }
     ctx.restore();
   }

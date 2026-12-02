@@ -1,6 +1,9 @@
 import type { SimEvent } from '../sim/events';
 // 개선 punch
 import { PUNCH } from '../data/fix-punch';
+// 개선 tension
+import { TENSION } from '../data/fix-tension';
+import type { TensionCue } from './Tension';
 
 /**
  * 진동. 기획서: 탭·보스 처치·전설(에픽/프리즘) 증강 획득에만.
@@ -38,5 +41,20 @@ export class Haptics {
     if (now - this.punchLast < (heavy >= 2 ? H.gap : H.smallGap)) return;
     this.punchLast = now;
     this.vibrate(heavy >= 2 ? H.big : H.small);
+  }
+
+  // ─── 개선 tension: 목숨 깎일 때 · 마지막 목숨 박동 (간격 상한) ───
+  private tzBeat = -9;
+
+  tension(c: TensionCue, on: boolean): void {
+    if (!on || !this.enabled) return;
+    const H = TENSION.haptic;
+    if (c.leak > 0) this.vibrate(H.leak);
+    else if (c.beat > 0) {
+      const now = performance.now() / 1000;
+      if (now - this.tzBeat < H.beatGap) return;
+      this.tzBeat = now;
+      this.vibrate(H.beat);
+    }
   }
 }
