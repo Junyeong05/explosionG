@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "autoplay": "tsx tools/autoplay.ts",
     "showcase": "node tools/showcase/build.mjs",
-    "play": "node tools/play/build.mjs"
+    "play": "node tools/play/build.mjs",
+    "setup": "node tools/setup-local.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
