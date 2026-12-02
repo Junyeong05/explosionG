@@ -232,6 +232,8 @@ export interface PickerProps {
   chip?: (id: string) => { text: string; tier: number } | null;
   /** 개선 explain: 합성 카드 첫 줄을 판에서 무기를 누를 때와 같은 틀로 (몸의 순간 → 안에 든 무기). null 이면 예전 글 */
   fuseHow?: (id: string) => { how: string; desc: string } | null;
+  /** 개선 bodycard: 합친 무기 레벨 업 카드 한 장 (이름 = 합친 이름, 한 줄 = 이번에 오르는 안 무기) */
+  body?: (id: string) => { name: string; icons: string; line: string } | null;
   onPick(index: number): void;
   onReroll(): void;
 }
@@ -267,6 +269,16 @@ export function augmentPicker(p: PickerProps): HTMLElement {
           const n = p.stacks(id);
           const tags = def.tag ?? def.archetypes.map((a) => ARCHETYPE_LABEL[a]).join(' · ');
           const level = def.fallback ? '' : n === 0 ? 'NEW' : `Lv ${n} → ${n + 1}`;
+          const body = p.body?.(id) ?? null;
+          if (body) {
+            return h('button', { class: 'card', dataset: { rarity: def.rarity }, onClick: () => pick(i) },
+              h('div', { class: 'meta' }, h('span', { text: `합친 무기 · ${body.icons}` }), h('span', { text: '강화' })),
+              h('div', { class: 'name', text: body.name }),
+              gainChip(p, id),
+              h('div', { class: 'fuse-sub', text: body.line }),
+              h('div', { class: 'desc', text: n > 0 && def.levelDesc ? def.levelDesc(n + 1) : def.desc }),
+            );
+          }
           return h('button', { class: 'card', dataset: { rarity: def.rarity }, onClick: () => pick(i) },
             h('div', { class: 'meta' },
               h('span', { text: def.tag ? def.tag : `${def.evolution ? '진화 · ' : ''}${RARITY_LABEL[def.rarity]}${tags ? ` · ${tags}` : ''}` }),

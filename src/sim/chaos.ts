@@ -747,7 +747,25 @@ export class Chaos {
     const cand: { id: string; wt: number }[] = [];
     // 융합 짝: 가진 무기의 짝은 새 무기로 훨씬 자주, 짝을 이미 가진 무기의 레벨 업도 더 자주
     const partnerOwned = (id: string) => fusionsOf(id).some((f) => this.lv(f.id) === 0 && f.fusion!.some((x) => x !== id && this.lv(x) > 0));
-    for (const id of ups) cand.push({ id, wt: partnerOwned(id) && this.lv(id) < FUSE_LEVEL ? 2 : 1 });
+    const upWt = (id: string) => (partnerOwned(id) && this.lv(id) < FUSE_LEVEL ? 2 : 1);
+    if (this.w.isOld('bodycard')) for (const id of ups) cand.push({ id, wt: upWt(id) });
+    else {
+      // 개선 bodycard (12-03 유저 "합성에 쓴 무기 둘이 따로 뜨는 건 어색"): 합친 무기는 카드 한 장.
+      // 고르면 안에서 레벨이 가장 낮은 무기가 오른다 (같으면 몸 쪽). 무게는 안 무기 무게를 더해 몸이 크는 빠르기는 그대로
+      const done = new Set<string>();
+      for (const id of ups) {
+        if (!this.inBody(id)) {
+          cand.push({ id, wt: upWt(id) });
+          continue;
+        }
+        const r = this.rootOf(id);
+        if (done.has(r)) continue;
+        done.add(r);
+        const ms = this.bodyMembers(r).filter((m) => ups.includes(m));
+        const low = ms.reduce((a, b) => (this.lv(b) < this.lv(a) ? b : a));
+        cand.push({ id: low, wt: ms.reduce((t, m) => t + upWt(m), 0) });
+      }
+    }
     const newTotal = Math.max(2, 0.25 * weapons.length);
     const each = newTotal / Math.max(1, newWeapons.length);
     for (const id of newWeapons) {
@@ -879,6 +897,27 @@ export class Chaos {
     if (this.fuseRule !== 'bowl' || !this.parent.has(id)) return false;
     const r = this.rootOf(id);
     return this.bodyLoad(r) + 1 > this.bodyCap(r);
+  }
+  /** 합친 무기의 몸이거나 그 안에 든 무기 */
+  inBody(id: string): boolean {
+    return this.parent.has(id) || this.fusion.kids.has(id);
+  }
+  /**
+   * 개선 bodycard: 레벨 업 카드가 합친 무기 것이면 카드에 보일 것 (이름 = 합친 이름, 무기 = 안 무기 그림, 한 줄 = 이번에 오르는 무기).
+   * 합친 무기가 아니거나 꼬리표 bodycard 면 null
+   */
+  bodyCard(id: string): { name: string; icons: string; line: string } | null {
+    if (this.w.isOld('bodycard') || !ARMS[id] || !this.inBody(id)) return null;
+    const r = this.rootOf(id);
+    const kid = this.fusion.kids.get(r)?.[0];
+    if (!kid) return null;
+    const ms = this.bodyMembers(r);
+    const L = this.lv(id);
+    return {
+      name: fuseName(r, kid) + (ms.length > 2 ? ` +${ms.length - 2}` : ''),
+      icons: ms.map((m) => ARMS[m].emoji).join(''),
+      line: `안의 ${ARMS[id].emoji} ${ARMS[id].name} Lv ${L} → ${L + 1}${ms.length > 1 ? ' · 낮은 쪽부터' : ''}`,
+    };
   }
   /** 등급 (폭·무기 수): 몸 안 재료 레벨 중 가장 낮은 것 */
   gradeOf(id: string): number {

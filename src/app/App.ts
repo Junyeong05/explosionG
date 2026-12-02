@@ -172,6 +172,8 @@ export class App {
         chip: (id) => (w.config.fxOld ? null : w.chaos?.feelG.chipInfo(id) ?? null),
         // 개선 explain: 합성 카드 첫 줄 = 판에서 무기를 누를 때와 같은 틀
         fuseHow: (id) => (w.isOld('explain') ? null : fuseCardText(id)),
+        // 개선 bodycard: 합친 무기는 레벨 업 카드 한 장
+        body: (id) => w.chaos?.bodyCard(id) ?? null,
         newReact: (id) => {
           const p = parseFuse(id);
           return !!p && !this.saves.data.reacts.includes(reactName(p[1]));
