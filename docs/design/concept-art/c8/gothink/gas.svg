@@ -1,26 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10.9 -36.3 209.3 244" width="209" height="244"><g transform="scale(0.762)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6.7 -44.8 208.9 244" width="209" height="244"><g transform="scale(0.7235)">
 <defs>
-  <path id="ga-base" d="M34 206 L222 206 L232 222 L226 246 L30 246 L24 222 Z"/>
-  <path id="ga-tank" d="M52 82 L204 82 L208 210 L48 210 Z"/>
-  <path id="ga-dome" d="M48 86 C52 56 88 40 128 40 C168 40 204 56 208 86 Z"/>
-  <path id="ga-stack" d="M110 10 L146 10 L142 22 L144 50 L112 50 L114 22 Z"/>
-  <path id="ga-puff" d="M140 14 C136 -4 152 -16 168 -10 C176 -24 200 -22 206 -8 C222 -10 230 6 222 18 C232 28 222 44 208 40 C200 52 180 50 174 40 C162 46 146 38 148 26 Z"/>
-  <path id="ga-pipe" d="M50 110 L28 110 C18 110 14 118 14 128 L14 200 L36 200 L36 132 L50 132 Z"/>
-  <circle id="ga-wheel" cx="204" cy="136" r="32"/>
-  <g id="ga-sil"><use href="#ga-base"/><use href="#ga-pipe"/><use href="#ga-tank"/><use href="#ga-dome"/><use href="#ga-stack"/><use href="#ga-puff"/><use href="#ga-wheel"/></g>
+  <path id="ga-base" d="M44 214 L212 214 L222 228 L216 248 L40 248 L34 228 Z"/>
+  <path id="ga-tank" d="M66 92 L190 92 L196 218 L60 218 Z"/>
+  <path id="ga-cap" d="M58 96 C60 60 92 30 128 6 C164 30 196 60 198 96 Z"/>
+  <path id="ga-stack" d="M150 0 L176 -6 L180 8 L174 10 L176 52 L152 52 L154 12 Z"/>
+  <path id="ga-puff" d="M168 2 C162 -16 178 -30 196 -24 C204 -38 228 -36 234 -22 C250 -22 258 -6 250 6 C258 18 248 32 234 30 C226 42 206 40 200 30 C188 36 172 28 176 14 Z"/>
+  <path id="ga-pipe" d="M64 120 L38 120 C26 120 20 128 20 140 L20 214 L44 214 L44 144 L64 144 Z"/>
+  <circle id="ga-wheel" cx="196" cy="150" r="38"/>
+  <g id="ga-sil"><use href="#ga-base"/><use href="#ga-pipe"/><use href="#ga-tank"/><use href="#ga-cap"/><use href="#ga-stack"/><use href="#ga-puff"/><use href="#ga-wheel"/></g>
   <clipPath id="ga-cTank"><use href="#ga-tank"/></clipPath>
-  <clipPath id="ga-cDome"><use href="#ga-dome"/></clipPath>
+  <clipPath id="ga-cCap"><use href="#ga-cap"/></clipPath>
   <clipPath id="ga-cBase"><use href="#ga-base"/></clipPath>
   <clipPath id="ga-cPuff"><use href="#ga-puff"/></clipPath>
   <clipPath id="ga-cStack"><use href="#ga-stack"/></clipPath>
   <clipPath id="ga-cPipe"><use href="#ga-pipe"/></clipPath>
+  <clipPath id="ga-cWheel"><use href="#ga-wheel"/></clipPath>
   <filter id="ga-ink" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
 </defs>
 <g filter="url(#ga-ink)">
-
 <!-- paper rim: dim all round, bone cream on the lit top-left -->
 <use href="#ga-sil" fill="#5e5a4c" stroke="#5e5a4c" stroke-width="26" stroke-linejoin="round"/>
 <use href="#ga-sil" fill="#e6d9b4" stroke="#e6d9b4" stroke-width="22" stroke-linejoin="round" transform="translate(-5 -5)"/>
@@ -29,76 +29,73 @@
 <!-- stone plinth -->
 <use href="#ga-base" fill="#8b8579"/>
 <g clip-path="url(#ga-cBase)">
-  <path d="M20 200 L240 200 L240 222 L20 222 Z" fill="#c2baa6"/>
-  <path d="M130 222 L240 222 L240 250 L100 250 L120 238 L84 234 L126 230 Z" fill="#120e10"/>
-  <path d="M20 222 L240 222" stroke="#120e10" stroke-width="5"/>
-  <g stroke="#120e10" stroke-width="4" stroke-linecap="round"><path d="M70 228 L64 244"/><path d="M92 228 L88 240"/></g>
+  <path d="M30 208 L230 208 L230 228 L30 228 Z" fill="#c2baa6"/>
+  <path d="M118 228 L240 228 L240 252 L90 252 L112 242 L78 238 Z" fill="#120e10"/>
+  <path d="M30 228 L230 228" stroke="#120e10" stroke-width="5"/>
 </g>
 
 <!-- pipe -->
 <use href="#ga-pipe" fill="#7a4a2c"/>
-<g clip-path="url(#ga-cPipe)"><path d="M10 104 L24 104 L24 204 L10 204 Z" fill="#c7864c"/><path d="M28 130 L40 130 L40 204 L28 204 Z" fill="#120e10"/></g>
+<g clip-path="url(#ga-cPipe)"><path d="M14 114 L30 114 L30 218 L14 218 Z" fill="#c7864c"/><path d="M34 140 L48 140 L48 218 L34 218 Z" fill="#120e10"/></g>
 <use href="#ga-pipe" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
 
-<!-- tank: riveted iron, rust light left, heavy black shadow right with jagged edge -->
+<!-- tank: riveted iron, lit left strip, black right with long ink spikes -->
 <use href="#ga-tank" fill="#7d6f63"/>
 <g clip-path="url(#ga-cTank)">
-  <path d="M40 76 L84 76 L80 216 L40 216 Z" fill="#b9a88f"/>
-  <path d="M138 76 L210 76 L212 216 L124 216 L136 190 L98 176 L138 168 L134 132 L104 122 L136 112 Z" fill="#120e10"/>
-  <!-- bands -->
-  <rect x="40" y="114" width="180" height="12" fill="#9a5a32"/>
-  <rect x="40" y="174" width="180" height="12" fill="#9a5a32"/>
-  <rect x="40" y="114" width="44" height="12" fill="#c88a52"/>
-  <rect x="40" y="174" width="44" height="12" fill="#c88a52"/>
-  <path d="M40 114 L220 114 M40 126 L220 126 M40 174 L220 174 M40 186 L220 186" stroke="#120e10" stroke-width="4"/>
-  <g fill="#120e10"><circle cx="62" cy="120" r="3"/><circle cx="96" cy="120" r="3"/><circle cx="62" cy="180" r="3"/><circle cx="96" cy="180" r="3"/></g>
-  <!-- ink wedges -->
-  <g fill="#120e10"><path d="M134 150 L96 156 L134 158 Z"/><path d="M126 200 L84 204 L124 206 Z"/><path d="M136 94 L108 98 L136 102 Z"/></g>
-  <g fill="#120e10"><path d="M126 132 L106 134 L126 136 Z"/><path d="M128 140 L100 144 L128 146 Z"/><path d="M130 176 L110 180 L130 182 Z"/><path d="M128 196 L112 198 L128 200 Z"/><path d="M136 84 L118 86 L136 88 Z"/></g>
-  <!-- rust streak -->
-  <path d="M70 126 L74 126 L72 160 L68 172 Z" fill="#9a5a32"/>
+  <path d="M56 86 L94 86 L90 224 L56 224 Z" fill="#b9a88f"/>
+  <path d="M126 86 L200 86 L204 224 L114 224 L128 200 L86 188 L128 178 L124 146 L90 136 L126 126 L118 106 Z" fill="#120e10"/>
+  <rect x="50" y="124" width="160" height="12" fill="#9a5a32"/><rect x="50" y="124" width="40" height="12" fill="#c88a52"/>
+  <rect x="50" y="182" width="160" height="12" fill="#9a5a32"/><rect x="50" y="182" width="40" height="12" fill="#c88a52"/>
+  <path d="M50 124 L210 124 M50 136 L210 136 M50 182 L210 182 M50 194 L210 194" stroke="#120e10" stroke-width="4"/>
+  <rect x="124" y="124" width="90" height="12" fill="#120e10"/><rect x="124" y="182" width="90" height="12" fill="#120e10"/>
+  <g fill="#120e10"><circle cx="70" cy="130" r="3"/><circle cx="102" cy="130" r="3"/><circle cx="70" cy="188" r="3"/><circle cx="102" cy="188" r="3"/></g>
+  <g fill="#120e10"><path d="M118 160 L92 164 L118 168 Z"/><path d="M114 212 L88 214 L114 218 Z"/><path d="M120 100 L96 104 L120 108 Z"/></g>
+  <path d="M76 140 L80 140 L78 170 L74 178 Z" fill="#9a5a32"/>
 </g>
 <use href="#ga-tank" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
 
-<!-- glowing gauge window -->
-<rect x="64" y="134" width="34" height="32" rx="3" fill="#120e10"/>
-<rect x="70" y="140" width="22" height="20" fill="#5f7a1f"/>
-<rect x="70" y="148" width="22" height="12" fill="#b8d44a"/>
-<rect x="72" y="149" width="8" height="3" fill="#f0f7b0"/>
+<!-- glowing gauge slit -->
+<rect x="70" y="146" width="30" height="30" rx="2" fill="#120e10"/>
+<rect x="76" y="152" width="18" height="18" fill="#5f7a1f"/>
+<rect x="76" y="160" width="18" height="10" fill="#b8d44a"/>
+<rect x="78" y="161" width="7" height="3" fill="#f0f7b0"/>
 
-<!-- dome -->
-<use href="#ga-dome" fill="#7d6f63"/>
-<g clip-path="url(#ga-cDome)">
-  <path d="M40 30 L110 30 C88 42 72 60 66 90 L40 90 Z" fill="#b9a88f"/>
-  <path d="M150 30 L216 30 L216 90 L140 90 L146 70 L118 62 L150 58 Z" fill="#120e10"/>
-  <path d="M70 60 C80 50 96 44 112 42" stroke="#efe4c6" stroke-width="5" fill="none" stroke-linecap="round"/>
+<!-- pointed gothic cap -->
+<use href="#ga-cap" fill="#7d6f63"/>
+<g clip-path="url(#ga-cCap)">
+  <path d="M50 0 L128 0 C104 30 84 60 76 100 L50 100 Z" fill="#b9a88f"/>
+  <path d="M128 0 L210 0 L210 100 L124 100 L134 76 L106 70 L136 60 L130 30 Z" fill="#120e10"/>
+  <path d="M82 70 C92 50 106 34 122 20" stroke="#efe4c6" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M60 86 L196 86" stroke="#120e10" stroke-width="4"/>
 </g>
-<use href="#ga-dome" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
+<use href="#ga-cap" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
 
-<!-- stack -->
+<!-- bent vent stack -->
 <use href="#ga-stack" fill="#7d6f63"/>
-<g clip-path="url(#ga-cStack)"><path d="M104 4 L122 4 L120 56 L104 56 Z" fill="#b9a88f"/><path d="M132 4 L150 4 L150 56 L130 56 Z" fill="#120e10"/></g>
+<g clip-path="url(#ga-cStack)"><path d="M146 -10 L162 -10 L160 60 L146 60 Z" fill="#b9a88f"/><path d="M168 -10 L190 -10 L190 60 L166 60 Z" fill="#120e10"/></g>
 <use href="#ga-stack" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
 
-<!-- poison puff: the one glowing thing -->
+<!-- poison puff -->
 <use href="#ga-puff" fill="#93ad34"/>
 <g clip-path="url(#ga-cPuff)">
-  <path d="M130 -30 L196 -30 C178 -20 166 -6 160 14 L130 20 Z" fill="#d0e46e"/>
-  <path d="M176 42 C196 36 212 22 220 4 L240 4 L240 60 L170 60 Z" fill="#55691f"/>
-  <path d="M154 4 C156 -4 162 -8 170 -8" stroke="#f3f8c4" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M160 -40 L226 -40 C206 -30 192 -16 188 4 L160 10 Z" fill="#d0e46e"/>
+  <path d="M206 32 C228 26 244 12 252 -6 L270 -6 L270 50 L196 50 Z" fill="#55691f"/>
+  <path d="M182 -6 C184 -14 190 -18 198 -18" stroke="#f3f8c4" stroke-width="5" fill="none" stroke-linecap="round"/>
 </g>
 <use href="#ga-puff" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
 
-<!-- rusty valve wheel -->
-<circle cx="204" cy="136" r="32" fill="#9a5a32"/>
-<path d="M176 128 A30 30 0 0 1 214 106 L204 136 Z" fill="#d49660"/>
-<path d="M234 140 A30 30 0 0 1 200 166 L204 136 Z" fill="#120e10"/>
-<circle cx="204" cy="136" r="32" fill="none" stroke="#120e10" stroke-width="6"/>
-<circle cx="204" cy="136" r="19" fill="#120e10"/>
-<g stroke="#9a5a32" stroke-width="7" stroke-linecap="square"><path d="M204 120 L204 152"/><path d="M188 136 L220 136"/></g>
-<g stroke="#d49660" stroke-width="3"><path d="M202 121 L202 133"/><path d="M189 134 L201 134"/></g>
-<circle cx="204" cy="136" r="6" fill="#c88a52" stroke="#120e10" stroke-width="3"/>
-<!-- drip from seam -->
-<path d="M150 126 L160 126 L158 146 C158 152 150 152 150 146 Z" fill="#b8d44a" stroke="#120e10" stroke-width="3.5"/>
+<!-- big rusty valve wheel -->
+<use href="#ga-wheel" fill="#9a5a32"/>
+<g clip-path="url(#ga-cWheel)">
+  <path d="M150 150 C152 126 168 112 192 110 L196 150 Z" fill="#d49660"/>
+  <path d="M236 148 C234 174 218 190 192 192 L196 150 Z" fill="#120e10"/>
+</g>
+<use href="#ga-wheel" fill="none" stroke="#120e10" stroke-width="6"/>
+<circle cx="196" cy="150" r="23" fill="#120e10"/>
+<g stroke="#9a5a32" stroke-width="8" stroke-linecap="square"><path d="M196 130 L196 170"/><path d="M176 150 L216 150"/></g>
+<g stroke="#d49660" stroke-width="3"><path d="M194 132 L194 146"/><path d="M178 148 L192 148"/></g>
+<circle cx="196" cy="150" r="7" fill="#c88a52" stroke="#120e10" stroke-width="3"/>
+<!-- seam drip -->
+<path d="M140 136 L150 136 L148 160 C148 166 140 166 140 160 Z" fill="#b8d44a" stroke="#120e10" stroke-width="3.5"/>
 </g>
 </g></svg>

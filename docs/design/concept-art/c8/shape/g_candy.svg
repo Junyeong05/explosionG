@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 186" width="256" height="186">
-<g transform="translate(4.02 -12.35) scale(0.8617)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 187" width="256" height="187">
+<g transform="translate(3.19 -9.28) scale(0.8556)">
 <defs>
   <filter id="gc-wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
   <path id="gc-grip" d="M30 132 L80 132 Q84 160 70 196 Q66 210 52 210 L30 210 Q14 210 16 194 Q22 160 30 132 Z"/>
@@ -8,10 +8,10 @@
   <path id="gc-bar" d="M136 100 L184 100 Q190 100 190 106 L190 128 Q190 134 184 134 L136 134 Z"/>
   <path id="gc-ham" d="M26 100 L18 82 Q16 76 22 74 L34 72 Q40 72 42 78 L46 98 Z"/>
   <path id="gc-sight" d="M174 100 L176 88 L186 88 L188 100 Z"/>
-  <path id="gc-q1" d="M212 64 L212 34 A30 30 0 0 0 182 64 Z"/>
-  <path id="gc-q2" d="M242 64 L272 64 A30 30 0 0 0 242 34 Z"/>
-  <path id="gc-q3" d="M212 94 L182 94 A30 30 0 0 0 212 124 Z"/>
-  <path id="gc-q4" d="M242 94 L242 124 A30 30 0 0 0 272 94 Z"/>
+  <path id="gc-q1" d="M208 60 L208 30 A30 30 0 0 0 178 60 Z"/>
+  <path id="gc-q2" d="M246 60 L276 60 A30 30 0 0 0 246 30 Z"/>
+  <path id="gc-q3" d="M208 98 L178 98 A30 30 0 0 0 208 128 Z"/>
+  <path id="gc-q4" d="M246 98 L246 128 A30 30 0 0 0 276 98 Z"/>
   <path id="gc-burst" d="M227 58 L233 70 L246 66 L238 78 L250 86 L236 88 L236 102 L226 92 L216 102 L216 88 L202 86 L214 78 L206 66 L220 70 Z"/>
   <g id="gc-ball"><use href="#gc-q1"/><use href="#gc-q2"/><use href="#gc-q3"/><use href="#gc-q4"/></g>
   <g id="gc-all"><use href="#gc-ham"/><use href="#gc-grip"/><use href="#gc-frame"/><use href="#gc-cyl"/><use href="#gc-bar"/><use href="#gc-sight"/><use href="#gc-ball"/><use href="#gc-burst"/></g>
@@ -23,7 +23,7 @@
   <clipPath id="gc-cBall"><use href="#gc-q1"/><use href="#gc-q2"/><use href="#gc-q3"/><use href="#gc-q4"/></clipPath>
 </defs>
 <g stroke-linejoin="round" stroke-linecap="round" filter="url(#gc-wob)">
-<use href="#gc-all" fill="#17131c" stroke="#17131c" stroke-width="22"/>
+<use href="#gc-all" fill="#17131c" stroke="#17131c" stroke-width="20"/>
 
 <!-- hammer -->
 <use href="#gc-ham" fill="#7d879c"/>
@@ -32,7 +32,7 @@
 <!-- grip -->
 <use href="#gc-grip" fill="#f04a5c"/>
 <g clip-path="url(#gc-cGrip)">
-  <path d="M60 120 L96 120 L84 220 L48 220 Z" fill="#b02a40"/>
+  <path d="M60 120 L96 120 L84 220 L48 220 Z" fill="#cc3a52"/>
   
 </g>
 <use href="#gc-grip" fill="none" stroke="#17131c" stroke-width="7"/>
@@ -48,7 +48,7 @@
 <!-- big drum -->
 <use href="#gc-cyl" fill="#f04a5c"/>
 <g clip-path="url(#gc-cCyl)">
-  <rect x="70" y="130" width="80" height="40" fill="#b02a40"/>
+  <rect x="70" y="130" width="80" height="40" fill="#cc3a52"/>
   
 </g>
 <use href="#gc-cyl" fill="none" stroke="#17131c" stroke-width="7"/>
@@ -66,14 +66,14 @@
 <!-- candy shell flying apart in four -->
 <use href="#gc-burst" fill="#ffe066"/>
 <use href="#gc-burst" fill="none" stroke="#17131c" stroke-width="5"/>
-<use href="#gc-ball" fill="#e2336f"/>
+<use href="#gc-ball" fill="#f0588c"/>
 <g clip-path="url(#gc-cBall)">
   <circle cx="220" cy="70" r="40" fill="#ff5c93"/>
   <circle cx="236" cy="70" r="34" fill="#ff5c93"/>
   <circle cx="218" cy="88" r="30" fill="#ff5c93"/>
   <g fill="#ffffff"><path d="M170 40 L196 34 L282 120 L256 126 Z"/><path d="M220 20 L246 14 L290 58 L264 64 Z"/><path d="M166 90 L178 80 L214 130 L196 132 Z"/></g>
 </g>
-<use href="#gc-ball" fill="none" stroke="#17131c" stroke-width="7"/>
+<use href="#gc-ball" fill="none" stroke="#17131c" stroke-width="5"/>
 <path d="M190 50 Q194 42 202 40" fill="none" stroke="#ffffff" stroke-width="7"/>
 </g>
 </g>

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 199" width="256" height="199">
-<g transform="translate(-0.90 -10.48) scale(0.8799)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 201" width="256" height="201">
+<g transform="translate(-1.85 -10.29) scale(0.8863)">
 <defs>
   <filter id="gr-wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
   <path id="gr-trail" d="M182 124 L210 178 L226 104"/>
@@ -18,7 +18,7 @@
   <clipPath id="gr-cSlug"><use href="#gr-slug"/></clipPath>
 </defs>
 <g stroke-linejoin="round" stroke-linecap="round" filter="url(#gr-wob)">
-<use href="#gr-all" fill="#17131c" stroke="#17131c" stroke-width="22"/>
+<use href="#gr-all" fill="#17131c" stroke="#17131c" stroke-width="20"/>
 <use href="#gr-trail" fill="none" stroke="#17131c" stroke-width="42" stroke-linejoin="miter" stroke-miterlimit="4"/>
 <!-- angular trail -->
 <use href="#gr-trail" fill="none" stroke="#7ff0ff" stroke-width="20" stroke-linejoin="miter" stroke-miterlimit="4"/>
@@ -29,9 +29,9 @@
 <use href="#gr-spark" fill="none" stroke="#17131c" stroke-width="6"/>
 
 <!-- grip -->
-<use href="#gr-grip" fill="#4b5263"/>
+<use href="#gr-grip" fill="#7d879c"/>
 <g clip-path="url(#gr-cGrip)">
-  <path d="M70 130 L110 130 L96 220 L58 220 Z" fill="#363c4b"/>
+  <path d="M70 130 L110 130 L96 220 L58 220 Z" fill="#565e72"/>
   <path d="M42 146 L58 146 L46 206 L32 206 Z" fill="#6f788d"/>
 </g>
 <use href="#gr-grip" fill="none" stroke="#17131c" stroke-width="7"/>

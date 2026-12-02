@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 167" width="256" height="167">
-<g transform="translate(-0.06 -29.50) scale(0.8363)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 166" width="256" height="166">
+<g transform="translate(-0.73 -30.80) scale(0.8414)">
 <defs>
   <filter id="bo-wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
   <path id="bo-trail" d="M196 122 Q206 178 222 180 Q236 182 240 128"/>
@@ -20,7 +20,7 @@
 </defs>
 <g stroke-linejoin="round" stroke-linecap="round" filter="url(#bo-wob)">
 <!-- outline: parts + the bounce trail as one shape -->
-<use href="#bo-all" fill="#17131c" stroke="#17131c" stroke-width="22"/>
+<use href="#bo-all" fill="#17131c" stroke="#17131c" stroke-width="20"/>
 <use href="#bo-trail" fill="none" stroke="#17131c" stroke-width="30" stroke-dasharray="26 14"/>
 <!-- bounce trail -->
 <use href="#bo-trail" fill="none" stroke="#ff9ccb" stroke-width="15" stroke-dasharray="26 14"/>

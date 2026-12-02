@@ -1,20 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 230" width="256" height="230">
-<g data-fit="1" transform="translate(-17.54 -24.23) scale(1.0963)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 227" width="256" height="227">
+<g data-fit="1" transform="translate(-19.81 -28.98) scale(1.1219)">
 <defs>
 <path id="body" d="M0 -44 C26 -44 40 -24 40 2 C40 30 24 48 0 48 C-24 48 -40 30 -40 2 C-40 -24 -26 -44 0 -44 Z"/><clipPath id="c_body"><use href="#body"/></clipPath>
 <path id="cap" d="M-12 -40 L12 -40 L13 -53 L-13 -53 Z"/><clipPath id="c_cap"><use href="#cap"/></clipPath>
 <path id="knob" d="M-7 -51 L7 -51 L7 -60 L-7 -60 Z"/><clipPath id="c_knob"><use href="#knob"/></clipPath>
 <path id="lever" d="M8 -54 L24 -57 C31 -57 34 -53 34 -47 L33 -26 C32 -20 26 -20 25 -26 L25 -44 L10 -45 Z"/><clipPath id="c_lever"><use href="#lever"/></clipPath>
-<g id="gren"><circle cx="-20" cy="-52" r="9" fill="none" stroke="#1b2636" stroke-width="13"/><circle cx="-20" cy="-52" r="9" fill="none" stroke="#9aaec4" stroke-width="5"/><path d="M-27 -57 A9 9 0 0 1 -15 -60" fill="none" stroke="#dbe6f2" stroke-width="2.5"/><use href="#body" fill="#16330c" stroke="#16330c" stroke-width="20"/>
+<path id="bodyin" d="M0 -38 C22 -38 34 -20 34 2 C34 26 20 41 0 41 C-20 41 -34 26 -34 2 C-34 -20 -22 -38 0 -38 Z"/><clipPath id="c_bodyin"><use href="#bodyin"/></clipPath>
+<g id="gren"><circle cx="-20" cy="-52" r="9" fill="none" stroke="#1b2636" stroke-width="10.5"/><circle cx="-20" cy="-52" r="9" fill="none" stroke="#9aaec4" stroke-width="4"/><path d="M-27 -57 A9 9 0 0 1 -15 -60" fill="none" stroke="#dbe6f2" stroke-width="2.5"/><use href="#body" fill="#16330c" stroke="#16330c" stroke-width="14.705882352941176"/>
 <use href="#body" fill="#5fae32"/>
-<g clip-path="url(#c_body)"><path fill="#3b7a22" d="M44 -10 C40 26 22 44 -8 50 L60 60 L60 -10 Z"/><path fill="#94dc4e" d="M-30 -26 C-22 -40 -6 -44 8 -42 C-6 -36 -18 -26 -24 -10 Z"/><path fill="#d4ff8a" d="M-24 -28 C-18 -36 -10 -38 -4 -38 C-12 -34 -18 -28 -20 -22 Z"/><g fill="none" stroke="#16330c" stroke-width="5"><path d="M-40 -16 C-14 -8 14 -8 40 -16"/><path d="M-40 14 C-14 22 14 22 40 14"/><path d="M-14 -44 C-22 -14 -22 18 -14 48"/><path d="M14 -44 C22 -14 22 18 14 48"/></g></g>
-<use href="#cap" fill="#1b2636" stroke="#1b2636" stroke-width="20"/>
+<g clip-path="url(#c_body)"><path fill="#3b7a22" d="M44 -10 C40 26 22 44 -8 50 L60 60 L60 -10 Z"/><path fill="#94dc4e" d="M-30 -26 C-22 -40 -6 -44 8 -42 C-6 -36 -18 -26 -24 -10 Z"/><path fill="#d4ff8a" d="M-24 -28 C-18 -36 -10 -38 -4 -38 C-12 -34 -18 -28 -20 -22 Z"/><g fill="none" stroke="#16330c" stroke-width="3.8" clip-path="url(#c_bodyin)"><path d="M-40 -16 C-14 -8 14 -8 40 -16"/><path d="M-40 14 C-14 22 14 22 40 14"/><path d="M-14 -44 C-22 -14 -22 18 -14 48"/><path d="M14 -44 C22 -14 22 18 14 48"/></g></g>
+<use href="#cap" fill="#1b2636" stroke="#1b2636" stroke-width="14.705882352941176"/>
 <use href="#cap" fill="#9aaec4"/>
 <g clip-path="url(#c_cap)"><path fill="#5f7690" d="M5 -56 L18 -56 L18 -36 L4 -36 Z"/><path fill="#dbe6f2" d="M-10 -51 L-5 -51 L-6 -42 L-11 -42 Z"/></g>
-<use href="#knob" fill="#1b2636" stroke="#1b2636" stroke-width="20"/>
+<use href="#knob" fill="#1b2636" stroke="#1b2636" stroke-width="14.705882352941176"/>
 <use href="#knob" fill="#9aaec4"/>
 <g clip-path="url(#c_knob)"><path fill="#5f7690" d="M2 -62 L10 -62 L10 -48 L2 -48 Z"/></g>
-<use href="#lever" fill="#1b2636" stroke="#1b2636" stroke-width="20"/>
+<use href="#lever" fill="#1b2636" stroke="#1b2636" stroke-width="14.705882352941176"/>
 <use href="#lever" fill="#9aaec4"/>
 <g clip-path="url(#c_lever)"><path fill="#5f7690" d="M29 -52 L40 -52 L40 -18 L29 -18 Z"/><path fill="#dbe6f2" d="M12 -53 L24 -55 C28 -55 30 -53 31 -51 L14 -50 Z"/></g>
 </g>

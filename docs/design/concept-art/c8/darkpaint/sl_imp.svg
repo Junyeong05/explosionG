@@ -47,12 +47,21 @@
   <mask id="im-mb-arm" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-arm" fill="#fff"/><use href="#im-arm" fill="#000" transform="translate(-6 -6)"/></mask>
   <mask id="im-mt-tail" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-tail" fill="#fff"/><use href="#im-tail" fill="#000" transform="translate(5 5)"/></mask>
   <mask id="im-mb-tail" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-tail" fill="#fff"/><use href="#im-tail" fill="#000" transform="translate(-6 -6)"/></mask>
+<mask id="im-mb-wing" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-wing" fill="#fff"/><use href="#im-wing" fill="#000" transform="translate(-8 -8)"/></mask>
+<mask id="im-mt-wingF" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-wingF" fill="#fff"/><use href="#im-wingF" fill="#000" transform="translate(6 6)"/></mask>
+<mask id="im-mb-wingF" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-wingF" fill="#fff"/><use href="#im-wingF" fill="#000" transform="translate(-7 -7)"/></mask>
+<mask id="im-mb-legF" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-legF" fill="#fff"/><use href="#im-legF" fill="#000" transform="translate(-7 -6)"/></mask>
 </defs>
 <use href="#im-sil" fill="#0c0710" stroke="#0c0710" stroke-width="14" stroke-linejoin="round"/>
-<use href="#im-wingF" fill="#4a1424" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#im-wingF" fill="#5a1a30"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#c86a7a" mask="url(#im-mt-wingF)"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#e2702a" mask="url(#im-mb-wingF)"/>
+<use href="#im-wingF" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
 <path d="M136 84 C140 60 156 36 176 20" fill="none" stroke="#8a3a52" stroke-width="5" stroke-linecap="round"/>
-<use href="#im-legF" fill="#4a1424" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
-<use href="#im-wing" fill="#5a1a30"/>
+<use href="#im-legF" fill="#5a1a30"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#e2702a" mask="url(#im-mb-legF)"/>
+<use href="#im-legF" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<use href="#im-wing" fill="#6e2038"/>
 <g clip-path="url(#im-cWing)">
   <path d="M116 96 C100 62 68 30 22 8 L40 6 C80 26 108 58 122 94 Z" fill="#c86a7a"/>
   <path d="M22 8 C40 24 60 40 74 58 L56 86 C50 70 36 64 18 68 Z" fill="#6a2440"/>
@@ -62,6 +71,7 @@
   <path d="M60 60 L72 50 M66 70 L80 60 M76 78 L90 68" stroke="#0c0710" stroke-width="3" stroke-linecap="round"/>
 </g>
 <rect x="-80" y="-80" width="440" height="440" fill="#e8a0b4" mask="url(#im-mt-wing)"/>
+<rect x="-80" y="-80" width="440" height="440" fill="#ff8a3a" mask="url(#im-mb-wing)"/>
 <use href="#im-wing" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
 <use href="#im-tail" fill="#8a2a40"/>
 <g clip-path="url(#im-cTail)"><path d="M30 200 C50 170 70 150 100 138 L104 150 C76 162 58 182 46 210 Z" fill="#4a1424"/></g>

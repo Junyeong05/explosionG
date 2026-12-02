@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 221 256" width="221" height="256">
-<g transform="translate(-54.20 -3.27) scale(1.1528)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 256" width="240" height="256">
+<g transform="translate(-36.52 -3.32) scale(1.1583)">
 <defs>
 <filter id="mn-wob" x="-10%" y="-10%" width="120%" height="120%">
   <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="17" result="t"/>
@@ -37,7 +37,7 @@
   <feComposite in="dark" in2="ringn" operator="in" result="edge"/>
   <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="edge"/></feMerge>
 </filter>
-<path id="mn-cres" d="M118.5 8.8 A58 58 0 1 0 182.9 84.8 A50 50 0 0 1 118.5 8.8 Z"/><path id="mn-beam" d="M96 100 L148 100 L190 214 L54 214 Z"/><path id="mn-pool" d="M40 214 C40 198 80 190 122 190 C164 190 204 198 204 214 C204 230 164 238 122 238 C80 238 40 230 40 214 Z"/>
+<path id="mn-cres" d="M118.5 8.8 A58 58 0 1 0 182.9 84.8 A50 50 0 0 1 118.5 8.8 Z"/><path id="mn-beam" d="M96 100 L148 100 L190 214 L54 214 Z"/><path id="mn-pool" d="M22 214 C22 196 70 188 122 188 C174 188 222 196 222 214 C222 232 174 242 122 242 C70 242 22 232 22 214 Z"/>
 <path id="mn-sp" d="M214.0 132.0 L218.2 145.8 L232.0 150.0 L218.2 154.2 L214.0 168.0 L209.8 154.2 L196.0 150.0 L209.8 145.8 Z"/>
 <g id="mn-all"><use href="#mn-pool"/><use href="#mn-beam"/><use href="#mn-cres"/><use href="#mn-sp"/></g>
 <clipPath id="mn-cC"><use href="#mn-cres"/></clipPath>
@@ -49,7 +49,7 @@
 <g style="isolation:isolate">
 <g filter="url(#mn-pool)"><use href="#mn-pool" fill="#d6cbf8"/></g>
 <g clip-path="url(#mn-cP)"><g filter="url(#mn-pool2)" opacity="0.6" style="mix-blend-mode:multiply"><path d="M30 214 C60 236 180 236 214 214 L214 250 L30 250 Z" fill="#9a8ee0"/></g></g>
-<ellipse cx="118" cy="208" rx="52" ry="10" fill="#fffdf6" opacity="0.95"/>
+<ellipse cx="116" cy="206" rx="78" ry="11" fill="#fffdf6" opacity="0.95"/>
 <g filter="url(#mn-pool)"><use href="#mn-beam" fill="url(#mn-lg)"/></g>
 <g clip-path="url(#mn-cB)"><g filter="url(#mn-pool2)" opacity="0.6" style="mix-blend-mode:multiply"><path d="M148 100 L190 214 L152 214 L134 100 Z" fill="#c0aef2"/></g></g>
 <g clip-path="url(#mn-cB)"><g filter="url(#mn-bleed)" opacity="0.8" style="mix-blend-mode:multiply"><path d="M60 200 C80 180 120 190 150 214 L60 220 Z" fill="#a5c8f2"/></g></g>

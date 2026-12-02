@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 227.5 256" width="228" height="256">
-<g transform="scale(0.9122) translate(-29.81 13.69)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 227.3 256" width="227" height="256">
+<g transform="scale(0.9192) translate(-30.87 12.63)">
 <defs>
   <pattern id="rb-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.5" cy="3.5" r="1.6" fill="#15121c" opacity="0.45"/></pattern>
   <path id="rb-fThigh" d="M82 158 L118 158 L112 196 L80 196 Z"/>
@@ -32,7 +32,7 @@
   <clipPath id="rb-cNFoot"><use href="#rb-nFoot"/></clipPath>
   <clipPath id="rb-cKnee"><use href="#rb-nKnee"/></clipPath>
 </defs>
-<g fill="#15121c" stroke="#15121c" stroke-width="18" stroke-linejoin="round">
+<g fill="#15121c" stroke="#15121c" stroke-width="16" stroke-linejoin="round">
   <use href="#rb-legs"/>
   <use href="#rb-up" transform="rotate(8 128 172)"/>
 </g>
@@ -77,10 +77,11 @@
   <use href="#rb-pipe" fill="#4a4f62" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
   <path d="M50 40 L70 40 L70 46 L50 46 Z" fill="#15121c"/>
   <path d="M50 52 L56 52 L56 58 L50 58 Z" fill="#7b8196"/>
-  <use href="#rb-pack" fill="#4a4f62"/>
+  <use href="#rb-pack" fill="#6b7389"/>
   <g clip-path="url(#rb-cPack)">
-    <path d="M30 110 L90 100 L90 150 L30 150 Z" fill="#2c3040"/>
-    <path d="M46 64 L60 62 L52 92 L46 92 Z" fill="#7b8196"/>
+    <path d="M30 110 L90 100 L90 150 L30 150 Z" fill="#4a4f62"/>
+    <path d="M30 110 L90 100 L90 150 L30 150 Z" fill="url(#rb-ht)"/>
+    <path d="M46 64 L60 62 L52 92 L46 92 Z" fill="#aab3c8"/>
     <path d="M30 76 L90 70 L90 80 L30 86 Z" fill="#ff3348"/>
     <path d="M30 84 L90 78 L90 80 L30 86 Z" fill="#b8162e"/>
   </g>
@@ -97,6 +98,7 @@
     <path d="M90 121 L116 121 L115 127 L90 128 Z" fill="#ff3348"/>
   </g>
   <use href="#rb-torso" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M80.0 110.0 L89.9 88.0 L95.2 88.0 L85.3 110.0 Z M89.0 105.6 L94.9 92.4 L99.1 92.4 L93.2 105.6 Z" fill="#fffbd6"/>
   <use href="#rb-fin" fill="#ff3348" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
   <path d="M146 6 L152 4 L160 18 L154 19 Z" fill="#ff9aa5"/>
   <use href="#rb-head" fill="#e9eef6"/>
@@ -112,6 +114,7 @@
     <path d="M157 43 L165 43 L165 51 L157 51 Z" fill="#7b8196"/>
   </g>
   <use href="#rb-head" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M186.0 46.0 L192.3 32.0 L195.7 32.0 L189.4 46.0 Z M191.7 43.2 L195.5 34.8 L198.2 34.8 L194.4 43.2 Z" fill="#ffffff"/>
   <use href="#rb-uarm" fill="#4a4f62" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
   <path d="M150 96 L158 96 L166 124 L158 126 Z" fill="#2c3040"/>
   <use href="#rb-farm" fill="#e9eef6"/>
@@ -142,6 +145,7 @@
     <path d="M242 92 L260 92 L260 102 L242 104 Z" fill="#7b8196"/>
   </g>
   <use href="#rb-fist" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M202.0 120.0 L211.0 100.0 L215.8 100.0 L206.8 120.0 Z M210.2 116.0 L215.6 104.0 L219.4 104.0 L214.0 116.0 Z" fill="#fffbd6"/>
 </g>
 </g>
 </svg>

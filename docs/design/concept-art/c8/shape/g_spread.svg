@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 150" width="256" height="150">
-<g transform="translate(9.52 -37.97) scale(0.8164)">
+<g transform="translate(8.71 -38.33) scale(0.8220)">
 <defs>
   <filter id="gs-wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
   <path id="gs-stock" d="M52 120 L20 128 Q8 131 9 144 L12 196 Q13 210 27 209 L46 207 Q58 206 60 194 L70 150 Z"/>
@@ -24,7 +24,7 @@
   <clipPath id="gs-cP"><use href="#gs-p1"/><use href="#gs-p2"/><use href="#gs-p3"/></clipPath>
 </defs>
 <g stroke-linejoin="round" stroke-linecap="round" filter="url(#gs-wob)">
-<use href="#gs-all" fill="#17131c" stroke="#17131c" stroke-width="22"/>
+<use href="#gs-all" fill="#17131c" stroke="#17131c" stroke-width="20"/>
 
 <!-- blast fan -->
 <use href="#gs-fan" fill="#ffd84a"/>

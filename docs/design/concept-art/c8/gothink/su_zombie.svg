@@ -1,18 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.5 -14.2 239.1 244" width="239" height="244"><g transform="scale(0.855)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.7 -20.7 238.6 244" width="239" height="244"><g transform="scale(0.8298)">
 <defs>
   <!-- legs as centre lines -->
   <path id="zo-legB" d="M98 150 L78 194 L52 230"/>
   <path id="zo-legF" d="M132 152 L154 192 L160 232"/>
   <path id="zo-armB" d="M170 82 L206 96 L232 82"/>
   <path id="zo-armF" d="M156 92 L184 128 L216 136"/>
-  <path id="zo-handB" d="M222 66 L246 64 L256 74 L246 80 L254 88 L240 96 L226 94 Z"/>
-  <path id="zo-handF" d="M204 120 L234 116 L250 128 L240 134 L252 144 L238 150 L246 160 L226 160 L206 150 Z"/>
+  <path id="zo-handB" d="M220 70 L246 62 L262 68 L248 76 L262 82 L250 90 L238 94 L224 94 Z"/>
+  <path id="zo-handF" d="M202 118 L230 110 L256 114 L258 124 L240 126 L258 134 L256 144 L238 142 L250 154 L242 162 L224 154 L204 150 Z"/>
   <path id="zo-torso" d="M92 66 L136 46 L182 64 L172 104 L150 148 L84 152 L78 112 Z"/>
-  <path id="zo-head" d="M168 34 C172 14 194 6 212 12 C228 18 234 34 228 50 L226 70 L214 84 L196 82 L190 70 C178 66 168 52 168 34 Z"/>
+  <path id="zo-head" d="M162 38 C162 14 182 0 206 2 C226 4 238 18 238 36 L244 48 L232 54 L230 62 L204 66 L192 78 L176 74 C166 64 162 52 162 38 Z"/>
+  <path id="zo-jaw" d="M196 66 L228 64 L234 86 L216 94 L198 88 Z"/>
   <path id="zo-hip" d="M80 136 L150 136 L154 162 L76 162 Z"/>
   <path id="zo-footB" d="M30 226 L60 220 L66 240 L26 244 Z"/>
   <path id="zo-footF" d="M146 226 L176 226 L192 240 L148 244 Z"/>
-  <g id="zo-sil"><use href="#zo-torso"/><use href="#zo-head"/><use href="#zo-hip"/><use href="#zo-handB"/><use href="#zo-handF"/><use href="#zo-footB"/><use href="#zo-footF"/></g>
+  <g id="zo-sil"><use href="#zo-torso"/><use href="#zo-head"/><use href="#zo-jaw"/><use href="#zo-hip"/><use href="#zo-handB"/><use href="#zo-handF"/><use href="#zo-footB"/><use href="#zo-footF"/></g>
   <g id="zo-limbs" fill="none" stroke-linecap="round" stroke-linejoin="round"><use href="#zo-legB"/><use href="#zo-legF"/><use href="#zo-armB"/><use href="#zo-armF"/></g>
   <clipPath id="zo-cTorso"><use href="#zo-torso"/></clipPath>
   <clipPath id="zo-cHead"><use href="#zo-head"/></clipPath>
@@ -64,18 +65,24 @@
 <use href="#zo-footF" fill="#8c9a78" stroke="#120e10" stroke-width="5" stroke-linejoin="round"/>
 <path d="M164 234 L190 238 L190 242 L150 244 Z" fill="#120e10"/>
 
-<!-- head: sickly skin, black skull side, sunken eye, slack jaw -->
+<!-- head: long skull, black back, glowing socket, slack jaw -->
+<use href="#zo-jaw" fill="#8c9a78"/>
+<path d="M198 80 L232 76 L234 86 L216 94 L198 88 Z" fill="#120e10"/>
+<use href="#zo-jaw" fill="none" stroke="#120e10" stroke-width="5.5" stroke-linejoin="round"/>
+<g fill="#d8c8a0" stroke="#120e10" stroke-width="2.2"><path d="M204 66 L208 72 L212 66 Z"/><path d="M214 65 L218 71 L222 65 Z"/></g>
 <use href="#zo-head" fill="#8c9a78"/>
 <g clip-path="url(#zo-cHead)">
-  <path d="M164 0 L206 0 C190 12 180 28 178 52 L164 56 Z" fill="#b9c49e"/>
-  <path d="M200 40 L240 30 L240 90 L190 90 L196 70 L184 62 Z" fill="#120e10"/>
-  <path d="M168 26 C176 10 196 4 214 10 L200 22 L188 18 L182 30 Z" fill="#3a3428"/>
+  <path d="M160 0 L210 0 C192 10 182 26 180 54 L160 60 Z" fill="#b9c49e"/>
+  <path d="M160 40 C166 22 178 10 196 6 L176 12 C170 24 168 32 170 44 Z" fill="#3a3428"/>
+  <path d="M168 58 L196 50 L210 70 L180 82 Z" fill="#120e10"/>
+  <path d="M196 64 L232 56 L246 70 L196 72 Z" fill="#120e10"/>
+  <path d="M180 30 L160 34 L180 38 Z" fill="#120e10"/>
 </g>
 <use href="#zo-head" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
-<path d="M200 34 C206 28 216 28 220 36 C214 44 204 42 200 34 Z" fill="#120e10"/>
-<circle cx="211" cy="35" r="3.2" fill="#d0e46e"/>
-<path d="M206 64 L230 60 L226 76 L212 82 Z" fill="#120e10"/>
-<path d="M214 66 L218 72 M222 64 L224 70" stroke="#d8c8a0" stroke-width="3"/>
+<path d="M206 26 C212 18 226 18 232 26 L228 36 C222 40 212 40 206 34 Z" fill="#120e10"/>
+<circle cx="219" cy="29" r="4.2" fill="#d0e46e"/>
+<path d="M236 40 L242 48" stroke="#120e10" stroke-width="4" stroke-linecap="round"/>
+<g fill="#d8c8a0" stroke="#120e10" stroke-width="2.2"><path d="M212 58 L216 64 L220 58 Z"/><path d="M222 57 L226 63 L230 57 Z"/></g>
 
 <!-- near arm: bare skin, separate from shirt -->
 <path d="M156 92 L184 128 L216 136" fill="none" stroke="#8c9a78" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
@@ -85,8 +92,8 @@
 <path d="M146 78 L172 86 L168 104 L160 98 L154 108 L144 96 Z" fill="#e2d6b2" stroke="#120e10" stroke-width="5" stroke-linejoin="round"/>
 <!-- big clawed hand -->
 <use href="#zo-handF" fill="#8c9a78"/>
-<g clip-path="url(#zo-cHandF)"><path d="M200 112 L236 112 L222 126 L200 134 Z" fill="#b9c49e"/><path d="M200 146 L260 136 L260 170 L200 170 Z" fill="#120e10"/></g>
+<g clip-path="url(#zo-cHandF)"><path d="M198 108 L258 108 L258 118 L230 120 L210 130 L198 134 Z" fill="#b9c49e"/><path d="M200 146 L240 136 L262 140 L262 170 L200 170 Z" fill="#120e10"/><path d="M236 126 L256 126 M232 140 L254 140" stroke="#120e10" stroke-width="3.5"/></g>
 <use href="#zo-handF" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
-<g fill="#d8c8a0" stroke="#120e10" stroke-width="2.5"><path d="M248 126 L258 128 L250 132 Z"/><path d="M250 142 L260 145 L250 148 Z"/></g>
+<g fill="#d8c8a0" stroke="#120e10" stroke-width="2.5"><path d="M252 114 L264 118 L254 122 Z"/><path d="M252 134 L264 138 L254 142 Z"/><path d="M242 154 L252 160 L240 162 Z"/></g>
 </g>
 </g></svg>

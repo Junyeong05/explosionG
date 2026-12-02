@@ -38,9 +38,9 @@
 <g fill="#0c0710" stroke="#0c0710" stroke-width="14" stroke-linejoin="round">
   <use href="#bt-base"/><use href="#bt-left"/><use href="#bt-right"/><use href="#bt-spire"/>
 </g>
-<use href="#bt-left" fill="#3e2a4c"/>
+<use href="#bt-left" fill="#2a1b34"/>
 <g clip-path="url(#bt-cLeft)">
-  <path d="M48 66 L94 118 L74 214 L40 214 Z" fill="#7a5a94"/>
+  <path d="M48 66 L94 118 L74 214 L40 214 Z" fill="#4e3866"/>
   <path d="M48 66 L70 92 L62 150 L54 120 Z" fill="#b48ad6"/>
   <path d="M84 150 L96 140 M82 166 L98 154 M84 182 L100 170" stroke="#0c0710" stroke-width="3.2" stroke-linecap="round"/>
   <path d="M74 110 L70 150 L80 176" fill="none" stroke="url(#bt-crack)" stroke-width="4" stroke-linecap="round"/>
@@ -71,13 +71,13 @@
 <rect x="-80" y="-80" width="440" height="440" fill="#cfaef0" mask="url(#bt-mt-base)"/>
 <rect x="-80" y="-80" width="440" height="440" fill="#ff9a3a" mask="url(#bt-mb-base)"/>
 <use href="#bt-base" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
-<use href="#bt-spire" fill="#3a2848"/>
+<use href="#bt-spire" fill="#2a1b34"/>
 <g clip-path="url(#bt-cSpire)">
-  <path d="M124 -6 L90 56 L80 140 L84 214 L126 214 L130 140 L126 60 Z" fill="#7a5a94"/>
+  <path d="M124 -6 L90 56 L80 140 L84 214 L126 214 L130 140 L126 60 Z" fill="#4e3866"/>
   <path d="M124 -6 L90 56 L84 130 L104 66 L120 24 Z" fill="#c29ae0"/>
   <path d="M120 10 L104 48 L110 50 Z" fill="#efe0ff"/>
   <path d="M84 150 L104 146 L98 176 L86 180 Z" fill="#6a5080"/>
-  <path d="M130 140 L126 60 L124 -6 L164 54 L174 140 L168 214 L126 214 Z" fill="#2a1b34"/>
+  <path d="M130 140 L126 60 L124 -6 L164 54 L174 140 L168 214 L126 214 Z" fill="#1a1020"/>
   <rect x="-40" y="-50" width="340" height="350" filter="url(#bt-tex)" opacity="0.55"/>
   <rect x="-40" y="-50" width="340" height="350" filter="url(#bt-tex2)" opacity="0.3"/>
   <path d="M150 150 L166 138 M148 168 L170 150 M150 186 L172 168 M152 202 L172 186 M146 92 L162 80 M146 108 L166 94" stroke="#0c0710" stroke-width="3.2" stroke-linecap="round"/>
@@ -89,6 +89,10 @@
 <rect x="-80" y="-80" width="440" height="440" fill="#d8b8f4" mask="url(#bt-mt-spire)"/>
 <rect x="-80" y="-80" width="440" height="440" fill="#b064ff" mask="url(#bt-mb-spire)"/>
 <use href="#bt-spire" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
+<path d="M100 60 L118 18 L114 40 L98 92 Z" fill="#f3e6ff"/>
+<path d="M88 150 L94 110 L96 112 L92 176 Z" fill="#d8b8f4"/>
+<path d="M150 40 L162 58 L168 120 L164 120 Z" fill="#b064ff"/>
+<path d="M56 96 L66 104 L60 160 L56 150 Z" fill="#e6d0fa"/>
 <path d="M128 96 C150 114 154 150 128 182 C102 150 106 114 128 96 Z" fill="#0c0710" stroke="#0c0710" stroke-width="8" stroke-linejoin="round"/>
 <path d="M128 104 C146 120 148 150 128 174 C108 150 110 120 128 104 Z" fill="url(#bt-core)"/>
 <path d="M123 120 C120 134 120 148 125 160 C116 148 115 132 123 120 Z" fill="#ffffff"/>

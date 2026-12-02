@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 201" width="256" height="201">
-<g transform="translate(7.09 20.94) scale(0.7819)">
+<g transform="translate(6.30 20.35) scale(0.7877)">
 <defs>
   <filter id="pc-wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
   <path id="pc-stock" d="M50 112 L20 106 Q12 106 12 114 L12 152 Q12 160 20 160 L32 160 L58 144 Z"/>
@@ -26,7 +26,7 @@
   <clipPath id="pc-cS"><use href="#pc-s1"/><use href="#pc-s2"/><use href="#pc-s3"/></clipPath>
 </defs>
 <g stroke-linejoin="round" stroke-linecap="round" filter="url(#pc-wob)">
-<use href="#pc-all" fill="#17131c" stroke="#17131c" stroke-width="22"/>
+<use href="#pc-all" fill="#17131c" stroke="#17131c" stroke-width="20"/>
 
 <!-- fragment burst -->
 <use href="#pc-burst" fill="#ffd23f"/>
