@@ -68,3 +68,7 @@
 
 유저: "샘플들로도 각각 테마에서 5개 정도씩 실제 게임에서 어떻게 나올지 샘플 뽑아볼래".
 [무기 그림체 배정](../art-assign.md)의 화풍 34가지마다 무기 다섯쯤을 그 화풍으로 그려(새 SVG 123 + c6 그림 39) 실제 판에 끼웠다: https://claude.ai/artifact/FWvsW7uYPa1HvxcUgGfuyq. 자세한 것은 [`c7/README.md`](c7/README.md).
+
+## 12-02 · 화풍 샘플 v2: 게임 에셋으로 다시 (`c8/`)
+
+유저: "게임에서 쓸 법한 느낌의 비주얼이 아니다, 계속 디벨롭하면서 게임에 적합하게 제대로". 같은 162장을 공통 게임 에셋 문법으로 다시 그렸다 (실제 크기 점검판을 보며 화풍마다 2~6바퀴). 같은 미리보기 주소에 전/지금 단추: https://claude.ai/artifact/FWvsW7uYPa1HvxcUgGfuyq. 자세한 것은 [`c8/README.md`](c8/README.md).
