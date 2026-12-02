@@ -1644,7 +1644,8 @@ export class World implements SimApi {
   /** 무리 가운데가 entry.y 에 닿을 때까지 · 혼자 다니는 갓 나온 적이 화면 밖이면 entry.speed 로 */
   private tempoEntry(dt: number): void {
     const E = TEMPO.entry;
-    const to = E.y;
+    // 개선 floor: 첫 웨이브는 가진 무기 사거리 안까지 (chaos.flEntry)
+    const to = this.chaos?.flEntry(E.y) ?? E.y;
     for (const p of this.packs) {
       if (p.y >= to) continue;
       const extra = Math.max(0, E.speed - p.speed) * dt;

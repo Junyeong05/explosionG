@@ -8,6 +8,7 @@ import { CAT4, ST_COLOR, V4, V4D, V5, fuseName, reactName, rulesV4, traitOf, typ
 import { FEEL_F } from '../data/feel-f';
 import { RULEFIX } from '../data/fix-rulefix';
 import { FUSEVIS } from '../data/fix-fusevis';
+import { FLOOR } from '../data/fix-floor';
 
 /** 짝 이름 (갈래 A>B → 이름) */
 const NAME = new Map(rulesV2().map((r) => [r.key, r.name] as const));
@@ -1383,6 +1384,8 @@ export class Fusion {
 
   /** 놓는 B 가 따를 자리: A 의 고리·줄 (없으면 노리는 적 발밑) */
   private spots4(sh: Shape4 | undefined, n: number): Pt[] {
+    // 개선 floor: 줄 모양 몸 (광선 · 방벽) 은 줄 위 적 자리를 따라
+    if (sh?.kind === 'line' && !this.c.w.isOld('floor')) return this.flLine(sh);
     // 놓는 B 가 따르는 모양은 고리(음파)만: 줄(돌격·광선)을 따라 놓으면 얇게 흩어져 약했다 (11-13 측정)
     if (!sh || sh.kind !== 'ring') return [];
     const k = clamp(2 + n, 3, 9);
@@ -1548,6 +1551,8 @@ export class Fusion {
         // 가장 많이 늘어선 줄 (세로: 내려오는 줄, 가로: 한 줄) 을 꿰뚫는다
         const q = t0 ?? e;
         if (!q) break;
+        // 개선 floor: 화면 쓸기 재료는 반응도 제 쓸기 (닿은 자리 아래에서 화면 폭으로)
+        if (!c.w.isOld('floor') && c.flSweepFrom(B, q.y, unit * shots * re(q))) break;
         // 개선 fusevis: 닿은 자리에서 달려 나간다 (전: 노린 적 아래 · 화면 끝에서 들어옴)
         if (this.fv()) {
           this.dashFv(B, x, y, e, unit * shots * re(q));
@@ -2016,6 +2021,8 @@ export class Fusion {
   /** v4 매 스텝: B 에너지가 제 쿨다운만큼 찬다 (×gain, 상한 있음) */
   private tick4(dt: number): void {
     const c = this.c;
+    // 개선 floor: 드문 몸 안 재료가 제 쿨다운보다 오래 쉬지 않게
+    this.flIdle4();
     for (const [a, kids] of this.kids) {
       for (const b of kids) {
         const key = `${a}>${b}`;
@@ -2643,6 +2650,8 @@ export class Fusion {
    */
   zone5(B: WeaponSpec, x: number, y: number, rMul: number, tMul: number, mul: number, minT = 0): void {
     const c = this.c;
+    // 개선 floor: 재료로 깐 장판은 조금 더 넓게 · 오래 (피해가 아닌 장판은 피해를 더)
+    [rMul, tMul, mul] = this.flZone5(B, rMul, tMul, mul);
     const p = this.p(B);
     const D = c.D * c.dmgMul(B) * mul;
     const r = (p.radius ?? 50) * rMul * c.areaMul;
@@ -2865,6 +2874,86 @@ export class Fusion {
       if (touched && q !== touched) b.hits?.add(touched.id);
     }
     this.ring(x, y, 14, p.color ?? '#b388ff', 0.3);
+  }
+
+  // ─── 개선 floor ───
+  // 합성의 바닥 (src/data/fix-floor.ts 7~11). 블랙홀 구슬이 터질 때 반응은 chaos 의 flOrbFuse, 쓸기 반응은 chaos 의 flSweepFrom. 꼬리표 'floor' 면 전 모습
+
+  /** 재료가 몸에서 마지막으로 나간 때 ("몸>재료" → sim 시각) · 그때 본 나간 수 (stat4.fires) */
+  private readonly flLast = new Map<string, number>();
+  private readonly flSeen = new Map<string, number>();
+
+  /**
+   * 드문 몸 안 쿨 긴 재료 (쿨 FLOOR.idleCd 초+): 몸이 제 쿨다운 × FLOOR.idleK 넘게 실어 나르지 못했으면 제 무기 그대로 한 번, 합친 무기 자리에서
+   * (따로 둘 때의 박자 · 모습. 에너지는 쓰지 않는다: 반응 · v5 몸 빨리 돌리기는 그대로 더해진다).
+   * 전: 몸이 칠 때까지 기다려 쿨 20초 지진 안의 홍수는 18초 판에 한 번 (따로는 두 번), 그것도 반응 (짧은 돌진) 이라 화면 쓸기를 잃어 놓침 7 → 25
+   */
+  private flIdle4(): void {
+    const c = this.c;
+    if (c.w.isOld('floor')) return;
+    const t = this.now();
+    for (const [a, kids] of this.kids) {
+      for (const b of kids) {
+        const key = `${a}>${b}`;
+        const fires = this.stat4.get(key)?.fires ?? 0;
+        if (this.flSeen.get(key) !== fires || !this.flLast.has(key)) {
+          this.flSeen.set(key, fires);
+          this.flLast.set(key, t);
+          continue;
+        }
+        const cd = c.cooldownOf(b);
+        if (cd < FLOOR.idleCd || t - this.flLast.get(key)! < cd * FLOOR.idleK || this.spellWait5(b)) continue;
+        if (!c.flFireAs(b, this.root(a))) {
+          this.flLast.set(key, t - cd * FLOOR.idleK + 0.3);
+          continue;
+        }
+        this.flLast.set(key, t);
+        this.spellCast5(b);
+      }
+    }
+  }
+
+  /** 재료 장판 (zone5): 반경 × FLOOR.zoneR, 피해 장판은 지속 × zoneT, 얼림 · 끌어모으기 · 거품은 피해 × zoneDmg (얼린 · 붙잡은 시간은 그대로) */
+  private flZone5(B: WeaponSpec, rMul: number, tMul: number, mul: number): [number, number, number] {
+    if (B.cat !== 'field' || this.c.w.isOld('floor')) return [rMul, tMul, mul];
+    const dps = B.kind !== 'frostArea' && B.kind !== 'pullAt' && B.kind !== 'bubble';
+    return [rMul * FLOOR.zoneR, dps ? tMul * FLOOR.zoneT : tMul, dps ? mul : mul * FLOOR.zoneDmg];
+  }
+
+  /**
+   * 줄 모양 몸이 놓는 재료 자리: 줄 (끝 너머 40px 까지) 에서 FLOOR.lineW 안 적 자리를 줄을 따라, 서로 lineGap 넘게 (최대 lineMax 곳).
+   * 두 곳이 안 되면 [] (전처럼 노린 적 자리에). 전: 줄 모양은 안 따랐다 (빈 줄에 얇게 흩으면 약해서, 11-13 측정) → 적이 선 자리만 따라 놓는다
+   */
+  private flLine(sh: Extract<Shape4, { kind: 'line' }>): Pt[] {
+    const dx = sh.x2 - sh.x1;
+    const dy = sh.y2 - sh.y1;
+    const L = Math.hypot(dx, dy);
+    if (L < 1) return [];
+    const ca = dx / L;
+    const sa = dy / L;
+    const on: { e: Enemy; d: number }[] = [];
+    for (const e of this.c.w.enemies) {
+      if (e.dead || !this.c.visible(e)) continue;
+      const ex = e.x - sh.x1;
+      const ey = e.y - sh.y1;
+      const d = ex * ca + ey * sa;
+      if (d < 0 || d > L + 40) continue;
+      if (Math.abs(ey * ca - ex * sa) > FLOOR.lineW + e.radius) continue;
+      on.push({ e, d });
+    }
+    on.sort((p, q) => p.d - q.d);
+    const out: Pt[] = [];
+    let last = -1e9;
+    for (const o of on) {
+      if (o.d - last < FLOOR.lineGap) continue;
+      // 줄 위로 (적 자리를 줄에 붙여서): 놓인 것이 줄을 따라 보이게
+      const px = sh.x1 + ca * o.d;
+      const py = sh.y1 + sa * o.d;
+      out.push({ x: (px + o.e.x) / 2, y: (py + o.e.y) / 2 });
+      last = o.d;
+      if (out.length >= FLOOR.lineMax) break;
+    }
+    return out.length >= 2 ? out.filter((q) => q.y < this.c.LINE - 4) : [];
   }
 }
 

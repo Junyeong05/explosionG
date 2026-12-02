@@ -26,6 +26,7 @@ import type { World } from './World';
 import { FIXED_DT } from '../data/balance';
 import { LVFIX, LVFIX_OLD_UP } from '../data/fix-lvfix';
 import { AUDIT } from '../data/fix-audit';
+import { FLOOR } from '../data/fix-floor';
 import type { Mine } from './types';
 
 /**
@@ -240,7 +241,7 @@ export class Chaos {
 
   /** 지금 레벨의 실제 수치 (기본값 + 무기별 레벨 업 효과, data/chaosUp.ts) */
   eff(spec: WeaponSpec): { p: WeaponParams; dmg: number; cd: number } {
-    return effective(this.auSpec(this.lvfixUp(spec)), Math.max(1, this.lv(spec.id)));
+    return this.flEff(spec, effective(this.auSpec(this.lvfixUp(spec)), Math.max(1, this.lv(spec.id))));
   }
 
   /** 무기 피해 배율: 레벨 업 효과 + 소환술 */
@@ -1634,7 +1635,8 @@ export class Chaos {
         return true;
       }
       case 'column': {
-        const t = this.pickTarget('dense', undefined, range);
+        // 개선 floor: 기둥은 세로줄에 적이 가장 많은 곳
+        const t = this.flColumn(p, range) ?? this.pickTarget('dense', undefined, range);
         if (!t) return false;
         const old = !!w.config.fxOld;
         // 조준선을 COLUMN.aim 초 띄운 뒤 내리꽂는다 (cd = 조준 시간, 0 이면 예전)
@@ -1970,7 +1972,8 @@ export class Chaos {
         return true;
       }
       case 'drop': {
-        const t = this.pickTarget(p.target ?? 'dense', undefined, range);
+        // 개선 floor: 단단한 적 낙하는 끝낼 수 있는 적 먼저
+        const t = this.flDrop(p, range, D) ?? this.pickTarget(p.target ?? 'dense', undefined, range);
         if (!t) return false;
         // 다듬은 낙하: 천천히 나와 가속 · 시차 · x 흩음, 작은 것은 옆에서 급강하 (sky.ts)
         if (!w.config.fxOld) dropFire(this, spec.id, p, t, (p.count ?? 1) + this.extra, range, (p.dmg ?? 6) * D);
@@ -2701,6 +2704,8 @@ export class Chaos {
         const range = mini ? 160 : this.rangeOf(spec);
         let t = a.target && !a.target.dead && this.visible(a.target) && dist2(a.x, a.y, a.target.x, a.target.y) <= range * range ? a.target : null;
         if (!t) {
+          // 개선 floor: 달군 몫을 다음 적으로 일부 넘긴다 (전: 죽이면 처음부터 다시 달궈 레벨 업으로 빨리 죽일수록 덜 셌다)
+          this.flHeatKeep(a);
           a.n = 0;
           a.left = 0;
           a.trail = 0;
@@ -2733,7 +2738,7 @@ export class Chaos {
           // 12-01: 한 무기의 번개 줄기는 같은 박자에 한꺼번에 (줄기마다 어긋나면 초당 5번 번쩍였다)
           a.cd = !old && a.dir === -1 && !w.config.paceOld ? this.zapBeat(a.src) : this.auBeamTick(a, tick);
           const p = this.eff(spec).p;
-          const ramp = Math.min(C.rayRampMax, 1 + C.rayRampPerSec * a.n);
+          const ramp = Math.min(C.rayRampMax, 1 + C.rayRampPerSec * (a.n + this.flHeat(a)));
           a.m = ramp;
           const dmg = ((p.dmg ?? 2) * this.D * this.dmgMul(spec) / Math.max(0.3, this.cooldownOf(a.src))) * tick * 0.5 * ramp * (mini ? a.dmg : 1);
           if (this.fusion.mode === 3 && this.fusion.has(a.src)) {
@@ -3132,7 +3137,8 @@ export class Chaos {
             this.boom(a.tx, a.ty, 56, 3 * D);
             const bits = Math.max(5, a.n);
             this.curMul = a.m;
-            for (let i = 0; i < bits; i++) {
+            // 개선 floor: 조각이 둘레 적을 노린다 (남는 조각만 아래 고리로)
+            for (let i = this.flBits(a, bits); i < bits; i++) {
               const ang = (i / bits) * Math.PI * 2 + w.rng.range(-0.3, 0.3);
               this.lob('bananaBit', a.tx, a.ty, a.tx + Math.cos(ang) * 80, a.ty + Math.sin(ang) * 80, 230);
             }
@@ -3405,7 +3411,12 @@ export class Chaos {
         e.x += (dx / d) * pull;
         e.y += w.liftMove(e, (dy / d) * pull);
       }
+      // 개선 floor: 닿으면 멈춰 잠깐 빨아들인 뒤 터진다 (1 = 아직 빨아들이는 중, 2 = 이제 터짐)
+      const fo = this.flOrb(a, touch, dt);
+      if (fo === 1) return true;
+      if (fo === 2) touch = true;
       if (touch || a.t + dt >= a.ttl) {
+        this.flOrbFuse(a);
         this.boom(a.x, a.y, (p.boom ?? 60) * this.areaMul, a.dmg, p);
         return false;
       }
@@ -3823,6 +3834,8 @@ export class Chaos {
         s.next = w.time + 0.1;
         return true;
       }
+      // 개선 floor: 충전을 시작할 때 적이 가장 많이 선 줄로
+      a.target = this.flBeamAim(a, spec, from, range) ?? t;
       s.ph = 1;
       s.t0 = w.time;
       if (this.fusion.active && this.fusion.has(a.src)) this.fusion.rayRetarget(a.src, a);
@@ -4794,5 +4807,260 @@ export class Chaos {
   private auBeamTick(a: Actor, tick: number): number {
     if (this.auOld || this.w.config.fxOld || a.dir === -1) return tick;
     return tick + Math.max(a.cd, -FIXED_DT);
+  }
+
+  // ─── 개선 floor ───
+  // 기본 무기 · 합성의 바닥 올리기 (data/fix-floor.ts, docs/design/weapon-audit-r2.md 4라운드). 꼬리표 'floor' 면 전 모습
+
+  private flOldFlag: boolean | null = null;
+  /** 고치기 전 (꼬리표 floor) 인가 */
+  get flOld(): boolean {
+    this.flOldFlag ??= this.w.isOld('floor');
+    return this.flOldFlag;
+  }
+
+  /** 시작 무기 쿨다운 상한 (FLOOR.startCd): 쿨 긴 시작 무기가 웨이브 2 몰아침에 무너지지 않게 (한 번의 세기는 그대로) · 수치 바닥 (FLOOR.dmg) */
+  private flEff(spec: WeaponSpec, e: { p: WeaponParams; dmg: number; cd: number }): { p: WeaponParams; dmg: number; cd: number } {
+    if (this.flOld) return e;
+    if (spec.starter && spec.cd > FLOOR.startCd) e.cd *= FLOOR.startCd / spec.cd;
+    const k = FLOOR.dmg[spec.id];
+    if (k) e.dmg *= k;
+    return e;
+  }
+
+  /**
+   * 충전 광선 (화면 끝까지 꿰뚫는 한 방) 조준: 무기 자리에서 사거리 안 적을 지나는 줄 가운데 줄 위 적이 가장 많은 줄 (같으면 단단한 적 쪽).
+   * 전: 가장 단단한 적 쪽 (줄에 적 2.3마리). 전 모습이면 null (그대로)
+   */
+  private flBeamAim(a: Actor, spec: WeaponSpec, from: Mount | { x: number; y: number; wall: number }, range: number): Enemy | null {
+    if (this.flOld) return null;
+    const pool = this.inZone(from, range);
+    if (pool.length < 2) return null;
+    pool.sort((p, q) => q.hp - p.hp);
+    const width = (this.eff(spec).p.width ?? 3) * BEAM.hitW;
+    const all = this.w.enemies.filter((e) => this.visible(e));
+    let best: Enemy | null = null;
+    let bs = -1;
+    for (const t of pool.slice(0, FLOOR.beamCand)) {
+      const dx = t.x - a.x;
+      const dy = t.y - a.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const ca = dx / d;
+      const sa = dy / d;
+      let n = 0;
+      for (const e of all) {
+        const ex = e.x - a.x;
+        const ey = e.y - a.y;
+        if (ex * ca + ey * sa < 0) continue;
+        if (Math.abs(ey * ca - ex * sa) <= width + e.radius) n++;
+      }
+      // 같은 수면 단단한 적 쪽 (체력 순으로 보므로 먼저 본 것)
+      if (n > bs) ((bs = n), (best = t));
+    }
+    return best;
+  }
+
+  /**
+   * 기둥 (위성 레이저 · 태양 기둥 · 달빛 기둥: 위에서 세로줄 하나를 통째로) 조준: 사거리 안 적 자리 가운데 세로줄 (굵기 + 적 반지름) 에 적이 가장 많은 곳
+   * (같으면 선에 가까운 쪽). 전: '몰린 곳' (둘레 55px 원에 적이 많은 곳) 이라 세로로 선 적이 아니라 둥글게 모인 곳을 쳤다
+   */
+  private flColumn(p: WeaponParams, range: number): Enemy | null {
+    if (this.flOld) return null;
+    const pool = this.inZone(undefined, range);
+    if (pool.length < 2) return null;
+    const top = this.LINE - range;
+    const r = p.width ?? 20;
+    const all = this.w.enemies.filter((e) => this.visible(e) && e.y >= top);
+    let best: Enemy | null = null;
+    let bs = -1;
+    const step = Math.max(1, Math.floor(pool.length / FLOOR.beamCand));
+    for (let i = 0; i < pool.length; i += step) {
+      const t = pool[i];
+      let n = 0;
+      for (const e of all) if (Math.abs(e.x - t.x) <= r + e.radius) n++;
+      if (n > bs || (n === bs && best && t.y > best.y)) ((bs = n), (best = t));
+    }
+    return best;
+  }
+
+  /**
+   * 분열 폭탄 조각: 터진 자리 둘레 FLOOR.bitR 안 적을 가까운 순으로 하나씩 노리고 (가운데 폭발 반경 안 적은 뺀다),
+   * 남는 조각은 조각 수만큼 넓어진 고리에. 던진 조각 수를 돌려준다 (전 모습이면 0: 아래 예전 고리 80px 그대로)
+   */
+  private flBits(a: Actor, bits: number): number {
+    if (this.flOld) return 0;
+    const cx = a.tx;
+    const cy = a.ty;
+    const near = this.w
+      .enemiesNear(cx, cy, FLOOR.bitR)
+      .filter((e) => !e.dead && this.visible(e) && dist2(cx, cy, e.x, e.y) > 40 * 40)
+      .sort((p, q) => dist2(cx, cy, p.x, p.y) - dist2(cx, cy, q.x, q.y));
+    let i = 0;
+    for (; i < bits && i < near.length; i++) this.lob('bananaBit', cx, cy, near[i].x, near[i].y, 230);
+    const R = Math.min(FLOOR.bitR, FLOOR.ringBase + FLOOR.ringPer * Math.max(0, bits - 5));
+    const left = bits - i;
+    const a0 = this.w.rng.range(0, Math.PI * 2);
+    for (let k = 0; k < left; k++) {
+      const ang = a0 + (k / left) * Math.PI * 2 + this.w.rng.range(-0.3, 0.3);
+      this.lob('bananaBit', cx, cy, cx + Math.cos(ang) * R, cy + Math.sin(ang) * R, 230);
+    }
+    return bits;
+  }
+
+  /** 블랙홀 구슬이 멈춰 빨아들이는 중 (물체 id → 터질 시각) */
+  private readonly flHold = new Map<number, number>();
+  /**
+   * 블랙홀 구슬: 처음 닿으면 멈춰 FLOOR.orbHold 초 동안 반경 orbHoldR 안을 더 세게 빨아들인 뒤 터진다.
+   * 0 = 그대로 (전 모습 · 아직 안 닿음), 1 = 빨아들이는 중 (살려 둠), 2 = 이제 터짐
+   */
+  private flOrb(a: Actor, touch: boolean, dt: number): 0 | 1 | 2 {
+    if (this.flOld) return 0;
+    const until = this.flHold.get(a.id);
+    if (until === undefined) {
+      if (!touch) return 0;
+      if (this.flHold.size > 64) for (const [k, v] of this.flHold) if (v < this.w.time - 1) this.flHold.delete(k);
+      this.flHold.set(a.id, this.w.time + FLOOR.orbHold);
+      a.vx = 0;
+      a.vy = 0;
+      return 1;
+    }
+    if (this.w.time >= until || a.t + dt >= a.ttl) {
+      this.flHold.delete(a.id);
+      return 2;
+    }
+    a.vx = 0;
+    a.vy = 0;
+    // 40 안은 위에서 이미 끈다: 그 밖 orbHoldR 까지를 더
+    const pm = BALANCE.chaos.pullMul * FLOOR.orbHoldPull;
+    for (const e of this.w.enemiesNear(a.x, a.y, FLOOR.orbHoldR)) {
+      if (e.def.boss || e.dead) continue;
+      const dx = a.x - e.x;
+      const dy = a.y - e.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d <= 40) continue;
+      e.pack = null;
+      const pull = Math.min(Math.max(0, d - e.radius), 100 * pm * dt);
+      e.x += (dx / d) * pull;
+      e.y += this.w.liftMove(e, (dy / d) * pull);
+    }
+    return 1;
+  }
+
+  /** 블랙홀 구슬이 터진다: 합친 몸이면 터진 둘레 적에게 합성 반응 (전: 구슬은 맞힘을 세지 않아 반응이 없었다) */
+  private flOrbFuse(a: Actor): void {
+    if (this.flOld || this.fusion.mode !== 4 || !this.fusion.has(a.src)) return;
+    const r = (a.p?.boom ?? 60) * this.areaMul;
+    const es = this.w
+      .enemiesNear(a.x, a.y, r)
+      .filter((e) => !e.dead)
+      .sort((p, q) => dist2(a.x, a.y, p.x, p.y) - dist2(a.x, a.y, q.x, q.y))
+      .slice(0, 3);
+    for (const e of es) this.fusion.act4(a.src, e.x, e.y, e, a);
+  }
+
+  /**
+   * 단단한 적 낙하 (target 'strong': 독수리 · 야간 맹금): 이번 한 방 (가운데 피해 × killK) 으로 죽일 수 있는 적 중 가장 단단한 적,
+   * 없으면 최대 체력이 가장 큰 적 중 가장 다친 적 (한 놈을 끝까지). 전: 지금 체력이 가장 많은 적 → 다친 적을 버리고 새 적을 쳐서 Lv1 처치 0
+   */
+  private flDrop(p: WeaponParams, range: number, D: number): Enemy | null {
+    // 합친 몸이면 그대로 (반응은 살아 있는 단단한 적에 남겨야 이어진다: 끝내기로 바꾸면 야간 맹금 몸 짝 ×0.7~0.8)
+    if (this.flOld || p.target !== 'strong' || (this.fusion.active && this.fusion.has(this.curSrc))) return null;
+    const pool = this.inZone(undefined, range);
+    if (!pool.length) return null;
+    const hit = (p.dmg ?? 6) * D * FLOOR.killK;
+    let kill: Enemy | null = null;
+    for (const e of pool) if (e.hp <= hit && (!kill || e.hp > kill.hp)) kill = e;
+    if (kill) return kill;
+    let b = pool[0];
+    for (const e of pool) if (e.maxHp > b.maxHp * 1.01 || (e.maxHp >= b.maxHp * 0.99 && e.hp < b.hp)) b = e;
+    return b;
+  }
+
+  /** 합친 무기 안 재료 b 를 제 무기 그대로 한 번, 뿌리 root 의 자리에서 (fusion.flIdle4). 못 쐈으면 false */
+  flFireAs(b: string, root: string): boolean {
+    const B = ARMS[b];
+    if (!B || B.cat === 'hand' || B.cat === 'passive' || B.kind === 'drone' || B.kind === 'beam' || B.kind === 'zap') return false;
+    const save = { src: this.curSrc, depth: this.curDepth, mul: this.curMul, range: this.curRange, slot: this.slotOverride };
+    this.curSrc = b;
+    this.curDepth = 1;
+    this.curMul = this.dmgMul(B);
+    this.curRange = this.rangeOf(B);
+    this.slotOverride = this.mounts.get(root) ?? null;
+    try {
+      if (B.cat !== 'magic') return this.fire(B);
+      // 주문: 마법진을 띄우고 CAST_SEC 뒤 (updateWeapons 와 같게)
+      const spot = this.pickTarget('dense', undefined, this.curRange);
+      if (!spot) return false;
+      const a = this.add('cast', spot.x, spot.y, { ttl: CAST_SEC });
+      if (a) a.src = b;
+      return true;
+    } finally {
+      this.curSrc = save.src;
+      this.curDepth = save.depth;
+      this.curMul = save.mul;
+      this.curRange = save.range;
+      this.slotOverride = save.slot;
+    }
+  }
+
+  /**
+   * 화면 쓸기 재료 (sweep, 폭 50+: 불도저 · 해일 돌격 · 눈사태 · 홍수 · 해일) 의 반응: 닿은 적 (y) 아래에서 화면 폭 물결이 위로 (제 밀어내기 · 얼림 그대로, 피해 × mul).
+   * 전: 짧은 돌진 하나라 제 큰 공격 (화면을 쓸어 올림) 을 잃었다 (재료 점수 1.3 ~ 2.9, 돌격 가운데 5.3). 쓸기가 아니면 false
+   */
+  flSweepFrom(B: WeaponSpec, y: number, mul: number): boolean {
+    const p = this.eff(B).p;
+    if (B.kind !== 'sweep' || (p.width ?? 50) < 50) return false;
+    const y0 = Math.min(this.LINE + 20, y + 50);
+    const v = 220;
+    const dist = y0 + 40;
+    const riseD = SWEEP.riseSpeed * SWEEP.rise;
+    const rampD = (SWEEP.ramp * (SWEEP.riseSpeed + v * SWEEP.top)) / 2;
+    const ttl = SWEEP.rise + SWEEP.ramp + Math.max(0, dist - riseD - rampD) / (v * SWEEP.top);
+    this.ufxPrune();
+    const a = this.add('sweep', this.w.field.width / 2, y0, { vy: -SWEEP.riseSpeed, ttl, p, emoji: p.emoji ?? '🌊', dmg: (p.dmg ?? 4) * this.D * this.dmgMul(B) * mul, r: p.width ?? 50, hits: true });
+    if (a) this.unitFx.set(a.id, { ...UFX0, speed: v });
+    return !!a;
+  }
+
+  /** 줄기 광선이 다음 적으로 넘긴 달군 시간 (물체 id → 초) */
+  private readonly flHeatMap = new Map<number, number>();
+  /**
+   * 줄기 광선 (쿨 2초 아래) 이 표적을 잃었다: 지금까지 달군 시간 × FLOOR.rampKeep 을 다음 적에 넘긴다 (표적이 없는 동안 프레임마다 줄어든다).
+   * 전: 0 으로 → 레벨 업으로 빨리 죽일수록 낮게 달군 채 쳐서 줄기 광선 Lv1 → 5 ×1.3 ~ 1.9 (다른 갈래 ×2.5 안팎)
+   */
+  private flHeatKeep(a: Actor): void {
+    if (this.flOld || a.dir === -1) return;
+    const h = (a.n + (this.flHeatMap.get(a.id) ?? 0)) * FLOOR.rampKeep;
+    if (h < 0.05) this.flHeatMap.delete(a.id);
+    else {
+      if (this.flHeatMap.size > 128) for (const [k] of this.flHeatMap) if (!this.actors.some((x) => x.id === k)) this.flHeatMap.delete(k);
+      this.flHeatMap.set(a.id, h);
+    }
+  }
+  private flHeat(a: Actor): number {
+    return this.flOld ? 0 : this.flHeatMap.get(a.id) ?? 0;
+  }
+
+  /**
+   * 첫 웨이브 들어오기 (World.tempoEntry): 가진 사거리 무기 (자리에서 반경) 어느 것의 사거리에도 적이 없으면, 무리 가운데가
+   * 가장 짧은 사거리 끝 + FLOOR.entryIn 까지 들어온다 (사거리 안에 적이 이미 있으면 y 그대로).
+   * 전: 늘 y 110 → 사거리 짧은 시작 무기 (앰프 · 산탄총 …) 는 첫 처치가 7~11초. 사거리 무기가 없거나 둘째 웨이브부터는 y 그대로
+   */
+  flEntry(y: number): number {
+    if (this.flOld || this.w.wave !== 1) return y;
+    let short = -1;
+    let long = 1e9;
+    for (const id of this.owned()) {
+      const spec = ARMS[id];
+      if (!hasRange(spec.cat)) continue;
+      const m = this.mounts.get(id);
+      if (!m) continue;
+      const top = m.y - this.rangeOf(spec);
+      short = Math.max(short, top);
+      long = Math.min(long, top);
+    }
+    if (short < 0) return y;
+    for (const e of this.w.enemies) if (!e.dead && e.y > 0 && e.y >= long) return y;
+    return clamp(short + FLOOR.entryIn, y, FLOOR.entryMax);
   }
 }
