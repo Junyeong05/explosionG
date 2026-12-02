@@ -42,7 +42,7 @@
 <!-- hull -->
 <use href="#sd-hull" fill="#8cc4e6"/>
 <g clip-path="url(#sd-cHull)">
-<path d="M30 154 L250 142 L250 190 L30 190 Z" fill="#5f90c2"/><path d="M30 154 L250 142 L250 190 L30 190 Z" fill="url(#sd-h)"/>
+<path d="M30 164 L250 152 L250 190 L30 190 Z" fill="#5f90c2"/><path d="M30 164 L250 152 L250 190 L30 190 Z" fill="url(#sd-h)"/>
 <path d="M30 112 L184 104 C206 104 226 114 242 132 L232 136 C220 124 204 120 184 120 L56 128 L30 130 Z" fill="#d4eefc"/>
 <path d="M50 142 L196 136 L226 152" fill="none" stroke="#e8475a" stroke-width="7.98"/>
 <path d="M50 142 L196 136 L226 152" fill="none" stroke="#2b2236" stroke-width="1.99" stroke-dasharray="0.1 10"/>

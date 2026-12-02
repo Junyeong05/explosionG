@@ -18,7 +18,9 @@
   <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="12" result="nz"/>
   <feColorMatrix in="nz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.75 0.62" result="nza"/>
   <feComposite in="ring" in2="nza" operator="in" result="ringn"/>
-  <feColorMatrix in="SourceGraphic" type="matrix" values="0.3 0 0 0 0  0 0.3 0 0 0  0 0 0.42 0 0  0 0 0 1 0" result="dark"/>
+  <feColorMatrix in="SourceGraphic" type="saturate" values="2.6" result="sat"/>
+  <feColorMatrix in="sat" type="hueRotate" values="-14" result="hue"/>
+  <feColorMatrix in="hue" type="matrix" values="0.5 0 0 0 0  0 0.5 0 0 0  0 0 0.58 0 0  0 0 0 1 0" result="dark"/>
   <feComposite in="dark" in2="ringn" operator="in" result="edge"/>
   <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="edge"/></feMerge>
 </filter>
@@ -29,7 +31,9 @@
   <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="13" result="nz"/>
   <feColorMatrix in="nz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0.55" result="nza"/>
   <feComposite in="ring" in2="nza" operator="in" result="ringn"/>
-  <feColorMatrix in="SourceGraphic" type="matrix" values="0.55 0 0 0 0  0 0.55 0 0 0  0 0 0.67 0 0  0 0 0 1 0" result="dark"/>
+  <feColorMatrix in="SourceGraphic" type="saturate" values="2.6" result="sat"/>
+  <feColorMatrix in="sat" type="hueRotate" values="-14" result="hue"/>
+  <feColorMatrix in="hue" type="matrix" values="0.68 0 0 0 0  0 0.68 0 0 0  0 0 0.76 0 0  0 0 0 1 0" result="dark"/>
   <feComposite in="dark" in2="ringn" operator="in" result="edge"/>
   <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="edge"/></feMerge>
 </filter>

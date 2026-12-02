@@ -18,7 +18,9 @@
   <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="6" result="nz"/>
   <feColorMatrix in="nz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.75 0.62" result="nza"/>
   <feComposite in="ring" in2="nza" operator="in" result="ringn"/>
-  <feColorMatrix in="SourceGraphic" type="matrix" values="0.3 0 0 0 0  0 0.3 0 0 0  0 0 0.42 0 0  0 0 0 1 0" result="dark"/>
+  <feColorMatrix in="SourceGraphic" type="saturate" values="2.6" result="sat"/>
+  <feColorMatrix in="sat" type="hueRotate" values="-14" result="hue"/>
+  <feColorMatrix in="hue" type="matrix" values="0.5 0 0 0 0  0 0.5 0 0 0  0 0 0.58 0 0  0 0 0 1 0" result="dark"/>
   <feComposite in="dark" in2="ringn" operator="in" result="edge"/>
   <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="edge"/></feMerge>
 </filter>
@@ -29,7 +31,9 @@
   <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7" result="nz"/>
   <feColorMatrix in="nz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0.55" result="nza"/>
   <feComposite in="ring" in2="nza" operator="in" result="ringn"/>
-  <feColorMatrix in="SourceGraphic" type="matrix" values="0.55 0 0 0 0  0 0.55 0 0 0  0 0 0.67 0 0  0 0 0 1 0" result="dark"/>
+  <feColorMatrix in="SourceGraphic" type="saturate" values="2.6" result="sat"/>
+  <feColorMatrix in="sat" type="hueRotate" values="-14" result="hue"/>
+  <feColorMatrix in="hue" type="matrix" values="0.68 0 0 0 0  0 0.68 0 0 0  0 0 0.76 0 0  0 0 0 1 0" result="dark"/>
   <feComposite in="dark" in2="ringn" operator="in" result="edge"/>
   <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="edge"/></feMerge>
 </filter>
@@ -41,7 +45,7 @@
 </defs>
 <g filter="url(#fr-wob)">
 <g style="isolation:isolate">
-<g filter="url(#fr-pool)"><use href="#fr-rb" fill="#a9c3f2"/></g>
+<g filter="url(#fr-pool2)"><use href="#fr-rb" fill="#b4c4f4"/></g>
 <g filter="url(#fr-pool)"><use href="#fr-cry" fill="#bfe6f8"/></g>
 <!-- facet glazes: each overlap darker -->
 <g clip-path="url(#fr-cCry)"><g filter="url(#fr-pool2)" opacity="0.75" style="mix-blend-mode:multiply"><path d="M134 8 L182 60 L178 172 L130 220 L134 120 Z" fill="#7cc0ea"/></g></g>
@@ -56,7 +60,7 @@
 <g filter="url(#fr-pool2)" opacity="0.9" style="mix-blend-mode:multiply"><path d="M156 100 Q166 91 178 96 Q168 109 156 100 Z" fill="#3d5fb8"/></g>
 <circle cx="132" cy="101" r="3.5" fill="#fffdf6"/><circle cx="165" cy="98" r="2.5" fill="#fffdf6"/>
 <!-- mist ribbon in front -->
-<g filter="url(#fr-pool)"><use href="#fr-rf" fill="#e8eefc"/></g>
+<g filter="url(#fr-pool2)"><use href="#fr-rf" fill="#edf1fd"/></g>
 <g clip-path="url(#fr-cRf)"><g filter="url(#fr-pool2)" opacity="0.7" style="mix-blend-mode:multiply"><path d="M30 170 C60 162 120 170 160 162 C190 156 210 136 230 112 L240 200 L0 200 Z" fill="#a7b8ee"/></g></g>
 <g clip-path="url(#fr-cRf)"><g filter="url(#fr-bleed)" opacity="0.9" style="mix-blend-mode:multiply"><path d="M0 176 C20 160 40 146 60 150 L60 200 L0 200 Z" fill="#c5a8ee"/></g></g>
 <g filter="url(#fr-pool2)"><use href="#fr-s1" fill="#d9f2fc"/></g>

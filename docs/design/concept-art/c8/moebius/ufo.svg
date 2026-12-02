@@ -63,8 +63,8 @@
 <!-- dome -->
 <use href="#uf-dome" fill="#7dc9bd"/>
 <g clip-path="url(#uf-cDome)">
-<path d="M122 104 C120 88 126 78 136 78 C146 78 152 88 150 104 Z" fill="#e8475a" stroke="#2b2236" stroke-width="4.66"/>
-<path d="M128 86 L134 84 L134 90 Z M140 84 L146 86 L140 90 Z" fill="#2b2236"/>
+<path d="M122 104 C120 88 126 78 136 78 C146 78 152 88 150 104 Z" fill="#3e3456" stroke="#2b2236" stroke-width="4.66"/>
+<path d="M127 88 L147 88" stroke="#9ff0ea" stroke-width="4.66"/>
 <path d="M150 36 C170 50 180 76 182 110 L200 110 L200 30 Z" fill="#4f9e9a"/><path d="M150 36 C170 50 180 76 182 110 L200 110 L200 30 Z" fill="url(#uf-h)"/>
 <path d="M88 100 C88 66 106 42 132 38 L132 48 C112 52 98 72 98 100 Z" fill="#c2f0e6"/>
 </g>

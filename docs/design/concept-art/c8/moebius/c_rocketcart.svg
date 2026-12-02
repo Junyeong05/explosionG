@@ -73,8 +73,8 @@
 <path d="M120 98 L158 98 L158 120 L120 120 Z" fill="none" stroke="#2b2236" stroke-width="3.64"/>
 <g fill="#2b2236"><circle cx="125" cy="103" r="2.2"/><circle cx="153" cy="103" r="2.2"/><circle cx="125" cy="115" r="2.2"/><circle cx="153" cy="115" r="2.2"/></g>
 <!-- ropes -->
-<path d="M112 150 L128 80 M148 80 L162 150" fill="none" stroke="#2b2236" stroke-width="12.49"/>
-<path d="M112 150 L128 80 M148 80 L162 150" fill="none" stroke="#fff0d0" stroke-width="6.24"/>
+<path d="M112 150 L128 80 M148 80 L162 150" fill="none" stroke="#2b2236" stroke-width="10.41"/>
+<path d="M112 150 L128 80 M148 80 L162 150" fill="none" stroke="#d9b27a" stroke-width="5.2"/>
 <path d="M116 136 L122 138 M120 118 L126 120 M124 100 L130 102 M152 100 L158 98 M156 118 L162 116 M160 136 L166 134" stroke="#2b2236" stroke-width="2.29"/>
 <!-- bedroll -->
 <use href="#rc-roll" fill="#aaa4c6"/>

@@ -42,6 +42,10 @@
 <use href="#tc-tip" transform="translate(88 71) rotate(334)"/>
 </g>
 <g id="tc-inner">
+<use href="#tc-thorn" transform="translate(70 96) rotate(-40) scale(0.7)"/>
+<use href="#tc-thorn" transform="translate(206 106) rotate(40) scale(0.7)"/>
+<use href="#tc-thorn" transform="translate(150 182) rotate(170) scale(0.7)"/>
+<use href="#tc-thorn" transform="translate(190 160) rotate(140) scale(0.7)"/>
 <use href="#tc-thorn" transform="translate(120 126) rotate(-20) scale(0.75)"/>
 <use href="#tc-thorn" transform="translate(170 124) rotate(30) scale(0.75)"/>
 <use href="#tc-thorn" transform="translate(98 168) rotate(200) scale(0.7)"/>
@@ -60,23 +64,25 @@
 <use href="#tc-leaf" transform="translate(214 188) rotate(40)" fill="#7e9a40"/>
 </g>
 <!-- vine A (back) -->
-<use href="#tc-vA" fill="none" stroke="#5a6e2e" stroke-width="27.29"/>
-<use href="#tc-vA" transform="translate(-2.5 -3)" fill="none" stroke="#7a963e" stroke-width="17.06"/>
-<use href="#tc-vA" transform="translate(-5 -6)" fill="none" stroke="#b4c46a" stroke-width="5.69"/>
+<use href="#tc-vA" fill="none" stroke="#545a28" stroke-width="27.29"/>
+<use href="#tc-vA" transform="translate(-2.5 -3)" fill="none" stroke="#7e8a3c" stroke-width="17.06"/>
+<use href="#tc-vA" transform="translate(-5 -6)" fill="none" stroke="#b8be6a" stroke-width="5.69"/>
 <!-- vine B -->
 <use href="#tc-vB" fill="none" stroke="#1f140d" stroke-width="36.39"/>
-<use href="#tc-vB" fill="none" stroke="#5a6e2e" stroke-width="27.29"/>
-<use href="#tc-vB" transform="translate(-2.5 -3)" fill="none" stroke="#7a963e" stroke-width="17.06"/>
-<use href="#tc-vB" transform="translate(-5 -6)" fill="none" stroke="#b4c46a" stroke-width="5.69"/>
+<use href="#tc-vB" fill="none" stroke="#545a28" stroke-width="27.29"/>
+<use href="#tc-vB" transform="translate(-2.5 -3)" fill="none" stroke="#7e8a3c" stroke-width="17.06"/>
+<use href="#tc-vB" transform="translate(-5 -6)" fill="none" stroke="#b8be6a" stroke-width="5.69"/>
 <!-- vine D (thin, across the middle) -->
 <use href="#tc-vD" fill="none" stroke="#1f140d" stroke-width="27.29"/>
 <use href="#tc-vD" fill="none" stroke="#6e5232" stroke-width="17.06"/>
 <use href="#tc-vD" transform="translate(-2 -2.5)" fill="none" stroke="#a07a4c" stroke-width="6.82"/>
 <!-- vine C (front) -->
 <use href="#tc-vC" fill="none" stroke="#1f140d" stroke-width="36.39"/>
-<use href="#tc-vC" fill="none" stroke="#5a6e2e" stroke-width="27.29"/>
-<use href="#tc-vC" transform="translate(-2.5 -3)" fill="none" stroke="#7a963e" stroke-width="17.06"/>
-<use href="#tc-vC" transform="translate(-5 -6)" fill="none" stroke="#b4c46a" stroke-width="5.69"/>
+<use href="#tc-vC" fill="none" stroke="#545a28" stroke-width="27.29"/>
+<use href="#tc-vC" transform="translate(-2.5 -3)" fill="none" stroke="#7e8a3c" stroke-width="17.06"/>
+<use href="#tc-vC" transform="translate(-5 -6)" fill="none" stroke="#b8be6a" stroke-width="5.69"/>
+<!-- bark nicks -->
+<path d="M58 106 L66 100 M84 84 L90 92 M150 70 L148 80 M196 86 L188 92 M216 126 L206 128 M70 160 L80 156 M118 186 L120 176 M176 176 L170 168 M200 116 L194 108" stroke="#1f140d" stroke-width="3.98"/>
 <!-- inner thorns -->
 <g fill="#e6d4ac" stroke="#1f140d" stroke-width="4.55"><use href="#tc-inner"/></g>
 <!-- hatching on undersides -->
