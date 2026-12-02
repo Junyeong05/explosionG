@@ -13,7 +13,7 @@ const pair = (base: Omit<Scene, 'title' | 'desc'>, title: string, descOld: strin
   { ...base, title: `${title} · 지금`, tag: '지금', desc: descNow, colors: true, extra: extra?.[1] },
 ];
 
-const sections: Section[] = [
+export const sections: Section[] = [
   {
     id: 'rule',
     title: '바뀐 것',
@@ -57,4 +57,5 @@ const page: Page = {
   sections,
 };
 
-mount(page);
+// 묶음 페이지(r2.ts)에서 불러올 땐 따로 띄우지 않는다
+if (!(globalThis as { __combo?: boolean }).__combo) mount(page);

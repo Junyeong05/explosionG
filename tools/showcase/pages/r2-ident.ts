@@ -18,7 +18,7 @@ const BRAWL_LV = { arm_t_battery: 2, arm_bomb: 3, arm_su_fox: 5, arm_a_boltrain:
 /** 씨앗 3, 7분: 무기 열다섯, 화산 안에 권총 */
 const BRAWL15 = ['arm_volcano', 'arm_pistol', 'arm_tr_cheese', 'arm_f_flowers', 'arm_sw_butterfly', 'arm_water', 'arm_c_bumper', 'arm_flametower', 'arm_su_zombie', 'arm_th_curling', 'arm_bomb', 'arm_zap', 'arm_mine', 'arm_flame', 'arm_slash'];
 
-const sections: Section[] = [
+export const sections: Section[] = [
   {
     id: 'rule',
     title: '헷갈리던 것 → 지금',
@@ -86,4 +86,5 @@ const page: Page = {
   sections,
 };
 
-mount(page);
+// 묶음 페이지(r2.ts)에서 불러올 땐 따로 띄우지 않는다
+if (!(globalThis as { __combo?: boolean }).__combo) mount(page);
