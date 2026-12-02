@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12.7 -21.3 244 235" width="244" height="235"><g transform="scale(0.8186)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12.7 -21.3 244 220.3" width="244" height="220"><g transform="scale(0.8186)">
 <defs>
   <!-- flute in local frame: horizontal, placed with translate(128 88) rotate(-9) -->
   <path id="sf-body" d="M-112 -24 L112 -24 L112 24 L-112 24 Z"/>
@@ -8,11 +8,11 @@
   <path id="sf-cord" d="M66 112 L82 112 L82 150 L66 150 Z"/>
   <path id="sf-knot" d="M74 132 C60 118 34 120 32 140 C30 156 46 160 56 156 C42 168 44 190 62 192 C70 192 74 186 74 180 C74 186 78 192 86 192 C104 190 106 168 92 156 C102 160 118 156 116 140 C114 120 88 118 74 132 Z"/>
   <path id="sf-cap" d="M58 186 L90 186 L94 204 L54 204 Z"/>
-  <path id="sf-tassel" d="M56 202 L92 202 L108 246 L40 246 Z"/>
+  <path id="sf-tassel" d="M56 202 L92 202 L106 236 L42 236 Z"/>
   <path id="sf-puff" d="M214 52 C196 50 186 32 196 16 C206 0 232 -4 246 8 C260 20 258 44 242 52 C230 58 216 50 220 38 C224 28 238 30 238 40 C240 26 222 20 212 30 C206 38 208 48 214 52 Z"/>
   <g id="sf-sil">
     <g transform="translate(128 88) rotate(-9)"><use href="#sf-body"/><use href="#sf-capL"/><use href="#sf-capR"/></g>
-    <g transform="translate(26 -4)"><use href="#sf-cord"/><use href="#sf-knot"/><use href="#sf-cap"/><use href="#sf-tassel"/></g><use href="#sf-puff" transform="translate(8 -8)"/>
+    <g transform="translate(26 -12)"><use href="#sf-cord"/><use href="#sf-knot"/><use href="#sf-cap"/><use href="#sf-tassel"/></g><use href="#sf-puff" transform="translate(8 -8)"/>
   </g>
   <clipPath id="sf-cBody"><use href="#sf-body"/></clipPath>
   <clipPath id="sf-cKnot"><use href="#sf-knot"/></clipPath>
@@ -22,7 +22,7 @@
 <use href="#sf-sil" fill="#1b2044" stroke="#1b2044" stroke-width="16" stroke-linejoin="round"/>
 
 <!-- cord -->
-<use href="#sf-cord" fill="#e8492f" stroke="#1b2044" stroke-width="5" transform="translate(26 -4)"/>
+<use href="#sf-cord" fill="#e8492f" stroke="#1b2044" stroke-width="5" transform="translate(26 -12)"/>
 
 <g transform="translate(128 88) rotate(-9)">
   <!-- bamboo body: yellow, cel shadow underside, nodes -->
@@ -49,7 +49,7 @@
   <use href="#sf-capR" fill="none" stroke="#1b2044" stroke-width="6" stroke-linejoin="round"/>
 </g>
 
-<g transform="translate(26 -4)">
+<g transform="translate(26 -12)">
 <!-- butterfly knot: vermilion, cel shadow, teal centre -->
 <use href="#sf-knot" fill="#e8492f"/>
 <g clip-path="url(#sf-cKnot)">
@@ -64,7 +64,7 @@
 <use href="#sf-tassel" fill="#e8492f"/>
 <g clip-path="url(#sf-cTassel)">
   <path d="M78 200 L120 200 L120 250 L80 250 Z" fill="#a82e22"/>
-  <g stroke="#1b2044" stroke-width="3.5"><path d="M66 206 L58 246"/><path d="M74 206 L72 246"/><path d="M82 206 L88 246"/><path d="M90 206 L102 246"/></g>
+  <g stroke="#1b2044" stroke-width="3.5"><path d="M66 206 L60 236"/><path d="M74 206 L72 236"/><path d="M82 206 L86 236"/><path d="M90 206 L98 236"/></g>
 </g>
 <use href="#sf-tassel" fill="none" stroke="#1b2044" stroke-width="6" stroke-linejoin="round"/>
 

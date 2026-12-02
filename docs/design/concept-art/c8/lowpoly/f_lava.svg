@@ -34,12 +34,12 @@
 <polygon points="184.0,179.0 128.0,175.3 166.7,162.8" fill="#9f8c95" stroke="#9f8c95" stroke-width="1.5" stroke-linejoin="round"/>
 <polygon points="128.0,175.3 72.0,179.0 97.3,162.8" fill="#7a6875" stroke="#7a6875" stroke-width="1.5" stroke-linejoin="round"/>
 <polygon points="184.0,179.0 72.0,179.0 72.0,210.5 184.0,210.5" fill="#4b405b" stroke="#4b405b" stroke-width="1.5" stroke-linejoin="round"/>
-<polygon points="108.0,157.1 150.0,157.1 146.0,179.5 112.0,179.5" fill="#ff9a24"/>
-<polygon points="122.0,157.1 136.0,157.1 134.0,179.5 124.0,179.5" fill="#ffd23f"/>
-<polygon points="112.0,181.2 146.0,181.2 142.0,197.8 132.0,216.1 122.0,202.8 114.0,192.8" fill="#ff8a1f"/>
-<polygon points="124.0,183.2 134.0,183.2 132.0,206.4" fill="#ffd23f"/>
 <polyline points="16.0,119.7 72.0,179.0" fill="none" stroke="#cbbcc6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="184.0,179.0 240.0,121.4" fill="none" stroke="#cbbcc6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="108.0,157.1 150.0,157.1 146.0,181.2 112.0,181.2" fill="#ff9a24"/>
+<polygon points="122.0,157.1 136.0,157.1 134.0,181.2 124.0,181.2" fill="#ffd23f"/>
+<polygon points="112.0,178.7 146.0,178.7 142.0,197.8 132.0,216.1 122.0,202.8 114.0,192.8" fill="#ff8a1f"/>
+<polygon points="124.0,183.2 134.0,183.2 132.0,206.4" fill="#ffd23f"/>
 <rect x="115.5" y="84.5" width="5" height="5" transform="rotate(45 118.0 87.0)" fill="#ffd23f"/>
 <rect x="142.0" y="75.0" width="4" height="4" transform="rotate(45 144.0 77.0)" fill="#ff8a1f"/>
 <rect x="100.2" y="64.8" width="3.5" height="3.5" transform="rotate(45 102.0 66.5)" fill="#ffb02e"/>

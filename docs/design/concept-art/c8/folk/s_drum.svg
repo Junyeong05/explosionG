@@ -39,8 +39,8 @@
 
 <!-- near head: skin face, vermilion hoop with brass studs -->
 <use href="#sd-headL" fill="#f6f1e4"/>
-<g clip-path="url(#sd-cHeadL)"><path d="M46 20 C66 60 66 190 46 228 L70 228 L70 20 Z" fill="#c9c4b6"/></g>
+<g clip-path="url(#sd-cHeadL)"><path d="M40 20 C62 60 62 190 40 228 L70 228 L70 20 Z" fill="#c9c4b6"/><path d="M26 60 C26 100 28 150 32 180" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round"/></g>
 <ellipse cx="40" cy="124" rx="26" ry="104" fill="none" stroke="#e8492f" stroke-width="12"/>
 <ellipse cx="40" cy="124" rx="26" ry="104" fill="none" stroke="#1b2044" stroke-width="6"/>
-<path d="M30 60 C30 46 34 38 38 34" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round"/>
+
 </g></svg>
