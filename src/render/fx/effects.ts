@@ -110,6 +110,41 @@ export class Rings {
   clear(): void {
     for (const r of this.list.items) r.alive = false;
   }
+
+  // ─── 개선 ident2 (data/fix-ident2.ts) ───
+  private ident2Saved: [Ring, string][] = [];
+  /** 그리기 앞: fn 이 색을 주면 잠깐 그 색으로 (고른 무기 집중: 다른 무기 터짐을 막만큼 어둡게). ident2Restore 로 되돌린다 */
+  ident2Swap(fn: (color: string) => string | null): void {
+    for (const r of this.list.items) {
+      if (!r.alive) continue;
+      const c = fn(r.color);
+      if (!c) continue;
+      this.ident2Saved.push([r, r.color]);
+      r.color = c;
+    }
+  }
+  ident2Restore(): void {
+    for (const [r, c] of this.ident2Saved) r.color = c;
+    this.ident2Saved.length = 0;
+  }
+  /** 같은 색을 나중에 받은 무기 (mark 가 0 아님): 테두리 위에 어두운 점선을 겹쳐 점선 고리로 (네온 뺀 판만) */
+  ident2Marks(ctx: CanvasRenderingContext2D, mark: (color: string) => number, dash: readonly (readonly number[])[], gap: number): void {
+    for (const r of this.list.items) {
+      if (!r.alive) continue;
+      const mk = mark(r.color);
+      if (!mk) continue;
+      const p = r.t / r.life;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r0 + (r.r1 - r.r0) * easeOutCubic(p), 0, TAU);
+      ctx.setLineDash(dash[mk] as number[]);
+      ctx.globalAlpha = 0.9 * (1 - p);
+      ctx.strokeStyle = shade(r.color, gap);
+      ctx.lineWidth = Math.max(1.5, r.width * (1 - p * 0.6)) + 0.6;
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+  }
 }
 
 interface Particle {
@@ -190,6 +225,65 @@ export class Particles {
 
   clear(): void {
     for (const p of this.list.items) p.alive = false;
+  }
+
+  // ─── 개선 ident2 (data/fix-ident2.ts) ───
+  private ident2Off: Particle[] = [];
+  /** 줄 하나 (draw 와 같은 모양) */
+  private ident2Path(ctx: CanvasRenderingContext2D, ps: Iterable<Particle>, band: number): boolean {
+    let any = false;
+    ctx.beginPath();
+    for (const p of ps) {
+      if (band >= 0 && Math.min(3, Math.floor((1 - p.t / p.life) * 4)) !== band) continue;
+      any = true;
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx * 0.04, p.y - p.vy * 0.04);
+    }
+    return any;
+  }
+  /** 그리기 앞: keep 에 없는 색 불똥은 잠깐 빼고 (draw 가 안 그림) 여기서 alpha 배로 옅게 그린다. ident2Restore 로 되돌린다 */
+  ident2Dim(ctx: CanvasRenderingContext2D, keep: ReadonlySet<string>, alpha: number): void {
+    const by = new Map<string, Particle[]>();
+    for (const p of this.list.items) {
+      if (!p.alive || keep.has(p.color)) continue;
+      p.alive = false;
+      this.ident2Off.push(p);
+      let l = by.get(p.color);
+      if (!l) by.set(p.color, (l = []));
+      l.push(p);
+    }
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    for (const [color, ps] of by) {
+      for (let band = 0; band < 4; band++) {
+        if (!this.ident2Path(ctx, ps, band)) continue;
+        ctx.globalAlpha = ((band + 1) / 4) * alpha;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  ident2Restore(): void {
+    for (const p of this.ident2Off) p.alive = true;
+    this.ident2Off.length = 0;
+  }
+  /** 같은 색을 나중에 받은 무기의 불똥: 어두운 점선을 겹쳐 점 불똥으로 */
+  ident2Marks(ctx: CanvasRenderingContext2D, mark: (color: string) => number, dash: readonly (readonly number[])[], gap: number): void {
+    for (const color of this.colors) {
+      const mk = mark(color);
+      if (!mk) continue;
+      const ps = this.list.items.filter((p) => p.alive && p.color === color);
+      if (!this.ident2Path(ctx, ps, -1)) continue;
+      ctx.setLineDash(dash[mk].map((v) => v * 0.6));
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = shade(color, gap);
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'butt';
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -274,6 +368,23 @@ export class DamageNumbers {
 
   clear(): void {
     for (const n of this.list.items) n.alive = false;
+  }
+
+  // ─── 개선 ident2 (data/fix-ident2.ts) ───
+  private ident2Saved: [DamageNumber, string][] = [];
+  /** 그리기 앞: fn 이 색을 주면 잠깐 그 색으로 (고른 무기 집중: 다른 무기 숫자를 어둡게). ident2Restore 로 되돌린다 */
+  ident2Swap(fn: (color: string) => string | null): void {
+    for (const n of this.list.items) {
+      if (!n.alive) continue;
+      const c = fn(n.color);
+      if (!c) continue;
+      this.ident2Saved.push([n, n.color]);
+      n.color = c;
+    }
+  }
+  ident2Restore(): void {
+    for (const [n, c] of this.ident2Saved) n.color = c;
+    this.ident2Saved.length = 0;
   }
 }
 
