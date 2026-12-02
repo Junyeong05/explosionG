@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 221" width="256" height="221">
+<g transform="translate(-28.54 -6.06) scale(1.0731)">
+<defs>
+<filter id="mo-wob" x="-10%" y="-10%" width="120%" height="120%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="8" result="t"/>
+  <feDisplacementMap in="SourceGraphic" in2="t" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="mo-bleed" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="mo-gran" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="3" seed="12" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.16  0 0 0 0 0.36  0 0 0 -2.6 1.5" result="s"/>
+  <feComposite in="s" in2="SourceAlpha" operator="in"/>
+</filter>
+<filter id="mo-pool" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="erode" radius="3.5" result="er"/>
+  <feGaussianBlur in="er" stdDeviation="2.6" result="erb"/>
+  <feComposite in="SourceAlpha" in2="erb" operator="out" result="ring"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="9" result="nz"/>
+  <feColorMatrix in="nz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.8 0.60" result="nza"/>
+  <feComposite in="ring" in2="nza" operator="in" result="ringn"/>
+  <feColorMatrix in="SourceGraphic" type="matrix" values="0.3 0 0 0 0  0 0.3 0 0 0  0 0 0.42 0 0  0 0 0 1 0" result="dark"/>
+  <feComposite in="dark" in2="ringn" operator="in" result="edge"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="edge"/></feMerge>
+</filter>
+<filter id="mo-pool2" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="erode" radius="1.5" result="er"/>
+  <feGaussianBlur in="er" stdDeviation="1.4" result="erb"/>
+  <feComposite in="SourceAlpha" in2="erb" operator="out" result="ring"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="10" result="nz"/>
+  <feColorMatrix in="nz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0.55" result="nza"/>
+  <feComposite in="ring" in2="nza" operator="in" result="ringn"/>
+  <feColorMatrix in="SourceGraphic" type="matrix" values="0.55 0 0 0 0  0 0.55 0 0 0  0 0 0.67 0 0  0 0 0 1 0" result="dark"/>
+  <feComposite in="dark" in2="ringn" operator="in" result="edge"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="edge"/></feMerge>
+</filter>
+<path id="mo-fF" d="M186 126 C180 84 158 40 124 12 C110 40 124 92 160 132 Z"/><path id="mo-an2" d="M214 132 C214 104 220 80 234 62 C236 86 230 112 220 134 Z"/><path id="mo-an1" d="M222 134 C226 106 240 86 258 74 C256 96 244 116 230 136 Z"/><path id="mo-hN" d="M174 150 C142 152 92 164 62 202 C104 212 150 188 176 160 Z"/><path id="mo-abd" d="M58 152 C80 136 130 132 170 138 L172 170 C130 178 82 172 58 152 Z"/><path id="mo-tho" d="M160 148 C160 132 172 126 186 126 C202 126 210 138 210 150 C210 164 200 172 186 172 C170 172 160 164 160 148 Z"/><path id="mo-head" d="M204 146 C204 136 212 130 220 130 C230 130 236 138 236 146 C236 156 228 162 220 162 C210 162 204 156 204 146 Z"/><path id="mo-fN" d="M180 136 C152 92 100 40 36 18 C28 62 46 112 88 142 C120 150 152 148 180 136 Z"/>
+<g id="mo-all"><use href="#mo-fF"/><use href="#mo-an2"/><use href="#mo-an1"/><use href="#mo-hN"/><use href="#mo-abd"/><use href="#mo-tho"/><use href="#mo-head"/><use href="#mo-fN"/></g>
+<clipPath id="mo-cFN"><use href="#mo-fN"/></clipPath>
+<clipPath id="mo-cHN"><use href="#mo-hN"/></clipPath>
+<clipPath id="mo-cB"><use href="#mo-abd"/><use href="#mo-tho"/><use href="#mo-head"/></clipPath>
+</defs>
+<g filter="url(#mo-wob)">
+<g style="isolation:isolate">
+<g filter="url(#mo-pool)"><use href="#mo-fF" fill="#b49be4"/></g>
+<g filter="url(#mo-pool)"><use href="#mo-an2" fill="#a585d6"/></g><g filter="url(#mo-pool)"><use href="#mo-an1" fill="#cdb6ee"/></g>
+<g fill="none" stroke="#5a3a8a" stroke-width="2.5" opacity="0.6"><path d="M226 128 L246 96 M224 120 L240 116 M232 108 L250 102 M219 126 L228 84"/></g>
+<g filter="url(#mo-pool)"><use href="#mo-hN" fill="#e2d6f8"/></g>
+<g clip-path="url(#mo-cHN)"><g filter="url(#mo-pool2)" opacity="0.6" style="mix-blend-mode:multiply"><path d="M40 190 C90 180 140 170 180 150 L180 220 L40 220 Z" fill="#a98bdd"/></g></g>
+<g clip-path="url(#mo-cHN)"><g filter="url(#mo-bleed)" opacity="0.95" style="mix-blend-mode:multiply"><path d="M96 172 C110 166 122 176 118 190 C106 198 92 188 96 172 Z" fill="#c6e66a"/></g></g>
+<!-- body -->
+<g filter="url(#mo-pool)"><use href="#mo-abd" fill="#cbb0ec"/></g><g filter="url(#mo-pool)"><use href="#mo-tho" fill="#cbb0ec"/></g><g filter="url(#mo-pool)"><use href="#mo-head" fill="#cbb0ec"/></g>
+<g clip-path="url(#mo-cB)"><g filter="url(#mo-pool2)" opacity="0.6" style="mix-blend-mode:multiply"><path d="M50 160 C100 170 160 168 240 150 L240 190 L50 190 Z" fill="#8e66c6"/></g></g>
+<g clip-path="url(#mo-cB)" fill="none" stroke="#6a3f9a" stroke-width="4" opacity="0.5"><path d="M90 140 C86 150 88 162 94 170"/><path d="M116 136 C112 148 114 162 120 172"/><path d="M142 136 C138 148 140 162 146 172"/></g>
+<g clip-path="url(#mo-cB)"><path d="M170 136 C178 130 188 130 196 134" fill="none" stroke="#fffdf6" stroke-width="6" stroke-linecap="round"/></g>
+<circle cx="224" cy="143" r="6" fill="#3e1f58"/><circle cx="222" cy="141" r="2" fill="#fffdf6"/>
+<!-- near fore wing: lilac wash, violet glaze, poison eye bled wet-in-wet -->
+<g filter="url(#mo-pool)"><use href="#mo-fN" fill="#e4d9f8"/></g>
+<g clip-path="url(#mo-cFN)"><g filter="url(#mo-pool2)" opacity="0.55" style="mix-blend-mode:multiply"><path d="M20 10 C40 60 60 100 100 130 L180 140 L180 160 L20 160 Z" fill="#ab8fe0"/></g></g>
+<g clip-path="url(#mo-cFN)"><g filter="url(#mo-pool2)" opacity="0.55" style="mix-blend-mode:multiply"><path d="M20 0 L80 0 C60 20 44 40 34 70 L20 70 Z" fill="#7b5cc0"/></g></g>
+<g clip-path="url(#mo-cFN)"><g filter="url(#mo-bleed)" opacity="1.0" style="mix-blend-mode:multiply"><path d="M70 84 C70 60 90 52 106 56 C126 62 134 84 126 104 C116 120 90 120 78 108 C72 100 70 92 70 84 Z" fill="#c6e86a"/></g></g>
+<g clip-path="url(#mo-cFN)"><g filter="url(#mo-pool2)" opacity="0.9" style="mix-blend-mode:multiply"><path d="M86 86 C86 74 96 68 106 70 C116 72 120 84 116 94 C110 104 92 104 88 96 Z" fill="#6d2f7e"/></g></g>
+<g clip-path="url(#mo-cFN)"><path d="M95 79 C95 75 99 73 102 75 C104 78 101 82 97 82 Z" fill="#fffdf6"/></g>
+<g clip-path="url(#mo-cFN)"><g filter="url(#mo-bleed)" opacity="0.7" style="mix-blend-mode:multiply"><path d="M140 120 C150 112 166 116 170 130 L150 140 Z" fill="#9fd04a"/></g></g>
+<g clip-path="url(#mo-cFN)"><path d="M50 34 C70 50 96 62 120 62" fill="none" stroke="#fffdf6" stroke-width="7" stroke-linecap="round"/></g>
+</g>
+<g filter="url(#mo-gran)" opacity="0.2"><use href="#mo-all" fill="#000"/></g>
+</g>
+</g>
+</svg>

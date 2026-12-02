@@ -17,7 +17,12 @@
   <clipPath id="sh-cPl"><use href="#sh-pl"/></clipPath>
   <clipPath id="sh-cBox"><use href="#sh-box"/></clipPath>
   <clipPath id="sh-cTube"><path d="M-86 -30 L70 -23 L70 23 L-86 30 Z"/><circle cx="-86" cy="0" r="30"/></clipPath>
+  <clipPath id="sh-cMetal"><use href="#sh-pl"/><use href="#sh-box"/><use href="#sh-barrel-l" transform="translate(166 120) rotate(-35)"/></clipPath>
   <clipPath id="sh-cCup"><use href="#sh-cup"/></clipPath>
+  <filter id="sh-grit" x="0" y="0" width="1" height="1">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="9" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.11  0 0 0 0 0.04  0 0 0 -1.8 1.05"/>
+  </filter>
   <radialGradient id="sh-glow" cx="0.42" cy="0.4" r="0.62">
     <stop offset="0" stop-color="#ffffff"/>
     <stop offset="0.3" stop-color="#c8f6ff"/>
@@ -74,6 +79,7 @@
   <rect x="68" y="12" width="24" height="15" fill="#6e4416"/>
   <circle cx="-100" cy="0" r="10" fill="#d39b3c" stroke="#24160d" stroke-width="4"/>
 </g>
+<rect x="-40" y="-40" width="336" height="336" filter="url(#sh-grit)" clip-path="url(#sh-cMetal)" opacity="0.5"/>
 <circle cx="62" cy="116" r="50" fill="url(#sh-halo)"/>
 <use href="#sh-orb" fill="url(#sh-glow)"/>
 <path d="M48 104 Q54 94 66 92" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>

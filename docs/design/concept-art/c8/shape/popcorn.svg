@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 201" width="256" height="201">
-<g transform="translate(5.31 19.76) scale(0.7916)">
+<g transform="translate(7.09 20.94) scale(0.7819)">
 <defs>
+  <filter id="pc-wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
   <path id="pc-stock" d="M50 112 L20 106 Q12 106 12 114 L12 152 Q12 160 20 160 L32 160 L58 144 Z"/>
   <path id="pc-rcv" d="M50 104 Q50 96 58 96 L138 96 Q146 96 146 104 L146 146 Q146 154 138 154 L58 154 Q50 154 50 146 Z"/>
   <path id="pc-handle" d="M78 98 L82 76 Q84 70 90 70 L122 70 Q128 70 128 76 L124 98 L112 98 L114 84 L94 84 L92 98 Z"/>
@@ -8,7 +9,7 @@
   <path id="pc-mz" d="M200 98 Q200 94 204 94 L216 94 Q220 94 220 98 L220 152 Q220 156 216 156 L204 156 Q200 156 200 152 Z"/>
   <path id="pc-grip" d="M66 150 L100 150 L92 194 Q90 204 80 204 L62 204 Q52 204 54 194 Z"/>
   <circle id="pc-drum" cx="124" cy="178" r="32"/>
-  <path id="pc-burst" d="M226 30 L236 6 L244 32 L272 22 L256 46 L282 60 L252 64 L260 92 L236 74 L218 96 L216 68 L188 70 L206 52 L192 28 Z"/>
+  <path id="pc-burst" d="M226 26 L238 -4 L248 28 L282 14 L262 44 L294 60 L258 66 L268 100 L238 78 L216 106 L212 72 L178 74 L200 52 L184 22 Z"/>
   <path id="pc-s1" d="M164 20 L196 4 L188 38 Z"/>
   <path id="pc-s2" d="M262 -6 L294 6 L268 26 Z"/>
   <path id="pc-s3" d="M286 82 L298 114 L266 104 Z"/>
@@ -24,8 +25,8 @@
   <clipPath id="pc-cHandle"><use href="#pc-handle"/></clipPath>
   <clipPath id="pc-cS"><use href="#pc-s1"/><use href="#pc-s2"/><use href="#pc-s3"/></clipPath>
 </defs>
-<g stroke-linejoin="round" stroke-linecap="round">
-<use href="#pc-all" fill="#17131c" stroke="#17131c" stroke-width="18"/>
+<g stroke-linejoin="round" stroke-linecap="round" filter="url(#pc-wob)">
+<use href="#pc-all" fill="#17131c" stroke="#17131c" stroke-width="22"/>
 
 <!-- fragment burst -->
 <use href="#pc-burst" fill="#ffd23f"/>
@@ -54,7 +55,7 @@
 <use href="#pc-rcv" fill="#8a93a7"/>
 <g clip-path="url(#pc-cRcv)">
   <rect x="40" y="134" width="120" height="30" fill="#5f677b"/>
-  <rect x="40" y="90" width="120" height="14" fill="#c9d0dd"/>
+  
 </g>
 <use href="#pc-rcv" fill="none" stroke="#17131c" stroke-width="7"/>
 <path d="M64 112 L110 112" stroke="#ffffff" stroke-width="7"/>
@@ -63,7 +64,7 @@
 <use href="#pc-jacket" fill="#8a93a7"/>
 <g clip-path="url(#pc-cJacket)">
   <rect x="136" y="130" width="80" height="20" fill="#5f677b"/>
-  <rect x="136" y="100" width="80" height="10" fill="#c9d0dd"/>
+  
 </g>
 <use href="#pc-jacket" fill="none" stroke="#17131c" stroke-width="7"/>
 <g fill="#17131c"><rect x="154" y="116" width="10" height="16" rx="4"/><rect x="172" y="116" width="10" height="16" rx="4"/></g>

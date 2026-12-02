@@ -3,7 +3,7 @@
 <defs>
 <path id="mc-card" d="M86 92 L170 92 Q176 92 176 98 L176 218 Q176 224 170 224 L86 224 Q80 224 80 218 L80 98 Q80 92 86 92 Z"/>
 <g id="mc-one"><use href="#mc-card"/><use href="#mc-card" transform="translate(5 5)"/></g>
-<path id="mc-bladeAll" d="M188 83.3 L170.6 66.7 L36.2 226 Z"/>
+<path id="mc-bladeAll" d="M188 83.3 L63.4 210.4 L22.5 240.5 L50.4 198 L170.6 66.7 Z"/>
 <path id="mc-bladeF" d="M188 83.3 L170.6 66.7 L142.9 99.7 L156.7 112.7 Z"/>
 <path id="mc-guard" d="M194.8 96.5 L201.6 89.3 L163.8 53.5 L157 60.7 Z"/>
 <path id="mc-grip" d="M187.2 76.9 L216.1 46.4 L205.9 36.8 L177 67.3 Z"/>
@@ -27,8 +27,9 @@
 <g stroke-linejoin="round" stroke-linecap="round">
 <use href="#mc-sil" fill="#140c08" stroke="#140c08" stroke-width="14.03"/>
 <!-- blade behind the deck: tip pokes out lower-left -->
-<path d="M179.3 75 L36.2 226 L170.6 66.7 Z" fill="#e4e2d8"/>
-<path d="M179.3 75 L36.2 226 L188 83.3 Z" fill="#8f8b7e"/>
+<path d="M179.3 75 L170.6 66.7 L50.4 198 L22.5 240.5 Z" fill="#e4e2d8"/>
+<path d="M179.3 75 L188 83.3 L63.4 210.4 L22.5 240.5 Z" fill="#8f8b7e"/>
+<path d="M50 206 L30 232" stroke="#ffffff" stroke-width="2.81"/>
 <use href="#mc-bladeAll" fill="none" stroke="#140c08" stroke-width="4.68"/>
 <!-- left card: skull -->
 <g transform="rotate(-28 128 236)"><use href="#mc-face"/>

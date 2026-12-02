@@ -1,68 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 177" width="256" height="177">
-<g transform="translate(11.70 -10.31) scale(0.9455)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 182" width="256" height="182">
+<g transform="translate(12.73 -4.77) scale(0.9176)">
 <defs>
-  <path id="tb" d="M28 114 L28 90 L136 88 C160 86 180 70 196 42 C202 32 212 30 220 36 C240 56 248 124 230 166 C226 174 216 176 210 170 C190 146 164 118 136 116 Z"/>
-  <path id="tl" fill-rule="evenodd" d="M80 102 L152 102 C178 102 192 118 192 138 C192 160 178 176 152 176 L80 176 C58 176 44 160 44 139 C44 118 58 102 80 102 Z M84 126 L148 126 C162 126 168 132 168 139 C168 146 162 152 148 152 L84 152 C74 152 68 146 68 139 C68 132 74 126 84 126 Z"/>
-  <path id="tm" d="M4 86 C4 82 8 80 12 82 L32 92 L32 112 L12 122 C8 124 4 122 4 118 Z"/>
-  <path id="tv" d="M86 72 C86 66 90 64 96 64 L140 64 C146 64 150 66 150 72 L150 124 L86 124 Z"/>
-  <g id="tcaps"><ellipse cx="97" cy="48" rx="13" ry="9"/><ellipse cx="118" cy="48" rx="13" ry="9"/><ellipse cx="139" cy="48" rx="13" ry="9"/><rect x="92" y="50" width="10" height="16"/><rect x="113" y="50" width="10" height="16"/><rect x="134" y="50" width="10" height="16"/></g>
-  <g id="tall"><use href="#tl"/><use href="#tb"/><use href="#tm"/><use href="#tv"/><use href="#tcaps"/></g>
-  <clipPath id="tcb"><use href="#tb"/></clipPath>
-  <clipPath id="tcl"><use href="#tl"/></clipPath>
-  <clipPath id="tcv"><use href="#tv"/></clipPath>
+<path id="bl" d="M28 114 C26 104 26 96 28 88 L136 86 C164 84 186 62 200 36 C206 26 216 24 224 30 C246 50 254 128 234 170 C228 180 218 182 210 174 C190 150 164 118 136 116 L28 116 Z"/><path id="lp" d="M82 100 L152 100 C180 100 196 116 196 138 C196 162 180 180 152 180 L82 180 C56 180 40 162 40 140 C40 116 56 100 82 100 Z M86 126 L148 126 C162 126 170 132 170 140 C170 148 162 154 148 154 L86 154 C74 154 66 148 66 140 C66 132 74 126 86 126 Z" fill-rule="evenodd"/><path id="mp" d="M2 84 C2 78 8 76 14 79 L34 92 L34 112 L14 125 C8 128 2 126 2 120 Z"/><path id="cs" d="M84 72 C84 64 90 60 98 60 L138 60 C146 60 152 64 152 72 L154 122 L82 122 Z"/><path id="cp" d="M80 44 C80 34 112 34 112 44 C112 52 80 52 80 44 Z M102 40 C102 30 134 30 134 40 C134 48 102 48 102 40 Z M124 44 C124 34 156 34 156 44 C156 52 124 52 124 44 Z"/><path id="st" d="M91 46 L101 46 L101 62 L91 62 Z M113 42 L123 42 L123 62 L113 62 Z M135 46 L145 46 L145 62 L135 62 Z"/>
+<clipPath id="cbl"><use href="#bl"/></clipPath><clipPath id="clp"><use href="#lp"/></clipPath><clipPath id="ccs"><use href="#cs"/></clipPath>
 </defs>
 <g transform="rotate(-5 128 110)">
-<g fill="#1c1410" stroke="#1c1410" stroke-width="13" stroke-linejoin="round">
-  <use href="#tall"/><use href="#tall" transform="translate(3 3.5)"/>
+<g fill="#000000" stroke="#000000" stroke-width="11" stroke-linejoin="round"><use href="#lp"/><use href="#bl"/><use href="#mp"/><use href="#cs"/><use href="#st"/><use href="#cp"/><g transform="translate(5 6)"><use href="#lp"/><use href="#bl"/><use href="#mp"/><use href="#cs"/><use href="#st"/><use href="#cp"/></g></g>
+<use href="#lp" fill="#d6a23c" fill-rule="evenodd"/>
+<g clip-path="url(#clp)">
+  <path d="M30 160 C46 176 64 176 86 170 L152 170 C172 170 186 160 190 142 L204 142 L204 196 L30 196 Z" fill="#a3762a"/>
+  <path d="M60 140 L176 140 L176 160 L60 160 Z" fill="#a3762a" opacity="0"/>
 </g>
-<!-- lower loop -->
-<use href="#tl" fill="#e0a832"/>
-<g clip-path="url(#tcl)">
-  <path d="M30 96 L200 96 L200 110 L82 110 C64 112 54 122 52 142 L30 142 Z" fill="#f8d56a"/>
-  <path d="M30 162 C44 174 60 174 82 168 L152 168 C172 168 184 158 188 142 L200 142 L200 190 L30 190 Z" fill="#a8701e"/>
-  <path d="M68 139 C68 148 76 152 84 152 L148 152 C158 152 166 148 168 140 L174 140 L174 156 L62 156 Z" fill="#f8d56a"/>
+<use href="#lp" fill="none" stroke="#000000" stroke-width="5"/>
+<use href="#mp" fill="#86a29d"/>
+<path d="M2 108 L34 104 L34 112 L14 125 C8 128 2 126 2 120 Z" fill="#5b7774"/>
+<use href="#mp" fill="none" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+<use href="#bl" fill="#d6a23c"/>
+<g clip-path="url(#cbl)">
+  <path d="M20 106 L136 108 C168 110 196 136 220 168 L246 184 L20 184 Z" fill="#a3762a"/>
+  <ellipse cx="232" cy="102" rx="18" ry="68" fill="#a3762a" transform="rotate(8 232 102)"/>
+  <ellipse cx="238" cy="106" rx="9" ry="42" fill="#000000" transform="rotate(8 238 106)"/>
 </g>
-<use href="#tl" fill="none" stroke="#1c1410" stroke-width="6.5"/>
-<!-- mouthpiece -->
-<use href="#tm" fill="#d8d0c8"/>
-<path d="M4 106 L32 104 L32 112 L12 122 C8 124 4 122 4 118 Z" fill="#9a94a0"/>
-<use href="#tm" fill="none" stroke="#1c1410" stroke-width="6.5" stroke-linejoin="round"/>
-<!-- bell pipe -->
-<use href="#tb" fill="#e0a832"/>
-<g clip-path="url(#tcb)">
-  <path d="M20 80 L136 80 C160 78 178 60 194 28 L212 28 C196 66 170 94 136 98 L20 100 Z" fill="#f8d56a"/>
-  <path d="M20 106 L136 108 C166 110 194 134 218 166 L240 176 L20 176 Z" fill="#a8701e"/>
-  <ellipse cx="230" cy="102" rx="16" ry="62" fill="#c08024" transform="rotate(8 230 102)"/>
-  <ellipse cx="235" cy="106" rx="8" ry="38" fill="#5a340e" transform="rotate(8 235 106)"/>
-  <path d="M221 52 C228 72 230 118 222 148" fill="none" stroke="#f8d56a" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="232" cy="102" rx="18" ry="68" fill="none" stroke="#000000" stroke-width="6" transform="rotate(8 232 102)"/>
+<path d="M40.0 110.7 L44.2 110.9 L48.4 111.2 L52.5 111.6 L56.5 111.9 L60.5 112.2 L64.3 112.4 L68.2 112.6 L71.9 112.8 L75.6 112.9 L79.2 113.1 L82.7 113.2 L86.2 113.3 L89.6 113.3 L93.0 113.4 L96.3 113.4 L99.5 113.4 L102.7 113.4 L105.8 113.3 L108.9 113.2 L111.9 113.1 L114.8 113.0 L117.7 112.9 L120.5 112.7 L123.3 112.5 L126.1 112.3 L128.8 112.0 L131.4 111.7 L134.0 111.8 L134.0 110.2 L131.4 110.2 L128.8 110.0 L126.1 109.7 L123.3 109.5 L120.5 109.3 L117.7 109.1 L114.8 109.0 L111.9 108.8 L108.9 108.7 L105.8 108.6 L102.7 108.5 L99.5 108.5 L96.3 108.4 L93.0 108.4 L89.7 108.4 L86.3 108.4 L82.8 108.4 L79.2 108.4 L75.6 108.4 L72.0 108.5 L68.2 108.5 L64.4 108.6 L60.5 108.7 L56.6 108.9 L52.5 109.0 L48.4 109.2 L44.3 109.4 L40.0 109.3 Z" fill="#000000"/>
+<g fill="#f0e4c4" stroke="#000000" stroke-width="5">
+  <rect x="44" y="82" width="13" height="38" rx="6"/>
+  <rect x="154" y="78" width="13" height="42" rx="6" transform="rotate(-16 160 99)"/>
 </g>
-<use href="#tb" fill="none" stroke="#1c1410" stroke-width="6.5" stroke-linejoin="round"/>
-<ellipse cx="230" cy="102" rx="16" ry="62" fill="none" stroke="#1c1410" stroke-width="6.5" transform="rotate(8 230 102)"/>
-<!-- ferrule rings -->
-<g fill="#f5e6c0" stroke="#1c1410" stroke-width="6">
-  <rect x="42" y="84" width="12" height="36" rx="5"/>
-  <rect x="154" y="80" width="12" height="40" rx="5" transform="rotate(-16 160 100)"/>
-</g>
-<!-- valve casing -->
-<use href="#tv" fill="#e0a832"/>
-<g clip-path="url(#tcv)">
-  <rect x="80" y="58" width="76" height="14" fill="#f8d56a"/>
-  <rect x="86" y="58" width="10" height="70" fill="#f8d56a"/>
-  <rect x="138" y="58" width="14" height="70" fill="#a8701e"/>
-  <rect x="80" y="110" width="76" height="16" fill="#a8701e"/>
-</g>
-<g fill="none" stroke="#1c1410" stroke-width="6"><path d="M107 68 L107 122"/><path d="M129 68 L129 122"/></g>
-<use href="#tv" fill="none" stroke="#1c1410" stroke-width="6.5" stroke-linejoin="round"/>
-<!-- finger buttons (cream pearl) -->
-<use href="#tcaps" fill="#f5e6c0"/>
-<g fill="#d9c193"><path d="M110 48 A13 9 0 0 1 98 57 L98 52 Z"/><path d="M131 48 A13 9 0 0 1 119 57 L119 52 Z"/><path d="M152 48 A13 9 0 0 1 140 57 L140 52 Z"/></g>
-<g fill="#ffffff"><ellipse cx="92" cy="45" rx="4" ry="2.4"/><ellipse cx="113" cy="45" rx="4" ry="2.4"/><ellipse cx="134" cy="45" rx="4" ry="2.4"/></g>
-<use href="#tcaps" fill="none" stroke="#1c1410" stroke-width="6" stroke-linejoin="round"/>
-<!-- glint on the bell -->
-<path d="M170 76 C184 66 194 52 202 38 C206 32 212 36 210 42 C202 60 190 76 178 86 C172 90 166 82 170 76 Z" fill="#ffffff"/>
-<circle cx="160" cy="92" r="4.5" fill="#ffffff"/>
-<path d="M60 93 L82 93" stroke="#fff4c8" stroke-width="4" stroke-linecap="round"/>
-<path d="M96 108 L150 108" stroke="#fff4c8" stroke-width="0"/>
+<use href="#cs" fill="#d6a23c"/>
+<g clip-path="url(#ccs)"><rect x="132" y="56" width="26" height="70" fill="#a3762a"/><rect x="78" y="112" width="80" height="14" fill="#a3762a"/></g>
+<path d="M105.6 66.0 L105.3 67.9 L105.0 69.9 L104.7 71.8 L104.5 73.8 L104.3 75.8 L104.1 77.8 L104.0 79.8 L103.8 81.8 L103.7 83.8 L103.7 85.8 L103.6 87.8 L103.5 89.8 L103.5 91.8 L103.5 93.7 L103.5 95.7 L103.5 97.7 L103.6 99.7 L103.7 101.6 L103.7 103.5 L103.8 105.4 L104.0 107.3 L104.1 109.2 L104.3 111.1 L104.5 112.9 L104.7 114.7 L105.0 116.5 L105.3 118.3 L105.6 120.0 L106.4 120.0 L106.7 118.3 L107.0 116.5 L107.3 114.7 L107.5 112.9 L107.7 111.1 L107.9 109.2 L108.0 107.3 L108.2 105.4 L108.3 103.5 L108.3 101.6 L108.4 99.7 L108.5 97.7 L108.5 95.7 L108.5 93.8 L108.5 91.8 L108.5 89.8 L108.4 87.8 L108.3 85.8 L108.3 83.8 L108.2 81.8 L108.0 79.8 L107.9 77.8 L107.7 75.8 L107.5 73.8 L107.3 71.8 L107.0 69.9 L106.7 67.9 L106.4 66.0 Z" fill="#000000"/>
+<path d="M127.6 66.0 L127.3 67.9 L127.0 69.9 L126.7 71.8 L126.5 73.8 L126.3 75.8 L126.1 77.8 L126.0 79.8 L125.8 81.8 L125.7 83.8 L125.7 85.8 L125.6 87.8 L125.5 89.8 L125.5 91.8 L125.5 93.7 L125.5 95.7 L125.5 97.7 L125.6 99.7 L125.7 101.6 L125.7 103.5 L125.8 105.4 L126.0 107.3 L126.1 109.2 L126.3 111.1 L126.5 112.9 L126.7 114.7 L127.0 116.5 L127.3 118.3 L127.6 120.0 L128.4 120.0 L128.7 118.3 L129.0 116.5 L129.3 114.7 L129.5 112.9 L129.7 111.1 L129.9 109.2 L130.0 107.3 L130.2 105.4 L130.3 103.5 L130.3 101.6 L130.4 99.7 L130.5 97.7 L130.5 95.7 L130.5 93.8 L130.5 91.8 L130.5 89.8 L130.4 87.8 L130.3 85.8 L130.3 83.8 L130.2 81.8 L130.0 79.8 L129.9 77.8 L129.7 75.8 L129.5 73.8 L129.3 71.8 L129.0 69.9 L128.7 67.9 L128.4 66.0 Z" fill="#000000"/>
+<use href="#cs" fill="none" stroke="#000000" stroke-width="5.5" stroke-linejoin="round"/>
+<use href="#st" fill="#cdbb92"/>
+<use href="#cp" fill="#f0e4c4"/>
+<g fill="#cdbb92"><path d="M112 44 C112 48 104 50 96 50 L98 46 Z"/><path d="M134 40 C134 44 126 46 118 46 L120 42 Z"/><path d="M156 44 C156 48 148 50 140 50 L142 46 Z"/></g>
+<use href="#cp" fill="none" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+<path d="M182.7 71.9 L176.7 86.9 A9 28 42 1 1 193.3 70.4 Z" fill="#f0e4c4"/>
+<circle cx="162" cy="94" r="5" fill="#f0e4c4"/>
+<path d="M93.8 90.8 L88.5 93.5 A4 11 90 1 1 97.8 93.8 Z" fill="#f0e4c4"/>
+<path d="M75.8 112.7 L71.5 115.0 A3.5 9 90 1 1 79.1 115.3 Z" fill="#f0e4c4"/>
 </g>
 </g>
 </svg>

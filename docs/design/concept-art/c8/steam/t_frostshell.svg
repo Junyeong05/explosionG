@@ -20,6 +20,11 @@
   <clipPath id="fr-cTank"><use href="#fr-tank"/></clipPath>
   <clipPath id="fr-cCap1"><use href="#fr-cap1"/></clipPath>
   <clipPath id="fr-cCap2"><use href="#fr-cap2"/></clipPath>
+  <filter id="fr-grit" x="0" y="0" width="1" height="1">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.11  0 0 0 0 0.04  0 0 0 -1.8 1.05"/>
+  </filter>
+  <clipPath id="fr-cMetal"><use href="#fr-pl"/><use href="#fr-box"/><use href="#fr-barrel-l" transform="translate(152 132) rotate(-52)"/></clipPath>
   <linearGradient id="fr-liq" x1="0" y1="0" x2="1" y2="0">
     <stop offset="0" stop-color="#e8fdff"/>
     <stop offset="0.35" stop-color="#9ef0ff"/>
@@ -78,6 +83,7 @@
   <ellipse cx="66" cy="-4" rx="3" ry="16" fill="#e8fdff"/>
   <path d="M34 -50 Q40 -62 52 -58 Q60 -66 68 -56 Q74 -50 68 -44 L36 -44 Z" fill="#f2fdff" stroke="#24160d" stroke-width="4" stroke-linejoin="round"/>
 </g>
+<rect x="-40" y="-40" width="336" height="336" filter="url(#fr-grit)" clip-path="url(#fr-cMetal)" opacity="0.45"/>
 <g fill="#c9f7ff" stroke="#24160d" stroke-width="3.5" stroke-linejoin="round">
   <path d="M204 126 L212 124 L208 144 Z"/>
   <path d="M212 120 L222 116 L218 140 Z"/>

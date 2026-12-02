@@ -1,66 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 233 256" width="233" height="256">
-<g transform="translate(-13.63 1.14) scale(1.0463)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 227 256" width="227" height="256">
+<g transform="translate(-12.95 5.93) scale(1.0006)">
 <defs>
-  <!-- truncated pyramid weight: front face, right side face, top face -->
-  <path id="pw" d="M80 92 C80 86 84 82 92 81 L102 76 C130 73 160 73 184 76 C190 77 192 80 193 84 C204 120 216 158 226 192 C228 198 226 202 220 205 L198 216 C196 219 192 220 188 220 L44 220 C38 220 34 216 36 210 C46 172 62 132 76 96 Z"/>
-  <path id="pr" fill-rule="evenodd" d="M132 12 C153 12 168 27 168 46 C168 65 153 80 132 80 C111 80 96 65 96 46 C96 27 111 12 132 12 Z M132 33 C124 33 118 39 118 46 C118 53 124 59 132 59 C140 59 146 53 146 46 C146 39 140 33 132 33 Z"/>
-  <path id="pn" d="M114 68 L150 68 L154 90 C142 95 122 95 110 90 Z"/>
-  <g id="pall"><use href="#pw"/><use href="#pr"/><use href="#pn"/></g>
-  <clipPath id="pcw"><use href="#pw"/></clipPath>
-  <clipPath id="pcr"><use href="#pr"/></clipPath>
+<path id="bd" d="M74 100 C72 92 78 86 90 86 L182 82 C192 82 198 86 198 92 C210 126 220 162 228 194 C230 204 226 210 216 214 L190 224 C186 226 180 226 176 226 L48 226 C38 226 32 220 34 210 C40 170 54 132 74 100 Z"/><path id="rg" d="M140 6 C160 6 172 26 172 50 C172 72 160 90 140 90 C120 90 108 72 108 50 C108 26 120 6 140 6 Z M140 30 C133 30 129 38 129 49 C129 60 133 66 140 66 C147 66 151 60 151 49 C151 38 147 30 140 30 Z" fill-rule="evenodd"/><path id="nk" d="M122 76 L158 76 L162 96 C150 100 132 100 118 96 Z"/>
+<clipPath id="cb"><use href="#bd"/></clipPath><clipPath id="cr"><use href="#rg"/></clipPath>
 </defs>
-<g transform="rotate(6 128 128)">
-<g fill="#1c1410" stroke="#1c1410" stroke-width="13" stroke-linejoin="round">
-  <use href="#pall"/><use href="#pall" transform="translate(3 3.5)"/>
+<g transform="rotate(5 128 128)">
+<g fill="#000000" stroke="#000000" stroke-width="11" stroke-linejoin="round"><use href="#rg"/><use href="#nk"/><use href="#bd"/><g transform="translate(5 6)"><use href="#rg"/><use href="#nk"/><use href="#bd"/></g></g>
+<use href="#rg" fill="#d6a23c" fill-rule="evenodd"/>
+<g clip-path="url(#cr)"><path d="M168 30 C176 56 170 84 146 94 L190 100 L190 20 Z" fill="#a3762a"/><path d="M129 49 C129 62 134 68 142 68 L142 76 C128 76 120 64 120 49 Z" fill="#a3762a"/></g>
+<path d="M122.7 31.1 L122.4 40.1 A6 14 25 1 1 128.4 30.3 Z" fill="#f0e4c4"/>
+<!-- body: flat teal-grey + one shade face -->
+<use href="#bd" fill="#86a29d"/>
+<g clip-path="url(#cb)">
+  <path d="M164 98 C178 94 190 90 196 84 L240 200 L240 240 L188 240 C186 190 176 140 164 98 Z" fill="#5b7774"/>
+  <path d="M60 70 L210 70 L198 90 C188 92 178 96 166 100 L72 100 Z" fill="#f0e4c4"/>
+  <path d="M168 70 L210 70 L198 90 C188 92 178 96 166 100 L168 100 Z" fill="#cdbb92"/>
+  <path d="M20 212 L190 212 L190 240 L20 240 Z" fill="#5b7774"/>
 </g>
-<!-- brass ring -->
-<use href="#pr" fill="#e0a832"/>
-<g clip-path="url(#pcr)">
-  <path d="M84 0 L184 0 L184 34 C172 20 154 14 132 14 C110 14 98 22 90 34 Z" fill="#f8d56a"/>
-  <path d="M168 38 C168 64 152 82 124 86 L184 90 L184 38 Z" fill="#a8701e"/>
-  <path d="M118 46 C118 55 124 60 132 60 L132 68 C118 68 110 58 110 46 Z" fill="#a8701e"/>
-  <path d="M148 34 C145 38 146 42 146 46 L154 46 C154 40 152 36 148 34 Z" fill="#f8d56a"/>
-</g>
-<path d="M104 26 C110 19 118 16 126 16" fill="none" stroke="#fff4c8" stroke-width="5" stroke-linecap="round"/>
-<use href="#pr" fill="none" stroke="#1c1410" stroke-width="6.5"/>
-<!-- body -->
-<use href="#pw" fill="#857e8b"/>
-<g clip-path="url(#pcw)">
-  <!-- top face -->
-  <path d="M60 60 L200 60 L196 86 C186 88 176 92 168 96 L76 96 Z" fill="#e4dbd2"/>
-  <path d="M150 60 L200 60 L196 86 C186 88 176 92 168 96 L150 96 Z" fill="#c9c1bd"/>
-  <!-- right side face: shadow -->
-  <path d="M168 96 C178 92 190 86 196 80 L240 200 L240 240 L204 240 C196 190 182 140 168 96 Z" fill="#4c4752"/>
-  <!-- bounce light on the side face -->
-  <path d="M210 150 L224 194 L216 200 L204 160 Z" fill="#6c6574"/>
-  <!-- front face: lit left strip -->
-  <path d="M60 96 L104 96 C94 136 84 178 78 230 L20 230 Z" fill="#b5adb0"/>
-  <path d="M60 96 L82 96 C72 136 60 178 52 230 L20 230 Z" fill="#d8d0c8"/>
-  <!-- front face bottom ground shade -->
-  <path d="M20 206 L200 206 L200 240 L20 240 Z" fill="#6e6874"/>
-</g>
-<!-- face edges (inner ink) -->
-<g fill="none" stroke="#1c1410" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M80 96 L168 96 C178 92 188 86 194 80"/>
-  <path d="M168 96 C178 136 190 176 198 216"/>
-  <path d="M40 206 L200 206"/>
-</g>
+<path d="M80.0 100.5 L83.2 100.8 L86.5 101.2 L89.7 101.5 L92.9 101.7 L96.1 102.0 L99.3 102.1 L102.5 102.3 L105.7 102.4 L108.8 102.5 L112.0 102.6 L115.2 102.6 L118.3 102.6 L121.4 102.6 L124.5 102.6 L127.6 102.6 L130.7 102.5 L133.8 102.4 L136.8 102.3 L139.8 102.2 L142.8 102.0 L145.8 101.9 L148.8 101.6 L151.7 101.4 L154.6 101.1 L157.5 100.8 L160.4 100.4 L163.2 99.9 L166.0 99.5 L166.0 98.5 L163.2 98.1 L160.4 97.6 L157.5 97.2 L154.6 96.9 L151.7 96.6 L148.8 96.4 L145.8 96.2 L142.8 96.0 L139.8 95.9 L136.8 95.8 L133.7 95.7 L130.7 95.6 L127.6 95.6 L124.5 95.6 L121.4 95.7 L118.2 95.7 L115.1 95.8 L111.9 96.0 L108.7 96.1 L105.6 96.3 L102.4 96.6 L99.2 96.8 L96.0 97.2 L92.8 97.5 L89.6 97.9 L86.4 98.4 L83.2 99.0 L80.0 99.5 Z" fill="#000000"/>
+<path d="M165.4 100.1 L166.0 104.5 L166.6 109.0 L167.2 113.4 L167.9 117.7 L168.7 122.1 L169.5 126.5 L170.3 130.8 L171.1 135.1 L172.0 139.5 L172.9 143.8 L173.8 148.1 L174.7 152.5 L175.6 156.8 L176.6 161.1 L177.6 165.4 L178.5 169.8 L179.5 174.1 L180.5 178.4 L181.6 182.8 L182.6 187.1 L183.6 191.4 L184.7 195.8 L185.7 200.2 L186.8 204.5 L187.9 208.9 L189.1 213.3 L190.3 217.7 L191.4 222.1 L192.6 221.9 L192.4 217.3 L192.3 212.8 L192.0 208.2 L191.6 203.7 L191.1 199.2 L190.6 194.7 L190.0 190.2 L189.4 185.8 L188.7 181.3 L187.9 176.9 L187.1 172.5 L186.2 168.1 L185.3 163.7 L184.4 159.4 L183.4 155.0 L182.4 150.7 L181.3 146.4 L180.2 142.1 L179.0 137.8 L177.8 133.5 L176.6 129.3 L175.3 125.0 L174.0 120.8 L172.6 116.6 L171.2 112.4 L169.7 108.2 L168.1 104.0 L166.6 99.9 Z" fill="#000000"/>
+<path d="M40.0 212.4 L45.3 212.9 L50.7 213.4 L56.0 213.8 L61.4 214.2 L66.8 214.5 L72.1 214.8 L77.5 215.0 L82.8 215.2 L88.2 215.4 L93.6 215.5 L98.9 215.6 L104.3 215.7 L109.6 215.7 L115.0 215.8 L120.4 215.7 L125.7 215.7 L131.1 215.6 L136.4 215.5 L141.8 215.4 L147.2 215.2 L152.5 215.0 L157.9 214.8 L163.2 214.5 L168.6 214.2 L174.0 213.8 L179.3 213.4 L184.7 212.9 L190.0 212.4 L190.0 211.6 L184.6 211.3 L179.3 211.0 L173.9 210.7 L168.5 210.5 L163.2 210.4 L157.8 210.2 L152.5 210.1 L147.1 210.0 L141.8 209.9 L136.4 209.9 L131.1 209.8 L125.7 209.8 L120.4 209.8 L115.0 209.8 L109.6 209.8 L104.3 209.8 L98.9 209.8 L93.6 209.9 L88.2 209.9 L82.9 210.0 L77.5 210.1 L72.2 210.2 L66.8 210.4 L61.5 210.5 L56.1 210.7 L50.7 211.0 L45.4 211.3 L40.0 211.6 Z" fill="#000000"/>
 <!-- neck -->
-<use href="#pn" fill="#857e8b"/>
-<path d="M138 68 L150 68 L154 90 C148 92 142 93 138 93 Z" fill="#4c4752"/>
-<path d="M114 68 L122 68 L120 92 L110 90 Z" fill="#d8d0c8"/>
-<use href="#pn" fill="none" stroke="#1c1410" stroke-width="6.5" stroke-linejoin="round"/>
-<!-- blank cast plate -->
-<path d="M96 124 C96 119 100 116 105 116 L141 116 C146 116 150 119 151 124 L155 166 C155 171 151 174 146 174 L102 174 C97 174 93 171 93 166 Z" fill="#f5e6c0" stroke="#1c1410" stroke-width="6.5" stroke-linejoin="round"/>
-<path d="M144 120 L149 166 C149 169 147 170 144 170 L104 170 L143 164 Z" fill="#d9c193"/>
-<g fill="#1c1410"><circle cx="105" cy="126" r="3.6"/><circle cx="140" cy="126" r="3.6"/><circle cx="104" cy="163" r="3.6"/><circle cx="143" cy="163" r="3.6"/></g>
-<path d="M110 138 L137 138 L138 150 L109 150 Z" fill="#d9c193"/>
-<!-- glint -->
-<path d="M66 132 C70 118 76 108 82 108 C88 110 86 120 82 132 C76 150 70 168 62 180 C56 184 52 178 54 168 C56 156 60 144 66 132 Z" fill="#ffffff"/>
-<circle cx="50" cy="196" r="5" fill="#ffffff"/>
-<path d="M96 86 C110 82 140 81 168 82" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
-<!-- rivets on the side -->
-<g fill="#1c1410"><circle cx="186" cy="126" r="3.6"/><circle cx="198" cy="170" r="3.6"/></g>
+<use href="#nk" fill="#86a29d"/>
+<path d="M146 76 L158 76 L162 96 C156 98 150 99 146 99 Z" fill="#5b7774"/>
+<use href="#nk" fill="none" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+<!-- cast plate -->
+<path d="M96 126 C96 120 100 117 106 117 L144 117 C150 117 154 120 155 126 L159 170 C159 176 155 180 149 180 L104 180 C98 180 94 176 94 170 Z" fill="#f0e4c4" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<path d="M146 122 L152 170 C152 174 150 175 147 175 L106 175 L146 168 Z" fill="#cdbb92"/>
+<g fill="#000000"><circle cx="106" cy="128" r="4"/><circle cx="143" cy="128" r="4"/><circle cx="105" cy="168" r="4"/><circle cx="147" cy="168" r="4"/></g>
+<path d="M112 142 L140 142 L141 156 L111 156 Z" fill="#cdbb92"/>
+<!-- pie-cut glint -->
+<path d="M74.2 152.1 L76.2 174.3 A14 38 18 1 1 87.9 144.8 Z" fill="#f0e4c4"/>
+<circle cx="58" cy="198" r="5.5" fill="#f0e4c4"/>
+<g fill="#000000"><circle cx="186" cy="132" r="3.8"/><circle cx="200" cy="180" r="3.8"/></g>
 </g>
 </g>
 </svg>

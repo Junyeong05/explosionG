@@ -6,15 +6,21 @@
 <path d="M10 136 L84 136" fill="none" stroke="#f5f0e2" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M10 124 L10 148" fill="none" stroke="#f5f0e2" stroke-width="10" stroke-linecap="butt" stroke-linejoin="round" />
 <path d="M104 34 L176 190 L204 172 L136 22 Z" fill="#b3a88d" />
-<path d="M104 34 L32 190 L176 190 Z" fill="#d8cfb8" />
-<path d="M104 34 L32 190 L104 190 Z" fill="#f5f0e2" />
-<path d="M70 128 L150 122 L150 150 L66 144 Z" fill="#ffffff" opacity="0.65"/>
+<path d="M104 34 L32 190 L176 190 Z" fill="#f5f0e2" />
+<path d="M32 190 L176 190 L168 174 L40 174 Z" fill="#d8cfb8" />
+<path d="M76 126 L150 124 L150 148 L72 146 Z" fill="#fff6c8" />
 <path d="M150 120 L184 86 L232 86" fill="none" stroke="#ee4a3d" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M150 136 L232 136" fill="none" stroke="#f7c331" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M150 152 L184 186 L232 186" fill="none" stroke="#3a78e8" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M240 70 L240 102" fill="none" stroke="#ee4a3d" stroke-width="12" stroke-linecap="butt" stroke-linejoin="round" />
+<path d="M196 80 L226 80" fill="none" stroke="#ff9a8e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M240 120 L240 152" fill="none" stroke="#f7c331" stroke-width="12" stroke-linecap="butt" stroke-linejoin="round" />
+<path d="M196 130 L226 130" fill="none" stroke="#ffe08a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M240 170 L240 202" fill="none" stroke="#3a78e8" stroke-width="12" stroke-linecap="butt" stroke-linejoin="round" />
+<path d="M196 180 L226 180" fill="none" stroke="#8fb4f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M20 130 L70 130" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="100" y="186" width="76" height="6" rx="0" fill="#b3a88d" />
+<path d="M150 44 L160 40 L194 112 L186 118 Z" fill="#c9bea3" />
 <circle cx="152" cy="136" r="15" fill="#f5f0e2" />
 <circle cx="152" cy="136" r="7" fill="#fff" />
 <path d="M100 54 L108 54 L84 104 L76 104 Z" fill="#ffffff" />

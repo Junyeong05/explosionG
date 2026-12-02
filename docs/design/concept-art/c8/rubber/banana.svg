@@ -1,64 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<g transform="translate(0.88 11.90) scale(0.9382)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 253" width="256" height="253">
+<g transform="translate(3.55 12.61) scale(0.9185)">
 <defs>
-  <ellipse id="bb" cx="110" cy="154" rx="96" ry="88"/>
-  <path id="bc" d="M146 70 L178 42 C184 37 192 38 197 44 L212 62 C216 68 215 76 209 80 L178 104 Z"/>
-  <path id="bf" d="M196 48 C202 30 214 22 226 26 C238 30 236 46 224 46 C216 46 216 34 226 30" fill="none"/>
-  <path id="bs" d="M224 2 L232 18 L250 12 L240 28 L254 40 L236 40 L234 58 L224 44 L208 52 L214 36 L200 26 L218 24 Z"/>
-  <g id="ball"><use href="#bb"/><use href="#bc"/><use href="#bs"/></g>
-  <clipPath id="bcb"><use href="#bb"/></clipPath>
-  <clipPath id="bcc"><use href="#bc"/></clipPath>
+<ellipse id="bb" cx="110" cy="156" rx="100" ry="86"/>
+<path id="bc" d="M144 74 L176 44 C182 38 192 38 198 44 L216 62 C222 68 222 78 216 84 L184 112 Z"/>
+<path id="bs" d="M226 0 L234 18 L254 12 L244 30 L256 44 L236 44 L234 64 L222 48 L204 56 L210 38 L196 26 L216 24 Z"/>
+<path id="bf" d="M196 50 C200 30 214 20 228 24 C242 28 240 46 226 46 C216 46 216 34 226 30" fill="none"/>
+<clipPath id="cb"><use href="#bb"/></clipPath><clipPath id="cc"><use href="#bc"/></clipPath>
 </defs>
-<g fill="#1c1410" stroke="#1c1410" stroke-width="13" stroke-linejoin="round">
-  <use href="#ball"/><use href="#ball" transform="translate(3 3.5)"/>
+<g fill="#000000" stroke="#000000" stroke-width="11" stroke-linejoin="round"><use href="#bb"/><use href="#bc"/><use href="#bs"/><g transform="translate(5 6)"><use href="#bb"/><use href="#bc"/><use href="#bs"/></g></g>
+<use href="#bf" stroke="#000000" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#bf" stroke="#f0e4c4" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M200 54 C206 42 210 38 214 34" stroke="#cdbb92" stroke-width="6" fill="none" stroke-linecap="round"/>
+<g stroke="#000000" stroke-width="3.5" stroke-linecap="round"><path d="M193 54 L204 50"/><path d="M198 38 L208 38"/><path d="M210 25 L215 34"/><path d="M226 20 L226 30"/><path d="M239 33 L230 37"/></g>
+<use href="#bc" fill="#d6a23c"/>
+<g clip-path="url(#cc)"><path d="M178 116 L226 76 L236 92 L188 124 Z" fill="#a3762a"/><path d="M168 58 L196 90 L206 82 L176 50 Z" fill="#a3762a"/></g>
+<path d="M165.1 58.7 L165.9 59.8 L166.8 60.9 L167.5 62.2 L168.2 63.5 L168.9 64.7 L169.7 65.9 L170.5 67.1 L171.4 68.3 L172.2 69.5 L173.1 70.7 L174.1 71.8 L175.0 73.0 L176.0 74.1 L177.0 75.3 L178.1 76.4 L179.1 77.5 L180.2 78.6 L181.3 79.7 L182.4 80.8 L183.5 81.9 L184.7 83.0 L185.9 84.0 L187.1 85.1 L188.3 86.2 L189.6 87.2 L190.9 88.2 L192.0 89.5 L193.1 90.8 L194.9 89.2 L193.8 87.9 L192.8 86.7 L192.0 85.2 L191.1 83.8 L190.2 82.4 L189.3 81.0 L188.4 79.7 L187.4 78.4 L186.4 77.2 L185.5 75.9 L184.5 74.7 L183.5 73.5 L182.5 72.4 L181.5 71.2 L180.5 70.1 L179.4 69.0 L178.4 68.0 L177.3 66.9 L176.3 65.9 L175.2 64.9 L174.2 63.9 L173.1 63.0 L172.0 62.0 L170.9 61.1 L169.8 60.2 L168.7 59.4 L167.8 58.3 L166.9 57.3 Z" fill="#000000"/>
+<path d="M166.7 61.6 L173.1 63.8 A4 13 -48 1 1 165.2 56.2 Z" fill="#f0e4c4"/>
+<use href="#bs" fill="#b4442f"/>
+<path d="M227 14 L232 26 L245 22 L238 32 L247 41 L234 41 L232 52 L225 43 L214 48 L218 37 L209 30 L222 28 Z" fill="#d6a23c"/>
+<circle cx="228" cy="34" r="5.5" fill="#f0e4c4"/>
+<use href="#bb" fill="#4a6466"/>
+<g clip-path="url(#cb)">
+  <path d="M210 132 C214 206 166 246 106 246 L230 252 Z" fill="#364c4e"/>
+  <path d="M210 150 C204 206 162 238 104 242 C150 232 184 206 194 150 Z" fill="#364c4e"/>
 </g>
-<use href="#bf" stroke="#1c1410" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
-<!-- fuse rope -->
-<use href="#bf" stroke="#d9c193" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M198 42 C204 30 212 25 222 26" fill="none" stroke="#f5e6c0" stroke-width="6" stroke-linecap="round"/>
-<g stroke="#1c1410" stroke-width="3.5" stroke-linecap="round"><path d="M195 52 L205 48"/><path d="M200 36 L209 36"/><path d="M211 24 L215 32"/><path d="M225 21 L225 30"/><path d="M236 32 L229 36"/></g>
-<!-- brass cap -->
-<use href="#bc" fill="#e0a832"/>
-<g clip-path="url(#bcc)">
-  <path d="M136 68 L180 30 L192 42 L152 80 Z" fill="#f8d56a"/>
-  <path d="M174 110 L222 70 L230 84 L184 118 Z" fill="#a8701e"/>
-</g>
-<use href="#bc" fill="none" stroke="#1c1410" stroke-width="6.5" stroke-linejoin="round"/>
-<path d="M164 58 L190 88" stroke="#1c1410" stroke-width="6" stroke-linecap="round"/>
-<!-- spark -->
-<use href="#bs" fill="#f08a2a"/>
-<path d="M225 14 L230 24 L242 21 L235 31 L244 38 L232 38 L230 48 L224 40 L214 44 L218 34 L210 28 L222 27 Z" fill="#ffe27a"/>
-<circle cx="226" cy="32" r="5" fill="#ffffff"/>
-<!-- body -->
-<use href="#bb" fill="#3e5488"/>
-<g clip-path="url(#bcb)">
-  <path d="M8 164 C8 100 54 62 114 62 C74 78 44 114 40 164 C38 200 52 226 72 246 L8 246 Z" fill="#7896cc"/>
-  <path d="M8 164 C8 120 30 88 62 74 C40 96 26 124 24 160 C22 190 30 214 44 232 L8 232 Z" fill="#a9c0e4"/>
-  <path d="M206 132 C210 200 166 240 110 244 L220 248 Z" fill="#2b3d68"/>
-  <path d="M206 154 C200 204 160 236 110 240 C150 230 182 204 192 154 Z" fill="#2b3d68"/>
-  <!-- bounce light -->
-  <path d="M196 168 C190 200 166 224 134 234 L132 228 C162 218 182 196 188 168 Z" fill="#5d78ad"/>
-</g>
-<!-- glowing fissures -->
+<!-- splitting fissures: black ink with mustard glow -->
 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <g stroke="#1c1410" stroke-width="13">
-    <path d="M156 88 L142 114 L158 134 L134 162 L150 190 L124 218 L130 242"/>
-    <path d="M142 114 L108 122 L92 104 L66 110"/>
-    <path d="M134 162 L100 170 L84 196 L56 202"/>
+  <g stroke="#000000" stroke-width="14">
+    <path d="M156 92 L140 120 L158 140 L132 168 L148 196 L122 226 L128 246"/>
+    <path d="M140 120 L104 128 L88 108 L60 114"/>
+    <path d="M132 168 L96 176 L80 204 L50 210"/>
   </g>
-  <g stroke="#f08a2a" stroke-width="7">
-    <path d="M156 88 L142 114 L158 134 L134 162 L150 190 L124 218 L130 242"/>
-    <path d="M142 114 L108 122 L92 104 L66 110"/>
-    <path d="M134 162 L100 170 L84 196 L56 202"/>
+  <g stroke="#d6a23c" stroke-width="6.5">
+    <path d="M156 92 L140 120 L158 140 L132 168 L148 196 L122 226 L128 246"/>
+    <path d="M140 120 L104 128 L88 108 L60 114"/>
+    <path d="M132 168 L96 176 L80 204 L50 210"/>
   </g>
-  <g stroke="#ffe27a" stroke-width="3">
-    <path d="M154 92 L142 114 L156 134 L134 162 L148 190 L126 216"/>
-    <path d="M140 115 L108 122 L92 106"/>
-    <path d="M132 163 L100 170 L86 194"/>
+  <g stroke="#f0e4c4" stroke-width="2.5">
+    <path d="M152 98 L140 120 L156 140 L132 168 L146 196 L124 222"/>
+    <path d="M138 121 L104 128 L90 110"/>
+    <path d="M130 169 L96 176 L82 200"/>
   </g>
 </g>
-<!-- glint -->
-<path d="M71.1 118.3 L64.9 137.8 A15 31 38 1 1 83.4 121.1 Z" fill="#ffffff"/>
-<circle cx="44" cy="156" r="7" fill="#ffffff"/>
+<path d="M65.6 115.5 L60.6 138.1 A18 36 40 1 1 82.3 117.6 Z" fill="#f0e4c4"/>
+<circle cx="40" cy="160" r="8" fill="#f0e4c4"/>
 </g>
 </svg>

@@ -1,60 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 159" width="256" height="159">
-<g transform="translate(2.88 -47.58) scale(0.8719)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 158" width="256" height="158">
+<g transform="translate(3.86 -45.99) scale(0.8488)">
 <defs>
-  <path id="fh" d="M-8 -13 L26 -13 C40 -18 68 -22 86 -20 C100 -18 106 -9 106 0 C106 9 100 18 86 20 C68 22 40 18 26 13 L-8 13 Z"/>
-  <path id="fp" d="M12 138 C12 104 50 78 96 78 C142 78 180 104 180 138 C180 148 177 158 172 164 C164 194 134 218 96 218 C58 218 28 194 20 164 C15 158 12 148 12 138 Z"/>
-  <g id="fall"><use href="#fp"/><use href="#fh" transform="translate(176 130) rotate(-28)"/></g>
-  <clipPath id="fcp"><use href="#fp"/></clipPath>
-  <clipPath id="fci"><ellipse cx="96" cy="140" rx="70" ry="48"/></clipPath>
-  <clipPath id="fch"><use href="#fh" transform="translate(176 130) rotate(-28)"/></clipPath>
+<path id="hd" d="M-8 -14 L26 -14 C40 -20 66 -26 86 -24 C102 -22 110 -12 110 0 C110 12 102 22 86 24 C66 26 40 20 26 14 L-8 14 Z" transform="translate(176 130) rotate(-26)"/><path id="pn" d="M10 140 C10 104 50 78 96 78 C142 78 182 104 182 140 C182 150 179 160 174 166 C166 196 134 220 96 220 C58 220 26 196 18 166 C13 160 10 150 10 140 Z"/>
+<clipPath id="ch"><use href="#hd"/></clipPath><clipPath id="cp"><use href="#pn"/></clipPath><clipPath id="ci"><ellipse cx="96" cy="140" rx="70" ry="48"/></clipPath>
 </defs>
-<g fill="#1c1410" stroke="#1c1410" stroke-width="13" stroke-linejoin="round">
-  <use href="#fall"/><use href="#fall" transform="translate(3 3.5)"/>
+<g fill="#000000" stroke="#000000" stroke-width="11" stroke-linejoin="round"><use href="#pn"/><use href="#hd"/><g transform="translate(5 6)"><use href="#pn"/><use href="#hd"/></g></g>
+<use href="#hd" fill="#b4442f"/>
+<g clip-path="url(#ch)"><g transform="translate(176 130) rotate(-26)">
+  <path d="M26 8 C52 7 82 7 116 8 L116 30 L26 30 Z" fill="#843022"/>
+  <rect x="-12" y="-30" width="38" height="60" fill="#d6a23c"/>
+  <rect x="-12" y="7" width="38" height="23" fill="#a3762a"/>
+</g></g>
+<g transform="translate(176 130) rotate(-26)">
+  <path d="M24.5 -14.0 L24.5 -13.0 L24.5 -12.1 L24.5 -11.1 L24.2 -10.1 L23.9 -9.1 L23.7 -8.1 L23.6 -7.1 L23.4 -6.1 L23.3 -5.1 L23.2 -4.1 L23.1 -3.1 L23.0 -2.0 L23.0 -1.0 L23.0 0.0 L23.0 1.0 L23.0 2.0 L23.1 3.1 L23.2 4.1 L23.3 5.1 L23.4 6.1 L23.6 7.1 L23.7 8.1 L23.9 9.1 L24.2 10.1 L24.5 11.1 L24.5 12.1 L24.5 13.0 L24.5 14.0 L27.5 14.0 L27.5 13.0 L27.5 12.1 L27.5 11.1 L27.8 10.1 L28.1 9.1 L28.3 8.1 L28.4 7.1 L28.6 6.1 L28.7 5.1 L28.8 4.1 L28.9 3.1 L29.0 2.0 L29.0 1.0 L29.0 0.0 L29.0 -1.0 L29.0 -2.0 L28.9 -3.1 L28.8 -4.1 L28.7 -5.1 L28.6 -6.1 L28.4 -7.1 L28.3 -8.1 L28.1 -9.1 L27.8 -10.1 L27.5 -11.1 L27.5 -12.1 L27.5 -13.0 L27.5 -14.0 Z" fill="#000000"/>
+  <circle cx="90" cy="0" r="7.5" fill="#000000"/>
+  <path d="M57.7 -9.2 L50.0 -6.5 A4 16 90 1 1 63.5 -6.2 Z" fill="#f0e4c4"/>
 </g>
-<!-- handle: red lacquered wood, brass ferrule -->
-<g clip-path="url(#fch)">
-  <g transform="translate(176 130) rotate(-28)">
-    <rect x="-12" y="-26" width="124" height="52" fill="#c8412f"/>
-    <path d="M26 -26 L112 -26 L112 -9 C82 -11 52 -11 26 -6 Z" fill="#e8674c"/>
-    <path d="M26 9 C52 8 82 8 112 9 L112 26 L26 26 Z" fill="#8e2a22"/>
-    <path d="M90 12 C98 10 102 6 103 2 L106 2 L106 14 Z" fill="#c8412f"/>
-    <rect x="-12" y="-26" width="38" height="52" fill="#e0a832"/>
-    <rect x="-12" y="-26" width="38" height="15" fill="#f8d56a"/>
-    <rect x="-12" y="8" width="38" height="18" fill="#a8701e"/>
-  </g>
-</g>
-<g transform="translate(176 130) rotate(-28)">
-  <path d="M44 -13 C58 -15 72 -15 84 -13" stroke="#ffd9c8" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M26 -13 L26 13" stroke="#1c1410" stroke-width="6.5"/>
-  <circle cx="88" cy="0" r="7" fill="#1c1410"/>
-  <circle cx="12" cy="0" r="3.5" fill="#1c1410"/>
-</g>
-<!-- outer wall -->
-<use href="#fp" fill="#857e8b"/>
-<g clip-path="url(#fcp)">
-  <path d="M0 140 C14 186 50 214 96 220 L96 230 L0 230 Z" fill="#b5adb0"/>
-  <path d="M120 222 C150 214 176 190 186 150 L192 230 L120 230 Z" fill="#5c5662"/>
-  <path d="M150 204 C164 194 172 182 176 168 L182 168 C178 186 168 200 154 210 Z" fill="#857e8b"/>
-</g>
-<!-- rim top -->
-<ellipse cx="96" cy="138" rx="84" ry="60" fill="#d8d0c8"/>
-<path d="M180 138 C180 172 142 198 96 198 C60 198 30 182 16 158 C40 176 66 186 96 186 C138 186 172 164 176 132 Z" fill="#a69ea3"/>
-<!-- inside: dark cast iron -->
-<ellipse cx="96" cy="140" rx="70" ry="48" fill="#2c313c"/>
-<g clip-path="url(#fci)">
-  <ellipse cx="96" cy="150" rx="66" ry="40" fill="#414958"/>
-  <path d="M34 150 C34 128 60 112 96 110 C76 118 62 134 60 154 C58 168 64 180 72 190 L24 190 Z" fill="#59647a"/>
-  <path d="M162 146 C156 172 130 190 96 192 L170 196 Z" fill="#363c49"/>
-</g>
-<ellipse cx="96" cy="140" rx="70" ry="48" fill="none" stroke="#1c1410" stroke-width="6.5"/>
-<!-- glint -->
-<path d="M52 134 C60 120 76 112 92 112 C98 112 98 118 92 120 C80 124 70 132 64 142 C60 150 52 150 52 142 C52 139 51 137 52 134 Z" fill="#ffffff"/>
-<circle cx="52" cy="160" r="5" fill="#ffffff"/>
-<!-- rim light -->
-<path d="M22 124 C34 96 62 84 96 84" fill="none" stroke="#fbf6ee" stroke-width="5" stroke-linecap="round"/>
-<path d="M116 85 C134 87 148 92 160 100" fill="none" stroke="#fbf6ee" stroke-width="4" stroke-linecap="round"/>
-<!-- rivets at the handle -->
-<g fill="#1c1410"><circle cx="170" cy="112" r="4.5"/><circle cx="178" cy="130" r="4.5"/></g>
-<g fill="#ffffff"><circle cx="169" cy="110.6" r="1.5"/><circle cx="177" cy="128.6" r="1.5"/></g>
+<use href="#pn" fill="#86a29d"/>
+<g clip-path="url(#cp)"><path d="M120 224 C152 216 178 192 188 150 L196 232 L120 232 Z" fill="#5b7774"/><path d="M0 160 C20 196 56 214 96 216 C136 214 168 196 186 160 L186 232 L0 232 Z" fill="#5b7774"/></g>
+<ellipse cx="96" cy="138" rx="84" ry="60" fill="#b9ccc6"/>
+<path d="M180 138 C180 172 142 198 96 198 C60 198 30 182 16 158 C40 176 66 186 96 186 C138 186 172 164 176 132 Z" fill="#86a29d"/>
+<path d="M13.6 150.2 L15.1 154.3 L16.7 158.4 L18.6 162.3 L20.8 166.0 L23.1 169.6 L25.7 172.9 L28.4 176.1 L31.3 179.2 L34.3 182.1 L37.5 184.8 L40.9 187.3 L44.3 189.6 L47.9 191.8 L51.6 193.8 L55.4 195.6 L59.3 197.3 L63.3 198.7 L67.4 200.0 L71.5 201.1 L75.7 202.1 L79.9 202.9 L84.1 203.5 L88.4 203.9 L92.7 204.2 L97.1 204.3 L101.4 204.2 L105.7 203.8 L110.0 203.4 L110.0 202.6 L105.7 202.2 L101.5 201.7 L97.3 201.2 L93.1 200.6 L89.0 199.8 L84.9 199.0 L80.9 198.1 L76.9 197.1 L73.0 195.9 L69.1 194.7 L65.3 193.3 L61.6 191.8 L57.9 190.2 L54.4 188.4 L50.9 186.6 L47.5 184.6 L44.2 182.5 L40.9 180.3 L37.8 177.9 L34.8 175.4 L31.9 172.8 L29.1 170.0 L26.3 167.0 L23.7 163.9 L21.2 160.6 L18.9 157.2 L16.5 153.6 L14.4 149.8 Z" fill="#000000"/>
+<ellipse cx="96" cy="140" rx="70" ry="48" fill="#4a6466"/>
+<g clip-path="url(#ci)"><path d="M168 142 C162 172 134 190 96 192 L176 200 Z" fill="#364c4e"/><path d="M26 120 C30 104 60 92 96 92 C140 92 166 106 170 124 C160 110 132 102 96 102 C62 102 36 110 26 120 Z" fill="#364c4e"/></g>
+<ellipse cx="96" cy="140" rx="70" ry="48" fill="none" stroke="#000000" stroke-width="6"/>
+<path d="M64.2 138.6 L53.4 152.8 A12 30 62 1 1 76.3 142.6 Z" fill="#f0e4c4"/>
+<circle cx="52" cy="166" r="6" fill="#f0e4c4"/>
+<path d="M40.9 103.4 L49.7 106.5 A5 18 -50 1 1 38.3 96.4 Z" fill="#f0e4c4"/>
+<g fill="#000000"><circle cx="170" cy="112" r="4.6"/><circle cx="178" cy="130" r="4.6"/></g>
 </g>
 </svg>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16.5 31.6 244 181.2" width="244" height="181"><g transform="scale(0.8261)">
+<defs>
+  <path id="fs-back" d="M18 136 L28 100 L56 84 L80 98 L108 76 L140 90 L170 74 L202 88 L232 100 L244 136 Z"/>
+  <ellipse id="fs-pool" cx="130" cy="138" rx="104" ry="34"/>
+  <path id="fs-front" d="M8 142 C40 168 220 168 250 142 L246 184 L232 214 L196 226 L160 220 L128 232 L92 222 L56 228 L24 210 L10 184 Z"/>
+  <circle id="fs-b1" cx="104" cy="104" r="38"/>
+  <circle id="fs-b2" cx="168" cy="118" r="22"/>
+  <circle id="fs-b3" cx="200" cy="84" r="12"/>
+  <g id="fs-sil"><use href="#fs-back"/><use href="#fs-pool"/><use href="#fs-front"/><use href="#fs-b1"/><use href="#fs-b2"/><use href="#fs-b3"/></g>
+  <clipPath id="fs-cBack"><use href="#fs-back"/></clipPath>
+  <clipPath id="fs-cPool"><use href="#fs-pool"/></clipPath>
+  <clipPath id="fs-cFront"><use href="#fs-front"/></clipPath>
+  <clipPath id="fs-cB1"><use href="#fs-b1"/></clipPath>
+  <clipPath id="fs-cB2"><use href="#fs-b2"/></clipPath>
+  <filter id="fs-ink" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="11" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs>
+<g filter="url(#fs-ink)">
+<use href="#fs-sil" fill="#5e5a4c" stroke="#5e5a4c" stroke-width="26" stroke-linejoin="round"/>
+<use href="#fs-sil" fill="#e6d9b4" stroke="#e6d9b4" stroke-width="22" stroke-linejoin="round" transform="translate(-5 -5)"/>
+<use href="#fs-sil" fill="#120e10" stroke="#120e10" stroke-width="14" stroke-linejoin="round"/>
+
+<!-- back rocks -->
+<use href="#fs-back" fill="#7d776c"/>
+<g clip-path="url(#fs-cBack)">
+  <path d="M18 140 L28 100 L56 84 L66 100 L44 112 L40 140 Z" fill="#b9b09c"/>
+  <path d="M108 76 L126 84 L112 104 L96 92 Z" fill="#b9b09c"/>
+  <path d="M170 74 L186 82 L172 100 L160 90 Z" fill="#b9b09c"/>
+  <path d="M80 98 L96 92 L90 140 L70 140 Z" fill="#120e10"/>
+  <path d="M140 90 L160 90 L150 140 L128 140 Z" fill="#120e10"/>
+  <path d="M202 88 L232 100 L244 136 L196 140 L210 116 Z" fill="#120e10"/>
+</g>
+<use href="#fs-back" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
+
+<!-- sludge -->
+<use href="#fs-pool" fill="#7f9a2c"/>
+<g clip-path="url(#fs-cPool)">
+  <path d="M20 120 L140 110 C100 124 70 140 40 160 L20 160 Z" fill="#b8d44a"/>
+  <path d="M160 160 C200 156 224 148 240 130 L240 180 L150 180 Z" fill="#4c5e1a"/>
+  <ellipse cx="60" cy="150" rx="12" ry="4" fill="none" stroke="#120e10" stroke-width="3.5"/>
+  <ellipse cx="214" cy="140" rx="9" ry="3" fill="none" stroke="#120e10" stroke-width="3.5"/>
+</g>
+
+<!-- bubbles: glowing domes, black lower-right, cream glint -->
+<use href="#fs-b1" fill="#93ad34"/>
+<g clip-path="url(#fs-cB1)">
+  <path d="M60 60 L120 60 C96 72 80 90 76 120 L60 120 Z" fill="#d0e46e"/>
+  <path d="M142 100 C138 126 122 140 96 142 L150 150 L150 90 Z" fill="#4c5e1a"/>
+  <path d="M136 108 L116 112 L136 116 Z" fill="#120e10"/>
+</g>
+<use href="#fs-b1" fill="none" stroke="#120e10" stroke-width="6"/>
+<path d="M82 86 C86 78 94 72 102 70" stroke="#f3f8c4" stroke-width="6" fill="none" stroke-linecap="round"/>
+<use href="#fs-b2" fill="#93ad34"/>
+<g clip-path="url(#fs-cB2)"><path d="M178 104 C186 116 186 130 176 140 L196 140 L196 100 Z" fill="#4c5e1a"/></g>
+<use href="#fs-b2" fill="none" stroke="#120e10" stroke-width="6"/>
+<path d="M156 112 C158 106 162 102 168 101" stroke="#f3f8c4" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+<use href="#fs-b3" fill="#b8d44a" stroke="#120e10" stroke-width="5"/>
+
+<!-- front rocks: lit tops, heavy black faces -->
+<use href="#fs-front" fill="#7d776c"/>
+<g clip-path="url(#fs-cFront)">
+  <path d="M0 140 C40 168 220 168 260 140 L260 176 C210 186 60 186 0 176 Z" fill="#b9b09c"/>
+  <path d="M60 176 L78 170 L76 240 L50 240 Z" fill="#120e10"/>
+  <path d="M120 176 L142 172 L134 240 L112 240 Z" fill="#120e10"/>
+  <path d="M174 172 L260 168 L260 240 L160 240 L176 212 L148 204 L178 196 Z" fill="#120e10"/>
+  <path d="M28 186 L20 204 M40 190 L36 200" stroke="#120e10" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#120e10"><path d="M108 200 L88 204 L108 206 Z"/><path d="M50 196 L30 198 L48 202 Z"/></g>
+</g>
+<use href="#fs-front" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
+<path d="M12 146 C44 168 216 168 248 146" stroke="#120e10" stroke-width="5" fill="none"/>
+</g>
+</g></svg>

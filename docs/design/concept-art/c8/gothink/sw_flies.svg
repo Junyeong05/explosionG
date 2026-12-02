@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-11.5 -21.2 237.9 244" width="238" height="244"><g transform="scale(0.8375)">
+<defs>
+  <!-- horse fly, side view facing right -->
+  <path id="fl-wingB" d="M120 92 C100 54 70 24 30 14 C14 12 8 26 18 38 C44 70 82 96 118 108 Z"/>
+  <path id="fl-wing" d="M128 94 C120 56 104 18 74 4 C60 -2 48 10 54 24 C66 60 92 96 122 112 Z"/>
+  <path id="fl-abd" d="M118 108 C96 100 60 104 30 122 C14 132 12 150 26 158 C52 172 96 170 122 154 Z"/>
+  <path id="fl-thx" d="M108 102 L116 82 L130 90 L140 76 L152 88 L166 82 L172 100 L182 108 L178 150 L166 168 L132 170 L112 158 L104 132 Z"/>
+  <ellipse id="fl-eye" cx="202" cy="122" rx="44" ry="52"/>
+  <path id="fl-legF" d="M168 160 L184 200 L172 236"/>
+  <path id="fl-legF2" d="M150 166 L156 206 L140 236"/>
+  <path id="fl-legB" d="M122 160 L112 198 L92 228"/>
+  <path id="fl-mouth" d="M196 170 L214 168 L212 204 L202 208 Z"/>
+  <g id="fl-sil"><use href="#fl-wingB"/><use href="#fl-wing"/><use href="#fl-abd"/><use href="#fl-thx"/><use href="#fl-eye"/><use href="#fl-mouth"/></g>
+  <g id="fl-legs" fill="none" stroke-linecap="round" stroke-linejoin="round"><use href="#fl-legF"/><use href="#fl-legF2"/><use href="#fl-legB"/></g>
+  <clipPath id="fl-cAbd"><use href="#fl-abd"/></clipPath>
+  <clipPath id="fl-cThx"><use href="#fl-thx"/></clipPath>
+  <clipPath id="fl-cEye"><use href="#fl-eye"/></clipPath>
+  <clipPath id="fl-cWing"><use href="#fl-wing"/></clipPath>
+  <filter id="fl-ink" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="5" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs>
+<g filter="url(#fl-ink)">
+<g stroke="#5e5a4c" stroke-width="44"><use href="#fl-legs"/></g>
+<use href="#fl-sil" fill="#5e5a4c" stroke="#5e5a4c" stroke-width="26" stroke-linejoin="round"/>
+<g transform="translate(-5 -5)"><g stroke="#e6d9b4" stroke-width="40"><use href="#fl-legs"/></g>
+<use href="#fl-sil" fill="#e6d9b4" stroke="#e6d9b4" stroke-width="22" stroke-linejoin="round"/></g>
+<g stroke="#120e10" stroke-width="32"><use href="#fl-legs"/></g>
+<use href="#fl-sil" fill="#120e10" stroke="#120e10" stroke-width="14" stroke-linejoin="round"/>
+
+<!-- legs: black with olive knees -->
+<g stroke="#4a4436" stroke-width="12"><use href="#fl-legs"/></g>
+<g stroke="#8b8471" stroke-width="5" stroke-linecap="round"><path d="M170 166 L180 192"/><path d="M152 172 L155 198"/><path d="M120 168 L114 192"/></g>
+
+<!-- far wing: dim -->
+<use href="#fl-wingB" fill="#6f6a5c"/>
+<g stroke="#120e10" stroke-width="4" fill="none" stroke-linecap="round"><path d="M112 98 C90 74 62 44 30 24"/><path d="M90 92 C70 74 50 56 30 42"/></g>
+<use href="#fl-wingB" fill="none" stroke="#120e10" stroke-width="5" stroke-linejoin="round"/>
+
+<!-- abdomen: faded olive bands, black underside -->
+<use href="#fl-abd" fill="#8a9a3a"/>
+<g clip-path="url(#fl-cAbd)">
+  <path d="M0 100 L130 100 L130 118 C90 112 50 118 0 140 Z" fill="#c2cf6a"/>
+  <path d="M0 146 C40 156 90 156 130 140 L130 180 L0 180 Z" fill="#120e10"/>
+  <g fill="#120e10"><path d="M98 100 L110 100 L104 156 L90 156 Z"/><path d="M70 104 L82 104 L76 162 L62 162 Z"/><path d="M42 112 L54 110 L48 164 L36 162 Z"/></g>
+</g>
+<use href="#fl-abd" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
+
+<!-- thorax: black bristly, one lit ridge -->
+<use href="#fl-thx" fill="#120e10"/>
+<g clip-path="url(#fl-cThx)"><path d="M104 96 L176 84 L178 100 L120 112 L108 130 Z" fill="#6f6a5c"/><path d="M118 96 L170 88" stroke="#b9b09c" stroke-width="5" stroke-linecap="round"/></g>
+
+<!-- near wing: pale bone membrane, black veins -->
+<use href="#fl-wing" fill="#cfc6aa"/>
+<g clip-path="url(#fl-cWing)">
+  <path d="M100 0 L140 0 L140 120 L118 120 C112 80 104 40 100 0 Z" fill="#8b8471"/>
+  <g stroke="#120e10" stroke-width="4" fill="none" stroke-linecap="round"><path d="M124 106 C112 74 96 38 72 12"/><path d="M110 102 C96 76 80 48 60 26"/><path d="M96 52 L112 46"/><path d="M82 32 L96 24"/></g>
+  <path d="M60 18 C64 12 70 10 76 12" stroke="#f3ecd4" stroke-width="5" fill="none" stroke-linecap="round"/>
+</g>
+<use href="#fl-wing" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
+
+<!-- mouthparts -->
+<use href="#fl-mouth" fill="#6f6a5c" stroke="#120e10" stroke-width="5" stroke-linejoin="round"/>
+
+<!-- huge compound eye: faded rust-red, black lower right, cream glints -->
+<use href="#fl-eye" fill="#a8483a"/>
+<g clip-path="url(#fl-cEye)">
+  <path d="M150 60 L210 60 C186 74 172 96 168 130 L150 130 Z" fill="#d07a5a"/>
+  <path d="M246 110 C244 150 226 170 196 176 L250 180 L250 100 Z" fill="#120e10"/>
+  <path d="M232 132 L206 140 L232 144 Z" fill="#120e10"/><path d="M226 154 L204 160 L224 162 Z" fill="#120e10"/>
+  <g stroke="#5a2018" stroke-width="3" fill="none"><path d="M176 92 C192 100 210 100 228 92"/><path d="M168 114 C188 124 214 124 238 114"/></g>
+</g>
+<use href="#fl-eye" fill="none" stroke="#120e10" stroke-width="6"/>
+<path d="M176 88 C182 80 190 76 198 76" stroke="#f3ecd4" stroke-width="6" fill="none" stroke-linecap="round"/>
+<circle cx="186" cy="100" r="3.5" fill="#f3ecd4"/>
+</g>
+</g></svg>

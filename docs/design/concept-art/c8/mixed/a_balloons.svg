@@ -1,73 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 256" width="172" height="256">
-<g transform="translate(-30.52 8.524) scale(0.844)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 171 256" width="171" height="256">
+<g transform="translate(-28.975 9.897) scale(0.806)">
 <defs>
-<path id="bl-ball" d="M128 8 L168 18 L194 44 L202 80 L192 116 L166 144 L142 160 L114 160 L90 144 L64 116 L54 80 L62 44 L88 18 Z"/>
-<path id="bl-horn" d="M166 199 L184 199 L184 213 L166 213 Z"/>
-<circle id="bl-cap" cx="188" cy="206" r="9"/>
-<path id="bl-mine" d="M128 160 L156 168 L172 188 L174 214 L160 238 L128 250 L96 238 L82 214 L84 188 L100 168 Z"/>
-<path id="bl-tag" d="M178 176 L214 170 L222 206 L186 212 Z"/>
+<path id="bl-ball" d="M128 6 L168 16 L194 42 L202 78 L192 114 L166 142 L142 158 L114 158 L90 142 L64 114 L54 78 L62 42 L88 16 Z"/>
+<path id="bl-horn" d="M178 197 L196 197 L196 211 L178 211 Z"/>
+<circle id="bl-cap" cx="200" cy="204" r="11"/>
+<path id="bl-mine" d="M128 148 L156 155.5 L176.5 176 L184 204 L176.5 232 L156 252.5 L128 260 L100 252.5 L79.5 232 L72 204 L79.5 176 L100 155.5 Z"/>
+<path id="bl-ropes" d="M94 132 L108 132 L112 164 L98 164 Z M148 132 L162 132 L158 164 L144 164 Z"/>
+<path id="bl-tag" d="M190 190 L224 186 L230 222 L196 226 Z"/>
+<g id="bl-h1"><use href="#bl-horn"/><use href="#bl-cap"/></g>
 <g id="bl-sil">
-<use href="#bl-ball"/><path d="M98 136 L112 136 L114 170 L100 170 Z M144 136 L158 136 L156 170 L142 170 Z"/>
-<use href="#bl-mine"/>
-<g id="bl-horns"><use href="#bl-horn"/><use href="#bl-cap"/>
-<g transform="rotate(180 128 206)"><use href="#bl-horn"/><use href="#bl-cap"/></g>
-<g transform="rotate(50 128 206)"><use href="#bl-horn"/><use href="#bl-cap"/></g>
-<g transform="rotate(130 128 206)"><use href="#bl-horn"/><use href="#bl-cap"/></g>
-<g transform="rotate(90 128 206)"><use href="#bl-horn"/><use href="#bl-cap"/></g>
-</g>
+<use href="#bl-ball"/><use href="#bl-ropes"/><use href="#bl-mine"/>
+<use href="#bl-h1" transform="rotate(-30 128 204)"/><use href="#bl-h1" transform="rotate(30 128 204)"/><use href="#bl-h1" transform="rotate(150 128 204)"/><use href="#bl-h1" transform="rotate(-150 128 204)"/><use href="#bl-h1" transform="rotate(90 128 204)"/>
 <use href="#bl-tag"/>
 </g>
-<clipPath id="bl-cMine"><use href="#bl-mine"/></clipPath>
-<g id="bl-horn1"><use href="#bl-horn" fill="#827d70" stroke="#140c08" stroke-width="4"/><path d="M168 202 L182 202" stroke="#c4bfae" stroke-width="3"/><use href="#bl-cap" fill="#d8a038" stroke="#140c08" stroke-width="4"/><circle cx="186" cy="203" r="3" fill="#ffe7a0"/></g>
+<g id="bl-horn1"><use href="#bl-horn" fill="#8a867a" stroke="#140c08" stroke-width="4.61"/><path d="M180 200 L194 200" stroke="#c4bfae" stroke-width="3.46"/><use href="#bl-cap" fill="#e0aa40" stroke="#140c08" stroke-width="4.61"/><circle cx="197" cy="200" r="3.5" fill="#ffe7a0"/></g>
 </defs>
 <g stroke-linejoin="round" stroke-linecap="round">
-<use href="#bl-sil" fill="#140c08" stroke="#140c08" stroke-width="18"/>
-<!-- balloon facets: left gore red, mid cream, right red; lit from top-left -->
-<g stroke="#140c08" stroke-width="3">
-<path d="M128 8 L88 18 L62 44 L54 80 L98 82 L104 26 Z" fill="#f0644a"/>
-<path d="M54 80 L64 116 L90 144 L114 160 L108 140 L98 82 Z" fill="#b8322a"/>
-<path d="M128 8 L104 26 L98 82 L128 84 Z" fill="#fff0cc"/>
-<path d="M128 8 L152 26 L158 82 L128 84 Z" fill="#ecd6a6"/>
-<path d="M98 82 L108 140 L114 160 L128 160 L128 84 Z" fill="#d8bf8e"/>
-<path d="M128 84 L158 82 L148 140 L142 160 L128 160 Z" fill="#b89c6a"/>
-<path d="M128 8 L168 18 L194 44 L202 80 L158 82 L152 26 Z" fill="#c8402e"/>
-<path d="M202 80 L192 116 L166 144 L142 160 L148 140 L158 82 Z" fill="#8e2a22"/>
+<use href="#bl-sil" fill="#140c08" stroke="#140c08" stroke-width="17.3"/>
+<!-- balloon facets: red / cream / red gores, lit top-left -->
+<g stroke="#140c08" stroke-width="3.46">
+<path d="M128 6 L88 16 L62 42 L54 78 L98 80 L104 24 Z" fill="#f2664a"/>
+<path d="M54 78 L64 114 L90 142 L114 158 L108 138 L98 80 Z" fill="#c23a2e"/>
+<path d="M128 6 L104 24 L98 80 L128 82 Z" fill="#fff2d2"/>
+<path d="M128 6 L152 24 L158 80 L128 82 Z" fill="#ecd6a6"/>
+<path d="M98 80 L108 138 L114 158 L128 158 L128 82 Z" fill="#dcc394"/>
+<path d="M128 82 L158 80 L148 138 L142 158 L128 158 Z" fill="#bfa372"/>
+<path d="M128 6 L168 16 L194 42 L202 78 L158 80 L152 24 Z" fill="#cc4430"/>
+<path d="M202 78 L192 114 L166 142 L142 158 L148 138 L158 80 Z" fill="#963026"/>
 </g>
-<use href="#bl-ball" fill="none" stroke="#140c08" stroke-width="5"/>
-<path d="M66 70 L72 46 L90 26" fill="none" stroke="#ff9a7a" stroke-width="5"/>
+<use href="#bl-ball" fill="none" stroke="#140c08" stroke-width="5.77"/>
+<path d="M64 68 L70 44 L90 24" fill="none" stroke="#ffa080" stroke-width="5.77"/>
+<g fill="#e0573c" shape-rendering="crispEdges"><rect x="70" y="92" width="8" height="8"/><rect x="176" y="56" width="8" height="8"/><rect x="82" y="120" width="6" height="6"/></g>
 <!-- patch with pixel stitches -->
-<path d="M108 40 L126 38 L126 58 L108 60 Z" fill="#c8ad7c" stroke="#140c08" stroke-width="3"/>
-<g fill="#140c08" shape-rendering="crispEdges"><rect x="106" y="44" width="4" height="2"/><rect x="106" y="52" width="4" height="2"/><rect x="124" y="42" width="4" height="2"/><rect x="124" y="50" width="4" height="2"/></g>
+<path d="M108 38 L126 36 L126 56 L108 58 Z" fill="#cdb284" stroke="#140c08" stroke-width="3.46"/>
+<g fill="#140c08" shape-rendering="crispEdges"><rect x="106" y="42" width="4" height="2"/><rect x="106" y="50" width="4" height="2"/><rect x="124" y="40" width="4" height="2"/><rect x="124" y="48" width="4" height="2"/></g>
 <!-- ropes -->
-<path d="M98 136 L112 136 L114 170 L100 170 Z M144 136 L158 136 L156 170 L142 170 Z" fill="#d8b46a" stroke="#140c08" stroke-width="4"/>
-<path d="M100 142 L112 148 M100 154 L112 160 M146 142 L156 148 M146 154 L156 160" stroke="#8a6e44" stroke-width="2.5"/>
-<!-- horns behind -->
-<use href="#bl-horn1" transform="rotate(180 128 206)"/>
-<use href="#bl-horn1" transform="rotate(130 128 206)"/>
-<use href="#bl-horn1" transform="rotate(90 128 206)"/>
+<use href="#bl-ropes" fill="#e2c27a" stroke="#140c08" stroke-width="4.61"/>
+<path d="M96 140 L110 146 M97 152 L111 158 M150 140 L160 146 M148 152 L158 158" stroke="#8a6e44" stroke-width="2.88"/>
+<!-- horns (stick out from behind the sphere) -->
+<use href="#bl-horn1" transform="rotate(-150 128 204)"/>
+<use href="#bl-horn1" transform="rotate(150 128 204)"/>
+<use href="#bl-horn1" transform="rotate(90 128 204)"/>
+<use href="#bl-horn1" transform="rotate(30 128 204)"/>
+<use href="#bl-horn1" transform="rotate(-30 128 204)"/>
 <!-- mine facets -->
-<g stroke="#140c08" stroke-width="3">
-<path d="M128 160 L100 168 L84 188 L82 214 L112 204 L118 178 Z" fill="#c4bfae"/>
-<path d="M128 160 L156 168 L172 188 L148 196 L118 178 Z" fill="#a8a392"/>
-<path d="M118 178 L148 196 L140 226 L112 204 Z" fill="#a39e8c"/>
-<path d="M82 214 L96 238 L128 250 L140 226 L112 204 Z" fill="#827d70"/>
-<path d="M172 188 L174 214 L160 238 L128 250 L140 226 L148 196 Z" fill="#66625a"/>
+<g stroke="#140c08" stroke-width="3.46">
+<path d="M124 172 L128 148 L156 155.5 L176.5 176 L148.2 186 Z" fill="#aeaa9a"/>
+<path d="M148.2 186 L176.5 176 L184 204 L176.5 232 L148.2 214 Z" fill="#8e8a7e"/>
+<path d="M148.2 214 L176.5 232 L156 252.5 L128 260 L124 228 Z" fill="#6e6b62"/>
+<path d="M124 228 L128 260 L100 252.5 L79.5 232 L99.8 214 Z" fill="#7e7a70"/>
+<path d="M99.8 214 L79.5 232 L72 204 L79.5 176 L99.8 186 Z" fill="#a8a392"/>
+<path d="M99.8 186 L79.5 176 L100 155.5 L128 148 L124 172 Z" fill="#d6d1be"/>
+<path d="M124 172 L148.2 186 L148.2 214 L124 228 L99.8 214 L99.8 186 Z" fill="#bcb7a6"/>
 </g>
-<use href="#bl-mine" fill="none" stroke="#140c08" stroke-width="5"/>
-<path d="M92 190 L104 172 L124 165" fill="none" stroke="#efe9d6" stroke-width="4"/>
+<use href="#bl-mine" fill="none" stroke="#140c08" stroke-width="5.77"/>
+<path d="M84 186 L96 166 L120 156" fill="none" stroke="#f4efde" stroke-width="4.61"/>
+<g fill="#5e5b54" shape-rendering="crispEdges"><rect x="150" y="226" width="8" height="8"/><rect x="104" y="236" width="8" height="6"/><rect x="160" y="196" width="6" height="8"/></g>
+<!-- front horn (pointing at us) -->
+<circle cx="122" cy="198" r="15" fill="#8a867a" stroke="#140c08" stroke-width="4.61"/>
+<circle cx="120" cy="196" r="9" fill="#e0aa40" stroke="#140c08" stroke-width="4.61"/>
+<circle cx="117" cy="193" r="3" fill="#ffe7a0"/>
 <!-- collar -->
-<path d="M98 166 C110 160 146 160 158 166 L156 176 C144 170 112 170 100 176 Z" fill="#55524a" stroke="#140c08" stroke-width="4"/>
-<!-- horns front -->
-<use href="#bl-horn1"/>
-<use href="#bl-horn1" transform="rotate(50 128 206)"/>
+<path d="M96 158 C110 150 146 150 160 158 L158 170 C144 162 112 162 98 170 Z" fill="#7a776c" stroke="#140c08" stroke-width="4.61"/>
+<path d="M100 160 C114 154 142 154 156 160" fill="none" stroke="#c4bfae" stroke-width="2.88"/>
 <!-- paper tag -->
-<path d="M160 190 L182 188" stroke="#140c08" stroke-width="6"/>
-<path d="M160 190 L182 188" stroke="#d8b46a" stroke-width="2.5"/>
-<use href="#bl-tag" fill="#e6cf9e" stroke="#140c08" stroke-width="4"/>
-<path d="M180 178 L212 173 L214 180 L182 185 Z" fill="#f6e6bf"/>
-<circle cx="186" cy="186" r="3" fill="#140c08"/>
-<g fill="#b8322a" shape-rendering="crispEdges"><rect x="196" y="186" width="12" height="4"/><rect x="194" y="190" width="16" height="6"/><rect x="198" y="196" width="8" height="6"/></g>
-<g fill="#1e1610" shape-rendering="crispEdges"><rect x="197" y="190" width="3" height="3"/><rect x="204" y="190" width="3" height="3"/></g>
+<path d="M176 196 L196 198" stroke="#140c08" stroke-width="6.92"/>
+<path d="M176 196 L196 198" stroke="#e2c27a" stroke-width="2.88"/>
+<use href="#bl-tag" fill="#e8d2a2" stroke="#140c08" stroke-width="4.61"/>
+<path d="M192 192 L222 188 L223 195 L193 199 Z" fill="#f8ead0"/>
+<circle cx="198" cy="200" r="3" fill="#140c08"/>
+<g fill="#b8322a" shape-rendering="crispEdges"><rect x="206" y="200" width="12" height="4"/><rect x="204" y="204" width="16" height="6"/><rect x="208" y="210" width="8" height="6"/></g>
+<g fill="#1e1610" shape-rendering="crispEdges"><rect x="207" y="204" width="3" height="3"/><rect x="214" y="204" width="3" height="3"/></g>
 </g>
 </g>
 </svg>

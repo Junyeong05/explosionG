@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6.1 3.3 244 242.2" width="244" height="242"><g transform="scale(0.9156)">
+<defs>
+  <path id="tp-pot" d="M76 112 L180 112 C214 122 236 150 236 184 C236 218 204 244 128 244 C52 244 20 218 20 184 C20 150 42 122 76 112 Z"/>
+  <path id="tp-ring" d="M54 96 L202 96 L210 124 L46 124 Z"/>
+  <path id="tp-ooze" d="M70 100 C62 72 82 50 106 56 C112 34 146 30 158 50 C182 46 198 66 190 96 L190 104 L70 104 Z"/>
+  <path id="tp-fangs" d="M56 100 L66 54 L82 100 Z M86 100 L100 40 L114 100 Z M124 100 L136 30 L150 100 Z M160 100 L172 44 L186 100 Z M188 100 L198 62 L206 100 Z"/>
+  <path id="tp-drip" d="M146 120 L176 120 L176 176 C176 190 158 190 158 176 L158 150 L152 150 Z"/>
+  <path id="tp-drip2" d="M70 120 L88 120 L86 150 C86 160 74 160 74 150 Z"/>
+  <path id="tp-springL" d="M20 94 C20 80 44 80 46 94 L46 128 C44 142 20 142 20 128 Z"/>
+  <path id="tp-springR" d="M236 94 C236 80 212 80 210 94 L210 128 C212 142 236 142 236 128 Z"/>
+  <g id="tp-sil"><use href="#tp-pot"/><use href="#tp-ooze"/><use href="#tp-fangs"/><use href="#tp-ring"/><use href="#tp-drip"/><use href="#tp-drip2"/><use href="#tp-springL"/><use href="#tp-springR"/></g>
+  <clipPath id="tp-cPot"><use href="#tp-pot"/></clipPath>
+  <clipPath id="tp-cRing"><use href="#tp-ring"/></clipPath>
+  <clipPath id="tp-cOoze"><use href="#tp-ooze"/></clipPath>
+  <clipPath id="tp-cFangs"><use href="#tp-fangs"/></clipPath>
+  <filter id="tp-ink" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs>
+<g filter="url(#tp-ink)">
+<use href="#tp-sil" fill="#5e5a4c" stroke="#5e5a4c" stroke-width="26" stroke-linejoin="round"/>
+<use href="#tp-sil" fill="#e6d9b4" stroke="#e6d9b4" stroke-width="22" stroke-linejoin="round" transform="translate(-5 -5)"/>
+<use href="#tp-sil" fill="#120e10" stroke="#120e10" stroke-width="14" stroke-linejoin="round"/>
+
+<!-- ooze boiling out of the mouth -->
+<use href="#tp-ooze" fill="#93ad34"/>
+<g clip-path="url(#tp-cOoze)">
+  <path d="M60 30 L132 30 C110 42 96 64 94 104 L60 104 Z" fill="#d0e46e"/>
+  <path d="M150 104 C172 96 186 80 190 58 L204 58 L204 110 Z" fill="#4c5e1a"/>
+  <circle cx="112" cy="76" r="11" fill="none" stroke="#120e10" stroke-width="4.5"/><circle cx="108" cy="72" r="3.5" fill="#f3f8c4"/>
+  <circle cx="158" cy="64" r="8" fill="none" stroke="#120e10" stroke-width="4"/>
+</g>
+<use href="#tp-ooze" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
+
+<!-- fangs: bone, black right faces -->
+<use href="#tp-fangs" fill="#d8c8a0"/>
+<g clip-path="url(#tp-cFangs)" fill="#120e10">
+  <path d="M66 54 L82 100 L72 100 Z"/><path d="M100 40 L114 100 L104 100 Z"/><path d="M136 30 L150 100 L140 100 Z"/><path d="M172 44 L186 100 L176 100 Z"/><path d="M198 62 L206 100 L200 100 Z"/>
+</g>
+<g clip-path="url(#tp-cFangs)" fill="#f3ecd4"><path d="M62 72 L66 54 L66 84 Z"/><path d="M96 58 L100 40 L100 72 Z"/><path d="M132 50 L136 30 L136 66 Z"/><path d="M168 62 L172 44 L172 74 Z"/></g>
+<use href="#tp-fangs" fill="none" stroke="#120e10" stroke-width="5" stroke-linejoin="round"/>
+
+<!-- clay jar: faded rust, black right half with ink spikes -->
+<use href="#tp-pot" fill="#8a5636"/>
+<g clip-path="url(#tp-cPot)">
+  <path d="M10 110 L96 110 C70 130 60 160 64 250 L10 250 Z" fill="#c08a5c"/>
+  <path d="M150 110 L250 110 L250 250 L124 250 L146 226 L100 214 L150 202 L144 172 L108 160 L150 150 Z" fill="#120e10"/>
+  <g fill="#120e10"><path d="M104 188 L74 192 L104 196 Z"/><path d="M116 232 L86 236 L114 240 Z"/><path d="M100 132 L80 136 L100 138 Z"/></g>
+  <path d="M10 176 L250 176 L250 192 L10 192 Z" fill="#6b655c"/>
+  <path d="M10 176 L70 176 L70 192 L10 192 Z" fill="#a49c90"/>
+  <path d="M10 176 L250 176 M10 192 L250 192" stroke="#120e10" stroke-width="4"/>
+  <g fill="#120e10"><circle cx="40" cy="184" r="3"/><circle cx="92" cy="184" r="3"/></g>
+  <path d="M40 146 L48 138 L54 152 L62 144" stroke="#120e10" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+</g>
+<use href="#tp-pot" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
+
+<!-- iron jaw ring -->
+<use href="#tp-ring" fill="#6b655c"/>
+<g clip-path="url(#tp-cRing)"><path d="M40 90 L136 90 L132 110 L40 110 Z" fill="#b4ab98"/><path d="M162 90 L220 90 L220 130 L148 130 L166 114 Z" fill="#120e10"/></g>
+<use href="#tp-ring" fill="none" stroke="#120e10" stroke-width="6" stroke-linejoin="round"/>
+<g fill="#120e10"><circle cx="70" cy="110" r="3"/><circle cx="110" cy="110" r="3"/></g>
+<!-- coil springs -->
+<use href="#tp-springL" fill="#a49c90" stroke="#120e10" stroke-width="5"/>
+<path d="M24 100 L42 96 M24 112 L42 108 M24 124 L42 120" stroke="#120e10" stroke-width="4"/>
+<use href="#tp-springR" fill="#120e10" stroke="#120e10" stroke-width="5"/>
+<path d="M214 100 L232 96 M214 112 L232 108" stroke="#6b655c" stroke-width="4"/>
+
+<!-- drips over the lip -->
+<use href="#tp-drip" fill="#93ad34" stroke="#120e10" stroke-width="5" stroke-linejoin="round"/>
+<path d="M160 126 L164 126 L164 160" stroke="#d0e46e" stroke-width="4" fill="none" stroke-linecap="round"/>
+<use href="#tp-drip2" fill="#b8d44a" stroke="#120e10" stroke-width="5" stroke-linejoin="round"/>
+</g>
+</g></svg>

@@ -1,51 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 248" width="256" height="248">
-<g transform="translate(7.68 9.93) scale(0.9802)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 238" width="256" height="238">
+<g transform="translate(6.11 -0.54) scale(1.0463)">
 <defs>
 <filter id="fr-wob" x="-10%" y="-10%" width="120%" height="120%">
-  <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="5" result="t"/>
-  <feDisplacementMap in="SourceGraphic" in2="t" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="t"/>
+  <feDisplacementMap in="SourceGraphic" in2="t" scale="4" xChannelSelector="R" yChannelSelector="G"/>
 </filter>
+<filter id="fr-bleed" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
 <filter id="fr-gran" x="0" y="0" width="100%" height="100%">
-  <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="3" seed="9" result="n"/>
-  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.12  0 0 0 0 0.32  0 0 0 -3 1.75" result="s"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="3" seed="9" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.16  0 0 0 0 0.36  0 0 0 -2.6 1.5" result="s"/>
   <feComposite in="s" in2="SourceAlpha" operator="in"/>
 </filter>
-<path id="fr-cry" d="M134 8 L182 60 L178 172 L130 220 L84 170 L88 58 Z"/><path id="fr-rb" d="M60 118 C70 92 120 84 172 88 C204 90 222 100 222 112 C214 104 196 100 172 100 C130 98 92 104 76 122 Z"/><path id="fr-rf" d="M222 112 C226 134 196 160 146 168 C104 174 70 168 52 156 C40 170 24 178 10 174 C24 168 32 156 34 142 C34 128 46 118 60 118 L76 122 C70 134 80 146 108 150 C150 154 196 140 222 112 Z"/><path id="fr-s1" d="M212 40 L222 26 L232 40 L222 54 Z"/>
+<filter id="fr-pool" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="erode" radius="3.5" result="er"/>
+  <feGaussianBlur in="er" stdDeviation="2.6" result="erb"/>
+  <feComposite in="SourceAlpha" in2="erb" operator="out" result="ring"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="6" result="nz"/>
+  <feColorMatrix in="nz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.8 0.60" result="nza"/>
+  <feComposite in="ring" in2="nza" operator="in" result="ringn"/>
+  <feColorMatrix in="SourceGraphic" type="matrix" values="0.3 0 0 0 0  0 0.3 0 0 0  0 0 0.42 0 0  0 0 0 1 0" result="dark"/>
+  <feComposite in="dark" in2="ringn" operator="in" result="edge"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="edge"/></feMerge>
+</filter>
+<filter id="fr-pool2" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="erode" radius="1.5" result="er"/>
+  <feGaussianBlur in="er" stdDeviation="1.4" result="erb"/>
+  <feComposite in="SourceAlpha" in2="erb" operator="out" result="ring"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7" result="nz"/>
+  <feColorMatrix in="nz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0.55" result="nza"/>
+  <feComposite in="ring" in2="nza" operator="in" result="ringn"/>
+  <feColorMatrix in="SourceGraphic" type="matrix" values="0.55 0 0 0 0  0 0.55 0 0 0  0 0 0.67 0 0  0 0 0 1 0" result="dark"/>
+  <feComposite in="dark" in2="ringn" operator="in" result="edge"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="edge"/></feMerge>
+</filter>
+<path id="fr-cry" d="M134 8 L182 60 L178 172 L130 220 L84 170 L88 58 Z"/><path id="fr-rb" d="M44 146 C38 122 80 98 140 92 C186 88 218 94 222 108 C210 102 186 102 140 106 C92 110 62 126 60 148 Z"/><path id="fr-rf" d="M222 108 C228 136 190 162 140 168 C100 172 70 166 50 160 C34 168 20 176 2 180 C20 168 32 156 44 146 C70 152 100 156 140 154 C186 150 212 130 222 108 Z"/><path id="fr-s1" d="M212 40 L222 26 L232 40 L222 54 Z"/>
 <g id="fr-all"><use href="#fr-rb"/><use href="#fr-cry"/><use href="#fr-rf"/><use href="#fr-s1"/></g>
 <clipPath id="fr-cCry"><use href="#fr-cry"/></clipPath>
 <clipPath id="fr-cRf"><use href="#fr-rf"/></clipPath>
 <clipPath id="fr-cRb"><use href="#fr-rb"/></clipPath>
 </defs>
 <g filter="url(#fr-wob)">
-<use href="#fr-all" transform="translate(2 2.5)" fill="#1b3670" stroke="#1b3670" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"/><use href="#fr-all" fill="#1b3670" stroke="#1b3670" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/>
-<!-- ribbon, back half -->
-<use href="#fr-rb" fill="#a9c9f0"/>
-<g clip-path="url(#fr-cRb)"><path d="M60 118 C90 104 140 100 222 112 L222 130 L60 130 Z" fill="#bdb3f2" opacity="0.7"/></g>
-<!-- crystal: pale wash, facet washes overlapping darker, paper left on the lit facet -->
-<use href="#fr-cry" fill="#d9f3fc"/>
-<g clip-path="url(#fr-cCry)">
-  <path d="M134 8 L182 60 L178 172 L130 220 L134 120 Z" fill="#86cdee" opacity="0.7"/><path d="M134 8 L182 60 L178 172 L130 220 L134 120 Z" fill="none" stroke="#3f86c8" stroke-width="3.5" opacity="0.75" stroke-linejoin="round"/>
-  <path d="M182 60 L178 172 L130 220 L150 120 Z" fill="#3f86c8" opacity="0.55"/><path d="M182 60 L178 172 L130 220 L150 120 Z" fill="none" stroke="#1b3670" stroke-width="3" opacity="0.5" stroke-linejoin="round"/>
-  <path d="M84 170 L130 220 L134 120 Z" fill="#bdb3f2" opacity="0.6"/><path d="M84 170 L130 220 L134 120 Z" fill="none" stroke="#7d6fd0" stroke-width="3" opacity="0.5" stroke-linejoin="round"/>
-  <path d="M88 58 L134 8 L134 50 Z" fill="#ffffff" opacity="0.95"/>
-  <path d="M96 70 L98 150" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
-  <path d="M100 52 L122 30" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+<g style="isolation:isolate">
+<g filter="url(#fr-pool)"><use href="#fr-rb" fill="#a9c3f2"/></g>
+<g filter="url(#fr-pool)"><use href="#fr-cry" fill="#bfe6f8"/></g>
+<!-- facet glazes: each overlap darker -->
+<g clip-path="url(#fr-cCry)"><g filter="url(#fr-pool2)" opacity="0.75" style="mix-blend-mode:multiply"><path d="M134 8 L182 60 L178 172 L130 220 L134 120 Z" fill="#7cc0ea"/></g></g>
+<g clip-path="url(#fr-cCry)"><g filter="url(#fr-pool2)" opacity="0.6" style="mix-blend-mode:multiply"><path d="M182 60 L178 172 L130 220 L152 118 Z" fill="#5f8fdc"/></g></g>
+<g clip-path="url(#fr-cCry)"><g filter="url(#fr-pool2)" opacity="0.7" style="mix-blend-mode:multiply"><path d="M84 170 L130 220 L134 120 L110 150 Z" fill="#b9a6ee"/></g></g>
+<g clip-path="url(#fr-cCry)"><g filter="url(#fr-bleed)" opacity="0.7" style="mix-blend-mode:multiply"><path d="M150 150 C170 140 186 160 176 190 C160 200 140 190 150 150 Z" fill="#e6a6d8"/></g></g>
+<g clip-path="url(#fr-cCry)"><g filter="url(#fr-bleed)" opacity="0.5" style="mix-blend-mode:multiply"><path d="M100 60 C120 40 140 50 134 80 C120 90 100 80 100 60 Z" fill="#9fe6e0"/></g></g>
+<g clip-path="url(#fr-cCry)"><path d="M88 58 L134 8 L132 46 Z" fill="#fffdf6"/></g>
+<g clip-path="url(#fr-cCry)"><path d="M97 72 L99 148" fill="none" stroke="#fffdf6" stroke-width="9" stroke-linecap="round"/></g>
+<!-- eyes: deep glaze, paper glint -->
+<g filter="url(#fr-pool2)" opacity="0.9" style="mix-blend-mode:multiply"><path d="M118 104 Q136 90 152 100 Q136 114 118 104 Z" fill="#3d5fb8"/></g>
+<g filter="url(#fr-pool2)" opacity="0.9" style="mix-blend-mode:multiply"><path d="M156 100 Q166 91 178 96 Q168 109 156 100 Z" fill="#3d5fb8"/></g>
+<circle cx="132" cy="101" r="3.5" fill="#fffdf6"/><circle cx="165" cy="98" r="2.5" fill="#fffdf6"/>
+<!-- mist ribbon in front -->
+<g filter="url(#fr-pool)"><use href="#fr-rf" fill="#e8eefc"/></g>
+<g clip-path="url(#fr-cRf)"><g filter="url(#fr-pool2)" opacity="0.7" style="mix-blend-mode:multiply"><path d="M30 170 C60 162 120 170 160 162 C190 156 210 136 230 112 L240 200 L0 200 Z" fill="#a7b8ee"/></g></g>
+<g clip-path="url(#fr-cRf)"><g filter="url(#fr-bleed)" opacity="0.9" style="mix-blend-mode:multiply"><path d="M0 176 C20 160 40 146 60 150 L60 200 L0 200 Z" fill="#c5a8ee"/></g></g>
+<g filter="url(#fr-pool2)"><use href="#fr-s1" fill="#d9f2fc"/></g>
+<g filter="url(#fr-pool2)" opacity="0.8" style="mix-blend-mode:multiply"><path d="M222 26 L232 40 L222 54 Z" fill="#7cc0ea"/></g>
 </g>
-<g fill="none" stroke="#3f86c8" stroke-width="3" opacity="0.7"><path d="M134 8 L134 120 L130 220 M88 58 L134 50 L182 60"/></g>
-<g clip-path="url(#fr-cCry)"><use href="#fr-cry" fill="none" stroke="#3f86c8" stroke-width="9" stroke-linejoin="round" opacity="0.35"/></g>
-<!-- glowing eyes, looking right -->
-<path d="M120 104 Q136 92 150 100 Q136 112 120 104 Z" fill="#ffffff" stroke="#1b3670" stroke-width="5" stroke-linejoin="round"/>
-<path d="M156 100 Q166 92 176 96 Q168 108 156 100 Z" fill="#ffffff" stroke="#1b3670" stroke-width="4.5" stroke-linejoin="round"/>
-<g fill="#3f86c8"><circle cx="140" cy="102" r="4.5"/><circle cx="169" cy="99" r="3"/></g>
-<!-- ribbon, front half and streaming tail -->
-<use href="#fr-rf" fill="#f4fbff"/>
-<g clip-path="url(#fr-cRf)">
-  <path d="M10 180 C60 160 120 170 160 160 C190 150 210 132 230 110 L240 200 L0 200 Z" fill="#a9c9f0" opacity="0.75"/><path d="M10 180 C60 160 120 170 160 160 C190 150 210 132 230 110 L240 200 L0 200 Z" fill="none" stroke="#6b8fd6" stroke-width="3" opacity="0.6" stroke-linejoin="round"/>
-  <path d="M0 170 C30 150 50 140 70 150 L60 200 L0 200 Z" fill="#bdb3f2" opacity="0.6"/>
-</g>
-<use href="#fr-s1" fill="#d9f3fc"/>
-<path d="M222 26 L232 40 L222 54 Z" fill="#86cdee" opacity="0.9"/><path d="M222 26 L232 40 L222 54 Z" fill="none" stroke="#3f86c8" stroke-width="3.5" opacity="0.75" stroke-linejoin="round"/>
-<g filter="url(#fr-gran)" opacity="0.18"><use href="#fr-all" fill="#000"/></g>
+<g filter="url(#fr-gran)" opacity="0.2"><use href="#fr-all" fill="#000"/></g>
 </g>
 </g>
 </svg>

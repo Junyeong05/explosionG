@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 149" width="256" height="149">
-<g transform="translate(7.89 -39.21) scale(0.8262)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 150" width="256" height="150">
+<g transform="translate(9.52 -37.97) scale(0.8164)">
 <defs>
+  <filter id="gs-wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
   <path id="gs-stock" d="M52 120 L20 128 Q8 131 9 144 L12 196 Q13 210 27 209 L46 207 Q58 206 60 194 L70 150 Z"/>
   <path id="gs-rcv" d="M46 98 L108 98 Q116 98 116 106 L116 150 Q116 160 106 160 L58 160 Q46 160 42 150 L38 108 Q38 98 46 98 Z"/>
   <path id="gs-ham" d="M48 102 L52 84 Q54 77 62 79 L74 84 Q79 87 76 93 L72 102 Z"/>
@@ -22,8 +23,8 @@
   <clipPath id="gs-cFan"><use href="#gs-fan"/></clipPath>
   <clipPath id="gs-cP"><use href="#gs-p1"/><use href="#gs-p2"/><use href="#gs-p3"/></clipPath>
 </defs>
-<g stroke-linejoin="round" stroke-linecap="round">
-<use href="#gs-all" fill="#17131c" stroke="#17131c" stroke-width="18"/>
+<g stroke-linejoin="round" stroke-linecap="round" filter="url(#gs-wob)">
+<use href="#gs-all" fill="#17131c" stroke="#17131c" stroke-width="22"/>
 
 <!-- blast fan -->
 <use href="#gs-fan" fill="#ffd84a"/>
@@ -42,21 +43,21 @@
 <use href="#gs-stock" fill="#bf7a44"/>
 <g clip-path="url(#gs-cStock)">
   <path d="M44 120 L80 120 L66 220 L34 220 Z" fill="#8c5130"/>
-  <path d="M14 136 L32 132 L30 200 L16 200 Z" fill="#eaa86e"/>
+  
 </g>
 <use href="#gs-stock" fill="none" stroke="#17131c" stroke-width="7"/>
 <g stroke="#8c5130" stroke-width="5"><path d="M28 160 L46 158"/><path d="M28 176 L46 174"/></g>
 
 <!-- hammer -->
 <use href="#gs-ham" fill="#7d879c"/>
-<g clip-path="url(#gs-cHam)"><path d="M46 82 L62 76 L58 104 L44 104 Z" fill="#c3cad8"/></g>
+<g clip-path="url(#gs-cHam)"></g>
 <use href="#gs-ham" fill="none" stroke="#17131c" stroke-width="7"/>
 
 <!-- receiver -->
 <use href="#gs-rcv" fill="#a7b0c2"/>
 <g clip-path="url(#gs-cRcv)">
   <rect x="30" y="138" width="90" height="30" fill="#7d879c"/>
-  <rect x="30" y="92" width="90" height="16" fill="#e3e8f2"/>
+  
 </g>
 <use href="#gs-rcv" fill="none" stroke="#17131c" stroke-width="7"/>
 <path d="M68 160 Q68 178 84 180 L86 170 Q78 168 78 160 Z" fill="#17131c"/>
@@ -68,7 +69,7 @@
 <g clip-path="url(#gs-cBar)">
   <rect x="104" y="114" width="80" height="10" fill="#7d879c"/>
   <rect x="104" y="138" width="80" height="12" fill="#6f788d"/>
-  <rect x="104" y="94" width="80" height="10" fill="#e3e8f2"/>
+  
 </g>
 <use href="#gs-top" fill="none" stroke="#17131c" stroke-width="7"/><use href="#gs-bot" fill="none" stroke="#17131c" stroke-width="7"/>
 <path d="M120 106 L154 106" stroke="#ffffff" stroke-width="5"/>

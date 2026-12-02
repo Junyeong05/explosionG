@@ -1,14 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<g transform="translate(-42.04 -42.04) scale(1.2322)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 245 256" width="245" height="256">
+<g transform="translate(-20.07 -9.15) scale(1.0928)">
 <defs>
 <clipPath id="com-h"><circle cx="172" cy="172" r="58"/></clipPath>
 </defs>
 <path d="M147.959 196.041 L64.5208 112.604" fill="none" stroke="#ee4a3d" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M141.959 184.041 L66.5208 108.604" fill="none" stroke="#ffb0a6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M172 172 L53.2072 53.2072" fill="none" stroke="#f7c331" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M166 160 L55.2072 49.2072" fill="none" stroke="#fff3c4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M196.041 147.959 L108.361 60.2782" fill="none" stroke="#f4832c" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M190.041 135.959 L110.361 56.2782" fill="none" stroke="#ffc08a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
 <circle cx="172" cy="172" r="64" fill="#f4832c" />
 <circle cx="172" cy="172" r="58" fill="#b3a88d" />
 <g clip-path="url(#com-h)"><circle cx="158" cy="158" r="54" fill="#d8cfb8" /><circle cx="150" cy="150" r="40" fill="#f5f0e2" /><circle cx="190" cy="152" r="13" fill="#b3a88d" /><circle cx="152" cy="188" r="10" fill="#b3a88d" /><circle cx="194" cy="196" r="15" fill="#9b9077" /></g>
+<g clip-path="url(#com-h)"><circle cx="193" cy="150" r="9" fill="#8f846b" /><circle cx="154" cy="190" r="7" fill="#8f846b" /><circle cx="196" cy="198" r="10" fill="#7d735c" /><circle cx="202" cy="206" r="30" fill="none" stroke="#b3a88d" stroke-width="14" opacity="0.0"/></g>
 <circle cx="142" cy="142" r="7" fill="#fff" />
+<circle cx="158" cy="132" r="3.5" fill="#fff" />
+<circle cx="44" cy="128" r="7" fill="#f7c331" />
+<circle cx="92" cy="40" r="6" fill="#f4832c" />
+<circle cx="30" cy="70" r="5" fill="#ee4a3d" />
+<circle cx="128" cy="20" r="5" fill="#f7c331" />
 </g>
 </svg>

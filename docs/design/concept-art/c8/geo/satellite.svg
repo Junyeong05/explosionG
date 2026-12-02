@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 236" width="256" height="236">
 <g transform="translate(-0.81 17.31) scale(1.0063)">
 <defs>
 <clipPath id="sat-dish"><rect x="80" y="22" width="96" height="60" transform="rotate(-30 128 22)"/></clipPath>
@@ -35,7 +35,6 @@
 <rect x="88" y="96" width="80" height="22" rx="0" fill="#3a78e8" />
 <rect x="152" y="96" width="16" height="22" rx="0" fill="#2453b5" />
 <path d="M100 152 L156 152 L146 172 L110 172 Z" fill="#b3a88d" />
-<rect x="117" y="186" width="22" height="44" rx="0" fill="#ee4a3d" />
 <circle cx="128" cy="184" r="26" fill="#ee4a3d" />
 <circle cx="128" cy="184" r="13" fill="#f5f0e2" />
 <circle cx="122" cy="178" r="4" fill="#fff" />

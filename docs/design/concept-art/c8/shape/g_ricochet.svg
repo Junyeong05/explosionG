@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 210" width="256" height="210">
-<g transform="translate(-2.12 -11.09) scale(0.8913)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 199" width="256" height="199">
+<g transform="translate(-0.90 -10.48) scale(0.8799)">
 <defs>
+  <filter id="gr-wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
   <path id="gr-trail" d="M182 124 L210 178 L226 104"/>
   <path id="gr-grip" d="M44 136 L98 136 L88 168 L80 206 Q78 214 70 214 L34 214 Q24 214 26 204 Z"/>
   <path id="gr-body" d="M22 90 L130 90 L146 100 L146 140 L34 140 L20 126 Z"/>
@@ -16,8 +17,8 @@
   <clipPath id="gr-cFin"><use href="#gr-fin"/></clipPath>
   <clipPath id="gr-cSlug"><use href="#gr-slug"/></clipPath>
 </defs>
-<g stroke-linejoin="round" stroke-linecap="round">
-<use href="#gr-all" fill="#17131c" stroke="#17131c" stroke-width="18"/>
+<g stroke-linejoin="round" stroke-linecap="round" filter="url(#gr-wob)">
+<use href="#gr-all" fill="#17131c" stroke="#17131c" stroke-width="22"/>
 <use href="#gr-trail" fill="none" stroke="#17131c" stroke-width="42" stroke-linejoin="miter" stroke-miterlimit="4"/>
 <!-- angular trail -->
 <use href="#gr-trail" fill="none" stroke="#7ff0ff" stroke-width="20" stroke-linejoin="miter" stroke-miterlimit="4"/>
@@ -36,13 +37,13 @@
 <use href="#gr-grip" fill="none" stroke="#17131c" stroke-width="7"/>
 <!-- top fin -->
 <use href="#gr-fin" fill="#7a4fe0"/>
-<g clip-path="url(#gr-cFin)"><path d="M40 66 L60 66 L56 96 L40 96 Z" fill="#b597ff"/></g>
+<g clip-path="url(#gr-cFin)"></g>
 <use href="#gr-fin" fill="none" stroke="#17131c" stroke-width="7"/>
 <!-- angular body -->
 <use href="#gr-body" fill="#9468ff"/>
 <g clip-path="url(#gr-cBody)">
   <path d="M10 120 L160 120 L160 150 L10 150 Z" fill="#6a40d0"/>
-  <path d="M10 84 L160 84 L160 100 L10 100 Z" fill="#cdb8ff"/>
+  
   <path d="M100 100 L120 100 L132 118 L112 118 Z" fill="#7ff0ff"/>
 </g>
 <use href="#gr-body" fill="none" stroke="#17131c" stroke-width="7"/>
@@ -52,7 +53,7 @@
 <use href="#gr-bar" fill="#a7b0c2"/>
 <g clip-path="url(#gr-cBar)">
   <rect x="136" y="122" width="60" height="20" fill="#7d879c"/>
-  <rect x="136" y="98" width="60" height="10" fill="#e3e8f2"/>
+  
 </g>
 <use href="#gr-bar" fill="none" stroke="#17131c" stroke-width="7"/>
 <path d="M160 104 L160 134" stroke="#17131c" stroke-width="5"/>

@@ -5,74 +5,67 @@
   <path id="cb-prod" d="M184 38 C224 62 238 96 238 130 C238 164 224 198 184 222 L168 216 L172 198 C190 180 198 156 198 130 C198 104 190 80 172 62 L168 44 Z"/>
   <path id="cb-capT" d="M160 38 L182 30 L192 52 L170 62 Z"/>
   <path id="cb-capB" d="M160 222 L182 230 L192 208 L170 198 Z"/>
-  
   <path id="cb-head" d="M228 94 L260 116 L228 138 L236 116 Z"/>
-  <path id="cb-fletch" d="M86 106 L112 112 L112 120 L86 126 L94 116 Z"/>
+  <path id="cb-fletch" d="M86 104 L114 112 L114 120 L86 128 L94 116 Z"/>
+  <path id="cb-butt" d="M8 102 L24 104 C20 128 20 156 24 178 L8 180 C2 162 2 120 8 102 Z"/>
   <g id="cb-sil">
     <use href="#cb-stock"/><use href="#cb-lever"/><use href="#cb-prod"/><use href="#cb-capT"/><use href="#cb-capB"/><use href="#cb-head"/><use href="#cb-fletch"/>
   </g>
   <clipPath id="cb-cStock"><use href="#cb-stock"/></clipPath>
   <clipPath id="cb-cProd"><use href="#cb-prod"/></clipPath>
-  <clipPath id="cb-cStir"></clipPath>
 </defs>
 
-<!-- pen outline: heavier bottom-right -->
-<g fill="#3a2314" stroke="#3a2314" stroke-width="14" stroke-linejoin="round">
+<!-- iron-gall pen outline -->
+<g fill="#3b2210" stroke="#3b2210" stroke-width="14" stroke-linejoin="round">
   <use href="#cb-sil"/><use href="#cb-sil" transform="translate(1 1.5)"/>
 </g>
-<g stroke="#3a2314" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M172 50 L128 116 L172 210"/><path d="M100 116 L240 116"/></g>
+<g stroke="#3b2210" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M172 50 L128 116 L172 210"/><path d="M100 116 L240 116"/></g>
+<path d="M172 50 L128 116 L172 210" stroke="#f3e5c3" stroke-width="7" fill="none" stroke-linejoin="round"/>
 
-<!-- string -->
-<path d="M172 50 L128 116 L172 210" stroke="#f5e6c4" stroke-width="7" fill="none" stroke-linejoin="round"/>
-
-<!-- stock: wood, stepped + hatching -->
-<use href="#cb-stock" fill="#b0703a"/>
+<!-- stock: flat green, parchment top edge, pen hatching under -->
+<use href="#cb-stock" fill="#3a8c4c"/>
 <g clip-path="url(#cb-cStock)">
-  <path d="M0 96 L220 110 L220 124 L60 122 L0 118 Z" fill="#f0d9a8"/>
-  <path d="M0 160 C40 150 80 140 120 138 L220 136 L220 180 L0 180 Z" fill="#7a4524"/>
-  <g stroke="#3a2314" stroke-width="5.5" stroke-linecap="round">
-    <path d="M22 166 L34 138"/><path d="M38 160 L50 134"/><path d="M54 154 L66 130"/><path d="M168 144 L176 128"/><path d="M184 144 L192 128"/>
+  <path d="M0 96 L210 106 L210 118 L60 116 L0 112 Z" fill="#f3e5c3"/>
+  <g stroke="#2a170a" stroke-width="6" stroke-linecap="round">
+    <path d="M28 176 L44 146"/><path d="M44 170 L60 140"/><path d="M60 164 L76 136"/><path d="M164 152 L176 128"/><path d="M180 152 L192 128"/>
   </g>
-  <path d="M14 108 L56 114" stroke="#f5e6c4" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#f3e5c3"><circle cx="70" cy="132" r="2.6"/><circle cx="64" cy="140" r="2.6"/><circle cx="76" cy="140" r="2.6"/></g>
 </g>
-<use href="#cb-stock" fill="none" stroke="#3a2314" stroke-width="6" stroke-linejoin="round"/>
-<!-- gold butt plate + gold band -->
-<path d="M8 104 L22 106 C18 128 18 154 22 174 L8 176 C2 160 2 120 8 104 Z" fill="#f0c23a" stroke="#3a2314" stroke-width="6" stroke-linejoin="round"/>
-<path d="M8 110 L14 110 C12 124 12 140 13 150 L8 150 Z" fill="#fff0a8"/>
-<rect x="148" y="114" width="16" height="34" fill="#f0c23a" stroke="#3a2314" stroke-width="6" stroke-linejoin="round"/>
-<rect x="151" y="117" width="5" height="12" fill="#fff0a8"/>
+<use href="#cb-stock" fill="none" stroke="#3b2210" stroke-width="6" stroke-linejoin="round"/>
+<!-- gold butt plate + gold band with punched dots -->
+<use href="#cb-butt" fill="#e9b53c" stroke="#3b2210" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M11 112 L11 144" stroke="#fff6cf" stroke-width="4" stroke-linecap="round"/>
+<g fill="#8a5a12"><circle cx="16" cy="130" r="2.2"/><circle cx="16" cy="146" r="2.2"/><circle cx="16" cy="162" r="2.2"/></g>
+<rect x="146" y="112" width="18" height="38" fill="#e9b53c" stroke="#3b2210" stroke-width="5.5" stroke-linejoin="round"/>
+<g fill="#8a5a12"><circle cx="155" cy="128" r="2.2"/><circle cx="155" cy="140" r="2.2"/></g>
+<path d="M151 116 L151 122" stroke="#fff6cf" stroke-width="3.5" stroke-linecap="round"/>
 
-<!-- trigger lever -->
-<use href="#cb-lever" fill="#f0c23a"/>
-<path d="M110 148 L120 148 C114 162 104 172 92 180 L88 178 C98 170 106 160 110 148 Z" fill="#fff0a8"/>
-<path d="M134 146 C126 164 114 178 98 186 L92 188 C106 176 118 164 126 148 Z" fill="#b97a1c"/>
-<use href="#cb-lever" fill="none" stroke="#3a2314" stroke-width="6" stroke-linejoin="round"/>
-
+<!-- gold trigger lever -->
+<use href="#cb-lever" fill="#e9b53c" stroke="#3b2210" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M112 152 C108 164 100 172 92 178" stroke="#fff6cf" stroke-width="3.5" fill="none" stroke-linecap="round"/>
 <!-- nut -->
-<circle cx="128" cy="118" r="10" fill="#f0c23a" stroke="#3a2314" stroke-width="5.5"/>
+<circle cx="128" cy="118" r="10" fill="#e9b53c" stroke="#3b2210" stroke-width="5"/>
 
-<!-- bolt: shaft, vermilion fletching, steel head -->
-<path d="M90 116 L236 116" stroke="#f5e6c4" stroke-width="10" stroke-linecap="round"/>
-<path d="M90 120 L236 120" stroke="#b0703a" stroke-width="3"/>
-<use href="#cb-fletch" fill="#e0482c" stroke="#3a2314" stroke-width="5" stroke-linejoin="round"/>
-<path d="M94 111 L110 114" stroke="#f7926a" stroke-width="3.5" stroke-linecap="round"/>
+<!-- bolt: parchment shaft, vermilion fletching -->
+<path d="M90 116 L236 116" stroke="#f3e5c3" stroke-width="10" stroke-linecap="round"/>
+<path d="M96 121 L232 121" stroke="#3b2210" stroke-width="2.5"/>
+<use href="#cb-fletch" fill="#d8432b" stroke="#3b2210" stroke-width="5" stroke-linejoin="round"/>
+<path d="M98 120 L108 120" stroke="#2a170a" stroke-width="3"/>
 
-
-<!-- prod: ultramarine-blued steel, stepped + hatching, gold caps -->
-<use href="#cb-prod" fill="#2f5bd0"/>
+<!-- prod: flat ultramarine steel, white-lead edge, hatching inside curve -->
+<use href="#cb-prod" fill="#2b56c9"/>
 <g clip-path="url(#cb-cProd)">
-  <path d="M150 20 L240 20 L240 112 L218 112 C214 86 204 66 186 50 L150 60 Z" fill="#7da2f2"/>
-  <path d="M214 150 L240 150 L240 240 L150 240 L178 212 C200 194 212 172 214 150 Z" fill="#2843a0"/>
-  <g stroke="#3a2314" stroke-width="5.5" stroke-linecap="round"><path d="M202 176 L222 160"/><path d="M196 190 L214 176"/><path d="M210 160 L228 144"/><path d="M188 200 L204 190"/></g>
-  <path d="M188 58 C204 74 212 92 216 108" stroke="#eef3ff" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M186 50 C208 68 220 92 224 116" stroke="#f3e5c3" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <g stroke="#2a170a" stroke-width="6" stroke-linecap="round"><path d="M196 186 L222 160"/><path d="M188 200 L214 174"/><path d="M206 172 L232 148"/><path d="M178 212 L200 192"/></g>
 </g>
-<use href="#cb-prod" fill="none" stroke="#3a2314" stroke-width="6" stroke-linejoin="round"/>
-<use href="#cb-capT" fill="#f0c23a" stroke="#3a2314" stroke-width="6" stroke-linejoin="round"/>
-<path d="M166 40 L180 35 L183 42 L170 48 Z" fill="#fff0a8"/>
-<use href="#cb-capB" fill="#b97a1c" stroke="#3a2314" stroke-width="6" stroke-linejoin="round"/>
+<use href="#cb-prod" fill="none" stroke="#3b2210" stroke-width="6" stroke-linejoin="round"/>
+<use href="#cb-capT" fill="#e9b53c" stroke="#3b2210" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M168 40 L180 36" stroke="#fff6cf" stroke-width="3.5" stroke-linecap="round"/>
+<use href="#cb-capB" fill="#e9b53c" stroke="#3b2210" stroke-width="5.5" stroke-linejoin="round"/>
+<g fill="#8a5a12"><circle cx="176" cy="214" r="2.2"/><circle cx="182" cy="221" r="2.2"/></g>
 
-<!-- head over prod -->
-<use href="#cb-head" fill="#d6dae2" stroke="#3a2314" stroke-width="6" stroke-linejoin="round"/>
-<path d="M236 116 L258 116 L230 136 Z" fill="#5d6272"/><path d="M234 102 L252 114 L240 114 Z" fill="#ffffff"/>
-<path d="M214 46 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 Z" fill="#fffdf0" stroke="#3a2314" stroke-width="2"/>
+<!-- steel quarrel head -->
+<use href="#cb-head" fill="#cfc8b4" stroke="#3b2210" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M236 116 L256 116 L232 134 Z" fill="#8f8a7a"/>
+<path d="M234 102 L250 113" stroke="#fffdf2" stroke-width="3.5" stroke-linecap="round"/>
 </g></svg>

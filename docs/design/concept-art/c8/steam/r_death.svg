@@ -10,6 +10,11 @@
   <clipPath id="dr-cPed"><use href="#dr-ped"/></clipPath>
   <clipPath id="dr-cHub"><use href="#dr-hub"/></clipPath>
   <clipPath id="dr-cDish"><use href="#dr-dish"/></clipPath>
+  <filter id="dr-grit" x="0" y="0" width="1" height="1">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="3" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.11  0 0 0 0 0.04  0 0 0 -1.8 1.05"/>
+  </filter>
+  <clipPath id="dr-cMetal"><use href="#dr-pl"/><use href="#dr-ped"/><use href="#dr-hub"/></clipPath>
   <radialGradient id="dr-fire" cx="0.42" cy="0.4" r="0.62">
     <stop offset="0" stop-color="#ffffff"/>
     <stop offset="0.3" stop-color="#fff0b0"/>
@@ -43,6 +48,7 @@
 <use href="#dr-hub" fill="#b85f32"/>
 <g clip-path="url(#dr-cHub)"><circle cx="120" cy="142" r="24" fill="#e08a54"/><circle cx="116" cy="138" r="12" fill="#ffc28e"/><path d="M150 140 A30 30 0 0 1 130 180 L170 190 Z" fill="#7a3a1e"/></g>
 <use href="#dr-hub" fill="none" stroke="#24160d" stroke-width="4.5"/>
+<rect x="-40" y="-40" width="336" height="336" filter="url(#dr-grit)" clip-path="url(#dr-cMetal)" opacity="0.5"/>
 <use href="#dr-dish" fill="#d39b3c"/>
 <g clip-path="url(#dr-cDish)">
   <g transform="rotate(-35 132 102)">
@@ -60,17 +66,18 @@
     <circle cx="140" cy="108" r="11" fill="#6e4416"/><circle cx="138" cy="106" r="5" fill="#d39b3c"/>
     <g fill="#6e4416"><circle cx="40" cy="104" r="4"/><circle cx="70" cy="56" r="4"/><circle cx="132" cy="40" r="4"/><circle cx="198" cy="56" r="4"/><circle cx="230" cy="102" r="4"/><circle cx="196" cy="152" r="4"/><circle cx="130" cy="166" r="4"/><circle cx="66" cy="150" r="4"/></g>
   </g>
-  <ellipse cx="170" cy="86" rx="62" ry="46" fill="url(#dr-spill)"/>
+  <rect x="-40" y="-40" width="336" height="336" filter="url(#dr-grit)" opacity="0.45"/>
+  <ellipse cx="172" cy="84" rx="66" ry="50" fill="url(#dr-spill)"/>
 </g>
 <use href="#dr-dish" fill="none" stroke="#24160d" stroke-width="4.5"/>
 <g stroke-linecap="round">
-  <path d="M164 146 L184 70 M54 126 L184 70 M184 36 L184 70" stroke="#24160d" stroke-width="12"/>
-  <path d="M164 146 L184 70 M54 126 L184 70 M184 36 L184 70" stroke="#d39b3c" stroke-width="6"/>
-  <path d="M60 122 L176 72" stroke="#fff3c4" stroke-width="2.5"/>
+  <path d="M164 146 L184 72 M54 126 L184 72 M186 34 L184 72" stroke="#24160d" stroke-width="16"/>
+  <path d="M164 146 L184 72 M54 126 L184 72 M186 34 L184 72" stroke="#d39b3c" stroke-width="8"/>
+  <path d="M60 121 L176 73 M162 140 L178 80" stroke="#fff3c4" stroke-width="3"/>
 </g>
-<circle cx="184" cy="68" r="40" fill="url(#dr-halo)"/>
-<path d="M184 46 L200 68 L184 90 L168 68 Z" fill="url(#dr-fire)" stroke="#24160d" stroke-width="4.5" stroke-linejoin="round"/>
-<path d="M178 60 L184 52" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
-<g stroke-linecap="round"><path d="M206 52 L222 40" stroke="#c7361a" stroke-width="9"/><path d="M206 52 L222 40" stroke="#fff0b0" stroke-width="4"/></g>
+<circle cx="184" cy="70" r="48" fill="url(#dr-halo)"/>
+<circle cx="184" cy="70" r="22" fill="url(#dr-fire)" stroke="#24160d" stroke-width="4.5"/>
+<path d="M174 62 Q178 54 188 53" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+<g stroke-linecap="round"><path d="M208 50 L228 34" stroke="#c7361a" stroke-width="11"/><path d="M208 50 L228 34" stroke="#fff0b0" stroke-width="5"/></g>
 </g>
 </svg>

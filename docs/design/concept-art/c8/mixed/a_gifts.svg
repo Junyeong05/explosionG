@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 227 256" width="227" height="256">
-<g transform="translate(-25.875 -18.453) scale(1.089)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 256" width="220" height="256">
+<g transform="translate(-28.591 -14.246) scale(1.083)">
 <defs>
 <path id="gf-front" d="M40 114 L170 114 L170 236 L40 236 Z"/>
 <path id="gf-top" d="M40 114 L170 114 L216 80 L86 80 Z"/>
 <path id="gf-side" d="M170 114 L216 80 L216 202 L170 236 Z"/>
 <path id="gf-fuse" d="M124 92 C120 78 128 66 140 62 L146 50 L156 56 L150 68 C140 72 134 80 136 92 Z"/>
-<path id="gf-spark" d="M152 26 L158 42 L174 40 L162 52 L170 66 L154 58 L142 68 L144 52 L130 44 L146 42 Z"/>
+<path id="gf-spark" d="M152 22 L159 40 L177 38 L164 51 L173 67 L155 59 L142 70 L144 53 L128 44 L146 40 Z"/>
 <g id="gf-sil"><use href="#gf-front"/><use href="#gf-top"/><use href="#gf-side"/><use href="#gf-fuse"/></g>
 <clipPath id="gf-cFront"><use href="#gf-front"/></clipPath>
 <clipPath id="gf-cTop"><use href="#gf-top"/></clipPath>
@@ -13,62 +13,63 @@
 <radialGradient id="gf-sg" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff9a3a"/></radialGradient>
 </defs>
 <g stroke-linejoin="round" stroke-linecap="round">
-<use href="#gf-sil" fill="#140c08" stroke="#140c08" stroke-width="18"/>
+<use href="#gf-sil" fill="#140c08" stroke="#140c08" stroke-width="12.88"/>
 <!-- side -->
-<use href="#gf-side" fill="#8a5226"/>
+<use href="#gf-side" fill="#9a5e2c"/>
 <g clip-path="url(#gf-cSide)">
-<path d="M170 154 L216 120 M170 194 L216 160" stroke="#140c08" stroke-width="4"/>
-<path d="M178 132 L190 124 M196 176 L208 166 M180 214 L192 206" stroke="#5e3418" stroke-width="3"/>
-<path d="M170 114 L180 106 L180 228 L170 236 Z" fill="#6e3e1c"/>
+<path d="M170 154 L216 120 M170 194 L216 160" stroke="#140c08" stroke-width="3.44"/>
+<path d="M209 76 L222 76 L222 210 L209 210 Z" fill="#c8844a"/>
+<g fill="#80491f" shape-rendering="crispEdges"><rect x="178" y="128" width="10" height="6"/><rect x="196" y="170" width="8" height="8"/><rect x="182" y="208" width="10" height="6"/></g>
 </g>
-<use href="#gf-side" fill="none" stroke="#140c08" stroke-width="5"/>
+<use href="#gf-side" fill="none" stroke="#140c08" stroke-width="4.29"/>
 <!-- top -->
-<use href="#gf-top" fill="#eab466"/>
+<use href="#gf-top" fill="#f0bc6c"/>
 <g clip-path="url(#gf-cTop)">
-<path d="M55 103 L185 103 M71 91 L201 91" stroke="#b27434" stroke-width="4"/>
-<path d="M60 110 L90 110 M150 86 L176 86 M110 98 L130 98" stroke="#c48a3e" stroke-width="3"/>
-<path d="M40 114 L170 114 L176 110 L46 110 Z" fill="#ffd690"/>
+<path d="M55 103 L185 103 M71 91 L201 91" stroke="#b87838" stroke-width="3.44"/>
+<g fill="#d49a4c" shape-rendering="crispEdges"><rect x="62" y="108" width="20" height="4"/><rect x="150" y="84" width="22" height="4"/><rect x="110" y="96" width="14" height="4"/></g>
+<path d="M40 114 L170 114 L176 110 L46 110 Z" fill="#ffdc9a"/>
 </g>
-<use href="#gf-top" fill="none" stroke="#140c08" stroke-width="5"/>
+<use href="#gf-top" fill="none" stroke="#140c08" stroke-width="4.29"/>
 <!-- front -->
-<use href="#gf-front" fill="#b27434"/>
+<use href="#gf-front" fill="#b87838"/>
 <g clip-path="url(#gf-cFront)">
-<rect x="36" y="110" width="140" height="12" fill="#cc8c44"/>
-<rect x="36" y="200" width="140" height="40" fill="#96592a"/>
-<path d="M40 154 L170 154 M40 194 L170 194" stroke="#140c08" stroke-width="4"/>
-<path d="M120 136 L140 136 M58 172 L72 172 M140 214 L160 214" stroke="#6e3e1c" stroke-width="3"/>
-<rect x="36" y="110" width="14" height="130" fill="#827d70"/>
-<rect x="156" y="110" width="14" height="130" fill="#55524a"/>
-<rect x="36" y="110" width="5" height="130" fill="#c4bfae"/>
+<rect x="36" y="110" width="140" height="12" fill="#d4944a"/>
+<rect x="36" y="214" width="140" height="26" fill="#a06430"/>
+<path d="M40 154 L170 154 M40 194 L170 194" stroke="#140c08" stroke-width="3.44"/>
+<path d="M40 157 L170 157 M40 197 L170 197" stroke="#d4944a" stroke-width="2.15"/>
+<g fill="#9c602c" shape-rendering="crispEdges"><rect x="124" y="134" width="14" height="6"/><rect x="56" y="174" width="10" height="6"/><rect x="140" y="218" width="16" height="6"/><rect x="130" y="176" width="8" height="8"/></g>
+<rect x="36" y="110" width="14" height="130" fill="#9a968a"/>
+<rect x="156" y="110" width="14" height="130" fill="#7a776c"/>
+<rect x="38" y="110" width="5" height="130" fill="#d6d2c4"/>
+<rect x="158" y="110" width="4" height="130" fill="#aeaa9c"/>
 </g>
-<use href="#gf-front" fill="none" stroke="#140c08" stroke-width="5"/>
-<path d="M50 114 L50 236 M156 114 L156 236" stroke="#140c08" stroke-width="3.5"/>
+<use href="#gf-front" fill="none" stroke="#140c08" stroke-width="4.29"/>
+<path d="M50 114 L50 236 M156 114 L156 236" stroke="#140c08" stroke-width="3.01"/>
 <g fill="#140c08"><circle cx="45" cy="134" r="2.5"/><circle cx="45" cy="216" r="2.5"/><circle cx="163" cy="134" r="2.5"/><circle cx="163" cy="216" r="2.5"/></g>
 <!-- old paper -->
-<path d="M58 126 L116 122 L112 136 L120 150 L112 168 L118 184 L110 200 L114 214 L60 218 L64 200 L56 186 L62 168 L54 150 L62 138 Z" fill="#e6cf9e" stroke="#140c08" stroke-width="4"/>
-<path d="M60 128 L114 124 L112 134 L62 138 Z" fill="#f6e6bf"/>
-<path d="M62 206 L112 204 L114 214 L60 218 Z" fill="#c8ad7c"/>
+<path d="M58 126 L116 122 L112 136 L120 150 L112 168 L118 184 L110 200 L114 214 L60 218 L64 200 L56 186 L62 168 L54 150 L62 138 Z" fill="#e8d2a2" stroke="#140c08" stroke-width="3.44"/>
+<path d="M60 128 L114 124 L112 134 L62 138 Z" fill="#f8ead0"/>
+<path d="M62 206 L112 204 L114 214 L60 218 Z" fill="#cdb284"/>
 <g fill="#1e1610" shape-rendering="crispEdges">
 <path d="M74 152 h24 v6 h6 v12 h-6 v6 h-6 v6 h-12 v-6 h-6 v-6 h-6 v-12 h6 Z"/>
 </g>
-<g fill="#e6cf9e" shape-rendering="crispEdges"><rect x="76" y="160" width="6" height="6"/><rect x="90" y="160" width="6" height="6"/></g>
+<g fill="#e8d2a2" shape-rendering="crispEdges"><rect x="76" y="160" width="6" height="6"/><rect x="90" y="160" width="6" height="6"/></g>
 <g fill="#b8322a" shape-rendering="crispEdges"><rect x="68" y="190" width="40" height="5"/></g>
 <!-- twine -->
 <g fill="none" stroke-linecap="butt">
-<path d="M105 114 L105 236" stroke="#140c08" stroke-width="13"/>
-<path d="M105 114 L105 236" stroke="#d8b46a" stroke-width="7"/>
-<path d="M170 175 L216 141" stroke="#140c08" stroke-width="13"/>
-<path d="M170 175 L216 141" stroke="#a88442" stroke-width="7"/>
-<path d="M105 114 L151 80 M63 97 L193 97" stroke="#140c08" stroke-width="13"/>
-<path d="M105 114 L151 80 M63 97 L193 97" stroke="#f2d48a" stroke-width="7"/>
+<path d="M105 114 L105 236 M193 97 L193 219" stroke="#140c08" stroke-width="11.17"/>
+<path d="M105 114 L105 236" stroke="#e2c27a" stroke-width="6.01"/>
+<path d="M193 97 L193 219" stroke="#b8944e" stroke-width="6.01"/>
+<path d="M105 114 L151 80 M63 97 L193 97" stroke="#140c08" stroke-width="11.17"/>
+<path d="M105 114 L151 80 M63 97 L193 97" stroke="#f6dc98" stroke-width="6.01"/>
 </g>
-<path d="M107 130 L107 220" stroke="#f6e6bf" stroke-width="2"/>
+<path d="M107 130 L107 220" stroke="#fff2cc" stroke-width="1.72"/>
 <!-- fuse + knot -->
-<use href="#gf-fuse" fill="#5e3418" stroke="#140c08" stroke-width="5"/>
-<ellipse cx="114" cy="94" rx="14" ry="8" fill="#f2d48a" stroke="#140c08" stroke-width="4"/>
-<ellipse cx="144" cy="94" rx="14" ry="8" fill="#d8b46a" stroke="#140c08" stroke-width="4"/>
-<circle cx="129" cy="96" r="7" fill="#f2d48a" stroke="#140c08" stroke-width="4"/>
-<use href="#gf-spark" fill="url(#gf-sg)" stroke="#140c08" stroke-width="4"/>
+<use href="#gf-fuse" fill="#6e3e1c" stroke="#140c08" stroke-width="4.29"/>
+<ellipse cx="114" cy="94" rx="14" ry="8" fill="#f6dc98" stroke="#140c08" stroke-width="3.44"/>
+<ellipse cx="144" cy="94" rx="14" ry="8" fill="#d8b46a" stroke="#140c08" stroke-width="3.44"/>
+<circle cx="129" cy="96" r="7" fill="#f6dc98" stroke="#140c08" stroke-width="3.44"/>
+<use href="#gf-spark" fill="url(#gf-sg)" stroke="#140c08" stroke-width="3.44"/>
 </g>
 </g>
 </svg>
