@@ -1,0 +1,343 @@
+{
+ "maxActors": 220,
+ "hand": {
+  "reacts": 3547,
+  "drama": 3266,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 214,
+  "all": 3084,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 9048,
+   "mark": 3547,
+   "tether": 2790,
+   "soul": 294
+  }
+ },
+ "gun": {
+  "reacts": 4269,
+  "drama": 2914,
+  "stand": 2914,
+  "per": 0.6825954556102132,
+  "bad": {
+   "총구 (서서 난사)": 2914
+  },
+  "far": 47,
+  "all": 12986,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 5837,
+   "bullet": 6588,
+   "post": 2914,
+   "tether": 3347,
+   "soul": 137
+  }
+ },
+ "turret": {
+  "reacts": 1618,
+  "drama": 998,
+  "stand": 751,
+  "per": 0.4641532756489493,
+  "bad": {
+   "닿은 자리에서 포탄을 쏨": 751
+  },
+  "far": 1525,
+  "all": 6848,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 1224,
+   "thrown": 5933,
+   "tether": 900,
+   "soul": 15
+  }
+ },
+ "summon": {
+  "reacts": 1338,
+  "drama": 886,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 15,
+  "all": 2640,
+  "placeAvg": 7.042273874234266,
+  "shapeN": {
+   "point": 1661,
+   "ring": 96,
+   "line": 155
+  },
+  "shapeOk": {
+   "point": 1572,
+   "ring": 95,
+   "line": 148
+  },
+  "kinds": {
+   "ring": 4558,
+   "walker": 1912,
+   "tether": 706,
+   "soul": 22
+  }
+ },
+ "magic": {
+  "reacts": 483,
+  "drama": 429,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 74,
+  "all": 451,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 4925,
+   "mark": 895,
+   "tether": 373,
+   "soul": 78
+  }
+ },
+ "trap": {
+  "reacts": 1707,
+  "drama": 1361,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 4,
+  "all": 4477,
+  "placeAvg": 97.02937530438034,
+  "shapeN": {
+   "point": 3106,
+   "ring": 68,
+   "line": 214
+  },
+  "shapeOk": {
+   "point": 969,
+   "ring": 45,
+   "line": 113
+  },
+  "kinds": {
+   "ring": 2899,
+   "trap": 3388,
+   "tether": 1081,
+   "soul": 8
+  }
+ },
+ "air": {
+  "reacts": 650,
+  "drama": 467,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 3330,
+  "all": 4367,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 1308,
+   "faller": 4090,
+   "tether": 252,
+   "soul": 25
+  }
+ },
+ "charge": {
+  "reacts": 1828,
+  "drama": 1552,
+  "stand": 917,
+  "per": 0.5016411378555798,
+  "bad": {
+   "새로 들어오는 돌격": 917
+  },
+  "far": 29,
+  "all": 7704,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 4128,
+   "tether": 5845,
+   "stamp": 1795,
+   "soul": 64
+  }
+ },
+ "sound": {
+  "reacts": 2140,
+  "drama": 1779,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 70,
+  "all": 1852,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 8698,
+   "tether": 1762,
+   "soul": 90
+  }
+ },
+ "spinner": {
+  "reacts": 2366,
+  "drama": 2074,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 52,
+  "all": 12410,
+  "placeAvg": 56.445118156800184,
+  "shapeN": {
+   "point": 8429,
+   "ring": 406,
+   "line": 1588
+  },
+  "shapeOk": {
+   "point": 4812,
+   "ring": 307,
+   "line": 1245
+  },
+  "kinds": {
+   "ring": 9515,
+   "vortex": 2074,
+   "saw": 9022,
+   "tether": 1222,
+   "soul": 92
+  }
+ },
+ "field": {
+  "reacts": 1047,
+  "drama": 755,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 14,
+  "all": 1624,
+  "placeAvg": 70.22622745746217,
+  "shapeN": {
+   "point": 853,
+   "ring": 61,
+   "line": 194
+  },
+  "shapeOk": {
+   "point": 413,
+   "ring": 55,
+   "line": 119
+  },
+  "kinds": {
+   "ring": 3139,
+   "tether": 496,
+   "zone": 542,
+   "vortex": 204,
+   "bubble": 362,
+   "soul": 20
+  }
+ },
+ "ray": {
+  "reacts": 3412,
+  "drama": 2412,
+  "stand": 3677,
+  "per": 1.0776670574443141,
+  "bad": {
+   "닿은 자리에 박힌 줄기": 3677
+  },
+  "far": 25,
+  "all": 10141,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 3196,
+   "tether": 10101,
+   "soul": 40
+  }
+ },
+ "throw": {
+  "reacts": 2418,
+  "drama": 1818,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 7,
+  "all": 3347,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 2522,
+   "tossed": 2404,
+   "tether": 896,
+   "soul": 47
+  }
+ },
+ "swarm": {
+  "reacts": 2683,
+  "drama": 1987,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 82,
+  "all": 9451,
+  "placeAvg": 128.44333092704247,
+  "shapeN": {
+   "point": 5485,
+   "ring": 258,
+   "line": 688
+  },
+  "shapeOk": {
+   "point": 1148,
+   "ring": 39,
+   "line": 238
+  },
+  "kinds": {
+   "ring": 5040,
+   "swarm": 6431,
+   "tether": 2930,
+   "soul": 90
+  }
+ },
+ "spirit": {
+  "reacts": 3895,
+  "drama": 2433,
+  "stand": 1437,
+  "per": 0.36893453145057764,
+  "bad": {
+   "혼불 (떠서 쏨)": 1437
+  },
+  "far": 794,
+  "all": 9914,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 4364,
+   "tether": 6497,
+   "drone": 1437,
+   "soul": 1980
+  }
+ },
+ "wall": {
+  "reacts": 2673,
+  "drama": 2276,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 26,
+  "all": 1453,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 9906,
+   "tether": 811,
+   "zone": 383,
+   "soul": 259
+  }
+ }
+}
