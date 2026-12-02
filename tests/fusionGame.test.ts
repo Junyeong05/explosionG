@@ -3,6 +3,7 @@ import { BALANCE, FIXED_DT } from '../src/data/balance';
 import { OFFER5, allReacts, fuseCard, fuseId, parseFuse, reactName } from '../src/data/combineV4';
 import { migrate } from '../src/meta/save';
 import { GRADE_MUL } from '../src/data/fuseRules';
+import { tempoHp } from '../src/data/fix-tempo';
 import { NO_META } from '../src/sim/stats';
 import { World } from '../src/sim/World';
 
@@ -63,7 +64,8 @@ describe('게임 안 합성 (도파민 모드)', () => {
     const eb = b.spawnEnemy('normal', 100, 100, 1)!;
     const plain = C.enemyHpMul + C.enemyHpPerWave * 19;
     const late = plain + C.enemyHpLatePerWave * (20 - C.enemyHpLateFrom);
-    expect(eb.maxHp / ea.maxHp).toBeCloseTo(late / plain, 2);
+    // 개선 tempo: 웨이브가 도는 판 (합성 시험판) 은 체력 × tempoHp (미리보기 sandbox 판 a 는 그대로)
+    expect(eb.maxHp / ea.maxHp).toBeCloseTo((late / plain) * tempoHp(20), 2);
   });
 
   it('합성 카드 후보 (11-14): 새 짝 먼저 · 한 몸 무기 셋까지 · 사슬과 몸째는 없음 · 몸에 이미 있는 갈래는 또 안 넣음', () => {

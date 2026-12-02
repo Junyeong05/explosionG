@@ -13,6 +13,7 @@ import type { InputPattern } from '../../src/data/combineV2';
 import { fuseId } from '../../src/data/combineV4';
 import type { SimEvent } from '../../src/sim/events';
 import { InputDriver } from '../carry/input';
+import { Bot } from '../../src/sim/bot';
 
 export interface Scene {
   /** 카드 제목 (이모지 포함) */
@@ -77,6 +78,11 @@ export interface Scene {
   cue?: { at: number; ev: SimEvent }[];
   /** 체감 F: 피버를 켠 채로 (FEVER 글이 다른 글과 겹치는지 보기) */
   fever?: boolean;
+  /**
+   * 개선 tempo: 웨이브가 도는 실제 엔드리스 판 (sandbox 아님, 적은 판이 낸다). 봇이 탭하고 카드를 고른다.
+   * wave 에서 시작 (그 앞 웨이브는 건너뜀: weapons · levels · fuse · runMult 로 그때 봇 판을 옮겨 둠). weapons 가 비면 시작 무기 카드부터
+   */
+  run?: { wave: number; seed: number; level?: number; runMult?: number; fuse?: [string, string][] };
 }
 
 export interface Section {
@@ -129,6 +135,7 @@ class Stage {
   private runs = 0;
   private leaks = 0;
   private drv: InputDriver | null = null;
+  private bot: Bot | null = null;
   visible = false;
 
   constructor(
@@ -155,14 +162,25 @@ class Stage {
   reset(): void {
     if (!this.r) return;
     this.runs++;
-    const w = new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld, wall: !!this.scene.wall, olds: this.scene.olds ?? [] });
-    skipOffers(w);
+    const run = this.scene.run;
+    const w = run
+      ? new World({ seed: run.seed, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: true, wall: !!this.scene.wall, olds: this.scene.olds ?? [] })
+      : new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld, wall: !!this.scene.wall, olds: this.scene.olds ?? [] });
+    if (!run || this.scene.weapons.length) skipOffers(w);
+    this.bot = run ? new Bot({ seed: run.seed, pressDelay: [0.12, 0.28] }) : null;
+    if (run) {
+      w.wave = run.wave;
+      if (run.level) w.level = run.level;
+      if (run.runMult) w.multiplyRunMult(run.runMult);
+    }
     for (const id of this.scene.weapons) {
       if (!ARMS[id]) throw new Error(`무기 없음: ${id}`);
       for (let i = 0; i < (this.scene.levels?.[id] ?? this.scene.level ?? 3); i++) w.augments.acquire(id, w);
     }
     for (const [a, b] of this.scene.attach ?? []) if (!w.chaos!.attach(a, b)) throw new Error(`못 합침: ${a} > ${b}`);
     for (const [a, b] of this.scene.fuse ?? []) if (!(this.scene.fuse4 ? w.chaos!.fuse4(a, b) : this.scene.fuse3 ? w.chaos!.fuse3(a, b) : w.chaos!.fuse(a, b))) throw new Error(`못 합침: ${a} > ${b}`);
+    for (const [a, b] of run?.fuse ?? []) if (!w.chaos!.applyFuse(fuseId(a, b))) throw new Error(`못 합침: ${a} > ${b}`);
+    if (run && this.scene.weapons.length) skipOffers(w);
     if (this.scene.ceil) w.chaos!.fusion.ceil = true;
     if (this.scene.drama || this.scene.v5) w.chaos!.fusion.drama = true;
     if (this.scene.v5) w.chaos!.fusion.v5 = true;
@@ -185,6 +203,17 @@ class Stage {
     const w = this.w!;
     const sc = this.scene;
     const cmds: Command[] = [];
+    // 개선 tempo: 실제 판 장면은 판이 적을 내고 봇이 탭 · 카드 고르기
+    if (this.bot) {
+      w.step(FIXED_DT, this.bot.think(w, FIXED_DT));
+      const evs = w.drainEvents();
+      for (const e of evs) if (e.type === 'leak') this.leaks++;
+      if (evs.length) this.r!.consume(evs);
+      (w as unknown as { life: number }).life = w.stats.maxLife;
+      this.t += FIXED_DT;
+      if (this.t >= (sc.seconds ?? 18)) this.reset();
+      return;
+    }
     // 살아 있는 적이 keep 보다 적으면 위쪽 절반 아무 데서나 하나씩 (초당 최대 8마리)
     this.spawnT -= FIXED_DT;
     if (this.spawnT <= 0) {
@@ -250,7 +279,9 @@ class Stage {
         if (n > 0 && ARMS[a] && ARMS[b]) discovered.add(`${ARMS[a].cat}>${ARMS[b].cat}`);
       }
     }
-    const pre = this.scene.attach ? `열림 ${opens} · ` : this.scene.fuse ? `합성 ${fired} · ` : '';
+    let shown = 0;
+    if (this.scene.run) for (const e of this.w.enemies) if (!e.dead && e.y > 0) shown++;
+    const pre = this.scene.run ? `웨이브 ${this.w.wave} · 화면 적 ${shown} · ` : this.scene.attach ? `열림 ${opens} · ` : this.scene.fuse ? `합성 ${fired} · ` : '';
     this.stat.textContent = `${pre}처치 ${this.w.kills} · 놓침 ${this.leaks} · 다시 시작까지 ${left.toFixed(0)}초`;
   }
 
@@ -347,7 +378,8 @@ export function mount(page: Page): void {
       const h4 = el('h4', '', sc.title);
       if (sc.tag) h4.append(' ', el('span', 'tag', sc.tag));
       const names = sc.weapons.map((id) => ARMS[id].name).join(' · ');
-      card.append(cv, stat, h4, el('p', 'weap', `무기 (${sc.level ?? 3}레벨): ${names}`), el('p', '', sc.desc));
+      const weap = sc.run && !sc.weapons.length ? '무기: 봇이 시작 무기 카드부터 고름' : sc.run ? `무기 (그때 봇 판): ${names}` : `무기 (${sc.level ?? 3}레벨): ${names}`;
+      card.append(cv, stat, h4, el('p', 'weap', weap), el('p', '', sc.desc));
       for (const x of sc.extra ?? []) card.append(el('p', 'extra', x));
       if (sc.code) card.append(el('p', 'code', sc.code));
       grid.append(card);

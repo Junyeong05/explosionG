@@ -1,4 +1,5 @@
 import { WALL, WALL_UP } from '../data/wall';
+import { TEMPO, tempoBeat, tempoCap, tempoHp, tempoRate, tempoSize, tempoWalk } from '../data/fix-tempo';
 import { BALANCE, enemyHp, packInterval, packSize, runReward, xpToNext } from '../data/balance';
 import type { BossId } from '../data/bosses';
 import { getChapter, type ChapterDef } from '../data/chapters';
@@ -598,6 +599,8 @@ export class World implements SimApi {
       }
     }
 
+    // 개선 tempo: 초당 마리 수 흐름 · 큰 파도 · 몰아침과 숨 돌림 (data/fix-tempo.ts)
+    if (this.tempoOn) return this.tempoSpawn(dt);
     this.spawnTimer += dt;
     const C = BALANCE.chaos;
     const chaosPack = Math.max(C.packIntervalMin, C.packIntervalMul - C.packIntervalPerWave * (this.wave - 1));
@@ -692,6 +695,8 @@ export class World implements SimApi {
       p.x += p.dx * p.speed * dt + wind * dt;
       p.y += p.dy * p.speed * dt;
     }
+    // 개선 tempo: 새로 나온 무리는 화면 위쪽까지 쑥 들어온다
+    if (this.tempoOn) this.tempoEntry(dt);
     const pile = !!this.rules.pile;
     const damp = Math.exp(-BALANCE.experiment.knockback.damping * dt);
     const ccResist = !!this.chaos && this.chaos.fusion.mode === 4 && this.chaos.fusion.active;
@@ -1190,6 +1195,8 @@ export class World implements SimApi {
   }
 
   private gainXp(amount: number): void {
+    // 개선 tempo: 적이 많아진 만큼 한 마리 경험치를 줄여 레벨 업 빠르기를 예전 근처로 (처음 몇 웨이브는 그대로: 약한 시작이 버티게)
+    if (this.tempoOn && this.wave >= TEMPO.xpFrom) amount *= TEMPO.xpMul;
     this.xp += amount * (this.chaos?.xpMul() ?? 1);
     let need = xpToNext(this.level);
     while (this.xp >= need) {
@@ -1298,6 +1305,8 @@ export class World implements SimApi {
       atWall: false,
       wallT: 0,
     };
+    // 개선 tempo: 걷기 빠르기 · 웨이브별 체력
+    if (this.tempoOn) this.tempoTune(e);
     this.enemies.push(e);
     this.grid.insert(e);
     this.exp.onSpawn(e);
@@ -1505,5 +1514,152 @@ export class World implements SimApi {
     if (src) this.chainSrc.set(id, src);
     return id;
   }
-}
 
+  // ─── 개선 tempo ───
+  // 판이 루즈하지 않게 (data/fix-tempo.ts): 화면 위쪽에서 바로 보이게 나옴 · 더 빨리 걸음 · 작은 무리가 자주 · 웨이브마다 큰 파도 → 몰아침 → 숨 돌림.
+  // 도파민 모드 판만 (미리보기 sandbox · 다른 실험 규칙은 그대로). 고치기 전 모습은 isOld('tempo')
+
+  private tempoCredit = 0;
+  private tempoNext = 0;
+  private tempoWave = 1;
+  private tempoRest = 0;
+  private tempoLife = Number.NaN;
+  private tempoSurge = true;
+
+  /** 개선 tempo 가 켜진 판인가 */
+  get tempoOn(): boolean {
+    return !!this.chaos && !this.config.sandbox && !this.rules.core && !this.rules.pile && !this.isOld('tempo');
+  }
+
+  /** 무리에 섞일 적 (챕터 명단에서 이 웨이브까지 나온 것) */
+  private tempoPool() {
+    return this.chapter.roster.filter((x) => x.fromWave <= this.wave);
+  }
+
+  /** updateWaves 의 무리 내기 대신: 흐름을 쌓아 두었다가 무리 크기만큼 모이면 낸다 */
+  private tempoSpawn(dt: number): void {
+    const T = TEMPO;
+    const rng = this.spawnRng;
+    // 목숨이 깎이면 잠깐 숨 돌림 (벽은 붙은 적이 계속 치므로 뺌)
+    if (!this.wallOn && this.life < this.tempoLife) this.tempoRest = T.leakRest;
+    this.tempoLife = this.life;
+    if (this.tempoNext <= 0) {
+      this.tempoNext = Math.max(1, tempoSize(this.wave) + rng.int(3) - 1);
+      // 첫 무리는 판 시작 바로
+      if (this.time <= dt * 2) this.tempoCredit = this.tempoNext;
+    }
+    // 웨이브가 바뀌면 큰 파도 + 몰아침
+    if (this.wave !== this.tempoWave) {
+      this.tempoWave = this.wave;
+      this.tempoSurge = true;
+      if (this.wave >= T.bigFrom) this.tempoBig();
+    }
+    // 몰아침은 surgeSec 가 지나거나 선 가까이 (pushY) 밀리면 끝 → 숨 돌림
+    const front = this.tempoFront();
+    if (this.tempoSurge && (this.waveTimer >= T.surgeSec || front >= T.pushY)) this.tempoSurge = false;
+    if (this.tempoRest > 0) {
+      this.tempoRest -= dt;
+      return;
+    }
+    const size = this.tempoNext;
+    this.tempoCredit = Math.min(this.tempoCredit + tempoRate(this.wave) * tempoBeat(this.tempoSurge, this.enemies.length, this.wave, front) * dt, size * 2);
+    if (this.tempoCredit < size) return;
+    if (this.enemies.length + size > Math.min(tempoCap(this.wave) * (this.tempoSurge ? T.surgeCap : 1), BALANCE.limits.maxEnemies - 1)) return;
+    this.tempoCredit -= size;
+    this.tempoNext = 0;
+    this.tempoPack(size);
+  }
+
+  /** 가장 아래 적 y (벽에 붙은 적 · 보스는 빼고, 없으면 −999) */
+  private tempoFront(): number {
+    let f = -999;
+    for (const e of this.enemies) if (!e.dead && !e.atWall && !e.def.boss && e.y > f) f = e.y;
+    return f;
+  }
+
+  /** 무리 하나: 화면 위 끝 바로 위 (아래 끝이 y 0 근처) 에 둥글게. 들어오는 건 tempoEntry */
+  private tempoPack(size: number): void {
+    const W = BALANCE.wave;
+    const rng = this.spawnRng;
+    const pool = this.tempoPool();
+    const spread = W.packSpread * Math.max(1, Math.sqrt(size / W.packSpreadRefSize));
+    const cx = rng.range(spread + 12, this.field.width - spread - 12);
+    const cy = -spread;
+    const pack: Pack = { id: this.nextId++, x: cx, y: cy, speed: Number.POSITIVE_INFINITY, members: 0, dx: 0, dy: 1 };
+    const placed: { x: number; y: number; r: number }[] = [];
+    for (let i = 0; i < size; i++) {
+      const entry = rng.weighted(pool, (r) => r.weight ?? getEnemyDef(r.kind).spawnWeight);
+      if (!entry) break;
+      const def = getEnemyDef(entry.kind);
+      const p = this.packSpot(cx, cy, spread, def, placed);
+      placed.push(p);
+      const e = this.spawnEnemy(def.id, p.x, p.y);
+      // 몰아침 무리는 더 빨리 내려온다
+      if (e && this.tempoSurge && !def.boss) e.speed *= TEMPO.surgeWalk;
+      this.tempoJoin(pack, e, def);
+    }
+    if (pack.members > 0) this.packs.push(pack);
+  }
+
+  /** 큰 파도: 화면 가로를 채우는 줄 무리 (웨이브가 바뀔 때) */
+  private tempoBig(): void {
+    const T = TEMPO;
+    const rng = this.spawnRng;
+    const pool = this.tempoPool();
+    const n = Math.min(T.bigCountMax, Math.round(tempoRate(this.wave) * T.bigCountSec));
+    if (n <= 0 || this.enemies.length + n >= BALANCE.limits.maxEnemies) return;
+    const FW = this.field.width;
+    const cols = Math.min(n, 9);
+    const rows = Math.ceil(n / cols);
+    const gapX = (FW - 48) / Math.max(1, cols - 1);
+    const gapY = 30;
+    const cx = FW / 2;
+    const cy = -(rows - 1) * gapY * 0.5 - 14;
+    const pack: Pack = { id: this.nextId++, x: cx, y: cy, speed: Number.POSITIVE_INFINITY, members: 0, dx: 0, dy: 1 };
+    for (let i = 0; i < n; i++) {
+      const entry = rng.weighted(pool, (r) => r.weight ?? getEnemyDef(r.kind).spawnWeight);
+      if (!entry) break;
+      const def = getEnemyDef(entry.kind);
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      // 줄마다 반 칸 엇갈림 + 조금 흔들림
+      const x = 24 + c * gapX + (r % 2 ? gapX * 0.5 : 0) + rng.range(-4, 4);
+      const y = cy - (rows - 1) * gapY * 0.5 + r * gapY + rng.range(-3, 3);
+      this.tempoJoin(pack, this.spawnEnemy(def.id, Math.min(FW - 14, x), y), def);
+    }
+    if (pack.members > 0) this.packs.push(pack);
+  }
+
+  private tempoJoin(pack: Pack, e: Enemy | null, def: EnemyDef): void {
+    if (!e || def.loner) return;
+    e.pack = pack;
+    e.packOx = e.x - pack.x;
+    e.packOy = e.y - pack.y;
+    pack.speed = Math.min(pack.speed, e.speed);
+    pack.members++;
+  }
+
+  /** 무리 가운데가 entry.y 에 닿을 때까지 · 혼자 다니는 갓 나온 적이 화면 밖이면 entry.speed 로 */
+  private tempoEntry(dt: number): void {
+    const E = TEMPO.entry;
+    const to = E.y;
+    for (const p of this.packs) {
+      if (p.y >= to) continue;
+      const extra = Math.max(0, E.speed - p.speed) * dt;
+      p.y = Math.min(to, p.y + extra);
+    }
+    for (const e of this.enemies) {
+      if (e.dead || e.pack || e.y >= 0 || this.time - e.bornAt > 2 || e.charm > 0 || e.ky !== 0 || e.held > 0 || e.frozen > 0) continue;
+      e.y = Math.min(0, e.y + Math.max(0, E.speed - e.speed) * dt);
+    }
+  }
+
+  /** 새 적: 걷기 빠르기 · 웨이브별 체력 (보스는 체력 그대로) */
+  private tempoTune(e: Enemy): void {
+    if (e.def.boss) return;
+    e.speed *= tempoWalk(this.wave);
+    const k = tempoHp(this.wave);
+    e.hp *= k;
+    e.maxHp *= k;
+  }
+}
