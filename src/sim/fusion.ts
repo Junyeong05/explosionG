@@ -741,7 +741,10 @@ export class Fusion {
         c.curDepth = x.depth;
         this.curKey = x.key;
         const n0 = c.actors.length;
+        // 개선 tcap: 미뤄 둔 일 하나 = 공격 한 번
+        c.w.atkScope = c.w.newAttack();
         x.fn();
+        c.w.atkScope = 0;
         if (c.actors.length > n0 && x.key) this.bump(x.key);
         c.curSrc = s[0];
         c.curDepth = s[1];

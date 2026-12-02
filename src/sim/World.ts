@@ -1,6 +1,7 @@
 import { WALL, WALL_UP } from '../data/wall';
 import { TEMPO, tempoBeat, tempoCap, tempoHp, tempoRate, tempoSize, tempoWalk } from '../data/fix-tempo';
 import { TENSION } from '../data/fix-tension';
+import { tcapMul } from '../data/fix-tcap';
 import { BALANCE, enemyHp, packInterval, packSize, runReward, xpToNext } from '../data/balance';
 import type { BossId } from '../data/bosses';
 import { getChapter, type ChapterDef } from '../data/chapters';
@@ -949,6 +950,12 @@ export class World implements SimApi {
     });
     if (ex.tag?.row) this.emit({ type: 'rowBlast', y: ex.y, half: ex.radius });
     const hits = ex.tag?.row ? this.exp.collectRow(ex, this.hitBuf) : this.collectEnemiesNear(ex.x, ex.y, ex.radius, this.hitBuf);
+    // 개선 tcap: 폭발 하나 = 공격 한 번, 가운데에서 가까운 적부터 센다
+    const scope0 = this.atkScope;
+    if (this.chaos) {
+      this.atkScope = this.newAttack();
+      if (hits.length > 4 && !this.isOld('tcap')) hits.sort((a, b) => dist2(ex.x, ex.y, a.x, a.y) - dist2(ex.x, ex.y, b.x, b.y));
+    }
     const edge = ex.edgeMul;
     for (const e of hits) {
       let dmg = ex.damage;
@@ -959,6 +966,7 @@ export class World implements SimApi {
       }
       this.hitEnemy(e, dmg, ex.source, ex.chainId, ex.crit, ex.depth, ex);
     }
+    this.atkScope = scope0;
     this.exp.onDetonate(ex);
     this.augments.onExplosion(this, ex);
     if (chain) chain.refs--;
@@ -973,7 +981,11 @@ export class World implements SimApi {
       if (z.tick <= 0) {
         z.tick += ZONE_TICK_SEC;
         const hits = this.collectEnemiesNear(z.x, z.y, z.radius, this.hitBuf);
+        // 개선 tcap: 장판 한 틱 = 공격 한 번
+        const scope0 = this.atkScope;
+        if (this.chaos) this.atkScope = this.newAttack();
         for (const e of hits) this.hitEnemy(e, z.dps * ZONE_TICK_SEC, z.source, z.chainId, false, z.depth);
+        this.atkScope = scope0;
       }
       if (z.ttl > 0) this.zones[write++] = z;
       else {
@@ -1064,6 +1076,11 @@ export class World implements SimApi {
     if (e.charm > 0) return;
     if (e.infest > 0) dmg *= BALANCE.chaos.infestDamageMul;
     if (e.poly > 0) dmg *= BALANCE.chaos.polyDamageMul;
+    // 개선 tcap: 한 방에 맞는 적 수 상한 (data/fix-tcap.ts). 넘친 적은 덜 맞는다
+    if (this.chaos && !this.isOld('tcap')) {
+      const src = this.chainSrc.get(chainId);
+      dmg *= tcapMul(this.atkIndex(e, src), this.chaos.tcapFull(src));
+    }
     // 체감 (G): 몫 상한 50% — 넘친 몸은 깎고 같은 양을 따로 무기에 (sim/feelG.ts)
     if (this.chaos) dmg = this.chaos.feelG.hit(this.chainSrc.get(chainId) ?? '', dmg, e.hp);
     const hpBefore = e.hp;
@@ -1346,6 +1363,46 @@ export class World implements SimApi {
   }
 
   // ─── 벽 (RunConfig.wall, data/wall.ts) ───────────────────
+
+  // ─── 개선 tcap ───
+  // 한 방에 맞는 적 수 상한 (data/fix-tcap.ts). 한 번의 공격을 atkScope 로 표시한다 (Chaos 가 물체 · 쏘기 · 탭마다, World 가 폭발 · 장판 틱마다)
+
+  /** 지금 치고 있는 공격 (0 = 정해지지 않음: 같은 스텝 · 같은 무기끼리 한 번으로. 음수 = 여러 스텝에 걸친 공격, endAttack 으로 닫음) */
+  atkScope = 0;
+  private atkSeq = 0;
+  private atkAt = -1;
+  private readonly atkHit = new Map<number | string, Map<number, number>>();
+  private readonly atkLong = new Map<number, Map<number, number>>();
+  newAttack(): number {
+    return ++this.atkSeq;
+  }
+  /** 여러 스텝에 걸친 공격 (지나가는 물체) 이 끝남 */
+  endAttack(scope: number): void {
+    this.atkLong.delete(scope);
+  }
+  /** 이 공격에서 이 적이 몇 번째인가 (같은 적은 처음 순번 그대로) */
+  atkIndex(e: Enemy, src: string | undefined): number {
+    if (this.atkAt !== this.time) {
+      this.atkHit.clear();
+      this.atkAt = this.time;
+    }
+    let m: Map<number, number> | undefined;
+    if (this.atkScope < 0) {
+      m = this.atkLong.get(this.atkScope);
+      if (!m) {
+        // 다른 길로 사라진 물체가 닫지 못한 공격이 쌓이지 않게
+        if (this.atkLong.size > 400) this.atkLong.delete(this.atkLong.keys().next().value!);
+        this.atkLong.set(this.atkScope, (m = new Map()));
+      }
+    } else {
+      const key = this.atkScope || `s:${src ?? ''}`;
+      m = this.atkHit.get(key);
+      if (!m) this.atkHit.set(key, (m = new Map()));
+    }
+    let k = m.get(e.id);
+    if (k === undefined) m.set(e.id, (k = m.size + 1));
+    return k;
+  }
 
   /** 개선 꼬리표의 고치기 전 모습인가 (RunConfig.olds, docs/design/devlog.md) */
   isOld(tag: string): boolean {

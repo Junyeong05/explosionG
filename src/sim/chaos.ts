@@ -27,6 +27,7 @@ import { FIXED_DT } from '../data/balance';
 import { LVFIX, LVFIX_OLD_UP } from '../data/fix-lvfix';
 import { AUDIT } from '../data/fix-audit';
 import { FLOOR } from '../data/fix-floor';
+import { TCAP } from '../data/fix-tcap';
 import type { Mine } from './types';
 
 /**
@@ -69,6 +70,8 @@ export interface Actor {
   gated: boolean;
   /** 이미 맞힌 적 */
   hits: Set<number> | null;
+  /** 개선 tcap: 지나가며 한 마리에 한 번씩 치는 물체 (hits 가 있음) 는 사는 동안이 공격 한 번 (World.atkScope, 음수 = 여러 스텝) */
+  atk?: number;
   /** UFO·토네이도·거품이 붙잡은 적 */
   grabbed: Enemy[] | null;
   /** 잭팟 결과 그림 */
@@ -271,6 +274,16 @@ export class Chaos {
     // 합성 v5 공명: 합친 무기가 잠깐 빨라진다
     if (this.fusion?.resonating(id)) cd *= V5.resCd;
     return cd;
+  }
+
+  /** 개선 tcap: 이 무기의 한 방에 다 맞는 적 수 (data/fix-tcap.ts). 기본 쿨다운이 긴 큰 한 방은 넉넉히 */
+  tcapFull(src: string | undefined): number {
+    const spec = src ? ARMS[src] : undefined;
+    if (!spec) return TCAP.full;
+    const byId = TCAP.byId[spec.id];
+    if (byId !== undefined) return byId;
+    if (spec.cd > TCAP.bigCd) return TCAP.bigFull;
+    return TCAP.byCat[spec.cat] ?? TCAP.full;
   }
 
   /** 사거리: 총·포탑만 (소환수·마법은 화면 전체, 플레이 피드백) */
@@ -1170,8 +1183,11 @@ export class Chaos {
       this.curMul = D / this.D;
       this.curSrc = id;
       this.curDepth = 0;
+      // 개선 tcap: 손 무기 하나의 탭 = 공격 한 번
+      w.atkScope = w.newAttack();
       if (!(this.fusion.mode === 3 && this.fusion.has(id))) this.tapEffect(spec, p, D, x, y);
       this.carry(id, x, y);
+      w.atkScope = 0;
       this.curSrc = '';
       this.curMul = 1;
     }
@@ -1395,6 +1411,9 @@ export class Chaos {
       this.curSrc = a.src;
       this.curDepth = a.depth;
       this.curActor = a;
+      // 개선 tcap: 물체 하나가 이 스텝에 친 것 = 공격 한 번. 지나가며 한 번씩 치는 것 (돌격 · 쓸기 · 기관차 · 꿰뚫는 탄 · 퍼지는 고리) 은 사는 동안 한 번
+      if (a.hits) w.atkScope = a.atk ??= -w.newAttack();
+      else w.atkScope = w.newAttack();
       const px = a.x;
       const py = a.y;
       const alive = this.step(a, adt);
@@ -1405,6 +1424,7 @@ export class Chaos {
       if ((!alive || a.t >= a.ttl) && fused && MOVERS.has(a.kind) && this.fusion.edge(a.src, a)) continue;
       if (!alive || a.t >= a.ttl) {
         if (fused) this.fusion.removed(a);
+        if (a.atk) w.endAttack(a.atk);
         const j = this.actors.indexOf(a);
         if (j >= 0) this.actors.splice(j, 1);
       }
@@ -1412,7 +1432,9 @@ export class Chaos {
     this.curSrc = '';
     this.curDepth = 0;
     this.curActor = null;
+    w.atkScope = 0;
     this.fusion.update(dt);
+    w.atkScope = 0;
   }
 
   // ─── 자리 ──────────────────────────────────────────────
@@ -1479,6 +1501,8 @@ export class Chaos {
     for (const id of this.owned()) {
       const spec = ARMS[id];
       if (spec.cat === 'hand' || spec.cat === 'passive') continue;
+      // 개선 tcap: 무기 하나가 이번에 쏜 것 = 공격 한 번
+      this.w.atkScope = this.w.newAttack();
       // 합친 무기 안에 든 무기(v2): 적이 방어선 가까이 오면 제 자리에서 느리게 직접 지킨다 (막는 쪽이 비지 않게)
       const guard = this.parent.has(id) && this.fusion.isKid(id) && this.fusion.mode === 2;
       // v3: 안에 든 무기의 자리는 합친 새 무기의 전초가 된다. 적이 방어선 가까이 오면 새 무기가 그 자리에서도 쏜다
@@ -1558,6 +1582,7 @@ export class Chaos {
       this.curRange = DEFAULT_RANGE;
     }
     this.curSrc = '';
+    this.w.atkScope = 0;
   }
 
   /** 무기 한 번 쓰기. 쏠 대상이 없으면 false */
