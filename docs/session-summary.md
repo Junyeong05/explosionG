@@ -13,7 +13,7 @@
   - 디자인 `claude/happy-rubin-9wl2lw`
   - `main` 은 11-08 에 멈춤
 - **플레이 빌드** (대화창에서 바로 플레이): https://claude.ai/artifact/DXhsrtRVspEAYDX9Rttqui
-- **테스트** 238개 통과
+- **테스트** 258개 통과
 - **로컬 세팅**: `docs/local-setup.md`
 
 ## 유저가 정한 원칙 (계속 지킬 것)
@@ -75,13 +75,16 @@
 | 2 | 합성 반응은 닿은 자리에서 | 새로 서는 물체 0.68 → 0 |
 | 3 | 판 템포: 적이 빨리 들어옴 · 큰 파도 → 몰아침 → 숨 돌림 | 첫 1분 처치 초당 2.2 → 6.5, 처치 0 인 초 32 → 13% |
 | 3 | 타격감: 밀림 · 조각 · 화면 멈칫 · 연쇄 ×N · 소리 | 묵직한 순간 초반 0.15 → 0.46/초 |
-| 4 (진행 중) | 방어선 긴장 · 무기 많아도 구분 (12+ 색 · 손 무기 · 고른 무기 잠깐 또렷) · 약한 무기 · 짝 바닥 올리기 | 에이전트 셋, 아직 안 합침 |
+| 4 | 방어선 긴장: 선 눈금 · 가까운 적 꺾쇠 · 아슬 · 마지막 목숨 심장 · 깎일 때 쿵 | 선 앞 신호 있는 초 9 → 100%, 판 길이 그대로 |
+| 4 | 무기 구분: 고른 무기 1.3초 또렷 · 같은 색 무기 점선 | 고른 직후 그 무기 몫 (합성) 10 → 63% |
+| 4 | 약한 무기 · 짝 바닥: 조준 · 맞는 폭 · 레벨 업 원인별, 시작 무기, 합성 재료 | 광선 갈래 가장 약함 → 둘째, 첫 처치 5초+ 시작 무기 7 → 0, 약한 1+1 짝 23 → 14 |
 
 미리보기:
 - 1라운드 https://claude.ai/artifact/Gh3zfDguo4bzvD8uhTMdYu
 - 2라운드 https://claude.ai/artifact/MhAhAxk6eN9jZ7S6rkkM9u
 - 3라운드 템포 https://claude.ai/artifact/2RbFH77abqoHPizU4yWyzk
 - 3라운드 타격감 https://claude.ai/artifact/Mvbfqu3pr8bBBip7MB3q4i
+- 4라운드 https://claude.ai/artifact/L522obJJh5b5YiakxKipUT · https://claude.ai/artifact/PAXphLxPhiEoWRk8Zn92Pt · https://claude.ai/artifact/8BTs7YnftP1tCBhBCCpoLN
 
 ## 유저가 정할 것
 
