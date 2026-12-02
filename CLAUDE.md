@@ -25,7 +25,7 @@
 ## 플레이 빌드 (11-13 유저: "게임에 넣어 봐, 실제로 플레이해 볼 수 있게")
 
 - `npm run play` → `docs/play/index.html` (그대로 여는 완전한 HTML) + `dist-play/game.html` (Artifact 판). 게임 전체가 한 파일
-- 띄우기: Artifact 도구로 `dist-play/game.html` publish. 주소 유지: https://claude.ai/artifact/DXhsrtRVspEAYDX9Rttqui
+- 띄우기: Artifact 도구로 `dist-play/game.html` publish. 주소 유지: https://claude.ai/artifact/DXhsrtRVspEAYDX9Rttqui (클라우드 세션 조직). 유저 PC 세션은 다른 조직이라 그 주소를 못 읽어서 12-03 부터 따로: https://claude.ai/artifact/U3YSUb21j8CBrKAyxPt2H2
 - 대화창 안에서는 파일 받기가 막혀서 "플레이 기록 내보내기" 는 기록을 띄워 복사하게 한다 (붙여 넣어 받으면 판마다 합성한 짝 `fusions` 가 들어 있다)
 - 게임을 고치면 다시 빌드해 같은 주소로 올린다
 
