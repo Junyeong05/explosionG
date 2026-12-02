@@ -51,3 +51,25 @@ node tools/setup-local.mjs --design
 - **이미 올린 페이지 (Artifact)**: 깃허브와 상관없어 그대로 열린다 (플레이 빌드 · 미리보기 전부).
 - **포털의 깃허브 문서 링크**: 로그인한 사람만 열린다.
 - **CI (GitHub Actions)**: private 은 무료 분이 정해져 있다 (개인 무료 계정 월 2,000분). 푸시마다 테스트 + 봇 30판이 돈다.
+
+## 데스크톱 Claude Code 에게 맡길 때 (붙여 넣을 말)
+
+```
+explosionG 게임 프로젝트를 이 PC 에 옮겨서 여기서도 작업할 수 있게 세팅해 줘.
+
+- 저장소: https://github.com/Junyeong05/explosionG (곧 private)
+- 넣을 곳: C:\Users\user\Desktop\projects\explosion
+- 브랜치: 게임 = claude/adoring-sagan-qq9qvc (작업은 여기), 디자인 = claude/happy-rubin-9wl2lw. main 은 11-08 에 멈춘 옛것.
+
+할 일
+1. Git · Node 20 이상(22 권장)이 있는지 보고, 없으면 설치 (winget install Git.Git / OpenJS.NodeJS.LTS)
+2. 위 폴더에 클론 → 게임 브랜치로 switch
+3. node tools/setup-local.mjs --design 실행 (설치 · 타입 검사 · 테스트 238 · 디자인 브랜치를 projects\explosion-design 에)
+4. npm run dev 로 게임이 뜨는지, npm run play 로 docs/play/index.html 이 생기는지 확인
+5. portalShare 를 C:\Users\user\Desktop\projects\portalShare 에 클론 (https://github.com/Junyeong05/portalShare)
+6. CLAUDE.md · docs/local-setup.md · docs/design/devlog.md 를 읽고 지금 상태를 세 줄로 알려 줘
+
+지킬 것
+- main 에 push 하거나 브랜치를 지우지 마 (내가 정할 일)
+- 클라우드 세션도 같은 브랜치에 올리니까, 고치기 전엔 늘 git pull
+```
