@@ -20,7 +20,6 @@
 <path d="M196 180 L226 180" fill="none" stroke="#8fb4f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M20 130 L70 130" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
 <rect x="100" y="186" width="76" height="6" rx="0" fill="#b3a88d" />
-<path d="M150 44 L160 40 L194 112 L186 118 Z" fill="#c9bea3" />
 <circle cx="152" cy="136" r="15" fill="#f5f0e2" />
 <circle cx="152" cy="136" r="7" fill="#fff" />
 <path d="M100 54 L108 54 L84 104 L76 104 Z" fill="#ffffff" />

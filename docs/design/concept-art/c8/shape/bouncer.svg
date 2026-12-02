@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 186" width="256" height="186">
-<g transform="translate(-0.33 -17.25) scale(0.8664)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 167" width="256" height="167">
+<g transform="translate(-0.06 -29.50) scale(0.8363)">
 <defs>
   <filter id="bo-wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
-  <path id="bo-trail" d="M178 80 Q200 4 230 68"/>
+  <path id="bo-trail" d="M196 122 Q206 178 222 180 Q236 182 240 128"/>
   <path id="bo-grip" d="M40 140 L96 140 L84 200 Q82 214 66 214 L36 214 Q20 214 24 198 Z"/>
   <path id="bo-body" d="M30 96 L146 96 Q158 96 158 108 L158 136 Q158 148 146 148 L38 148 Q20 148 20 130 L20 108 Q20 96 30 96 Z"/>
   <path id="bo-sight" d="M30 98 L36 82 Q38 78 44 78 L60 78 Q64 78 64 84 L64 98 Z"/>
   <path id="bo-bump" d="M150 90 Q150 82 158 82 L170 82 Q186 82 186 104 L186 140 Q186 162 170 162 L158 162 Q150 162 150 154 Z"/>
   <path id="bo-guard" d="M92 144 L124 144 Q126 168 108 170 L98 170 Q92 168 92 160 Z"/>
   <path id="bo-slab" d="M180 196 Q180 190 186 190 L236 190 Q242 190 242 196 L242 204 Q242 210 236 210 L186 210 Q180 210 180 204 Z"/>
-  <ellipse id="bo-ball" cx="238" cy="110" rx="38" ry="33"/>
+  <ellipse id="bo-ball" cx="252" cy="88" rx="34" ry="32"/>
   <g id="bo-all"><use href="#bo-grip"/><use href="#bo-sight"/><use href="#bo-body"/><use href="#bo-bump"/><use href="#bo-guard"/><use href="#bo-ball"/></g>
   <clipPath id="bo-cGrip"><use href="#bo-grip"/></clipPath>
   <clipPath id="bo-cBody"><use href="#bo-body"/></clipPath>
@@ -63,16 +63,18 @@
 <!-- the rubber ball -->
 <use href="#bo-ball" fill="#cf2f7f"/>
 <g clip-path="url(#bo-cBall)">
-  <ellipse cx="231" cy="103" rx="38" ry="33" fill="#ff4fa3"/>
+  <ellipse cx="246" cy="82" rx="34" ry="32" fill="#ff4fa3"/>
 </g>
 <g fill="none" stroke="#ffffff" stroke-width="7">
-  <path d="M206 88 Q228 104 222 138"/><path d="M250 80 Q246 108 270 124"/>
+  <path d="M224 68 Q244 84 238 116"/><path d="M264 58 Q260 86 282 100"/>
 </g>
 <use href="#bo-ball" fill="none" stroke="#17131c" stroke-width="7"/>
-<path d="M214 92 Q218 84 228 82" fill="none" stroke="#ffffff" stroke-width="8"/>
+<path d="M230 70 Q234 62 244 60" fill="none" stroke="#ffffff" stroke-width="8"/>
 <!-- impact ticks -->
-<g stroke="#17131c" stroke-width="15"><path d="M206 158 L198 168"/><path d="M238 162 L238 174"/><path d="M270 158 L278 168"/></g>
-<g stroke="#ffe066" stroke-width="7"><path d="M206 158 L198 168"/><path d="M238 162 L238 174"/><path d="M270 158 L278 168"/></g>
+<g stroke="#17131c" stroke-width="20"><path d="M200 200 L246 200"/></g>
+<g stroke="#8e97ab" stroke-width="8"><path d="M200 200 L246 200"/></g>
+<g stroke="#17131c" stroke-width="15"><path d="M198 180 L190 172"/><path d="M248 180 L256 172"/></g>
+<g stroke="#ffe066" stroke-width="7"><path d="M198 180 L190 172"/><path d="M248 180 L256 172"/></g>
 </g>
 </g>
 </svg>
