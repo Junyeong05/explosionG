@@ -62,9 +62,10 @@
 <use href="#fs-front" fill="#7d776c"/>
 <g clip-path="url(#fs-cFront)">
   <path d="M0 140 C40 168 220 168 260 140 L260 176 C210 186 60 186 0 176 Z" fill="#b9b09c"/>
-  <path d="M60 176 L78 170 L76 240 L50 240 Z" fill="#120e10"/>
-  <path d="M120 176 L142 172 L134 240 L112 240 Z" fill="#120e10"/>
-  <path d="M174 172 L260 168 L260 240 L160 240 L176 212 L148 204 L178 196 Z" fill="#120e10"/>
+  <path d="M54 176 L74 172 L92 222 L64 232 L58 204 L40 200 L56 196 Z" fill="#120e10"/>
+  <path d="M112 176 L136 172 L154 222 L126 236 L122 206 L100 202 L118 194 Z" fill="#120e10"/>
+  <path d="M174 172 L260 168 L260 240 L170 240 L190 218 L160 212 L186 200 Z" fill="#120e10"/>
+  <path d="M74 172 L92 222 M136 172 L154 222" stroke="#120e10" stroke-width="4"/>
   <path d="M28 186 L20 204 M40 190 L36 200" stroke="#120e10" stroke-width="4" stroke-linecap="round"/>
   <g fill="#120e10"><path d="M108 200 L88 204 L108 206 Z"/><path d="M50 196 L30 198 L48 202 Z"/></g>
 </g>
