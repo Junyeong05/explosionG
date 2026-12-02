@@ -69,7 +69,8 @@ export const VERB: Record<AttackCat, string> = {
   ray: '광선을 잇는다',
   throw: '튕겨 다닌다',
   swarm: '덮어 약하게 한다',
-  spirit: '떠서 쏜다',
+  // 개선 fusevis: 혼불이 떠서 쏘지 않고 닿은 적에서 혼탄이 터진다
+  spirit: '혼탄을 쏜다',
   wall: '되받아친다',
 };
 

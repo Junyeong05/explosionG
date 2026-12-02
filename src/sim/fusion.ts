@@ -7,6 +7,7 @@ import { CEIL } from '../data/combineCeil';
 import { CAT4, ST_COLOR, V4, V4D, V5, fuseName, reactName, rulesV4, traitOf, type St } from '../data/combineV4';
 import { FEEL_F } from '../data/feel-f';
 import { RULEFIX } from '../data/fix-rulefix';
+import { FUSEVIS } from '../data/fix-fusevis';
 
 /** 짝 이름 (갈래 A>B → 이름) */
 const NAME = new Map(rulesV2().map((r) => [r.key, r.name] as const));
@@ -1401,6 +1402,8 @@ export class Fusion {
   /** B 를 n 번 쏜 만큼 (노리는 상태의 적에게 ×react) */
   private fire4(A: WeaponSpec, B: WeaponSpec, x: number, y: number, e: Enemy | null, n: number, sh?: Shape4): void {
     const c = this.c;
+    // 개선 fusevis: 몸이 닿은 적 (극적 반응도 그 자리에서)
+    this.fvE = e;
     const P = CAT4[B.cat as keyof typeof CAT4];
     const Bp = this.p(B);
     // B 를 n 번 쏜 만큼: 원래 한 번에 몇 발이면 그만큼 흩어서 (한 적에 몰지 않는다)
@@ -1468,6 +1471,11 @@ export class Fusion {
         }
         break;
       case 'turret':
+        // 개선 fusevis: 닿은 자리에 위에서 바로 떨어진다 (전: 닿은 자리에서 다른 적으로 쏘아 올림)
+        if (this.fv()) {
+          this.shellFv(B, x, y, e, ts, cnt, per * unit, re);
+          break;
+        }
         for (let i = 0; i < cnt; i++) {
           const q = tg(i);
           if (!q) break;
@@ -1509,6 +1517,16 @@ export class Fusion {
       }
       case 'trap': {
         const sp = this.spots4(sh, n);
+        // 개선 fusevis: 닿은 자리에서 던져져 꽂힌다 (자리는 그대로)
+        if (this.fv()) {
+          if (sp.length) for (const s of sp) this.trap(B, s.x, s.y, 10, (shots * unit) / sp.length, x, y);
+          else
+            for (let i = 0; i < cnt; i++) {
+              const q = tg(i);
+              this.trap(B, (q?.x ?? x) + c.w.rng.range(-6, 6), (q?.y ?? y) + 6, 10, per * unit * re(q), x, y);
+            }
+          break;
+        }
         if (sp.length) for (const s of sp) this.trap(B, s.x, s.y, 10, (shots * unit) / sp.length);
         else
           for (let i = 0; i < cnt; i++) {
@@ -1530,6 +1548,11 @@ export class Fusion {
         // 가장 많이 늘어선 줄 (세로: 내려오는 줄, 가로: 한 줄) 을 꿰뚫는다
         const q = t0 ?? e;
         if (!q) break;
+        // 개선 fusevis: 닿은 자리에서 달려 나간다 (전: 노린 적 아래 · 화면 끝에서 들어옴)
+        if (this.fv()) {
+          this.dashFv(B, x, y, e, unit * shots * re(q));
+          break;
+        }
         const live = c.w.enemies.filter((r) => !r.dead && r.y > 0 && r.y < c.LINE);
         const w8 = (r: Enemy) => (this.has4(r, 'hold') ? 2 : 1);
         const col = live.filter((r) => Math.abs(r.x - q.x) < 22).reduce((s2, r) => s2 + w8(r), 0);
@@ -1586,6 +1609,11 @@ export class Fusion {
         break;
       }
       case 'ray':
+        // 개선 fusevis: 닿은 적에서 이웃으로 이어지는 사슬 (전: 닿은 빈 자리에 박힌 줄기)
+        if (this.fv()) {
+          this.rayFv(B, e, ts, cnt, per, unit, re);
+          break;
+        }
         for (let i = 0; i < Math.min(cnt, 3); i++) {
           const q = tg(i);
           if (!q || this.countMini(B.id, 'tether') >= 6) break;
@@ -1599,10 +1627,17 @@ export class Fusion {
       case 'swarm': {
         const sp = this.spots4(sh, n);
         if (sp.length) for (const s of sp.slice(0, 5)) this.cloud(B, s.x, s.y, 24, 2.5, (shots * unit) / Math.min(5, sp.length), null);
+        // 개선 fusevis: 닿은 자리에서 일어나 노린 무리로 날아간다 (전: 무리 위에 바로)
+        else if (this.fv()) this.cloud(B, x, y, 30, 2 + 0.5 * Math.min(n, 4) + FUSEVIS.swarmFly, unit * shots * re(t0), t0);
         else this.cloud(B, t0?.x ?? x, t0?.y ?? y, 30, 2 + 0.5 * Math.min(n, 4), unit * shots * re(t0), t0);
         break;
       }
       case 'spirit':
+        // 개선 fusevis: 닿은 적에서 혼탄이 터져 노린 적에게 (전: 그 자리에 혼불이 떠서 쏨)
+        if (this.fv()) {
+          this.soulFv(B, x, y, e, ts, cnt, unit * shots * re(t0), FUSEVIS.soul);
+          break;
+        }
         if (this.countMini(B.id, 'drone') < 3) this.orb(B, t0?.x ?? x, t0?.y ?? y, 4 + Math.min(n, 4), unit * shots * re(t0));
         break;
     }
@@ -1764,6 +1799,11 @@ export class Fusion {
       case 'gun': {
         const es = seekers(220, 8);
         for (const o of es.length ? es : [q]) this.shootAt(B, x, y, o, pow / Math.max(1, es.length) * 1.5);
+        // 개선 fusevis: 총구 대신 닿은 적에서 산탄이 사방으로 터진다 (세기는 총구가 쏘던 만큼)
+        if (this.fv()) {
+          this.burstFv(A, B, x, y, this.fvE, m);
+          break;
+        }
         const post = c.add('post', q.x + (q.x < c.w.field.width / 2 ? 34 : -34), Math.min(c.LINE - 20, q.y + 40), { ttl: 1.6, r: 190, p: Bp, emoji: B.emoji });
         if (post) post.m = c.dmgMul(B) * m * 0.5;
         break;
@@ -1818,7 +1858,9 @@ export class Fusion {
       }
       case 'trap': {
         const es = seekers(120, 5, 'hold');
-        for (const o of es.length ? es : [q]) this.trap(B, o.x + c.w.rng.range(-4, 4), o.y + 4, 8, pow / Math.max(1, es.length) * 1.4);
+        // 개선 fusevis: 닿은 자리에서 던져져 꽂힌다
+        const fx = this.fv() ? x : undefined;
+        for (const o of es.length ? es : [q]) this.trap(B, o.x + c.w.rng.range(-4, 4), o.y + 4, 8, pow / Math.max(1, es.length) * 1.4, fx, fx === undefined ? undefined : y);
         break;
       }
       case 'air': {
@@ -1845,6 +1887,12 @@ export class Fusion {
         }
         for (let i = 0; i + 1 < col.length; i++) this.tether(col[i].x, col[i].y, col[i + 1].x, col[i + 1].y, 1.2, '#ffe08a', 0, col[i], col[i + 1], 2);
         const sp = (Bp.speed ?? 230) * 1.7;
+        // 개선 fusevis: 몸이 닿은 적(올가미 줄에 있으면, 없으면 줄 맨 아래 적)에서 달려 나간다 (전: 맨 아래 적 30 아래 빈 자리에서)
+        if (this.fv()) {
+          const e0 = this.fvE;
+          this.later(0.3, () => this.lassoDashFv(B, col, e0, q.x, sp, pow));
+          break;
+        }
         const y0 = Math.min(c.LINE - 8, (col[0]?.y ?? q.y) + 30);
         const qx = q.x;
         this.later(0.3, () => this.dash(B, qx, y0, -Math.PI / 2, (y0 + 60) / sp, pow, undefined, 1.7));
@@ -1883,7 +1931,9 @@ export class Fusion {
         break;
       }
       case 'ray': {
-        const main = this.tether(x, y, q.x, q.y, 1.8, B.p.color ?? '#ff3cc8', this.dmg(B, pow * 1.2), null, q, 3);
+        // 개선 fusevis: 큰 줄기도 닿은 적에서 (그 적을 따라간다, 전: 닿은 빈 자리에 박힘)
+        const e0 = this.fv() ? (this.fvE && !this.fvE.dead ? this.fvE : q) : null;
+        const main = e0 ? this.tether(e0.x, e0.y, q.x, q.y, 1.8, B.p.color ?? '#ff3cc8', this.dmg(B, pow * 1.2), e0, q, 3) : this.tether(x, y, q.x, q.y, 1.8, B.p.color ?? '#ff3cc8', this.dmg(B, pow * 1.2), null, q, 3);
         if (main) main.tag |= TAG_RAMP;
         const es = this.near(q.x, q.y, 140, 30).filter((o) => o !== q && (this.has4(o, 'hold') || this.has4(o, 'mark'))).slice(0, 5);
         for (const o of es) {
@@ -1904,11 +1954,22 @@ export class Fusion {
           if (spots.length >= 3) break;
           if (spots.every((s2) => Math.hypot(s2.x - o.x, s2.y - o.y) > 60)) spots.push(o);
         }
-        for (const o of spots.length ? spots : [q]) this.cloud(B, o.x, o.y, 34, 3, pow / 5, o);
+        // 개선 fusevis: 떼는 몸이 닿은 자리에서 일어나 몰린 곳으로 퍼진다 (전: 몰린 곳 위에 바로). 날아가는 동안만큼 오래
+        if (this.fv()) for (const o of spots.length ? spots : [q]) this.cloud(B, x, y, 34, 3 + FUSEVIS.swarmFly, pow / 5, o);
+        else for (const o of spots.length ? spots : [q]) this.cloud(B, o.x, o.y, 34, 3, pow / 5, o);
         break;
       }
       case 'spirit': {
         const es = this.near(q.x, q.y, 160, 30).filter((o) => this.has4(o, 'weak')).slice(0, 6);
+        // 개선 fusevis: 혼탄은 닿은 적에서 나가고, 혼불 대신 혼탄이 한 번 더 터진다
+        if (this.fv()) {
+          for (const o of es.length ? es : [q]) {
+            c.hit(o, this.dmg(B, pow * 0.5), {}, c.w.newChain(1));
+            this.tether(x, y, o.x, o.y, 0.25, '#b388ff', 0, null, o, 2);
+          }
+          this.soulFv(B, x, y, this.fvE, es.length ? es : [q], 2, m, FUSEVIS.soulDrama);
+          break;
+        }
         for (const o of es.length ? es : [q]) {
           c.hit(o, this.dmg(B, pow * 0.5), {}, c.w.newChain(1));
           this.tether(q.x, q.y - 30, o.x, o.y, 0.25, '#b388ff', 0, null, o, 2);
@@ -2672,6 +2733,138 @@ export class Fusion {
     if (this.buff5(b) && !this.kids.has(b) && c.parent.has(b)) b = this.root(b);
     if (!this.buff5(a) || this.buff5(b) || this.kids.has(a) || c.parent.has(a)) return [a, b];
     return [b, a];
+  }
+
+  // ─── 개선 fusevis ───
+  // 합성 반응이 "몸이 실어 나른 것" 으로 보이게 (src/data/fix-fusevis.ts): 몸(A)이 닿은 그 자리(적)에서 재료(B)가 터진다.
+  // 새로 서서 따로 쏘는 것 (총구 · 혼불 · 빈 자리에 박힌 줄기 · 포대가 된 자리 · 화면 끝에서 들어오는 돌격) 은 없다. 갈래마다 하나, 모든 짝에 같다
+
+  /** fire4 를 부른 몸이 닿은 적 (drama4 가 쓴다) */
+  private fvE: Enemy | null = null;
+
+  /** 지금 모습인가 (전: 꼬리표 'fusevis') */
+  fv(): boolean {
+    return !this.c.w.isOld('fusevis');
+  }
+
+  /**
+   * 총 재료 극적 (집중 난사): 닿은 적에서 B 의 탄이 사방으로 튄다 (둘레 적에게 한 발씩, 선에 가까운 적부터; 적이 모자라면 남은 발은 뒤로 부채꼴).
+   * 발 수 = B 발 수 × 점사 (+ 빠른 총은 더), 부채꼴 = B 퍼짐, 관통 · 폭발 · 유도는 B 탄 그대로. 세기 = 전 총구(post)가 1.6초 동안 B 쿨다운 절반마다 쏘던 만큼
+   */
+  private burstFv(A: WeaponSpec, B: WeaponSpec, x: number, y: number, e: Enemy | null, m: number): void {
+    const c = this.c;
+    const p = this.p(B);
+    const cd = Math.max(0.02, c.cooldownOf(B.id));
+    const per = Math.max(1, (p.count ?? 1) * (p.burst ?? 1));
+    const volleys = 1 + Math.floor(FUSEVIS.postSec / Math.max(FUSEVIS.postGapMin, cd * FUSEVIS.postGap));
+    const k = clamp(Math.round(per + FUSEVIS.gunPlus + FUSEVIS.gunFast / cd), FUSEVIS.gunMin, FUSEVIS.gunMax);
+    const each = (volleys * per * m * FUSEVIS.postMul * FUSEVIS.gunPost) / (k * V2.verbMul);
+    const mt = this.mount(A.id);
+    const base = Math.hypot(x - mt.x, y - mt.y) > 4 ? Math.atan2(y - mt.y, x - mt.x) : -Math.PI / 2;
+    const half = Math.min(FUSEVIS.gunConeMax, FUSEVIS.gunCone0 + (p.spread ?? 0) * FUSEVIS.gunConeK);
+    const range = p.range ?? 240;
+    const touched = e && !e.dead ? e : null;
+    // 사방으로: 둘레 적에게 한 발씩, 선에 가까운 적부터 (전 총구가 앞 적을 쏘던 것처럼 선을 지킨다). 적이 모자라면 남은 발은 뒤로 부채꼴
+    const pool = this.near(x, y, range, 24, touched).sort((p1, p2) => p2.y - p1.y);
+    const slot = k > 1 ? (2 * half) / (k - 1) : half;
+    for (let i = 0; i < k; i++) {
+      const q = pool[i] ?? null;
+      const g = q ? angTo(x, y, q) : base + (k === 1 ? 0 : -half + slot * i);
+      const b = this.bulletAt(B, x, y, g + c.w.rng.range(-0.04, 0.04), each, range);
+      if (b && touched) b.hits?.add(touched.id);
+    }
+    this.ring(x, y, 16, B.p.color ?? this.col(B), 0.3);
+  }
+
+  /** 포격 재료: 닿은 자리에 B 포탄이 위에서 바로 떨어진다 (짧은 예고 고리). 둘째부터는 노린 적 위로 */
+  private shellFv(B: WeaponSpec, x: number, y: number, e: Enemy | null, ts: Enemy[], cnt: number, mul: number, re: (q: Enemy | null) => number): void {
+    const c = this.c;
+    const T = B.cat === 'turret' ? B : ARMS.arm_cannon;
+    const r = Math.max(16, (this.p(T).boom ?? 40) * c.areaMul);
+    const touched = e && !e.dead ? e : null;
+    const others = ts.filter((q) => q !== touched);
+    for (let i = 0; i < cnt; i++) {
+      const q = i === 0 ? touched : (others[(i - 1) % Math.max(1, others.length)] ?? touched);
+      const sx = i === 0 || !q ? (touched?.x ?? x) : q.x;
+      const sy = i === 0 || !q ? (touched?.y ?? y) : q.y;
+      const a = this.shell(B, sx + FUSEVIS.shellDx, sy - FUSEVIS.shellH, sx, sy, mul * re(q));
+      if (a) this.mark(sx, sy, r, this.col(B), a.ttl);
+    }
+  }
+
+  /** 광선 재료: 닿은 적에서 B 색 줄기가 이웃으로 이어진다 (적 → 적 사슬, 끝이 적을 따라간다) */
+  private rayFv(B: WeaponSpec, e: Enemy | null, ts: Enemy[], cnt: number, per: number, unit: number, re: (q: Enemy | null) => number): void {
+    let from: Enemy | null = e && !e.dead ? e : null;
+    for (let i = 0; i < Math.min(cnt, FUSEVIS.rayLinks); i++) {
+      const q = ts[i % Math.max(1, ts.length)] ?? null;
+      if (!q || this.countMini(B.id, 'tether') >= 6) break;
+      const s = from ?? q;
+      const tt = this.tether(s.x, s.y, q.x, q.y, 1 + 0.4 * per, B.p.color ?? '#ff3cc8', this.dmg(B, per * unit * re(q) * 2), s, q, 2);
+      if (tt) tt.tag |= TAG_RAMP;
+      from = q;
+    }
+  }
+
+  /** 돌격 재료: 닿은 자리에서 달려 나간다. 세로 줄이 많으면 위로, 가로 줄이 많으면 양옆으로 둘 (한 줄을 나눠 지난다) */
+  private dashFv(B: WeaponSpec, x: number, y: number, e: Enemy | null, mul: number): void {
+    const c = this.c;
+    const ox = e && !e.dead ? e.x : x;
+    const oy = e && !e.dead ? e.y : y;
+    const live = c.w.enemies.filter((r) => !r.dead && r.y > 0 && r.y < c.LINE);
+    const w8 = (r: Enemy) => (this.has4(r, 'hold') ? 2 : 1);
+    const col = live.filter((r) => Math.abs(r.x - ox) < 22 && r.y < oy + 22).reduce((s2, r) => s2 + w8(r), 0);
+    const row = live.filter((r) => Math.abs(r.y - oy) < 22).reduce((s2, r) => s2 + w8(r), 0);
+    const sp = (this.p(B.cat === 'charge' ? B : ARMS.arm_c_bikers).speed ?? 230) * 1.6;
+    const W = c.w.field.width;
+    if (col >= row) {
+      const y0 = Math.min(c.LINE - 8, oy + 12);
+      this.dash(B, ox, y0, -Math.PI / 2, (y0 + 60) / sp, mul, undefined, 1.6);
+    } else {
+      this.dash(B, ox, oy, Math.PI, (ox + 60) / sp, mul, undefined, 1.6);
+      this.dash(B, ox, oy, 0, (W - ox + 60) / sp, mul, undefined, 1.6);
+    }
+  }
+
+  /**
+   * 돌격 극적 (올가미 돌파): 몸이 닿은 적이 올가미 줄에 있으면 거기서 위로, 그 아래 적이 있으면 아래로도 하나 (줄을 나눠 지난다).
+   * 없으면 줄 맨 아래 적에서 위로. qx 는 줄 가운데 (올가미가 끌어모은 x)
+   */
+  private lassoDashFv(B: WeaponSpec, col: Enemy[], e: Enemy | null, qx: number, sp: number, pow: number): void {
+    const c = this.c;
+    const live = col.filter((o) => !o.dead);
+    const low = live[0] ?? null;
+    // 줄이 다 죽었으면 몸이 닿았던 자리에서 (그것도 없으면 안 달린다: 빈 줄)
+    const o = e && !e.dead && live.includes(e) ? e : (low ?? e);
+    if (!o) return;
+    const x0 = live.length ? o.x : qx;
+    const y0 = Math.min(c.LINE - 8, o.y + 10);
+    this.dash(B, x0, y0, -Math.PI / 2, (y0 + 60) / sp, pow, undefined, 1.7);
+    if (low && o !== low) {
+      const y1 = Math.min(c.LINE - 8, low.y + 20);
+      this.dash(B, x0, y0, Math.PI / 2, Math.max(0.1, (y1 - y0) / sp), pow, undefined, 1.7);
+    }
+  }
+
+  /** 정령 재료: 닿은 적에서 혼탄이 터져 노린 적에게 꽂힌다 (전: 그 자리에 혼불이 떠서 쏨). k = 세기 배율 (혼불이 떠서 쏘던 만큼) */
+  private soulFv(B: WeaponSpec, x: number, y: number, e: Enemy | null, ts: Enemy[], cnt: number, mul: number, k: number): void {
+    const S = B.cat === 'spirit' ? B : ARMS.arm_sl_fairy;
+    const p = this.p(S);
+    const n = Math.min(FUSEVIS.soulMax, cnt + FUSEVIS.soulPlus);
+    const each = (mul * k) / n;
+    const touched = e && !e.dead ? e : null;
+    // 노린 적 먼저, 모자라면 둘레의 다른 적을 선에 가까운 적부터 (한 적에 몰리지 않게, 전 혼불이 앞 적을 쏘던 것처럼)
+    const tgt: Enemy[] = [...new Set(ts.filter((q) => !q.dead && q !== touched))];
+    for (const q of this.near(x, y, p.range ?? 240, 12, touched).sort((p1, p2) => p2.y - p1.y)) if (tgt.length < n && !tgt.includes(q)) tgt.push(q);
+    if (!tgt.length && touched) tgt.push(touched);
+    for (let i = 0; i < n; i++) {
+      const q = tgt[i % Math.max(1, tgt.length)] ?? null;
+      const g = q && Math.hypot(q.x - x, q.y - y) > 2 ? angTo(x, y, q) : -Math.PI / 2 + (i - (n - 1) / 2) * 0.5;
+      const b = this.bulletAt(S, x, y, g + this.c.w.rng.range(-0.08, 0.08), each, p.range ?? 240);
+      if (!b) continue;
+      if (q) b.target = q;
+      if (touched && q !== touched) b.hits?.add(touched.id);
+    }
+    this.ring(x, y, 14, p.color ?? '#b388ff', 0.3);
   }
 }
 

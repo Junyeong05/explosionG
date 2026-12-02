@@ -1,0 +1,334 @@
+{
+ "maxActors": 165,
+ "hand": {
+  "reacts": 3547,
+  "drama": 3266,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 214,
+  "all": 3084,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 9048,
+   "mark": 3547,
+   "tether": 2790,
+   "soul": 294
+  }
+ },
+ "gun": {
+  "reacts": 4177,
+  "drama": 2812,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 37,
+  "all": 24786,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 8255,
+   "bullet": 21456,
+   "tether": 3213,
+   "soul": 117
+  }
+ },
+ "turret": {
+  "reacts": 1581,
+  "drama": 943,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 1387,
+  "all": 6591,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 1213,
+   "thrown": 5694,
+   "tether": 891,
+   "mark": 1123,
+   "soul": 6
+  }
+ },
+ "summon": {
+  "reacts": 1338,
+  "drama": 886,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 15,
+  "all": 2640,
+  "placeAvg": 7.042273874234266,
+  "shapeN": {
+   "point": 1661,
+   "ring": 96,
+   "line": 155
+  },
+  "shapeOk": {
+   "point": 1572,
+   "ring": 95,
+   "line": 148
+  },
+  "kinds": {
+   "ring": 4558,
+   "walker": 1912,
+   "tether": 706,
+   "soul": 22
+  }
+ },
+ "magic": {
+  "reacts": 483,
+  "drama": 429,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 74,
+  "all": 451,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 4925,
+   "mark": 895,
+   "tether": 373,
+   "soul": 78
+  }
+ },
+ "trap": {
+  "reacts": 1707,
+  "drama": 1361,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 4,
+  "all": 4477,
+  "placeAvg": 97.02937530438034,
+  "shapeN": {
+   "point": 3106,
+   "ring": 68,
+   "line": 214
+  },
+  "shapeOk": {
+   "point": 969,
+   "ring": 45,
+   "line": 113
+  },
+  "kinds": {
+   "ring": 2899,
+   "trap": 3388,
+   "tether": 1081,
+   "soul": 8
+  }
+ },
+ "air": {
+  "reacts": 650,
+  "drama": 467,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 3330,
+  "all": 4367,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 1308,
+   "faller": 4090,
+   "tether": 252,
+   "soul": 25
+  }
+ },
+ "charge": {
+  "reacts": 1806,
+  "drama": 1443,
+  "stand": 97,
+  "per": 0.05370985603543743,
+  "bad": {
+   "새로 들어오는 돌격": 97
+  },
+  "far": 26,
+  "all": 7524,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 3671,
+   "tether": 5441,
+   "stamp": 2020,
+   "soul": 63
+  }
+ },
+ "sound": {
+  "reacts": 2140,
+  "drama": 1779,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 70,
+  "all": 1852,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 8698,
+   "tether": 1762,
+   "soul": 90
+  }
+ },
+ "spinner": {
+  "reacts": 2366,
+  "drama": 2074,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 52,
+  "all": 12410,
+  "placeAvg": 56.445118156800184,
+  "shapeN": {
+   "point": 8429,
+   "ring": 406,
+   "line": 1588
+  },
+  "shapeOk": {
+   "point": 4812,
+   "ring": 307,
+   "line": 1245
+  },
+  "kinds": {
+   "ring": 9515,
+   "vortex": 2074,
+   "saw": 9022,
+   "tether": 1222,
+   "soul": 92
+  }
+ },
+ "field": {
+  "reacts": 1047,
+  "drama": 755,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 14,
+  "all": 1624,
+  "placeAvg": 70.22622745746217,
+  "shapeN": {
+   "point": 853,
+   "ring": 61,
+   "line": 194
+  },
+  "shapeOk": {
+   "point": 413,
+   "ring": 55,
+   "line": 119
+  },
+  "kinds": {
+   "ring": 3139,
+   "tether": 496,
+   "zone": 542,
+   "vortex": 204,
+   "bubble": 362,
+   "soul": 20
+  }
+ },
+ "ray": {
+  "reacts": 3432,
+  "drama": 2422,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 22,
+  "all": 10350,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 3168,
+   "tether": 10319,
+   "soul": 31
+  }
+ },
+ "throw": {
+  "reacts": 2418,
+  "drama": 1818,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 7,
+  "all": 3347,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 2522,
+   "tossed": 2404,
+   "tether": 896,
+   "soul": 47
+  }
+ },
+ "swarm": {
+  "reacts": 2625,
+  "drama": 2182,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 98,
+  "all": 9912,
+  "placeAvg": 0.2929188580163587,
+  "shapeN": {
+   "point": 5792,
+   "ring": 290,
+   "line": 725
+  },
+  "shapeOk": {
+   "point": 5792,
+   "ring": 275,
+   "line": 725
+  },
+  "kinds": {
+   "ring": 5930,
+   "swarm": 6807,
+   "tether": 2992,
+   "soul": 113
+  }
+ },
+ "spirit": {
+  "reacts": 4007,
+  "drama": 2429,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 0,
+  "all": 22981,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 8402,
+   "tether": 6565,
+   "bullet": 16416
+  }
+ },
+ "wall": {
+  "reacts": 2673,
+  "drama": 2276,
+  "stand": 0,
+  "per": 0,
+  "bad": {},
+  "far": 26,
+  "all": 1453,
+  "placeAvg": null,
+  "shapeN": {},
+  "shapeOk": {},
+  "kinds": {
+   "ring": 9906,
+   "tether": 811,
+   "zone": 383,
+   "soul": 259
+  }
+ }
+}

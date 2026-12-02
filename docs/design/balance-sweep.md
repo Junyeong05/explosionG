@@ -50,6 +50,7 @@
 - `balance-sweep/throw-after-fix.json`: 투척 혼자 Lv1 · 3 · 5 고친 뒤 (`ONLY=throw`)
 - `balance-sweep/page-data.json`: 페이지 표 (투척은 고친 뒤)
 - `balance-sweep/rulefix-old.json` · `rulefix-now.json`: 12-01 합성 규칙 넷 전/지금 (몸 다섯 · 재료 다섯 · 구조 다섯 × 60, 씨앗 여섯, 무기 333). 미리보기 `docs/showcase/r1-rulefix.html`
+- `balance-sweep/fusevis-old.json` · `fusevis-now.json`: 12-02 합성 반응이 몸이 닿은 자리에서 (fusevis) 전/지금 (같은 틀, 씨앗 여섯). 새로 선 것 `fusevis-diag-old.json` · `fusevis-diag-now.json` (`tools/carry/fusevis.ts`). 미리보기 `docs/showcase/r2-fusevis.html`
 - 다시 재기: `MEET_OUT=<폴더> npx tsx tools/meeting/balance-sweep.ts <i> <n>` (샤드 n 개) → `python3 tools/meeting/balance-analyze.py <폴더> <names.json> <out.json>`
 
 ## 레벨 업 카드 점검 (11-30 추가)

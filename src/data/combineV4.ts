@@ -49,7 +49,7 @@ export interface Cat4 {
 
 export const CAT4: Record<AttackCat, Cat4> = {
   hand: { leaves: 'mark', sec: 2, seeks: 'crowd', shape: 'point', place: false, pre: '손끝', noun: '손짓', give: '내가 고른 적에 표식', need: '탭할 때만 (기다렸다가 탭한 곳으로)', drama: '손짓 폭발', dramaText: '기다리던 것들이 탭한 곳으로 몰려와 두 배로 터진다' },
-  gun: { leaves: 'mark', sec: 1.5, seeks: 'mark', shape: 'point', place: false, pre: '연사', noun: '총구', give: '맞은 적에 표식 (잦다)', need: '세기 · 표식된 적을 노린다', drama: '집중 난사', dramaText: '표식 적 모두에게 총탄이 꽂히고, 노린 적 곁에 총구가 서서 난사한다' },
+  gun: { leaves: 'mark', sec: 1.5, seeks: 'mark', shape: 'point', place: false, pre: '연사', noun: '총구', give: '맞은 적에 표식 (잦다)', need: '세기 · 표식된 적을 노린다', drama: '집중 난사', dramaText: '표식 적 모두에게 총탄이 꽂히고, 닿은 적에서 산탄이 뒤로 터져 퍼진다' },
   turret: { leaves: null, sec: 0, seeks: 'hold', shape: 'point', place: false, pre: '포화', noun: '포격', give: '먼 무리에 크게', need: '때 · 멈춘 적이면 예고 없이 바로 그 위로', drama: '낙뢰 포격', dramaText: '멈춘 적 위로 예고 없이 큰 포탄, 터진 자리에서 파편 넷이 튄다' },
   summon: { leaves: 'hold', sec: 0.6, seeks: 'hold', shape: 'point', place: false, pre: '사냥', noun: '전향', give: '물어서 붙잡는다 (묶임)', need: '수 · 묶인 적을 돌려세운다 (우리 편)', drama: '전향 무리', dramaText: '둘레의 묶인 적 셋까지 돌아서서 제 무리를 들이받고, 끝나면 그 한가운데서 터진다' },
   magic: { leaves: 'hold', sec: 1, seeks: 'crowd', shape: 'point', place: false, pre: '주문', noun: '주문', give: '걸린 적이 멈칫 (묶임)', need: '때·자리 · 무리에 바로 걸린다', drama: '주문 폭발', dramaText: '무리 전체에 주문이 걸리고 0.6초 뒤 한 번 더 울린다' },
@@ -62,7 +62,7 @@ export const CAT4: Record<AttackCat, Cat4> = {
   ray: { leaves: 'mark', sec: 1.5, seeks: 'hold', shape: 'point', place: false, pre: '광선', noun: '광선', give: '이어진 적에 표식 · 줄', need: '끊김 · 묶인 적에 이어 오래 지진다', drama: '갈래 광선', dramaText: '광선이 묶인 적에서 둘레의 묶인·표식 적 다섯까지 갈라져 이어진다' },
   throw: { leaves: 'mark', sec: 1.5, seeks: 'mark', shape: 'point', place: false, pre: '도약', noun: '도약탄', give: '튕겨 맞은 적들에 표식', need: '세기 · 표식된 적 사이를 튕긴다', drama: '표식 사냥', dramaText: '도약탄이 표식 적을 하나도 빠짐없이 돌며 튕긴다' },
   swarm: { leaves: 'weak', sec: 1.5, seeks: 'crowd', shape: 'point', place: true, pre: '떼', noun: '벌레 떼', give: '덮인 적이 약해진다 (약점)', need: '세기 · 무리를 덮는다', drama: '번지는 떼', dramaText: '몰린 곳 셋에 떼가 한꺼번에 퍼진다' },
-  spirit: { leaves: 'mark', sec: 1.5, seeks: 'weak', shape: 'point', place: false, pre: '혼', noun: '혼불', give: '혼탄 맞은 적에 표식', need: '때 · 약해진 적을 거둔다', drama: '혼 거두기', dramaText: '약해진 적 여섯까지 혼탄이 바로 꽂히고 혼불이 뜬다' },
+  spirit: { leaves: 'mark', sec: 1.5, seeks: 'weak', shape: 'point', place: false, pre: '혼', noun: '혼불', give: '혼탄 맞은 적에 표식', need: '때 · 약해진 적을 거둔다', drama: '혼 거두기', dramaText: '닿은 적에서 혼탄이 터져 약해진 적 여섯까지 꽂힌다' },
   // 12-01 방벽: 몸이면 벽 줄을 따라 (놓는 재료는 벽 앞에 줄지어), 재료면 표식된 적을 그 자리에서 되받아친다
   wall: { leaves: 'hold', sec: 0.6, seeks: 'mark', shape: 'line', place: false, pre: '성벽', noun: '방벽', give: '벽 앞 적이 멈칫 (묶임)', need: '자리 · 표식된 적을 그 자리에서 되받아친다', drama: '성벽 반격', dramaText: '벽 앞의 적 모두가 방벽에 되받아쳐 위로 튕겨 나간다' },
 };
