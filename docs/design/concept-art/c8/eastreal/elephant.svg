@@ -76,7 +76,7 @@
 <path fill-rule="evenodd" fill="#b49f80" clip-path="url(#c_tusk)" filter="url(#brush)" d="M-60 -60 H320 V320 H-60 Z M 208 103 C 222 115 238 115 248 99 C 252 93 254 87 252 81 C 258 93 256 111 244 123 C 232 133 216 127 204 115 Z"/>
 <path fill-rule="evenodd" fill="#fffaf0" clip-path="url(#c_tusk)" filter="url(#brush)" d="M-60 -60 H320 V320 H-60 Z M 215 112 C 229 124 245 124 255 108 C 259 102 261 96 259 90 C 265 102 263 120 251 132 C 239 142 223 136 211 124 Z"/>
 <path d="M238 118 L248 110 L254 118 L244 126 Z" fill="#d6a640" stroke="#1b120f" stroke-width="2.5"/><use href="#tusk" fill="none" stroke="#1b120f" stroke-width="4" mask="url(#inset)"/>
-<use href="#all" filter="url(#grain)" opacity="0.3"/>
+<use href="#all" filter="url(#grain)" opacity="0.22"/>
 <use href="#all" fill="url(#rg)" mask="url(#rim)"/>
 </g>
 </svg>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 238.3" width="256" height="238">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 244.2" width="256" height="244">
 <g transform="scale(0.9817) translate(-3.62 6.38)">
 <defs>
   <filter id="im-tex" filterUnits="userSpaceOnUse" x="-40" y="-50" width="340" height="350">
@@ -18,8 +18,8 @@
   <path id="im-wingF" d="M130 92 C132 64 150 36 178 16 C180 36 178 52 170 66 C164 62 156 64 152 72 C146 68 138 72 136 84 Z"/>
   <path id="im-legF" d="M100 150 C112 144 126 150 130 164 L132 182 C134 192 126 196 118 194 L96 198 C90 200 86 192 92 188 L108 180 L100 168 Z"/>
   <path id="im-wing" d="M116 96 C100 62 68 30 22 8 C28 30 28 50 18 68 C36 64 50 70 56 86 C66 78 82 80 90 94 C98 90 108 94 114 106 Z"/>
-  <path id="im-tail" d="M100 146 C78 158 62 180 54 202 C50 212 42 214 38 206 C44 186 60 160 90 138 Z"/>
-  <path id="im-barb" d="M24 188 L54 194 L42 222 Z"/>
+  <path id="im-tail" d="M102 150 C80 162 64 184 56 206 C52 216 40 218 34 208 C42 186 58 158 88 134 Z"/>
+  <path id="im-barb" d="M18 186 L56 194 L40 228 Z"/>
   <path id="im-body" d="M98 112 C102 92 122 84 142 88 C160 92 172 108 170 128 C168 150 152 166 130 168 C110 170 94 156 94 136 Z"/>
   <path id="im-leg" d="M114 146 C128 138 144 146 150 162 L154 182 C156 192 148 198 140 196 L116 202 L100 206 C92 208 88 198 96 194 L120 186 L112 168 Z"/>
   <path id="im-hornF" d="M188 62 C192 42 186 22 172 10 C176 28 176 44 174 62 Z"/>
@@ -53,15 +53,15 @@
 <mask id="im-mb-legF" maskUnits="userSpaceOnUse" x="-80" y="-80" width="440" height="440"><use href="#im-legF" fill="#fff"/><use href="#im-legF" fill="#000" transform="translate(-7 -6)"/></mask>
 </defs>
 <use href="#im-sil" fill="#0c0710" stroke="#0c0710" stroke-width="14" stroke-linejoin="round"/>
-<use href="#im-wingF" fill="#5a1a30"/>
+<use href="#im-wingF" fill="#7a2846"/>
 <rect x="-80" y="-80" width="440" height="440" fill="#c86a7a" mask="url(#im-mt-wingF)"/>
 <rect x="-80" y="-80" width="440" height="440" fill="#e2702a" mask="url(#im-mb-wingF)"/>
 <use href="#im-wingF" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
 <path d="M136 84 C140 60 156 36 176 20" fill="none" stroke="#8a3a52" stroke-width="5" stroke-linecap="round"/>
-<use href="#im-legF" fill="#5a1a30"/>
+<use href="#im-legF" fill="#7a2846"/>
 <rect x="-80" y="-80" width="440" height="440" fill="#e2702a" mask="url(#im-mb-legF)"/>
 <use href="#im-legF" fill="none" stroke="#0c0710" stroke-width="5" stroke-linejoin="round"/>
-<use href="#im-wing" fill="#6e2038"/>
+<use href="#im-wing" fill="#94304c"/>
 <g clip-path="url(#im-cWing)">
   <path d="M116 96 C100 62 68 30 22 8 L40 6 C80 26 108 58 122 94 Z" fill="#c86a7a"/>
   <path d="M22 8 C40 24 60 40 74 58 L56 86 C50 70 36 64 18 68 Z" fill="#6a2440"/>

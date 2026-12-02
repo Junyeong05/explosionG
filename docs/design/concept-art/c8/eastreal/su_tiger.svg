@@ -65,7 +65,7 @@
 <path d="M226 66 L230 77 L233 66 Z M240 64 L243 73 L246 63 Z" fill="#efe4cc" stroke="#1b120f" stroke-width="2"/>
 <path d="M184 64 C186 82 194 94 200 100" fill="none" stroke="#1b120f" stroke-width="11"/><path d="M184 64 C186 82 194 94 200 100" fill="none" stroke="#b3262a" stroke-width="6"/>
 <circle cx="202" cy="104" r="7.5" fill="#d6a640" stroke="#1b120f" stroke-width="3.5"/><circle cx="200" cy="102" r="2.6" fill="#f6dc8a"/>
-<use href="#all" filter="url(#grain)" opacity="0.3"/>
+<use href="#all" filter="url(#grain)" opacity="0.22"/>
 <use href="#all" fill="url(#rg)" mask="url(#rim)"/>
 </g>
 </g><!--fit-->

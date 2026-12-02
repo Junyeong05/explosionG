@@ -72,7 +72,7 @@
 <path fill-rule="evenodd" fill="#6a1418" clip-path="url(#c_cloth)" filter="url(#brush)" d="M-60 -60 H320 V320 H-60 Z M 98 68 C 110 64 126 66 140 66 L 146 96 C 130 104 112 104 100 100 Z"/>
 <path fill-rule="evenodd" fill="#e0483c" clip-path="url(#c_cloth)" filter="url(#brush)" d="M-60 -60 H320 V320 H-60 Z M 109 82 C 121 78 137 80 151 80 L 157 110 C 141 118 123 118 111 114 Z"/>
 <path d="M104 104 C120 112 136 110 152 100" fill="none" stroke="#d6a640" stroke-width="5"/><circle cx="128" cy="90" r="5" fill="#d6a640" stroke="#1b120f" stroke-width="2.5"/><use href="#cloth" fill="none" stroke="#1b120f" stroke-width="4" mask="url(#inset)"/>
-<use href="#all" filter="url(#grain)" opacity="0.3"/>
+<use href="#all" filter="url(#grain)" opacity="0.22"/>
 <use href="#all" fill="url(#rg)" mask="url(#rim)"/>
 </g>
 </g><!--fit-->
