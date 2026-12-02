@@ -26,6 +26,9 @@ import { EXPLAIN, howLine, kidLine, kidPairs, type KidLine } from '../data/fix-e
 import { LVFIX } from '../data/fix-lvfix';
 // 개선 ident
 import { IDENT } from '../data/fix-ident';
+// 개선 ident2
+import { IDENT2 } from '../data/fix-ident2';
+import { identMark } from './weaponColors';
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -174,6 +177,7 @@ export class ChaosDraw {
   }
 
   consume(e: SimEvent): void {
+    this.ident2Note(e);
     switch (e.type) {
       case 'chaos': {
         const def = chaosEvent(e.id as ChaosEventId);
@@ -301,6 +305,7 @@ export class ChaosDraw {
     if (!c) return;
     if (this.srcColors) this.colors.update(c);
     this.identFrame(w);
+    this.ident2Frame(w);
     const ctx = this.ctx;
     // 무기 받침: 방어선 바로 뒤 한 줄 (넘친 줄은 방어선 위)
     const mounts = c.allMounts();
@@ -454,6 +459,7 @@ export class ChaosDraw {
     // 무기 다듬기 2차 (sky): 떨어질 자리 그림자 예고 (적 아래)
     if (!w.config.fxOld) this.skyUnder(w);
     this.identDrawLinks();
+    this.ident2Mounts(w);
   }
 
   private pips(x: number, y: number, n: number): void {
@@ -728,6 +734,7 @@ export class ChaosDraw {
       ctx.restore();
     }
     ctx.globalAlpha = 1;
+    this.ident2Veil(w);
     this.drawSelected(w);
     this.drawUpPops(w);
     this.fzDraw(w);
@@ -920,6 +927,7 @@ export class ChaosDraw {
     this.tint = LOOK.flat && this.srcColors ? this.colors.of(a.src) : null;
     this.lvK = this.lvScale(a);
     if (!this.identBody(a, ctx)) this.actorBody(a, ctx);
+    this.ident2Ring(a, ctx);
     this.lvK = 1;
     this.tint = null;
   }
@@ -4248,7 +4256,221 @@ export class ChaosDraw {
         return false;
     }
   }
+
+  // ─── 개선 ident2: 고른 순간 그 무기만 또렷하게 · 같은 색 무기에 무늬 (data/fix-ident2.ts) ───
+  // 고치기 전 모습 (RunConfig.olds 'ident2') · 다듬기 전 (fxOld) 이면 아무것도 안 한다 (전처럼 upFocus). sim 은 읽기만
+
+  private ident2On = false;
+  /**
+   * 고른 무기: id · 고른 시각 (그림 시계) · 길이 · 시작 (그 무기가 처음 무언가 낸 그림 시각, 아직이면 -1) · 몸과 안에 든 무기 ·
+   * 그 몸 색 · 고른 뒤 그 무기 피해 · 터짐을 봤나 · 다음 카드가 기다리는지 봤나
+   */
+  private ident2F: { id: string; at: number; sec: number; start: number; team: Set<string> | null; col: string | null; hit: boolean; seen: boolean } | null = null;
+  private ident2Alpha = 0;
+  private ident2Of: Chaos | null = null;
+  /** 적을 막 위에 다시 그리기 (Renderer 가 넣는다: 다른 무기 공격만 옅게, 적은 그대로) */
+  ident2Foes: ((w: World) => void) | null = null;
+
+  /** consume 맨 앞: 카드를 고른 순간 (새 무기 · 레벨 업 = augment, 합성 카드 = fusion pick) · 그 무기가 낸 피해 · 터짐 */
+  private ident2Note(e: SimEvent): void {
+    if (e.type === 'augment') {
+      const spec = ARMS[e.id];
+      if (spec && !spec.fusion && spec.cat !== 'passive') this.ident2F = { id: e.id, at: this.time, sec: IDENT2.focus.sec, start: -1, team: null, col: null, hit: false, seen: false };
+    } else if (e.type === 'fusion' && e.pick) {
+      this.ident2F = { id: e.a, at: this.time, sec: IDENT2.focus.fuseSec, start: -1, team: null, col: null, hit: false, seen: false };
+    } else if ((e.type === 'hit' || e.type === 'explosion') && e.src && this.ident2F?.team?.has(e.src)) this.ident2F.hit = true;
+  }
+
+  /** drawUnder 앞 (identFrame 바로 뒤): 같은 색 무늬 · 고른 무기 집중 (언제 시작 · 얼마나 짙게) */
+  private ident2Frame(w: World): void {
+    this.ident2On = !w.config.fxOld && !w.isOld('ident2');
+    this.ident2Alpha = 0;
+    if (!this.ident2On) {
+      this.ident2F = null;
+      return;
+    }
+    const c = w.chaos!;
+    // 새 판이면 지난 판에서 고른 것은 버린다
+    if (this.ident2Of !== c) {
+      this.ident2Of = c;
+      this.ident2F = null;
+    }
+    if (this.srcColors && this.identOn) this.colors.ident2Mark();
+    // 전 모습의 레벨 업 집중 (판 물체만 옅게) 대신
+    this.upFocus = null;
+    const f = this.ident2F;
+    if (!f) return;
+    const F = IDENT2.focus;
+    if (!f.seen) {
+      f.seen = true;
+      // 고르자마자 또 카드가 기다리면 (곧 덮이니까) 안 한다: 마지막에 고른 무기만
+      if (w.phase === 'choosing' || w.pendingOffers > 0 || c.lv(f.id) <= 0) {
+        this.ident2F = null;
+        return;
+      }
+    }
+    if (c.selected && c.selected.until > w.time) return;
+    const root = c.rootOf(f.id);
+    const team = new Set<string>();
+    const add = (id: string) => {
+      team.add(id);
+      for (const k of c.fusion.kids.get(id) ?? []) add(k);
+    };
+    add(root);
+    f.team = team;
+    f.col = this.srcCol(root, CATEGORY_COLOR[ARMS[root]?.cat ?? 'gun']);
+    const now = this.time;
+    if (f.start < 0) {
+      // 그 무기가 무언가 낸 때부터 (새 무기는 처음 한 번 0.8초 안, 레벨 업 · 합성은 바로 쏜다). 기다려도 안 쏘면 (손 · 사거리 밖) 그만
+      if (f.hit || c.actors.some((a) => a.t >= 0 && team.has(a.src))) f.start = now;
+      else if (now - f.at > F.wait) {
+        this.ident2F = null;
+        return;
+      }
+    }
+    if (f.start < 0) return;
+    const u = now - f.start;
+    if (u >= f.sec) {
+      this.ident2F = null;
+      return;
+    }
+    this.ident2Alpha = F.veil * clamp(u / F.in, 0, 1) * clamp((f.sec - u) / F.fade, 0, 1);
+  }
+
+  /** Renderer 가 읽는다: 같은 색 무늬를 그리나 (터짐 고리 · 불똥) */
+  get ident2Live(): boolean {
+    return this.ident2On && this.srcColors && LOOK.flat;
+  }
+
+  /** Renderer 가 읽는다: 집중 중이면 그 몸 · 안에 든 무기 · 몸 색 · 막 짙기 (아니면 null) */
+  ident2Focus(): { team: Set<string>; col: string; alpha: number } | null {
+    const f = this.ident2F;
+    if (!this.ident2On || !f || !f.team || !f.col || this.ident2Alpha <= 0) return null;
+    return { team: f.team, col: f.col, alpha: this.ident2Alpha };
+  }
+
+  /**
+   * drawActors 끝 (눌러 고른 정보창 · 레벨 업 글 · 합성 장면 · 반응 이름 앞): 판 위 · 받침 줄에 어두운 막 (그 무기 받침만 구멍) →
+   * 그 무기 물체를 막 위에 다시 → 받침에 고리 · 위에 작은 화살표. 터짐 고리 · 불똥 · 숫자 · 장판은 Renderer 가 (ident2Pre)
+   */
+  private ident2Veil(w: World): void {
+    const f = this.ident2Focus();
+    if (!f) return;
+    const c = w.chaos!;
+    const ctx = this.ctx;
+    const F = IDENT2.focus;
+    const k = f.alpha / F.veil;
+    const root = c.rootOf(this.ident2F!.id);
+    const m = c.mountOf(root);
+    ctx.fillStyle = rgba('#05060c', f.alpha);
+    ctx.fillRect(0, 0, FW, LINE_Y);
+    ctx.beginPath();
+    ctx.rect(0, LINE_Y, FW, FH - LINE_Y);
+    if (m) ctx.arc(m.x, m.y, F.hole, 0, TAU, true);
+    ctx.fillStyle = rgba('#05060c', F.strip * k);
+    ctx.fill('evenodd');
+    this.ident2Foes?.(w);
+    const mine: Actor[] = [];
+    for (const a of c.actors) {
+      if (a.t < 0 || !f.team.has(a.src)) continue;
+      this.actor(a, ctx);
+      if (IDENT2_TAG.has(a.kind) && a.y < LINE_Y) mine.push(a);
+    }
+    // 작은 것 (탄 · 던진 것 · 소환수 …) 은 둘레에 몸 색 고리: 작은 탄 하나도 "이게 그거" 로 보이게 (새로 나온 것부터 tag.max 개)
+    const T = F.tag;
+    mine.sort((x, y) => y.id - x.id);
+    for (const a of mine.slice(0, T.max)) {
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, T.r + Math.min(10, a.r || 0), 0, TAU);
+      ctx.strokeStyle = rgba(shade(f.col, 0.38), 0.8 * k);
+      ctx.lineWidth = T.w + 1.6;
+      ctx.stroke();
+      ctx.strokeStyle = rgba(f.col, 0.9 * k);
+      ctx.lineWidth = T.w;
+      ctx.stroke();
+    }
+    if (!m) return;
+    // 받침: 몸 색 고리가 숨 쉬듯 (단단한 색 + 어두운 테두리), 위에 작은 화살표 (판 쪽을 가리키지 않게 받침을 향해)
+    const u = this.time - this.ident2F!.start;
+    const P = F.pulse;
+    const q = (u % P.gap) / P.gap;
+    const r = P.r0 + (P.r1 - P.r0) * 0.25 * (1 - Math.cos(q * TAU));
+    for (const [lw, cc] of [[P.w + 2, shade(f.col, 0.38)], [P.w, f.col]] as const) {
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, r, 0, TAU);
+      ctx.strokeStyle = rgba(cc, 0.95 * k);
+      ctx.lineWidth = lw;
+      ctx.stroke();
+    }
+    const A = F.arrow;
+    const ay = m.y - A.y - 2 * Math.sin(u * 9);
+    ctx.beginPath();
+    ctx.moveTo(m.x - A.size, ay - A.size);
+    ctx.lineTo(m.x + A.size, ay - A.size);
+    ctx.lineTo(m.x, ay + A.size * 0.4);
+    ctx.closePath();
+    ctx.fillStyle = rgba(f.col, k);
+    ctx.fill();
+    ctx.strokeStyle = rgba(shade(f.col, 0.38), k);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  /** actor() 끝: 같은 색을 나중에 받은 무기가 낸 고리 (손 무기 칼선 · 불 고리 …) 에도 터짐 고리와 같은 점선 */
+  private ident2Ring(a: Actor, ctx: CanvasRenderingContext2D): void {
+    if (a.kind !== 'ring' || (a.n && a.n !== RING.shock) || !this.ident2Live) return;
+    const col = this.colors.of(a.src);
+    const mk = col ? identMark(col) : 0;
+    if (!mk || !col) return;
+    let R: number;
+    let al: number;
+    let lw: number;
+    if (a.n === RING.shock) {
+      // 충격 (손 탭): 앞 고리에만 (areaRing 과 같은 크기)
+      const u = clamp(a.t / (TAPFX.ring - TAPFX.gap), 0, 1);
+      R = a.r * (0.25 + 0.95 * easeOutCubic(u));
+      al = 0.95 * (1 - u);
+      lw = (4.5 * (1 - u) + 0.8) * this.lvK;
+    } else {
+      const k = clamp(a.t / a.ttl, 0, 1);
+      R = a.r * (0.7 + 0.3 * k);
+      al = 0.8 * (1 - k);
+      lw = 2 * this.lvK;
+    }
+    if (al <= 0.02) return;
+    ctx.setLineDash(IDENT2.mark.dash[mk] as number[]);
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, R, 0, TAU);
+    ctx.strokeStyle = rgba(shade(col, IDENT2.mark.gapShade), al);
+    ctx.lineWidth = lw + 0.6;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /** drawUnder 끝: 같은 색을 나중에 받은 무기의 받침 고리에 무늬 (터짐 고리 · 불똥과 같은 점선) */
+  private ident2Mounts(w: World): void {
+    if (!this.ident2On || !this.srcColors || !LOOK.flat) return;
+    const c = w.chaos!;
+    const ctx = this.ctx;
+    const R = FEEL_V.ring;
+    for (const { id, m } of c.allMounts()) {
+      if (c.rootOf(id) !== id) continue;
+      const col = this.colors.of(id);
+      const mk = col ? identMark(col) : 0;
+      if (!mk || !col) continue;
+      ctx.setLineDash(IDENT2.mark.mountDash[mk] as number[]);
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, R.r, 0, TAU);
+      ctx.strokeStyle = shade(col, IDENT2.mark.gapShade);
+      ctx.lineWidth = R.w + 0.6;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
 }
+
+/** 개선 ident2: 고른 무기 집중 중 둘레 고리를 두르는 작은 물체 */
+const IDENT2_TAG: ReadonlySet<string> = new Set(['bullet', 'thrown', 'tossed', 'shell', 'banana', 'fireball', 'walker', 'stamp', 'drone', 'saw', 'swarm', 'soul', 'faller', 'meteor', 'trap', 'post']);
 
 /** 개선 ident: 출처 선을 긋는 것 (받침에서 날아가지 않고 먼 곳에 바로 나타나는 공격: 하늘 낙하 · 기둥 · 벼락 · 마법진 · 소용돌이 · 얼림) */
 const IDENT_LINK: ReadonlySet<string> = new Set(['faller', 'meteor', 'laser', 'cast', 'storm', 'vortex', 'frost']);

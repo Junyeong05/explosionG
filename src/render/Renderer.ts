@@ -18,6 +18,10 @@ import { FEEL_V } from '../data/feel-v';
 // 개선 punch
 import { PUNCH, punchOnFor } from '../data/fix-punch';
 import { Punch } from '../feedback/Punch';
+// 개선 ident2
+import { IDENT2 } from '../data/fix-ident2';
+import { IDENT } from '../data/fix-ident';
+import { identMark } from './weaponColors';
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -385,6 +389,7 @@ export class Renderer {
       this.drawCharging(world);
     }
 
+    this.ident2Pre(world);
     ctx.globalCompositeOperation = 'lighter';
     this.rings.draw(ctx, this.glow);
     this.particles.draw(ctx);
@@ -392,6 +397,7 @@ export class Renderer {
     ctx.globalCompositeOperation = 'source-over';
     this.punchDrawUnder();
     this.numbers.draw(ctx, FONT);
+    this.ident2Post();
     this.punchDrawOver();
     if (world) this.expFx.drawOver(world);
     ctx.restore();
@@ -1583,6 +1589,53 @@ export class Renderer {
     }
     ctx.restore();
   }
+
+  // ─── 개선 ident2: 고른 순간 그 무기만 또렷하게 · 같은 색 무기에 무늬 (data/fix-ident2.ts, chaosDraw 끝 ident2 블록) ───
+
+  /**
+   * 터짐 고리 · 불똥 · 번개 · 숫자 앞 (판 물체 · chaosDraw 의 막 (적은 막 위에 다시) 위): 고른 무기 집중 중이면 그 무기 장판을 막 위에 다시 그리고,
+   * 다른 무기의 터짐 고리 · 숫자는 막만큼 어두운 색으로, 불똥은 막만큼 옅게 (그 무기 것은 그대로). ident2Post 가 되돌린다
+   */
+  private ident2Pre(w: World | null): void {
+    const f = w?.chaos ? this.chaosFx.ident2Focus() : null;
+    if (!f || !w) return;
+    const ctx = this.ctx;
+    for (const z of w.zones) {
+      const src = w.srcOfChain(z.chainId);
+      if (src && f.team.has(src)) this.drawZone(w, z, clamp(z.ttl / z.maxTtl, 0, 1));
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    const keep = new Set([f.col, shade(f.col, IDENT.bitsShade), tint(f.col)]);
+    const dim = (c: string): string | null => (keep.has(c) ? null : ident2Dark(c, f.alpha));
+    this.rings.ident2Swap(dim);
+    this.numbers.ident2Swap(dim);
+    this.particles.ident2Dim(ctx, keep, 1 - f.alpha);
+  }
+
+  /** 숫자 뒤: 바꾼 색 · 뺀 불똥을 되돌리고, 같은 색을 나중에 받은 무기의 터짐 고리 · 불똥에 무늬 (어두운 점선) */
+  private ident2Post(): void {
+    // 막 위에 적을 다시 (chaosDraw.ident2Veil 이 부른다): 가려지는 건 다른 무기 공격만
+    this.chaosFx.ident2Foes ??= (w) => {
+      for (const e of w.enemies) if (!e.dead) this.drawEnemy(e, w.time);
+    };
+    this.rings.ident2Restore();
+    this.numbers.ident2Restore();
+    this.particles.ident2Restore();
+    if (!this.chaosFx.ident2Live) return;
+    const M = IDENT2.mark;
+    this.rings.ident2Marks(this.ctx, identMark, M.dash, M.gapShade);
+    this.particles.ident2Marks(this.ctx, identMark, M.dash, M.gapShade);
+  }
+}
+
+/** 개선 ident2: 막(#05060c)을 a 만큼 덮은 색 (#rrggbb · rgb(r, g, b) · 빈 값 = 흰 숫자) */
+function ident2Dark(c: string, a: number): string {
+  if (c[0] === '#' && c.length === 7) return mixHex(c, '#05060c', a);
+  const m = /rgb\((\d+), (\d+), (\d+)\)/.exec(c || 'rgb(242, 244, 250)');
+  if (!m) return c;
+  const k = 1 - a;
+  return `rgb(${Math.round(+m[1] * k + 5 * a)}, ${Math.round(+m[2] * k + 6 * a)}, ${Math.round(+m[3] * k + 12 * a)})`;
 }
 
 /** 체감 (V): 두 색을 t 만큼 섞는다 (#rrggbb) */

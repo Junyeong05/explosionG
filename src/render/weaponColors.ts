@@ -1,6 +1,8 @@
 import { ARMS } from '../data/chaos';
 import type { Chaos } from '../sim/chaos';
 import { IDENT } from '../data/fix-ident';
+// 개선 ident2
+import { shade } from './palette';
 
 /**
  * 무기마다 고유 색 (11-28 유저: "합성이 돼도 똑같아서 어떤 건지 구분이 전혀 안 된다. 무기마다 main source 가 되는 색깔을 하나씩,
@@ -113,6 +115,57 @@ export class WeaponColors {
     });
     return best;
   }
+
+  // ─── 개선 ident2: 같은 색을 나눠 쓰는 무기 (무기 12+) 는 나중에 그 색을 받은 쪽에 무늬 (data/fix-ident2.ts) ───
+  /**
+   * identFix 바로 뒤에 부른다 (고치기 전 모습 olds 'ident2' 이면 안 부름). 같은 색(팔레트 색)을 쓰는 몸을 받은 순서대로 보고
+   * 둘째부터 "쌍둥이 색" (그 색과 한 화소 단위만 다른 문자열: 눈으로는 같은 색) 을 준다. 그림 쪽은 identMark(색) 으로 무늬를 안다.
+   * 먼저 받은 무기 모습은 그대로, 짝이 사라지면 (합쳐짐) 무늬도 뗀다
+   */
+  ident2Mark(): void {
+    const groups = new Map<string, string[]>();
+    for (const [id, p] of this.col) {
+      const base = MARK_BASE.get(p) ?? p;
+      let g = groups.get(base);
+      if (!g) groups.set(base, (g = []));
+      g.push(id);
+    }
+    for (const [base, ids] of groups)
+      ids.forEach((id, i) => {
+        const want = identTwin(base, Math.min(i, 2));
+        if (this.col.get(id) === want) return;
+        this.col.set(id, want);
+        if (this.identPicked.has(id)) this.identPicked.set(id, want);
+      });
+  }
+}
+
+/** 개선 ident2: 쌍둥이 색 → 무늬 (1 점선 · 2 짧은 점), 쌍둥이 색 → 본디 색. 터짐 불똥 색 (× IDENT.bitsShade) 도 같이 */
+const MARK = new Map<string, number>();
+const MARK_BASE = new Map<string, string>();
+/** base 의 k 번째 쌍둥이 (k = 0 이면 그대로): 파랑(1) · 초록(2) 칸을 2 만큼 (불똥 색으로 어둡게 해도 본디와 갈리게) */
+function identTwin(base: string, k: number): string {
+  if (k <= 0 || base[0] !== '#' || base.length !== 7) return base;
+  const n = parseInt(base.slice(1), 16);
+  const sh = k === 1 ? 0 : 8;
+  const v = (n >> sh) & 255;
+  const t = (n & ~(255 << sh)) | ((v >= 2 ? v - 2 : v + 2) << sh);
+  const twin = `#${((1 << 24) | t).toString(16).slice(1)}`;
+  if (!MARK.has(twin)) {
+    MARK.set(twin, k);
+    MARK_BASE.set(twin, base);
+    const bits = shade(twin, IDENT.bitsShade);
+    if (bits !== shade(base, IDENT.bitsShade)) MARK.set(bits, k);
+  }
+  return twin;
+}
+/** 개선 ident2: 이 색 (무기 색 · 그 터짐 불똥 색) 에 실린 무늬. 0 = 없음 */
+export function identMark(color: string): number {
+  return MARK.get(color) ?? 0;
+}
+/** 개선 ident2: 쌍둥이 색이면 본디 팔레트 색 (색 비교 · 진단용) */
+export function identBase(color: string): string {
+  return MARK_BASE.get(color) ?? color;
 }
 
 /** 개선 ident: 색 거리 ΔE2000 (sRGB #rrggbb, D65) */
