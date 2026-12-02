@@ -11,5 +11,6 @@
 <use href="#snow" fill="#ffffff"/>
 <g clip-path="url(#c_snow)"><path fill="#c4dcf2" d="M78 82 C92 78 102 84 114 80 C124 76 134 82 146 78 C156 72 166 78 176 74 C184 68 194 72 202 66 L208 90 L70 90 Z"/></g>
 <path d="M64 26 L70 42 L86 48 L70 54 L64 70 L58 54 L42 48 L58 42 Z" fill="#ffffff" stroke="#0a2552" stroke-width="4.4"/>
+<path d="M196 150 L200 160 L210 164 L200 168 L196 178 L192 168 L182 164 L192 160 Z" fill="#effcff"/><path d="M84 178 L87 184 L93 186 L87 188 L84 194 L81 188 L75 186 L81 184 Z" fill="#effcff"/><path d="M150 176 L162 166 L166 182 Z" fill="#a8ecff" stroke="#0a2552" stroke-width="3.5"/><circle cx="134" cy="112" r="3" fill="#ffffff"/><circle cx="178" cy="122" r="2.4" fill="#ffffff"/>
 </g></g>
 </svg>

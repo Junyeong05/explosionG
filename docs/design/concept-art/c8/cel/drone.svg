@@ -12,7 +12,7 @@
   <path id="dr-motR" d="M214 80 C214 76 218 74 224 74 L236 74 C242 74 244 76 244 80 L244 98 C244 102 240 104 236 104 L222 104 C216 104 214 102 214 98 Z"/>
   <path id="dr-rotL" d="M4 74 C4 66 20 60 40 60 C60 60 76 66 76 74 C76 82 60 88 40 88 C20 88 4 82 4 74 Z"/>
   <path id="dr-rotR" d="M194 70 C194 62 210 56 230 56 C250 56 266 62 266 70 C266 78 250 84 230 84 C210 84 194 78 194 70 Z"/>
-  <path id="dr-body" d="M62 112 C66 88 92 76 128 76 L174 78 C200 80 218 96 218 118 L216 132 C214 152 196 164 174 164 L100 164 C76 164 60 150 60 128 Z"/>
+  <path id="dr-body" d="M60 104 L92 78 L176 76 L216 98 L222 128 L200 160 L92 164 L60 140 Z"/>
   <path id="dr-cam" d="M116 160 C116 148 126 140 140 140 C154 140 164 148 164 160 C164 174 154 186 140 186 C126 186 116 174 116 160 Z"/>
   <g id="dr-far"><use href="#dr-rotFL"/><use href="#dr-rotFR"/><use href="#dr-postFL"/><use href="#dr-postFR"/></g>
   <g id="dr-near"><use href="#dr-armL"/><use href="#dr-armR"/><use href="#dr-motL"/><use href="#dr-motR"/><use href="#dr-cam"/><use href="#dr-body"/><use href="#dr-rotL"/><use href="#dr-rotR"/></g>
@@ -44,12 +44,15 @@
 <use href="#dr-cam" fill="none" stroke="#15121c" stroke-width="6"/>
 <use href="#dr-body" fill="#ff3348"/>
 <g clip-path="url(#dr-cBody)">
+  <path d="M60 104 L92 78 L176 76 L216 98 L60 112 Z" fill="#ff6b7a"/>
   <path d="M56 136 L120 132 L222 114 L222 170 L56 170 Z" fill="#b8162e"/>
   <path d="M56 152 L222 140 L222 170 L56 170 Z" fill="#8e1226"/>
   <path d="M56 152 L222 140 L222 170 L56 170 Z" fill="url(#dr-ht)"/>
-  <path d="M70 106 C76 88 94 80 116 80 L164 80 L146 90 L100 92 L78 118 Z" fill="#ff9aa5"/>
-  <path d="M98 100 L170 98 L168 116 L98 120 Z" fill="#e9eef6"/>
-  <path d="M98 112 L168 108 L168 116 L98 120 Z" fill="#a9b6cf"/>
+  <path d="M66 104 L94 82 L160 80 L144 88 L100 90 L76 110 Z" fill="#ffc2c8"/>
+  <path d="M96 104 L168 100 L166 120 L98 124 Z" fill="#2c3040"/>
+  <path d="M104 108 L104 120 M116 107 L116 119 M128 106 L128 118 M140 105 L140 117 M152 104 L152 116" stroke="#6b7389" stroke-width="4"/>
+  <path d="M70 140 L196 132 L192 142 L74 150 Z" fill="#ffd21f"/>
+  <path d="M90 139 L98 139 L92 148 L84 148 Z M114 137 L122 137 L116 146 L108 146 Z M138 136 L146 136 L140 145 L132 145 Z M162 134 L170 134 L164 143 L156 143 Z" fill="#15121c"/>
   <path d="M176 94 C190 96 204 104 210 116 L212 128 L176 124 Z" fill="#15121c"/>
   <path d="M180 100 C192 102 202 108 206 118 L180 118 Z" fill="#1ee8e0"/>
   <path d="M184 103 L194 105 L186 112 Z" fill="#d8fffb"/>
@@ -57,7 +60,6 @@
 </g>
 <use href="#dr-body" fill="none" stroke="#15121c" stroke-width="6" stroke-linejoin="round"/>
   <path d="M78.0 130.0 L86.1 112.0 L90.4 112.0 L82.3 130.0 Z M85.3 126.4 L90.2 115.6 L93.7 115.6 L88.8 126.4 Z" fill="#ffffff"/>
-<path d="M104 104 L112 104 M120 103 L128 103 M136 102 L144 102" stroke="#15121c" stroke-width="4" stroke-linecap="round"/>
 <use href="#dr-rotL" fill="#bdf3ff"/>
 <g clip-path="url(#dr-cRotL)">
   <path d="M2 78 C20 86 60 86 78 76 L78 92 L2 92 Z" fill="#5fb8c8"/>
