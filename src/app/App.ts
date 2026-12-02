@@ -108,6 +108,10 @@ export class App {
       this.sfx.consume(events);
       this.haptics.consume(events);
       this.slowmo.consume(events);
+      // 개선 punch: 그림 쪽이 고른 큰 순간에 소리 · 진동 (고치기 전 모습이면 예전 소리만)
+      const heavy = this.renderer.punchTakeHeavy();
+      this.sfx.punch(events, heavy, this.renderer.punchActive);
+      this.haptics.punch(heavy);
     }
     if (w.phase === 'choosing' && w.offer && w.offer !== this.shownOffer) this.showPicker(w, w.offer);
     if (w.phase === 'ended' && this.resultIn < 0) {
@@ -117,7 +121,8 @@ export class App {
   }
 
   private frame(realDt: number): void {
-    const scale = this.slowmo.update(realDt);
+    // 개선 punch: 화면 멈칫 (히트스톱) 도 슬로모션처럼 루프 시간에만 곱한다
+    const scale = this.slowmo.update(realDt) * this.renderer.punchStop(realDt);
     // 배속은 슬로모션 위에 곱한다. sim 은 여전히 FIXED_DT 로만 진행 → 결과는 배속과 무관
     const speed = this.saves.data.settings.speed;
     this.loop.timeScale = this.paused ? 0 : scale * speed;

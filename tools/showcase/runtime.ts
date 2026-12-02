@@ -14,6 +14,8 @@ import { fuseId } from '../../src/data/combineV4';
 import type { SimEvent } from '../../src/sim/events';
 import { InputDriver } from '../carry/input';
 import { Bot } from '../../src/sim/bot';
+// 개선 punch: 미리보기에서도 화면 멈칫 · (켜면) 소리
+import { Sfx } from '../../src/feedback/Sfx';
 
 export interface Scene {
   /** 카드 제목 (이모지 포함) */
@@ -83,6 +85,16 @@ export interface Scene {
    * wave 에서 시작 (그 앞 웨이브는 건너뜀: weapons · levels · fuse · runMult 로 그때 봇 판을 옮겨 둠). weapons 가 비면 시작 무기 카드부터
    */
   run?: { wave: number; seed: number; level?: number; runMult?: number; fuse?: [string, string][] };
+  /** 개선 punch: 챕터 모드 (도파민 아님: 무기 없이 모으는 탭 · 폭발형 적이 죽으며 터져 연쇄) */
+  classic?: boolean;
+  /** 개선 punch: 나오는 적 종류와 몫 (기본 일반 70 · 장갑 15 · 돌격 15) */
+  kinds?: Record<string, number>;
+  /** 개선 punch: 게이지가 가득 차면 적이 가장 몰린 곳을 탭 (taps 대신) */
+  tapFull?: boolean;
+  /** 개선 punch: 일반 증강 (챕터 모드: 연쇄 단계 · 연쇄 반경 …) */
+  augs?: string[];
+  /** 개선 punch: 처음에 보스 하나 (체력 배율), 죽으면 every 초 뒤 다시 */
+  boss?: { id: string; hpMul: number; every?: number };
 }
 
 export interface Section {
@@ -112,6 +124,9 @@ export interface Page {
 
 const FW = BALANCE.field.width;
 let speed = 1;
+/** 개선 punch: "소리" 를 켜면 만든다. 화면 가운데에 가장 가까운 카드 하나만 소리를 낸다 */
+let sfx: Sfx | null = null;
+let soundStage: unknown = null;
 /** 합성 v2: 이 페이지의 카드들이 지금까지 해낸 짝 (갈래 A>B) — 도감이 읽는다 */
 export const discovered = new Set<string>();
 
@@ -136,6 +151,8 @@ class Stage {
   private leaks = 0;
   private drv: InputDriver | null = null;
   private bot: Bot | null = null;
+  /** 개선 punch: 보스가 죽은 뒤 다시 나오기까지 */
+  private bossT = 0;
   visible = false;
 
   constructor(
@@ -143,6 +160,11 @@ class Stage {
     private readonly scene: Scene,
     private readonly stat: HTMLElement,
   ) {}
+
+  /** 화면 안 자리 (소리 낼 카드 고르기) */
+  box(): DOMRect {
+    return this.canvas.getBoundingClientRect();
+  }
 
   /** 보일 때 처음 만들고, 안 보이면 놓는다 (카드가 수백 장이어도 보이는 것만 메모리를 쓴다) */
   show(on: boolean): void {
@@ -165,7 +187,7 @@ class Stage {
     const run = this.scene.run;
     const w = run
       ? new World({ seed: run.seed, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: true, wall: !!this.scene.wall, olds: this.scene.olds ?? [] })
-      : new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld, wall: !!this.scene.wall, olds: this.scene.olds ?? [] });
+      : new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: this.scene.classic ? {} : { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld, wall: !!this.scene.wall, olds: this.scene.olds ?? [] });
     if (!run || this.scene.weapons.length) skipOffers(w);
     this.bot = run ? new Bot({ seed: run.seed, pressDelay: [0.12, 0.28] }) : null;
     if (run) {
@@ -184,6 +206,9 @@ class Stage {
     if (this.scene.ceil) w.chaos!.fusion.ceil = true;
     if (this.scene.drama || this.scene.v5) w.chaos!.fusion.drama = true;
     if (this.scene.v5) w.chaos!.fusion.v5 = true;
+    for (const id of this.scene.augs ?? []) w.augments.acquire(id, w);
+    this.bossT = 0;
+    if (this.scene.boss) w.spawnEnemy(this.scene.boss.id, FW / 2, 150, this.scene.boss.hpMul);
     this.drv = this.scene.input ? new InputDriver(this.scene.input) : null;
     this.w = w;
     this.r.reset();
@@ -222,15 +247,39 @@ class Stage {
       if (alive < (sc.keep ?? 14)) {
         this.spawnT = 1 / 8;
         const roll = w.rng.next();
-        const kind = roll < 0.7 ? 'normal' : roll < 0.85 ? 'armored' : 'rusher';
+        let kind = roll < 0.7 ? 'normal' : roll < 0.85 ? 'armored' : 'rusher';
+        if (sc.kinds) {
+          // 개선 punch: 정한 몫대로
+          const tot = Object.values(sc.kinds).reduce((a, b) => a + b, 0);
+          let q = roll * tot;
+          for (const [k, v] of Object.entries(sc.kinds)) if ((q -= v) < 0) ((kind = k), (q = Infinity));
+        }
         // 벽 장면: 벽 가까이에서 (붙어서 치는 게 바로 보이게)
         const lo = sc.wall ? BALANCE.field.defenseLineY - 260 : 90;
         const hi = sc.wall ? BALANCE.field.defenseLineY - 110 : BALANCE.field.height * 0.52;
         w.spawnEnemy(kind, w.rng.range(30, FW - 30), w.rng.range(lo, hi), sc.hpMul ?? 3);
       }
     }
+    if (sc.boss && !w.enemies.some((e) => !e.dead && e.def.boss)) {
+      // 개선 punch: 보스가 죽으면 every 초 뒤 다시
+      this.bossT += FIXED_DT;
+      if (this.bossT >= (sc.boss.every ?? 3)) ((this.bossT = 0), w.spawnEnemy(sc.boss.id, FW / 2, 150, sc.boss.hpMul));
+    }
     if (this.drv) cmds.push(...this.drv.step(w, FIXED_DT));
-    else if (sc.taps) {
+    else if (sc.tapFull) {
+      // 개선 punch: 게이지가 차면 (폭발형을 두 배로 쳐서) 가장 몰린 곳을 탭
+      if (w.gauge >= 1 && !w.charging) {
+        let best: { x: number; y: number } | null = null;
+        let bs = 0;
+        for (const e of w.enemies) {
+          if (e.dead || e.y < 80) continue;
+          let sco = 0;
+          for (const o of w.enemies) if (!o.dead && (o.x - e.x) ** 2 + (o.y - e.y) ** 2 < 70 * 70) sco += o.def.deathBlast ? 2 : 1;
+          if (sco > bs) ((bs = sco), (best = e));
+        }
+        if (best) cmds.push({ t: 'press', x: best.x, y: best.y }, { t: 'release', x: best.x, y: best.y });
+      }
+    } else if (sc.taps) {
       this.tapT -= FIXED_DT;
       if (this.tapT <= 0) {
         this.tapT = 0.45;
@@ -251,6 +300,12 @@ class Stage {
     for (const c of sc.cue ?? []) if (this.t < c.at && t1 >= c.at) evs.push(c.ev);
     for (const e of evs) if (e.type === 'leak') this.leaks++;
     if (evs.length) this.r!.consume(evs);
+    // 개선 punch: 그림 쪽이 고른 큰 순간 (소리를 켰으면 이 카드가 가운데일 때만 소리)
+    const heavy = this.r!.punchTakeHeavy();
+    if (sfx && soundStage === this && evs.length) {
+      sfx.consume(evs);
+      sfx.punch(evs, heavy, this.r!.punchActive);
+    }
     // 판이 끝나지 않게 (놓친 수만 센다)
     if (!this.scene.wall || w.life < w.stats.maxLife * 0.3) (w as unknown as { life: number }).life = w.stats.maxLife;
     this.t += FIXED_DT;
@@ -259,7 +314,9 @@ class Stage {
 
   frame(realDt: number): void {
     if (!this.visible || !this.r || !this.w) return;
-    this.acc += realDt * speed;
+    // 개선 punch: 화면 멈칫 (히트스톱) 은 게임처럼 루프 시간에만 곱한다. 미리보기 속도를 따라가서 0.25× 면 네 배 길게 보인다
+    const stop = this.r.punchStop(realDt * speed);
+    this.acc += realDt * speed * stop;
     let n = 0;
     while (this.acc >= FIXED_DT && n < 6) {
       this.stepOnce();
@@ -267,7 +324,7 @@ class Stage {
       n++;
     }
     if (n === 6) this.acc = 0;
-    this.r.draw(this.w, realDt * speed);
+    this.r.draw(this.w, realDt * speed * stop);
     const left = Math.max(0, (this.scene.seconds ?? 18) - this.t);
     let opens = 0;
     if (this.scene.attach) for (const n of this.w.chaos!.opened.values()) opens += n;
@@ -282,7 +339,8 @@ class Stage {
     let shown = 0;
     if (this.scene.run) for (const e of this.w.enemies) if (!e.dead && e.y > 0) shown++;
     const pre = this.scene.run ? `웨이브 ${this.w.wave} · 화면 적 ${shown} · ` : this.scene.attach ? `열림 ${opens} · ` : this.scene.fuse ? `합성 ${fired} · ` : '';
-    this.stat.textContent = `${pre}처치 ${this.w.kills} · 놓침 ${this.leaks} · 다시 시작까지 ${left.toFixed(0)}초`;
+    const stops = this.r.punchActive ? ` · 멈칫 ${this.r.punch.stops}` : '';
+    this.stat.textContent = `${pre}처치 ${this.w.kills} · 놓침 ${this.leaks}${stops} · 다시 시작까지 ${left.toFixed(0)}초`;
   }
 
   /** 체감 (V): Scene.levelUps 때가 되면 레벨 업 카드 한 장을 띄우고 고른다 */
@@ -330,6 +388,19 @@ export function mount(page: Page): void {
     };
     sp.append(b);
   }
+  // 개선 punch: 소리 켜기 (브라우저는 누른 뒤에만 소리를 낸다). 화면 가운데 카드 하나만
+  const snd = el('button', '', '소리 끔');
+  snd.setAttribute('aria-pressed', 'false');
+  snd.onclick = () => {
+    if (!sfx) {
+      sfx = new Sfx();
+      sfx.unlock();
+    } else sfx.enabled = !sfx.enabled;
+    if (sfx.enabled) sfx.unlock();
+    snd.textContent = sfx.enabled ? '소리 켬' : '소리 끔';
+    snd.setAttribute('aria-pressed', String(sfx.enabled));
+  };
+  sp.append(snd);
   top.append(nav, sp);
   main.append(top);
 
@@ -378,7 +449,8 @@ export function mount(page: Page): void {
       const h4 = el('h4', '', sc.title);
       if (sc.tag) h4.append(' ', el('span', 'tag', sc.tag));
       const names = sc.weapons.map((id) => ARMS[id].name).join(' · ');
-      const weap = sc.run && !sc.weapons.length ? '무기: 봇이 시작 무기 카드부터 고름' : sc.run ? `무기 (그때 봇 판): ${names}` : `무기 (${sc.level ?? 3}레벨): ${names}`;
+      // 개선 tempo: 실제 판 장면 · 개선 punch: 챕터 모드 장면은 무기 없이 모으는 탭
+      const weap = sc.run && !sc.weapons.length ? '무기: 봇이 시작 무기 카드부터 고름' : sc.run ? `무기 (그때 봇 판): ${names}` : sc.weapons.length ? `무기 (${sc.level ?? 3}레벨): ${names}` : '무기 없음: 모으는 탭 (챕터 모드)';
       card.append(cv, stat, h4, el('p', 'weap', weap), el('p', '', sc.desc));
       for (const x of sc.extra ?? []) card.append(el('p', 'extra', x));
       if (sc.code) card.append(el('p', 'code', sc.code));
@@ -393,9 +465,23 @@ export function mount(page: Page): void {
   }
 
   let last = performance.now();
+  let pickT = 0;
   const tick = (now: number) => {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
+    // 소리 낼 카드: 화면 가운데에 가장 가까운 보이는 카드 (0.3초마다)
+    pickT -= dt;
+    if (sfx && pickT <= 0) {
+      pickT = 0.3;
+      let best = Infinity;
+      soundStage = null;
+      for (const st of stages) {
+        if (!st.visible) continue;
+        const b = st.box();
+        const d = Math.abs(b.top + b.height / 2 - innerHeight / 2) + Math.abs(b.left + b.width / 2 - innerWidth / 2) * 0.5;
+        if (d < best) ((best = d), (soundStage = st));
+      }
+    }
     for (const s of stages) s.frame(dt);
     requestAnimationFrame(tick);
   };
