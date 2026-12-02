@@ -317,6 +317,8 @@ export class Experiments {
       e.radius *= E.inflate.grow;
     }
     if (ex.tag?.ignite && !e.def.boss) e.burn = E.burn.sec;
+    // 개선 audit: 불 붙인 무기 (불 피해에 그 이름)
+    if (ex.tag?.ignite && !e.def.boss) this.w.chaos?.auBurnSet(e, this.w.srcOfChain((ex as Partial<Explosion>).chainId ?? -1));
   }
 
   /** 죽을 때 터지는 모양을 바꾼다 (얼음 깨짐·풍선·익는 폭발형). 없으면 undefined */
@@ -413,16 +415,20 @@ export class Experiments {
         if (e.dead || e.burn <= 0) continue;
         for (const o of w.enemiesNear(e.x, e.y, e.radius + B.spreadGap)) if (o.burn <= 0 && !o.def.boss) lit.push(o);
       }
+      // 개선 audit: 번진 불은 옆 적의 불 붙인 무기
+      this.w.chaos?.auBurnSpread(lit, B.spreadGap);
       for (const o of lit) o.burn = B.sec;
     }
     if (this.burnTimer >= BURN_TICK) {
       this.burnTimer -= BURN_TICK;
       let chainId = -1;
       const dmg = B.dps * w.stats.tapDamage * BURN_TICK;
+      // 개선 audit: 불 붙인 무기마다 연쇄 하나 (전: 이름 없는 연쇄 하나라 불 피해가 어느 무기에도 안 잡혔다)
+      const by = new Map<string, number>();
       for (const e of [...w.enemies]) {
         if (e.dead || e.burn <= 0) continue;
         if (chainId < 0) chainId = w.newChain(1);
-        w.hitFromExp(e, dmg, chainId, 0);
+        w.hitFromExp(e, dmg, w.chaos?.auBurnChain(e, by) ?? chainId, 0);
       }
     }
   }

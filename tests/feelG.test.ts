@@ -98,7 +98,9 @@ describe('체감 G (성장)', () => {
           offers++;
           for (const id of w.offer.choices) {
             const t = w.chaos!.feelG.chip(id);
-            if (t) expect(t).toMatch(id.startsWith('fuse:') ? /^이 몸 ×[\d.~]+ · 판 \+\d+%$/ : /^화력 \+\d+%$/);
+            // 개선 audit: 피해가 아닌 단계 (얼림 · 밀어내기 · 퍼짐 · 속도 · 유도) 는 그 단계 글 그대로 ("얼림 +0.5초")
+            const u = w.chaos!.feelG.auUtility(id);
+            if (t) expect(t).toMatch(id.startsWith('fuse:') ? /^이 몸 ×[\d.~]+ · 판 \+\d+%$/ : u?.pure ? new RegExp(`^${u.label.replace(/[+.]/g, '\\$&')}$`) : /^화력 \+\d+%$/);
           }
         }
         w.step(FIXED_DT, [{ t: 'choose', index: 0 }]);

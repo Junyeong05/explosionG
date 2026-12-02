@@ -37,6 +37,8 @@ function sim(arms: [string, number][], fuse: [string, string][], seed: number, h
   };
   skip();
   for (const [id, L] of arms) for (let i = 0; i < L; i++) w.augments.acquire(id, w);
+  // 개선 audit: 카드로 얻을 때처럼 능력치를 다시 잰다 (폭탄 탭 레벨 = 반경 · 연쇄. 전엔 판에 안 먹어 Lv1~5 가 같았다)
+  (w as unknown as { recomputeStats(): void }).recomputeStats();
   for (const [a, b] of fuse) if (!ch.fuse4(a, b)) throw new Error(`못 합침 ${a}>${b}`);
   ch.fusion.drama = true;
   ch.fusion.v5 = true;

@@ -25,6 +25,8 @@ import type { Enemy, OfferKind } from './types';
 import type { World } from './World';
 import { FIXED_DT } from '../data/balance';
 import { LVFIX, LVFIX_OLD_UP } from '../data/fix-lvfix';
+import { AUDIT } from '../data/fix-audit';
+import type { Mine } from './types';
 
 /**
  * 도파민 모드: 카테고리 무기고 (data/chaos.ts).
@@ -238,7 +240,7 @@ export class Chaos {
 
   /** 지금 레벨의 실제 수치 (기본값 + 무기별 레벨 업 효과, data/chaosUp.ts) */
   eff(spec: WeaponSpec): { p: WeaponParams; dmg: number; cd: number } {
-    return effective(this.lvfixUp(spec), Math.max(1, this.lv(spec.id)));
+    return effective(this.auSpec(this.lvfixUp(spec)), Math.max(1, this.lv(spec.id)));
   }
 
   /** 무기 피해 배율: 레벨 업 효과 + 소환술 */
@@ -1195,6 +1197,7 @@ export class Chaos {
         const own = w.mines.filter((m) => m.depth !== undefined);
         if (own.length >= max) w.mines.splice(w.mines.indexOf(own[0]), 1);
         w.addMine({ x, y, radius: (p.radius ?? 48) * this.areaMul, damage: (p.dmg ?? 3) * D, ttl: 15, depth: 1 });
+        this.auMineTag();
         break;
       }
       case 'tapSlash':
@@ -2139,7 +2142,7 @@ export class Chaos {
       if (!tick) continue;
       for (const o of [...w.enemiesNear(e.x, e.y, e.radius + 6)]) {
         if (o === e || o.dead || o.charm > 0) continue;
-        this.hit(o, C.charmHit * this.D, {}, w.newChain(1));
+        this.hit(o, C.charmHit * this.D, {}, w.newChainBy(this.auCharmSrc(e), 1));
       }
     }
   }
@@ -2390,6 +2393,7 @@ export class Chaos {
       p?: WeaponParams; emoji?: string; dmg?: number; r?: number; left?: number;
     },
   ): Actor | null {
+    if (kind === 'ring' && o.emoji === AUDIT.charmRing) this.auCharmAt(x, y);
     if (this.actors.length >= BALANCE.chaos.maxActors && kind !== 'drone') return null;
     const a: Actor = {
       id: this.nextId++, kind, x, y, vx: o.vx ?? 0, vy: o.vy ?? 0, t: 0, ttl: o.ttl,
@@ -2727,7 +2731,7 @@ export class Chaos {
           // 다듬기 2차: 번개는 늘 붙은 촉수 대신 ZAP.tick 마다 한 번 방전 (그동안 피해를 모아서)
           const tick = !old && a.dir === -1 ? (w.config.paceOld ? ZAP.tick : PACE.zapTick) : 0.1;
           // 12-01: 한 무기의 번개 줄기는 같은 박자에 한꺼번에 (줄기마다 어긋나면 초당 5번 번쩍였다)
-          a.cd = !old && a.dir === -1 && !w.config.paceOld ? this.zapBeat(a.src) : tick;
+          a.cd = !old && a.dir === -1 && !w.config.paceOld ? this.zapBeat(a.src) : this.auBeamTick(a, tick);
           const p = this.eff(spec).p;
           const ramp = Math.min(C.rayRampMax, 1 + C.rayRampPerSec * a.n);
           a.m = ramp;
@@ -3251,6 +3255,7 @@ export class Chaos {
           if (!a.grabbed!.includes(e)) a.grabbed!.push(e);
           e.pack = null;
           if (a.p?.ignite) e.burn = Math.max(e.burn, 3);
+          if (a.p?.ignite) this.auBurnSet(e, a.src);
           const dx = a.x - e.x;
           const dy = a.y - e.y;
           const d = Math.hypot(dx, dy) || 1;
@@ -3273,6 +3278,7 @@ export class Chaos {
             const spread = 18 + 4 * a.n + (e.y - a.y) * 0.25;
             if (Math.abs(e.x - (a.x + a.dir * 10)) > spread) continue;
             e.burn = Math.max(e.burn, 3);
+            this.auBurnSet(e, a.src);
             w.hitFromExp(e, 0.4 * D, w.newChain(1), 0);
           }
         }
@@ -3602,7 +3608,7 @@ export class Chaos {
       e.pack = null;
     }
     if (p.ignite) e.burn = Math.max(e.burn, 3);
-
+    if (p.ignite) this.auBurnSet(e, this.w.srcOfChain(chainId));
   }
 
   /** 폭발 (연쇄 1단계). 다시 터짐 강화면 가끔 한 번 더 */
@@ -4703,5 +4709,90 @@ export class Chaos {
         this.unitFx.set(b.id, { ...UFX0, speed: v });
       }
     }
+  }
+
+  // ─── 개선 audit ───
+  // 기본 무기 전수 점검 + 1라운드에서 남은 것 (data/fix-audit.ts, docs/design/weapon-audit-r2.md). 꼬리표 'audit' 면 전 모습
+
+  private auOldFlag: boolean | null = null;
+  /** 고치기 전 (꼬리표 audit) 인가 */
+  get auOld(): boolean {
+    this.auOldFlag ??= this.w.isOld('audit');
+    return this.auOldFlag;
+  }
+
+  /** 지뢰 손이 놓은 지뢰 → 놓은 무기 (World.updateMines 가 터뜨릴 때 그 이름으로) */
+  private readonly auMines = new WeakMap<Mine, string>();
+  /** 불 붙은 적 → 불 붙인 무기 (번진 불도 옆 적의 것) */
+  private readonly auBurn = new WeakMap<Enemy, string>();
+  /** 매혹된 적 → 매혹을 건 무기 (우리 편 된 적이 친 피해에 그 이름) */
+  private readonly auCharm = new WeakMap<Enemy, string>();
+
+  /** 방금 놓은 지뢰 (World.mines 끝) 에 지금 무기 이름 */
+  private auMineTag(): void {
+    if (this.auOld || !this.curSrc) return;
+    const m = this.w.mines[this.w.mines.length - 1];
+    if (m && !this.auMines.has(m)) this.auMines.set(m, this.curSrc);
+  }
+  auMineSrc(m: Mine): string | undefined {
+    return this.auOld ? undefined : this.auMines.get(m);
+  }
+
+  /** 불 붙임: 이 무기 이름 (모르면 지금 쏘는 무기) */
+  auBurnSet(e: Enemy, src: string | undefined): void {
+    if (this.auOld) return;
+    const s = src || this.curSrc;
+    if (s) this.auBurn.set(e, s);
+  }
+  /** 번지는 불 (exp.updateBurn): 새로 붙는 적마다 둘레 gap 안 불 붙은 적의 무기 */
+  auBurnSpread(lit: Enemy[], gap: number): void {
+    if (this.auOld) return;
+    for (const o of lit) {
+      if (this.auBurn.has(o) && o.burn > 0) continue;
+      for (const e of this.w.enemiesNear(o.x, o.y, o.radius + gap + 24)) {
+        const s = e !== o && e.burn > 0 ? this.auBurn.get(e) : undefined;
+        if (s) {
+          this.auBurn.set(o, s);
+          break;
+        }
+      }
+    }
+  }
+  /** 불 피해 박자 (exp.updateBurn): 불 붙인 무기 이름의 연쇄 (이번 박자 by 에 무기마다 하나). 모르면 null (전처럼 이름 없는 연쇄) */
+  auBurnChain(e: Enemy, by: Map<string, number>): number | null {
+    if (this.auOld) return null;
+    const s = this.auBurn.get(e);
+    if (!s) return null;
+    let id = by.get(s);
+    if (id === undefined) by.set(s, (id = this.w.newChainBy(s, 1)));
+    return id;
+  }
+
+  /** 매혹 고리 (AUDIT.charmRing) 가 (x, y) 에 생겼다: 그 자리 매혹된 적에 지금 무기 이름 (chaos · fusion 의 매혹이 모두 이 고리를 띄운다) */
+  private auCharmAt(x: number, y: number): void {
+    if (this.auOld || !this.curSrc) return;
+    for (const e of this.w.enemies) if (e.x === x && e.y === y && e.charm > 0 && !e.dead && !this.auCharm.has(e)) this.auCharm.set(e, this.curSrc);
+  }
+  private auCharmSrc(e: Enemy): string | undefined {
+    return this.auOld ? undefined : this.auCharm.get(e);
+  }
+
+  private readonly auSpecs = new Map<string, WeaponSpec>();
+  /** 점검에서 고친 무기 수치 (AUDIT.p) 를 얹은 무기 (고치기 전이면 그대로) */
+  auSpec(spec: WeaponSpec): WeaponSpec {
+    const o = AUDIT.p[spec.id];
+    if (!o || this.auOld) return spec;
+    let s = this.auSpecs.get(spec.id);
+    if (!s || s.up !== spec.up) this.auSpecs.set(spec.id, (s = { ...spec, p: { ...spec.p, ...o } }));
+    return s;
+  }
+
+  /**
+   * 줄기 광선 피해 박자: 넘친 몫을 다음 박자로 (전: 박자 0.1초가 프레임 1/60 의 7번째에 와서 0.117초마다 → 피해 −14%).
+   * 넘기는 몫은 한 프레임까지 (표적을 잃고 쉬던 시간은 안 넘긴다)
+   */
+  private auBeamTick(a: Actor, tick: number): number {
+    if (this.auOld || this.w.config.fxOld || a.dir === -1) return tick;
+    return tick + Math.max(a.cd, -FIXED_DT);
   }
 }
