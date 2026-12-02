@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15.7 -15.7 244 244" width="244" height="244"><g transform="scale(0.8306)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16.8 -16.8 244 244" width="244" height="244"><g transform="scale(0.8215)">
 <defs>
-  <g id="sw-knob"><path d="M-9 -96 L9 -96 L9 -108 C20 -110 24 -124 16 -131 C10 -137 -10 -137 -16 -131 C-24 -124 -20 -110 -9 -108 Z"/></g>
-  <path id="sw-spoke" d="M-9 -30 L9 -30 L15 -80 L-15 -80 Z"/>
+  <g id="sw-knob"><path d="M-8 -96 L8 -96 L8 -104 C18 -108 20 -118 12 -126 L0 -140 L-12 -126 C-20 -118 -18 -108 -8 -104 Z"/></g>
+  <path id="sw-spoke" d="M-10 -30 L10 -30 L17 -80 L-17 -80 Z"/>
   <g id="sw-knobs"><use href="#sw-knob"/><use href="#sw-knob" transform="rotate(45)"/><use href="#sw-knob" transform="rotate(90)"/><use href="#sw-knob" transform="rotate(135)"/><use href="#sw-knob" transform="rotate(180)"/><use href="#sw-knob" transform="rotate(225)"/><use href="#sw-knob" transform="rotate(270)"/><use href="#sw-knob" transform="rotate(315)"/></g>
   <g id="sw-spokes"><use href="#sw-spoke"/><use href="#sw-spoke" transform="rotate(45)"/><use href="#sw-spoke" transform="rotate(90)"/><use href="#sw-spoke" transform="rotate(135)"/><use href="#sw-spoke" transform="rotate(180)"/><use href="#sw-spoke" transform="rotate(225)"/><use href="#sw-spoke" transform="rotate(270)"/><use href="#sw-spoke" transform="rotate(315)"/></g>
   <path id="sw-rim" d="M0 -102 A102 102 0 1 1 -0.1 -102 Z M0 -76 A76 76 0 1 0 0.1 -76 Z" fill-rule="evenodd"/>

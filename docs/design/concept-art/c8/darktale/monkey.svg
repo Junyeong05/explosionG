@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 228 256" width="228" height="256">
-<g transform="translate(-5.98 20.131) scale(0.906)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 231 256" width="231" height="256">
+<g transform="translate(-7.206 20.405) scale(0.909)">
 <defs>
 <filter id="mk-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4.5"/></filter>
 <path id="mk-tail" d="M108 168 C80 166 50 166 36 184 C26 198 34 216 52 214 C66 212 68 196 56 192"/>
@@ -8,13 +8,13 @@
 <path id="mk-legF" d="M146 178 C160 172 178 180 184 192 L196 222 L176 228 L166 204 C154 200 142 190 146 178 Z"/>
 <path id="mk-footF" d="M174 218 L200 216 C212 216 216 226 214 234 L212 242 L170 242 C166 232 168 220 174 218 Z"/>
 <path id="mk-torso" d="M124 104 C142 96 168 104 176 122 L178 154 C176 172 166 184 148 186 L120 186 C106 180 102 162 106 142 L112 118 C114 110 118 106 124 104 Z"/>
-<path id="mk-armF" d="M164 114 C176 108 190 112 200 118 L220 120 C232 122 234 136 226 140 L200 142 C186 142 172 136 166 128 Z"/>
-<circle id="mk-handF" cx="228" cy="130" r="12"/>
-<path id="mk-ear" d="M128 88 C128 78 136 72 144 74 C152 78 152 94 144 100 C136 102 128 96 128 88 Z"/>
-<path id="mk-head" d="M138 84 C138 64 152 52 168 52 C186 52 198 66 198 82 C198 100 186 112 168 112 C152 112 138 102 138 84 Z"/>
-<path id="mk-muz" d="M174 84 C186 76 204 80 210 92 C214 104 204 114 190 114 C178 114 170 106 170 96 Z"/>
-<path id="mk-dome" d="M136 76 C136 52 152 38 170 38 C190 38 204 52 204 74 Z"/>
-<path id="mk-brim" d="M122 76 L214 70 L212 84 L124 90 Z"/>
+<path id="mk-armF" d="M162 112 C176 104 192 110 202 116 L220 117 C234 119 236 139 226 143 L200 145 C184 145 170 139 164 130 Z"/>
+<circle id="mk-handF" cx="231" cy="130" r="14"/>
+<path id="mk-ear" d="M120 90 C120 78 130 72 140 74 C150 78 150 96 140 102 C130 104 120 98 120 90 Z"/>
+<path id="mk-head" d="M132 84 C132 60 150 46 168 46 C190 46 204 62 204 82 C204 104 188 118 168 118 C150 118 132 106 132 84 Z"/>
+<path id="mk-muz" d="M174 84 C188 74 210 78 216 92 C220 106 208 120 190 120 C178 120 168 110 168 98 Z"/>
+<path id="mk-dome" d="M130 74 C130 46 150 30 172 30 C194 30 210 46 210 72 Z"/>
+<path id="mk-brim" d="M116 74 L222 67 L220 82 L118 89 Z"/>
 <path id="mk-armN" d="M116 96 L86 66 C78 58 64 66 68 78 L102 116 C108 124 122 126 128 118 C132 110 126 100 116 96 Z"/>
 <circle id="mk-handN" cx="76" cy="78" r="14"/>
 <circle id="mk-bomb" cx="58" cy="52" r="33"/>
@@ -32,81 +32,82 @@
 <radialGradient id="mk-sg" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff8a2a"/></radialGradient>
 </defs>
 <g filter="url(#mk-rough)" stroke-linejoin="round" stroke-linecap="round">
-<use href="#mk-tail" fill="none" stroke="#1f140d" stroke-width="34"/>
-<use href="#mk-sil" fill="#1f140d" stroke="#1f140d" stroke-width="18"/>
-<use href="#mk-spark" fill="url(#mk-sg)" stroke="#1f140d" stroke-width="5"/>
+<use href="#mk-tail" fill="none" stroke="#1f140d" stroke-width="31.72"/>
+<use href="#mk-sil" fill="#1f140d" stroke="#1f140d" stroke-width="15.35"/>
+<use href="#mk-spark" fill="url(#mk-sg)" stroke="#1f140d" stroke-width="5.12"/>
 <!-- tail -->
-<use href="#mk-tail" fill="none" stroke="#74442a" stroke-width="16"/>
-<path d="M108 164 C80 162 52 162 38 178 C30 188 30 200 36 208" fill="none" stroke="#a8683a" stroke-width="7"/>
+<use href="#mk-tail" fill="none" stroke="#74442a" stroke-width="16.37"/>
+<path d="M108 164 C80 162 52 162 38 178 C30 188 30 200 36 208" fill="none" stroke="#a8683a" stroke-width="7.16"/>
 <!-- back leg -->
-<use href="#mk-legB" fill="#72221e" stroke="#1f140d" stroke-width="5"/>
-<use href="#mk-footB" fill="#c8a880" stroke="#1f140d" stroke-width="5"/>
-<path d="M80 222 L108 222 M80 230 L110 230" stroke="#8a6e4a" stroke-width="3.5"/>
+<use href="#mk-legB" fill="#8a2c26" stroke="#1f140d" stroke-width="5.12"/>
+<use href="#mk-footB" fill="#6e4628" stroke="#1f140d" stroke-width="5.12"/>
+<path d="M80 220 L110 220" stroke="#a0703f" stroke-width="5.12"/>
 <!-- front leg -->
-<use href="#mk-legF" fill="#a8332c"/>
-<g clip-path="url(#mk-cLegF)"><path d="M170 176 L200 176 L200 230 L176 230 C178 210 176 190 170 176 Z" fill="#72221e"/><path d="M150 180 C156 178 166 180 172 184" fill="none" stroke="#d8574a" stroke-width="6"/></g>
-<use href="#mk-legF" fill="none" stroke="#1f140d" stroke-width="5"/>
-<use href="#mk-footF" fill="#f0d8b0" stroke="#1f140d" stroke-width="5"/>
-<path d="M174 226 L206 224 M174 234 L208 232" stroke="#b49470" stroke-width="3.5"/>
+<use href="#mk-legF" fill="#b23a30"/>
+<g clip-path="url(#mk-cLegF)"><path d="M170 176 L200 176 L200 230 L176 230 C178 210 176 190 170 176 Z" fill="#8a2c26"/><path d="M150 180 C156 178 166 180 172 184" fill="none" stroke="#d8574a" stroke-width="6.14"/></g>
+<use href="#mk-legF" fill="none" stroke="#1f140d" stroke-width="5.12"/>
+<use href="#mk-footF" fill="#8a5a32" stroke="#1f140d" stroke-width="5.12"/>
+<path d="M174 224 L208 222" stroke="#c08a52" stroke-width="5.12"/>
 <!-- far arm -->
 <use href="#mk-armF" fill="#a8683a"/>
-<g clip-path="url(#mk-cArmF)"><path d="M160 130 L240 130 L240 150 L160 150 Z" fill="#74442a"/><path d="M168 112 C180 108 196 112 220 116" fill="none" stroke="#d09a62" stroke-width="6"/></g>
-<use href="#mk-armF" fill="none" stroke="#1f140d" stroke-width="5"/>
-<use href="#mk-handF" fill="#f0d8b0" stroke="#1f140d" stroke-width="5"/>
-<path d="M222 138 L234 138" stroke="#1f140d" stroke-width="3"/>
+<g clip-path="url(#mk-cArmF)"><path d="M160 130 L240 130 L240 150 L160 150 Z" fill="#74442a"/><path d="M168 112 C180 108 196 112 220 116" fill="none" stroke="#d09a62" stroke-width="6.14"/></g>
+<use href="#mk-armF" fill="none" stroke="#1f140d" stroke-width="5.12"/>
+<use href="#mk-handF" fill="#f0d8b0" stroke="#1f140d" stroke-width="5.12"/>
+<path d="M224 140 L238 140" stroke="#1f140d" stroke-width="3.07"/>
 <!-- torso: gambeson -->
 <use href="#mk-torso" fill="#e2d0a6"/>
 <g clip-path="url(#mk-cTorso)">
 <path d="M100 100 L132 100 C120 124 114 150 116 190 L100 190 Z" fill="#f6ead0"/>
 <path d="M156 100 L182 100 L182 190 L140 190 C158 166 162 130 156 100 Z" fill="#b29c74"/>
-<path d="M110 120 L150 160 M116 108 L170 162 M110 140 L140 170 M140 104 L176 140 M132 172 L176 128 M112 166 L170 108" stroke="#8a7650" stroke-width="2.5"/>
-<path d="M162 140 L172 148 M160 154 L170 162" stroke="#1f140d" stroke-width="4"/>
+<path d="M110 120 L150 160 M116 108 L170 162 M110 140 L140 170 M140 104 L176 140 M132 172 L176 128 M112 166 L170 108" stroke="#8a7650" stroke-width="2.56"/>
+<path d="M162 140 L172 148 M160 154 L170 162" stroke="#1f140d" stroke-width="4.09"/>
 <rect x="100" y="164" width="84" height="12" fill="#5a3a22"/>
 <path d="M126 104 L136 104 L180 168 L170 172 Z" fill="#7a4e2c"/>
 </g>
-<use href="#mk-torso" fill="none" stroke="#1f140d" stroke-width="5"/>
-<g fill="#e0b048" stroke="#1f140d" stroke-width="3"><circle cx="142" cy="124" r="6"/><circle cx="154" cy="142" r="6"/><circle cx="166" cy="160" r="6"/></g>
+<use href="#mk-torso" fill="none" stroke="#1f140d" stroke-width="5.12"/>
+<g fill="#e0b048" stroke="#1f140d" stroke-width="3.07"><circle cx="142" cy="124" r="6"/><circle cx="154" cy="142" r="6"/><circle cx="166" cy="160" r="6"/></g>
 <!-- ear + head -->
-<use href="#mk-ear" fill="#a8683a" stroke="#1f140d" stroke-width="5"/>
-<path d="M134 88 C134 82 140 80 144 82 C148 86 146 94 142 96 Z" fill="#f0d8b0"/>
+<use href="#mk-ear" fill="#a8683a" stroke="#1f140d" stroke-width="5.12"/>
+<path d="M127 90 C127 83 133 80 138 82 C143 86 141 96 136 98 Z" fill="#f0d8b0"/>
 <use href="#mk-head" fill="#a8683a"/>
 <g clip-path="url(#mk-cHead)"><path d="M130 100 C150 108 180 108 204 96 L204 120 L130 120 Z" fill="#74442a"/></g>
-<use href="#mk-head" fill="none" stroke="#1f140d" stroke-width="5"/>
+<use href="#mk-head" fill="none" stroke="#1f140d" stroke-width="5.12"/>
 <use href="#mk-muz" fill="#f0d8b0"/>
 <g clip-path="url(#mk-cMuz)"><path d="M168 104 C184 108 200 106 216 98 L216 120 L168 120 Z" fill="#c8a880"/></g>
-<use href="#mk-muz" fill="none" stroke="#1f140d" stroke-width="5"/>
-<path d="M176 82 C182 76 192 78 196 84 C190 90 182 90 176 86 Z" fill="#1f140d"/>
-<circle cx="186" cy="83" r="2.2" fill="#f3e6c6"/>
-<path d="M200 98 L208 96 M188 106 C196 108 204 106 208 102" fill="none" stroke="#1f140d" stroke-width="3.5"/>
+<use href="#mk-muz" fill="none" stroke="#1f140d" stroke-width="5.12"/>
+<path d="M178 84 C184 78 194 80 198 86 C192 92 184 92 178 88 Z" fill="#1f140d"/>
+<circle cx="188" cy="85" r="2.4" fill="#f3e6c6"/>
+<path d="M174 78 L198 78" stroke="#1f140d" stroke-width="4.09"/>
+<path d="M204 98 L212 96 M190 110 C198 112 208 110 212 104" fill="none" stroke="#1f140d" stroke-width="3.58"/>
 <!-- helmet -->
 <use href="#mk-dome" fill="#9a9c94"/>
 <g clip-path="url(#mk-cDome)">
-<path d="M130 76 C132 54 146 42 166 40 L166 76 Z" fill="#d6d6cc"/>
-<path d="M188 38 L210 38 L210 78 L192 78 C198 64 196 50 188 38 Z" fill="#62645e"/>
-<path d="M196 54 L202 64 M192 62 L198 72" stroke="#1f140d" stroke-width="3.5"/>
+<path d="M124 74 C126 48 142 34 164 32 L164 76 Z" fill="#dcdcd2"/>
+<path d="M192 30 L216 30 L216 78 L196 78 C202 62 200 46 192 30 Z" fill="#7a7c76"/>
+<path d="M200 50 L206 60 M196 58 L202 68" stroke="#1f140d" stroke-width="3.58"/>
 </g>
-<use href="#mk-dome" fill="none" stroke="#1f140d" stroke-width="5"/>
-<use href="#mk-brim" fill="#b8b9b0" stroke="#1f140d" stroke-width="5"/>
-<path d="M128 80 L206 75" stroke="#ecece2" stroke-width="3.5"/>
-<path d="M150 90 C152 100 158 108 168 110" fill="none" stroke="#5a3a22" stroke-width="4"/>
+<use href="#mk-dome" fill="none" stroke="#1f140d" stroke-width="5.12"/>
+<use href="#mk-brim" fill="#b8b9b0" stroke="#1f140d" stroke-width="5.12"/>
+<path d="M122 78 L214 72" stroke="#f0f0e6" stroke-width="3.58"/>
+<path d="M146 90 C148 104 156 114 168 116" fill="none" stroke="#5a3a22" stroke-width="4.09"/>
 <!-- near arm + bomb -->
 <use href="#mk-armN" fill="#a8683a"/>
-<g clip-path="url(#mk-cArmN)"><path d="M60 86 L100 126 L140 126 L140 110 L112 112 L74 74 Z" fill="#74442a"/><path d="M116 96 L86 66 C80 60 72 62 70 68" fill="none" stroke="#d09a62" stroke-width="7"/>
-<path d="M98 104 L104 112 M88 94 L94 102" stroke="#1f140d" stroke-width="3.5"/></g>
-<use href="#mk-armN" fill="none" stroke="#1f140d" stroke-width="5"/>
+<g clip-path="url(#mk-cArmN)"><path d="M60 86 L100 126 L140 126 L140 110 L112 112 L74 74 Z" fill="#74442a"/><path d="M116 96 L86 66 C80 60 72 62 70 68" fill="none" stroke="#d09a62" stroke-width="7.16"/>
+<path d="M98 104 L104 112 M88 94 L94 102" stroke="#1f140d" stroke-width="3.58"/></g>
+<use href="#mk-armN" fill="none" stroke="#1f140d" stroke-width="5.12"/>
 <use href="#mk-bomb" fill="#6e706a"/>
 <g clip-path="url(#mk-cBomb)">
 <path d="M24 52 C24 32 40 18 60 18 L60 10 L10 10 L10 60 Z" fill="#b8b9b0"/>
 <path d="M92 40 C90 70 70 88 40 84 L30 96 L100 96 L100 30 Z" fill="#46474a"/>
-<path d="M60 74 L66 82 M70 68 L76 76 M78 60 L84 68" stroke="#1f140d" stroke-width="3.5"/>
+<path d="M60 74 L66 82 M70 68 L76 76 M78 60 L84 68" stroke="#1f140d" stroke-width="3.58"/>
 </g>
-<use href="#mk-bomb" fill="none" stroke="#1f140d" stroke-width="5"/>
-<path d="M34 44 C36 34 44 26 54 24" fill="none" stroke="#f0f0e8" stroke-width="5"/>
-<path d="M62 22 L80 22 L82 34 L64 34 Z" fill="#e0b048" stroke="#1f140d" stroke-width="4"/>
-<use href="#mk-fuse" fill="#7a4e2c" stroke="#1f140d" stroke-width="4"/>
-<use href="#mk-handN" fill="#f0d8b0" stroke="#1f140d" stroke-width="5"/>
-<path d="M68 72 C70 68 74 66 78 66" fill="none" stroke="#fff3dc" stroke-width="3.5"/>
-<path d="M82 90 L88 84" stroke="#1f140d" stroke-width="3"/>
+<use href="#mk-bomb" fill="none" stroke="#1f140d" stroke-width="5.12"/>
+<path d="M34 44 C36 34 44 26 54 24" fill="none" stroke="#f0f0e8" stroke-width="5.12"/>
+<path d="M62 22 L80 22 L82 34 L64 34 Z" fill="#e0b048" stroke="#1f140d" stroke-width="4.09"/>
+<use href="#mk-fuse" fill="#7a4e2c" stroke="#1f140d" stroke-width="4.09"/>
+<use href="#mk-handN" fill="#f0d8b0" stroke="#1f140d" stroke-width="5.12"/>
+<path d="M68 72 C70 68 74 66 78 66" fill="none" stroke="#fff3dc" stroke-width="3.58"/>
+<path d="M82 90 L88 84" stroke="#1f140d" stroke-width="3.07"/>
 </g>
 </g>
 </svg>

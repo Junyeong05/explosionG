@@ -12,11 +12,11 @@
   <feComposite in="s" in2="SourceAlpha" operator="in"/>
 </filter>
 <filter id="fr-pool" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
-  <feMorphology in="SourceAlpha" operator="erode" radius="3.5" result="er"/>
-  <feGaussianBlur in="er" stdDeviation="2.6" result="erb"/>
+  <feMorphology in="SourceAlpha" operator="erode" radius="4.5" result="er"/>
+  <feGaussianBlur in="er" stdDeviation="3" result="erb"/>
   <feComposite in="SourceAlpha" in2="erb" operator="out" result="ring"/>
   <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="6" result="nz"/>
-  <feColorMatrix in="nz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.8 0.60" result="nza"/>
+  <feColorMatrix in="nz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.75 0.62" result="nza"/>
   <feComposite in="ring" in2="nza" operator="in" result="ringn"/>
   <feColorMatrix in="SourceGraphic" type="matrix" values="0.3 0 0 0 0  0 0.3 0 0 0  0 0 0.42 0 0  0 0 0 1 0" result="dark"/>
   <feComposite in="dark" in2="ringn" operator="in" result="edge"/>

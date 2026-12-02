@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 217" width="256" height="217">
+<g data-fit="1" transform="translate(-8.33 -22.41) scale(1.0328)">
+<defs>
+<path id="body" d="M0 -44 C26 -44 40 -24 40 2 C40 30 24 48 0 48 C-24 48 -40 30 -40 2 C-40 -24 -26 -44 0 -44 Z"/><clipPath id="c_body"><use href="#body"/></clipPath>
+<path id="cap" d="M-15 -38 L15 -38 L17 -58 L-17 -58 Z"/><clipPath id="c_cap"><use href="#cap"/></clipPath>
+<path id="knob" d="M-9 -56 L9 -56 L9 -68 L-9 -68 Z"/><clipPath id="c_knob"><use href="#knob"/></clipPath>
+<path id="lever" d="M8 -64 L24 -66 C34 -66 38 -58 38 -48 L36 -26 C35 -18 27 -18 26 -26 L25 -48 L10 -50 Z"/><clipPath id="c_lever"><use href="#lever"/></clipPath>
+<g id="gren"><circle cx="-24" cy="-60" r="11" fill="none" stroke="#1b2636" stroke-width="14"/><circle cx="-24" cy="-60" r="11" fill="none" stroke="#9aaec4" stroke-width="5"/><path d="M-33 -66 A11 11 0 0 1 -18 -70" fill="none" stroke="#dbe6f2" stroke-width="2.5"/><use href="#body" fill="#16330c" stroke="#16330c" stroke-width="20"/>
+<use href="#body" fill="#5fae32"/>
+<g clip-path="url(#c_body)"><path fill="#3b7a22" d="M44 -10 C40 26 22 44 -8 50 L60 60 L60 -10 Z"/><path fill="#94dc4e" d="M-30 -26 C-22 -40 -6 -44 8 -42 C-6 -36 -18 -26 -24 -10 Z"/><path fill="#d4ff8a" d="M-24 -28 C-18 -36 -10 -38 -4 -38 C-12 -34 -18 -28 -20 -22 Z"/><g fill="none" stroke="#16330c" stroke-width="5"><path d="M-40 -16 C-14 -8 14 -8 40 -16"/><path d="M-40 14 C-14 22 14 22 40 14"/><path d="M-14 -44 C-22 -14 -22 18 -14 48"/><path d="M14 -44 C22 -14 22 18 14 48"/></g></g>
+<use href="#cap" fill="#1b2636" stroke="#1b2636" stroke-width="20"/>
+<use href="#cap" fill="#9aaec4"/>
+<g clip-path="url(#c_cap)"><path fill="#5f7690" d="M6 -60 L20 -60 L20 -36 L4 -36 Z"/><path fill="#dbe6f2" d="M-12 -56 L-6 -56 L-8 -40 L-13 -40 Z"/></g>
+<use href="#knob" fill="#1b2636" stroke="#1b2636" stroke-width="20"/>
+<use href="#knob" fill="#9aaec4"/>
+<g clip-path="url(#c_knob)"><path fill="#5f7690" d="M2 -70 L12 -70 L12 -54 L2 -54 Z"/></g>
+<use href="#lever" fill="#1b2636" stroke="#1b2636" stroke-width="20"/>
+<use href="#lever" fill="#9aaec4"/>
+<g clip-path="url(#c_lever)"><path fill="#5f7690" d="M30 -60 L42 -60 L42 -18 L30 -18 Z"/><path fill="#dbe6f2" d="M12 -62 L24 -63 C28 -63 30 -61 31 -58 L14 -57 Z"/></g>
+</g>
+<path id="tape" d="M58 150 C96 140 140 146 204 160 L200 180 C140 166 98 160 62 172 Z"/><clipPath id="c_tape"><use href="#tape"/></clipPath>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<use href="#gren" transform="translate(92 136) rotate(-16) scale(1.32)"/>
+<use href="#gren" transform="translate(170 148) rotate(14) scale(1.32)"/>
+<use href="#tape" fill="#3e0c12" stroke="#3e0c12" stroke-width="16"/>
+<use href="#tape" fill="#e2403c"/>
+<g clip-path="url(#c_tape)"><path fill="#a52430" d="M60 166 C100 156 140 160 204 174 L204 190 L60 190 Z"/><path fill="#ff8066" d="M66 152 C96 145 120 146 150 150 L150 154 C120 151 96 151 66 157 Z"/></g>
+</g>
+</g><!--fit-->
+</svg>

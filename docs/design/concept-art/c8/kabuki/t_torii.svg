@@ -44,7 +44,8 @@
   <rect x="30" y="196" width="200" height="4" fill="#ffd866"/>
   <path d="M44 210 L54 210 L54 228 L44 228 Z M168 210 L178 210 L178 228 L168 228 Z" fill="#9a8486"/>
 </g>
-<g fill="none" stroke="#1a1012" stroke-width="5"><use href="#t-kl"/><use href="#t-kr"/></g>
+
+<g clip-path="url(#t-cKam)" opacity="0.9"><rect x="94.2" y="207.9" width="4.1" height="4.1" transform="rotate(7 96.3 209.9)" fill="#dba32a"/><rect x="101.9" y="205.6" width="3.8" height="3.8" transform="rotate(3 103.8 207.5)" fill="#dba32a"/><rect x="48.8" y="206.6" width="3.6" height="3.6" transform="rotate(74 50.6 208.4)" fill="#ffd866"/><rect x="75.7" y="219.9" width="4.9" height="4.9" transform="rotate(52 78.2 222.3)" fill="#ffd866"/><rect x="211.4" y="204.9" width="4.6" height="4.6" transform="rotate(26 213.7 207.2)" fill="#ffd866"/><rect x="56.9" y="211.8" width="4.5" height="4.5" transform="rotate(16 59.2 214.0)" fill="#dba32a"/><rect x="151.1" y="213.7" width="3.9" height="3.9" transform="rotate(6 153.0 215.7)" fill="#ffd866"/><rect x="73.3" y="221.9" width="3.6" height="3.6" transform="rotate(28 75.1 223.7)" fill="#dba32a"/><rect x="117.3" y="211.6" width="4.5" height="4.5" transform="rotate(63 119.6 213.8)" fill="#ffd866"/><rect x="139.1" y="217.3" width="4.7" height="4.7" transform="rotate(66 141.4 219.7)" fill="#ffd866"/><rect x="212.7" y="207.3" width="3.5" height="3.5" transform="rotate(68 214.4 209.1)" fill="#ffd866"/><rect x="123.9" y="204.9" width="4.2" height="4.2" transform="rotate(69 126.0 207.0)" fill="#dba32a"/><rect x="193.5" y="212.0" width="4.2" height="4.2" transform="rotate(53 195.6 214.2)" fill="#dba32a"/><rect x="117.7" y="225.4" width="4.9" height="4.9" transform="rotate(43 120.1 227.8)" fill="#dba32a"/></g><g fill="none" stroke="#1a1012" stroke-width="5"><use href="#t-kl"/><use href="#t-kr"/></g>
 <!-- beams -->
 <use href="#t-shim" fill="#d8342a"/><use href="#t-nuki" fill="#d8342a"/>
 <g clip-path="url(#t-cNuki)">
@@ -61,7 +62,8 @@
   <path d="M0 20 L30 20 L34 80 L0 80 Z M226 20 L260 20 L260 80 L222 80 Z" fill="#dba32a"/>
   <path d="M60 62 L150 62" stroke="#9a8486" stroke-width="4" stroke-linecap="round"/>
 </g>
-<use href="#t-kasa" fill="none" stroke="#1a1012" stroke-width="5"/>
+
+<g clip-path="url(#t-cKasa)" opacity="0.9"><rect x="198.9" y="67.3" width="3.7" height="3.7" transform="rotate(24 200.7 69.2)" fill="#ffd866"/><rect x="166.2" y="61.3" width="4.4" height="4.4" transform="rotate(34 168.4 63.5)" fill="#dba32a"/><rect x="69.5" y="66.7" width="4.3" height="4.3" transform="rotate(37 71.6 68.8)" fill="#dba32a"/><rect x="171.2" y="57.1" width="3.9" height="3.9" transform="rotate(72 173.1 59.1)" fill="#ffd866"/><rect x="200.9" y="64.7" width="4.6" height="4.6" transform="rotate(30 203.2 67.0)" fill="#ffd866"/><rect x="200.7" y="67.1" width="3.6" height="3.6" transform="rotate(8 202.5 68.9)" fill="#ffd866"/><rect x="159.0" y="58.2" width="4.9" height="4.9" transform="rotate(53 161.5 60.7)" fill="#ffd866"/><rect x="164.1" y="59.4" width="4.8" height="4.8" transform="rotate(82 166.5 61.8)" fill="#dba32a"/><rect x="161.6" y="64.9" width="4.5" height="4.5" transform="rotate(88 163.9 67.2)" fill="#ffd866"/><rect x="92.0" y="64.0" width="3.3" height="3.3" transform="rotate(53 93.6 65.6)" fill="#ffd866"/><rect x="220.9" y="63.0" width="2.8" height="2.8" transform="rotate(60 222.3 64.4)" fill="#ffd866"/><rect x="51.2" y="62.3" width="2.8" height="2.8" transform="rotate(19 52.7 63.7)" fill="#dba32a"/><rect x="174.9" y="54.0" width="4.4" height="4.4" transform="rotate(2 177.2 56.2)" fill="#ffd866"/><rect x="226.7" y="64.3" width="3.3" height="3.3" transform="rotate(34 228.3 65.9)" fill="#ffd866"/></g><use href="#t-kasa" fill="none" stroke="#1a1012" stroke-width="5"/>
 <!-- plaque with bolt crest -->
 <use href="#t-gaku" fill="#dba32a"/>
 <g clip-path="url(#t-cGaku)"><path d="M100 76 L156 76 L100 120 Z" fill="#ffd866"/></g>

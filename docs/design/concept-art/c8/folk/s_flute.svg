@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9.7 -9.9 244 235.1" width="244" height="235"><g transform="scale(0.8509)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8.8 -15 244 241.9" width="244" height="242"><g transform="scale(0.8574)">
 <defs>
   <!-- flute in local frame: horizontal, placed with translate(132 92) rotate(-18) -->
   <path id="sf-body" d="M-112 -24 L112 -24 L112 24 L-112 24 Z"/>
-  <path id="sf-capL" d="M-122 -28 L-96 -28 L-96 28 L-122 28 Z"/>
-  <path id="sf-capR" d="M96 -28 L122 -28 L122 28 L96 28 Z"/>
+  <path id="sf-capL" d="M-122 -25 L-106 -25 L-106 25 L-122 25 Z"/>
+  <path id="sf-capR" d="M106 -25 L122 -25 L122 25 L106 25 Z"/>
   <!-- knot + tassel, world space -->
   <path id="sf-cord" d="M66 112 L82 112 L82 150 L66 150 Z"/>
   <path id="sf-knot" d="M74 132 C60 118 34 120 32 140 C30 156 46 160 56 156 C42 168 44 190 62 192 C70 192 74 186 74 180 C74 186 78 192 86 192 C104 190 106 168 92 156 C102 160 118 156 116 140 C114 120 88 118 74 132 Z"/>
   <path id="sf-cap" d="M58 186 L90 186 L94 204 L54 204 Z"/>
   <path id="sf-tassel" d="M56 202 L92 202 L108 246 L40 246 Z"/>
-  <path id="sf-puff" d="M218 46 C204 44 196 30 204 18 C212 6 230 4 240 12 C252 20 252 40 240 46 C232 52 222 46 224 38 C226 30 236 32 236 38 C234 26 216 22 212 34 C210 40 214 46 218 46 Z"/>
+  <path id="sf-puff" d="M214 52 C196 50 186 32 196 16 C206 0 232 -4 246 8 C260 20 258 44 242 52 C230 58 216 50 220 38 C224 28 238 30 238 40 C240 26 222 20 212 30 C206 38 208 48 214 52 Z"/>
   <g id="sf-sil">
     <g transform="translate(132 92) rotate(-18)"><use href="#sf-body"/><use href="#sf-capL"/><use href="#sf-capR"/></g>
     <use href="#sf-cord"/><use href="#sf-knot"/><use href="#sf-cap"/><use href="#sf-tassel"/><use href="#sf-puff"/>
@@ -40,11 +40,10 @@
   <!-- membrane window (teal) -->
   <rect x="-40" y="-12" width="26" height="16" fill="#1f9a8c" stroke="#1b2044" stroke-width="4"/>
   <!-- end caps: teal lacquer -->
-  <use href="#sf-capL" fill="#1f9a8c"/><rect x="-122" y="8" width="26" height="20" fill="#126a63"/>
+  <use href="#sf-capL" fill="#e8492f"/><rect x="-122" y="8" width="16" height="17" fill="#a82e22"/>
   <use href="#sf-capL" fill="none" stroke="#1b2044" stroke-width="6" stroke-linejoin="round"/>
-  <use href="#sf-capR" fill="#1f9a8c"/><rect x="96" y="8" width="26" height="20" fill="#126a63"/>
+  <use href="#sf-capR" fill="#e8492f"/><rect x="106" y="8" width="16" height="17" fill="#a82e22"/>
   <use href="#sf-capR" fill="none" stroke="#1b2044" stroke-width="6" stroke-linejoin="round"/>
-  <g stroke="#7ae0cf" stroke-width="4" stroke-linecap="round"><path d="M-116 -20 L-102 -20"/><path d="M102 -20 L116 -20"/></g>
 </g>
 
 <!-- butterfly knot: vermilion, cel shadow, teal centre -->
@@ -67,5 +66,5 @@
 
 <!-- hypnotic swirl puff from the end -->
 <use href="#sf-puff" fill="#f6f1e4" stroke="#1b2044" stroke-width="5.5" stroke-linejoin="round"/>
-<path d="M240 18 C246 26 246 36 242 42" stroke="#1f9a8c" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M244 16 C252 26 252 38 246 46" stroke="#1f9a8c" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M200 22 C206 12 216 8 226 8" stroke="#1f9a8c" stroke-width="5" fill="none" stroke-linecap="round"/>
 </g></svg>
