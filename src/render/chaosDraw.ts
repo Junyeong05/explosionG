@@ -24,6 +24,8 @@ import { FEEL_F } from '../data/feel-f';
 // 개선 explain
 import { EXPLAIN, howLine, kidLine, kidPairs, type KidLine } from '../data/fix-explain';
 import { LVFIX } from '../data/fix-lvfix';
+// 개선 ident
+import { IDENT } from '../data/fix-ident';
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -298,6 +300,7 @@ export class ChaosDraw {
     const c = w.chaos;
     if (!c) return;
     if (this.srcColors) this.colors.update(c);
+    this.identFrame(w);
     const ctx = this.ctx;
     // 무기 받침: 방어선 바로 뒤 한 줄 (넘친 줄은 방어선 위)
     const mounts = c.allMounts();
@@ -333,6 +336,7 @@ export class ChaosDraw {
       if (fz === 1) continue;
       const L = w.augments.stacks(id);
       const glowCol = this.srcCol(root, spec.fusion ? '#ff3cc8' : CATEGORY_COLOR[spec.cat]);
+      const ik = this.identMount(w, root, id, m, glowCol);
       // 고유 색: 자리 밑에 그 무기 색 받침 고리 (이 색 = 이 무기, 판 위에 같은 색이 보이면 이 무기가 낸 것)
       if (this.srcColors && root === id && w.config.fxOld) {
         ctx.beginPath();
@@ -423,6 +427,7 @@ export class ChaosDraw {
       }
       if (!w.config.fxOld && root === id) this.lvRing(w, id, m.x, m.y, glowCol);
       else this.pips(m.x, m.y + 12, L);
+      if (ik) ctx.restore();
       if (fz === 2) ctx.restore();
     }
     const g = c.gate;
@@ -448,6 +453,7 @@ export class ChaosDraw {
     if (!w.config.fxOld) this.areaUnder(w);
     // 무기 다듬기 2차 (sky): 떨어질 자리 그림자 예고 (적 아래)
     if (!w.config.fxOld) this.skyUnder(w);
+    this.identDrawLinks();
   }
 
   private pips(x: number, y: number, n: number): void {
@@ -913,7 +919,7 @@ export class ChaosDraw {
     // 네온 뺀 판 + 고유 색: 그 무기가 낸 그림은 그 무기 색으로 칠한다 (색감 또렷하게)
     this.tint = LOOK.flat && this.srcColors ? this.colors.of(a.src) : null;
     this.lvK = this.lvScale(a);
-    this.actorBody(a, ctx);
+    if (!this.identBody(a, ctx)) this.actorBody(a, ctx);
     this.lvK = 1;
     this.tint = null;
   }
@@ -3910,7 +3916,342 @@ export class ChaosDraw {
     }
     ctx.restore();
   }
+
+  // ─── 개선 ident: 어느 무기 공격인지 판 위 그림으로 (data/fix-ident.ts) ───
+  // 고치기 전 모습 (RunConfig.olds 'ident') · 다듬기 전 (fxOld) 이면 아무것도 안 한다. sim 은 읽기만
+
+  private identOn = false;
+  private identChaos: Chaos | null = null;
+  private identLast = -1;
+  private identNow = 0;
+  /** 몸(뿌리) → 마지막으로 무언가 낸 sim 시각 (받침 반동) */
+  private readonly identFired = new Map<string, number>();
+  /** 몸 → 마지막 출처 선 sim 시각 */
+  private readonly identLinkAt = new Map<string, number>();
+  private identLinks: { x0: number; y0: number; x1: number; y1: number; t0: number; col: string }[] = [];
+
+  /** 터짐 불똥 수 (Renderer.onExplosion): 무기 색으로 칠하는 보통 터짐은 하나 덜 (출처 선 · 받침 고리를 더한 만큼 판을 덜 채운다) */
+  identBitN(src: string | undefined, chainKills: number, n: number): number {
+    return n === 5 && this.identOn && this.srcColors && src && chainKills < IDENT.bitsChainKeep ? n - IDENT.bitsFewer : n;
+  }
+
+  /** 터짐 불똥 색 (Renderer.onExplosion): 무기가 낸 짧은 연쇄는 그 무기 색, 긴 연쇄 · 고치기 전은 연쇄 색 그대로 */
+  identBits(src: string | undefined, chainKills: number, color: string): string {
+    if (!this.identOn || !this.srcColors || !src || chainKills >= IDENT.bitsChainKeep) return color;
+    const wc = this.colors.of(src);
+    // 무기 색은 연쇄 주황보다 밝은 것이 많아 조금 눌러 (판 밝기 그대로)
+    return wc ? shade(wc, IDENT.bitsShade) : color;
+  }
+
+  /** drawUnder 맨 앞 (colors.update 바로 뒤): 색 다시 고르기 · 새로 나온 물체 = 그 몸이 쏜 순간 · 떨어진 자리면 출처 선 */
+  private identFrame(w: World): void {
+    const c = w.chaos!;
+    if (this.identChaos !== c) {
+      this.identChaos = c;
+      this.identLast = -1;
+      this.identFired.clear();
+      this.identLinkAt.clear();
+      this.identLinks = [];
+    }
+    this.identOn = !w.config.fxOld && !w.isOld('ident');
+    this.identNow = w.time;
+    let last = this.identLast;
+    const groups = new Map<string, Actor[]>();
+    for (const a of c.actors) {
+      if (a.id <= this.identLast) continue;
+      if (a.id > last) last = a.id;
+      if (!this.identOn || !a.src || a.kind === 'czone' || a.kind === 'fzone') continue;
+      const root = c.rootOf(a.src);
+      const cat = ARMS[root]?.cat;
+      if (!cat || cat === 'passive' || cat === 'hand') continue;
+      let g = groups.get(root);
+      if (!g) groups.set(root, (g = []));
+      g.push(a);
+    }
+    this.identLast = last;
+    if (!this.identOn) return;
+    if (this.srcColors) this.colors.identFix(c);
+    const L = IDENT.link;
+    this.identLinks = this.identLinks.filter((k) => w.time - k.t0 < L.sec && w.time >= k.t0);
+    for (const [root, as] of groups) {
+      const m = c.mountOf(root);
+      if (!m) continue;
+      this.identFired.set(root, w.time);
+      // 출처 선: 받침에서 날아가지 않고 먼 곳에 바로 나타나는 것 (하늘 낙하 · 기둥 · 벼락 · 마법진 · 소용돌이 · 얼림)만.
+      // 총알 · 포탄 · 던진 것 · 소환수처럼 받침에서 나가는 것, 그것이 맞힌 자리의 고리 · 표식은 안 긋는다 (날아간 길이 보이니까)
+      if (!this.srcColors || as.some((a) => Math.hypot(a.x - m.x, a.y - m.y) <= L.far)) continue;
+      if (w.time - (this.identLinkAt.get(root) ?? -9) < L.every || this.identLinks.length >= L.max) continue;
+      const a = as.find((x) => IDENT_LINK.has(x.kind) && !(x.kind === 'storm' && x.n !== 1));
+      const col = this.colors.of(root);
+      if (!a || !col) continue;
+      const [x1, y1] = this.identSpot(a);
+      if (Math.hypot(x1 - m.x, y1 - m.y) <= L.far) continue;
+      this.identLinkAt.set(root, w.time);
+      this.identLinks.push({ x0: m.x, y0: m.y, x1, y1, t0: w.time, col });
+    }
+  }
+
+  /** 출처 선이 가리킬 자리: 떨어지는 것은 떨어질 자리, 기둥은 그 줄 가운데쯤, 나머지는 나타난 자리 */
+  private identSpot(a: Actor): [number, number] {
+    let x = a.x;
+    let y = a.y;
+    if (a.kind === 'faller' || a.kind === 'meteor') {
+      x = a.tx;
+      y = a.ty;
+    } else if (a.kind === 'laser') y = a.ty > a.y ? a.ty : LINE_Y * 0.5;
+    return [clamp(x, 4, FW - 4), clamp(y, 10, LINE_Y - 6)];
+  }
+
+  /** 받침 그리기 앞: 쏜 직후면 무기 색 고리가 번지고, 받침이 짧게 커졌다(아래로 살짝) 돌아온다. 돌려주는 true = 끝에서 ctx.restore() */
+  private identMount(w: World, root: string, id: string, m: { x: number; y: number; wall: number }, col: string): boolean {
+    if (!this.identOn || root !== id) return false;
+    // 벽에 붙은 총 모양 자리는 제 반동 · 총구 불꽃이 있다
+    if (m.wall !== 0 && ARMS[root]?.p.look) return false;
+    const K = IDENT.kick;
+    const age = w.time - (this.identFired.get(root) ?? -9);
+    if (age < 0 || age >= K.sec) return false;
+    const u = age / K.sec;
+    const e = (1 - u) * (1 - u);
+    const ctx = this.ctx;
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, FEEL_V.ring.r + 2 + K.ring * easeOutCubic(u), 0, TAU);
+    ctx.strokeStyle = rgba(col, K.alpha * (1 - u));
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.save();
+    const s = 1 + K.scale * e;
+    ctx.translate(m.x, m.y + K.drop * e);
+    ctx.scale(s, s);
+    ctx.translate(-m.x, -m.y);
+    return true;
+  }
+
+  /** 출처 선 (drawUnder 끝, 적 아래): 받침 → 그 자리로 그어졌다가 받침 쪽 끝이 그 자리로 감겨 들어간다 */
+  private identDrawLinks(): void {
+    if (!this.identOn || !this.identLinks.length) return;
+    const L = IDENT.link;
+    const ctx = this.ctx;
+    for (const k of this.identLinks) {
+      const u = (this.identNow - k.t0) / L.sec;
+      if (u < 0 || u >= 1) continue;
+      const dx = k.x1 - k.x0;
+      const dy = k.y1 - k.y0;
+      const d = Math.hypot(dx, dy) || 1;
+      const s0 = L.from / d;
+      const q = s0 + (1 - s0) * (1 - (1 - u) * (1 - u));
+      const a = L.alpha * (1 - 0.6 * u);
+      // 어두운 테두리 + 그 색 (옅은 속 없이: 광선처럼 보이지 않게 가늘게)
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(k.x0 + dx * q, k.y0 + dy * q);
+      ctx.lineTo(k.x1, k.y1);
+      ctx.strokeStyle = rgba(shade(k.col, 0.38), 0.8 * a);
+      ctx.lineWidth = L.width + 1.6;
+      ctx.stroke();
+      ctx.strokeStyle = rgba(k.col, a);
+      ctx.lineWidth = L.width;
+      ctx.stroke();
+      ctx.lineCap = 'butt';
+      ctx.beginPath();
+      ctx.arc(k.x1, k.y1, L.dot, 0, TAU);
+      ctx.fillStyle = rgba(k.col, a);
+      ctx.fill();
+      ctx.strokeStyle = rgba(shade(k.col, 0.38), a);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
+  /** 고정 색(합성 반응 · 상태 색 · 갈래 색)으로 그리던 것을 그 몸 색으로 (actor() 에서 actorBody 대신). 맡지 않으면 false */
+  private identBody(a: Actor, ctx: CanvasRenderingContext2D): boolean {
+    if (!this.identOn || !this.srcColors || !LOOK.flat) return false;
+    const wc = this.colors.of(a.src);
+    if (!wc) return false;
+    // 그 몸 색 쪽으로 (몸 색이 상태 색보다 밝은 것이 많아 조금 눌러: 판 밝기 그대로)
+    const mix = (own: string) => mixHex(own, shade(wc, IDENT.toneShade), IDENT.tone);
+    const k = clamp(a.t / a.ttl, 0, 1);
+    switch (a.kind) {
+      case 'ring': {
+        // 다듬은 고리 (a.n) 는 이미 무기 색
+        if (a.n) return false;
+        const f = 1 - k;
+        const col = mix(a.emoji ?? '#ffffff');
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r * (0.7 + 0.3 * k), 0, TAU);
+        ctx.strokeStyle = rgba(col, 0.7 * f);
+        ctx.lineWidth = 2 * this.lvK;
+        ctx.stroke();
+        return true;
+      }
+      case 'mark': {
+        const fade = Math.min(1, (a.ttl - a.t) / 0.2);
+        ctx.save();
+        ctx.translate(a.x, a.y);
+        ctx.rotate(this.time * 2);
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = rgba(mix(a.emoji ?? '#ffffff'), 0.8 * fade);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, a.r, 0, TAU);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+        return true;
+      }
+      case 'soul': {
+        // 혼: 번지는 빛 대신 그 몸 색 구슬 + 어두운 테두리
+        const r = 2.8 * this.lvK;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, r, 0, TAU);
+        ctx.fillStyle = mix(a.emoji ?? '#b4a0ff');
+        ctx.fill();
+        ctx.strokeStyle = shade(wc, 0.38);
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        return true;
+      }
+      case 'frost': {
+        const f = 1 - k;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.n * (0.6 + 0.4 * k), 0, TAU);
+        ctx.fillStyle = rgba(mix('#9fe8ff'), 0.22 * f);
+        ctx.fill();
+        ctx.strokeStyle = rgba(mix('#e8fbff'), 0.8 * f);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        return true;
+      }
+      case 'open': {
+        // 실린 것이 열리는 자리: 조여 드는 고리 (어둡게) · 퍼지는 고리 (밝게), 둘 다 그 몸 색
+        const f = 1 - k;
+        const col = mix(a.emoji ?? '#ffffff');
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = rgba(shade(col, 0.6), 0.9 * f);
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r * (1.8 - 1.2 * k), 0, TAU);
+        ctx.stroke();
+        ctx.strokeStyle = rgba(col, f);
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r * (0.2 + 1.2 * Math.sqrt(k)), 0, TAU);
+        ctx.stroke();
+        return true;
+      }
+      case 'post': {
+        const fade = Math.min(1, (a.ttl - a.t) / 0.3) * Math.min(1, a.t / 0.15);
+        ctx.beginPath();
+        ctx.ellipse(a.x, a.y + 9, 10, 3.5, 0, 0, TAU);
+        ctx.fillStyle = rgba('#000000', 0.35 * fade);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, 11, 0, TAU);
+        ctx.strokeStyle = rgba(mix(CATEGORY_COLOR.gun), 0.7 * fade);
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        this.icon(a.emoji ?? '🔫', a.x, a.y, 16, false, 0, fade);
+        return true;
+      }
+      case 'shell':
+      case 'thrown': {
+        // 포탄: 어두운 몸 + 그 몸 색 테두리, 포격 조준 고리도 그 몸 색 (전엔 모든 포격이 같은 주황 · 노랑)
+        if (a.kind === 'thrown' && a.emoji && ARMS[a.src]?.cat !== 'turret') return false;
+        const arty = a.kind === 'thrown' && ARMS[a.src]?.cat === 'turret';
+        if (arty) {
+          const rr = 18 * (1 - k) + 8;
+          ctx.strokeStyle = rgba(mix(CATEGORY_COLOR.turret), 0.35 + 0.4 * k);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(a.tx, a.ty, rr, 0, TAU);
+          ctx.moveTo(a.tx - rr - 4, a.ty);
+          ctx.lineTo(a.tx - rr + 4, a.ty);
+          ctx.moveTo(a.tx + rr - 4, a.ty);
+          ctx.lineTo(a.tx + rr + 4, a.ty);
+          ctx.stroke();
+        }
+        const y = a.y - Math.sin(Math.PI * k) * (a.kind === 'shell' ? 70 : arty ? 130 : 60);
+        if (a.emoji) {
+          this.icon(a.emoji, a.x, y, 18, false, a.t * 10);
+          return true;
+        }
+        ctx.beginPath();
+        ctx.arc(a.x, y, (a.kind === 'shell' ? 4.5 : 5) * this.lvK, 0, TAU);
+        ctx.fillStyle = '#20232f';
+        ctx.fill();
+        ctx.strokeStyle = mix('#ffb347');
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        return true;
+      }
+      case 'cast': {
+        // 마법진: 고리 · 눈금 · 별을 그 몸 색으로 (전엔 모든 주문이 같은 보라)
+        const f = clamp(a.t / a.ttl, 0, 1);
+        const spec = ARMS[a.src];
+        const R = (26 + 30 * Math.sqrt(f)) * (a.ttl < CAST_SEC ? 0.55 : 1);
+        const rot = this.time * 2.2;
+        ctx.save();
+        ctx.translate(a.x, a.y);
+        ctx.strokeStyle = rgba(mix('#e0b8ff'), 0.5 + 0.5 * f);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, R, rot, rot + TAU * f);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, R * 0.72, -rot, -rot + TAU);
+        ctx.stroke();
+        for (let i = 0; i < 12; i++) {
+          const g = rot + (i / 12) * TAU;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(g) * R * 0.78, Math.sin(g) * R * 0.78);
+          ctx.lineTo(Math.cos(g) * R * 0.94, Math.sin(g) * R * 0.94);
+          ctx.stroke();
+        }
+        for (const off of [0, Math.PI]) {
+          ctx.beginPath();
+          for (let i = 0; i <= 3; i++) {
+            const g = -rot * 0.5 + off + (i / 3) * TAU;
+            if (i === 0) ctx.moveTo(Math.cos(g) * R * 0.66, Math.sin(g) * R * 0.66);
+            else ctx.lineTo(Math.cos(g) * R * 0.66, Math.sin(g) * R * 0.66);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+        if (spec) this.icon(spec.emoji, a.x, a.y, (18 + 10 * f) * (a.ttl < CAST_SEC ? 0.6 : 1));
+        return true;
+      }
+      case 'faller': {
+        // 낙하물 그림자 테두리: 전엔 모든 낙하물이 같은 주황 (다듬은 하늘 낙하물 SKY 는 이미 무기 색)
+        if (SKY.get(a)) return false;
+        const size = a.p?.size ?? 26;
+        const near = clamp(1 - (a.ty - a.y) / 600, 0, 1);
+        const rr = (a.r || 20) * (0.35 + 0.45 * near);
+        ctx.beginPath();
+        ctx.ellipse(a.tx, a.ty + 2, rr, rr * 0.42, 0, 0, TAU);
+        ctx.fillStyle = rgba('#000000', 0.18 + 0.32 * near);
+        ctx.fill();
+        ctx.strokeStyle = rgba(mix('#ff7a3c'), 0.3 + 0.45 * near);
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        this.icon(a.emoji ?? '☄️', a.x, a.y, size, false, size > 50 ? Math.sin(a.t * 6) * 0.2 : a.t * 4);
+        return true;
+      }
+      case 'bullet': {
+        if (a.p?.tracer !== 'flame') return false;
+        // 화염: 그 몸 색 불 (전엔 모든 화염이 같은 주황)
+        const f = clamp(a.t / a.ttl, 0, 1);
+        const s = (8 + f * 18) * this.lvK;
+        ctx.globalAlpha = 0.6 * (1 - f);
+        ctx.drawImage(this.glow.get(mix(f < 0.4 ? '#ffd36b' : '#ff7a3c')), a.x - s / 2, a.y - s / 2, s, s);
+        ctx.globalAlpha = 1;
+        return true;
+      }
+      default:
+        return false;
+    }
+  }
 }
+
+/** 개선 ident: 출처 선을 긋는 것 (받침에서 날아가지 않고 먼 곳에 바로 나타나는 공격: 하늘 낙하 · 기둥 · 벼락 · 마법진 · 소용돌이 · 얼림) */
+const IDENT_LINK: ReadonlySet<string> = new Set(['faller', 'meteor', 'laser', 'cast', 'storm', 'vortex', 'frost']);
 
 /** 체감 (V): 레벨 = 크기에 드는 물체 (data/feel-v.ts lvSize) */
 const LV_KINDS: ReadonlySet<string> = new Set(['bullet', 'thrown', 'tossed', 'shell', 'banana', 'bananaBit', 'fireball', 'walker', 'stamp', 'drone', 'saw', 'swarm', 'soul', 'faller', 'meteor', 'sweep', 'trap', 'post', 'ring']);
