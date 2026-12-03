@@ -69,6 +69,7 @@
 
   - `evaluation` (도파민 모드 평가 회의 12-03 2판: 다섯 자리 두 바퀴 · 점수 · 봇 정책 10가지 측정 · 제안 23 투표 · 바꿀/추가/과한/삭제 · 한 달. 1판 (연쇄 · 챕터 기준) 은 git b461fec. 표 페이지 `docs/design/evaluation/evaluation.html`, 정리 `docs/design/evaluation.md`): https://claude.ai/artifact/AaPfBxNGyra3EVBehkojpT
 
+  - c9 그림체 (12-03, 디자인 브랜치 `a0e8d82`, 게임에 옮김 `8c7cafe`: 셀 연출 `LOOK.toon` · Blender 무기 20 · 무대 `ThemeSet.stage` · 체력 바 `hpBars.ts` · 총알 빠르기 `fx-shots.ts`, 설정 칩 "그림 · 적" `src/app/lookPrefs.ts`): 제작 수단 비교 `samples-c9` https://claude.ai/artifact/4sdudJXFEJdiUMmEeS623S · 무대 비교 `stage-c9` https://claude.ai/artifact/TAuTv7KozEJ6GcknduJabD · 셀 연출 `fx-c9` https://claude.ai/artifact/WWeHivpTJ5uGSZL84REHbo · 총알 빠르기 · 체력 바 `pace-hp` https://claude.ai/artifact/SePQaSQ6uWFbisaZHkwGxd. 그림 다시 굽기 `tools/art-refs/c9_blender/run.py` · `run_stage.py` (디자인 브랜치, Blender 4.2 포터블 필요)
   - 개선 라운드 (12-01~, 기록 `docs/design/devlog.md`, 장면 `tools/showcase/pages/r<N>-<꼬리표>.ts`, 고치기 전 `olds: ['<꼬리표>']`): 1라운드 https://claude.ai/artifact/Gh3zfDguo4bzvD8uhTMdYu · 2라운드 https://claude.ai/artifact/MhAhAxk6eN9jZ7S6rkkM9u · 3 템포 https://claude.ai/artifact/2RbFH77abqoHPizU4yWyzk · 3 타격감 https://claude.ai/artifact/Mvbfqu3pr8bBBip7MB3q4i · 4 방어선 긴장 https://claude.ai/artifact/L522obJJh5b5YiakxKipUT · 4 무기 구분 https://claude.ai/artifact/PAXphLxPhiEoWRk8Zn92Pt · 4 바닥 올리기 https://claude.ai/artifact/8BTs7YnftP1tCBhBCCpoLN
 
 ## 디자인 캔버스 (정지 화면 시안, Design 타입)
