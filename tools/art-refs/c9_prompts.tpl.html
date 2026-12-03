@@ -1,0 +1,122 @@
+<title>ChatGPT 무기 샘플 프롬프트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 레이아웃: 위에 하는 순서, 아래 갈래(= ChatGPT 대화 하나)마다 무기 카드 다섯. 카드마다 프롬프트 복사 · 저장할 파일 이름 · 받음 표시 */
+:root {
+  --bg: #f4f3ee; --card: #fffefa; --fg: #23221d; --mute: #6c6a60; --line: #dedbd0;
+  --accent: #b5741c; --done: #3f7d4e; --code: #efede5;
+  --font: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #16181e; --card: #1e2129; --fg: #e8e6df; --mute: #9b988c; --line: #2f3340; --accent: #f0b44c; --done: #79c08a; --code: #14161b; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #16181e; --card: #1e2129; --fg: #e8e6df; --mute: #9b988c; --line: #2f3340; --accent: #f0b44c; --done: #79c08a; --code: #14161b; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--font); margin: 0 }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+h1 { font-size: clamp(24px, 4vw, 32px); line-height: 1.2; margin: 0 0 6px; text-wrap: balance }
+h2 { font-size: 19px; margin: 0; text-wrap: balance }
+h3 { font-size: 16px; margin: 0 }
+p { margin: 0 }
+.lead { color: var(--mute); max-width: 66ch }
+.steps { display: grid; gap: 10px; margin: 20px 0 0; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; counter-reset: s; list-style: none }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px }
+.steps li::before { content: counter(s); width: 22px; height: 22px; border-radius: 50%; background: var(--fg); color: var(--bg); font: 500 12px/22px var(--mono); text-align: center; margin-top: 2px }
+code, .path { font: 13px var(--mono); background: var(--code); border-radius: 5px; padding: 1px 6px; word-break: break-all }
+.tips { margin-top: 12px; color: var(--mute); font-size: 14px }
+.tips b { color: var(--fg); font-weight: 500 }
+.progress { margin-top: 16px; font: 500 14px var(--mono); color: var(--accent); font-variant-numeric: tabular-nums }
+section { margin-top: 32px }
+.sec-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 10px }
+.sec-head p { color: var(--mute); font-size: 14px }
+.cards { display: grid; gap: 10px }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; min-width: 0 }
+.card.got { border-color: var(--done) }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.flavor { color: var(--mute); font-size: 13px }
+.spacer { flex: 1 }
+.btn { border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer }
+.btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 500 }
+.btn:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.ok { color: var(--done); font-size: 13px }
+details summary { cursor: pointer; color: var(--mute); font-size: 13px }
+pre { margin: 6px 0 0; white-space: pre-wrap; word-break: break-word; font: 12.5px/1.55 var(--mono); background: var(--code); border-radius: 8px; padding: 10px 12px; max-height: 220px; overflow: auto }
+label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; cursor: pointer }
+label.chk input { width: 18px; height: 18px; accent-color: var(--done) }
+</style>
+
+<div class="wrap">
+  <h1>ChatGPT 무기 샘플 프롬프트</h1>
+  <p class="lead">총 · 공중 · 돌격 · 소환수에서 다섯씩, 무기 20개를 ChatGPT 로 그려 받는 순서입니다. 받은 그림은 제가 배경 · 크기를 정리해서 Blender 렌더와 함께 실제 게임 판에 세워 비교 페이지로 띄웁니다.</p>
+
+  <ol class="steps">
+    <li><p><b>갈래마다 ChatGPT 새 대화</b>를 하나씩 엽니다 (대화 넷). 한 대화가 길어지면 그림 결이 흔들려서 나눕니다.</p></li>
+    <li><p>카드의 <b>프롬프트 복사</b>를 눌러 ChatGPT 에 붙여 넣고 보냅니다. 그림이 나오면 다운로드합니다.</p></li>
+    <li><p>받은 파일 이름을 카드에 적힌 이름(예 <code>arm_shotgun.png</code>)으로 바꿔 이 폴더에 넣습니다: <span class="path" id="folder">다운로드\c9-ai</span> <button class="btn" id="copyFolder">경로 복사</button> <span class="ok" id="folderOk" hidden>복사함</span></p></li>
+    <li><p>다 넣으면 Claude 대화창에 <b>"다 받았어"</b> 라고 보내 주세요. 몇 개 빠져도 괜찮습니다.</p></li>
+  </ol>
+  <p class="tips">
+    마음에 안 들면 그 대화에서 바로 고쳐 달라고 하면 됩니다.
+    <b>배경이 투명하지 않으면</b> "배경을 투명하게 다시" ·
+    <b>둥글거나 귀여우면</b> "더 각지고 묵직하게, 귀엽지 않게" ·
+    <b>실사 같으면</b> "실사 말고 셀 셰이딩 게임 아이콘으로" ·
+    <b>방향이 틀리면</b> "옆모습으로, 오른쪽을 보게".
+  </p>
+  <p class="progress" id="progress"></p>
+
+  <div id="list"></div>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const KEY = 'c9-prompts-got';
+const load = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { return new Set(); } };
+const got = load();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...got])); } catch {} };
+const total = DATA.reduce((n, c) => n + c.items.length, 0);
+
+function copy(text, okEl, fallbackEl) {
+  const done = () => { okEl.hidden = false; setTimeout(() => { okEl.hidden = true; }, 2000); };
+  const fb = () => { if (fallbackEl) { fallbackEl.open = true; const r = document.createRange(); r.selectNodeContents(fallbackEl.querySelector('pre')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); okEl.textContent = '선택해 두었어요. Ctrl+C 로 복사하세요'; done(); } };
+  try { navigator.clipboard.writeText(text).then(done, fb); } catch { fb(); }
+}
+
+const list = document.getElementById('list');
+DATA.forEach((c, ci) => {
+  const sec = document.createElement('section');
+  sec.innerHTML = `<div class="sec-head"><h2>${c.cat}</h2><p>ChatGPT 새 대화 ${ci + 1} · 무기 ${c.items.length}개</p></div><div class="cards"></div>`;
+  const cards = sec.querySelector('.cards');
+  c.items.forEach((it) => {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="row"><h3>${it.name}</h3><span class="flavor">${it.flavor}</span></div>
+      <div class="row">
+        <button class="btn primary" data-act="prompt">프롬프트 복사</button>
+        <span>저장할 이름</span><code>${it.id}.png</code>
+        <button class="btn" data-act="name">이름 복사</button>
+        <span class="ok" hidden></span>
+        <span class="spacer"></span>
+        <label class="chk"><input type="checkbox" id="got-${it.id}"> 받음</label>
+      </div>
+      <details><summary>프롬프트 보기</summary><pre></pre></details>`;
+    card.querySelector('pre').textContent = it.prompt;
+    const ok = card.querySelector('.ok');
+    const det = card.querySelector('details');
+    card.querySelector('[data-act="prompt"]').onclick = () => { ok.textContent = '프롬프트 복사함'; copy(it.prompt, ok, det); };
+    card.querySelector('[data-act="name"]').onclick = () => { ok.textContent = '이름 복사함'; copy(it.id + '.png', ok, null); };
+    const cb = card.querySelector('input');
+    cb.checked = got.has(it.id);
+    card.classList.toggle('got', cb.checked);
+    cb.onchange = () => { cb.checked ? got.add(it.id) : got.delete(it.id); card.classList.toggle('got', cb.checked); save(); progress(); };
+    cards.append(card);
+  });
+  list.append(sec);
+});
+function progress() { document.getElementById('progress').textContent = `받음 ${[...got].length} / ${total}`; }
+progress();
+document.getElementById('copyFolder').onclick = () => copy('%USERPROFILE%\\Downloads\\c9-ai', document.getElementById('folderOk'), null);
+</script>

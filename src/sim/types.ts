@@ -237,6 +237,8 @@ export interface RunConfig {
   fxOld?: boolean;
   /** 무기 빠르기 낮추기 전 (data/fx-pace.ts, 미리보기 전/지금 비교용) */
   paceOld?: boolean;
+  /** 총알 빠르기 낮추기 전 (data/fx-shots.ts, 미리보기 전/지금 비교용) */
+  shotOld?: boolean;
   /** 12-01 벽: 목숨 대신 벽 체력, 닿은 적은 벽에 붙어 친다 · 방벽 갈래와 벽 강화가 뜬다 (data/wall.ts) */
   wall?: boolean;
   /** 자리 실험: 보스(5웨이브)마다 늘어나는 자리 수 */

@@ -1,0 +1,37 @@
+"""Blender 안에서 돌림: 무기들을 렌더해 raw PNG 로 저장.
+
+  blender.exe -b --factory-startup -P render_all.py -- [--raw DIR] [--res 1024] [id ...]
+
+id 를 안 주면 20개 전부. 다듬기(자르기 · 256 줄이기 · 대조표)는 post.py (시스템 파이썬).
+"""
+import sys, os, time, importlib
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import rig, weapons
+importlib.reload(rig); importlib.reload(weapons)
+
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+import tempfile
+raw = os.path.join(tempfile.gettempdir(), 'c9_blender', 'raw')
+res = 1024
+ids = []
+i = 0
+while i < len(argv):
+    if argv[i] == '--raw':
+        raw = argv[i + 1]; i += 2
+    elif argv[i] == '--res':
+        res = int(argv[i + 1]); i += 2
+    else:
+        ids.append(argv[i]); i += 1
+ids = ids or list(weapons.WEAPONS)
+os.makedirs(raw, exist_ok=True)
+
+for wid in ids:
+    t = time.time()
+    build, view, oc, *rest = weapons.WEAPONS[wid]
+    rig.clear_scene()
+    rig.setup_scene(res)
+    build()
+    rig.finish(view=view, outline=oc, res=res, tilt=rest[0] if rest else 0.0)
+    rig.render(os.path.join(raw, wid + '.png'))
+    print(f'@@ {wid} {time.time() - t:.1f}s', flush=True)

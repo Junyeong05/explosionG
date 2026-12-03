@@ -21,6 +21,29 @@ export interface ThemeSet {
   unit: number;
   /** false 면 받침 · 벽 총에만 쓴다 (판 위를 움직이는 것은 지금 그림 그대로) */
   actors?: boolean;
+  /** 판 · 적 그림 (12-03 c9 무대 시안, 미리보기 전용). 없으면 지금 격자 · 도형 */
+  stage?: StageArt;
+}
+
+/** 무대 그림: 바닥 한 장 (방어선 · 받침 칸까지 그려 넣은 판 크기) + 적 종류별 그림 */
+export interface StageArt {
+  /** 바뀌면 바닥을 다시 굽는다 */
+  key: string;
+  /** 판 전체 (FW × FH 에 맞춰 늘림). 없으면 지금 바닥 */
+  bg?: CanvasImageSource | null;
+  /** 적 종류 id (보스는 'boss') → 그림 + 맞을 때 덮는 흰 실루엣 */
+  enemies?: Map<string, EnemySprite>;
+  /** 적 그림 크기 = 반지름 × 2 × scale */
+  scale?: number;
+  /** 걸어오는 흔들림 (생물) */
+  sway?: boolean;
+}
+
+export interface EnemySprite {
+  img: CanvasImageSource;
+  white: CanvasImageSource | null;
+  w: number;
+  h: number;
 }
 
 /** ctx 가 그림 가운데로 옮겨진 상태에서, size 칸 안에 비율을 지켜 그린다 */

@@ -14,3 +14,5 @@ tools/art-refs/*.log
 tools/art-refs/art-styles.html
 tools/art-refs/art-assign.html
 __pycache__/
+
+docs/design/concept-art/c9/ai/raw/

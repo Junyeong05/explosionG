@@ -7,8 +7,10 @@ import { TAU, clamp, easeOutCubic } from '../core/math';
 import type { SimEvent } from '../sim/events';
 import type { Enemy } from '../sim/types';
 import type { World } from '../sim/World';
-import { Bolts, DamageNumbers, GlowCache, Particles, Rings, Shake } from './fx/effects';
+import { Bolts, DamageNumbers, GlowCache, Particles, Puffs, Rings, Shake } from './fx/effects';
+import { TOON, decal, installToonHooks, stepA } from './fx/toon';
 import { ExpDraw } from './expDraw';
+import { HpBars } from './hpBars';
 import { ChaosDraw } from './chaosDraw';
 import type { ThemeSet } from './themeSprites';
 import type { UnitLook } from './unitLook';
@@ -53,6 +55,8 @@ export class Renderer {
   private readonly particles = new Particles(1400);
   private readonly numbers = new DamageNumbers(48);
   private readonly bolts = new Bolts(64);
+  /** 셀 폭발 송이 (LOOK.toon 일 때만 쓴다) */
+  private readonly puffs = new Puffs(140);
   private readonly shake = new Shake();
   private readonly expFx: ExpDraw;
   private readonly chaosFx: ChaosDraw;
@@ -70,6 +74,9 @@ export class Renderer {
   set theme(t: ThemeSet | null) {
     this.chaosFx.theme = t;
   }
+  /** 적 머리 위 체력 바 (hpBars.ts): 맞은 적만 · 깎인 조각이 남았다 줄어든다 */
+  hpBars = false;
+  private hpBar = new HpBars();
   /** 걷고 달리는 유닛을 도형 + 쥔 무기로 · 안 튀게 (unitLook.ts). null 이면 지금 그대로 */
   get units(): UnitLook | null {
     return this.chaosFx.units;
@@ -80,7 +87,9 @@ export class Renderer {
   private particleBudget = PARTICLE_BUDGET_PER_FRAME;
   /** 네온 빼기 (palette.ts LOOK.flat). 끄면 예전 네온 */
   flat = true;
-  private bgFlat: boolean | null = null;
+  /** 셀 연출 (palette.ts LOOK.toon, 12-03 c9 셀 그림 시안). 켜면 flat 도 켠 것처럼. 게임 기본은 끔 */
+  toon = false;
+  private bgFlat: string | null = null;
 
   private edge = 0;
   private edgeColor: string = CHAIN_COLORS[CHAIN_COLORS.length - 1];
@@ -129,6 +138,8 @@ export class Renderer {
         set: (v: number) => sb.set!.call(ctx, LOOK.flat ? 0 : v),
       });
     }
+    // 셀 연출 갈고리 (LOOK.toon && TOON.ink 일 때만 하는 일이 있다, fx/toon.ts)
+    installToonHooks(ctx);
     this.ctx = ctx;
     this.expFx = new ExpDraw(ctx, this.glow);
     this.chaosFx = new ChaosDraw(ctx, this.glow);
@@ -159,6 +170,7 @@ export class Renderer {
 
   reset(): void {
     this.rings.clear();
+    this.puffs.clear();
     this.particles.clear();
     this.numbers.clear();
     this.small.length = 0;
@@ -297,6 +309,22 @@ export class Renderer {
       : chainColor(e.chainKills);
     // 고유 색: 무기가 낸 연쇄의 고리는 그 무기 색 (파편은 연쇄 색 그대로 = 연쇄 길이)
     const ring = this.chaosFx.srcColors && e.src ? this.chaosFx.srcCol(e.src, color) : color;
+    if (this.toon) {
+      // 셀 폭발: 겹친 원 송이 (밝은 심 · 그 색 · 그늘 + 남색 테) 가 튀어 커졌다 연기 덩어리로 흩어진다. 보통 겹치기.
+      // 연쇄는 자주 · 작게 (반경의 0.3, 덩어리 넷 · 0.36초), 탭 · 큰 것은 크게 + 굵은 충격 띠 하나.
+      // 무기가 낸 넓은 폭발 (연쇄 반경의 1.3배 넘게) 은 범위가 보이게 띠를 굵고 조금 길게
+      const tap = s === 'tap';
+      const wide = !big && !tap && !minor && e.radius > BALANCE.chain.radius * 1.3;
+      const pr = clamp(e.radius * (big ? 0.46 : tap ? 0.36 : minor ? 0.26 : 0.3), 5, big ? 40 : 24);
+      this.puffs.add(e.x, e.y, pr, ring, big ? 0.75 : tap ? 0.5 : minor ? 0.26 : 0.36, big ? 6 : tap ? 5 : minor ? 3 : 4);
+      if (big || tap) this.rings.add(e.x, e.y, e.radius * 0.35, e.radius * 1.02, ring, big ? 0.5 : 0.3, big ? 5 : 3);
+      else if (wide) this.rings.add(e.x, e.y, e.radius * 0.45, e.radius, ring, 0.32, 2.4);
+      else if (!minor) this.rings.add(e.x, e.y, e.radius * 0.6, e.radius, ring, 0.2, 1.4);
+      this.burst(e.x, e.y, big ? 16 : tap ? 5 : minor ? 0 : 3, ring, 60, big ? 320 : 80 + e.radius * 2.2, big ? 0.6 : 0.36);
+      if (e.crit) this.rings.add(e.x, e.y, e.radius * 0.9, e.radius * 1.2, COLORS.gold, 0.26, 2);
+      this.shake.add(big ? 0.7 : s === 'tap' ? 0.12 : s === 'mine' ? 0.15 : 0.025 * (e.radius / BALANCE.chain.radius));
+      return;
+    }
     this.rings.add(e.x, e.y, e.radius * 0.25, e.radius, ring, big ? 0.6 : minor ? 0.22 : ring !== color ? 0.42 : 0.32, big ? 4 : s === 'tap' ? 2.5 : ring !== color ? 2.5 : 2);
     this.burst(e.x, e.y, big ? 36 : s === 'tap' ? 10 : minor ? 2 : 5, color, 40, big ? 380 : 90 + e.radius * 2.4, big ? 0.7 : 0.4);
     if (e.crit) this.rings.add(e.x, e.y, e.radius, e.radius * 1.25, COLORS.gold, 0.3, 1.5);
@@ -350,10 +378,16 @@ export class Renderer {
     this.chainResult.t = Math.max(0, this.chainResult.t - dt);
     if (!world) this.ambient(dt);
 
-    LOOK.flat = this.flat;
-    if (this.bgFlat !== this.flat) {
+    this.puffs.update(dt);
+    LOOK.flat = this.flat || this.toon;
+    LOOK.toon = this.toon;
+    TOON.ink = TOON.mute = false;
+    // 바닥은 결(flat) · 무대 그림(theme.stage) 이 바뀌면 다시 굽는다 (그림이 아직 안 읽혔으면 다음 프레임에)
+    const stage = this.theme?.stage;
+    const bgKey = `${LOOK.flat}|${stage?.bg && imgReady(stage.bg) ? stage.key : ''}`;
+    if (this.bgFlat !== bgKey) {
       this.bg = null;
-      this.bgFlat = this.flat;
+      this.bgFlat = bgKey;
     }
     const ctx = this.ctx;
     const k = this.dpr * this.scale;
@@ -377,25 +411,35 @@ export class Renderer {
     if (world) {
       if (world.rules.pile) this.drawPileLimit(world);
       if (world.rules.brink) this.drawBrinkZone();
+      // 셀 연출: 공격 · 범위를 그리는 동안만 남색 외곽선 갈고리 (적 · HUD · 글자는 그대로)
+      TOON.ink = TOON.mute = this.toon;
       this.drawZones(world);
       this.drawMines(world);
       this.expFx.drawUnder(world);
       this.chaosFx.drawUnder(world);
       this.chaosFx.drawSpill(world);
       if (world.rules.pairs) this.drawPairLinks(world);
+      TOON.ink = TOON.mute = false;
       for (const e of world.enemies) {
         if (e.dead) continue;
         this.drawEnemy(e, world.time);
         this.expFx.decorate(e, world);
       }
+      TOON.ink = TOON.mute = this.toon;
       this.chaosFx.drawActors(world);
       this.drawCharging(world);
+      TOON.ink = TOON.mute = false;
+      if (this.hpBars) this.hpBar.draw(ctx, world, this.theme?.stage?.scale ?? 1);
     }
 
     ctx.globalCompositeOperation = 'lighter';
+    // 셀: 폭발 · 고리 · 파편 · 번개도 셀 색으로 (외곽선은 각자 그린다)
+    TOON.mute = this.toon;
     this.rings.draw(ctx, this.glow);
+    if (this.toon) this.puffs.draw(ctx);
     this.particles.draw(ctx);
     this.bolts.draw(ctx);
+    TOON.mute = false;
     ctx.globalCompositeOperation = 'source-over';
     this.numbers.draw(ctx, FONT);
     if (world) this.expFx.drawOver(world);
@@ -418,6 +462,13 @@ export class Renderer {
     c.height = Math.max(1, Math.ceil(FH * k));
     const g = c.getContext('2d')!;
     g.scale(k, k);
+    const sbg = this.theme?.stage?.bg;
+    if (sbg && imgReady(sbg)) {
+      // 무대 그림 (c9 시안): 바닥 · 방어선 난간 · 받침 칸까지 한 장
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(sbg, 0, 0, FW, FH);
+      return c;
+    }
     if (LOOK.flat) {
       // 네온 빼기: 보랏빛 번짐 · 격자 빛 없이, 무기 색이 잘 서는 차분한 짙은 회청 + 아주 옅은 격자
       g.fillStyle = '#1a1d25';
@@ -523,18 +574,29 @@ export class Renderer {
     const jx = Math.sin(this.hudTime * 90) * jitter;
     const jy = Math.cos(this.hudTime * 77) * jitter;
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.18 + 0.3 * t;
-    const s = r * 2;
-    ctx.drawImage(this.glow.get(color), c.x + jx - s / 2, c.y + jy - s / 2, s, s);
-    ctx.globalAlpha = 0.9;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.5 + t * 1.5;
-    ctx.setLineDash([6, 5]);
-    ctx.beginPath();
-    ctx.arc(c.x + jx, c.y + jy, r, 0, TAU);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    if (LOOK.toon) {
+      // 셀: 바닥 표시 (옅은 칠 계단 · 두 톤 테 · 도는 굵은 토막)
+      const at = (fn: () => void) => () => {
+        ctx.beginPath();
+        fn();
+      };
+      decal(ctx, at(() => ctx.arc(c.x + jx, c.y + jy, r, 0, TAU)), color, { fill: t > 0.5 ? 0.18 : 0.12, rim: 0.9, w: 2 + t * 1.5 });
+      decal(ctx, at(() => ctx.arc(c.x + jx, c.y + jy, r - 5, 0, TAU)), color, { rim: 0.55, w: 2, dash: [4, 5], dashOff: -this.hudTime * 30 });
+      ctx.globalAlpha = 0.9;
+    } else {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.18 + 0.3 * t;
+      const s = r * 2;
+      ctx.drawImage(this.glow.get(color), c.x + jx - s / 2, c.y + jy - s / 2, s, s);
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5 + t * 1.5;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.arc(c.x + jx, c.y + jy, r, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.font = `900 13px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.fillStyle = color;
@@ -606,6 +668,16 @@ export class Renderer {
 
   private drawDefenseLine(): void {
     const ctx = this.ctx;
+    if (this.theme?.stage?.bg) {
+      // 무대 그림에 난간이 그려져 있다: 옅은 붉은 선 하나 + 새면 번쩍
+      ctx.strokeStyle = rgba(this.leakFlash > 0.05 ? '#ff6b81' : '#d04a64', 0.75 + this.leakFlash * 0.25);
+      ctx.lineWidth = 2 + this.leakFlash * 3;
+      ctx.beginPath();
+      ctx.moveTo(0, LINE_Y);
+      ctx.lineTo(FW, LINE_Y);
+      ctx.stroke();
+      return;
+    }
     if (LOOK.flat) {
       // 네온 빼기: 번지는 띠 없이 단단한 선 (새면 굵게 번쩍)
       ctx.fillStyle = rgba('#c9455f', 0.12 + this.leakFlash * 0.3);
@@ -689,6 +761,26 @@ export class Renderer {
     const every = e.speed > WALL.fastSpeed ? WALL.fastEvery : WALL.every;
     const lunge = e.atWall ? Math.max(0, (e.wallT - (every - 0.15)) / 0.15) * 4 : 0;
     ctx.translate(e.x, e.y + lunge);
+    const st = this.theme?.stage;
+    const sp = st?.enemies?.get(d.boss ? 'boss' : d.id);
+    if (st && sp && imgReady(sp.img)) {
+      // 무대 그림 (c9 시안): 종류별 그림. 맞으면 흰 실루엣을 덮는다. 표식 (보호막 · 짝 · 불씨) 은 아래에서 그대로
+      const size = r * 2 * (st.scale ?? 1.25);
+      const kk = size / Math.max(sp.w, sp.h);
+      const dw = sp.w * kk;
+      const dh = sp.h * kk;
+      if (st.sway) {
+        ctx.translate(0, Math.sin(t * 9 + e.id * 1.7) * 0.7);
+        ctx.rotate(Math.sin(t * 4.5 + e.id) * 0.06);
+      }
+      ctx.globalAlpha = e.pileCol >= 0 ? 1 : 0.97;
+      ctx.drawImage(sp.img, -dw / 2, -dh / 2, dw, dh);
+      if (flash && sp.white) {
+        ctx.globalAlpha = 0.75;
+        ctx.drawImage(sp.white, -dw / 2, -dh / 2, dw, dh);
+      }
+      ctx.globalAlpha = 1;
+    } else {
     if (d.boss) ctx.rotate(t * 0.4);
     shapePath(ctx, d.shape, r);
     if (LOOK.flat) {
@@ -717,6 +809,7 @@ export class Renderer {
       shapePath(ctx, 'diamond', r * 0.55);
       ctx.lineWidth = 2;
       ctx.stroke();
+    }
     }
     ctx.restore();
     if (e.pairColor >= 0 && e.partner) {
@@ -1130,6 +1223,38 @@ export class Renderer {
     const age = z.maxTtl - z.ttl;
     const R = z.radius * (0.3 + 0.7 * easeOutCubic(clamp(age / ZONE.spread, 0, 1)));
     const end = clamp(z.ttl / 0.35, 0, 1);
+    if (LOOK.toon) {
+      // 셀: 바닥에 칠한 표시 (옅은 평평한 칠 · 남색 + 그 색 두 톤 테 · 안쪽 굵은 토막 고리), 깜박임은 두 칸 계단
+      const pulse = Math.floor(w.time * 2.5 + z.id * 0.37) % 2;
+      const edge = () => {
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const th = (i / 40) * TAU;
+          const rr = R * (1 + 0.04 * Math.sin(th * 5 + w.time * 3 + z.id));
+          if (i === 0) ctx.moveTo(z.x + Math.cos(th) * rr, z.y + Math.sin(th) * rr);
+          else ctx.lineTo(z.x + Math.cos(th) * rr, z.y + Math.sin(th) * rr);
+        }
+        ctx.closePath();
+      };
+      const al = stepA(end, 2);
+      decal(ctx, edge, col, { fill: (0.09 + 0.04 * pulse) * (0.7 + 0.3 * k), rim: 0.9, w: 2.2, alpha: al });
+      decal(ctx, () => {
+        ctx.beginPath();
+        ctx.arc(z.x, z.y, R * 0.66, 0, TAU);
+      }, col, { rim: 0.5, w: 2, dash: [5, 6], dashOff: -w.time * 12 - z.id, alpha: al });
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = col;
+      const n = 3 + Math.min(4, Math.floor(z.radius / 18));
+      for (let i = 0; i < n; i++) {
+        const ph = (w.time * 0.8 + i / n + z.id * 0.37) % 1;
+        const ang = z.id * 2.1 + i * 2.39996;
+        const rr = R * 0.8 * Math.sqrt(((i * 0.618 + z.id * 0.29) % 1) * 0.85 + 0.15);
+        ctx.globalAlpha = stepA(0.9 * Math.sin(Math.PI * ph) * end, 2);
+        ctx.fillRect(z.x + Math.cos(ang) * rr - 1.5, z.y + Math.sin(ang) * rr * 0.75 - ph * 16 - 1.5, 3, 3);
+      }
+      ctx.globalAlpha = 1;
+      return;
+    }
     ctx.globalAlpha = (0.2 + 0.3 * k) * end;
     const s = R * 2.4;
     ctx.drawImage(this.glow.get(col), z.x - s / 2, z.y - s / 2, s, s);
@@ -1226,6 +1351,11 @@ function feelMix(a: string, b: string, t: number): string {
 }
 
 // ─── 도형 ────────────────────────────────────────────────────
+
+/** 그림이 읽혔는지 (캔버스는 늘 준비됨) */
+function imgReady(img: CanvasImageSource): boolean {
+  return !(img instanceof HTMLImageElement) || (img.complete && img.naturalWidth > 0);
+}
 
 function polygon(ctx: CanvasRenderingContext2D, sides: number, r: number, rot: number): void {
   ctx.beginPath();
