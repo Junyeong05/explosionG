@@ -114,7 +114,9 @@ export class App {
       this.haptics.punch(heavy);
     }
     if (w.phase === 'choosing' && w.offer && w.offer !== this.shownOffer) this.showPicker(w, w.offer);
-    if (w.phase === 'ended' && this.resultIn < 0) {
+    // -1 = 아직 안 셈, 0 = 이미 결과를 냄. 끝난 판은 phase 가 'ended' 로 남으니 한 번만 장전한다
+    // (12-03 고침: 예전엔 finishRun 뒤 음수로 남아 1.1초마다 결과 · 부품 · 기록이 다시 쌓였다)
+    if (w.phase === 'ended' && this.resultIn === -1) {
       this.resultIn = RESULT_DELAY_SEC;
       this.hud.hidden = true;
     }
@@ -129,7 +131,10 @@ export class App {
     this.loop.timeScale = this.paused ? 0 : scale * speed;
     if (this.resultIn > 0) {
       this.resultIn -= realDt;
-      if (this.resultIn <= 0) this.finishRun();
+      if (this.resultIn <= 0) {
+        this.resultIn = 0;
+        this.finishRun();
+      }
     }
     this.renderer.draw(this.world, this.paused ? 0 : realDt * (this.world ? scale * speed : 1));
     // 개선 tension: 그림 쪽이 고른 심장 박동 · 아슬 · 쿵 (고치기 전 모습이면 예전 소리만)
