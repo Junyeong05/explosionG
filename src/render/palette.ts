@@ -42,7 +42,55 @@ export function rgba(hex: string, alpha: number): string {
  * 그림 결 (11-28 유저: "색감도 확실하게, 네온 느낌 싹 빼 버리자. 레이저 같은 것도 테두리 네온 느낌 때문에 너무 그렇다").
  * flat: 빛 번짐(둘레 빛 · 더해 밝히기 · 흰 심)을 빼고, 단단한 색 + 어두운 테두리. 렌더러가 그리기 직전에 맞춘다 (미리보기 카드마다 다를 수 있어서)
  */
-export const LOOK = { flat: true };
+/**
+ * toon (12-03 c9 셀 그림 시안): 연출을 셀 결로 (평평한 2~3톤 · 남색 외곽선 · 계단식으로 사라짐). 켜면 flat 도 같이 켠다.
+ * 공통 그리기(fx/toon.ts 의 ctx 갈고리 · effects.ts)가 받는다. 끄면 지금 그대로
+ */
+export const LOOK = { flat: true, toon: false };
+
+/**
+ * 셀 색 (12-03 유저: "너무 쨍한 느낌은 솔직히 좀 촌스러운 맛이 나서"): 같은 색조, 채도 0.6 배, 밝기 조금 낮추고 따뜻한 물감 쪽으로 10%.
+ * 무기 · 갈래 색끼리는 그대로 갈린다 (색조를 안 건드림). 적 색에는 쓰지 않는다 (색맹 대응 규칙). LOOK.toon 일 때만 쓴다
+ */
+export const TOON_MUTE = { sat: 0.6, val: 0.84, lift: 0.05, warm: 0.1 } as const;
+const WARM = [233, 220, 192] as const;
+export function toonRGB(r: number, g: number, b: number): [number, number, number] {
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  const v = mx / 255;
+  const s = mx === 0 ? 0 : (mx - mn) / mx;
+  // 색조는 그대로: 가장 밝은 채널 기준으로 채도 · 밝기만 바꾼다
+  const v2 = Math.min(1, v * TOON_MUTE.val + TOON_MUTE.lift);
+  const s2 = s * TOON_MUTE.sat;
+  const ch = (c: number) => {
+    const f = mx === mn ? 1 : (c - mn) / (mx - mn);
+    // hsv: c = v·(1 − s·(1 − f))
+    const out = 255 * v2 * (1 - s2 * (1 - f));
+    return out;
+  };
+  const k = TOON_MUTE.warm;
+  return [Math.round(ch(r) * (1 - k) + WARM[0] * k), Math.round(ch(g) * (1 - k) + WARM[1] * k), Math.round(ch(b) * (1 - k) + WARM[2] * k)];
+}
+const toonCache = new Map<string, string>();
+/** 셀 색 (#rrggbb → #rrggbb). 어둡게 (테 · 외곽선) 는 toonShade, 밝게 (심 · 하이라이트) 는 toonTint */
+export function toonColor(hex: string): string {
+  if (hex[0] !== '#' || hex.length !== 7) return hex;
+  let v = toonCache.get(hex);
+  if (!v) {
+    const n = parseInt(hex.slice(1), 16);
+    const [r, g, b] = toonRGB((n >> 16) & 255, (n >> 8) & 255, n & 255);
+    v = `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+    if (toonCache.size > 2000) toonCache.clear();
+    toonCache.set(hex, v);
+  }
+  return v;
+}
+export function toonShade(hex: string): string {
+  return mixHex(shade(toonColor(hex), 0.5), '#0e1019', 0.25);
+}
+export function toonTint(hex: string): string {
+  return mixHex(toonColor(hex), '#fff6e0', 0.6);
+}
 
 /** 색을 어둡게 (k = 남길 밝기, 0~1) */
 export function shade(hex: string, k: number): string {

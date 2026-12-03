@@ -1,0 +1,56 @@
+/**
+ * 무기 테마 그림 (12-01 갈래별 테마 시안, 미리보기 전용).
+ * 무기 id → 그림. 렌더러에 theme 을 주지 않으면 게임은 지금 그림(glyphs.ts) 그대로다.
+ * 시안 판(docs/design/concept-art/c6)에서 떼어 낸 그림을 받침 · 벽 총 · 날아가고 걸어가는 것에 쓴다.
+ */
+export interface ThemeSprite {
+  img: CanvasImageSource;
+  w: number;
+  h: number;
+  /** 옆모습 그림: 돌리지 않고 세운 채로, 가는 쪽으로 좌우만 뒤집는다 (회전체 · 투척 · 함정은 돌린다) */
+  upright: boolean;
+  /** 옆모습이 보는 쪽 (1 = 오른쪽, -1 = 왼쪽). 없으면 왼쪽 (이모지처럼) */
+  face?: 1 | -1;
+}
+
+export interface ThemeSet {
+  sprites: Map<string, ThemeSprite>;
+  /** 받침 · 벽 총 그림 크기 배율 (지금 받침 그림 19px = 1) */
+  mount: number;
+  /** 날아가고 걸어가는 것 크기 배율 */
+  unit: number;
+  /** false 면 받침 · 벽 총에만 쓴다 (판 위를 움직이는 것은 지금 그림 그대로) */
+  actors?: boolean;
+  /** 판 · 적 그림 (12-03 c9 무대 시안, 미리보기 전용). 없으면 지금 격자 · 도형 */
+  stage?: StageArt;
+}
+
+/** 무대 그림: 바닥 한 장 (방어선 · 받침 칸까지 그려 넣은 판 크기) + 적 종류별 그림 */
+export interface StageArt {
+  /** 바뀌면 바닥을 다시 굽는다 */
+  key: string;
+  /** 판 전체 (FW × FH 에 맞춰 늘림). 없으면 지금 바닥 */
+  bg?: CanvasImageSource | null;
+  /** 적 종류 id (보스는 'boss') → 그림 + 맞을 때 덮는 흰 실루엣 */
+  enemies?: Map<string, EnemySprite>;
+  /** 적 그림 크기 = 반지름 × 2 × scale */
+  scale?: number;
+  /** 걸어오는 흔들림 (생물) */
+  sway?: boolean;
+}
+
+export interface EnemySprite {
+  img: CanvasImageSource;
+  white: CanvasImageSource | null;
+  w: number;
+  h: number;
+}
+
+/** ctx 가 그림 가운데로 옮겨진 상태에서, size 칸 안에 비율을 지켜 그린다 */
+export function drawThemeSprite(ctx: CanvasRenderingContext2D, t: ThemeSprite, size: number, flipX = false): void {
+  const k = size / Math.max(t.w, t.h);
+  const dw = t.w * k;
+  const dh = t.h * k;
+  if (flipX) ctx.scale(-1, 1);
+  ctx.drawImage(t.img, -dw / 2, -dh / 2, dw, dh);
+}

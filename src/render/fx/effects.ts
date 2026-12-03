@@ -1,7 +1,8 @@
 import { CappedList } from '../../core/pool';
 import { TAU, easeOutCubic } from '../../core/math';
-import { LOOK, rgba, shade } from '../palette';
+import { LOOK, rgba, shade, toonColor } from '../palette';
 import { FEEL_V } from '../../data/feel-v';
+import { INK, band, starPath, stepA, tones } from './toon';
 
 /**
  * 연출 전용 효과들. 전부 고정 용량(CappedList)이라 후반에 폭발이 수백 개 터져도 메모리·그리기 비용이 상한을 넘지 않는다.
@@ -13,13 +14,26 @@ export class GlowCache {
   private readonly cache = new Map<string, HTMLCanvasElement>();
 
   get(color: string): HTMLCanvasElement {
-    const key = LOOK.flat ? `f${color}` : color;
+    const key = LOOK.toon ? `t${color}` : LOOK.flat ? `f${color}` : color;
     let c = this.cache.get(key);
     if (!c) {
       c = document.createElement('canvas');
       c.width = c.height = 64;
       const g = c.getContext('2d')!;
-      if (LOOK.flat) {
+      if (LOOK.toon) {
+        // 셀: 번지는 빛 대신 남색 테 낀 평평한 별 (제 색 · 가운데 밝은 칸). 번쩍 자리 크기의 1/3 쯤
+        const t = tones(toonColor(color[0] === '#' ? color : '#ffffff'));
+        starPath(g, 32, 32, 20, 8.5, 4, Math.PI / 4);
+        g.lineJoin = 'miter';
+        g.lineWidth = 3;
+        g.strokeStyle = INK;
+        g.stroke();
+        g.fillStyle = t.mid;
+        g.fill();
+        starPath(g, 31, 31, 10, 4, 4, Math.PI / 4);
+        g.fillStyle = t.hi;
+        g.fill();
+      } else if (LOOK.flat) {
         // 네온 빼기: 번지는 빛 대신 작고 단단한 색 원 + 어두운 테두리 (그 무기 색이 또렷하게)
         g.beginPath();
         g.arc(32, 32, 12, 0, Math.PI * 2);
@@ -79,6 +93,12 @@ export class Rings {
       if (!r.alive) continue;
       const p = r.t / r.life;
       const rr = r.r0 + (r.r1 - r.r0) * easeOutCubic(p);
+      if (LOOK.toon) {
+        // 셀: 굵은 평평한 띠 + 남색 테, 알파는 계단으로 (번지는 빛 · 옅은 칠 없이)
+        const w = Math.max(2, r.width * 1.5) * (1 - 0.55 * p);
+        band(ctx, r.x, r.y, rr, w, r.color, stepA(1 - p));
+        continue;
+      }
       if (LOOK.flat) {
         // 네온 빼기: 빛나는 고리 대신 옅게 찬 원 + 그 색 테두리 (터진 자리 크기가 그대로 보이게)
         ctx.beginPath();
@@ -199,6 +219,7 @@ export class Particles {
 
   /** 색 × 알파 4단계로 묶어서 한 번에 stroke (드로우콜 절약) */
   draw(ctx: CanvasRenderingContext2D): void {
+    if (LOOK.toon) return this.drawToon(ctx);
     ctx.lineWidth = 1.6;
     ctx.lineCap = 'round';
     for (const color of this.colors) {
@@ -220,6 +241,46 @@ export class Particles {
       }
     }
     ctx.globalAlpha = 1;
+    if (this.colors.size > 48) this.colors.clear();
+  }
+
+  /**
+   * 셀 파편: 날아가는 쪽으로 뾰족한 마름모 조각. 남색 테 → 제 색 (마지막 칸은 밝은 칸), 색 × 알파 3칸으로 묶어서 (드로우콜 절약)
+   */
+  private drawToon(ctx: CanvasRenderingContext2D): void {
+    ctx.lineJoin = 'miter';
+    for (const color of this.colors) {
+      const t = tones(color[0] === '#' ? color : '#ffffff');
+      for (let band = 0; band < 3; band++) {
+        let any = false;
+        ctx.beginPath();
+        for (const p of this.list.items) {
+          if (!p.alive || p.color !== color) continue;
+          const k = 1 - p.t / p.life;
+          if (Math.min(2, Math.floor(k * 3)) !== band) continue;
+          any = true;
+          const sp = Math.hypot(p.vx, p.vy) || 1;
+          const ux = p.vx / sp;
+          const uy = p.vy / sp;
+          const L = (2.2 + Math.min(5, sp * 0.03)) * (0.55 + 0.45 * k);
+          const W = 1.7 * (0.6 + 0.4 * k);
+          ctx.moveTo(p.x + ux * L, p.y + uy * L);
+          ctx.lineTo(p.x - uy * W, p.y + ux * W);
+          ctx.lineTo(p.x - ux * L * 1.2, p.y - uy * L * 1.2);
+          ctx.lineTo(p.x + uy * W, p.y - ux * W);
+          ctx.closePath();
+        }
+        if (!any) continue;
+        ctx.globalAlpha = (band + 1) / 3;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.fillStyle = band === 0 ? t.lo : t.mid;
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.lineJoin = 'round';
     if (this.colors.size > 48) this.colors.clear();
   }
 
@@ -284,6 +345,136 @@ export class Particles {
     }
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
+  }
+}
+
+/** 셀 폭발 한 송이: 겹친 원 몇 개 (밝은 심 · 제 색 · 그늘) → 톤이 한 칸씩 내려가고 → 연기 덩어리 3~6개로 흩어져 사라진다 */
+interface Puff {
+  alive: boolean;
+  x: number;
+  y: number;
+  r: number;
+  t: number;
+  life: number;
+  color: string;
+  n: number;
+  /** 덩어리마다 방향 · 거리 · 크기 */
+  ang: Float32Array;
+  dist: Float32Array;
+  size: Float32Array;
+}
+
+const PUFF_MAX = 6;
+const SMOKE = '#3b4050';
+const SMOKE_HI = '#596074';
+
+export class Puffs {
+  private readonly list: CappedList<Puff>;
+
+  constructor(capacity: number) {
+    this.list = new CappedList(capacity, () => ({
+      alive: false, x: 0, y: 0, r: 0, t: 0, life: 1, color: '#fff', n: 0,
+      ang: new Float32Array(PUFF_MAX), dist: new Float32Array(PUFF_MAX), size: new Float32Array(PUFF_MAX),
+    }));
+  }
+
+  /** r = 송이 반지름 (폭발 반경보다 작게: 적을 덮지 않게), n = 덩어리 수 (3~6) */
+  add(x: number, y: number, r: number, color: string, life: number, n: number): void {
+    const p = this.list.spawn();
+    p.x = x; p.y = y; p.r = r; p.t = 0; p.life = life; p.color = color;
+    p.n = Math.max(3, Math.min(PUFF_MAX, n));
+    const rot = Math.random() * TAU;
+    for (let i = 0; i < p.n; i++) {
+      p.ang[i] = rot + (i / p.n) * TAU + (Math.random() - 0.5) * 0.8;
+      p.dist[i] = 0.35 + Math.random() * 0.3;
+      p.size[i] = 0.5 + Math.random() * 0.25;
+    }
+  }
+
+  update(dt: number): void {
+    for (const p of this.list.items) {
+      if (!p.alive) continue;
+      p.t += dt;
+      if (p.t >= p.life) p.alive = false;
+    }
+  }
+
+  draw(ctx: CanvasRenderingContext2D): void {
+    for (const p of this.list.items) {
+      if (!p.alive) continue;
+      const k = p.t / p.life;
+      const t = tones(p.color[0] === '#' ? p.color : '#ffffff');
+      if (k < 0.42) {
+        // 터짐: 0.13 동안 튀어 커지고 (ease-out, 살짝 넘침), 톤이 두 번 한 칸씩 내려간다 (밝은 심 → 제 색 → 그늘)
+        const u = Math.min(1, k / 0.13);
+        const s = u < 1 ? 0.35 + 0.8 * easeOutCubic(u) : 1.15 - 0.15 * Math.min(1, (k - 0.13) / 0.12);
+        const step = k < 0.2 ? 0 : k < 0.32 ? 1 : 2;
+        const R = p.r * s;
+        ctx.globalAlpha = 1;
+        const ink = 1.6 / Math.max(1, R);
+        // 칸마다: [그늘, 제 색, 밝은 칸] 이 한 칸씩 어두워지고 밝은 칸이 줄어든다
+        this.cloud(ctx, p, R, INK, ink, 0);
+        this.cloud(ctx, p, R, step === 2 ? shade(t.lo, 0.75) : t.lo, 0, 0);
+        this.cloud(ctx, p, R, step === 2 ? t.lo : t.mid, -0.14, -R * 0.08);
+        this.cloud(ctx, p, R, step === 0 ? t.hi : step === 1 ? t.hi : t.mid, step === 0 ? -0.24 : -0.4, -R * 0.17);
+        if (step === 0) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(p.x - R * 0.24, p.y - R * 0.24, R * 0.16, 0, TAU);
+          ctx.fill();
+        }
+        continue;
+      }
+      // 흩어짐: 덩어리가 바깥 · 위로 밀려 나가며 작아지고, 알파는 세 칸으로 툭툭
+      const q = (k - 0.42) / 0.58;
+      const e = easeOutCubic(q);
+      ctx.globalAlpha = q < 0.45 ? 1 : q < 0.75 ? 0.62 : 0.3;
+      const early = q < 0.18;
+      for (let i = 0; i < p.n; i++) {
+        const d = p.r * (p.dist[i] * 0.8 + 0.75 * e);
+        const bx = p.x + Math.cos(p.ang[i]) * d;
+        const by = p.y + Math.sin(p.ang[i]) * d - p.r * 0.35 * e;
+        const br = p.r * p.size[i] * (0.7 - 0.5 * q);
+        if (br < 0.6) continue;
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.arc(bx, by, br + 1.3, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = early ? t.lo : SMOKE;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, TAU);
+        ctx.fill();
+        if (br > 2) {
+          ctx.fillStyle = early ? t.mid : SMOKE_HI;
+          ctx.beginPath();
+          ctx.arc(bx - br * 0.22, by - br * 0.22, br * 0.55, 0, TAU);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /** 송이 모양 (가운데 원 + 덩어리) 을 한 경로로 칠한다. grow = 반지름 비율 더하기, dx = 왼쪽 위로 밀기 */
+  private cloud(ctx: CanvasRenderingContext2D, p: Puff, R: number, fill: string, grow: number, dx: number): void {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    const r0 = R * (0.62 + grow);
+    ctx.moveTo(p.x + dx + r0, p.y + dx);
+    ctx.arc(p.x + dx, p.y + dx, r0, 0, TAU);
+    for (let i = 0; i < p.n; i++) {
+      const bx = p.x + dx + Math.cos(p.ang[i]) * R * p.dist[i] * 0.8;
+      const by = p.y + dx + Math.sin(p.ang[i]) * R * p.dist[i] * 0.8;
+      const br = R * (p.size[i] + grow);
+      if (br <= 0) continue;
+      ctx.moveTo(bx + br, by);
+      ctx.arc(bx, by, br, 0, TAU);
+    }
+    ctx.fill();
+  }
+
+  clear(): void {
+    for (const p of this.list.items) p.alive = false;
   }
 }
 
@@ -430,6 +621,26 @@ export class Bolts {
   }
 
   draw(ctx: CanvasRenderingContext2D): void {
+    if (LOOK.toon) {
+      // 셀 번개: 꺾인 지그재그 · 남색 테 · 제 색 띠 · 흰 심, 알파 계단
+      ctx.lineJoin = 'miter';
+      ctx.lineCap = 'butt';
+      for (const b of this.list.items) {
+        if (!b.alive) continue;
+        ctx.globalAlpha = stepA(1 - b.t / b.life);
+        ctx.beginPath();
+        ctx.moveTo(b.pts[0], b.pts[1]);
+        for (let i = 1; i < BOLT_POINTS; i++) ctx.lineTo(b.pts[i * 2], b.pts[i * 2 + 1]);
+        for (const [w, c] of [[6.5, INK], [3.6, b.color], [1.3, '#ffffff']] as const) {
+          ctx.strokeStyle = c;
+          ctx.lineWidth = w;
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.lineJoin = 'round';
+      return;
+    }
     ctx.lineJoin = 'round';
     for (const b of this.list.items) {
       if (!b.alive) continue;

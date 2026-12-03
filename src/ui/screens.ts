@@ -59,6 +59,29 @@ export interface TitleProps {
   onToggleSound(): void;
   onToggleHaptics(): void;
   onExport(): void;
+  /** 그림 설정 (새 그림 ↔ 예전, 적 중간 ↔ 전부) */
+  look: LookToggleProps;
+}
+
+/** 그림 설정 칩 (타이틀 · 일시정지): 새 그림 ↔ 예전 그림, 적 결 전부 (생물) ↔ 중간 (다듬은 도형) */
+export interface LookToggleProps {
+  art: boolean;
+  enemies: 'mid' | 'full';
+  onToggleArt(): void;
+  onToggleEnemies(): void;
+}
+
+export function lookToggles(p: LookToggleProps): HTMLElement {
+  return h('div', { class: 'toggles' },
+    h('button', { class: `chip${p.art ? ' on' : ''}`, ariaLabel: '그림 결 바꾸기', onClick: p.onToggleArt, text: `그림: ${p.art ? '새 그림' : '예전'}` }),
+    h('button', {
+      class: `chip${p.art ? ' on' : ''}`,
+      disabled: !p.art,
+      ariaLabel: '적 그림 바꾸기',
+      onClick: p.onToggleEnemies,
+      text: `적: ${p.enemies === 'full' ? '전부 (생물)' : '중간 (도형)'}`,
+    }),
+  );
 }
 
 /** 챕터 시작 버튼 아래 한 줄: 웨이브 수 + 이 챕터에서 처음 나오는 적 */
@@ -118,6 +141,7 @@ export function titleScreen(p: TitleProps): HTMLElement {
         h('button', { class: `chip${p.save.settings.sound ? ' on' : ''}`, onClick: p.onToggleSound, text: `사운드 ${p.save.settings.sound ? 'ON' : 'OFF'}` }),
         h('button', { class: `chip${p.save.settings.haptics ? ' on' : ''}`, onClick: p.onToggleHaptics, text: `진동 ${p.save.settings.haptics ? 'ON' : 'OFF'}` }),
       ),
+      lookToggles(p.look),
       h('div', { class: 'foot' },
         h('button', { class: 'link', onClick: p.onExport, text: `플레이 기록 내보내기 (${p.save.history.length}판)` }),
         h('span', { class: 'ver', text: `proto v3 · ${__BUILD_ID__}` }),
@@ -310,6 +334,7 @@ export interface PauseProps {
   onResume(): void;
   onLab(): void;
   onQuit(): void;
+  look: LookToggleProps;
 }
 
 export function pauseScreen(p: PauseProps): HTMLElement {
@@ -319,6 +344,7 @@ export function pauseScreen(p: PauseProps): HTMLElement {
       h('button', { class: 'btn primary', onClick: p.onResume, text: '계속' }),
       h('button', { class: 'btn', onClick: p.onLab }, '실험실', h('small', { text: '다른 실험으로 바로 바꾸기' })),
       h('button', { class: 'btn', onClick: p.onQuit }, '포기', h('small', { text: '지금까지 보상은 받음' })),
+      lookToggles(p.look),
     ),
   );
 }

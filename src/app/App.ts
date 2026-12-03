@@ -7,10 +7,12 @@ import { applyRunResult, buyUpgrade, createDailyRunConfig, createRunConfig, isCh
 import { GAME_SPEEDS, SaveManager } from '../meta/save';
 import { LocalStore } from '../meta/storage';
 import { Renderer } from '../render/Renderer';
+import { c9Theme } from '../render/art/c9Theme';
+import { loadLook, saveLook, type LookPrefs } from './lookPrefs';
 import type { Offer, RunConfig } from '../sim/types';
 import { World } from '../sim/World';
 import { Overlay, h } from '../ui/dom';
-import { augmentPicker, experimentsScreen, pauseScreen, resultScreen, titleScreen, toggleExperiment, upgradeScreen } from '../ui/screens';
+import { type LookToggleProps, augmentPicker, experimentsScreen, pauseScreen, resultScreen, titleScreen, toggleExperiment, upgradeScreen } from '../ui/screens';
 import { RULE_IDS } from '../sim/types';
 import { getChapter } from '../data/chapters';
 import { GameLoop } from './GameLoop';
@@ -48,6 +50,8 @@ export class App {
   private resultIn = -1;
   /** 타이틀에서 고른 챕터 */
   private chapterId: string;
+  /** 그림 설정 (lookPrefs.ts): 기본 새 그림 · 적 전부 */
+  private look: LookPrefs = loadLook();
 
   constructor(root: HTMLElement) {
     const canvas = root.querySelector<HTMLCanvasElement>('#game');
@@ -57,6 +61,8 @@ export class App {
     this.renderer = new Renderer(canvas);
     // 무기마다 고유 색 (11-28 유저 "실제 게임에서 테스트해 보게"): 얻을 때 한 색, 합치면 메인 색, 낸 것 모두 그 톤
     this.renderer.srcColors = true;
+    // c9 그림체 (12-03 유저: "실제 게임에 저거 적용도 한번 해놔보면은 좋겠어 디자인한거"): 셀 연출 · Blender 무기 · 무대 · 체력 바
+    this.applyLook();
     this.input = new PointerInput(canvas, (x, y) => this.renderer.toLogical(x, y));
     this.overlay = new Overlay(ui);
     this.speedBtn = h('button', { class: 'speed', ariaLabel: '게임 배속', onClick: () => this.cycleSpeed() });
@@ -240,6 +246,10 @@ export class App {
           this.overlay.clear();
           w.quit();
         },
+        look: this.lookProps(() => {
+          this.paused = false;
+          this.pause();
+        }),
       }),
     );
   }
@@ -324,6 +334,7 @@ export class App {
           this.showTitle();
         },
         onExport: () => this.exportHistory(),
+        look: this.lookProps(() => this.showTitle()),
       }),
     );
   }
@@ -402,6 +413,31 @@ export class App {
         onBack: () => this.showTitle(),
       }),
     );
+  }
+
+  /** 그림 설정을 렌더러에 (판 중에 바꿔도 바로 바뀐다: 바닥은 다음 프레임에 다시 굽는다) */
+  private applyLook(): void {
+    const r = this.renderer;
+    const on = this.look.art;
+    r.toon = on;
+    r.hpBars = on;
+    r.theme = on ? c9Theme(this.look.enemies) : null;
+  }
+
+  /** 그림 설정 칩 (타이틀 · 일시정지). refresh = 바꾼 뒤 그 화면을 다시 그린다 */
+  private lookProps(refresh: () => void): LookToggleProps {
+    const change = (f: (p: LookPrefs) => void) => () => {
+      f(this.look);
+      saveLook(this.look);
+      this.applyLook();
+      refresh();
+    };
+    return {
+      art: this.look.art,
+      enemies: this.look.enemies,
+      onToggleArt: change((p) => (p.art = !p.art)),
+      onToggleEnemies: change((p) => (p.enemies = p.enemies === 'full' ? 'mid' : 'full')),
+    };
   }
 
   private applySettings(): void {
