@@ -872,7 +872,8 @@ export class Chaos {
   }
   /** 지금 한 몸에 무기 몇까지: 폭·무기 수·호흡은 둘 (반응 도감 12 를 보면 셋), 표와 그릇은 셋 */
   bodyMaxNow(): number {
-    if (this.w.config.weaponSlots) return this.w.config.heroBody ?? SLOT_BODY;
+    if (this.w.config.heroBody) return this.w.config.heroBody;
+    if (this.w.config.weaponSlots) return SLOT_BODY;
     const r = this.fuseRule;
     if (r === 'now') return OFFER5.bodyMax;
     if (r === 'bowl') return GATE.bowlBody;

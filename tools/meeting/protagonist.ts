@@ -7,7 +7,7 @@
 import { writeFileSync } from 'node:fs';
 import { FIXED_DT } from '../../src/data/balance';
 import { ARMS, MAX_LEVEL } from '../../src/data/chaos';
-import { parseFuse } from '../../src/data/combineV4';
+import { OFFER5, parseFuse } from '../../src/data/combineV4';
 import { FEEL_G } from '../../src/data/feel-g';
 import { Chaos } from '../../src/sim/chaos';
 import { FeelG } from '../../src/sim/feelG';
@@ -57,7 +57,14 @@ if (CATCH) {
     return ok;
   };
 }
-const tag = `hero-${SLOTS}-${PER_BOSS}-b${BODY}-${SPREAD ? 's' : 'n'}${NOCAP ? '-nocap' : ''}${P5 ? '-p5' : ''}${CATCH ? '-catch' + (CATCH_OFF ? CATCH_OFF : '') : ''}`;
+// 칸 없이 합성 자주 (12-05 유저: "무기를 많이 풀고 합성을 새로운 걸 주로 던져 주면"): RULE=now (칸 문 없음) · FCH=합성 카드 확률 · FREST=합성 뒤 쉬는 레벨 업 수
+const RULE = process.env.RULE ?? '';
+const FCH = process.env.FCH;
+const FREST = process.env.FREST;
+const O5 = OFFER5 as { chance: number; rest: number };
+if (FCH) O5.chance = Number(FCH);
+if (FREST) O5.rest = Number(FREST);
+const tag = `hero-${SLOTS}-${PER_BOSS}-b${BODY}-${SPREAD ? 's' : 'n'}${NOCAP ? '-nocap' : ''}${P5 ? '-p5' : ''}${CATCH ? '-catch' + (CATCH_OFF ? CATCH_OFF : '') : ''}${RULE ? '-r' + RULE : ''}${FCH ? '-c' + FCH : ''}${FREST ? '-rs' + FREST : ''}`;
 /** 장면용 가진 것을 뜨는 판 시간 (초, 판이 먼저 끝나면 끝에서) */
 const SNAPAT = Number(process.env.SNAPAT ?? 360);
 const { i: shard, mine } = shardArgs();
@@ -73,6 +80,7 @@ for (const s of mine(Array.from({ length: runs }, (_, k) => k + 1))) {
     ...(SLOTS ? { weaponSlots: SLOTS, slotsPerBoss: PER_BOSS || undefined } : {}),
     ...(BODY ? { heroBody: BODY } : {}),
     ...(SPREAD ? { heroSpread: true } : {}),
+    ...(RULE ? { fuseRule: RULE as never } : {}),
   });
   const bot = new Bot({ seed: s, pressDelay: [0.12, 0.28] });
   const c = w.chaos!;
