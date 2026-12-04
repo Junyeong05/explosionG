@@ -172,6 +172,8 @@ html, body {
 /* 갈래 합성 카드 */
 .card.fuse { --c: #7dff9a; border-color: #7dff9a; box-shadow: 0 0 14px rgba(125, 255, 154, 0.35); }
 .card.fuse .fuse-sub { font-size: 12px; opacity: 0.85; margin: 2px 0 4px; }
+/* 개선 explain: 합성 카드 첫 줄 (몸의 순간 → 안에 든 무기), 판에서 무기를 누를 때와 같은 글 */
+.card.fuse .fuse-how { font-size: 13px; font-weight: 700; line-height: 1.35; color: #e9ecf5; margin: 2px 0 0; }
 .btn.fuse-lab { background: linear-gradient(135deg, #1c3a2a, #2a1f3d); }
 .card[data-rarity='rare'] { --c: var(--rare); }
 .card[data-rarity='epic'] { --c: var(--epic); }

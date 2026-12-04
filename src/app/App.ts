@@ -7,14 +7,17 @@ import { applyRunResult, buyUpgrade, createDailyRunConfig, createRunConfig, isCh
 import { GAME_SPEEDS, SaveManager } from '../meta/save';
 import { LocalStore } from '../meta/storage';
 import { Renderer } from '../render/Renderer';
+import { c9Theme } from '../render/art/c9Theme';
+import { loadLook, saveLook, type LookPrefs } from './lookPrefs';
 import type { Offer, RunConfig } from '../sim/types';
 import { World } from '../sim/World';
 import { Overlay, h } from '../ui/dom';
-import { augmentPicker, experimentsScreen, pauseScreen, resultScreen, titleScreen, toggleExperiment, upgradeScreen } from '../ui/screens';
+import { type LookToggleProps, augmentPicker, experimentsScreen, pauseScreen, resultScreen, titleScreen, toggleExperiment, upgradeScreen } from '../ui/screens';
 import { RULE_IDS } from '../sim/types';
 import { getChapter } from '../data/chapters';
 import { GameLoop } from './GameLoop';
 import { allReacts, fuseName, parseFuse, reactName } from '../data/combineV4';
+import { fuseCardText } from '../data/fix-explain';
 
 /** 판이 끝나고 결과 화면을 띄우기까지 (마지막 폭발 연출을 보여주는 시간) */
 const RESULT_DELAY_SEC = 1.1;
@@ -47,6 +50,8 @@ export class App {
   private resultIn = -1;
   /** 타이틀에서 고른 챕터 */
   private chapterId: string;
+  /** 그림 설정 (lookPrefs.ts): 기본 새 그림 · 적 전부 */
+  private look: LookPrefs = loadLook();
 
   constructor(root: HTMLElement) {
     const canvas = root.querySelector<HTMLCanvasElement>('#game');
@@ -56,6 +61,8 @@ export class App {
     this.renderer = new Renderer(canvas);
     // 무기마다 고유 색 (11-28 유저 "실제 게임에서 테스트해 보게"): 얻을 때 한 색, 합치면 메인 색, 낸 것 모두 그 톤
     this.renderer.srcColors = true;
+    // c9 그림체 (12-03 유저: "실제 게임에 저거 적용도 한번 해놔보면은 좋겠어 디자인한거"): 셀 연출 · Blender 무기 · 무대 · 체력 바
+    this.applyLook();
     this.input = new PointerInput(canvas, (x, y) => this.renderer.toLogical(x, y));
     this.overlay = new Overlay(ui);
     this.speedBtn = h('button', { class: 'speed', ariaLabel: '게임 배속', onClick: () => this.cycleSpeed() });
@@ -107,24 +114,39 @@ export class App {
       this.sfx.consume(events);
       this.haptics.consume(events);
       this.slowmo.consume(events);
+      // 개선 punch: 그림 쪽이 고른 큰 순간에 소리 · 진동 (고치기 전 모습이면 예전 소리만)
+      const heavy = this.renderer.punchTakeHeavy();
+      this.sfx.punch(events, heavy, this.renderer.punchActive);
+      this.haptics.punch(heavy);
     }
     if (w.phase === 'choosing' && w.offer && w.offer !== this.shownOffer) this.showPicker(w, w.offer);
-    if (w.phase === 'ended' && this.resultIn < 0) {
+    // -1 = 아직 안 셈, 0 = 이미 결과를 냄. 끝난 판은 phase 가 'ended' 로 남으니 한 번만 장전한다
+    // (12-03 고침: 예전엔 finishRun 뒤 음수로 남아 1.1초마다 결과 · 부품 · 기록이 다시 쌓였다)
+    if (w.phase === 'ended' && this.resultIn === -1) {
       this.resultIn = RESULT_DELAY_SEC;
       this.hud.hidden = true;
     }
   }
 
   private frame(realDt: number): void {
-    const scale = this.slowmo.update(realDt);
+    // 개선 punch: 화면 멈칫 (히트스톱) 도 슬로모션처럼 루프 시간에만 곱한다
+    // 개선 tension: 목숨 깎임 · 선 바로 앞 아슬 멈칫도 같은 길
+    const scale = this.slowmo.update(realDt) * this.renderer.punchStop(realDt) * this.renderer.tensionStop(realDt);
     // 배속은 슬로모션 위에 곱한다. sim 은 여전히 FIXED_DT 로만 진행 → 결과는 배속과 무관
     const speed = this.saves.data.settings.speed;
     this.loop.timeScale = this.paused ? 0 : scale * speed;
     if (this.resultIn > 0) {
       this.resultIn -= realDt;
-      if (this.resultIn <= 0) this.finishRun();
+      if (this.resultIn <= 0) {
+        this.resultIn = 0;
+        this.finishRun();
+      }
     }
     this.renderer.draw(this.world, this.paused ? 0 : realDt * (this.world ? scale * speed : 1));
+    // 개선 tension: 그림 쪽이 고른 심장 박동 · 아슬 · 쿵 (고치기 전 모습이면 예전 소리만)
+    const tz = this.renderer.tensionTake();
+    this.sfx.tension(tz, this.renderer.tensionActive);
+    this.haptics.tension(tz, this.renderer.tensionActive);
   }
 
   private layout(): void {
@@ -159,6 +181,10 @@ export class App {
         note: (id) => this.cardNote(w, id),
         // 체감 (G): 카드마다 판 화력이 얼마나 오르나 (sim/feelG.ts)
         chip: (id) => (w.config.fxOld ? null : w.chaos?.feelG.chipInfo(id) ?? null),
+        // 개선 explain: 합성 카드 첫 줄 = 판에서 무기를 누를 때와 같은 틀
+        fuseHow: (id) => (w.isOld('explain') ? null : fuseCardText(id)),
+        // 개선 bodycard: 합친 무기는 레벨 업 카드 한 장
+        body: (id) => w.chaos?.bodyCard(id) ?? null,
         newReact: (id) => {
           const p = parseFuse(id);
           return !!p && !this.saves.data.reacts.includes(reactName(p[1]));
@@ -220,6 +246,10 @@ export class App {
           this.overlay.clear();
           w.quit();
         },
+        look: this.lookProps(() => {
+          this.paused = false;
+          this.pause();
+        }),
       }),
     );
   }
@@ -304,6 +334,7 @@ export class App {
           this.showTitle();
         },
         onExport: () => this.exportHistory(),
+        look: this.lookProps(() => this.showTitle()),
       }),
     );
   }
@@ -382,6 +413,31 @@ export class App {
         onBack: () => this.showTitle(),
       }),
     );
+  }
+
+  /** 그림 설정을 렌더러에 (판 중에 바꿔도 바로 바뀐다: 바닥은 다음 프레임에 다시 굽는다) */
+  private applyLook(): void {
+    const r = this.renderer;
+    const on = this.look.art;
+    r.toon = on;
+    r.hpBars = on;
+    r.theme = on ? c9Theme(this.look.enemies) : null;
+  }
+
+  /** 그림 설정 칩 (타이틀 · 일시정지). refresh = 바꾼 뒤 그 화면을 다시 그린다 */
+  private lookProps(refresh: () => void): LookToggleProps {
+    const change = (f: (p: LookPrefs) => void) => () => {
+      f(this.look);
+      saveLook(this.look);
+      this.applyLook();
+      refresh();
+    };
+    return {
+      art: this.look.art,
+      enemies: this.look.enemies,
+      onToggleArt: change((p) => (p.art = !p.art)),
+      onToggleEnemies: change((p) => (p.enemies = p.enemies === 'full' ? 'mid' : 'full')),
+    };
   }
 
   private applySettings(): void {

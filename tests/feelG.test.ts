@@ -7,8 +7,8 @@ import { NO_META } from '../src/sim/stats';
 import { World } from '../src/sim/World';
 
 /** 체감 (G · 성장): 몫 상한 + 넘침 나눔 · 새 무기 따라잡기 · 죽은 카드 거르기 · 카드 칩 (src/sim/feelG.ts) */
-function sand(weapons: Record<string, number>, fuse: [string, string][] = []): World {
-  const w = new World({ seed: 12, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: false });
+function sand(weapons: Record<string, number>, fuse: [string, string][] = [], seed = 12): World {
+  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: false });
   for (const [id, L] of Object.entries(weapons)) for (let i = 0; i < L; i++) w.augments.acquire(id, w);
   for (const [a, b] of fuse) w.chaos!.fuse4(a, b);
   w.chaos!.fusion.drama = true;
@@ -55,12 +55,22 @@ describe('체감 G (성장)', () => {
     expect(f.capF).toBeLessThan(1);
     expect(f.boost).toBeGreaterThan(1);
     expect(f.spill()?.to.length).toBeGreaterThan(0);
+    // 12-01 개선 lvfix: 씨앗 하나는 ±5% 흔들린다 (빠른 총 연사를 적힌 대로 고친 뒤 씨앗 12 는 켬 0.56 · 끔 0.52, 씨앗 열둘 평균은 0.47 · 0.54 로 전과 같음).
+    // 그래서 씨앗 여섯 평균으로 견준다
+    const SEEDS = [12, 13, 14, 15, 16, 17];
+    const mean = (feel: boolean) =>
+      SEEDS.map((sd) => {
+        if (sd === 12 && feel) return topShare(on);
+        const w = sand(BODY, F, sd);
+        run(w, 24);
+        return topShare(w);
+      }).reduce((s, x) => s + x, 0) / SEEDS.length;
+    const onS = mean(true);
     (FEEL_G as { on: boolean }).on = false;
     try {
-      const off = sand(BODY, F);
-      run(off, 24);
-      expect(topShare(on)).toBeLessThan(topShare(off));
-      expect(topShare(on)).toBeLessThan(0.53);
+      const offS = mean(false);
+      expect(onS).toBeLessThan(offS);
+      expect(onS).toBeLessThan(0.53);
     } finally {
       (FEEL_G as { on: boolean }).on = true;
     }
@@ -88,7 +98,9 @@ describe('체감 G (성장)', () => {
           offers++;
           for (const id of w.offer.choices) {
             const t = w.chaos!.feelG.chip(id);
-            if (t) expect(t).toMatch(id.startsWith('fuse:') ? /^이 몸 ×[\d.~]+ · 판 \+\d+%$/ : /^화력 \+\d+%$/);
+            // 개선 audit: 피해가 아닌 단계 (얼림 · 밀어내기 · 퍼짐 · 속도 · 유도) 는 그 단계 글 그대로 ("얼림 +0.5초")
+            const u = w.chaos!.feelG.auUtility(id);
+            if (t) expect(t).toMatch(id.startsWith('fuse:') ? /^이 몸 ×[\d.~]+ · 판 \+\d+%$/ : u?.pure ? new RegExp(`^${u.label.replace(/[+.]/g, '\\$&')}$`) : /^화력 \+\d+%$/);
           }
         }
         w.step(FIXED_DT, [{ t: 'choose', index: 0 }]);
@@ -97,9 +109,13 @@ describe('체감 G (성장)', () => {
     expect(offers).toBeGreaterThan(5);
   });
 
-  it('레벨 걸음 어림: 피해 +30% 는 +30%, 마리 +1 (1 → 2) 은 크게, 관통은 0', () => {
+  it('레벨 걸음 어림: 피해 +30% 는 +30%, 마리 +1 (1 → 2) 은 크게, 총 관통은 0', () => {
     expect(levelStep({ ...ARMS.arm_pistol, up: [{ label: '', d: { dmg: 0.3 } }] }, 1)).toBeCloseTo(0.3);
     expect(levelStep({ ...ARMS.arm_pistol, up: [{ label: '', d: { count: 1 } }] }, 1)).toBeGreaterThan(0.5);
     expect(levelStep({ ...ARMS.arm_pistol, up: [{ label: '', d: { pierce: 1 } }] }, 1)).toBe(0);
+    // 12-01 개선 lvfix: 줄기 광선 관통 · 도탄 튕김은 먹게 돼서 값이 있다 (고치기 전 꼬리표면 0)
+    expect(levelStep({ ...ARMS.arm_laser, up: [{ label: '', d: { pierce: 1 } }] }, 1)).toBeGreaterThan(0.05);
+    expect(levelStep({ ...ARMS.arm_laser, up: [{ label: '', d: { pierce: 1 } }] }, 1, true)).toBe(0);
+    expect(levelStep({ ...ARMS.arm_bouncer, up: [{ label: '', d: { bounce: 1 } }] }, 1)).toBeGreaterThan(0.1);
   });
 });

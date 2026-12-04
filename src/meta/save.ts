@@ -23,7 +23,7 @@ export interface SaveData {
     dailyBest: Record<string, number>;
   };
   /** speed = 게임 배속 (GAME_SPEEDS 중 하나), rules = 켜 둔 실험 규칙 */
-  settings: { sound: boolean; haptics: boolean; speed: number; rules: Record<RuleId, boolean>; /** 합성 문 샘플 (도파민 모드) */ fuseRule: FuseRule };
+  settings: { sound: boolean; haptics: boolean; speed: number; rules: Record<RuleId, boolean>; /** 합성 문 샘플 (도파민 모드) */ fuseRule: FuseRule; /** 개선 hero: 기본 합성 규칙을 '지금 규칙' 으로 한 번 바꿨나 */ fuseRuleV?: number };
   /** 최근 판 기록 (플레이테스트 지표 추출용). 오래된 것부터 버림 */
   history: RunSummary[];
   /** 반응 도감: 합성으로 본 반응 이름 (도파민 모드, combineV4.ts allReacts) */
@@ -36,7 +36,7 @@ export function defaultSave(): SaveData {
     parts: 0,
     upgrades: {},
     records: { runs: 0, bestWave: 0, bestChain: 0, chapterClears: {}, dailyBest: {} },
-    settings: { sound: true, haptics: true, speed: 1, rules: Object.fromEntries(RULE_IDS.map((id) => [id, false])) as Record<RuleId, boolean>, fuseRule: 'width' },
+    settings: { sound: true, haptics: true, speed: 1, rules: Object.fromEntries(RULE_IDS.map((id) => [id, false])) as Record<RuleId, boolean>, fuseRule: 'now', fuseRuleV: 1 },
     history: [],
     reacts: [],
   };
@@ -50,6 +50,11 @@ function migrateSettings(base: SaveData['settings'], raw: unknown): SaveData['se
   const s = { ...base, ...r };
   if (!GAME_SPEEDS.includes(s.speed)) s.speed = 1;
   if (!FUSE_RULE_IDS.includes(s.fuseRule)) s.fuseRule = base.fuseRule;
+  // 개선 hero (12-05): 옛 기본 '칸' 세이브를 한 번 '지금 규칙' 으로 (data/fix-hero.ts)
+  if (r.fuseRuleV !== 1) {
+    s.fuseRule = 'now';
+    s.fuseRuleV = 1;
+  }
   const rules = { ...base.rules };
   for (const id of RULE_IDS) rules[id] = r.rules?.[id] === true;
   s.rules = rules;

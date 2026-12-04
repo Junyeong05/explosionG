@@ -3,6 +3,8 @@ import { BALANCE, FIXED_DT } from '../src/data/balance';
 import { OFFER5, allReacts, fuseCard, fuseId, parseFuse, reactName } from '../src/data/combineV4';
 import { migrate } from '../src/meta/save';
 import { GRADE_MUL } from '../src/data/fuseRules';
+import { tempoHp } from '../src/data/fix-tempo';
+import { HERO } from '../src/data/fix-hero';
 import { NO_META } from '../src/sim/stats';
 import { World } from '../src/sim/World';
 
@@ -63,7 +65,8 @@ describe('게임 안 합성 (도파민 모드)', () => {
     const eb = b.spawnEnemy('normal', 100, 100, 1)!;
     const plain = C.enemyHpMul + C.enemyHpPerWave * 19;
     const late = plain + C.enemyHpLatePerWave * (20 - C.enemyHpLateFrom);
-    expect(eb.maxHp / ea.maxHp).toBeCloseTo(late / plain, 2);
+    // 개선 tempo: 웨이브가 도는 판 (합성 시험판) 은 체력 × tempoHp (미리보기 sandbox 판 a 는 그대로)
+    expect(eb.maxHp / ea.maxHp).toBeCloseTo((late / plain) * tempoHp(20), 2);
   });
 
   it('합성 카드 후보 (11-14): 새 짝 먼저 · 한 몸 무기 셋까지 · 사슬과 몸째는 없음 · 몸에 이미 있는 갈래는 또 안 넣음', () => {
@@ -85,8 +88,8 @@ describe('게임 안 합성 (도파민 모드)', () => {
     }
   });
 
-  it('합성을 고른 뒤 레벨 업 두 번은 합성 카드를 쉰다 (보통 판)', () => {
-    const w = new World({ seed: 4, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: false, sandbox: true });
+  it('합성을 고른 뒤 레벨 업 두 번은 합성 카드를 쉰다 (보통 판, 고치기 전 hero)', () => {
+    const w = new World({ seed: 4, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: false, sandbox: true, olds: ['hero'] });
     const c = w.chaos!;
     for (const id of ['arm_cannon', 'arm_dog', 'arm_tr_mines', 'arm_laser']) for (let i = 0; i < 3; i++) w.augments.acquire(id, w);
     expect(c.applyFuse(fuseId('arm_cannon', 'arm_dog'))).toBe(true);
@@ -94,6 +97,22 @@ describe('게임 안 합성 (도파민 모드)', () => {
     let seen = false;
     for (let i = 0; i < 40 && !seen; i++) seen = c.roll('level').some((id) => id.startsWith('fuse:'));
     expect(seen).toBe(true);
+  });
+
+  it('개선 hero: 한 몸에 무기 둘 · 쉼 없음 · 새 합친 몸은 다른 합친 몸 레벨까지 따라잡음', () => {
+    const w = new World({ seed: 4, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: false, sandbox: true });
+    const c = w.chaos!;
+    expect(c.bodyMaxNow()).toBe(HERO.body);
+    for (const id of ['arm_cannon', 'arm_dog']) for (let i = 0; i < 4; i++) w.augments.acquire(id, w);
+    for (const id of ['arm_tr_mines', 'arm_laser']) for (let i = 0; i < 2; i++) w.augments.acquire(id, w);
+    expect(c.applyFuse(fuseId('arm_cannon', 'arm_dog'))).toBe(true);
+    expect(c.fuseRest).toBe(HERO.rest);
+    // 둘인 몸에는 더 못 붙는다
+    expect(c.fuseCandidates().some(([a]) => c.rootOf(a) === c.rootOf('arm_cannon'))).toBe(false);
+    const [a, b] = c.fusion.order5('arm_tr_mines', 'arm_laser');
+    expect(c.applyFuse(fuseId(a, b))).toBe(true);
+    expect(c.lv('arm_tr_mines')).toBe(4);
+    expect(c.lv('arm_laser')).toBe(4);
   });
 
   it('판 끝: 무기별 피해 (합친 무기는 한 몸) · 이번 판 반응, 피해 숫자에 낸 무기', () => {

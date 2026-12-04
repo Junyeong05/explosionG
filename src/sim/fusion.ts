@@ -6,6 +6,9 @@ import { V3, keepOf, rulesV3 } from '../data/combineV3';
 import { CEIL } from '../data/combineCeil';
 import { CAT4, ST_COLOR, V4, V4D, V5, fuseName, reactName, rulesV4, traitOf, type St } from '../data/combineV4';
 import { FEEL_F } from '../data/feel-f';
+import { RULEFIX } from '../data/fix-rulefix';
+import { FUSEVIS } from '../data/fix-fusevis';
+import { FLOOR } from '../data/fix-floor';
 
 /** 짝 이름 (갈래 A>B → 이름) */
 const NAME = new Map(rulesV2().map((r) => [r.key, r.name] as const));
@@ -162,6 +165,8 @@ export class Fusion {
   /** v4 상태 반응으로 b 를 a 안에 (처음엔 한 번 쓸 만큼 차 있다) */
   fuse4(a: string, b: string): boolean {
     this.mode = 4;
+    // 개선 rulefix: 버프 주문은 늘 재료 쪽
+    [a, b] = this.order5(a, b);
     const ok = this.fuse(a, b);
     if (ok) this.energy4.set(`${a}>${b}`, 1);
     return ok;
@@ -736,7 +741,10 @@ export class Fusion {
         c.curDepth = x.depth;
         this.curKey = x.key;
         const n0 = c.actors.length;
+        // 개선 tcap: 미뤄 둔 일 하나 = 공격 한 번
+        c.w.atkScope = c.w.newAttack();
         x.fn();
+        c.w.atkScope = 0;
         if (c.actors.length > n0 && x.key) this.bump(x.key);
         c.curSrc = s[0];
         c.curDepth = s[1];
@@ -793,7 +801,7 @@ export class Fusion {
         if (o === fl.e || fl.hit.has(o.id)) continue;
         fl.hit.add(o.id);
         c.hit(o, fl.dmg, {}, c.w.newChain(1));
-        c.push(o, fl.e.x, fl.e.y, 60);
+        this.push5(o, fl.e.x, fl.e.y, 60);
       }
     }
     this.flung = this.flung.filter((fl) => !fl.e.dead && fl.until >= t);
@@ -1326,6 +1334,8 @@ export class Fusion {
     const resOn = this.resonating(src);
     for (const b of kids) {
       const key = `${src}>${b}`;
+      // 개선 rulefix: 재료 주문 (spell 성질) 은 제 쿨다운 × spellGap 에 한 번 (몸마다)
+      if (this.spellWait5(b)) continue;
       const E = this.energy4.get(key) ?? 0;
       let n: number;
       if (E >= 1) {
@@ -1333,6 +1343,7 @@ export class Fusion {
         this.energy4.set(key, E - n);
       } else if (resOn && this.every(`res:${key}`, V5.resGap)) n = 1;
       else continue;
+      this.spellCast5(b);
       const B = ARMS[b];
       const sSrc = c.curSrc;
       const sDepth = c.curDepth;
@@ -1376,6 +1387,8 @@ export class Fusion {
 
   /** 놓는 B 가 따를 자리: A 의 고리·줄 (없으면 노리는 적 발밑) */
   private spots4(sh: Shape4 | undefined, n: number): Pt[] {
+    // 개선 floor: 줄 모양 몸 (광선 · 방벽) 은 줄 위 적 자리를 따라
+    if (sh?.kind === 'line' && !this.c.w.isOld('floor')) return this.flLine(sh);
     // 놓는 B 가 따르는 모양은 고리(음파)만: 줄(돌격·광선)을 따라 놓으면 얇게 흩어져 약했다 (11-13 측정)
     if (!sh || sh.kind !== 'ring') return [];
     const k = clamp(2 + n, 3, 9);
@@ -1395,6 +1408,8 @@ export class Fusion {
   /** B 를 n 번 쏜 만큼 (노리는 상태의 적에게 ×react) */
   private fire4(A: WeaponSpec, B: WeaponSpec, x: number, y: number, e: Enemy | null, n: number, sh?: Shape4): void {
     const c = this.c;
+    // 개선 fusevis: 몸이 닿은 적 (극적 반응도 그 자리에서)
+    this.fvE = e;
     const P = CAT4[B.cat as keyof typeof CAT4];
     const Bp = this.p(B);
     // B 를 n 번 쏜 만큼: 원래 한 번에 몇 발이면 그만큼 흩어서 (한 적에 몰지 않는다)
@@ -1462,6 +1477,11 @@ export class Fusion {
         }
         break;
       case 'turret':
+        // 개선 fusevis: 닿은 자리에 위에서 바로 떨어진다 (전: 닿은 자리에서 다른 적으로 쏘아 올림)
+        if (this.fv()) {
+          this.shellFv(B, x, y, e, ts, cnt, per * unit, re);
+          break;
+        }
         for (let i = 0; i < cnt; i++) {
           const q = tg(i);
           if (!q) break;
@@ -1495,6 +1515,7 @@ export class Fusion {
       case 'magic': {
         const q = t0;
         const es = q ? this.near(q.x, q.y, 70, 6) : [];
+        this.spellOwn5(B);
         this.spellOn(B, es, (Bp.ttl ?? Bp.freeze ?? 2) * 0.6 * Math.min(n, 3), this.root(A.id));
         for (const r of es) c.hit(r, this.dmg(B, unit * shots * re(q)), {}, c.w.newChain(1));
         if (q) this.mark(q.x, q.y, 70, '#c77dff', 0.4);
@@ -1502,6 +1523,16 @@ export class Fusion {
       }
       case 'trap': {
         const sp = this.spots4(sh, n);
+        // 개선 fusevis: 닿은 자리에서 던져져 꽂힌다 (자리는 그대로)
+        if (this.fv()) {
+          if (sp.length) for (const s of sp) this.trap(B, s.x, s.y, 10, (shots * unit) / sp.length, x, y);
+          else
+            for (let i = 0; i < cnt; i++) {
+              const q = tg(i);
+              this.trap(B, (q?.x ?? x) + c.w.rng.range(-6, 6), (q?.y ?? y) + 6, 10, per * unit * re(q), x, y);
+            }
+          break;
+        }
         if (sp.length) for (const s of sp) this.trap(B, s.x, s.y, 10, (shots * unit) / sp.length);
         else
           for (let i = 0; i < cnt; i++) {
@@ -1523,6 +1554,13 @@ export class Fusion {
         // 가장 많이 늘어선 줄 (세로: 내려오는 줄, 가로: 한 줄) 을 꿰뚫는다
         const q = t0 ?? e;
         if (!q) break;
+        // 개선 floor: 화면 쓸기 재료는 반응도 제 쓸기 (닿은 자리 아래에서 화면 폭으로)
+        if (!c.w.isOld('floor') && c.flSweepFrom(B, q.y, unit * shots * re(q))) break;
+        // 개선 fusevis: 닿은 자리에서 달려 나간다 (전: 노린 적 아래 · 화면 끝에서 들어옴)
+        if (this.fv()) {
+          this.dashFv(B, x, y, e, unit * shots * re(q));
+          break;
+        }
         const live = c.w.enemies.filter((r) => !r.dead && r.y > 0 && r.y < c.LINE);
         const w8 = (r: Enemy) => (this.has4(r, 'hold') ? 2 : 1);
         const col = live.filter((r) => Math.abs(r.x - q.x) < 22).reduce((s2, r) => s2 + w8(r), 0);
@@ -1541,7 +1579,7 @@ export class Fusion {
       case 'sound': {
         const q = t0;
         const kn = (Bp.knock ?? 40) * Math.min(1.6, 0.7 + 0.15 * n);
-        this.shock(q?.x ?? x, q?.y ?? y, 50 + 8 * Math.min(n, 5), kn, 0.4, this.dmg(B, unit * shots * re(q)), this.col(B));
+        this.wave5(B, this.shock(q?.x ?? x, q?.y ?? y, this.waveR5(B, 50 + 8 * Math.min(n, 5), RULEFIX.waveR), kn, 0.4, this.dmg(B, unit * shots * re(q)), this.col(B)));
         break;
       }
       case 'spinner': {
@@ -1559,6 +1597,16 @@ export class Fusion {
       }
       case 'field': {
         const sp = this.spots4(sh, n);
+        // 개선 rulefix: 재료로 깐 장판도 제 장판 크기 · 지속 · 피해 (얼리는 장판도 제 피해를 낸다)
+        if (!c.w.isOld('rulefix')) {
+          if (sp.length) for (const s of sp) this.zone5(B, s.x, s.y, RULEFIX.spotR, RULEFIX.zoneT, ((shots * unit) / sp.length) * 2, 3);
+          else
+            for (let i = 0; i < cnt; i++) {
+              const q = tg(i);
+              this.zone5(B, q?.x ?? x, q?.y ?? y, RULEFIX.zoneR, RULEFIX.zoneT, per * unit * re(q), 2.5 + 0.5 * per);
+            }
+          break;
+        }
         if (sp.length) for (const s of sp) this.zoneAt(B, s.x, s.y, 28, 3, ((shots * unit) / sp.length) * 2);
         else
           for (let i = 0; i < cnt; i++) {
@@ -1569,6 +1617,11 @@ export class Fusion {
         break;
       }
       case 'ray':
+        // 개선 fusevis: 닿은 적에서 이웃으로 이어지는 사슬 (전: 닿은 빈 자리에 박힌 줄기)
+        if (this.fv()) {
+          this.rayFv(B, e, ts, cnt, per, unit, re);
+          break;
+        }
         for (let i = 0; i < Math.min(cnt, 3); i++) {
           const q = tg(i);
           if (!q || this.countMini(B.id, 'tether') >= 6) break;
@@ -1582,10 +1635,17 @@ export class Fusion {
       case 'swarm': {
         const sp = this.spots4(sh, n);
         if (sp.length) for (const s of sp.slice(0, 5)) this.cloud(B, s.x, s.y, 24, 2.5, (shots * unit) / Math.min(5, sp.length), null);
+        // 개선 fusevis: 닿은 자리에서 일어나 노린 무리로 날아간다 (전: 무리 위에 바로)
+        else if (this.fv()) this.cloud(B, x, y, 30, 2 + 0.5 * Math.min(n, 4) + FUSEVIS.swarmFly, unit * shots * re(t0), t0);
         else this.cloud(B, t0?.x ?? x, t0?.y ?? y, 30, 2 + 0.5 * Math.min(n, 4), unit * shots * re(t0), t0);
         break;
       }
       case 'spirit':
+        // 개선 fusevis: 닿은 적에서 혼탄이 터져 노린 적에게 (전: 그 자리에 혼불이 떠서 쏨)
+        if (this.fv()) {
+          this.soulFv(B, x, y, e, ts, cnt, unit * shots * re(t0), FUSEVIS.soul);
+          break;
+        }
         if (this.countMini(B.id, 'drone') < 3) this.orb(B, t0?.x ?? x, t0?.y ?? y, 4 + Math.min(n, 4), unit * shots * re(t0));
         break;
     }
@@ -1618,7 +1678,7 @@ export class Fusion {
         if (!q.dead) c.chainZap(q, Math.max(3, Bp.chain ?? 3), this.dmg(B, m * 0.4));
         break;
       case 'knock':
-        for (const o of near) if (o !== q) c.push(o, q.x, q.y, (Bp.knock ?? 40) * 1.2);
+        for (const o of near) if (o !== q) this.push5(o, q.x, q.y, (Bp.knock ?? 40) * 1.2);
         this.ring(q.x, q.y, 60, '#ffd36b', 0.4);
         break;
       case 'pierce': {
@@ -1747,6 +1807,11 @@ export class Fusion {
       case 'gun': {
         const es = seekers(220, 8);
         for (const o of es.length ? es : [q]) this.shootAt(B, x, y, o, pow / Math.max(1, es.length) * 1.5);
+        // 개선 fusevis: 총구 대신 닿은 적에서 산탄이 사방으로 터진다 (세기는 총구가 쏘던 만큼)
+        if (this.fv()) {
+          this.burstFv(A, B, x, y, this.fvE, m);
+          break;
+        }
         const post = c.add('post', q.x + (q.x < c.w.field.width / 2 ? 34 : -34), Math.min(c.LINE - 20, q.y + 40), { ttl: 1.6, r: 190, p: Bp, emoji: B.emoji });
         if (post) post.m = c.dmgMul(B) * m * 0.5;
         break;
@@ -1785,6 +1850,7 @@ export class Fusion {
         break;
       }
       case 'magic': {
+        this.spellOwn5(B);
         const cast = (cx: number, cy: number) => {
           const es = this.near(cx, cy, 100, 10);
           this.spellOn(B, es, (Bp.ttl ?? Bp.freeze ?? 2) * 0.8, this.root(A.id));
@@ -1800,7 +1866,9 @@ export class Fusion {
       }
       case 'trap': {
         const es = seekers(120, 5, 'hold');
-        for (const o of es.length ? es : [q]) this.trap(B, o.x + c.w.rng.range(-4, 4), o.y + 4, 8, pow / Math.max(1, es.length) * 1.4);
+        // 개선 fusevis: 닿은 자리에서 던져져 꽂힌다
+        const fx = this.fv() ? x : undefined;
+        for (const o of es.length ? es : [q]) this.trap(B, o.x + c.w.rng.range(-4, 4), o.y + 4, 8, pow / Math.max(1, es.length) * 1.4, fx, fx === undefined ? undefined : y);
         break;
       }
       case 'air': {
@@ -1827,18 +1895,27 @@ export class Fusion {
         }
         for (let i = 0; i + 1 < col.length; i++) this.tether(col[i].x, col[i].y, col[i + 1].x, col[i + 1].y, 1.2, '#ffe08a', 0, col[i], col[i + 1], 2);
         const sp = (Bp.speed ?? 230) * 1.7;
+        // 개선 fusevis: 몸이 닿은 적(올가미 줄에 있으면, 없으면 줄 맨 아래 적)에서 달려 나간다 (전: 맨 아래 적 30 아래 빈 자리에서)
+        if (this.fv()) {
+          const e0 = this.fvE;
+          this.later(0.3, () => this.lassoDashFv(B, col, e0, q.x, sp, pow));
+          break;
+        }
         const y0 = Math.min(c.LINE - 8, (col[0]?.y ?? q.y) + 30);
         const qx = q.x;
         this.later(0.3, () => this.dash(B, qx, y0, -Math.PI / 2, (y0 + 60) / sp, pow, undefined, 1.7));
         break;
       }
       case 'sound': {
-        const es = this.near(q.x, q.y, 80, 10);
-        // 그 적 자리에서 사방으로 (위로만 날리면 공명 때 0.3초마다 터져 적이 못 다가왔다: 11-13 v5 잠금 검사)
+        // 개선 rulefix: 반경은 음파 제 파동 크기에 비례 (전 80 고정)
+        const rr = this.waveR5(B, 80, RULEFIX.flingR);
+        const es = this.near(q.x, q.y, rr, c.w.isOld('rulefix') ? 10 : RULEFIX.flingMax);
+        // 그 적 자리에서 사방으로 (위로만 날리면 공명 때 0.3초마다 터져 적이 못 다가왔다: 11-13 v5 잠금 검사). 개선 rulefix: 사방이되 선 쪽으로는 안 민다 (fling → push5)
         for (const o of es) if (!o.def.boss) this.fling(o, q.x, q.y, 260, this.dmg(B, m * 0.3), 0.5);
         for (const o of es) c.hit(o, this.dmg(B, pow * 0.25), {}, c.w.newChain(1));
-        this.ring(q.x, q.y, 80, this.col(B), 0.5);
-        this.ring(q.x, q.y, 120, this.col(B), 0.7);
+        this.wave5(B, es);
+        this.ring(q.x, q.y, rr, this.col(B), 0.5);
+        this.ring(q.x, q.y, rr * 1.5, this.col(B), 0.7);
         c.w.emit({ type: 'shake', power: 0.3 });
         break;
       }
@@ -1851,12 +1928,20 @@ export class Fusion {
       }
       case 'field': {
         const es = seekers(120, 5, 'hold');
+        // 개선 rulefix: 번지는 장판도 제 장판에 비례
+        if (!c.w.isOld('rulefix')) {
+          this.zone5(B, q.x, q.y, RULEFIX.dramaR, RULEFIX.dramaT, pow * 0.5, 4);
+          for (const o of es) if (o !== q) this.zone5(B, o.x, o.y, RULEFIX.spreadR, RULEFIX.dramaT, pow * 0.25, 3.5);
+          break;
+        }
         this.zoneAt(B, q.x, q.y, 60, 4, pow * 0.5);
         for (const o of es) if (o !== q) this.zoneAt(B, o.x, o.y, 36, 3.5, pow * 0.25);
         break;
       }
       case 'ray': {
-        const main = this.tether(x, y, q.x, q.y, 1.8, B.p.color ?? '#ff3cc8', this.dmg(B, pow * 1.2), null, q, 3);
+        // 개선 fusevis: 큰 줄기도 닿은 적에서 (그 적을 따라간다, 전: 닿은 빈 자리에 박힘)
+        const e0 = this.fv() ? (this.fvE && !this.fvE.dead ? this.fvE : q) : null;
+        const main = e0 ? this.tether(e0.x, e0.y, q.x, q.y, 1.8, B.p.color ?? '#ff3cc8', this.dmg(B, pow * 1.2), e0, q, 3) : this.tether(x, y, q.x, q.y, 1.8, B.p.color ?? '#ff3cc8', this.dmg(B, pow * 1.2), null, q, 3);
         if (main) main.tag |= TAG_RAMP;
         const es = this.near(q.x, q.y, 140, 30).filter((o) => o !== q && (this.has4(o, 'hold') || this.has4(o, 'mark'))).slice(0, 5);
         for (const o of es) {
@@ -1877,11 +1962,22 @@ export class Fusion {
           if (spots.length >= 3) break;
           if (spots.every((s2) => Math.hypot(s2.x - o.x, s2.y - o.y) > 60)) spots.push(o);
         }
-        for (const o of spots.length ? spots : [q]) this.cloud(B, o.x, o.y, 34, 3, pow / 5, o);
+        // 개선 fusevis: 떼는 몸이 닿은 자리에서 일어나 몰린 곳으로 퍼진다 (전: 몰린 곳 위에 바로). 날아가는 동안만큼 오래
+        if (this.fv()) for (const o of spots.length ? spots : [q]) this.cloud(B, x, y, 34, 3 + FUSEVIS.swarmFly, pow / 5, o);
+        else for (const o of spots.length ? spots : [q]) this.cloud(B, o.x, o.y, 34, 3, pow / 5, o);
         break;
       }
       case 'spirit': {
         const es = this.near(q.x, q.y, 160, 30).filter((o) => this.has4(o, 'weak')).slice(0, 6);
+        // 개선 fusevis: 혼탄은 닿은 적에서 나가고, 혼불 대신 혼탄이 한 번 더 터진다
+        if (this.fv()) {
+          for (const o of es.length ? es : [q]) {
+            c.hit(o, this.dmg(B, pow * 0.5), {}, c.w.newChain(1));
+            this.tether(x, y, o.x, o.y, 0.25, '#b388ff', 0, null, o, 2);
+          }
+          this.soulFv(B, x, y, this.fvE, es.length ? es : [q], 2, m, FUSEVIS.soulDrama);
+          break;
+        }
         for (const o of es.length ? es : [q]) {
           c.hit(o, this.dmg(B, pow * 0.5), {}, c.w.newChain(1));
           this.tether(q.x, q.y - 30, o.x, o.y, 0.25, '#b388ff', 0, null, o, 2);
@@ -1928,6 +2024,8 @@ export class Fusion {
   /** v4 매 스텝: B 에너지가 제 쿨다운만큼 찬다 (×gain, 상한 있음) */
   private tick4(dt: number): void {
     const c = this.c;
+    // 개선 floor: 드문 몸 안 재료가 제 쿨다운보다 오래 쉬지 않게
+    this.flIdle4();
     for (const [a, kids] of this.kids) {
       for (const b of kids) {
         const key = `${a}>${b}`;
@@ -1952,7 +2050,7 @@ export class Fusion {
           continue;
         }
         // 넘침: A 가 오래 쉬어 가득 찼으면 B 는 제 자리에서 한 번 (힘을 버리지 않는다. 방어선 가까이를 지킨다)
-        if (E >= cap && this.every(`ov4:${key}`, cd / gain)) {
+        if (E >= cap && !this.spellWait5(b) && this.every(`ov4:${key}`, cd / gain)) {
           // 합친 무기 자리에서 (안에 든 무기의 자리는 보이지 않는다)
           const m = c.mountOf(this.root(b)) ?? c.mountOf(b);
           if (!m) continue;
@@ -1962,6 +2060,7 @@ export class Fusion {
           // 방어선 가까이는 제 빠르기로, 멀리 있는 적에게는 절반만 (나머지는 A 의 순간을 위해: 함정이 밟힐 일이 있게)
           if (t.y < c.LINE - V2.guardRange && !this.every(`ov4far:${key}`, (2 * cd) / gain)) continue;
           this.energy4.set(key, E - 1);
+          this.spellCast5(b);
           {
             const st = this.stat4.get(`${a}>${b}`) ?? { fires: 0, matched: 0, drama: 0 };
             st.over = (st.over ?? 0) + 1;
@@ -2145,6 +2244,8 @@ export class Fusion {
     switch (kind) {
       case 'clone':
         c.cloned.set(rootId, Math.max(c.cloned.get(rootId) ?? 0, t + dur));
+        // 개선 rulefix: 제 분신처럼 그 무기가 바로 한 번 더 (쿨다운 0). 전: 다음 쿨다운부터라 쿨 긴 몸(화산 16초)엔 분신이 닿지 않았다
+        if (!c.w.isOld('rulefix') && (c.cooldowns.get(rootId) ?? 0) > 0) c.cooldowns.set(rootId, 0);
         return;
       case 'haste':
         c.hasteUntil = Math.max(c.hasteUntil, t + dur);
@@ -2228,7 +2329,7 @@ export class Fusion {
     for (const e of es) {
       if (dmg > 0) c.hit(e, dmg, {}, chain);
       if (e.dead || e.def.boss) continue;
-      if (knock) c.push(e, x, y, knock);
+      if (knock) this.push5(e, x, y, knock);
       if (stun) {
         e.held = Math.max(e.held, stun);
         e.pack = null;
@@ -2408,7 +2509,7 @@ export class Fusion {
     const t = this.now();
     if ((this.flungAt.get(e.id) ?? -9) + 2.5 > t) return;
     this.flungAt.set(e.id, t);
-    this.c.push(e, fromX, fromY, force);
+    this.push5(e, fromX, fromY, force);
     this.flung.push({ e, until: this.now() + sec, dmg, hit: new Set([e.id]) });
   }
   share(es: Enemy[], sec: number): void {
@@ -2511,6 +2612,351 @@ export class Fusion {
     if (st === 'hold') m.hold = Math.max(m.hold, t + sec);
     else if (st === 'mark') m.mark = Math.max(m.mark, t + sec);
     else if (st === 'weak') m.weak = Math.max(m.weak, t + sec);
+  }
+
+  // ─── 개선 rulefix ───
+  // 합성 규칙 넷 (src/data/fix-rulefix.ts, docs/design/balance-sweep.md 찾은 것 2~5). 모든 무기에 같다 (갈래 · 무기 성질로)
+
+  /**
+   * 합성이 미는 것: 방어선 쪽으로는 밀지 않는다. 미는 기준점을 적보다 아래(upBias)에 두어, 위 적은 위로 · 아래 적은 옆으로 (전: 그 자리에서 사방으로,
+   * 아래 적이 선 쪽으로). 위로 더 기울이면 (upBias 15) 제어가 세져 잠금 막기 시험(적이 다가오는 빠르기 25%)을 못 넘는다
+   */
+  push5(e: Enemy, x: number, y: number, force: number): void {
+    if (this.c.w.isOld('rulefix')) this.c.push(e, x, y, force);
+    else this.c.push(e, x, Math.max(y, e.y) + RULEFIX.upBias, force);
+  }
+
+  /** 음파 재료 반응의 반경: 음파 제 파동(사거리) × k, 예전 반경(r0)보다 작아지지 않게 (전: r0) */
+  waveR5(B: WeaponSpec, r0: number, k: number): number {
+    if (this.c.w.isOld('rulefix') || B.cat !== 'sound') return r0;
+    return Math.max(r0, this.c.rangeOf(B) * k);
+  }
+
+  /** 음파 재료가 맞힌 적에 음파 제 파동의 성질 (얼림 · 불): 따로 둘 때 얼려 두던 틈(언 적 피해 ×2.5)을 합쳐도 잃지 않게 (전: 없음) */
+  wave5(B: WeaponSpec, es: Enemy[]): void {
+    if (B.cat !== 'sound' || this.c.w.isOld('rulefix')) return;
+    const p = this.p(B);
+    if (!p.freeze && !p.ignite) return;
+    for (const e of es) {
+      if (e.dead) continue;
+      if (p.freeze && !e.def.boss) {
+        e.frozen = Math.max(e.frozen, p.freeze);
+        e.pack = null;
+      }
+      if (p.ignite) e.burn = Math.max(e.burn, 3);
+    }
+  }
+
+  /**
+   * 재료 장판: B 제 장판을 (x, y) 에 반경 × rMul · 지속 × tMul · 피해 × mul 로 (얼림 · 끌어모으기 · 거품 · 장판 모두 제 동작).
+   * 보통 장판의 지속은 minT 보다 짧지 않게 (전 규칙의 하한)
+   */
+  zone5(B: WeaponSpec, x: number, y: number, rMul: number, tMul: number, mul: number, minT = 0): void {
+    const c = this.c;
+    // 개선 floor: 재료로 깐 장판은 조금 더 넓게 · 오래 (피해가 아닌 장판은 피해를 더)
+    [rMul, tMul, mul] = this.flZone5(B, rMul, tMul, mul);
+    const p = this.p(B);
+    const D = c.D * c.dmgMul(B) * mul;
+    const r = (p.radius ?? 50) * rMul * c.areaMul;
+    let ttl: number;
+    switch (B.kind) {
+      case 'frostArea': {
+        ttl = (p.freeze ?? 2) * tMul;
+        const chain = c.w.newChain(1);
+        for (const e of this.near(x, y, r)) {
+          if (!e.def.boss) {
+            e.frozen = Math.max(e.frozen, ttl);
+            e.pack = null;
+          }
+          c.hit(e, (p.dmg ?? 0.5) * D, {}, chain);
+        }
+        this.ring(x, y, r, '#9fe8ff', 0.5);
+        break;
+      }
+      case 'pullAt':
+        ttl = (p.ttl ?? 1.2) * tMul;
+        c.add('vortex', x, y, { ttl, r, p, dmg: (p.dmg ?? 2) * D });
+        break;
+      case 'bubble': {
+        ttl = (p.ttl ?? 2) * tMul * c.durMul;
+        const a = c.add('bubble', x, y, { ttl, r, p, dmg: (p.dmg ?? 3) * D, grabbed: true });
+        if (a) for (const e of this.near(x, y, r)) if (!e.def.boss) a.grabbed!.push(e);
+        break;
+      }
+      default:
+        ttl = Math.max(minT, (p.ttl ?? 3) * tMul * c.durMul);
+        c.w.addZone({ x, y, radius: r, dps: (p.dps ?? 1) * D, ttl, chainId: c.w.newChain(1), source: 'exp' });
+        this.ring(x, y, r, p.color ?? '#ff8a3c', 0.35);
+    }
+    if (c.curSrc) this.credit.push({ x, y, r, src: c.curSrc, depth: c.curDepth, until: this.now() + ttl, actor: null });
+    // 이 장판도 그 장판이다 (겹친 합성)
+    if (B.cat === 'field' && c.curSrc === B.id && this.kids.has(B.id)) this.zone(B.id, x, y, r, Math.max(3, ttl));
+  }
+
+  /** 재료 주문이 마지막으로 나간 때 (재료 무기 id → sim 시각). 재료는 한 몸에만 들어 있으니 몸마다다 */
+  private spellAt5 = new Map<string, number>();
+  /**
+   * 주문 재료 (무기 성질 spell 이 있는 무기: 변이 · 되돌리기 · 매혹 · 시간 정지 · 분신 · 가속)가 아직 쉬는 중인가: 제 쿨다운 × spellGap 안에 이미 나갔다
+   * (전: 쉬지 않음. 처치마다 에너지가 차고 공명 땐 0.3초마다, 게다가 대상 수(count)가 쏜 수로 곱해져 피해가 ×count).
+   * 주문 갈래라도 spell 이 아닌 무기 (공중 부양 · 블랙홀 · 얼음 폭풍 …) 는 다른 갈래처럼 그대로 (튀지 않았다: 재료 점수 1.9 ~ 6.2)
+   */
+  spellWait5(b: string): boolean {
+    if (!ARMS[b]?.p.spell || this.c.w.isOld('rulefix')) return false;
+    const t = this.spellAt5.get(b);
+    return t !== undefined && this.now() - t < this.c.cooldownOf(b) * RULEFIX.spellGap;
+  }
+  spellCast5(b: string): void {
+    if (ARMS[b]?.p.spell) this.spellAt5.set(b, this.now());
+  }
+  /**
+   * 재료 주문이 나갈 때 (이제 제 쿨다운 절반에 한 번) 제 주문도 그대로 한 번: 변이 · 매혹 · 되돌리기 · 시간 정지는 제 대상(앞줄 n)에 제 수만큼.
+   * 반응(몸 둘레 무리에 주문 + 피해)은 그대로 더해진다. 전: 반응만 (되돌리기는 무리에서 둘만) → 쿨을 지키면 앞줄을 못 막아 따로보다 더 놓쳤다
+   */
+  private spellOwn5(B: WeaponSpec): void {
+    const c = this.c;
+    if (c.w.isOld('rulefix') || B.kind !== 'spell' || this.buff5(B.id)) return;
+    const sMul = c.curMul;
+    const sRange = c.curRange;
+    c.curMul = c.dmgMul(B);
+    c.curRange = c.rangeOf(B);
+    try {
+      c.fire(B);
+    } finally {
+      c.curMul = sMul;
+      c.curRange = sRange;
+    }
+  }
+
+  /** 버프 주문 (적에게 피해가 없는 주문: WeaponParams.spell 이 분신 · 가속 …) */
+  buff5(id: string): boolean {
+    const s = ARMS[id]?.p.spell;
+    return !!s && RULEFIX.buffSpells.includes(s);
+  }
+
+  /**
+   * 합칠 순서: 버프 주문은 늘 재료 쪽 (짝의 무기가 몸). 둘 다 버프 주문이거나, 버프 주문이 이미 무엇을 품었으면 그대로.
+   * 전 ('rulefix') 이면 그대로
+   */
+  order5(a: string, b: string): [string, string] {
+    const c = this.c;
+    if (c.w.isOld('rulefix')) return [a, b];
+    // 버프 주문이 이미 짝 안에 들었으면 그 짝이 대신 (몸에 더함 · 1+2 · 2+2 순서로 불러도 버프 주문은 몸이 안 된다)
+    if (this.buff5(a) && !this.kids.has(a) && c.parent.has(a)) a = c.parent.get(a)!;
+    if (this.buff5(b) && !this.kids.has(b) && c.parent.has(b)) b = this.root(b);
+    if (!this.buff5(a) || this.buff5(b) || this.kids.has(a) || c.parent.has(a)) return [a, b];
+    return [b, a];
+  }
+
+  // ─── 개선 fusevis ───
+  // 합성 반응이 "몸이 실어 나른 것" 으로 보이게 (src/data/fix-fusevis.ts): 몸(A)이 닿은 그 자리(적)에서 재료(B)가 터진다.
+  // 새로 서서 따로 쏘는 것 (총구 · 혼불 · 빈 자리에 박힌 줄기 · 포대가 된 자리 · 화면 끝에서 들어오는 돌격) 은 없다. 갈래마다 하나, 모든 짝에 같다
+
+  /** fire4 를 부른 몸이 닿은 적 (drama4 가 쓴다) */
+  private fvE: Enemy | null = null;
+
+  /** 지금 모습인가 (전: 꼬리표 'fusevis') */
+  fv(): boolean {
+    return !this.c.w.isOld('fusevis');
+  }
+
+  /**
+   * 총 재료 극적 (집중 난사): 닿은 적에서 B 의 탄이 사방으로 튄다 (둘레 적에게 한 발씩, 선에 가까운 적부터; 적이 모자라면 남은 발은 뒤로 부채꼴).
+   * 발 수 = B 발 수 × 점사 (+ 빠른 총은 더), 부채꼴 = B 퍼짐, 관통 · 폭발 · 유도는 B 탄 그대로. 세기 = 전 총구(post)가 1.6초 동안 B 쿨다운 절반마다 쏘던 만큼
+   */
+  private burstFv(A: WeaponSpec, B: WeaponSpec, x: number, y: number, e: Enemy | null, m: number): void {
+    const c = this.c;
+    const p = this.p(B);
+    const cd = Math.max(0.02, c.cooldownOf(B.id));
+    const per = Math.max(1, (p.count ?? 1) * (p.burst ?? 1));
+    const volleys = 1 + Math.floor(FUSEVIS.postSec / Math.max(FUSEVIS.postGapMin, cd * FUSEVIS.postGap));
+    const k = clamp(Math.round(per + FUSEVIS.gunPlus + FUSEVIS.gunFast / cd), FUSEVIS.gunMin, FUSEVIS.gunMax);
+    const each = (volleys * per * m * FUSEVIS.postMul * FUSEVIS.gunPost) / (k * V2.verbMul);
+    const mt = this.mount(A.id);
+    const base = Math.hypot(x - mt.x, y - mt.y) > 4 ? Math.atan2(y - mt.y, x - mt.x) : -Math.PI / 2;
+    const half = Math.min(FUSEVIS.gunConeMax, FUSEVIS.gunCone0 + (p.spread ?? 0) * FUSEVIS.gunConeK);
+    const range = p.range ?? 240;
+    const touched = e && !e.dead ? e : null;
+    // 사방으로: 둘레 적에게 한 발씩, 선에 가까운 적부터 (전 총구가 앞 적을 쏘던 것처럼 선을 지킨다). 적이 모자라면 남은 발은 뒤로 부채꼴
+    const pool = this.near(x, y, range, 24, touched).sort((p1, p2) => p2.y - p1.y);
+    const slot = k > 1 ? (2 * half) / (k - 1) : half;
+    for (let i = 0; i < k; i++) {
+      const q = pool[i] ?? null;
+      const g = q ? angTo(x, y, q) : base + (k === 1 ? 0 : -half + slot * i);
+      const b = this.bulletAt(B, x, y, g + c.w.rng.range(-0.04, 0.04), each, range);
+      if (b && touched) b.hits?.add(touched.id);
+    }
+    this.ring(x, y, 16, B.p.color ?? this.col(B), 0.3);
+  }
+
+  /** 포격 재료: 닿은 자리에 B 포탄이 위에서 바로 떨어진다 (짧은 예고 고리). 둘째부터는 노린 적 위로 */
+  private shellFv(B: WeaponSpec, x: number, y: number, e: Enemy | null, ts: Enemy[], cnt: number, mul: number, re: (q: Enemy | null) => number): void {
+    const c = this.c;
+    const T = B.cat === 'turret' ? B : ARMS.arm_cannon;
+    const r = Math.max(16, (this.p(T).boom ?? 40) * c.areaMul);
+    const touched = e && !e.dead ? e : null;
+    const others = ts.filter((q) => q !== touched);
+    for (let i = 0; i < cnt; i++) {
+      const q = i === 0 ? touched : (others[(i - 1) % Math.max(1, others.length)] ?? touched);
+      const sx = i === 0 || !q ? (touched?.x ?? x) : q.x;
+      const sy = i === 0 || !q ? (touched?.y ?? y) : q.y;
+      const a = this.shell(B, sx + FUSEVIS.shellDx, sy - FUSEVIS.shellH, sx, sy, mul * re(q));
+      if (a) this.mark(sx, sy, r, this.col(B), a.ttl);
+    }
+  }
+
+  /** 광선 재료: 닿은 적에서 B 색 줄기가 이웃으로 이어진다 (적 → 적 사슬, 끝이 적을 따라간다) */
+  private rayFv(B: WeaponSpec, e: Enemy | null, ts: Enemy[], cnt: number, per: number, unit: number, re: (q: Enemy | null) => number): void {
+    let from: Enemy | null = e && !e.dead ? e : null;
+    for (let i = 0; i < Math.min(cnt, FUSEVIS.rayLinks); i++) {
+      const q = ts[i % Math.max(1, ts.length)] ?? null;
+      if (!q || this.countMini(B.id, 'tether') >= 6) break;
+      const s = from ?? q;
+      const tt = this.tether(s.x, s.y, q.x, q.y, 1 + 0.4 * per, B.p.color ?? '#ff3cc8', this.dmg(B, per * unit * re(q) * 2), s, q, 2);
+      if (tt) tt.tag |= TAG_RAMP;
+      from = q;
+    }
+  }
+
+  /** 돌격 재료: 닿은 자리에서 달려 나간다. 세로 줄이 많으면 위로, 가로 줄이 많으면 양옆으로 둘 (한 줄을 나눠 지난다) */
+  private dashFv(B: WeaponSpec, x: number, y: number, e: Enemy | null, mul: number): void {
+    const c = this.c;
+    const ox = e && !e.dead ? e.x : x;
+    const oy = e && !e.dead ? e.y : y;
+    const live = c.w.enemies.filter((r) => !r.dead && r.y > 0 && r.y < c.LINE);
+    const w8 = (r: Enemy) => (this.has4(r, 'hold') ? 2 : 1);
+    const col = live.filter((r) => Math.abs(r.x - ox) < 22 && r.y < oy + 22).reduce((s2, r) => s2 + w8(r), 0);
+    const row = live.filter((r) => Math.abs(r.y - oy) < 22).reduce((s2, r) => s2 + w8(r), 0);
+    const sp = (this.p(B.cat === 'charge' ? B : ARMS.arm_c_bikers).speed ?? 230) * 1.6;
+    const W = c.w.field.width;
+    if (col >= row) {
+      const y0 = Math.min(c.LINE - 8, oy + 12);
+      this.dash(B, ox, y0, -Math.PI / 2, (y0 + 60) / sp, mul, undefined, 1.6);
+    } else {
+      this.dash(B, ox, oy, Math.PI, (ox + 60) / sp, mul, undefined, 1.6);
+      this.dash(B, ox, oy, 0, (W - ox + 60) / sp, mul, undefined, 1.6);
+    }
+  }
+
+  /**
+   * 돌격 극적 (올가미 돌파): 몸이 닿은 적이 올가미 줄에 있으면 거기서 위로, 그 아래 적이 있으면 아래로도 하나 (줄을 나눠 지난다).
+   * 없으면 줄 맨 아래 적에서 위로. qx 는 줄 가운데 (올가미가 끌어모은 x)
+   */
+  private lassoDashFv(B: WeaponSpec, col: Enemy[], e: Enemy | null, qx: number, sp: number, pow: number): void {
+    const c = this.c;
+    const live = col.filter((o) => !o.dead);
+    const low = live[0] ?? null;
+    // 줄이 다 죽었으면 몸이 닿았던 자리에서 (그것도 없으면 안 달린다: 빈 줄)
+    const o = e && !e.dead && live.includes(e) ? e : (low ?? e);
+    if (!o) return;
+    const x0 = live.length ? o.x : qx;
+    const y0 = Math.min(c.LINE - 8, o.y + 10);
+    this.dash(B, x0, y0, -Math.PI / 2, (y0 + 60) / sp, pow, undefined, 1.7);
+    if (low && o !== low) {
+      const y1 = Math.min(c.LINE - 8, low.y + 20);
+      this.dash(B, x0, y0, Math.PI / 2, Math.max(0.1, (y1 - y0) / sp), pow, undefined, 1.7);
+    }
+  }
+
+  /** 정령 재료: 닿은 적에서 혼탄이 터져 노린 적에게 꽂힌다 (전: 그 자리에 혼불이 떠서 쏨). k = 세기 배율 (혼불이 떠서 쏘던 만큼) */
+  private soulFv(B: WeaponSpec, x: number, y: number, e: Enemy | null, ts: Enemy[], cnt: number, mul: number, k: number): void {
+    const S = B.cat === 'spirit' ? B : ARMS.arm_sl_fairy;
+    const p = this.p(S);
+    const n = Math.min(FUSEVIS.soulMax, cnt + FUSEVIS.soulPlus);
+    const each = (mul * k) / n;
+    const touched = e && !e.dead ? e : null;
+    // 노린 적 먼저, 모자라면 둘레의 다른 적을 선에 가까운 적부터 (한 적에 몰리지 않게, 전 혼불이 앞 적을 쏘던 것처럼)
+    const tgt: Enemy[] = [...new Set(ts.filter((q) => !q.dead && q !== touched))];
+    for (const q of this.near(x, y, p.range ?? 240, 12, touched).sort((p1, p2) => p2.y - p1.y)) if (tgt.length < n && !tgt.includes(q)) tgt.push(q);
+    if (!tgt.length && touched) tgt.push(touched);
+    for (let i = 0; i < n; i++) {
+      const q = tgt[i % Math.max(1, tgt.length)] ?? null;
+      const g = q && Math.hypot(q.x - x, q.y - y) > 2 ? angTo(x, y, q) : -Math.PI / 2 + (i - (n - 1) / 2) * 0.5;
+      const b = this.bulletAt(S, x, y, g + this.c.w.rng.range(-0.08, 0.08), each, p.range ?? 240);
+      if (!b) continue;
+      if (q) b.target = q;
+      if (touched && q !== touched) b.hits?.add(touched.id);
+    }
+    this.ring(x, y, 14, p.color ?? '#b388ff', 0.3);
+  }
+
+  // ─── 개선 floor ───
+  // 합성의 바닥 (src/data/fix-floor.ts 7~11). 블랙홀 구슬이 터질 때 반응은 chaos 의 flOrbFuse, 쓸기 반응은 chaos 의 flSweepFrom. 꼬리표 'floor' 면 전 모습
+
+  /** 재료가 몸에서 마지막으로 나간 때 ("몸>재료" → sim 시각) · 그때 본 나간 수 (stat4.fires) */
+  private readonly flLast = new Map<string, number>();
+  private readonly flSeen = new Map<string, number>();
+
+  /**
+   * 드문 몸 안 쿨 긴 재료 (쿨 FLOOR.idleCd 초+): 몸이 제 쿨다운 × FLOOR.idleK 넘게 실어 나르지 못했으면 제 무기 그대로 한 번, 합친 무기 자리에서
+   * (따로 둘 때의 박자 · 모습. 에너지는 쓰지 않는다: 반응 · v5 몸 빨리 돌리기는 그대로 더해진다).
+   * 전: 몸이 칠 때까지 기다려 쿨 20초 지진 안의 홍수는 18초 판에 한 번 (따로는 두 번), 그것도 반응 (짧은 돌진) 이라 화면 쓸기를 잃어 놓침 7 → 25
+   */
+  private flIdle4(): void {
+    const c = this.c;
+    if (c.w.isOld('floor')) return;
+    const t = this.now();
+    for (const [a, kids] of this.kids) {
+      for (const b of kids) {
+        const key = `${a}>${b}`;
+        const fires = this.stat4.get(key)?.fires ?? 0;
+        if (this.flSeen.get(key) !== fires || !this.flLast.has(key)) {
+          this.flSeen.set(key, fires);
+          this.flLast.set(key, t);
+          continue;
+        }
+        const cd = c.cooldownOf(b);
+        if (cd < FLOOR.idleCd || t - this.flLast.get(key)! < cd * FLOOR.idleK || this.spellWait5(b)) continue;
+        if (!c.flFireAs(b, this.root(a))) {
+          this.flLast.set(key, t - cd * FLOOR.idleK + 0.3);
+          continue;
+        }
+        this.flLast.set(key, t);
+        this.spellCast5(b);
+      }
+    }
+  }
+
+  /** 재료 장판 (zone5): 반경 × FLOOR.zoneR, 피해 장판은 지속 × zoneT, 얼림 · 끌어모으기 · 거품은 피해 × zoneDmg (얼린 · 붙잡은 시간은 그대로) */
+  private flZone5(B: WeaponSpec, rMul: number, tMul: number, mul: number): [number, number, number] {
+    if (B.cat !== 'field' || this.c.w.isOld('floor')) return [rMul, tMul, mul];
+    const dps = B.kind !== 'frostArea' && B.kind !== 'pullAt' && B.kind !== 'bubble';
+    return [rMul * FLOOR.zoneR, dps ? tMul * FLOOR.zoneT : tMul, dps ? mul : mul * FLOOR.zoneDmg];
+  }
+
+  /**
+   * 줄 모양 몸이 놓는 재료 자리: 줄 (끝 너머 40px 까지) 에서 FLOOR.lineW 안 적 자리를 줄을 따라, 서로 lineGap 넘게 (최대 lineMax 곳).
+   * 두 곳이 안 되면 [] (전처럼 노린 적 자리에). 전: 줄 모양은 안 따랐다 (빈 줄에 얇게 흩으면 약해서, 11-13 측정) → 적이 선 자리만 따라 놓는다
+   */
+  private flLine(sh: Extract<Shape4, { kind: 'line' }>): Pt[] {
+    const dx = sh.x2 - sh.x1;
+    const dy = sh.y2 - sh.y1;
+    const L = Math.hypot(dx, dy);
+    if (L < 1) return [];
+    const ca = dx / L;
+    const sa = dy / L;
+    const on: { e: Enemy; d: number }[] = [];
+    for (const e of this.c.w.enemies) {
+      if (e.dead || !this.c.visible(e)) continue;
+      const ex = e.x - sh.x1;
+      const ey = e.y - sh.y1;
+      const d = ex * ca + ey * sa;
+      if (d < 0 || d > L + 40) continue;
+      if (Math.abs(ey * ca - ex * sa) > FLOOR.lineW + e.radius) continue;
+      on.push({ e, d });
+    }
+    on.sort((p, q) => p.d - q.d);
+    const out: Pt[] = [];
+    let last = -1e9;
+    for (const o of on) {
+      if (o.d - last < FLOOR.lineGap) continue;
+      // 줄 위로 (적 자리를 줄에 붙여서): 놓인 것이 줄을 따라 보이게
+      const px = sh.x1 + ca * o.d;
+      const py = sh.y1 + sa * o.d;
+      out.push({ x: (px + o.e.x) / 2, y: (py + o.e.y) / 2 });
+      last = o.d;
+      if (out.length >= FLOOR.lineMax) break;
+    }
+    return out.length >= 2 ? out.filter((q) => q.y < this.c.LINE - 4) : [];
   }
 }
 

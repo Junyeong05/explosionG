@@ -1,4 +1,7 @@
 import { WALL, WALL_UP } from '../data/wall';
+import { TEMPO, tempoBeat, tempoCap, tempoHp, tempoRate, tempoSize, tempoWalk } from '../data/fix-tempo';
+import { TENSION } from '../data/fix-tension';
+import { tcapMul } from '../data/fix-tcap';
 import { BALANCE, enemyHp, packInterval, packSize, runReward, xpToNext } from '../data/balance';
 import type { BossId } from '../data/bosses';
 import { getChapter, type ChapterDef } from '../data/chapters';
@@ -334,6 +337,8 @@ export class World implements SimApi {
     this.taps++;
     this.emit({ type: 'tap', x, y, free, power });
     const chainId = this.newChain(shot.depth);
+    // 개선 audit: 도파민 모드의 탭 폭발은 폭탄 탭 (전: 무기 이름이 없어 판 끝 표 · 몫 상한 · 카드 어림이 못 봤다)
+    if (this.chaos?.hasBomb && !this.chaos.auOld) this.chainSrc.set(chainId, 'arm_bomb');
     const tag = shot.tag;
     if (tag.color !== undefined || tag.knock !== undefined) this.chains.get(chainId)!.tag = { color: tag.color, knock: tag.knock };
     this.spawnExplosion({
@@ -596,6 +601,8 @@ export class World implements SimApi {
       }
     }
 
+    // 개선 tempo: 초당 마리 수 흐름 · 큰 파도 · 몰아침과 숨 돌림 (data/fix-tempo.ts)
+    if (this.tempoOn) return this.tempoSpawn(dt);
     this.spawnTimer += dt;
     const C = BALANCE.chaos;
     const chaosPack = Math.max(C.packIntervalMin, C.packIntervalMul - C.packIntervalPerWave * (this.wave - 1));
@@ -690,6 +697,8 @@ export class World implements SimApi {
       p.x += p.dx * p.speed * dt + wind * dt;
       p.y += p.dy * p.speed * dt;
     }
+    // 개선 tempo: 새로 나온 무리는 화면 위쪽까지 쑥 들어온다
+    if (this.tempoOn) this.tempoEntry(dt);
     const pile = !!this.rules.pile;
     const damp = Math.exp(-BALANCE.experiment.knockback.damping * dt);
     const ccResist = !!this.chaos && this.chaos.fusion.mode === 4 && this.chaos.fusion.active;
@@ -941,6 +950,12 @@ export class World implements SimApi {
     });
     if (ex.tag?.row) this.emit({ type: 'rowBlast', y: ex.y, half: ex.radius });
     const hits = ex.tag?.row ? this.exp.collectRow(ex, this.hitBuf) : this.collectEnemiesNear(ex.x, ex.y, ex.radius, this.hitBuf);
+    // 개선 tcap: 폭발 하나 = 공격 한 번, 가운데에서 가까운 적부터 센다
+    const scope0 = this.atkScope;
+    if (this.chaos) {
+      this.atkScope = this.newAttack();
+      if (hits.length > 4 && !this.isOld('tcap')) hits.sort((a, b) => dist2(ex.x, ex.y, a.x, a.y) - dist2(ex.x, ex.y, b.x, b.y));
+    }
     const edge = ex.edgeMul;
     for (const e of hits) {
       let dmg = ex.damage;
@@ -951,6 +966,7 @@ export class World implements SimApi {
       }
       this.hitEnemy(e, dmg, ex.source, ex.chainId, ex.crit, ex.depth, ex);
     }
+    this.atkScope = scope0;
     this.exp.onDetonate(ex);
     this.augments.onExplosion(this, ex);
     if (chain) chain.refs--;
@@ -965,7 +981,11 @@ export class World implements SimApi {
       if (z.tick <= 0) {
         z.tick += ZONE_TICK_SEC;
         const hits = this.collectEnemiesNear(z.x, z.y, z.radius, this.hitBuf);
+        // 개선 tcap: 장판 한 틱 = 공격 한 번
+        const scope0 = this.atkScope;
+        if (this.chaos) this.atkScope = this.newAttack();
         for (const e of hits) this.hitEnemy(e, z.dps * ZONE_TICK_SEC, z.source, z.chainId, false, z.depth);
+        this.atkScope = scope0;
       }
       if (z.ttl > 0) this.zones[write++] = z;
       else {
@@ -989,7 +1009,7 @@ export class World implements SimApi {
         const near = this.collectEnemiesNear(m.x, m.y, own ? BALANCE.experiment.mines.trigger : MINE_TRIGGER_RADIUS, this.hitBuf);
         if (near.length > 0) {
           this.spawnExplosion({
-            x: m.x, y: m.y, radius: m.radius, damage: m.damage, chainId: this.newChain(m.depth), source: own ? 'tap' : 'mine',
+            x: m.x, y: m.y, radius: m.radius, damage: m.damage, chainId: this.newChainBy(this.chaos?.auMineSrc(m), m.depth), source: own ? 'tap' : 'mine',
             edgeMul: own ? this.stats.tapEdgeMul : 1,
           });
           if (own) this.emit({ type: 'mineBlast', x: m.x, y: m.y, radius: m.radius });
@@ -1056,6 +1076,11 @@ export class World implements SimApi {
     if (e.charm > 0) return;
     if (e.infest > 0) dmg *= BALANCE.chaos.infestDamageMul;
     if (e.poly > 0) dmg *= BALANCE.chaos.polyDamageMul;
+    // 개선 tcap: 한 방에 맞는 적 수 상한 (data/fix-tcap.ts). 넘친 적은 덜 맞는다
+    if (this.chaos && !this.isOld('tcap')) {
+      const src = this.chainSrc.get(chainId);
+      dmg *= tcapMul(this.atkIndex(e, src), this.chaos.tcapFull(src));
+    }
     // 체감 (G): 몫 상한 50% — 넘친 몸은 깎고 같은 양을 따로 무기에 (sim/feelG.ts)
     if (this.chaos) dmg = this.chaos.feelG.hit(this.chainSrc.get(chainId) ?? '', dmg, e.hp);
     const hpBefore = e.hp;
@@ -1174,6 +1199,7 @@ export class World implements SimApi {
     this.exp.onKill(e, depth, exploded);
     this.chaos?.onKill(e);
     this.gainXp(e.def.xp);
+    this.tensionKill(e);
 
     if (e.def.boss) {
       this.emit({ type: 'bossKill', x: e.x, y: e.y, final: e.isFinalBoss });
@@ -1188,6 +1214,8 @@ export class World implements SimApi {
   }
 
   private gainXp(amount: number): void {
+    // 개선 tempo: 적이 많아진 만큼 한 마리 경험치를 줄여 레벨 업 빠르기를 예전 근처로 (처음 몇 웨이브는 그대로: 약한 시작이 버티게)
+    if (this.tempoOn && this.wave >= TEMPO.xpFrom) amount *= TEMPO.xpMul;
     this.xp += amount * (this.chaos?.xpMul() ?? 1);
     let need = xpToNext(this.level);
     while (this.xp >= need) {
@@ -1296,6 +1324,8 @@ export class World implements SimApi {
       atWall: false,
       wallT: 0,
     };
+    // 개선 tempo: 걷기 빠르기 · 웨이브별 체력
+    if (this.tempoOn) this.tempoTune(e);
     this.enemies.push(e);
     this.grid.insert(e);
     this.exp.onSpawn(e);
@@ -1333,6 +1363,51 @@ export class World implements SimApi {
   }
 
   // ─── 벽 (RunConfig.wall, data/wall.ts) ───────────────────
+
+  // ─── 개선 tcap ───
+  // 한 방에 맞는 적 수 상한 (data/fix-tcap.ts). 한 번의 공격을 atkScope 로 표시한다 (Chaos 가 물체 · 쏘기 · 탭마다, World 가 폭발 · 장판 틱마다)
+
+  /** 지금 치고 있는 공격 (0 = 정해지지 않음: 같은 스텝 · 같은 무기끼리 한 번으로. 음수 = 여러 스텝에 걸친 공격, endAttack 으로 닫음) */
+  atkScope = 0;
+  private atkSeq = 0;
+  private atkAt = -1;
+  private readonly atkHit = new Map<number | string, Map<number, number>>();
+  private readonly atkLong = new Map<number, Map<number, number>>();
+  newAttack(): number {
+    return ++this.atkSeq;
+  }
+  /** 여러 스텝에 걸친 공격 (지나가는 물체) 이 끝남 */
+  endAttack(scope: number): void {
+    this.atkLong.delete(scope);
+  }
+  /** 이 공격에서 이 적이 몇 번째인가 (같은 적은 처음 순번 그대로) */
+  atkIndex(e: Enemy, src: string | undefined): number {
+    if (this.atkAt !== this.time) {
+      this.atkHit.clear();
+      this.atkAt = this.time;
+    }
+    let m: Map<number, number> | undefined;
+    if (this.atkScope < 0) {
+      m = this.atkLong.get(this.atkScope);
+      if (!m) {
+        // 다른 길로 사라진 물체가 닫지 못한 공격이 쌓이지 않게
+        if (this.atkLong.size > 400) this.atkLong.delete(this.atkLong.keys().next().value!);
+        this.atkLong.set(this.atkScope, (m = new Map()));
+      }
+    } else {
+      const key = this.atkScope || `s:${src ?? ''}`;
+      m = this.atkHit.get(key);
+      if (!m) this.atkHit.set(key, (m = new Map()));
+    }
+    let k = m.get(e.id);
+    if (k === undefined) m.set(e.id, (k = m.size + 1));
+    return k;
+  }
+
+  /** 개선 꼬리표의 고치기 전 모습인가 (RunConfig.olds, docs/design/devlog.md) */
+  isOld(tag: string): boolean {
+    return !!this.config.olds?.includes(tag);
+  }
 
   /** 벽이 켜졌나 (가운데 지키기 · 쌓이는 바닥 규칙에선 끔) */
   get wallOn(): boolean {
@@ -1488,5 +1563,197 @@ export class World implements SimApi {
   srcOfChain(chainId: number): string | undefined {
     return this.chainSrc.get(chainId);
   }
-}
 
+  // ─── 개선 audit ───
+  // 손 무기 · 불 · 매혹 피해에도 무기 이름 (data/fix-audit.ts). src 를 아는 곳 (Chaos 의 지뢰 · 불 · 매혹 기록) 이 부른다
+
+  /** 무기 이름을 붙인 새 연쇄 (src 가 없으면 newChain 과 같다: 지금 쏘는 무기 curSrc 가 있으면 그 이름) */
+  newChainBy(src: string | undefined, maxDepth?: number): number {
+    const id = this.newChain(maxDepth);
+    if (src) this.chainSrc.set(id, src);
+    return id;
+  }
+
+  // ─── 개선 tempo ───
+  // 판이 루즈하지 않게 (data/fix-tempo.ts): 화면 위쪽에서 바로 보이게 나옴 · 더 빨리 걸음 · 작은 무리가 자주 · 웨이브마다 큰 파도 → 몰아침 → 숨 돌림.
+  // 도파민 모드 판만 (미리보기 sandbox · 다른 실험 규칙은 그대로). 고치기 전 모습은 isOld('tempo')
+
+  private tempoCredit = 0;
+  private tempoNext = 0;
+  private tempoWave = 1;
+  private tempoRest = 0;
+  private tempoLife = Number.NaN;
+  private tempoSurge = true;
+
+  /** 개선 tempo 가 켜진 판인가 */
+  get tempoOn(): boolean {
+    return !!this.chaos && !this.config.sandbox && !this.rules.core && !this.rules.pile && !this.isOld('tempo');
+  }
+
+  /** 무리에 섞일 적 (챕터 명단에서 이 웨이브까지 나온 것) */
+  private tempoPool() {
+    return this.chapter.roster.filter((x) => x.fromWave <= this.wave);
+  }
+
+  /** updateWaves 의 무리 내기 대신: 흐름을 쌓아 두었다가 무리 크기만큼 모이면 낸다 */
+  private tempoSpawn(dt: number): void {
+    const T = TEMPO;
+    const rng = this.spawnRng;
+    // 목숨이 깎이면 잠깐 숨 돌림 (벽은 붙은 적이 계속 치므로 뺌)
+    if (!this.wallOn && this.life < this.tempoLife) this.tempoRest = T.leakRest;
+    this.tempoLife = this.life;
+    if (this.tempoNext <= 0) {
+      this.tempoNext = Math.max(1, tempoSize(this.wave) + rng.int(3) - 1);
+      // 첫 무리는 판 시작 바로
+      if (this.time <= dt * 2) this.tempoCredit = this.tempoNext;
+    }
+    // 웨이브가 바뀌면 큰 파도 + 몰아침
+    if (this.wave !== this.tempoWave) {
+      this.tempoWave = this.wave;
+      this.tempoSurge = true;
+      if (this.wave >= T.bigFrom) this.tempoBig();
+    }
+    // 몰아침은 surgeSec 가 지나거나 선 가까이 (pushY) 밀리면 끝 → 숨 돌림
+    const front = this.tempoFront();
+    if (this.tempoSurge && (this.waveTimer >= T.surgeSec || front >= T.pushY)) this.tempoSurge = false;
+    if (this.tempoRest > 0) {
+      this.tempoRest -= dt;
+      return;
+    }
+    const size = this.tempoNext;
+    this.tempoCredit = Math.min(this.tempoCredit + tempoRate(this.wave) * tempoBeat(this.tempoSurge, this.enemies.length, this.wave, front) * dt, size * 2);
+    if (this.tempoCredit < size) return;
+    if (this.enemies.length + size > Math.min(tempoCap(this.wave) * (this.tempoSurge ? T.surgeCap : 1), BALANCE.limits.maxEnemies - 1)) return;
+    this.tempoCredit -= size;
+    this.tempoNext = 0;
+    this.tempoPack(size);
+  }
+
+  /** 가장 아래 적 y (벽에 붙은 적 · 보스는 빼고, 없으면 −999) */
+  private tempoFront(): number {
+    let f = -999;
+    for (const e of this.enemies) if (!e.dead && !e.atWall && !e.def.boss && e.y > f) f = e.y;
+    return f;
+  }
+
+  /** 무리 하나: 화면 위 끝 바로 위 (아래 끝이 y 0 근처) 에 둥글게. 들어오는 건 tempoEntry */
+  private tempoPack(size: number): void {
+    const W = BALANCE.wave;
+    const rng = this.spawnRng;
+    const pool = this.tempoPool();
+    const spread = W.packSpread * Math.max(1, Math.sqrt(size / W.packSpreadRefSize));
+    const cx = rng.range(spread + 12, this.field.width - spread - 12);
+    const cy = -spread;
+    const pack: Pack = { id: this.nextId++, x: cx, y: cy, speed: Number.POSITIVE_INFINITY, members: 0, dx: 0, dy: 1 };
+    const placed: { x: number; y: number; r: number }[] = [];
+    for (let i = 0; i < size; i++) {
+      const entry = rng.weighted(pool, (r) => r.weight ?? getEnemyDef(r.kind).spawnWeight);
+      if (!entry) break;
+      const def = getEnemyDef(entry.kind);
+      const p = this.packSpot(cx, cy, spread, def, placed);
+      placed.push(p);
+      const e = this.spawnEnemy(def.id, p.x, p.y);
+      // 몰아침 무리는 더 빨리 내려온다
+      if (e && this.tempoSurge && !def.boss) e.speed *= TEMPO.surgeWalk;
+      this.tempoJoin(pack, e, def);
+    }
+    if (pack.members > 0) this.packs.push(pack);
+  }
+
+  /** 큰 파도: 화면 가로를 채우는 줄 무리 (웨이브가 바뀔 때) */
+  private tempoBig(): void {
+    const T = TEMPO;
+    const rng = this.spawnRng;
+    const pool = this.tempoPool();
+    const n = Math.min(T.bigCountMax, Math.round(tempoRate(this.wave) * T.bigCountSec));
+    if (n <= 0 || this.enemies.length + n >= BALANCE.limits.maxEnemies) return;
+    const FW = this.field.width;
+    const cols = Math.min(n, 9);
+    const rows = Math.ceil(n / cols);
+    const gapX = (FW - 48) / Math.max(1, cols - 1);
+    const gapY = 30;
+    const cx = FW / 2;
+    const cy = -(rows - 1) * gapY * 0.5 - 14;
+    const pack: Pack = { id: this.nextId++, x: cx, y: cy, speed: Number.POSITIVE_INFINITY, members: 0, dx: 0, dy: 1 };
+    for (let i = 0; i < n; i++) {
+      const entry = rng.weighted(pool, (r) => r.weight ?? getEnemyDef(r.kind).spawnWeight);
+      if (!entry) break;
+      const def = getEnemyDef(entry.kind);
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      // 줄마다 반 칸 엇갈림 + 조금 흔들림
+      const x = 24 + c * gapX + (r % 2 ? gapX * 0.5 : 0) + rng.range(-4, 4);
+      const y = cy - (rows - 1) * gapY * 0.5 + r * gapY + rng.range(-3, 3);
+      this.tempoJoin(pack, this.spawnEnemy(def.id, Math.min(FW - 14, x), y), def);
+    }
+    if (pack.members > 0) this.packs.push(pack);
+  }
+
+  private tempoJoin(pack: Pack, e: Enemy | null, def: EnemyDef): void {
+    if (!e || def.loner) return;
+    e.pack = pack;
+    e.packOx = e.x - pack.x;
+    e.packOy = e.y - pack.y;
+    pack.speed = Math.min(pack.speed, e.speed);
+    pack.members++;
+  }
+
+  /** 무리 가운데가 entry.y 에 닿을 때까지 · 혼자 다니는 갓 나온 적이 화면 밖이면 entry.speed 로 */
+  private tempoEntry(dt: number): void {
+    const E = TEMPO.entry;
+    // 개선 floor: 첫 웨이브는 가진 무기 사거리 안까지 (chaos.flEntry)
+    const to = this.chaos?.flEntry(E.y) ?? E.y;
+    for (const p of this.packs) {
+      if (p.y >= to) continue;
+      const extra = Math.max(0, E.speed - p.speed) * dt;
+      p.y = Math.min(to, p.y + extra);
+    }
+    for (const e of this.enemies) {
+      if (e.dead || e.pack || e.y >= 0 || this.time - e.bornAt > 2 || e.charm > 0 || e.ky !== 0 || e.held > 0 || e.frozen > 0) continue;
+      e.y = Math.min(0, e.y + Math.max(0, E.speed - e.speed) * dt);
+    }
+  }
+
+  /** 새 적: 걷기 빠르기 · 웨이브별 체력 (보스는 체력 그대로) */
+  private tempoTune(e: Enemy): void {
+    if (e.def.boss) return;
+    e.speed *= tempoWalk(this.wave);
+    const k = tempoHp(this.wave);
+    e.hp *= k;
+    e.maxHp *= k;
+  }
+
+  // ─── 개선 tension ───
+  // 방어선 앞 긴장 (data/fix-tension.ts): 선 바로 앞에서 잡은 처치 = 아슬 → 경험치 조금 + 'clutch' 이벤트 (글 · 소리 · 멈칫은 그림 쪽).
+  // 도파민 모드 판만 (벽 · 미리보기 sandbox · 다른 실험 규칙은 그대로). 고치기 전 모습은 isOld('tension')
+
+  /** 판 시간 1초 안에 아슬 경험치를 준 시각 (perSec 상한) */
+  private readonly tensionAt: number[] = [];
+  /** 아슬로 더 준 경험치 합 (측정) */
+  tensionXpAll = 0;
+
+  /** 개선 tension 이 켜진 판인가 (sim 쪽: 아슬 경험치) */
+  get tensionOn(): boolean {
+    return !!this.chaos && !this.config.sandbox && !this.rules.core && !this.rules.pile && !this.wallOn && !this.isOld('tension');
+  }
+
+  /** 처치 하나: 선 위 clutch.zone 안이면 아슬 (보스 빼고) */
+  private tensionKill(e: Enemy): void {
+    if (!this.tensionOn || e.def.boss) return;
+    const C = TENSION.clutch;
+    const d = this.field.defenseLineY - e.y;
+    if (d < 0 || d > C.zone) return;
+    const at = this.tensionAt;
+    while (at.length && this.time - at[0] >= 1) at.shift();
+    let xp = 0;
+    if (at.length < C.perSec) {
+      at.push(this.time);
+      xp = this.xpNeeded * C.xpFrac;
+      this.tensionXpAll += xp;
+    }
+    this.emit({ type: 'clutch', x: e.x, y: e.y, d, xp });
+    // 막대가 정확히 xpFrac 만큼 차게: gainXp 가 곱하는 배율 (템포 · 무기 경험치) 을 미리 나눈다
+    const mul = (this.tempoOn && this.wave >= TEMPO.xpFrom ? TEMPO.xpMul : 1) * (this.chaos?.xpMul() ?? 1);
+    if (xp > 0) this.gainXp(xp / mul);
+  }
+}

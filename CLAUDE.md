@@ -2,6 +2,11 @@
 
 구조는 [`README.md`](README.md)·[`docs/architecture.md`](docs/architecture.md), 기획은 [`docs/design/`](docs/design/).
 
+## 브랜치 · 로컬 (12-02)
+
+- 게임은 `claude/adoring-sagan-qq9qvc`, 디자인(화풍 · 무기 그림)은 `claude/happy-rubin-9wl2lw`. `main` 은 11-08 에 멈춰 있다
+- 로컬(유저 컴퓨터)에서: `node tools/setup-local.mjs [--design]` (설치 · 검사 · 디자인 브랜치를 옆 `<폴더>-design` 에). 유저 PC (Windows): `C:\Users\user\Desktop\projects\explosion`, 정리 [`docs/local-setup.md`](docs/local-setup.md). 포털은 `../portalShare` 에 클론. Artifact 로 못 올리면 `docs/showcase/*.html` · `docs/play/index.html` 을 그냥 연다
+
 ## 포털 보고 (portalShare)
 
 이 프로젝트의 현황은 [Junyeong05/portalShare](https://github.com/Junyeong05/portalShare)에서 관리한다. 포털의 id는 `explosion-g`.
@@ -20,7 +25,7 @@
 ## 플레이 빌드 (11-13 유저: "게임에 넣어 봐, 실제로 플레이해 볼 수 있게")
 
 - `npm run play` → `docs/play/index.html` (그대로 여는 완전한 HTML) + `dist-play/game.html` (Artifact 판). 게임 전체가 한 파일
-- 띄우기: Artifact 도구로 `dist-play/game.html` publish. 주소 유지: https://claude.ai/artifact/DXhsrtRVspEAYDX9Rttqui
+- 띄우기: Artifact 도구로 `dist-play/game.html` publish. 주소 유지: https://claude.ai/artifact/DXhsrtRVspEAYDX9Rttqui (클라우드 세션 조직). 유저 PC 세션은 다른 조직이라 그 주소를 못 읽어서 12-03 부터 따로: https://claude.ai/artifact/U3YSUb21j8CBrKAyxPt2H2
 - 대화창 안에서는 파일 받기가 막혀서 "플레이 기록 내보내기" 는 기록을 띄워 복사하게 한다 (붙여 넣어 받으면 판마다 합성한 짝 `fusions` 가 들어 있다)
 - 게임을 고치면 다시 빌드해 같은 주소로 올린다
 
@@ -63,6 +68,15 @@
   - `refine` (무기 느낌 다듬기: 소환수 · 돌격을 도형 + 쥔 무기 · 안 튀게(그림이 시뮬을 부드럽게 따라감, 재기 `tools/themes/twitch.ts`) · 도형에 테마 그림체 여덟(`Skin`), 받침에만 테마 그림 (투톤 · 테두리). `src/render/unitLook.ts` (`Renderer.units`), 같은 정리 문서): https://claude.ai/artifact/Y87kNg38K5YdbD1zjipozF
   - `cross` (균열 크로스오버 연출: 세계 여섯 무기 셋씩 · 합성 9쌍 메인만 → 합친 뒤 · 섞어 보기 18개): https://claude.ai/artifact/DYPFqaXTbzRF9DahYrFLn2 — 이 페이지만 만드는 법이 다르다: `node tools/crossfx/build.mjs` (공통 틀 `tools/crossfx/runtime.js`, 세계마다 `tools/crossfx/worlds/<세계>.js`, 확인 `node tools/crossfx/check.cjs docs/showcase/cross.html <폴더>`), 올리는 파일은 `dist-showcase/cross.html`
   - `cross-run` (균열 크로스오버 실전 시뮬: 게임 한 판처럼 HUD · 웨이브 · 레벨 업 카드 · 합성 칸 · 목숨): https://claude.ai/artifact/MszdNXtVJhd1DkYz6TVh5L — `node tools/crossfx/build.mjs run` (`tools/crossfx/run.js`), 확인 `node tools/crossfx/check-run.cjs docs/showcase/cross-run.html <폴더> [빨리 돌릴 초]` (TUNE='{"hpA":..}' 로 난이도), 녹화본 `docs/design/concept-art/cross-run.mp4`. 11-24 틀을 테마로 분리: `tools/crossfx/themes/<테마>.js` (glass · city · anime · tactical · mono · orbit, 지금 틀 rift 는 runtime.js · run.js 안), 무기는 받침 위 총(`CX.drawGun`), 테마 비교 `node tools/crossfx/compare-themes.cjs docs/showcase/cross-run.html <폴더> [1=영상]` → `docs/design/concept-art/themes-*.webp` · `cross-run-themes.mp4`
+
+  - `evaluation` (도파민 모드 평가 회의 12-04 3판: 판 안만 (타이틀 · 판 밖 · 수익 뺌, 유저 12-04) · 손맛/카드/템포/읽힘/처음 다섯 자리 · 9축 점수 · 판 모양 · 제안 22 투표 · 한 달. 2판 (게임 전체) 은 git d014c0e, 1판은 b461fec. 표 페이지 `docs/design/evaluation/evaluation.html`, 정리 `docs/design/evaluation.md`. 화려함 측정 `docs/design/flashy-audit.md` (도구 `tools/meeting/flashy/`)): https://claude.ai/artifact/AaPfBxNGyra3EVBehkojpT
+
+  - `hero` (판의 주인공 12-04: 합성 하나가 다 먹나 · 지금 vs 주인공형 (자리 8 · 한 몸 둘 · 재료 카드 고침 · 따라잡기), 봇 48판 + 같은 판 6분 · 9분. 측정 `tools/meeting/protagonist.ts`, 정리 `docs/design/protagonist.md`, 스위치 `RunConfig.heroBody` · `heroSpread`. 12-05 자리 없는 안 (칸 뺌 · 재료 카드 · 한 몸 둘 · 합성 70% · 따라잡기) 게임에 넣음 `src/data/fix-hero.ts`, 고치기 전 꼬리표 'hero'): https://claude.ai/artifact/SJZZ5CQXfLWWderh1PYcpq
+
+  - c9 그림체 (12-03, 디자인 브랜치 `a0e8d82`, 게임에 옮김 `8c7cafe`: 셀 연출 `LOOK.toon` · Blender 무기 44 (12-04 시작 무기 24 더함, 디자인 `fc612e7`, 묶음 `weapons_a|b|c.py`) · 무대 `ThemeSet.stage` · 체력 바 `hpBars.ts` · 총알 빠르기 `fx-shots.ts`, 설정 칩 "그림 · 적" `src/app/lookPrefs.ts`): 제작 수단 비교 `samples-c9` https://claude.ai/artifact/4sdudJXFEJdiUMmEeS623S · 무대 비교 `stage-c9` https://claude.ai/artifact/TAuTv7KozEJ6GcknduJabD · 셀 연출 `fx-c9` https://claude.ai/artifact/WWeHivpTJ5uGSZL84REHbo · 총알 빠르기 · 체력 바 `pace-hp` https://claude.ai/artifact/SePQaSQ6uWFbisaZHkwGxd. 그림 다시 굽기 `tools/art-refs/c9_blender/run.py` · `run_stage.py` (디자인 브랜치, Blender 4.2 포터블 필요)
+  - c10 갈래별 그림체 (12-04, 디자인 `3bfb260`): 유저가 c9 를 "유아틱 · 다 같은 결" 이라 해서 방향 고르기 https://claude.ai/artifact/XsEj38iKV2pQKwjizgHZLH (좋음 9, 고른 값은 그 페이지 db `picks`) → 갈래마다 그림체 하나 `styles-c10` https://claude.ai/artifact/AhA5nkCLGj4wBzrG4f3pun. 표 `docs/design/weapon-styles.md` (디자인 브랜치), 키트 `tools/art-refs/c9_blender/style_<키>.py` (`rig.STYLE`), 굽기 `run.py --style <키>`. 아직 게임에는 안 넣음
+  - c11 문화권 그림체 (12-04, 디자인 `7e94ae5`): 유저가 c10 을 "테두리 두꺼워 촌스럽고 확확 다른 맛이 덜함, 동양 용 vs 서양 드래곤처럼" 이라 해서 모양부터 문화권 식으로 일곱 (우키요에 · 수묵 · 단청 · 유화 · 펜 · 흑회식 · 스테인드글라스) × 드래곤 · 늑대 · 권총, 공통 테두리 뺌: https://claude.ai/artifact/GUeHbVksXViaUEoe9oYV1k (판정 db `picks`). 굽기 `run.py --style <키> --set c11`, 페이지 `tools/art-refs/c11_page/build.py`. 12-04 2차 (디자인 `8f8628d`): 유저 판정 좋음 수묵 · 펜 · 그리스 · 스테인드글라스, 애매 셋 (우키요에 · 단청 · 유화) 다시 만듦, 평면 아이콘 `flat` · 픽셀 더함. **갈래 단위가 아니라 무기마다 그림체** (유저): 배정표 `docs/design/weapon-style-map.md` + `style-map.json` (무기 307), 돌격 섞어 보기 8. 같은 주소에 올림 (판정 db `picks2`). 12-05 3차 (디자인 `14a45e5`): 그림체 여덟 더 (`gameicon` · `noir` · `poster` · `popart` · `blueprint` · `codex` · `egypt` · `nouveau`, 각 무기 셋), 페이지 17종. 12-05 4차 (디자인 `84407f7`): flat 뺌, 배정표 16종. 그림체마다 어울리는 무기 넷 (`c11_page/showcase.json`) 을 **카드 컷** (받침 매체, `c11/<키>/`: 레벨 업 카드 · 도감) + **판 컷** (대상만, `C11_CUT=board --set c11board`: 받침 28px · 유닛) 으로 구워 실제 판에 올림 `styles-c11` https://claude.ai/artifact/2KvpCPkWwuu2zA1iXBM7JP (데이터 `py -3 -I tools/art-refs/gen_c11_data.py` → `pages/c11-data.ts`). 아직 게임에는 안 넣음
+  - 개선 라운드 (12-01~, 기록 `docs/design/devlog.md`, 장면 `tools/showcase/pages/r<N>-<꼬리표>.ts`, 고치기 전 `olds: ['<꼬리표>']`): 1라운드 https://claude.ai/artifact/Gh3zfDguo4bzvD8uhTMdYu · 2라운드 https://claude.ai/artifact/MhAhAxk6eN9jZ7S6rkkM9u · 3 템포 https://claude.ai/artifact/2RbFH77abqoHPizU4yWyzk · 3 타격감 https://claude.ai/artifact/Mvbfqu3pr8bBBip7MB3q4i · 4 방어선 긴장 https://claude.ai/artifact/L522obJJh5b5YiakxKipUT · 4 무기 구분 https://claude.ai/artifact/PAXphLxPhiEoWRk8Zn92Pt · 4 바닥 올리기 https://claude.ai/artifact/8BTs7YnftP1tCBhBCCpoLN
 
 ## 디자인 캔버스 (정지 화면 시안, Design 타입)
 

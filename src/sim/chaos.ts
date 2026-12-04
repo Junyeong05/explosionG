@@ -14,6 +14,7 @@ import { Fusion, TAG_BURSTB, TAG_HOP, TAG_HOPTOSS, TAG_ORBIT, TAG_RAMP, TAG_RICO
 import { V3, keepOf } from '../data/combineV3';
 import { CAT4, OFFER5, V5, fuseId, fuseName, kind4, parseFuse, reactName } from '../data/combineV4';
 import { GATE, GRADE_MUL, gated, type FuseRule } from '../data/fuseRules';
+import { HERO } from '../data/fix-hero';
 import { DRONE, STAMP, SWEEP, UFX0, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
 import { clamp, dist2 } from '../core/math';
 import { BEAM, SAW, SPELL, SWARM, ZAP, type BeamCharge, type BeamSweep, type Flock, type FlockMember, type SawSeek, type SpellFx } from '../data/fx-lines';
@@ -24,6 +25,12 @@ import type { Shot } from './exp';
 import { FeelG } from './feelG';
 import type { Enemy, OfferKind } from './types';
 import type { World } from './World';
+import { FIXED_DT } from '../data/balance';
+import { LVFIX, LVFIX_OLD_UP } from '../data/fix-lvfix';
+import { AUDIT } from '../data/fix-audit';
+import { FLOOR } from '../data/fix-floor';
+import { TCAP } from '../data/fix-tcap';
+import type { Mine } from './types';
 
 /**
  * 도파민 모드: 카테고리 무기고 (data/chaos.ts).
@@ -65,6 +72,8 @@ export interface Actor {
   gated: boolean;
   /** 이미 맞힌 적 */
   hits: Set<number> | null;
+  /** 개선 tcap: 지나가며 한 마리에 한 번씩 치는 물체 (hits 가 있음) 는 사는 동안이 공격 한 번 (World.atkScope, 음수 = 여러 스텝) */
+  atk?: number;
   /** UFO·토네이도·거품이 붙잡은 적 */
   grabbed: Enemy[] | null;
   /** 잭팟 결과 그림 */
@@ -156,6 +165,8 @@ const CENTER_OUT = [5, 4, 6, 3, 7, 2, 8, 1, 9, 0];
 
 /** 자리 실험: 합친 몸 하나에 무기 몇까지 (자리를 계속 비울 수 있게 지금 규칙의 둘보다 크게) */
 const SLOT_BODY = 4;
+/** 판의 주인공 실험 (heroSpread): 최근 피해 몫이 big 넘는 몸은 카드 무게 ×bigWt, small 아래 몸은 ×smallWt */
+const HERO_SPREAD = { big: 0.4, bigWt: 0.35, small: 0.15, smallWt: 2 } as const;
 
 export class Chaos {
   readonly actors: Actor[] = [];
@@ -237,7 +248,7 @@ export class Chaos {
 
   /** 지금 레벨의 실제 수치 (기본값 + 무기별 레벨 업 효과, data/chaosUp.ts) */
   eff(spec: WeaponSpec): { p: WeaponParams; dmg: number; cd: number } {
-    return effective(spec, Math.max(1, this.lv(spec.id)));
+    return this.flEff(spec, effective(this.auSpec(this.lvfixUp(spec)), Math.max(1, this.lv(spec.id))));
   }
 
   /** 무기 피해 배율: 레벨 업 효과 + 소환술 */
@@ -267,6 +278,16 @@ export class Chaos {
     // 합성 v5 공명: 합친 무기가 잠깐 빨라진다
     if (this.fusion?.resonating(id)) cd *= V5.resCd;
     return cd;
+  }
+
+  /** 개선 tcap: 이 무기의 한 방에 다 맞는 적 수 (data/fix-tcap.ts). 기본 쿨다운이 긴 큰 한 방은 넉넉히 */
+  tcapFull(src: string | undefined): number {
+    const spec = src ? ARMS[src] : undefined;
+    if (!spec) return TCAP.full;
+    const byId = TCAP.byId[spec.id];
+    if (byId !== undefined) return byId;
+    if (spec.cd > TCAP.bigCd) return TCAP.bigFull;
+    return TCAP.byCat[spec.cat] ?? TCAP.full;
   }
 
   /** 사거리: 총·포탑만 (소환수·마법은 화면 전체, 플레이 피드백) */
@@ -728,9 +749,34 @@ export class Chaos {
       } else if (weapons.length < WEAPON_SLOTS && !slotsFull) newWeapons.push(d.id);
     }
     const cand: { id: string; wt: number }[] = [];
+    // 판의 주인공 실험 (heroSpread): 최근 몫이 작은 몸에 카드를 더, 큰 몸은 덜
+    const shares = this.w.config.heroSpread ? this.feelG.rootShares() : null;
+    const heroWt = (r: string): number => {
+      if (!shares) return 1;
+      const sh = shares.get(r) ?? 0;
+      return sh >= HERO_SPREAD.big ? HERO_SPREAD.bigWt : sh < HERO_SPREAD.small ? HERO_SPREAD.smallWt : 1;
+    };
     // 융합 짝: 가진 무기의 짝은 새 무기로 훨씬 자주, 짝을 이미 가진 무기의 레벨 업도 더 자주
     const partnerOwned = (id: string) => fusionsOf(id).some((f) => this.lv(f.id) === 0 && f.fusion!.some((x) => x !== id && this.lv(x) > 0));
-    for (const id of ups) cand.push({ id, wt: partnerOwned(id) && this.lv(id) < FUSE_LEVEL ? 2 : 1 });
+    const upWt = (id: string) => (partnerOwned(id) && this.lv(id) < FUSE_LEVEL ? 2 : 1);
+    if (this.w.isOld('bodycard')) for (const id of ups) cand.push({ id, wt: upWt(id) });
+    else {
+      // 개선 bodycard (12-03 유저 "합성에 쓴 무기 둘이 따로 뜨는 건 어색"): 합친 무기는 카드 한 장.
+      // 고르면 안에서 레벨이 가장 낮은 무기가 오른다 (같으면 몸 쪽). 무게는 안 무기 무게를 더해 몸이 크는 빠르기는 그대로
+      const done = new Set<string>();
+      for (const id of ups) {
+        if (!this.inBody(id)) {
+          cand.push({ id, wt: upWt(id) * heroWt(id) });
+          continue;
+        }
+        const r = this.rootOf(id);
+        if (done.has(r)) continue;
+        done.add(r);
+        const ms = this.bodyMembers(r).filter((m) => ups.includes(m));
+        const low = ms.reduce((a, b) => (this.lv(b) < this.lv(a) ? b : a));
+        cand.push({ id: low, wt: ms.reduce((t, m) => t + upWt(m), 0) * heroWt(r) });
+      }
+    }
     const newTotal = Math.max(2, 0.25 * weapons.length);
     const each = newTotal / Math.max(1, newWeapons.length);
     for (const id of newWeapons) {
@@ -751,9 +797,9 @@ export class Chaos {
     const resting = !slotsFull && (gated(this.fuseRule) || (kind !== 'start' && this.fuseRest > 0));
     if (resting && !gated(this.fuseRule)) this.fuseRest--;
     const pairs = resting ? [] : this.fuseCandidates();
-    if (pairs.length > 0 && (lab || slotsFull || rng.chance(OFFER5.chance))) {
+    if (pairs.length > 0 && (lab || slotsFull || rng.chance(this.hero ? HERO.chance : OFFER5.chance))) {
       const wt = (p: [string, string]) =>
-        ({ 반응: 3, 무리: 2, 모양: 2, 보통: 1 })[kind4(ARMS[p[0]].cat as never, ARMS[p[1]].cat as never)] * (this.fusion.kids.has(p[0]) ? OFFER5.growWt : OFFER5.freshWt);
+        ({ 반응: 3, 무리: 2, 모양: 2, 보통: 1 })[kind4(ARMS[p[0]].cat as never, ARMS[p[1]].cat as never)] * (this.fusion.kids.has(p[0]) ? OFFER5.growWt : OFFER5.freshWt) * heroWt(p[0]);
       for (let i = 0; i < (lab ? 2 : 1) && pairs.length; i++) {
         const p = rng.weighted(pairs, wt);
         if (!p) break;
@@ -827,11 +873,17 @@ export class Chaos {
   }
   /** 지금 한 몸에 무기 몇까지: 폭·무기 수·호흡은 둘 (반응 도감 12 를 보면 셋), 표와 그릇은 셋 */
   bodyMaxNow(): number {
+    if (this.w.config.heroBody) return this.w.config.heroBody;
     if (this.w.config.weaponSlots) return SLOT_BODY;
     const r = this.fuseRule;
-    if (r === 'now') return OFFER5.bodyMax;
+    if (r === 'now') return this.hero ? HERO.body : OFFER5.bodyMax;
     if (r === 'bowl') return GATE.bowlBody;
     return (this.w.config.reactsSeen?.length ?? 0) >= GATE.bodyCodex ? 3 : GATE.body;
+  }
+  /** 개선 hero (data/fix-hero.ts): 도파민 모드 보통 판 (합성 시험판 · 자리 실험 · 꼬리표 hero 는 빼고) */
+  get hero(): boolean {
+    const c = this.w.config;
+    return !c.fusionLab && !c.weaponSlots && !this.w.isOld('hero');
   }
   /** 자리 실험: 지금 자리 수 (없으면 무한) */
   slotCap(): number {
@@ -862,6 +914,27 @@ export class Chaos {
     if (this.fuseRule !== 'bowl' || !this.parent.has(id)) return false;
     const r = this.rootOf(id);
     return this.bodyLoad(r) + 1 > this.bodyCap(r);
+  }
+  /** 합친 무기의 몸이거나 그 안에 든 무기 */
+  inBody(id: string): boolean {
+    return this.parent.has(id) || this.fusion.kids.has(id);
+  }
+  /**
+   * 개선 bodycard: 레벨 업 카드가 합친 무기 것이면 카드에 보일 것 (이름 = 합친 이름, 무기 = 안 무기 그림, 한 줄 = 이번에 오르는 무기).
+   * 합친 무기가 아니거나 꼬리표 bodycard 면 null
+   */
+  bodyCard(id: string): { name: string; icons: string; line: string } | null {
+    if (this.w.isOld('bodycard') || !ARMS[id] || !this.inBody(id)) return null;
+    const r = this.rootOf(id);
+    const kid = this.fusion.kids.get(r)?.[0];
+    if (!kid) return null;
+    const ms = this.bodyMembers(r);
+    const L = this.lv(id);
+    return {
+      name: fuseName(r, kid) + (ms.length > 2 ? ` +${ms.length - 2}` : ''),
+      icons: ms.map((m) => ARMS[m].emoji).join(''),
+      line: `안의 ${ARMS[id].emoji} ${ARMS[id].name} Lv ${L} → ${L + 1}${ms.length > 1 ? ' · 낮은 쪽부터' : ''}`,
+    };
   }
   /** 등급 (폭·무기 수): 몸 안 재료 레벨 중 가장 낮은 것 */
   gradeOf(id: string): number {
@@ -1073,6 +1146,8 @@ export class Chaos {
       const inA = catsIn(a);
       for (const b of ws) {
         if (a === b || this.fusion.kids.has(b) || inA.has(ARMS[b].cat)) continue;
+        // 개선 rulefix: 버프 주문은 몸이 안 된다 (짝의 무기가 몸인 카드로만 나온다)
+        if (this.fusion.order5(a, b)[0] !== a) continue;
         // 표와 그릇: 담을 레벨 합이 몸 용량(A 레벨 + 2)을 넘으면 안 됨
         if (rule === 'bowl' && this.bodyLoad(a) + this.lv(b) > this.bodyCap(a)) continue;
         out.push([a, b]);
@@ -1102,13 +1177,18 @@ export class Chaos {
   /** 합성 카드를 골랐다: B 를 A 안에 (v4 극적 반응). 이름이 바로 뜬다 */
   applyFuse(id: string): boolean {
     const p = parseFuse(id);
+    // 개선 rulefix: 버프 주문은 늘 재료 쪽 (이름 · 시연도 그 순서로)
+    if (p) [p[0], p[1]] = this.fusion.order5(p[0], p[1]);
+    // 개선 hero 5: 둘 다 아직 안 합친 무기면 새 몸 (따라잡기 대상)
+    const fresh = !!p && !this.fusion.kids.has(p[0]) && !this.fusion.kids.has(p[1]) && !this.parent.has(p[0]) && !this.parent.has(p[1]);
     if (!p || !this.fuse4(p[0], p[1])) return false;
+    if (fresh && this.hero) this.catchUp(p[0]);
     this.fusion.drama = true;
     this.fusion.v5 = true;
     this.fusion.announce(p[0], p[1]);
     // 체감 F: 합성 시연 (몸 쿨 0 · 가까운 적에 상태 · 늦으면 한 번 작용) + 조용한 창
     this.fusion.demo5(p[0], p[1]);
-    if (!this.w.config.fusionLab && !gated(this.fuseRule)) this.fuseRest = OFFER5.rest;
+    if (!this.w.config.fusionLab && !gated(this.fuseRule)) this.fuseRest = this.hero ? HERO.rest : OFFER5.rest;
     // 호흡: 그 짝은 비우고, 다른 짝은 절반, 안에 든 무기의 호흡은 사라짐
     if (this.fuseRule === 'breath') {
       for (const [k, v] of this.breath) {
@@ -1118,6 +1198,18 @@ export class Chaos {
       }
     }
     return true;
+  }
+
+  /** 개선 hero 5: 새 합친 몸의 안 무기를 다른 합친 몸의 가장 높은 레벨까지 (HERO.catchOff 만큼 낮게) */
+  private catchUp(a: string): void {
+    const r = this.rootOf(a);
+    let top = 0;
+    for (const o of this.attackOwned()) {
+      const ro = this.rootOf(o);
+      if (ro !== r && this.bodyMembers(ro).length > 1) top = Math.max(top, this.lv(o));
+    }
+    const to = Math.min(MAX_LEVEL, top - HERO.catchOff);
+    for (const m of this.bodyMembers(r)) for (let k = this.lv(m); k < to; k++) this.w.augments.acquire(m, this.w);
   }
 
   /** 지금 고를 수 있는 융합 (재료 둘이 다 FUSE_LEVEL 이상, 아직 안 가짐) */
@@ -1162,8 +1254,11 @@ export class Chaos {
       this.curMul = D / this.D;
       this.curSrc = id;
       this.curDepth = 0;
+      // 개선 tcap: 손 무기 하나의 탭 = 공격 한 번
+      w.atkScope = w.newAttack();
       if (!(this.fusion.mode === 3 && this.fusion.has(id))) this.tapEffect(spec, p, D, x, y);
       this.carry(id, x, y);
+      w.atkScope = 0;
       this.curSrc = '';
       this.curMul = 1;
     }
@@ -1190,6 +1285,7 @@ export class Chaos {
         const own = w.mines.filter((m) => m.depth !== undefined);
         if (own.length >= max) w.mines.splice(w.mines.indexOf(own[0]), 1);
         w.addMine({ x, y, radius: (p.radius ?? 48) * this.areaMul, damage: (p.dmg ?? 3) * D, ttl: 15, depth: 1 });
+        this.auMineTag();
         break;
       }
       case 'tapSlash':
@@ -1386,6 +1482,9 @@ export class Chaos {
       this.curSrc = a.src;
       this.curDepth = a.depth;
       this.curActor = a;
+      // 개선 tcap: 물체 하나가 이 스텝에 친 것 = 공격 한 번. 지나가며 한 번씩 치는 것 (돌격 · 쓸기 · 기관차 · 꿰뚫는 탄 · 퍼지는 고리) 은 사는 동안 한 번
+      if (a.hits) w.atkScope = a.atk ??= -w.newAttack();
+      else w.atkScope = w.newAttack();
       const px = a.x;
       const py = a.y;
       const alive = this.step(a, adt);
@@ -1396,6 +1495,7 @@ export class Chaos {
       if ((!alive || a.t >= a.ttl) && fused && MOVERS.has(a.kind) && this.fusion.edge(a.src, a)) continue;
       if (!alive || a.t >= a.ttl) {
         if (fused) this.fusion.removed(a);
+        if (a.atk) w.endAttack(a.atk);
         const j = this.actors.indexOf(a);
         if (j >= 0) this.actors.splice(j, 1);
       }
@@ -1403,7 +1503,9 @@ export class Chaos {
     this.curSrc = '';
     this.curDepth = 0;
     this.curActor = null;
+    w.atkScope = 0;
     this.fusion.update(dt);
+    w.atkScope = 0;
   }
 
   // ─── 자리 ──────────────────────────────────────────────
@@ -1447,6 +1549,8 @@ export class Chaos {
         best = id;
       }
     }
+    // 개선 explain: 무기 아닌 곳을 누르면 설명 카드를 닫는다 (탭은 그대로 공격, 판은 안 멈춤)
+    if (!best && !this.w.isOld('explain')) this.selected = null;
     if (!best) return false;
     if (this.selected && this.selected.id === best && this.selected.until > this.w.time) this.selected = null;
     else this.selected = { id: best, until: this.w.time + 3 };
@@ -1468,6 +1572,8 @@ export class Chaos {
     for (const id of this.owned()) {
       const spec = ARMS[id];
       if (spec.cat === 'hand' || spec.cat === 'passive') continue;
+      // 개선 tcap: 무기 하나가 이번에 쏜 것 = 공격 한 번
+      this.w.atkScope = this.w.newAttack();
       // 합친 무기 안에 든 무기(v2): 적이 방어선 가까이 오면 제 자리에서 느리게 직접 지킨다 (막는 쪽이 비지 않게)
       const guard = this.parent.has(id) && this.fusion.isKid(id) && this.fusion.mode === 2;
       // v3: 안에 든 무기의 자리는 합친 새 무기의 전초가 된다. 적이 방어선 가까이 오면 새 무기가 그 자리에서도 쏜다
@@ -1542,10 +1648,12 @@ export class Chaos {
       this.slotOverride = null;
       // 사거리 안에 적이 없어서 못 쐈으면 조금 뒤 다시 본다
       this.cooldowns.set(id, fired ? this.cooldownOf(id) * (guard ? V2.guardCd : 1) : 0.2);
+      if (fired) this.lvfixCarry(spec, left, guard);
       this.curMul = 1;
       this.curRange = DEFAULT_RANGE;
     }
     this.curSrc = '';
+    this.w.atkScope = 0;
   }
 
   /** 무기 한 번 쓰기. 쏠 대상이 없으면 false */
@@ -1623,7 +1731,8 @@ export class Chaos {
         return true;
       }
       case 'column': {
-        const t = this.pickTarget('dense', undefined, range);
+        // 개선 floor: 기둥은 세로줄에 적이 가장 많은 곳
+        const t = this.flColumn(p, range) ?? this.pickTarget('dense', undefined, range);
         if (!t) return false;
         const old = !!w.config.fxOld;
         // 조준선을 COLUMN.aim 초 띄운 뒤 내리꽂는다 (cd = 조준 시간, 0 이면 예전)
@@ -1871,6 +1980,7 @@ export class Chaos {
         if (a) {
           a.target = t;
           a.src = spec.id;
+          this.lvfixSwarm(a, spec, k);
           // 다듬기 2차: k 마리가 시차 · 부채꼴로 흩어져 각자 쫓고, 적 위에서 구름이 된다 (stepFlock)
           if (!w.config.fxOld) this.flockLaunch(a, k, p, t);
           if (this.fusion.active && this.fusion.has(spec.id)) this.fusion.shot(spec.id, a);
@@ -1958,7 +2068,8 @@ export class Chaos {
         return true;
       }
       case 'drop': {
-        const t = this.pickTarget(p.target ?? 'dense', undefined, range);
+        // 개선 floor: 단단한 적 낙하는 끝낼 수 있는 적 먼저
+        const t = this.flDrop(p, range, D) ?? this.pickTarget(p.target ?? 'dense', undefined, range);
         if (!t) return false;
         // 다듬은 낙하: 천천히 나와 가속 · 시차 · x 흩음, 작은 것은 옆에서 급강하 (sky.ts)
         if (!w.config.fxOld) dropFire(this, spec.id, p, t, (p.count ?? 1) + this.extra, range, (p.dmg ?? 6) * D);
@@ -1999,6 +2110,7 @@ export class Chaos {
         const lane = p.width ?? 50;
         if (!w.config.fxOld) {
           this.launchSweep(p, lane, D, range);
+          this.lvfixBalls(p, lane, D, range);
           w.emit({ type: 'magic', id: spec.id, x: w.field.width / 2, y: this.LINE - 40 });
           return true;
         }
@@ -2129,7 +2241,7 @@ export class Chaos {
       if (!tick) continue;
       for (const o of [...w.enemiesNear(e.x, e.y, e.radius + 6)]) {
         if (o === e || o.dead || o.charm > 0) continue;
-        this.hit(o, C.charmHit * this.D, {}, w.newChain(1));
+        this.hit(o, C.charmHit * this.D, {}, w.newChainBy(this.auCharmSrc(e), 1));
       }
     }
   }
@@ -2380,6 +2492,7 @@ export class Chaos {
       p?: WeaponParams; emoji?: string; dmg?: number; r?: number; left?: number;
     },
   ): Actor | null {
+    if (kind === 'ring' && o.emoji === AUDIT.charmRing) this.auCharmAt(x, y);
     if (this.actors.length >= BALANCE.chaos.maxActors && kind !== 'drone') return null;
     const a: Actor = {
       id: this.nextId++, kind, x, y, vx: o.vx ?? 0, vy: o.vy ?? 0, t: 0, ttl: o.ttl,
@@ -2436,6 +2549,7 @@ export class Chaos {
       a.n = p.bounce ?? 0;
       a.r = range;
       a.emoji = p.tracer === 'emoji' ? p.emoji ?? null : null;
+      if (p.bounce) this.lvfixBounceTtl(a, p, range, speed);
     }
     return a;
   }
@@ -2689,6 +2803,8 @@ export class Chaos {
         const range = mini ? 160 : this.rangeOf(spec);
         let t = a.target && !a.target.dead && this.visible(a.target) && dist2(a.x, a.y, a.target.x, a.target.y) <= range * range ? a.target : null;
         if (!t) {
+          // 개선 floor: 달군 몫을 다음 적으로 일부 넘긴다 (전: 죽이면 처음부터 다시 달궈 레벨 업으로 빨리 죽일수록 덜 셌다)
+          this.flHeatKeep(a);
           a.n = 0;
           a.left = 0;
           a.trail = 0;
@@ -2719,9 +2835,9 @@ export class Chaos {
           // 다듬기 2차: 번개는 늘 붙은 촉수 대신 ZAP.tick 마다 한 번 방전 (그동안 피해를 모아서)
           const tick = !old && a.dir === -1 ? (w.config.paceOld ? ZAP.tick : PACE.zapTick) : 0.1;
           // 12-01: 한 무기의 번개 줄기는 같은 박자에 한꺼번에 (줄기마다 어긋나면 초당 5번 번쩍였다)
-          a.cd = !old && a.dir === -1 && !w.config.paceOld ? this.zapBeat(a.src) : tick;
+          a.cd = !old && a.dir === -1 && !w.config.paceOld ? this.zapBeat(a.src) : this.auBeamTick(a, tick);
           const p = this.eff(spec).p;
-          const ramp = Math.min(C.rayRampMax, 1 + C.rayRampPerSec * a.n);
+          const ramp = Math.min(C.rayRampMax, 1 + C.rayRampPerSec * (a.n + this.flHeat(a)));
           a.m = ramp;
           const dmg = ((p.dmg ?? 2) * this.D * this.dmgMul(spec) / Math.max(0.3, this.cooldownOf(a.src))) * tick * 0.5 * ramp * (mini ? a.dmg : 1);
           if (this.fusion.mode === 3 && this.fusion.has(a.src)) {
@@ -2731,6 +2847,7 @@ export class Chaos {
             this.hit(t, dmg, p, w.newChain(1));
             if (this.fusion.mode === 4 && this.fusion.has(a.src) && !t.dead) this.fusion.act4(a.src, t.x, t.y, t, a, { kind: 'line', x1: a.x, y1: a.y, x2: t.x, y2: t.y });
           }
+          if (!mini) this.lvfixPierce(a, spec, p, t, dmg);
           if (p.chain && a.n < tick) this.chainZap(t, p.chain, dmg);
           if (this.fusion.active && this.fusion.has(a.src) && !t.dead) this.fusion.ray(a.src, a, t, ramp);
           // 나르는 줄기 (특수): 같은 적에 붙어 배율이 0.5 오를 때마다 (×1.5·×2·…·×4), ×4 뒤로는 1.2초마다 붙은 적 자리에서 연다
@@ -3119,7 +3236,8 @@ export class Chaos {
             this.boom(a.tx, a.ty, 56, 3 * D);
             const bits = Math.max(5, a.n);
             this.curMul = a.m;
-            for (let i = 0; i < bits; i++) {
+            // 개선 floor: 조각이 둘레 적을 노린다 (남는 조각만 아래 고리로)
+            for (let i = this.flBits(a, bits); i < bits; i++) {
               const ang = (i / bits) * Math.PI * 2 + w.rng.range(-0.3, 0.3);
               this.lob('bananaBit', a.tx, a.ty, a.tx + Math.cos(ang) * 80, a.ty + Math.sin(ang) * 80, 230);
             }
@@ -3242,6 +3360,7 @@ export class Chaos {
           if (!a.grabbed!.includes(e)) a.grabbed!.push(e);
           e.pack = null;
           if (a.p?.ignite) e.burn = Math.max(e.burn, 3);
+          if (a.p?.ignite) this.auBurnSet(e, a.src);
           const dx = a.x - e.x;
           const dy = a.y - e.y;
           const d = Math.hypot(dx, dy) || 1;
@@ -3264,6 +3383,7 @@ export class Chaos {
             const spread = 18 + 4 * a.n + (e.y - a.y) * 0.25;
             if (Math.abs(e.x - (a.x + a.dir * 10)) > spread) continue;
             e.burn = Math.max(e.burn, 3);
+            this.auBurnSet(e, a.src);
             w.hitFromExp(e, 0.4 * D, w.newChain(1), 0);
           }
         }
@@ -3390,7 +3510,12 @@ export class Chaos {
         e.x += (dx / d) * pull;
         e.y += w.liftMove(e, (dy / d) * pull);
       }
+      // 개선 floor: 닿으면 멈춰 잠깐 빨아들인 뒤 터진다 (1 = 아직 빨아들이는 중, 2 = 이제 터짐)
+      const fo = this.flOrb(a, touch, dt);
+      if (fo === 1) return true;
+      if (fo === 2) touch = true;
       if (touch || a.t + dt >= a.ttl) {
+        this.flOrbFuse(a);
         this.boom(a.x, a.y, (p.boom ?? 60) * this.areaMul, a.dmg, p);
         return false;
       }
@@ -3431,7 +3556,7 @@ export class Chaos {
         }
       }
       a.left--;
-      if (a.left < 0) return false;
+      if (a.left < 0 && !this.lvfixRico(a, e)) return false;
     }
     // 사거리 끝에서 터지는 탄 (유탄·로켓은 빗나가도 터진다)
     if (p.boom && a.t + dt >= a.ttl) this.boom(a.x, a.y, p.boom * this.areaMul, a.dmg, p);
@@ -3593,7 +3718,7 @@ export class Chaos {
       e.pack = null;
     }
     if (p.ignite) e.burn = Math.max(e.burn, 3);
-
+    if (p.ignite) this.auBurnSet(e, this.w.srcOfChain(chainId));
   }
 
   /** 폭발 (연쇄 1단계). 다시 터짐 강화면 가끔 한 번 더 */
@@ -3808,6 +3933,8 @@ export class Chaos {
         s.next = w.time + 0.1;
         return true;
       }
+      // 개선 floor: 충전을 시작할 때 적이 가장 많이 선 줄로
+      a.target = this.flBeamAim(a, spec, from, range) ?? t;
       s.ph = 1;
       s.t0 = w.time;
       if (this.fusion.active && this.fusion.has(a.src)) this.fusion.rayRetarget(a.src, a);
@@ -4538,4 +4665,501 @@ export class Chaos {
 
   // ─── 체감 (G · 성장): 몫 상한 + 넘침 나눔 · 새 무기 따라잡기 · 카드 값 (sim/feelG.ts, data/feel-g.ts) ───
   readonly feelG = new FeelG(this);
+
+  // ─── 개선 lvfix ───
+  // 레벨 업 카드가 적힌 대로 먹게 (data/fix-lvfix.ts, docs/design/balance-sweep.md 레벨 업 카드 점검). 꼬리표 'lvfix' 면 전 모습
+
+  /** 줄기 광선이 꿰뚫은 데까지 (그림용: 물체 id → 무기 자리에서 마지막으로 꿰뚫은 적까지 거리 · 시각 · 꿰뚫은 적 자리) */
+  readonly lvRays = new Map<number, { len: number; t: number; pts: number[] }>();
+  private lvOldSpecs = new Map<string, WeaponSpec>();
+  private lvOldFlag: boolean | null = null;
+
+  /** 고치기 전 (꼬리표 lvfix) 인가 */
+  get lvOld(): boolean {
+    this.lvOldFlag ??= this.w.isOld('lvfix');
+    return this.lvOldFlag;
+  }
+
+  /** 고치기 전이면 고치기 전 레벨 업 표 (data/fix-lvfix.ts LVFIX_OLD_UP). 카드 값 어림 (feelG) 도 이걸로 */
+  lvfixUp(spec: WeaponSpec): WeaponSpec {
+    if (!this.lvOld) return spec;
+    const up = LVFIX_OLD_UP[spec.id];
+    if (!up) return spec;
+    let s = this.lvOldSpecs.get(spec.id);
+    if (!s) this.lvOldSpecs.set(spec.id, (s = { ...spec, up }));
+    return s;
+  }
+
+  /**
+   * 빠른 총 연사: 쿨다운이 끝나고 넘친 몫(left, 한 프레임까지)을 다음 쿨다운에서 뺀다 (전: 버려서 1/60초 올림 → 기관단총 · 미니건 · 화염방사기 10~32% 느림).
+   * 쿨이 한 프레임보다 짧으면 이번 프레임에 LVFIX.maxShots 발까지 더 쏜다
+   */
+  private lvfixCarry(spec: WeaponSpec, left: number, guard: boolean): void {
+    if (this.lvOld) return;
+    const id = spec.id;
+    let next = (this.cooldowns.get(id) ?? 0) + Math.max(left, -FIXED_DT);
+    for (let n = 1; next <= 0 && n < LVFIX.maxShots; n++) {
+      if (!this.fire(spec)) {
+        next = Math.max(next, 0.2);
+        break;
+      }
+      next += this.cooldownOf(id) * (guard ? V2.guardCd : 1);
+    }
+    this.cooldowns.set(id, next);
+  }
+
+  /** 도탄총: 튕김 하나마다 화면 폭을 건너는 시간만큼 수명 + (전: 사거리 / 빠르기 라 튕김 셋째부터 못 씀) */
+  private lvfixBounceTtl(a: Actor, p: WeaponParams, range: number, speed: number): void {
+    if (this.lvOld || p.pullOrb || !p.bounce) return;
+    const cross = this.w.field.width / Math.max(1, speed);
+    a.ttl = Math.min(LVFIX.bounceTtlMax, range / speed + 0.05 + p.bounce * cross * LVFIX.bounceCross);
+  }
+
+  /**
+   * 줄기 광선 (쿨 < 2초) 관통 · 굵기: 무기 자리 → 표적 → 사거리 끝 줄 위 적 (줄에서 굵기 × hitW + 적 반지름 안, 표적 앞 · 뒤)을
+   * 가까운 순서로 관통 수만큼 피해 × pierceDmg. 전: 표적 하나만 맞고 관통 · 굵기는 그림에만 쓰였다
+   */
+  private lvfixPierce(a: Actor, spec: WeaponSpec, p: WeaponParams, t: Enemy, dmg: number): void {
+    if (this.lvOld || a.dir === -1 || spec.kind !== 'beam') return;
+    const n = (p.pierce ?? 0) + this.lv('arm_pierce');
+    if (n <= 0) return;
+    const dx = t.x - a.x;
+    const dy = t.y - a.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const ca = dx / d;
+    const sa = dy / d;
+    const range = this.rangeOf(spec);
+    const half = (p.width ?? 3) * LVFIX.hitW;
+    const on: { e: Enemy; d: number }[] = [];
+    for (const e of this.w.enemies) {
+      if (e === t || e.dead || !this.visible(e)) continue;
+      const ex = e.x - a.x;
+      const ey = e.y - a.y;
+      const along = ex * ca + ey * sa;
+      if (along <= 0 || along > range + e.radius) continue;
+      if (Math.abs(ey * ca - ex * sa) > half + e.radius) continue;
+      on.push({ e, d: along });
+    }
+    if (!on.length) return;
+    on.sort((x, y) => x.d - y.d);
+    const hits = on.slice(0, n);
+    const pts: number[] = [];
+    for (const h of hits) {
+      pts.push(h.e.x, h.e.y);
+      this.hit(h.e, dmg * LVFIX.pierceDmg, p, this.w.newChain(1));
+    }
+    if (this.lvRays.size > 48) for (const [k, v] of this.lvRays) if (this.w.time - v.t > 1) this.lvRays.delete(k);
+    this.lvRays.set(a.id, { len: hits[hits.length - 1].d, t: this.w.time, pts });
+  }
+
+  /**
+   * 도탄 (탄에 튕김이 남았으면): 적에 맞고 죽는 대신 둘레 LVFIX.ricoR 안 안 맞힌 가장 가까운 적에게 튕겨 간다 (튕김 하나, 튕긴 뒤 피해는 처음의 ricoDmg).
+   * 전: 맞으면 끝이라 벽 튕김은 빗나간 탄만 썼다 (혼자 판에서 튕김 0번 → "튕김 +1 · +2" 헛카드). 튕겼으면 true.
+   * 관통 탄 (반사 권총) 은 뚫고 지나가 벽에 튕기는 그대로
+   */
+  private lvfixRico(a: Actor, from: Enemy): boolean {
+    if (this.lvOld || a.n <= 0 || !a.p?.bounce || a.p.boom || a.p.pierce) return false;
+    let best: Enemy | null = null;
+    let bd = LVFIX.ricoR * LVFIX.ricoR;
+    for (const e of this.w.enemiesNear(from.x, from.y, LVFIX.ricoR)) {
+      if (e.dead || a.hits!.has(e.id) || !this.visible(e)) continue;
+      const d = dist2(from.x, from.y, e.x, e.y);
+      if (d < bd) ((bd = d), (best = e));
+    }
+    if (!best) return false;
+    const sp = Math.hypot(a.vx, a.vy) || 600;
+    const g = Math.atan2(best.y - a.y, best.x - a.x);
+    a.vx = Math.cos(g) * sp;
+    a.vy = Math.sin(g) * sp;
+    a.n--;
+    a.left = 0;
+    // 튕긴 피해는 처음 한 번만 줄인다 (튕김마다 같은 몫: 튕김 +1 이 늘 같은 만큼)
+    if (!this.lvRico.has(a.id)) {
+      if (this.lvRico.size > 256) this.lvRico.clear();
+      this.lvRico.add(a.id);
+      a.dmg *= LVFIX.ricoDmg;
+    }
+    a.ttl = Math.max(a.ttl, a.t + Math.sqrt(bd) / sp + 0.3);
+    return true;
+  }
+  private readonly lvRico = new Set<number>();
+
+  /** 떼 크기: 기본 떼보다 한 마리 늘 때마다 무는 힘 + LVFIX.swarmBite (전: 구름 반지름 +3 만) */
+  private lvfixSwarm(a: Actor, spec: WeaponSpec, k: number): void {
+    if (this.lvOld) return;
+    const more = k - (spec.p.count ?? 3);
+    if (more > 0) a.dmg *= 1 + LVFIX.swarmBite * more;
+  }
+
+  /** 좁은 쓸기 (철구) "공 +1": 공마다 조금 늦게 · 다른 줄로 더 굴린다 (전: 쓸기는 수를 안 써서 공이 늘 하나) */
+  private lvfixBalls(p: WeaponParams, lane: number, D: number, range: number): void {
+    if (this.lvOld || lane >= 50) return;
+    const n = (p.count ?? 1) + this.extra;
+    if (n <= 1) return;
+    const W = this.w.field.width;
+    const used: number[] = [];
+    for (const a of this.actors) if (a.kind === 'sweep' && a.t <= 0.001 && a.src === this.curSrc) used.push(a.x);
+    for (let i = 1; i < n; i++) {
+      // 다른 공과 공 폭 넘게 떨어진 줄 가운데 적이 있는 줄
+      let x = -1;
+      for (let k = 0; k < 6 && x < 0; k++) {
+        const t = this.pickTarget('random', undefined, range);
+        const cx = t ? t.x : this.w.rng.range(30, W - 30);
+        if (used.every((u) => Math.abs(u - cx) > lane * 1.2)) x = cx;
+      }
+      if (x < 0) x = this.w.rng.range(30, W - 30);
+      used.push(x);
+      const v = 300;
+      const dist = range + 40;
+      const riseD = SWEEP.riseSpeed * SWEEP.rise;
+      const rampD = (SWEEP.ramp * (SWEEP.riseSpeed + v * SWEEP.top)) / 2;
+      const ttl = SWEEP.rise + SWEEP.ramp + Math.max(0, dist - riseD - rampD) / (v * SWEEP.top);
+      this.ufxPrune();
+      const b = this.add('sweep', x, this.LINE + 20, { vy: -SWEEP.riseSpeed, ttl, p, emoji: p.emoji ?? '🎳', dmg: (p.dmg ?? 4) * D, r: lane, hits: true });
+      if (b) {
+        b.t = -i * LVFIX.ballGap;
+        this.unitFx.set(b.id, { ...UFX0, speed: v });
+      }
+    }
+  }
+
+  // ─── 개선 audit ───
+  // 기본 무기 전수 점검 + 1라운드에서 남은 것 (data/fix-audit.ts, docs/design/weapon-audit-r2.md). 꼬리표 'audit' 면 전 모습
+
+  private auOldFlag: boolean | null = null;
+  /** 고치기 전 (꼬리표 audit) 인가 */
+  get auOld(): boolean {
+    this.auOldFlag ??= this.w.isOld('audit');
+    return this.auOldFlag;
+  }
+
+  /** 지뢰 손이 놓은 지뢰 → 놓은 무기 (World.updateMines 가 터뜨릴 때 그 이름으로) */
+  private readonly auMines = new WeakMap<Mine, string>();
+  /** 불 붙은 적 → 불 붙인 무기 (번진 불도 옆 적의 것) */
+  private readonly auBurn = new WeakMap<Enemy, string>();
+  /** 매혹된 적 → 매혹을 건 무기 (우리 편 된 적이 친 피해에 그 이름) */
+  private readonly auCharm = new WeakMap<Enemy, string>();
+
+  /** 방금 놓은 지뢰 (World.mines 끝) 에 지금 무기 이름 */
+  private auMineTag(): void {
+    if (this.auOld || !this.curSrc) return;
+    const m = this.w.mines[this.w.mines.length - 1];
+    if (m && !this.auMines.has(m)) this.auMines.set(m, this.curSrc);
+  }
+  auMineSrc(m: Mine): string | undefined {
+    return this.auOld ? undefined : this.auMines.get(m);
+  }
+
+  /** 불 붙임: 이 무기 이름 (모르면 지금 쏘는 무기) */
+  auBurnSet(e: Enemy, src: string | undefined): void {
+    if (this.auOld) return;
+    const s = src || this.curSrc;
+    if (s) this.auBurn.set(e, s);
+  }
+  /** 번지는 불 (exp.updateBurn): 새로 붙는 적마다 둘레 gap 안 불 붙은 적의 무기 */
+  auBurnSpread(lit: Enemy[], gap: number): void {
+    if (this.auOld) return;
+    for (const o of lit) {
+      if (this.auBurn.has(o) && o.burn > 0) continue;
+      for (const e of this.w.enemiesNear(o.x, o.y, o.radius + gap + 24)) {
+        const s = e !== o && e.burn > 0 ? this.auBurn.get(e) : undefined;
+        if (s) {
+          this.auBurn.set(o, s);
+          break;
+        }
+      }
+    }
+  }
+  /** 불 피해 박자 (exp.updateBurn): 불 붙인 무기 이름의 연쇄 (이번 박자 by 에 무기마다 하나). 모르면 null (전처럼 이름 없는 연쇄) */
+  auBurnChain(e: Enemy, by: Map<string, number>): number | null {
+    if (this.auOld) return null;
+    const s = this.auBurn.get(e);
+    if (!s) return null;
+    let id = by.get(s);
+    if (id === undefined) by.set(s, (id = this.w.newChainBy(s, 1)));
+    return id;
+  }
+
+  /** 매혹 고리 (AUDIT.charmRing) 가 (x, y) 에 생겼다: 그 자리 매혹된 적에 지금 무기 이름 (chaos · fusion 의 매혹이 모두 이 고리를 띄운다) */
+  private auCharmAt(x: number, y: number): void {
+    if (this.auOld || !this.curSrc) return;
+    for (const e of this.w.enemies) if (e.x === x && e.y === y && e.charm > 0 && !e.dead && !this.auCharm.has(e)) this.auCharm.set(e, this.curSrc);
+  }
+  private auCharmSrc(e: Enemy): string | undefined {
+    return this.auOld ? undefined : this.auCharm.get(e);
+  }
+
+  private readonly auSpecs = new Map<string, WeaponSpec>();
+  /** 점검에서 고친 무기 수치 (AUDIT.p) 를 얹은 무기 (고치기 전이면 그대로) */
+  auSpec(spec: WeaponSpec): WeaponSpec {
+    const o = AUDIT.p[spec.id];
+    if (!o || this.auOld) return spec;
+    let s = this.auSpecs.get(spec.id);
+    if (!s || s.up !== spec.up) this.auSpecs.set(spec.id, (s = { ...spec, p: { ...spec.p, ...o } }));
+    return s;
+  }
+
+  /**
+   * 줄기 광선 피해 박자: 넘친 몫을 다음 박자로 (전: 박자 0.1초가 프레임 1/60 의 7번째에 와서 0.117초마다 → 피해 −14%).
+   * 넘기는 몫은 한 프레임까지 (표적을 잃고 쉬던 시간은 안 넘긴다)
+   */
+  private auBeamTick(a: Actor, tick: number): number {
+    if (this.auOld || this.w.config.fxOld || a.dir === -1) return tick;
+    return tick + Math.max(a.cd, -FIXED_DT);
+  }
+
+  // ─── 개선 floor ───
+  // 기본 무기 · 합성의 바닥 올리기 (data/fix-floor.ts, docs/design/weapon-audit-r2.md 4라운드). 꼬리표 'floor' 면 전 모습
+
+  private flOldFlag: boolean | null = null;
+  /** 고치기 전 (꼬리표 floor) 인가 */
+  get flOld(): boolean {
+    this.flOldFlag ??= this.w.isOld('floor');
+    return this.flOldFlag;
+  }
+
+  /** 시작 무기 쿨다운 상한 (FLOOR.startCd): 쿨 긴 시작 무기가 웨이브 2 몰아침에 무너지지 않게 (한 번의 세기는 그대로) · 수치 바닥 (FLOOR.dmg) */
+  private flEff(spec: WeaponSpec, e: { p: WeaponParams; dmg: number; cd: number }): { p: WeaponParams; dmg: number; cd: number } {
+    if (this.flOld) return e;
+    if (spec.starter && spec.cd > FLOOR.startCd) e.cd *= FLOOR.startCd / spec.cd;
+    const k = FLOOR.dmg[spec.id];
+    if (k) e.dmg *= k;
+    return e;
+  }
+
+  /**
+   * 충전 광선 (화면 끝까지 꿰뚫는 한 방) 조준: 무기 자리에서 사거리 안 적을 지나는 줄 가운데 줄 위 적이 가장 많은 줄 (같으면 단단한 적 쪽).
+   * 전: 가장 단단한 적 쪽 (줄에 적 2.3마리). 전 모습이면 null (그대로)
+   */
+  private flBeamAim(a: Actor, spec: WeaponSpec, from: Mount | { x: number; y: number; wall: number }, range: number): Enemy | null {
+    if (this.flOld) return null;
+    const pool = this.inZone(from, range);
+    if (pool.length < 2) return null;
+    pool.sort((p, q) => q.hp - p.hp);
+    const width = (this.eff(spec).p.width ?? 3) * BEAM.hitW;
+    const all = this.w.enemies.filter((e) => this.visible(e));
+    let best: Enemy | null = null;
+    let bs = -1;
+    for (const t of pool.slice(0, FLOOR.beamCand)) {
+      const dx = t.x - a.x;
+      const dy = t.y - a.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const ca = dx / d;
+      const sa = dy / d;
+      let n = 0;
+      for (const e of all) {
+        const ex = e.x - a.x;
+        const ey = e.y - a.y;
+        if (ex * ca + ey * sa < 0) continue;
+        if (Math.abs(ey * ca - ex * sa) <= width + e.radius) n++;
+      }
+      // 같은 수면 단단한 적 쪽 (체력 순으로 보므로 먼저 본 것)
+      if (n > bs) ((bs = n), (best = t));
+    }
+    return best;
+  }
+
+  /**
+   * 기둥 (위성 레이저 · 태양 기둥 · 달빛 기둥: 위에서 세로줄 하나를 통째로) 조준: 사거리 안 적 자리 가운데 세로줄 (굵기 + 적 반지름) 에 적이 가장 많은 곳
+   * (같으면 선에 가까운 쪽). 전: '몰린 곳' (둘레 55px 원에 적이 많은 곳) 이라 세로로 선 적이 아니라 둥글게 모인 곳을 쳤다
+   */
+  private flColumn(p: WeaponParams, range: number): Enemy | null {
+    if (this.flOld) return null;
+    const pool = this.inZone(undefined, range);
+    if (pool.length < 2) return null;
+    const top = this.LINE - range;
+    const r = p.width ?? 20;
+    const all = this.w.enemies.filter((e) => this.visible(e) && e.y >= top);
+    let best: Enemy | null = null;
+    let bs = -1;
+    const step = Math.max(1, Math.floor(pool.length / FLOOR.beamCand));
+    for (let i = 0; i < pool.length; i += step) {
+      const t = pool[i];
+      let n = 0;
+      for (const e of all) if (Math.abs(e.x - t.x) <= r + e.radius) n++;
+      if (n > bs || (n === bs && best && t.y > best.y)) ((bs = n), (best = t));
+    }
+    return best;
+  }
+
+  /**
+   * 분열 폭탄 조각: 터진 자리 둘레 FLOOR.bitR 안 적을 가까운 순으로 하나씩 노리고 (가운데 폭발 반경 안 적은 뺀다),
+   * 남는 조각은 조각 수만큼 넓어진 고리에. 던진 조각 수를 돌려준다 (전 모습이면 0: 아래 예전 고리 80px 그대로)
+   */
+  private flBits(a: Actor, bits: number): number {
+    if (this.flOld) return 0;
+    const cx = a.tx;
+    const cy = a.ty;
+    const near = this.w
+      .enemiesNear(cx, cy, FLOOR.bitR)
+      .filter((e) => !e.dead && this.visible(e) && dist2(cx, cy, e.x, e.y) > 40 * 40)
+      .sort((p, q) => dist2(cx, cy, p.x, p.y) - dist2(cx, cy, q.x, q.y));
+    let i = 0;
+    for (; i < bits && i < near.length; i++) this.lob('bananaBit', cx, cy, near[i].x, near[i].y, 230);
+    const R = Math.min(FLOOR.bitR, FLOOR.ringBase + FLOOR.ringPer * Math.max(0, bits - 5));
+    const left = bits - i;
+    const a0 = this.w.rng.range(0, Math.PI * 2);
+    for (let k = 0; k < left; k++) {
+      const ang = a0 + (k / left) * Math.PI * 2 + this.w.rng.range(-0.3, 0.3);
+      this.lob('bananaBit', cx, cy, cx + Math.cos(ang) * R, cy + Math.sin(ang) * R, 230);
+    }
+    return bits;
+  }
+
+  /** 블랙홀 구슬이 멈춰 빨아들이는 중 (물체 id → 터질 시각) */
+  private readonly flHold = new Map<number, number>();
+  /**
+   * 블랙홀 구슬: 처음 닿으면 멈춰 FLOOR.orbHold 초 동안 반경 orbHoldR 안을 더 세게 빨아들인 뒤 터진다.
+   * 0 = 그대로 (전 모습 · 아직 안 닿음), 1 = 빨아들이는 중 (살려 둠), 2 = 이제 터짐
+   */
+  private flOrb(a: Actor, touch: boolean, dt: number): 0 | 1 | 2 {
+    if (this.flOld) return 0;
+    const until = this.flHold.get(a.id);
+    if (until === undefined) {
+      if (!touch) return 0;
+      if (this.flHold.size > 64) for (const [k, v] of this.flHold) if (v < this.w.time - 1) this.flHold.delete(k);
+      this.flHold.set(a.id, this.w.time + FLOOR.orbHold);
+      a.vx = 0;
+      a.vy = 0;
+      return 1;
+    }
+    if (this.w.time >= until || a.t + dt >= a.ttl) {
+      this.flHold.delete(a.id);
+      return 2;
+    }
+    a.vx = 0;
+    a.vy = 0;
+    // 40 안은 위에서 이미 끈다: 그 밖 orbHoldR 까지를 더
+    const pm = BALANCE.chaos.pullMul * FLOOR.orbHoldPull;
+    for (const e of this.w.enemiesNear(a.x, a.y, FLOOR.orbHoldR)) {
+      if (e.def.boss || e.dead) continue;
+      const dx = a.x - e.x;
+      const dy = a.y - e.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d <= 40) continue;
+      e.pack = null;
+      const pull = Math.min(Math.max(0, d - e.radius), 100 * pm * dt);
+      e.x += (dx / d) * pull;
+      e.y += this.w.liftMove(e, (dy / d) * pull);
+    }
+    return 1;
+  }
+
+  /** 블랙홀 구슬이 터진다: 합친 몸이면 터진 둘레 적에게 합성 반응 (전: 구슬은 맞힘을 세지 않아 반응이 없었다) */
+  private flOrbFuse(a: Actor): void {
+    if (this.flOld || this.fusion.mode !== 4 || !this.fusion.has(a.src)) return;
+    const r = (a.p?.boom ?? 60) * this.areaMul;
+    const es = this.w
+      .enemiesNear(a.x, a.y, r)
+      .filter((e) => !e.dead)
+      .sort((p, q) => dist2(a.x, a.y, p.x, p.y) - dist2(a.x, a.y, q.x, q.y))
+      .slice(0, 3);
+    for (const e of es) this.fusion.act4(a.src, e.x, e.y, e, a);
+  }
+
+  /**
+   * 단단한 적 낙하 (target 'strong': 독수리 · 야간 맹금): 이번 한 방 (가운데 피해 × killK) 으로 죽일 수 있는 적 중 가장 단단한 적,
+   * 없으면 최대 체력이 가장 큰 적 중 가장 다친 적 (한 놈을 끝까지). 전: 지금 체력이 가장 많은 적 → 다친 적을 버리고 새 적을 쳐서 Lv1 처치 0
+   */
+  private flDrop(p: WeaponParams, range: number, D: number): Enemy | null {
+    // 합친 몸이면 그대로 (반응은 살아 있는 단단한 적에 남겨야 이어진다: 끝내기로 바꾸면 야간 맹금 몸 짝 ×0.7~0.8)
+    if (this.flOld || p.target !== 'strong' || (this.fusion.active && this.fusion.has(this.curSrc))) return null;
+    const pool = this.inZone(undefined, range);
+    if (!pool.length) return null;
+    const hit = (p.dmg ?? 6) * D * FLOOR.killK;
+    let kill: Enemy | null = null;
+    for (const e of pool) if (e.hp <= hit && (!kill || e.hp > kill.hp)) kill = e;
+    if (kill) return kill;
+    let b = pool[0];
+    for (const e of pool) if (e.maxHp > b.maxHp * 1.01 || (e.maxHp >= b.maxHp * 0.99 && e.hp < b.hp)) b = e;
+    return b;
+  }
+
+  /** 합친 무기 안 재료 b 를 제 무기 그대로 한 번, 뿌리 root 의 자리에서 (fusion.flIdle4). 못 쐈으면 false */
+  flFireAs(b: string, root: string): boolean {
+    const B = ARMS[b];
+    if (!B || B.cat === 'hand' || B.cat === 'passive' || B.kind === 'drone' || B.kind === 'beam' || B.kind === 'zap') return false;
+    const save = { src: this.curSrc, depth: this.curDepth, mul: this.curMul, range: this.curRange, slot: this.slotOverride };
+    this.curSrc = b;
+    this.curDepth = 1;
+    this.curMul = this.dmgMul(B);
+    this.curRange = this.rangeOf(B);
+    this.slotOverride = this.mounts.get(root) ?? null;
+    try {
+      if (B.cat !== 'magic') return this.fire(B);
+      // 주문: 마법진을 띄우고 CAST_SEC 뒤 (updateWeapons 와 같게)
+      const spot = this.pickTarget('dense', undefined, this.curRange);
+      if (!spot) return false;
+      const a = this.add('cast', spot.x, spot.y, { ttl: CAST_SEC });
+      if (a) a.src = b;
+      return true;
+    } finally {
+      this.curSrc = save.src;
+      this.curDepth = save.depth;
+      this.curMul = save.mul;
+      this.curRange = save.range;
+      this.slotOverride = save.slot;
+    }
+  }
+
+  /**
+   * 화면 쓸기 재료 (sweep, 폭 50+: 불도저 · 해일 돌격 · 눈사태 · 홍수 · 해일) 의 반응: 닿은 적 (y) 아래에서 화면 폭 물결이 위로 (제 밀어내기 · 얼림 그대로, 피해 × mul).
+   * 전: 짧은 돌진 하나라 제 큰 공격 (화면을 쓸어 올림) 을 잃었다 (재료 점수 1.3 ~ 2.9, 돌격 가운데 5.3). 쓸기가 아니면 false
+   */
+  flSweepFrom(B: WeaponSpec, y: number, mul: number): boolean {
+    const p = this.eff(B).p;
+    if (B.kind !== 'sweep' || (p.width ?? 50) < 50) return false;
+    const y0 = Math.min(this.LINE + 20, y + 50);
+    const v = 220;
+    const dist = y0 + 40;
+    const riseD = SWEEP.riseSpeed * SWEEP.rise;
+    const rampD = (SWEEP.ramp * (SWEEP.riseSpeed + v * SWEEP.top)) / 2;
+    const ttl = SWEEP.rise + SWEEP.ramp + Math.max(0, dist - riseD - rampD) / (v * SWEEP.top);
+    this.ufxPrune();
+    const a = this.add('sweep', this.w.field.width / 2, y0, { vy: -SWEEP.riseSpeed, ttl, p, emoji: p.emoji ?? '🌊', dmg: (p.dmg ?? 4) * this.D * this.dmgMul(B) * mul, r: p.width ?? 50, hits: true });
+    if (a) this.unitFx.set(a.id, { ...UFX0, speed: v });
+    return !!a;
+  }
+
+  /** 줄기 광선이 다음 적으로 넘긴 달군 시간 (물체 id → 초) */
+  private readonly flHeatMap = new Map<number, number>();
+  /**
+   * 줄기 광선 (쿨 2초 아래) 이 표적을 잃었다: 지금까지 달군 시간 × FLOOR.rampKeep 을 다음 적에 넘긴다 (표적이 없는 동안 프레임마다 줄어든다).
+   * 전: 0 으로 → 레벨 업으로 빨리 죽일수록 낮게 달군 채 쳐서 줄기 광선 Lv1 → 5 ×1.3 ~ 1.9 (다른 갈래 ×2.5 안팎)
+   */
+  private flHeatKeep(a: Actor): void {
+    if (this.flOld || a.dir === -1) return;
+    const h = (a.n + (this.flHeatMap.get(a.id) ?? 0)) * FLOOR.rampKeep;
+    if (h < 0.05) this.flHeatMap.delete(a.id);
+    else {
+      if (this.flHeatMap.size > 128) for (const [k] of this.flHeatMap) if (!this.actors.some((x) => x.id === k)) this.flHeatMap.delete(k);
+      this.flHeatMap.set(a.id, h);
+    }
+  }
+  private flHeat(a: Actor): number {
+    return this.flOld ? 0 : this.flHeatMap.get(a.id) ?? 0;
+  }
+
+  /**
+   * 첫 웨이브 들어오기 (World.tempoEntry): 가진 사거리 무기 (자리에서 반경) 어느 것의 사거리에도 적이 없으면, 무리 가운데가
+   * 가장 짧은 사거리 끝 + FLOOR.entryIn 까지 들어온다 (사거리 안에 적이 이미 있으면 y 그대로).
+   * 전: 늘 y 110 → 사거리 짧은 시작 무기 (앰프 · 산탄총 …) 는 첫 처치가 7~11초. 사거리 무기가 없거나 둘째 웨이브부터는 y 그대로
+   */
+  flEntry(y: number): number {
+    if (this.flOld || this.w.wave !== 1) return y;
+    let short = -1;
+    let long = 1e9;
+    for (const id of this.owned()) {
+      const spec = ARMS[id];
+      if (!hasRange(spec.cat)) continue;
+      const m = this.mounts.get(id);
+      if (!m) continue;
+      const top = m.y - this.rangeOf(spec);
+      short = Math.max(short, top);
+      long = Math.min(long, top);
+    }
+    if (short < 0) return y;
+    for (const e of this.w.enemies) if (!e.dead && e.y > 0 && e.y >= long) return y;
+    return clamp(short + FLOOR.entryIn, y, FLOOR.entryMax);
+  }
 }

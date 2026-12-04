@@ -1,0 +1,230 @@
+<title>도파민 모드 평가</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Do+Hyeon&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 레이아웃: 한 줄 결론 → 점수 열지도 (9축) → 판 모양 · 측정 → 진단 → 화려함 → 투표 표 → 2차에서 바뀐 것 → 한 달 → 유저 결정. 본문 폭 52rem 한 단 */
+:root {
+  --bg: #f6f5f2; --panel: #ffffff; --fg: #1d2129; --muted: #5d6573; --line: #dedbd3;
+  --ember: #d4572a; --ember-soft: #fbe6dc;
+  --yes: #2f7d4f; --yes-soft: #dcefe3; --cond: #a86a00; --cond-soft: #f8ebcf; --no: #b3343a; --no-soft: #f6dadb;
+  --h0: #f2d4c8; --h1: #f6e3d6; --h2: #f2efe8; --h3: #dfeee5; --h4: #c3e2cf;
+  --display: "Do Hyeon", "IBM Plex Sans KR", system-ui, sans-serif;
+  --body: "IBM Plex Sans KR", system-ui, -apple-system, "Malgun Gothic", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15171c; --panel: #1d2027; --fg: #e8e6e1; --muted: #9aa1ad; --line: #2e323b;
+  --ember: #ff8a5c; --ember-soft: #3a2219;
+  --yes: #6fcf97; --yes-soft: #17301f; --cond: #f0b94a; --cond-soft: #33280f; --no: #ff7b81; --no-soft: #3a1a1c;
+  --h0: #4a2419; --h1: #3a2a22; --h2: #262931; --h3: #1f3327; --h4: #234a33; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #15171c; --panel: #1d2027; --fg: #e8e6e1; --muted: #9aa1ad; --line: #2e323b;
+  --ember: #ff8a5c; --ember-soft: #3a2219;
+  --yes: #6fcf97; --yes-soft: #17301f; --cond: #f0b94a; --cond-soft: #33280f; --no: #ff7b81; --no-soft: #3a1a1c;
+  --h0: #4a2419; --h1: #3a2a22; --h2: #262931; --h3: #1f3327; --h4: #234a33; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15px/1.7 var(--body); margin: 0 }
+.wrap { max-width: 52rem; margin: 0 auto; padding-block: 2.5rem 4rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 2.75rem }
+h1, h2 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; line-height: 1.25 }
+h1 { font-size: clamp(2rem, 6vw, 2.8rem) }
+h2 { font-size: 1.6rem; display: flex; align-items: baseline; gap: .6rem }
+h2 small { font: 500 .8rem var(--body); color: var(--muted); letter-spacing: .02em }
+h3 { font-size: 1rem; margin: 0 0 .4rem }
+p { margin: 0 }
+.eyebrow { font: 500 .78rem var(--mono); letter-spacing: .08em; color: var(--ember); text-transform: uppercase }
+.lead { font-size: 1.08rem; max-width: 62ch }
+.meta { color: var(--muted); font-size: .88rem }
+section { display: grid; gap: 1rem; min-width: 0 }
+.verdict { border-left: 4px solid var(--ember); background: var(--ember-soft); padding: 1rem 1.2rem; border-radius: 0 8px 8px 0; font-size: 1.05rem }
+.verdict b { color: var(--ember) }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel) }
+table { border-collapse: collapse; width: 100%; font-size: .9rem }
+th, td { padding: .55rem .7rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-weight: 500; color: var(--muted); font-size: .8rem; white-space: nowrap }
+tr:last-child td { border-bottom: 0 }
+.score td.n { text-align: center; font-variant-numeric: tabular-nums; font-family: var(--mono); width: 3.4rem }
+.score tr.avg td { font-weight: 700; border-top: 2px solid var(--fg) }
+.score td:first-child { white-space: nowrap; font-size: .85rem }
+.s2, .s3 { background: var(--h0) } .s4 { background: var(--h1) } .s5 { background: var(--h2) } .s6 { background: var(--h3) } .s7 { background: var(--h4) }
+ol.find { margin: 0; padding-left: 1.4rem; display: grid; gap: .5rem }
+ol.find b { font-weight: 700 }
+.flip { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 1.1rem 1.2rem; display: grid; gap: .8rem }
+.vote td:nth-child(1) { font-family: var(--mono); color: var(--muted); white-space: nowrap }
+.vote td.bar { width: 7.5rem }
+.tally { display: flex; height: .6rem; border-radius: 99px; overflow: hidden; background: var(--line); margin-top: .45rem }
+.tally i { display: block } .tally .y { background: var(--yes) } .tally .c { background: var(--cond) } .tally .x { background: var(--no) }
+.tnum { font: 500 .75rem var(--mono); color: var(--muted); font-variant-numeric: tabular-nums }
+.pill { display: inline-block; font-size: .74rem; font-weight: 700; padding: .05rem .5rem; border-radius: 99px; margin-right: .35rem; white-space: nowrap }
+.pill.go { background: var(--yes-soft); color: var(--yes) } .pill.hold { background: var(--cond-soft); color: var(--cond) } .pill.stop { background: var(--no-soft); color: var(--no) }
+.grid5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; min-width: 0 }
+.box ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .35rem; font-size: .92rem }
+.pri { font: 700 .7rem var(--mono); padding: 0 .35rem; border-radius: 4px; margin-right: .3rem; vertical-align: 1px }
+.pri.h { background: var(--ember); color: var(--bg) } .pri.m { background: var(--line); color: var(--fg) } .pri.l { border: 1px solid var(--line); color: var(--muted) }
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem }
+.split .box b { display: block; margin-bottom: .3rem }
+.who { font-size: .8rem; color: var(--muted) }
+.month { display: grid; gap: .7rem; counter-reset: wk; margin: 0; padding: 0; list-style: none }
+.month li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .8rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1rem }
+.month li > span { font-family: var(--display); font-size: 1.15rem; color: var(--ember) }
+@media (max-width: 30rem) { .month li { grid-template-columns: 1fr; gap: .2rem } }
+.decide { margin: 0; padding-left: 1.3rem; display: grid; gap: .5rem }
+.decide li::marker { color: var(--ember); font-weight: 700 }
+code { font-family: var(--mono); font-size: .85em; background: var(--line); padding: 0 .3rem; border-radius: 4px }
+a { color: var(--ember) }
+.bars { display: grid; gap: .45rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem }
+.bar2 { display: grid; grid-template-columns: minmax(6.5rem, 10rem) 1fr 2.6rem; gap: .6rem; align-items: center; font-size: .88rem }
+.bar2 .t { height: .8rem; background: var(--line); border-radius: 99px; overflow: hidden }
+.bar2 .t i { display: block; height: 100%; background: var(--muted) }
+.bar2 .t i.hot { background: var(--ember) }
+.bar2 .v { font: 500 .8rem var(--mono); text-align: right; font-variant-numeric: tabular-nums }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:.8rem">
+    <div class="eyebrow">explosionG · 내부 평가 회의 3판 · 2026-12-04</div>
+    <h1>도파민 모드 평가</h1>
+    <p class="lead">🔥 도파민 모드 <b>한 판 안만</b> 봤다. 시작 무기를 고르는 데서 결과 화면까지다. 타이틀 · 판 밖 성장 · 수익 · 출시 · 제목은 범위 밖이다. 다섯 자리가 따로 평가하고 서로 반박한 뒤 제안 22개에 투표했다. 다섯 자리는 손맛 · 카드와 빌드 · 템포 · 화면 읽힘 · 처음 하는 사람이다. 세 자리는 폰 화면 (390×844) 으로 직접 판을 했고, 두 자리는 c9 그림체가 들어간 지금 빌드로 봇 판을 24판씩 돌렸다.</p>
+    <p class="verdict"><b>합성 순간은 이 모드 최고 장면이다.</b> 그런데 적이 화면 위 1/4 에서 녹아 <b>웨이브 14까지 선이 비고</b>, 18~21 즈음 30초 만에 목숨 5개가 한꺼번에 사라진다. 카드는 34장인데 결과를 가르는 건 <b>합성 1.3번</b>이다. 그마저 카드 거르기 고장으로 두 번째 합성이 막힌다. 먼저 <b>고장 고치기 → 웨이브 10 고비 → 합성 순간 살리기 → 화면 덮임 정리</b> 순서로 간다.</p>
+  </header>
+
+  <section>
+    <h2>점수 <small>1~10 · 판 안 9축 · 2차 반영</small></h2>
+    <div class="scroll">
+      <table class="score">
+        <thead><tr><th>자리</th><th>손맛</th><th>쾌감</th><th>선택</th><th>긴장</th><th>템포</th><th>읽힘</th><th>다름</th><th>합성</th><th>완성</th></tr></thead>
+        <tbody id="scores"></tbody>
+      </table>
+    </div>
+    <p class="meta">가장 낮은 칸은 <b>긴장 2.6</b> 과 <b>선택 3.4</b> 다. 2차에서 내려간 점수는 다섯이다. 선택은 둘에서 내려갔고, 카드 거르기 고장이 코드로 확인된 게 이유다. 합성 재미도 둘에서 내려갔다 (판당 1.3번, 순간이 묻힘). 읽힘 · 템포는 하나씩 내려갔다. 가장 높은 칸은 쾌감 5.8 과 손맛 5.6 이다.</p>
+  </section>
+
+  <section>
+    <h2>판 모양 <small>지금 봇, 같은 씨앗 24판 평균</small></h2>
+    <div class="bars" id="curve" role="img" aria-label="웨이브별로 방어선 140px 안에 적이 있던 시간 비율. 웨이브 13까지 5% 아래, 15에서 12%, 17에서 24%, 21에서 58%"></div>
+    <p><b>고원 하나, 절벽 하나.</b> 막대는 방어선 140px 안에 적이 있던 시간이다. 적은 y 110 에서 들어와 y 124~152 에서 죽는다. 450px 활주로의 3~9% 만 쓰는 셈이다. 웨이브 1 적 체력은 ×0.31 이다 (hpAll 0.62 × hpEarly 0.5). 첫 목숨을 잃는 웨이브는 18.6 이고, 그 뒤 34초 만에 판이 끝난다.</p>
+    <div class="flip">
+      <p><b>무엇이 판을 가르나.</b> 카드 고르는 방식을 바꿔 돌렸다 (씨앗 24 · c9 뒤). 합성을 안 하면 −6.6 ~ −7.4웨이브 (표준오차 1.0) 다. 나머지 정책은 ±3웨이브 안이고, 카드 난수를 전투와 떼면 부호가 뒤집힌다. 판당 카드 34장 · 합성 1.3번 · 합성 0번 판 2/24 다.</p>
+      <p class="meta">판 6.0분, 끝 웨이브 가운데 21, 첫 1분 카드 7.8~9장 (웨이브 1 에 LV5). 웨이브 10 뒤 카드 묶음의 64% 는 세 장이 모두 +6% 미만이고, 46% 는 바로 앞 묶음 재탕이다. 1등 몸의 몫은 45~50% (상한이 잘 듣는다), 1등 몸이 합친 무기인 판은 83~92%.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>다섯 자리가 같이 본 것</h2>
+    <ol class="find">
+      <li><b>긴장이 없다가 갑자기 끝난다.</b> 웨이브 14까지 선이 비고, 첫 목숨을 잃은 뒤 34초 만에 끝난다. 증식체 (보스) 는 40초 타이머로 나와 6~7초 만에 죽는다.</li>
+      <li><b>고를 의미가 있는 건 "합성하느냐" 하나다.</b> 칸이 열리면 짝 하나가 확정으로 뜨고, 넘기면 보이지 않게 다시 뽑힌다. 화력 % 칩이 답을 알려 줘서 고민도 없다.</li>
+      <li><b>카드 거르기가 무기 레벨 업을 막는다.</b> +3% 아래 카드를 바꿔 끼우는 규칙 (<code>feelG.filter</code>, floor 0.03) 이 문제다. 무기가 많아지면 무기 하나의 레벨 업이 3% 아래로 떨어져 걸러진다. 그래서 합성 재료 조건 (둘 다 Lv2) 을 못 채우고, 칸 2 가 끝까지 빈다. 처음 하는 사람 자리가 겪고 코드로 확인했다.</li>
+      <li><b>합성 순간이 묻힌다.</b> 배너가 위 HUD 자리에 뜨고 같은 글이 세 번 떠다닌다. 1초 뒤 보스 보상 카드가 덮는다. 전용 소리도 없다 (일반 카드와 같은 880Hz).</li>
+      <li><b>화면이 덮인다.</b> 피해 숫자가 40개 넘게 겹쳐 "1453937" 처럼 읽힌다. 맞은 적마다 체력 바가 붙고, HUD 12겹이 싸움 자리 위에 있다. 함정 표식 원 40개+ 가 아래 절반을 덮는데 피해는 0% 다. 무기가 10개를 넘으면 받침 줄이 좌우로 잘린다.</li>
+      <li><b>멈칫이 리듬 잡음이다.</b> 초당 약 1번, 상한 4% 에 붙어 있다. 까닭의 54% 가 "한꺼번에 여럿" 이다.</li>
+      <li><b>판 안에 개발 글자가 남았다.</b> "실험 26.도파민 모드", "실험" 버튼, 리롤 "영구 강화로 획득", "손공격 없음 · …" 안내, "갈래 x/y · 칸 n" · "칸까지 · 등급", 두 번째 합성 체계 ("+ 낙뢰탑 → 융합 뇌신"), 옛 탭 증강 카드, 안 가진 갈래 강화 (총기 개조 · 소환술) 가 보인다.</li>
+    </ol>
+    <p class="meta">강점은 다섯이 모두 인정했다. 합성 순간 (칩 +54%, "새 반응!", 이름 배너, 1등 몸의 대부분이 합친 무기), 첫 처치 3초 · 피드백 층 (밀림 · 조각 · 소리), c9 적 그림 (부서지는 맛 · 실루엣 구분), 무기를 누르면 나오는 집중 보기, 카드 칩 한 숫자 비교, 결과 화면 무기별 피해 막대.</p>
+  </section>
+
+  <section>
+    <h2>기본은 밋밋하게, 합성은 화려하게 <small>회의 중 유저 요청 · 화소 측정</small></h2>
+    <div class="bars" id="flash" role="img" aria-label="합성 재료 갈래별 화려함, 보통 합성 1. 회전체 4.0 으로 혼자 크게 튀고 음파 1.9, 나머지는 0.8에서 1.4"></div>
+    <p>무기 하나만 들고 지금 그림 그대로 판을 그려 화소를 셌다. 막대는 재료 갈래별 평균이고, 보통 합성 (1+1) 이 1.0 이다. <b>기본 무기는 이미 대체로 밋밋하다</b> (가운데 0.36 · 0.45). 다만 41종은 기본인데도 합성만큼 화면을 먹는다. 광선 10 (늘 그어진 줄) · 장판 9 · 함정 깔기 8 · 회전체 4 가 대부분이다. <b>정말 과한 건 회전체를 재료로 넣은 합성이다.</b> 맞힌 자리마다 톱니 올가미 (점선 고리 + 도는 날 넷) 가 깔린다. 광선 몸 + 회전체 재료는 7.6배로 화면의 13% 를 덮는다.</p>
+    <p class="meta">회의의 답: 합성 쪽 (P9) 을 먼저 키우고, 기본은 피해 없이 화면만 덮는 것 (함정 · 장판 표식, 늘 그어진 광선 줄) 만 줄인다. 맞을 때 반응 (번쩍 · 숫자 크기 · 조각) 은 첫 2분 손맛이라 남긴다. 읽힘 자리의 반박: 실제 판은 무기 10~23개가 겹치니, 41종을 하나씩 손보기보다 <b>화면 예산 하나</b> (표식 · 숫자 · 체력 바 한 화면 상한) 를 공통 규칙으로 두자. 자세히는 <code>docs/design/flashy-audit.md</code>.</p>
+  </section>
+
+  <section>
+    <h2>제안 투표 <small>찬 · 조건부 · 반, 다섯 자리</small></h2>
+    <div class="scroll">
+      <table class="vote">
+        <thead><tr><th></th><th>제안 → 결론</th><th>표</th></tr></thead>
+        <tbody id="votes"></tbody>
+      </table>
+    </div>
+    <p class="meta">1차에서 나온 "처치가 작게 터지는 연쇄" 는 유저가 12-03 에 접은 방향이라 투표에 올리지 않았다. P8 은 셋 중 고르는 표다 (약/중/강 3 · 그대로 1 · 합성 카드만 1).</p>
+  </section>
+
+  <section>
+    <h2>2차에서 바뀐 것</h2>
+    <div class="split">
+      <div class="box"><b>칸 문턱 낮추기는 효과가 없다</b><p>카드 자리가 다시 쟀다 (씨앗 24, 카드 난수 따로). 칸 문턱을 3·6·9 로 낮춰도 판당 합성은 1.25 → 1.29 다. 거르기를 고치면 (P5) 합성 0번 판이 2 → 0, 재탕이 46 → 27% 가 된다. 둘 다 해도 1.75번이다. 막힌 곳은 재료 Lv2 조건이다.</p></div>
+      <div class="box"><b>거르기를 고쳐도 후반은 가볍다</b><p>P5 를 넣어도 웨이브 10 뒤 "셋 다 +6% 미만" 은 64 → 65% 로 그대로다. 무기 12개에 몫이 나뉘는 구조 탓이다. 그래서 카드 수 (P4) 와 무거운 카드 보장은 따로 필요하다.</p></div>
+      <div class="box"><b>초반 체력과 초반 카드는 하나만</b><p>템포 자리가 쟀다. 첫 1분 카드를 줄이면 (P3) 혼자서는 웨이브 10 전에 끝나는 판이 7/24 다. 고비 안 (r1) 과 같이 넣으면 웨이브 6~9 회복 구간이 흐려진다 (선140 0.9 → 13.5%). 그래서 초반 체력 (P1) 을 먼저 한다.</p></div>
+      <div class="box"><b>일찍 끝나는 판은 손공격 시작 탓</b><p>고비 안 (r1) 에서 웨이브 10 전에 끝난 3판은 모두 폭탄 탭으로 시작한 판이다. 난이도가 아니라 시작 무기 바닥 문제 (P21) 다. 처음 하는 사람 자리는 "좁게 키우면 웨이브 3 에서 1분 안에 끝" 이라 했다. 템포 자리는 그건 보스 탓이 아니라고 반박했다 (증식체는 6~7초 만에 죽는다).</p></div>
+      <div class="box"><b>"선택이 없다" 가 아니라 "정답 하나"</b><p>처음 하는 사람 자리의 반박이다. 봇은 늘 넓게 가서 정책 차이가 안 보인다. 사람은 "한 무기만" 으로 가면 일찍 죽는다. 고칠 방향은 좁은 길도 살 수 있게 하는 것이다 (첫 카드에 레벨 업 보장).</p></div>
+      <div class="box"><b>카드 수 줄이기와 칸이 부딪친다</b><p>손맛 자리의 지적이다. 칸은 갈래 4·7·10 을 모아야 열리고, 그 갈래를 모으는 수단이 카드다. 카드를 20장으로 줄이면 합성이 더 줄 수 있다. 장수는 칸 규칙과 같이 재서 정한다 (템포 자리는 26장 안팎).</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>한 달 <small>판 안만, 회의 합의안</small></h2>
+    <ol class="month">
+      <li><span>1주</span><p><b>고장 · 잔재.</b> 카드 거르기 고침 + 직전 카드 쉼 (P5) · 칸이 비면 재료 Lv1→2 카드 보장 (P6) · 판 안 개발 글자 지움 (P15) · 손공격 시작 안내와 바닥 (P21)</p></li>
+      <li><span>2주</span><p><b>긴장.</b> 초반 체력 0.5 → 0.9~1.0 (P1) · 웨이브 10 고비 하나 ×2.5 (P2 덜 센 안) · 고비 예고와 선 위험 신호 (P17) · 체력 바는 선 아래 1/3 만 (P13). HTML 미리보기 → 봇 → 게임</p></li>
+      <li><span>3주</span><p><b>합성.</b> 합성 순간 (P9: 슬로 · 큰 이름 한 번 · 전용 소리 · 4초 다른 카드 대기) · 합성 카드 60자 (P10) · 짝 둘 중 고르기 (P7) · 칩 약/중/강 (P8). 미리보기 먼저</p></li>
+      <li><span>4주</span><p><b>화면 예산.</b> 피해 숫자 상한 (P12) · 덮는 것 줄이기 + 한 화면 상한 (P11) · 멈칫 등급 (P14) · HUD 를 위 띠로 (P16) · 받침 줄 (P18). 끝에 카드 수 (P4) 를 다시 잰다</p></li>
+    </ol>
+    <p class="meta">합격선 (봇): 웨이브 2~5 선140 10% 안팎 · 웨이브 10 에 목숨 1~2 · 첫 목숨을 잃고 끝나기까지 2.5웨이브 이상 · 판당 합성 2번 이상 · 합성 0번 판 없음. 정책 차이 ±2웨이브는 잡음이라 판정하지 않는다.</p>
+  </section>
+
+  <section>
+    <h2>정해 주셔야 할 것</h2>
+    <ol class="decide">
+      <li><b>난이도: 덜 센 안으로 갈지.</b> 초반 체력을 올리고 웨이브 10 에 고비 하나를 둔다. 판은 6.0 → 5.4분, 끝 웨이브 가운데 21 → 18 이 된다. 다섯이 모두 이쪽을 골랐다. 웨이브 5 · 10 · 15 에 고비 셋을 두는 안 (4.9분) 은 과하다고 봤다</li>
+      <li><b>합성 짝 고르기.</b> 칸이 열리면 짝 둘 중에서 고르게 할지 (넷 찬성). 아니면 카드 자리 말대로 "칸" 개념 자체를 "웨이브 N 마다 합성 짝 고르기" 같은 단순 규칙으로 바꿀지. 둘 다 미리보기로 비교할 수 있다</li>
+      <li><b>"화력 +N%" 칩.</b> 약/중/강으로 바꿀지 (셋), 그대로 둘지 (하나), 합성 카드에만 남길지 (하나)</li>
+      <li><b>기본 무기 화려함.</b> 회의는 "덮는 것만 줄이고 맞을 때 반응은 남긴다, 대비는 합성 쪽을 키워서 만든다" 로 모였다. 기본을 이보다 더 밋밋하게 깎을지</li>
+    </ol>
+    <p class="meta">정리 원본 <code>docs/design/evaluation.md</code> · 화려함 측정 <code>docs/design/flashy-audit.md</code> · 2판 (게임 전체를 본 회의) 은 git <code>d014c0e</code>, 1판은 <code>b461fec</code></p>
+  </section>
+</div>
+
+<script>
+const seats = [
+  ['손맛 · 쾌감', [5,5,4,3,4,3,5,4,6]], ['카드 · 빌드', [6,6,3,3,5,5,6,4,6]], ['템포 · 난이도', [6,6,3,2,4,6,5,6,6]],
+  ['화면 읽힘', [6,6,4,3,6,3,5,4,4]], ['처음 하는 사람', [5,6,3,2,4,3,5,5,5]],
+];
+const avg = seats[0][1].map((_, i) => seats.reduce((t, s) => t + s[1][i], 0) / seats.length);
+const cell = (v, fix) => `<td class="n s${Math.max(2, Math.min(7, Math.round(v)))}">${fix ? v.toFixed(1) : v}</td>`;
+document.getElementById('scores').innerHTML =
+  seats.map(([n, v]) => `<tr><td>${n}</td>${v.map((x) => cell(x)).join('')}</tr>`).join('') +
+  `<tr class="avg"><td>평균</td>${avg.map((x) => cell(x, true)).join('')}</tr>`;
+
+const bars = (id, rows, max, fmt) => (document.getElementById(id).innerHTML = rows.map(([n, v, hot]) =>
+  `<div class="bar2"><span>${n}</span><span class="t"><i class="${hot ? 'hot' : ''}" style="width:${Math.min(100, (v / max) * 100)}%"></i></span><span class="v">${fmt(v)}</span></div>`).join(''));
+// 웨이브별 선 140px 안에 적이 있던 시간 % (템포 자리 측정)
+bars('curve', [['웨이브 1', 1.7], ['웨이브 3', 5.1], ['웨이브 5', 4.4], ['웨이브 7', 4.3], ['웨이브 10', 4.4], ['웨이브 13', 2.2], ['웨이브 15', 12.3, 1], ['웨이브 17', 23.5, 1], ['웨이브 21', 58.2, 1]], 60, (v) => v.toFixed(1) + '%');
+// 합성 재료 갈래별 화려함 (보통 합성 = 1)
+bars('flash', [['회전체', 4.0, 1], ['음파', 1.9, 1], ['함정', 1.4], ['떼', 1.2], ['장판', 1.2], ['소환', 1.1], ['포탑', 1.1], ['광선', 1.0], ['총', 1.0], ['돌격', 1.0], ['하늘', 0.9], ['정령', 0.9], ['마법', 0.8], ['투척', 0.8]], 4.2, (v) => v.toFixed(1));
+
+// [번호, 제안, 결론 꼬리표 go|hold|stop, 결론, 찬, 조건부, 반]
+const votes = [
+  ['P1', '초반 적 체력 hpEarly 0.5 → 0.9~1.0', 'go', '만장일치. 웨이브 2~5 선140 10~13%, 6~9 는 저절로 회복 구간', 5, 0, 0],
+  ['P2', '고비 웨이브 5 · 10 · 15 (체력 ×1.3 / ×2.5 / ×2), 보스는 고비에만, 넘기면 목숨 +1', 'go', '덜 센 안부터: 웨이브 10 하나 ×2.5. 목숨 +1 은 뺀다 (개념 추가). 보스를 붙이면 그 웨이브 안에 선에 닿게', 0, 5, 0],
+  ['P3', '첫 1분 카드 9 → 5~6장', 'hold', 'P1 과 함께 넣으면 회복 구간이 흐려진다 (측정). P1 먼저, 그 뒤 다시 잰다', 3, 2, 0],
+  ['P4', '판당 카드 34 → 20 안팎, 웨이브 10 뒤 +10% 카드 한 장 보장', 'hold', '보장은 찬성. 장수는 26장 안팎부터, 칸 규칙과 같이 재서', 1, 4, 0],
+  ['P5', '카드 거르기 고침 (무기 · 재료 레벨 업은 안 거름), 직전 카드 쉼, 안 가진 갈래 강화 빼기', 'go', '합성 0번 판 2 → 0, 재탕 46 → 27% (측정). "강화 연속 두 장" 같은 특례는 빼고 직전 카드 쉼 하나로', 4, 1, 0],
+  ['P6', '합성 판당 2~3번: 칸 문턱 3 · 6 · 9 + 칸이 비면 재료 Lv1→2 보장', 'go', '문턱은 효과 없음 (1.25 → 1.29, 측정). 재료 보장만', 4, 0, 1],
+  ['P7', '합성 짝 고르기 (2~3개, A+B / B+A 포함)', 'go', '짝 둘, 서로 다른 짝으로. 같은 짝 양방향 나란히는 "굳이?"', 3, 2, 0],
+  ['P8', '"화력 +N%" 칩: 그대로 / 약·중·강 / 합성만', 'hold', '약·중·강 3, 그대로 1, 합성 카드만 1', 3, 2, 0],
+  ['P9', '합성 순간: 0.7초 슬로, 받침 위 큰 이름 한 번, 전용 소리, 4초 다른 카드 대기', 'go', '큰 이름은 선 근처에 적이 있으면 위쪽에. 미리보기 먼저', 4, 1, 0],
+  ['P10', '합성 카드 2~3줄 (266자 → 60자)', 'go', '용어는 길게 누를 때만', 5, 0, 0],
+  ['P11', '기본 밋밋 · 합성 화려: 기본 광선 줄 · 장판 · 함정 표식 줄이기, 회전체 · 음파 반응 낮추기', 'go', '피해 없이 덮는 것만 줄인다. 맞을 때 반응은 그대로. 합성 반응은 덮는 면적 상한만 (세기 그대로)', 1, 4, 0],
+  ['P12', '피해 숫자: 한 화면 ~12개, 큰 것만, 21.5K 표기', 'go', '', 5, 0, 0],
+  ['P13', '체력 바는 선 아래 1/3 에 든 적 · 엘리트 · 보스만', 'go', '체력 바가 곧 위험 신호', 5, 0, 0],
+  ['P14', '멈칫 등급: 연쇄 10+ · 보스 · 합성 · 아슬만 (초당 0.3 아래)', 'go', '', 5, 0, 0],
+  ['P15', '판 안 개발 글자 전부 지움', 'go', '"실험 26" · 실험 버튼 · 리롤 · 칸/등급 · 두 번째 합성 체계 · 옛 탭 증강', 5, 0, 0],
+  ['P16', 'HUD 를 위 빈 띠 (75px) 로, 판 위엔 목숨 · 웨이브만, 글자 10px+', 'go', '미리보기 먼저', 3, 2, 0],
+  ['P17', '위험 신호: 선 붉은 맥박 · 마지막 목숨 테두리 6px · 고비 예고', 'go', '고비 예고는 P2 와 한 묶음', 5, 0, 0],
+  ['P18', '받침 줄을 화면 안에, 합친 받침에 몸+재료 아이콘, 피해 1등 표시', 'go', '', 5, 0, 0],
+  ['P19', '칸 상태 한 줄 ("칸 1 열림 · Lv2 무기 둘이면 합성")', 'hold', '읽힘: 받침에 "합성 가능" 점이면 충분. 카드: 칸 개념 자체를 단순 규칙으로', 3, 1, 1],
+  ['P20', '셀 연출 처치 · 폭발 채도 0.6 → 0.85', 'hold', '숫자 · 적과 섞일 수 있어 미리보기로. 셋은 중립 · 기권', 1, 1, 0],
+  ['P21', '손공격 시작 "누르세요" + 첫 고비를 버틸 바닥', 'go', '일찍 끝난 판은 모두 폭탄 탭 시작', 5, 0, 0],
+  ['P22', '합친 몸에 셋째 재료 (몸 최대 2 → 3)', 'stop', '지금은 안 함. 합성이 1.3번인 판에서 이르다. P6 · P7 다음', 0, 1, 4],
+];
+const tag = { go: '한다', hold: '보류 · 조건', stop: '안 한다' };
+document.getElementById('votes').innerHTML = votes.map(([id, what, k, out, y, c, x]) => `<tr>
+  <td>${id}</td>
+  <td>${what}<br><span class="pill ${k}">${tag[k]}</span><span class="meta">${out}</span></td>
+  <td class="bar"><span class="tnum">찬 ${y} · 조 ${c} · 반 ${x}</span>
+    <div class="tally" role="img" aria-label="찬 ${y}, 조건부 ${c}, 반대 ${x}"><i class="y" style="width:${y * 20}%"></i><i class="c" style="width:${c * 20}%"></i><i class="x" style="width:${x * 20}%"></i></div></td>
+</tr>`).join('');
+</script>

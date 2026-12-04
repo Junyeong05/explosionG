@@ -237,12 +237,24 @@ export interface RunConfig {
   fxOld?: boolean;
   /** 무기 빠르기 낮추기 전 (data/fx-pace.ts, 미리보기 전/지금 비교용) */
   paceOld?: boolean;
+  /**
+   * 12-01 개선 라운드: 이 꼬리표의 고치기 전 모습으로 (미리보기 전/지금 · 봇 비교용). World.isOld(꼬리표).
+   * 꼬리표는 개선마다 하나 (docs/design/devlog.md 에 적는다). RunConfig 필드를 더하지 않고 여기에 꼬리표만 늘린다
+   */
+  olds?: readonly string[];
   /** 총알 빠르기 낮추기 전 (data/fx-shots.ts, 미리보기 전/지금 비교용) */
   shotOld?: boolean;
   /** 12-01 벽: 목숨 대신 벽 체력, 닿은 적은 벽에 붙어 친다 · 방벽 갈래와 벽 강화가 뜬다 (data/wall.ts) */
   wall?: boolean;
   /** 자리 실험: 보스(5웨이브)마다 늘어나는 자리 수 */
   slotsPerBoss?: number;
+  /**
+   * 판의 주인공 실험 (12-04 유저: "합성 하나가 다 잡아먹고 나머지는 묵살되지 않을까", tools/meeting/protagonist.ts).
+   * 자리 실험(weaponSlots) 위에서만: heroBody = 합친 몸 하나에 무기 몇까지 (SLOT_BODY 대신),
+   * heroSpread = 레벨 업 · 몸에 더하는 합성 카드를 최근 피해 몫이 작은 몸에 더 (큰 몸은 덜)
+   */
+  heroBody?: number;
+  heroSpread?: boolean;
   /** 반응 도감에서 이미 본 반응 이름 (처음 보는 반응 가중 · 셋째 자리 여는 수) */
   reactsSeen?: readonly string[];
 }

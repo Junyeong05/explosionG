@@ -31,7 +31,7 @@ for (const s of mine(Array.from({ length: runs }, (_, k) => k + 1))) {
   const cfg = createRunConfig(defaultSave(), 'endless', s);
   cfg.meta = { ...cfg.meta, tapDamageMul: D, bonusLife: L };
   // WALL=1 이면 벽 (12-01), WALLHP · WALLLEAK 로 체력 · 한 방 바꿔 보기
-  const w = new World({ ...cfg, recordEvents: false, rules: { chaos: true }, wall: process.env.WALL === '1' });
+  const w = new World({ ...cfg, recordEvents: false, rules: { chaos: true }, wall: process.env.WALL === '1', olds: (process.env.OLDS ?? '').split(',').filter(Boolean) });
   const bot = new Bot({ seed: s, pressDelay: [0.12, 0.28] });
   for (let i = 0; i < 60 * 60 * 40 && w.phase !== 'ended'; i++) w.step(FIXED_DT, bot.think(w, FIXED_DT));
   const c = w.chaos!;

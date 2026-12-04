@@ -59,6 +59,29 @@ export interface TitleProps {
   onToggleSound(): void;
   onToggleHaptics(): void;
   onExport(): void;
+  /** 그림 설정 (새 그림 ↔ 예전, 적 중간 ↔ 전부) */
+  look: LookToggleProps;
+}
+
+/** 그림 설정 칩 (타이틀 · 일시정지): 새 그림 ↔ 예전 그림, 적 결 전부 (생물) ↔ 중간 (다듬은 도형) */
+export interface LookToggleProps {
+  art: boolean;
+  enemies: 'mid' | 'full';
+  onToggleArt(): void;
+  onToggleEnemies(): void;
+}
+
+export function lookToggles(p: LookToggleProps): HTMLElement {
+  return h('div', { class: 'toggles' },
+    h('button', { class: `chip${p.art ? ' on' : ''}`, ariaLabel: '그림 결 바꾸기', onClick: p.onToggleArt, text: `그림: ${p.art ? '새 그림' : '예전'}` }),
+    h('button', {
+      class: `chip${p.art ? ' on' : ''}`,
+      disabled: !p.art,
+      ariaLabel: '적 그림 바꾸기',
+      onClick: p.onToggleEnemies,
+      text: `적: ${p.enemies === 'full' ? '전부 (생물)' : '중간 (도형)'}`,
+    }),
+  );
 }
 
 /** 챕터 시작 버튼 아래 한 줄: 웨이브 수 + 이 챕터에서 처음 나오는 적 */
@@ -118,6 +141,7 @@ export function titleScreen(p: TitleProps): HTMLElement {
         h('button', { class: `chip${p.save.settings.sound ? ' on' : ''}`, onClick: p.onToggleSound, text: `사운드 ${p.save.settings.sound ? 'ON' : 'OFF'}` }),
         h('button', { class: `chip${p.save.settings.haptics ? ' on' : ''}`, onClick: p.onToggleHaptics, text: `진동 ${p.save.settings.haptics ? 'ON' : 'OFF'}` }),
       ),
+      lookToggles(p.look),
       h('div', { class: 'foot' },
         h('button', { class: 'link', onClick: p.onExport, text: `플레이 기록 내보내기 (${p.save.history.length}판)` }),
         h('span', { class: 'ver', text: `proto v3 · ${__BUILD_ID__}` }),
@@ -230,6 +254,10 @@ export interface PickerProps {
   newReact?: (id: string) => boolean;
   /** 체감 (G): 카드 값 칩 "화력 +N%" · 합성 "이 몸 ×a~b · 판 +N%" (sim/feelG.ts) */
   chip?: (id: string) => { text: string; tier: number } | null;
+  /** 개선 explain: 합성 카드 첫 줄을 판에서 무기를 누를 때와 같은 틀로 (몸의 순간 → 안에 든 무기). null 이면 예전 글 */
+  fuseHow?: (id: string) => { how: string; desc: string } | null;
+  /** 개선 bodycard: 합친 무기 레벨 업 카드 한 장 (이름 = 합친 이름, 한 줄 = 이번에 오르는 안 무기) */
+  body?: (id: string) => { name: string; icons: string; line: string } | null;
   onPick(index: number): void;
   onReroll(): void;
 }
@@ -251,18 +279,30 @@ export function augmentPicker(p: PickerProps): HTMLElement {
           if (fc) {
             const fresh = p.newReact?.(id) ?? false;
             const note = p.note?.(id);
+            const fx = p.fuseHow?.(id) ?? null;
             return h('button', { class: 'card fuse', dataset: { rarity: 'fuse' }, onClick: () => pick(i) },
               h('div', { class: 'meta' }, h('span', { text: fc.tag }), h('span', { class: fresh ? 'new-react' : '', text: fresh ? '새 반응!' : '합성' })),
               h('div', { class: 'name', text: fc.name }),
               gainChip(p, id),
               h('div', { class: 'fuse-sub', text: note ? `${fc.sub} · ${note}` : fc.sub }),
-              h('div', { class: 'desc', text: fc.desc }),
+              fx ? h('div', { class: 'fuse-how', text: fx.how }) : null,
+              h('div', { class: 'desc', text: fx ? fx.desc : fc.desc }),
             );
           }
           const def = getAugment(id);
           const n = p.stacks(id);
           const tags = def.tag ?? def.archetypes.map((a) => ARCHETYPE_LABEL[a]).join(' · ');
           const level = def.fallback ? '' : n === 0 ? 'NEW' : `Lv ${n} → ${n + 1}`;
+          const body = p.body?.(id) ?? null;
+          if (body) {
+            return h('button', { class: 'card', dataset: { rarity: def.rarity }, onClick: () => pick(i) },
+              h('div', { class: 'meta' }, h('span', { text: `합친 무기 · ${body.icons}` }), h('span', { text: '강화' })),
+              h('div', { class: 'name', text: body.name }),
+              gainChip(p, id),
+              h('div', { class: 'fuse-sub', text: body.line }),
+              h('div', { class: 'desc', text: n > 0 && def.levelDesc ? def.levelDesc(n + 1) : def.desc }),
+            );
+          }
           return h('button', { class: 'card', dataset: { rarity: def.rarity }, onClick: () => pick(i) },
             h('div', { class: 'meta' },
               h('span', { text: def.tag ? def.tag : `${def.evolution ? '진화 · ' : ''}${RARITY_LABEL[def.rarity]}${tags ? ` · ${tags}` : ''}` }),
@@ -294,6 +334,7 @@ export interface PauseProps {
   onResume(): void;
   onLab(): void;
   onQuit(): void;
+  look: LookToggleProps;
 }
 
 export function pauseScreen(p: PauseProps): HTMLElement {
@@ -303,6 +344,7 @@ export function pauseScreen(p: PauseProps): HTMLElement {
       h('button', { class: 'btn primary', onClick: p.onResume, text: '계속' }),
       h('button', { class: 'btn', onClick: p.onLab }, '실험실', h('small', { text: '다른 실험으로 바로 바꾸기' })),
       h('button', { class: 'btn', onClick: p.onQuit }, '포기', h('small', { text: '지금까지 보상은 받음' })),
+      lookToggles(p.look),
     ),
   );
 }

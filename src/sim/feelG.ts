@@ -4,16 +4,19 @@
  *
  * 결정론: 판 시간과 맞힌 피해만 본다 (난수 없음). 카드를 바꿀 때 뽑기는 roll 이 넘긴 w.rng 로.
  */
-import { ARMS, MAX_LEVEL, effective, type WeaponSpec } from '../data/chaos';
+import { ARMS, MAX_LEVEL, TOSS_BOUNCE, effective, type WeaponSpec } from '../data/chaos';
 import { parseFuse } from '../data/combineV4';
 import { FEEL_G, STEP_W } from '../data/feel-g';
 import { GRADE_MUL, gated } from '../data/fuseRules';
 import type { Chaos } from './chaos';
+import { LVFIX } from '../data/fix-lvfix';
+import { AUDIT } from '../data/fix-audit';
+import type { UpKey } from '../data/chaosUp';
 
 type UpD = Record<string, number>;
 
 /** Lv L → L+1 이 그 무기 피해를 몇 배 올리나 (어림, 0.28 = +28%). 레벨 업 효과 키마다 지금 수치에 견준다 */
-export function levelStep(spec: WeaponSpec, L: number): number {
+export function levelStep(spec: WeaponSpec, L: number, old = false): number {
   if (L < 1 || L >= MAX_LEVEL) return 0;
   const up = spec.up[L - 1];
   if (!up) return 0;
@@ -38,9 +41,31 @@ export function levelStep(spec: WeaponSpec, L: number): number {
       g = r > 0 ? v / r : 0.2;
     } else if (k === 'range') g = v / Math.max(120, p.range ?? 280);
     else if (k === 'chain') g = v / ((p.chain ?? 0) + 1);
-    s *= 1 + g * (k === 'dmg' || k === 'cd' ? 1 : STEP_W[k as keyof typeof STEP_W] ?? 0);
+    // 개선 lvfix: 줄기 광선 관통 · 도탄 튕김이 먹게 됐다 (전: 값 0 이라 죽은 카드로 걸러졌다). 총알 관통은 줄에 적이 드물어 그대로 0
+    else if (!old && ((k === 'pierce' && spec.kind === 'beam') || (k === 'bounce' && spec.kind === 'gun'))) g = v / ((p[k] ?? 0) + 1);
+    s *= 1 + g * (k === 'dmg' || k === 'cd' ? 1 : STEP_W[k as keyof typeof STEP_W] ?? LVFIX.stepW[k as keyof typeof LVFIX.stepW] ?? 0);
   }
   return s - 1;
+}
+
+/**
+ * 개선 audit: levelStep + lvfix 가 값을 안 준 단계 중 판 피해가 실제로 오르는 것 (data/fix-audit.ts):
+ * 투척 튕김 (지금 튕김 대비 늘어난 몫 × tossBounceW) · 총알 관통 (늘어난 수 / (지금 관통 + 1)² × gunPierceW, 1 까지)
+ */
+export function auditStep(spec: WeaponSpec, L: number, old = false): number {
+  const d = (L >= 1 && L < MAX_LEVEL ? spec.up[L - 1]?.d : undefined) as UpD | undefined;
+  // 거품 · 끌어모으기의 "지속 +" 는 붙잡는 시간 (피해 아님, AUDIT.holdKinds)
+  if (d?.ttl && AUDIT.holdKinds.includes(spec.kind)) {
+    const { ttl: _t, ...rest } = d;
+    return auditStep({ ...spec, up: spec.up.map((u, i) => (i === L - 1 ? { ...u, d: rest } : u)) }, L, old);
+  }
+  const s0 = levelStep(spec, L, old);
+  if (!d || !(d.bounce || d.pierce)) return s0;
+  const p = effective(spec, L).p as unknown as Record<string, number | undefined>;
+  let m = 1;
+  if (d.bounce && spec.kind === 'toss') m *= 1 + (d.bounce / ((p.bounce ?? TOSS_BOUNCE) + 1)) * AUDIT.tossBounceW;
+  if (d.pierce && spec.kind === 'gun') m *= 1 + Math.min(1, d.pierce / ((p.pierce ?? 0) + 1) ** 2) * AUDIT.gunPierceW;
+  return (1 + s0) * m - 1;
 }
 
 /** 강화(패시브) 한 레벨이 모든 · 일부 무기 피해를 몇 배: [무엇에, 몇 배] (화력과 상관없는 것은 0) */
@@ -124,6 +149,21 @@ export class FeelG {
     this.estD.set(src, (this.estD.get(src) ?? 0) + Math.min(dmg, left));
     this.capD.set(src, (this.capD.get(src) ?? 0) + Math.min(out, left));
     return out;
+  }
+
+  /** 판의 주인공 실험: 몸(뿌리) → 최근 맞힌 피해 몫 (반감 capHalf) */
+  rootShares(): Map<string, number> {
+    this.tick();
+    const by = new Map<string, number>();
+    let T = 0;
+    for (const [src, v] of this.capD) {
+      if (this.c.lv(src) <= 0) continue;
+      const r = this.c.rootOf(src);
+      by.set(r, (by.get(r) ?? 0) + v);
+      T += v;
+    }
+    if (T > 0) for (const [k, v] of by) by.set(k, v / T);
+    return by;
   }
 
   /** 넘침 선: 깎인 몸 → 받는 몸들 (보일 때만) */
@@ -265,7 +305,7 @@ export class FeelG {
     if (n <= 0) return { gain: this.newEst() };
     const r = this.rate(id);
     if (r === null) return null;
-    let gain = (r / T) * levelStep(spec, n) * FEEL_G.upMul;
+    let gain = (r / T) * (c.auOld ? levelStep : auditStep)(c.lvfixUp(spec), n, c.lvOld) * FEEL_G.upMul;
     // 합친 몸: 가장 낮은 재료를 올리면 등급이 올라 몸 안 B 반응이 모두 세진다
     const root = c.rootOf(id);
     if (gated(c.fuseRule) && c.fusion.kids.has(root)) {
@@ -315,12 +355,14 @@ export class FeelG {
    */
   filter(out: string[], cand: { id: string; wt: number }[]): void {
     if (!FEEL_G.on || !FEEL_G.filter) return;
-    const val = (id: string) => this.estimate(id)?.gain ?? Number.POSITIVE_INFINITY;
+    // 개선 hero 2 (data/fix-hero.ts): 가진 공격 무기 레벨 업은 안 거름 (합성 재료 2레벨)
+    const keep = (id: string) => this.c.hero && !!ARMS[id] && ARMS[id].cat !== 'passive' && this.c.lv(id) > 0;
+    const val = (id: string) => (keep(id) ? Number.POSITIVE_INFINITY : (this.estimate(id)?.gain ?? Number.POSITIVE_INFINITY));
     const rng = this.c.w.rng;
     for (let i = 0; i < out.length; i++) {
-      if (parseFuse(out[i]) || !ARMS[out[i]] || val(out[i]) >= FEEL_G.floor) continue;
+      if (parseFuse(out[i]) || !ARMS[out[i]] || val(out[i]) >= FEEL_G.floor || this.auUtility(out[i])) continue;
       const rest = cand.filter((x) => !out.includes(x.id));
-      const ok = rest.filter((x) => val(x.id) >= FEEL_G.floor);
+      const ok = rest.filter((x) => val(x.id) >= FEEL_G.floor || !!this.auUtility(x.id));
       let pick = ok.length ? rng.weighted(ok, (x) => x.wt) : null;
       // 다 아래면 남은 것 중 가장 나은 것 (지금 카드보다 나을 때만)
       if (!pick && FEEL_G.fallbackBest)
@@ -372,9 +414,32 @@ export class FeelG {
       const m = hi > lo + 0.05 ? `×${lo.toFixed(1)}~${hi.toFixed(1)}` : `×${lo.toFixed(1)}`;
       return { text: `이 몸 ${m} · 판 +${pct}%`, tier };
     }
+    // 개선 audit: 피해가 아닌 단계 (얼림 · 밀어내기 · 퍼짐 · 속도 · 유도) 는 "화력 +0%" 대신 그 말 그대로
+    const u = this.auUtility(id);
+    if (u?.pure) return { text: u.label, tier: u.keys.some((k) => AUDIT.cc.includes(k)) ? 2 : 1 };
     return { text: `화력 +${pct}%`, tier };
   }
   chip(id: string): string | null {
     return this.chipInfo(id)?.text ?? null;
+  }
+
+  // ─── 개선 audit ───
+
+  /**
+   * 레벨 업 카드의 다음 단계에 피해가 아닌 효과 (AUDIT.utility: 얼림 · 밀어내기 · 퍼짐 · 속도 · 유도) 가 있으면 그 키 · 글 (pure = 그것만).
+   * 이런 카드는 죽은 카드 거르기에서 빼고 칩은 그 글 그대로. 고치기 전 (꼬리표 audit) · 새 무기 · 강화 · 합성은 null
+   */
+  auUtility(id: string): { keys: UpKey[]; label: string; pure: boolean } | null {
+    const c = this.c;
+    if (c.auOld || parseFuse(id)) return null;
+    const spec = ARMS[id];
+    if (!spec || spec.cat === 'passive') return null;
+    const n = c.lv(id);
+    if (n <= 0 || n >= MAX_LEVEL) return null;
+    const up = c.lvfixUp(spec).up[n - 1];
+    if (!up) return null;
+    const all = Object.keys(up.d) as UpKey[];
+    const keys = all.filter((k) => AUDIT.utility.includes(k) || (k === 'ttl' && AUDIT.holdKinds.includes(spec.kind)));
+    return keys.length ? { keys, label: up.label, pure: keys.length === all.length } : null;
   }
 }
