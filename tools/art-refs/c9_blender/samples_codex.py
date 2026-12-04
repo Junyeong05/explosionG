@@ -427,8 +427,424 @@ def arm_th_spoons():
     shape([(-0.64, 0.21, 1), (-0.54, 0.21, 1), (-0.54, -0.21, 1), (-0.64, -0.21, 1)], 'red', n=1)
 
 
+# ===================================================================== 4차 (12-05): 코덱스에 딱 맞는 무기 넷
+# 카드 컷 = 사슴 가죽 책 쪽 위 (style_codex_post), 판 컷 (C11_CUT=board) = 대상만 · 선 조금 굵게 · 잔 무늬 덜기
+import os
+
+BOARD = os.environ.get('C11_CUT') == 'board'
+
+
+def sector(O, r0, r1, a0, a1, n=8):
+    """고리 조각 (도): 바깥 호 a0 -> a1, 안 호 a1 -> a0."""
+    out = []
+    for i in range(n + 1):
+        a = math.radians(a0 + (a1 - a0) * i / n)
+        out.append((O[0] + math.cos(a) * r1, O[1] + math.sin(a) * r1, 1))
+    for i in range(n + 1):
+        a = math.radians(a1 - (a1 - a0) * i / n)
+        out.append((O[0] + math.cos(a) * r0, O[1] + math.sin(a) * r0, 1))
+    return out
+
+
+def polar(O, r, a, s=0.0):
+    ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+    return (O[0] + ca * r - sa * s, O[1] + sa * r + ca * s)
+
+
+def disc(O, r, k, n=96, w=None, line_=True):
+    shape(_circ(O, r, n), k, n=1, w=w, line=line_)
+
+
+def day_glyph(c, s, kind, rot):
+    """날 기호 (작게): 0 점 셋 · 1 부싯돌 · 2 계단 뇌문 · 3 옥 고리 · 4 꽃."""
+    T = lambda pts: xf(pts, c, s, rot)
+    w = LW * 0.6
+    if kind == 0:
+        for z in (-0.55, 0.0, 0.55):
+            shape(T(_circ((0, z), 0.22, 12)), 'red', n=1, w=w)
+    elif kind == 1:
+        shape(T([(0, 0.95, 1), (0.42, 0.1), (0, -0.95, 1), (-0.42, 0.1)]), 'white', n=4, w=w)
+        shape(T([(0, 0.95, 1), (0.42, 0.1), (0, -0.95, 1), (0.02, 0.0, 1)]), 'red', n=4, w=w)
+    elif kind == 2:
+        line(T([(-0.6, -0.8), (-0.6, 0.6), (0.6, 0.6), (0.6, -0.3), (0.0, -0.3), (0.0, 0.15)]), w * 1.4, n=1)
+    elif kind == 3:
+        shape(T(_circ((0, 0), 0.62, 16)), 'turq', n=1, w=w)
+        shape(T(_circ((0, 0), 0.26, 10)), 'white', n=1, w=w)
+    else:
+        for i in range(4):
+            shape(T(_circ(polar((0, 0), 0.45, 45 + 90 * i), 0.3, 10)), 'red', n=1, w=w)
+        shape(T(_circ((0, 0), 0.28, 10)), 'ochre', n=1, w=w)
+
+
+# ------------------------------------------------------------------ 해돌 (잭팟)
+def arm_jackpot():
+    set_lw(0.030 if BOARD else 0.022)
+    O = (0.0, 0.0)
+    # 1. 바깥 불뱀 고리: 청록 바탕 위 빨강 · 황토 몸 마디
+    disc(O, 1.0, 'turq')
+    n = 24
+    for i in range(n):
+        a0 = 90 + 360 * i / n + 2.2
+        a1 = a0 + 360 / n - 4.4
+        shape(sector(O, 0.885, 0.968, a0, a1, 4), 'red' if i % 2 else 'ochre', n=1, w=LW * 0.75)
+        if not BOARD:
+            am = (a0 + a1) / 2
+            shape([(*polar(O, 0.90, am - 4), 1), (*polar(O, 0.95, am), 1), (*polar(O, 0.90, am + 4), 1)],
+                  'ochre' if i % 2 else 'red', n=1, w=LW * 0.5)
+    # 2. 옥 구슬 고리
+    disc(O, 0.885, 'ochre')
+    nb = 14 if BOARD else 20
+    for i in range(nb):
+        a = 90 + 360 * (i + 0.5) / nb
+        dot(polar(O, 0.832, a), 0.042 if BOARD else 0.034, 'turq', w=LW * 0.7)
+    # 3. 해 빛살 여덟 (끝이 구슬 고리 · 불뱀 고리로 파고듦)
+    for i in range(8):
+        a = 90 + 45 * i
+        big = i % 2 == 0
+        r1, hw = (0.97, 0.15) if big else (0.88, 0.11)
+        shape([(*polar(O, 0.55, a, -hw), 1), (*polar(O, r1, a), 1), (*polar(O, 0.55, a, hw), 1)],
+              'ochre' if big else 'white', n=1)
+        shape([(*polar(O, 0.6, a, -hw * 0.45), 1), (*polar(O, r1 - 0.13, a), 1), (*polar(O, 0.6, a, hw * 0.45), 1)],
+              'red' if big else 'turq', n=1, w=LW * 0.8)
+    # 4. 날 기호 스무 칸 (흰 고리)
+    disc(O, 0.72, 'white')
+    nd_ = 10 if BOARD else 20
+    for i in range(nd_):
+        a = 90 + 360 * i / nd_
+        line([polar(O, 0.555, a), polar(O, 0.72, a)], LW * 0.8, n=1)
+        am = a + 180 / nd_
+        if not BOARD:
+            day_glyph(polar(O, 0.638, am), 0.055, i % 5, am - 90)
+        else:
+            dot(polar(O, 0.638, am), 0.045, ('red', 'turq')[i % 2], w=LW * 0.7)
+    # 5. 빨강 고리 + 네 해 칸 (옛 해 넷, 대각선) + 발톱 손 (심장을 쥠)
+    disc(O, 0.56, 'red')
+    for i in range(4):
+        a = 45 + 90 * i
+        c = polar(O, 0.385, a)
+        sq = [(*polar(c, 0.13, a + 45 + 90 * j), 1) for j in range(4)]
+        shape(sq, 'turq', n=1)
+        dot(c, 0.065, 'ochre', w=LW * 0.8)
+        blob(c, 0.026)
+    for s in (-1, 1):
+        hand = xf([(0.30, 0.10, 1), (0.47, 0.12), (0.52, 0.0), (0.47, -0.12), (0.30, -0.10, 1)], (0, 0), 1, 0, mx=s)
+        shape(hand, 'ochre', n=4)
+        for zz in (0.07, -0.01, -0.09):
+            shape(xf([(0.50, zz + 0.03, 1), (0.60, zz), (0.53, zz - 0.035, 1)], (0, 0), 1, 0, mx=s), 'black', n=3,
+                  line=False)
+        dot((s * 0.47, 0.0), 0.05, 'dred', w=LW * 0.7)
+    # 6. 토나티우 얼굴: 부싯돌 혀 · 옥 귀걸이 · 황토 얼굴 · 청록 머리띠 · 기호 눈
+    for s in (-1, 1):
+        dot((s * 0.31, 0.02), 0.085, 'turq')
+        dot((s * 0.31, 0.02), 0.035, 'white', w=LW * 0.7)
+    disc(O, 0.29, 'skin', n=64)
+    shape(sector(O, 0.20, 0.295, 22, 158, 10), 'turq', n=1, w=LW * 0.9)
+    for a in (50, 90, 130):
+        dot(polar(O, 0.248, a), 0.03, 'ochre', w=LW * 0.6)
+    for s in (-1, 1):
+        eye((s * 0.105, 0.045), 0.062, look=(0.0, 0.32))
+        shape(xf([(0.03, 0.105, 1), (0.19, 0.15, 1), (0.18, 0.115, 1), (0.04, 0.085, 1)], (0, 0), 1, 0, mx=s),
+              'black', n=1, line=False)                      # 치켜 올라간 눈썹
+    line([(0.0, 0.03), (0.04, -0.05), (-0.02, -0.065)], LW * 0.8, n=1)
+    shape([(-0.12, -0.095, 1), (0.12, -0.095, 1), (0.09, -0.19, 1), (-0.09, -0.19, 1)], 'dred', n=1, w=LW * 0.8)
+    for x in (-0.075, -0.025, 0.025, 0.075):
+        shape([(x - 0.022, -0.095, 1), (x + 0.022, -0.095, 1), (x, -0.135, 1)], 'white', n=1, w=LW * 0.5)
+    # 부싯돌 칼 혀: 벌린 입에서 아래로 (빨강/흰 반쪽)
+    shape([(-0.05, -0.15, 1), (0.05, -0.15, 1), (0.075, -0.32), (0.0, -0.50, 1), (-0.075, -0.32)], 'white', n=4)
+    shape([(0.0, -0.15, 1), (0.05, -0.15, 1), (0.075, -0.32), (0.0, -0.50, 1)], 'red', n=4, w=LW * 0.8)
+    # 7. 위 날짜 칸 (13 갈대 자리): 일곱 점 = 777
+    if not BOARD:
+        shape([(-0.17, 0.90, 1), (0.17, 0.90, 1), (0.17, 1.10, 1), (-0.17, 1.10, 1)], 'ochre', n=1)
+        shape([(-0.13, 0.93, 1), (0.13, 0.93, 1), (0.13, 1.07, 1), (-0.13, 1.07, 1)], 'red', n=1, w=LW * 0.8)
+        for x, z in [(-0.09, 1.035), (-0.03, 1.035), (0.03, 1.035), (0.09, 1.035),
+                     (-0.06, 0.965), (0.0, 0.965), (0.06, 0.965)]:
+            dot((x, z), 0.021, 'white', w=LW * 0.5)
+
+
+# ------------------------------------------------------------------ 독수리 (내리꽂기)
+def _wing_T(T, P, S, a0, a1, r_cov, bands, prim, prim_len, wd):
+    """S 에서 부채꼴 날개: 긴 깃 (prim = [(안료, 끝 안료)]) 먼저, 그 위로 띠 (bands = [(반지름, 안료)]) 를 밖->안."""
+    n = len(prim)
+    for i, (k, tk) in enumerate(prim):
+        a = a0 + (a1 - a0) * (i + 0.5) / n
+        b = polar(S, r_cov * 0.85, a)
+        L = prim_len * (1.0 - 0.25 * (i / max(n - 1, 1)))
+        feather(P(b), P(polar(S, r_cov * 0.85 + L, a)), wd, k=k, tipk=tk, rachis=not BOARD)
+    for r, k in bands:
+        pts = [(*S, 1)]
+        m = 8
+        for j in range(m + 1):
+            a = a0 - 3 + (a1 - a0 + 6) * j / m
+            rr = r * (0.93 if j % 2 else 1.0)       # 깃 끝처럼 물결
+            pts.append(polar(S, rr, a) + (1,))
+        shape(T(pts), k, n=1)
+
+
+def _leg(T, P, hip, far=False):
+    hx, hz = hip
+    knee = (hx + 0.24, hz - 0.20)
+    ank = (hx + 0.50, hz - 0.34)
+    # 깃 바지 (아래로 늘어진 깃 셋)
+    for j in range(3):
+        b = (hx + 0.04 + j * 0.07, hz)
+        feather(P(b), P((b[0] + 0.06, b[1] - 0.30 + j * 0.03)), 0.14, k='dred' if far else 'brown',
+                tipk='black' if far else 'ochre', rachis=False)
+    leg = 'skin' if far else 'ochre'
+    shape(T([(knee[0] - 0.04, knee[1] + 0.03, 1), (knee[0] + 0.05, knee[1] + 0.05, 1),
+             (ank[0] + 0.04, ank[1] + 0.03, 1), (ank[0] - 0.03, ank[1] - 0.04, 1)]), leg, n=1)
+    # 발가락 셋 앞 + 하나 뒤, 발톱 검정
+    for ang, L in ((0, 0.22), (-34, 0.20), (30, 0.18), (196, 0.13)):
+        tip = polar(ank, L, ang)
+        shape(T([(ank[0], ank[1] + 0.03, 1), (tip[0], tip[1] + 0.025, 1), (tip[0], tip[1] - 0.025, 1),
+                 (ank[0], ank[1] - 0.03, 1)]), leg, n=1, w=LW * 0.8)
+        ct = polar(tip, 0.13, ang - 75 if ang < 90 else ang + 75)
+        shape(T([(*polar(tip, 0.04, ang + 90), 1), polar(tip, 0.09, ang - 25), (*ct, 1),
+                 (*polar(tip, 0.035, ang - 90), 1)]), 'black', n=4, line=False)
+
+
+def arm_eagle():
+    set_lw(0.040 if BOARD else 0.030)
+    rot = -34.0
+    T = lambda pts: xf(pts, (0.0, 0.0), 1.0, rot)
+    P = lambda p: T([p])[0][:2]
+    nprim = 5 if BOARD else 6
+    # 꼬리 (흰 깃 · 검은 끝)
+    for i, a in enumerate((150, 165, 180, 195, 210)):
+        b = (-0.52, 0.0)
+        feather(P(b), P(polar(b, 0.62 - 0.05 * abs(i - 2), a)), 0.20, k='white', tipk='black', rachis=not BOARD)
+    # 먼 날개 (뒤, 어둡게)
+    _wing_T(T, P, (0.08, 0.34), 74, 122, 0.44, [(0.62, 'dred'), (0.46, 'brown')],
+            [('brown', 'black')] * nprim, 0.86, 0.21)
+    _leg(T, P, (0.18, -0.16), far=True)
+    # 몸 · 배
+    body = [(-0.62, 0.04), (-0.30, 0.26), (0.10, 0.34), (0.42, 0.28), (0.60, 0.10), (0.52, -0.12), (0.18, -0.26),
+            (-0.20, -0.22), (-0.50, -0.10)]
+    shape(T(body), 'brown')
+    belly = [(-0.40, -0.12), (-0.05, -0.04), (0.30, 0.0), (0.54, -0.04), (0.50, -0.13), (0.18, -0.25),
+             (-0.20, -0.21)]
+    shape(T(belly), 'ochre')
+    for x in ((-0.05, 0.25) if BOARD else (-0.15, 0.05, 0.25, 0.42)):
+        line(T([(x - 0.06, -0.07), (x, -0.15), (x + 0.06, -0.07)]), LW * 0.8, n=1)
+    # 가까운 날개 (위로 젖힘: 계단 띠 - 덮깃 갈색 · 빨강 · 청록 · 긴 깃 흰/검)
+    S = (0.02, 0.26)
+    _wing_T(T, P, S, 104, 168, 0.50, [(0.74, 'turq'), (0.62, 'red'), (0.48, 'brown')],
+            [('white', 'black')] * nprim, 1.02, 0.22)
+    if not BOARD:
+        for a in (100, 118, 136):
+            for r in (0.22, 0.36):  # noqa
+                dot(P(polar(S, r, a)), 0.028, 'ochre', w=LW * 0.6)
+    _leg(T, P, (0.30, -0.16), far=False)
+    # 머리: 볏 깃 셋 -> 머리 -> 흰 뺨 -> 부리
+    hc = (0.70, 0.22)
+    for a, k, tk in ((150, 'turq', 'red'), (128, 'jade', 'maya'), (172, 'red', 'ochre')):
+        feather(P(polar(hc, 0.10, a)), P(polar(hc, 0.50, a)), 0.15, k=k, tipk=tk, rachis=False)
+    head = [(0.50, 0.08), (0.52, 0.30), (0.66, 0.40), (0.84, 0.38), (0.92, 0.26, 1), (0.88, 0.08), (0.70, 0.0)]
+    shape(T(head), 'brown')
+    shape(T([(0.62, 0.04), (0.74, 0.16), (0.88, 0.12, 1), (0.84, 0.03), (0.70, -0.02)]), 'white', w=LW * 0.85)
+    beak = [(0.84, 0.36, 1), (1.00, 0.33), (1.10, 0.22), (1.12, 0.08), (1.06, 0.00, 1), (1.04, 0.12), (0.96, 0.18),
+            (0.86, 0.16, 1)]
+    shape(T(beak), 'ochre', n=6)
+    shape(T([(0.84, 0.36, 1), (0.92, 0.35), (0.92, 0.17, 1), (0.86, 0.16, 1)]), 'red', n=4, w=LW * 0.8)
+    line(T([(0.90, 0.20), (1.00, 0.17), (1.05, 0.08)]), LW * 0.8, n=4)
+    eye(P((0.76, 0.27)), 0.052, look=(0.15, 0.32))
+    line(T([(0.66, 0.34), (0.76, 0.37), (0.86, 0.33)]), LW * 1.3, n=4)
+
+
+# ------------------------------------------------------------------ 깃털 뱀 (S 로 감김)
+def _qhead(H, Hp, s):
+    """arm_dragon 의 머리를 옮겨 그림. H = 점 목록 변환, Hp = 점 하나, s = 배율."""
+    for a, ln, k, tk in ((150, 0.80, 'turq', 'maya'), (128, 0.98, 'jade', 'red'), (106, 0.92, 'turq', 'ochre'),
+                         (86, 0.70, 'jade', 'maya')):
+        ar = math.radians(a)
+        b = (0.84, 0.94)
+        feather(Hp(b), Hp((b[0] + math.cos(ar) * ln, b[1] + math.sin(ar) * ln)), 0.27 * s, k=k, tipk=tk,
+                rachis=not BOARD)
+    shape(H([(0.60, 0.44, 1), (0.92, 0.36, 1), (1.20, 0.22, 1), (1.34, 0.22, 1), (1.30, 0.08, 1), (0.98, 0.08, 1),
+             (0.62, 0.22, 1)]), 'jade', n=1)
+    shape(H([(0.78, 0.48, 1), (1.30, 0.48, 1), (1.30, 0.24, 1), (0.84, 0.36, 1)]), 'red', n=1)
+    shape(H([(0.96, 0.38, 1), (1.30, 0.36), (1.56, 0.30, 1), (1.70, 0.40, 1), (1.62, 0.28, 1), (1.74, 0.17, 1),
+             (1.54, 0.21, 1), (1.30, 0.29), (0.96, 0.32, 1)]), 'red', n=4)
+    for x in (0.98, 1.10):
+        shape(H([(x - 0.05, 0.30 - (x - 0.9) * 0.4, 1), (x + 0.05, 0.27 - (x - 0.9) * 0.4, 1),
+                 (x, 0.40 - (x - 0.9) * 0.4, 1)]), 'white', n=1, w=LW * 0.8)
+    shape(H([(1.18, 0.23, 1), (1.29, 0.23, 1), (1.24, 0.42, 1)]), 'white', n=1)
+    UJ = [(0.58, 0.62, 1), (0.60, 0.92, 1), (0.80, 1.04, 1), (1.12, 1.00, 1), (1.30, 0.94, 1), (1.36, 1.10),
+          (1.48, 1.22), (1.62, 1.18), (1.66, 1.06), (1.58, 0.98), (1.50, 1.02, 1), (1.48, 0.94, 1), (1.50, 0.80, 1),
+          (1.44, 0.50, 1), (0.76, 0.48, 1)]
+    shape(H(UJ), 'jade', n=6)
+    dot(Hp((1.56, 1.09)), 0.045 * s, 'ochre', w=LW * 0.8)
+    shape(H([(1.14, 0.98, 1), (1.30, 0.93, 1), (1.47, 0.86, 1), (1.42, 0.62, 1), (1.30, 0.80, 1), (1.12, 0.86, 1)]),
+          'red', n=1, w=LW * 0.9)
+    for x in (0.90, 1.02, 1.14):
+        shape(H([(x - 0.05, 0.49, 1), (x + 0.05, 0.49, 1), (x, 0.38, 1)]), 'white', n=1, w=LW * 0.8)
+    shape(H([(1.26, 0.50, 1), (1.42, 0.50, 1), (1.36, 0.14, 1)]), 'white', n=1)
+    eye(Hp((0.96, 0.74)), 0.085 * s, look=(0.05, 0.36))
+    shape(H([(0.74, 0.80, 1), (0.82, 0.94), (1.02, 1.00), (1.20, 0.94), (1.24, 0.82), (1.16, 0.76, 1), (1.12, 0.86),
+             (0.98, 0.88), (0.84, 0.84), (0.78, 0.76, 1)]), 'red', n=6)
+    dot(Hp((0.66, 0.56)), 0.08 * s, 'maya')
+    dot(Hp((0.66, 0.56)), 0.035 * s, 'white', line_=False)
+
+
+def fret(q, tg, nm, s, k):
+    """계단 뇌문 칸: 빨강 · 청록 네모 + 안에 검은 계단 갈고리."""
+    P = lambda a, b: (q[0] + tg[0] * a * s + nm[0] * b * s, q[1] + tg[1] * a * s + nm[1] * b * s)
+    shape([(*P(-1, -0.75), 1), (*P(1, -0.75), 1), (*P(1, 0.75), 1), (*P(-1, 0.75), 1)], k, n=1, w=LW * 0.8)
+    if not BOARD:
+        line([P(-0.6, -0.75), P(-0.6, 0.35), P(0.55, 0.35), P(0.55, -0.25), P(0.0, -0.25), P(0.0, 0.0)], LW * 0.75,
+             n=1)
+
+
+def arm_sw_snakes():
+    set_lw(0.042 if BOARD else 0.034)
+    # 가운데 선: 목 (위) -> S 두 번 -> 꼬리 (아래)
+    CL = [(0.05, 0.86), (-0.40, 0.84), (-0.74, 0.55), (-0.50, 0.18), (0.20, 0.04), (0.72, -0.22), (0.60, -0.62),
+          (0.00, -0.74), (-0.56, -0.86), (-0.66, -1.14), (-0.30, -1.30)]
+    WD = [0.40, 0.42, 0.42, 0.40, 0.38, 0.35, 0.31, 0.27, 0.22, 0.17, 0.12]
+    out, c = tube(CL, WD, n=10)
+    # 등 깃털 (꼬리 -> 목): 몸 한쪽
+    nF = 9 if BOARD else 13
+    for i in range(nF, 0, -1):
+        t = 0.04 + 0.88 * i / (nF + 0.5)
+        p, tg, nm, u = frame_at(c, t)
+        nm = (-nm[0], -nm[1])
+        hw = _wid(WD, u) / 2
+        base = (p[0] + nm[0] * hw * 0.5, p[1] + nm[1] * hw * 0.5)
+        L = 0.38 + 0.26 * hw / 0.2
+        tip = (base[0] + (-tg[0] * 0.55 + nm[0] * 0.8) * L, base[1] + (-tg[1] * 0.55 + nm[1] * 0.8) * L)
+        feather(base, tip, 0.22, k='jade' if i % 2 else 'turq', tipk='maya' if i % 2 else 'red', rachis=not BOARD)
+    # 꼬리 깃 다발
+    tp = c[-1]
+    for a, ln, k, tk in ((200, 0.46, 'jade', 'maya'), (232, 0.54, 'turq', 'red'), (262, 0.44, 'jade', 'ochre')):
+        ar = math.radians(a)
+        feather((tp[0] + 0.02, tp[1]), (tp[0] + math.cos(ar) * ln, tp[1] + math.sin(ar) * ln), 0.22, k=k, tipk=tk,
+                rachis=not BOARD)
+    shape(out, 'jade', n=1)
+    bel, cb = tube(CL, [w * 0.40 for w in WD], n=10, off=0.66)
+    shape(bel, 'ochre', n=1)
+    nb = 12 if BOARD else 22
+    for i in range(1, nb):
+        p, tg, nm, u = frame_at(cb, i / nb)
+        hw = _wid(WD, u) * 0.20
+        line([(p[0] + nm[0] * hw, p[1] + nm[1] * hw), (p[0] - nm[0] * hw, p[1] - nm[1] * hw)], LW * 0.8, n=1)
+    # 비늘: 계단 뇌문 칸 (빨강 · 청록 번갈아)
+    nfr = 6 if BOARD else 9
+    for i in range(nfr):
+        t = 0.06 + 0.86 * i / (nfr - 1)
+        p, tg, nm, u = frame_at(c, t)
+        hw = _wid(WD, u) / 2
+        q = (p[0] - nm[0] * hw * 0.22, p[1] - nm[1] * hw * 0.22)
+        fret(q, tg, nm, hw * 0.42, 'red' if i % 2 else 'turq')
+    # 머리: 목 CL[0] 에서 오른쪽을 봄
+    neck = CL[0]
+    s = 0.74
+    H = lambda pts: xf([(p[0] - 0.66, p[1] - 0.52) + tuple(p[2:]) for p in pts], neck, s, 8.0)
+    Hp = lambda p: H([p])[0][:2]
+    _qhead(H, Hp, s)
+
+
+# ------------------------------------------------------------------ 죽음의 해골 (광선)
+_FLAME = [(-0.42, 0, 1), (-0.50, 0.30), (-0.36, 0.66), (-0.08, 0.92), (0.26, 1.02), (0.54, 0.92), (0.62, 0.70),
+          (0.48, 0.54), (0.30, 0.58), (0.26, 0.70, 1), (0.14, 0.62), (0.08, 0.42), (0.22, 0.20), (0.42, 0, 1)]
+
+
+def arm_r_death():
+    set_lw(0.040 if BOARD else 0.030)
+    rot = -14.0
+    T = lambda pts: xf(pts, (0.0, 0.0), 1.0, rot)
+    P = lambda p: T([p])[0][:2]
+    # 광선: 벌린 입에서 오른쪽으로 (황토 테 · 빨강 속 · 흰 부싯돌 마디 · 가장자리 불꽃)
+    x0, x1 = 0.40, (1.05 if BOARD else 2.35)
+    z0 = -0.28
+    w0, w1 = 0.15, (0.24 if BOARD else 0.36)
+    if not BOARD:
+        for xx, up in ((0.95, 1), (1.45, -1), (1.90, 1), (1.25, 1), (1.70, -1), (2.15, -1)):
+            f = (xx - x0) / (x1 - x0)
+            hw = w0 + (w1 - w0) * f
+            o = (xx, z0 + up * (hw - 0.03))
+            pts = xf(_FLAME, (0, 0), 0.30, 0, mx=1)
+            pts = [(p[0] + o[0], o[1] + up * p[1]) + tuple(p[2:]) for p in pts]
+            shape(T(pts), 'red' if up > 0 else 'ochre', n=6)
+    shape(T([(x0, z0 + w0, 1), (x1, z0 + w1, 1), (x1 + 0.10, z0, 1), (x1, z0 - w1, 1), (x0, z0 - w0, 1)]),
+          'ochre', n=1)
+    shape(T([(x0, z0 + w0 * 0.55, 1), (x1, z0 + w1 * 0.55, 1), (x1 + 0.02, z0, 1), (x1, z0 - w1 * 0.55, 1),
+             (x0, z0 - w0 * 0.55, 1)]), 'red', n=1)
+    if not BOARD:
+        x = 0.75
+        while x < x1 - 0.2:
+            f = (x - x0) / (x1 - x0)
+            hw = (w0 + (w1 - w0) * f) * 0.42
+            shape(T([(x - 0.11, z0, 1), (x, z0 + hw, 1), (x + 0.11, z0, 1), (x, z0 - hw, 1)]), 'white', n=1,
+                  w=LW * 0.8)
+            x += 0.36
+    # 끝: 계단 별
+    e = (x1 + 0.06, z0)
+    big = 0.26 if BOARD else 0.36
+    for i in range(8):
+        a = 22.5 + 45 * i
+        shape(T([(*polar(e, 0.09, a - 15), 1), (*polar(e, big if i % 2 else big * 0.72, a), 1),
+                 (*polar(e, 0.09, a + 15), 1)]), 'ochre' if i % 2 else 'red', n=1)
+    dot(P(e), 0.11 if BOARD else 0.13, 'white')
+    dot(P(e), 0.05, 'red', w=LW * 0.8)
+    # 종이 부채 (뒤통수, 주름 접은 흰/황토 장미)
+    fc = (-0.70, 0.52)
+    nfan = 8 if BOARD else 12
+    for i in range(nfan):
+        a = 360 * i / nfan
+        shape(T([(*polar(fc, 0.07, a - 12), 1), (*polar(fc, 0.30, a - 9), 1), (*polar(fc, 0.30, a + 9), 1),
+                 (*polar(fc, 0.07, a + 12), 1)]), 'white' if i % 2 else 'ochre', n=1, w=LW * 0.8)
+    dot(P(fc), 0.11, 'red')
+    dot(P(fc), 0.045, 'black', line_=False)
+    # 검은 곱슬 머리 + 별 눈 (밤 · 죽음의 기호)
+    hair = [(-0.62, -0.05), (-0.78, 0.18), (-0.72, 0.44), (-0.55, 0.70), (-0.30, 0.86), (-0.02, 0.88),
+            (0.10, 0.74), (-0.20, 0.62), (-0.40, 0.40), (-0.45, 0.10)]
+    shape(T(hair), 'black', n=6)
+    for c, r in (((-0.58, 0.30), 0.065), ((-0.40, 0.66), 0.06), ((-0.14, 0.78), 0.055)):
+        dot(P(c), r, 'white', w=LW * 0.7)
+        blob(P(c), r * 0.45)
+    # 아래턱 (벌림): 경첩 jh 에서 -24도
+    jh = (-0.12, -0.12)
+    ca, sa = math.cos(math.radians(-24)), math.sin(math.radians(-24))
+    JT = lambda pts: T([(jh[0] + (p[0] - jh[0]) * ca - (p[1] - jh[1]) * sa,
+                         jh[1] + (p[0] - jh[0]) * sa + (p[1] - jh[1]) * ca) + tuple(p[2:]) for p in pts])
+    for x in (0.10, 0.22, 0.34, 0.45):
+        shape(JT([(x - 0.045, -0.15, 1), (x + 0.045, -0.15, 1), (x + 0.04, -0.06, 1), (x - 0.04, -0.06, 1)]),
+              'white', n=1, w=LW * 0.8)
+    jaw = [(-0.30, -0.06), (-0.05, -0.14), (0.48, -0.14), (0.54, -0.22), (0.50, -0.34), (0.08, -0.38),
+           (-0.26, -0.26)]
+    shape(JT(jaw), 'white')
+    line(JT([(-0.10, -0.24), (0.30, -0.27)]), LW * 0.7, n=4)
+    # 윗니 + 두개골 (뼈 흰색)
+    for x in (0.12, 0.24, 0.36, 0.48):
+        shape(T([(x - 0.05, -0.08, 1), (x + 0.05, -0.08, 1), (x + 0.045, -0.26, 1), (x - 0.045, -0.26, 1)]),
+              'white', n=1, w=LW * 0.8)
+    CR = [(-0.56, 0.02), (-0.52, 0.42), (-0.30, 0.68), (0.02, 0.76), (0.34, 0.66), (0.50, 0.44), (0.54, 0.22),
+          (0.62, 0.06, 1), (0.58, -0.14, 1), (0.04, -0.14, 1), (-0.18, -0.04), (-0.46, -0.10)]
+    shape(T(CR), 'white')
+    # 붉은 칠 (이마 띠)
+    shape(T([(-0.42, 0.50), (-0.20, 0.66), (0.10, 0.70), (0.30, 0.62), (0.20, 0.56), (-0.05, 0.58), (-0.30, 0.44)]),
+          'red', n=6, w=LW * 0.8)
+    # 큰 눈구멍: 검정 -> 빨강 테 -> 흰 눈알 (위에 매달린 눈동자)
+    dot(P((0.20, 0.28)), 0.21, 'black')
+    dot(P((0.20, 0.28)), 0.15, 'red', w=LW * 0.8)
+    dot(P((0.20, 0.28)), 0.095, 'white', w=LW * 0.8)
+    blob(P((0.21, 0.31)), 0.05)
+    # 코 구멍 · 옥 귀 장식
+    shape(T([(0.46, 0.14, 1), (0.54, 0.06), (0.52, -0.04, 1), (0.44, 0.0)]), 'black', n=4, line=False)
+    dot(P((-0.26, 0.16)), 0.10, 'turq')
+    dot(P((-0.26, 0.16)), 0.042, 'white', w=LW * 0.7)
+    if not BOARD:
+        for c in ((-0.05, 0.44), (-0.18, 0.30)):
+            dot(P(c), 0.03, 'dred', w=LW * 0.5)
+
+
+
 WEAPONS = {
     'arm_dragon': (arm_dragon, (0, 0), NAVY),
     'arm_r_sunbeam': (arm_r_sunbeam, (0, 0), NAVY),
     'arm_th_spoons': (arm_th_spoons, (0, 0), NAVY, 32),
+    # 4차: 코덱스에 딱 맞는 무기 넷 (C11_CUT=board 면 판 컷)
+    'arm_jackpot': (arm_jackpot, (0, 0), NAVY),
+    'arm_eagle': (arm_eagle, (0, 0), NAVY),
+    'arm_sw_snakes': (arm_sw_snakes, (0, 0), NAVY),
+    'arm_r_death': (arm_r_death, (0, 0), NAVY),
 }

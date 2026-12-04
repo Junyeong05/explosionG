@@ -336,3 +336,265 @@ WEAPONS = {
     'arm_su_wolf': (arm_su_wolf, (0, 0), NAVY),
     'arm_dragon': (arm_dragon, (6, 16), NAVY),
 }
+
+
+# ===================================================================== c11 4차: 픽셀이 딱 맞는 무기 넷
+# 카드 컷 (--set c11) 과 판 컷 (C11_CUT=board, --set c11board). 판 컷은 받침이 없으니 대상만 꽉 차게,
+# 긴 변 픽셀 수를 줄여 (style_pixel_post.ART_BOARD) 28px 받침에서 그림 한 칸 = 화면 한 칸 쯤 되게.
+import os
+import bpy
+from mathutils import Vector, Matrix
+from style_pixel_post import UFO, ALIEN, JELLY, DUAL
+
+BOARD = os.environ.get('C11_CUT') == 'board'
+
+
+def _snap():
+    return {o.name for o in bpy.context.scene.objects}
+
+
+def _xf_new(before, M):
+    for ob in bpy.context.scene.objects:
+        if ob.type == 'MESH' and ob.name not in before:
+            ob.data.transform(M)
+
+
+def _R(axis, deg):
+    return Matrix.Rotation(math.radians(deg), 4, axis)
+
+
+def F(name, ramp, k):
+    """한 단 그대로 (빛 받아도 안 바뀌는 평평한 색: 손으로 찍은 단)."""
+    return toon(name, ramp[k], shadow=ramp[k], light=ramp[k], hl=False)
+
+
+def dome(c, r, mat, sq=(1.0, 1.0, 1.0), n=16, rings=5):
+    pts = []
+    for k in range(rings + 1):
+        t = math.pi / 2 * k / rings
+        for i in range(n):
+            a = 2 * math.pi * (i + 0.5 * (k % 2)) / n
+            pts.append((c[0] + math.cos(t) * math.cos(a) * r * sq[0], c[1] + math.cos(t) * math.sin(a) * r * sq[1],
+                        c[2] + math.sin(t) * r * sq[2]))
+    return hull(pts, mat, smooth=True)
+
+
+def star(c, r_out, r_in, k, mat, y=0.0, rot=0.0, sq=(1.0, 1.0)):
+    pts = []
+    for i in range(2 * k):
+        a = math.radians(rot) + math.pi * i / k
+        r = r_out if i % 2 == 0 else r_in
+        pts.append((c[0] + math.cos(a) * r * sq[0], c[1] + math.sin(a) * r * sq[1]))
+    return prism(pts, 0.04, mat, y=y, bevel=0, outline=False)
+
+
+# ------------------------------------------------------------------ 주문: 비행 접시 (끌어 올림)
+def _imp(x, z, s, body, dark, eye):
+    """끌려 올라가는 작은 적: 팔다리 허우적, 뿔 둘."""
+    chunk((x, -0.5, z), (0.2 * s, 0.12 * s, 0.22 * s), body)
+    chunk((x + 0.01 * s, -0.5, z + 0.18 * s), (0.17 * s, 0.12 * s, 0.14 * s), body)
+    for sx in (-1, 1):
+        limb((x + sx * 0.08 * s, -0.5, z + 0.06 * s), (x + sx * 0.2 * s, -0.5, z + 0.24 * s), 0.035 * s, 0.03 * s,
+             body, n=4)
+        limb((x + sx * 0.05 * s, -0.5, z - 0.1 * s), (x + sx * 0.14 * s, -0.5, z - 0.26 * s), 0.04 * s, 0.03 * s,
+             dark, n=4)
+        prism([(x + sx * 0.04 * s, z + 0.24 * s), (x + sx * 0.09 * s, z + 0.23 * s), (x + sx * 0.1 * s, z + 0.33 * s)],
+              0.06, dark, y=-0.5, bevel=0)
+    chunk((x + 0.04 * s, -0.57, z + 0.19 * s), (0.05 * s, 0.02, 0.03 * s), eye, outline=False)
+
+
+def arm_ufo():
+    # 고전 비행 접시: 납작한 쇠 접시 + 위 유리 돔 (안에 작은 그림자) · 테두리 등 (노랑/빨강 번갈아) ·
+    # 아래 끌개 빛. 카드: 고리 진 빛기둥 안에서 작은 적이 허우적대며 끌려 올라감. 판: 접시 + 짧은 빛 꼬리
+    S = UFO['hull']
+    hull_lo = M('px_u_lo', S, 2)
+    hull_hi = M('px_u_hi', S, 3)
+    band = F('px_u_band', S, 4)
+    dark = F('px_u_dk', S, 1)
+    glass = M('px_u_glass', UFO['dome'], 3)
+    pilot = F('px_u_pilot', UFO['dome'], 1)
+    lamp_y = glow('px_u_lamp', UFO['lamp'][1])
+    lamp_r = glow('px_u_lamp2', UFO['lamp2'][1])
+    beam = F('px_u_beam', UFO['beam'], 2)
+    beam_hi = F('px_u_beam2', UFO['beam'], 3)
+    Z = 1.6
+    # 아래 접시 (밑이 좁은 그릇) · 테 띠 · 위 덮개
+    loft([((0, 0, Z - 0.26), 0.36, 0.36), ((0, 0, Z - 0.16), 0.86, 0.86), ((0, 0, Z - 0.05), 1.18, 1.18),
+          ((0, 0, Z), 1.24, 1.24)], hull_lo, n=24, axis='Z', smooth=True)
+    loft([((0, 0, Z), 1.24, 1.24), ((0, 0, Z + 0.07), 1.22, 1.22)], band, n=24, axis='Z', smooth=True)
+    loft([((0, 0, Z + 0.07), 1.18, 1.18), ((0, 0, Z + 0.16), 0.92, 0.92), ((0, 0, Z + 0.24), 0.6, 0.6),
+          ((0, 0, Z + 0.27), 0.5, 0.5)], hull_hi, n=24, axis='Z', smooth=True)
+    cyl(0.52, 0.04, (0, 0, Z + 0.28), mat=dark, n=24)
+    # 유리 돔 + 안에 조종사 그림자 (머리 · 어깨)
+    dome((0, 0, Z + 0.28), 0.48, glass, sq=(1, 1, 0.95))
+    chunk((0.02, -0.38, Z + 0.4), (0.22, 0.04, 0.12), pilot, outline=False)
+    _ball((0.02, -0.38, Z + 0.55), 0.09, pilot, sq=(1, 0.3, 1.1))
+    # 테두리 등 (앞쪽 반원만 보임)
+    for i in range(9):
+        a = math.pi + math.pi * (i + 0.5) / 9
+        x, y = math.cos(a) * 1.2, math.sin(a) * 1.2
+        _ball((x, y - 0.05, Z + 0.04), 0.085, lamp_y if i % 2 == 0 else lamp_r, n=8, rings=4, outline=False)
+    # 밑 끌개 (빛 고리)
+    cyl(0.28, 0.05, (0, 0, Z - 0.28), mat=beam_hi, n=16)
+    if BOARD:
+        # 판: 짧은 빛 꼬리 (고리 둘) 만, 접시가 원을 채우게
+        cyl(0.52, 0.42, (0, 0, Z - 0.5), r2=0.28, mat=beam, n=20)
+        torus(0.5, 0.045, (0, 0, Z - 0.66), mat=beam_hi, n=20, m=4)
+        return
+    # 빛기둥: 비어 보이는 고리 넷 + 양 옆 테 (안이 비쳐 보이게, 픽셀 그림식 빛)
+    top, bot, rt, rb = Z - 0.3, 0.05, 0.3, 0.95
+    for t in (0.22, 0.46, 0.7, 0.94):
+        z = top + (bot - top) * t
+        r = rt + (rb - rt) * t
+        torus(r, 0.04, (0, 0, z), mat=beam_hi if t > 0.5 else beam, n=24, m=4)
+    for sx in (-1, 1):
+        limb((sx * rt, -0.3, top), (sx * rb, -0.3, bot), 0.035, 0.04, beam, n=4)
+    # 빛 줄기 몇 가닥 (위로 끌림)
+    for x0, z0, z1 in ((-0.34, 0.25, 0.75), (0.4, 0.4, 0.95), (0.06, 1.0, 1.25)):
+        limb((x0, -0.32, z0), (x0 * 0.8, -0.32, z1), 0.022, 0.022, beam_hi, n=4)
+    E = UFO['imp']
+    _imp(-0.05, 0.6, 1.7, M('px_u_imp', E, 3), F('px_u_impd', E, 1), glow('px_u_impe', UFO['lamp'][1]))
+
+
+# ------------------------------------------------------------------ 정령: 탐사 드론 (게 외계인)
+ALIEN_CARD = [
+    '..a.....a..',
+    '...B...B...',
+    '..LLLLLLL..',
+    '.LLeLLLeLL.',
+    'BBBBBBBBBBB',
+    'B.BBBBBBB.B',
+    'B.D.MMM.D.B',
+    '...DDGDD...',
+    '.....g.....',
+    '.....h.....',
+]
+
+
+def arm_sl_alien():
+    # 인베이더 게: 손으로 찍은 칸 그대로 (한 칸 = 상자 하나). 위는 밝고 아래는 어둡게 두 단, 눈은 빛,
+    # 배 밑에 작은 레이저 구멍. 카드는 아래로 쏘는 레이저 두 칸 더
+    A = ALIEN
+    mats = {'B': F('px_a_b', A['body'], 3), 'L': F('px_a_l', A['body'], 4), 'D': F('px_a_d', A['body'], 2),
+            'a': glow('px_a_ant', A['eye'][1]), 'e': glow('px_a_eye', A['eye'][1]),
+            'M': F('px_a_m', A['metal'], 2), 'G': glow('px_a_g', A['laser'][2]),
+            'g': glow('px_a_g2', A['laser'][1]), 'h': glow('px_a_g3', A['laser'][1])}
+    rows = ALIEN_CARD[:8] if BOARD else ALIEN_CARD
+    u = 0.1
+    for r, row in enumerate(rows):
+        for c, ch in enumerate(row):
+            if ch == '.':
+                continue
+            box((u, 0.3, u), ((c - 5) * u, 0, -r * u), mat=mats[ch], bevel=0, outline=False)
+
+
+# ------------------------------------------------------------------ 장판: 슬라임 (가두고 터짐)
+def arm_f_jelly():
+    # 큰 초록 슬라임 덩어리 (얼굴 없음): 아래로 퍼진 몸 · 흘러내린 자락, 안에 갇힌 적의 검은 그림자 (팔 버둥),
+    # 왼쪽 위 굵은 반짝 줄 · 몸 안 공기 방울. 카드는 둘레에 떠오르는 방울 몇 개 더
+    J = JELLY['jel']
+    body = M('px_j_body', J, 3)
+    lo = F('px_j_lo', J, 2)
+    inner = F('px_j_in', JELLY['inner'], 1)
+    inner_d = F('px_j_in2', JELLY['inner'], 1)
+    jeye = glow('px_j_eye', JELLY['eye'][1])
+    shine = glow('px_j_shine', JELLY['shine'][1])
+    bub = F('px_j_bub', J, 5)
+    bub2 = F('px_j_bub2', J, 4)
+    loft([((0, 0, 0.0), 1.16, 0.7), ((0, 0, 0.1), 1.2, 0.74), ((0.02, 0, 0.36), 1.1, 0.72), ((0.04, 0, 0.7), 0.9, 0.62),
+          ((0.06, 0, 1.0), 0.64, 0.5), ((0.1, 0, 1.2), 0.38, 0.34), ((0.16, 0, 1.32), 0.14, 0.14),
+          ((0.2, 0, 1.36), 0.03, 0.03)], body, n=20, axis='Z', smooth=True, jitter=0.03, seed=3)
+    # 흘러내린 자락 (아래 가장자리 혹)
+    for x, z, r in ((-1.05, 0.08, 0.2), (0.98, 0.1, 0.22), (-0.55, 0.0, 0.2), (0.45, -0.02, 0.22)):
+        _ball((x, -0.2, z), r, lo, sq=(1.3, 1.0, 0.7))
+    # 갇힌 적 그림자 (몸 앞면 바로 안쪽에 붙인 판)
+    Y = -0.66
+    cx, cz = -0.04, 0.5
+    prism([(cx - 0.2, cz - 0.24), (cx + 0.2, cz - 0.24), (cx + 0.24, cz + 0.12), (cx + 0.12, cz + 0.22),
+           (cx - 0.14, cz + 0.22), (cx - 0.24, cz + 0.1)], 0.02, inner, y=Y, bevel=0, outline=False)
+    _ball((cx + 0.02, Y + 0.01, cz + 0.36), 0.15, inner, sq=(1, 0.1, 1))
+    for sx in (-1, 1):
+        prism([(cx + sx * 0.06, cz + 0.44), (cx + sx * 0.12, cz + 0.42), (cx + sx * 0.2, cz + 0.6)], 0.02, inner_d,
+              y=Y - 0.005, bevel=0, outline=False)
+        limb((cx + sx * 0.2, Y, cz + 0.08), (cx + sx * 0.36, Y, cz + 0.3), 0.065, 0.055, inner, n=4)
+        limb((cx + sx * 0.36, Y, cz + 0.3), (cx + sx * 0.38, Y, cz + 0.5), 0.055, 0.045, inner, n=4)
+        box((0.06, 0.02, 0.05), (cx + 0.02 + sx * 0.06, Y - 0.02, cz + 0.36), mat=jeye, bevel=0, outline=False)
+        limb((cx + sx * 0.1, Y, cz - 0.22), (cx + sx * 0.24, Y, cz - 0.44), 0.06, 0.05, inner_d, n=4)
+    # 반짝 줄 (왼쪽 위 굽은 띠) + 점 반짝
+    pts = []
+    for i in range(7):
+        a = math.radians(118 + i * 12)
+        pts.append((0.06 + math.cos(a) * 0.86, 0.3 + math.sin(a) * 0.86))
+    for i in range(6, -1, -1):
+        a = math.radians(118 + i * 12)
+        pts.append((0.06 + math.cos(a) * 0.74, 0.3 + math.sin(a) * 0.74))
+    prism(pts, 0.02, shine, y=-0.8, bevel=0, outline=False)
+    box((0.1, 0.02, 0.1), (-0.12, -0.74, 1.08), mat=shine, bevel=0, outline=False)
+    # 몸 안 방울
+    for x, z, r in ((0.52, 0.66, 0.09), (0.66, 0.36, 0.06), (0.36, 0.92, 0.055), (-0.6, 0.3, 0.06)):
+        _ball((x, -0.6, z), r, bub2, sq=(1, 0.3, 1))
+        box((r * 0.7, 0.02, r * 0.7), (x - r * 0.35, -0.68, z + r * 0.35), mat=bub, bevel=0, outline=False)
+    if not BOARD:
+        for x, z, r in ((0.78, 1.22, 0.09), (1.0, 1.5, 0.06), (0.62, 1.62, 0.045)):
+            torus(r, 0.03, (x, 0, z), rot=(90, 0, 0), mat=bub2, n=10, m=4)
+
+
+# ------------------------------------------------------------------ 총: 쌍권총 (두 발 연사)
+def _auto_pistol(steel, steel_d, grip, grip_d, brass):
+    """자동 권총 (앞 +X): 슬라이드 · 톱니 · 몸통 · 비스듬한 손잡이 · 방아쇠울 · 공이치기. 총구 (0.66, 0.24)."""
+    box((1.18, 0.2, 0.22), (0.06, 0, 0.24), mat=steel, bevel=0.02)                   # 슬라이드
+    box((1.2, 0.12, 0.05), (0.06, 0, 0.37), mat=steel_d, bevel=0.005)                 # 위 줄 (가늠자 띠)
+    for k in range(4):
+        box((0.03, 0.22, 0.14), (-0.42 + k * 0.07, 0, 0.24), mat=steel_d, bevel=0)  # 미끄럼 톱니
+    box((0.06, 0.08, 0.06), (0.6, 0, 0.42), mat=steel_d, bevel=0)                   # 가늠쇠
+    box((0.06, 0.16, 0.1), (0.28, -0.02, 0.3), mat=steel_d, bevel=0)                # 탄피 구멍
+    box((0.72, 0.17, 0.12), (0.06, 0, 0.07), mat=steel_d, bevel=0.01)                # 몸통
+    prism([(-0.5, 0.12), (-0.2, 0.12), (-0.26, -0.2), (-0.36, -0.58), (-0.68, -0.58), (-0.6, -0.2)], 0.2, grip,
+          bevel=0.02)                                                                # 손잡이
+    prism([(-0.48, 0.02), (-0.3, 0.02), (-0.36, -0.22), (-0.42, -0.48), (-0.6, -0.48), (-0.55, -0.2)], 0.02,
+          grip_d, y=-0.11, bevel=0, outline=False)
+    box((0.36, 0.22, 0.08), (-0.53, 0, -0.6), rot=(0, -8, 0), mat=steel_d, bevel=0.01)  # 탄창 바닥
+    torus(0.11, 0.03, (-0.06, 0, -0.06), rot=(90, 0, 0), mat=steel_d, sq=1.2, n=12, m=4)
+    prism([(-0.56, 0.3), (-0.48, 0.3), (-0.62, 0.48), (-0.7, 0.44)], 0.08, steel_d, bevel=0)   # 공이치기
+    cyl(0.05, 0.02, (-0.41, -0.11, -0.24), axis='Y', mat=brass, n=8, smooth=False)
+
+
+def arm_dual():
+    # 쌍권총: 두 자루를 엇갈려 (총구가 위 양쪽), 둘 다 쏘는 순간. 한 자루는 은빛, 한 자루는 검은 쇠 ·
+    # 굵은 총구 불꽃 (별 둘 겹) · 튀는 놋쇠 탄피. 런앤건 게임 아이템처럼
+    G, K, W, B, Fp = DUAL['steel'], DUAL['black'], DUAL['grip'], DUAL['brass'], DUAL['fire']
+    sets = [
+        (M('px_d_s', G, 4), F('px_d_sd', G, 3), M('px_d_w', W, 3), F('px_d_wd', W, 2)),
+        (M('px_d_k', K, 3), F('px_d_kd', K, 2), M('px_d_w2', W, 2), F('px_d_wd2', W, 1)),
+    ]
+    brass = M('px_d_b', B, 3)
+    fire = glow('px_d_fire', Fp[2])
+    core = glow('px_d_core', Fp[3])
+    outer = glow('px_d_fire0', Fp[1])
+    A = 14 if not BOARD else 10
+    flashes = []
+    # 두 자루를 같은 쪽 (오른쪽) 으로, 뒤 자루는 위 오른쪽으로 비껴 겹침 (두 자루가 한눈에 보이게)
+    for (dx, y, dz), mats in (((0.3, 0.24, 0.42), sets[1]), ((-0.1, -0.14, -0.1), sets[0])):
+        b = _snap()
+        _auto_pistol(*mats, brass)
+        Mx = Matrix.Translation(Vector((dx, y, dz))) @ _R('Y', -A)
+        _xf_new(b, Mx)
+        flashes.append((Mx @ Vector((0.7, 0, 0.24)), y))
+    s = 0.8 if BOARD else 1.0
+    ca, sa = math.cos(math.radians(A)), math.sin(math.radians(A))
+    for p, y in flashes:
+        ux, uz = ca, sa
+        star((p.x + ux * 0.2 * s, p.z + uz * 0.2 * s), 0.3 * s, 0.11 * s, 5, outer, y=y - 0.3, rot=A)
+        star((p.x + ux * 0.14 * s, p.z + uz * 0.14 * s), 0.19 * s, 0.08 * s, 4, fire, y=y - 0.32, rot=A + 22)
+        _ball((p.x + ux * 0.05, y - 0.35, p.z + uz * 0.05), 0.07 * s, core, sq=(1, 0.3, 1))
+    if not BOARD:
+        for x, z, r in ((0.1, 0.62, 30), (-0.12, 0.86, -50), (-0.34, 0.74, 70), (0.36, 0.98, 10)):
+            cyl(0.035, 0.11, (x, -0.45, z), rot=(0, r, 0), mat=brass, n=8)
+
+
+WEAPONS.update({
+    'arm_ufo': (arm_ufo, (22 if BOARD else 14, 0), NAVY),
+    'arm_sl_alien': (arm_sl_alien, (0, 0), NAVY),
+    'arm_f_jelly': (arm_f_jelly, (10, 0), NAVY),
+    'arm_dual': (arm_dual, (0, 0), NAVY),
+})

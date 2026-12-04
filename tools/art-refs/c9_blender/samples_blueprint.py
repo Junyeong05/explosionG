@@ -302,3 +302,280 @@ WEAPONS = {
     'arm_satellite': (arm_satellite, (12, 24), rig.NAVY),
     'arm_tr_bear': (arm_tr_bear, (48, 14), rig.NAVY),
 }
+
+
+# ===================================================================== c11 4차: 청사진이 딱 맞는 무기 넷
+# 정밀 기계 (레일건 · 속사포 · 자석탑 · 미사일 포드). 카드 컷 = 청사진 종이 + 주석, 판 컷 (C11_CUT=board) =
+# 종이 · 주석 없이 흰 하늘빛 선 + 청사진 파랑 면 (style_blueprint_post 가 가름). 판 컷은 긴 것을 기울여 원을 채움.
+import os
+BOARD = os.environ.get('C11_CUT') == 'board'
+
+
+def _mats():
+    return dict(steel=toon('steel', STEEL), mid=toon('mid', '#9a9a9a'), dk=toon('dkm', '#6a6a6a'),
+                sec=toon('sec', '#b0b0b0', flag='section'), hole=toon('hole', '#000000', flag='dark'),
+                lit=SB.glow('lit'))
+
+
+def teeth(c, R, n, size, mat, axis='Z', z=0.0):
+    """톱니 (축 Z: XY 원 둘레, 축 Y: XZ 원 둘레)."""
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        if axis == 'Z':
+            box(size, (c[0] + R * math.cos(a), c[1] + R * math.sin(a), c[2]), rot=(0, 0, math.degrees(a)), mat=mat,
+                bevel=0)
+        else:
+            box(size, (c[0] + R * math.cos(a), c[1], c[2] + R * math.sin(a)), rot=(0, -math.degrees(a), 0), mat=mat,
+                bevel=0)
+
+
+def bolts(c, R, n, mat, z, r=0.03, h=0.03):
+    for k in range(n):
+        a = 2 * math.pi * (k + 0.5) / n
+        cyl(r, h, (c[0] + R * math.cos(a), c[1] + R * math.sin(a), z), mat=mat, n=6, smooth=False)
+
+
+# ------------------------------------------------------------------ 광선: 레일건
+def arm_railgun():
+    SB.title('RAILGUN  RG-7  ELEVATION', 'DWG 41-202')
+    m = _mats()
+    steel, mid, dk, sec, hole, lit = m['steel'], m['mid'], m['dk'], m['sec'], m['hole'], m['lit']
+    # --- 뒤 몸통 (기관부): 비스듬한 윗면 + 냉각 핀
+    hull([(-1.1, s * 0.26, z) for s in (-1, 1) for z in (-0.3, 0.2)] +
+         [(-0.9, s * 0.26, 0.34) for s in (-1, 1)] + [(0.3, s * 0.26, 0.34) for s in (-1, 1)] +
+         [(0.42, s * 0.26, z) for s in (-1, 1) for z in (-0.3, 0.22)], steel)
+    for k in range(6):
+        box((0.04, 0.56, 0.2), (-0.86 + k * 0.1, 0, 0.06), mat=mid, bevel=0)
+    box((0.5, 0.02, 0.22), (-0.05, -0.27, -0.1), mat=sec, bevel=0)                   # 점검 문 (단면)
+    # --- 레일 둘 (위 · 아래) + 사이 홈
+    for z in (0.15, -0.15):
+        box((2.7, 0.26, 0.12), (1.75, 0, z), mat=steel, bevel=0.005)
+    box((2.7, 0.12, 0.18), (1.75, 0.04, 0), mat=hole, bevel=0)
+    # --- 코일 고리 다섯 (가운데 넓은 감김 + 양 테) + 위 방열 핀
+    for k in range(5):
+        x = 0.72 + k * 0.48
+        cyl(0.33, 0.2, (x, 0, 0), axis='X', mat=mid, n=20)
+        for dx in (-0.115, 0.115):
+            cyl(0.39, 0.04, (x + dx, 0, 0), axis='X', mat=steel, n=20)
+    # --- 위 냉각 통 (기관부 위 -> 첫 코일)
+    cyl(0.12, 1.5, (0.0, 0, 0.52), axis='X', mat=steel, n=14)
+    for x in (-0.6, 0.6):
+        box((0.08, 0.16, 0.2), (x, 0, 0.4), mat=mid, bevel=0)
+    tube3([(0.75, 0, 0.52), (0.95, 0, 0.5), (1.08, 0, 0.44), (1.2, 0, 0.38)], 0.04, dk, n=6)
+    # --- 포구 (레일 끝 받침 + 안내판)
+    box((0.16, 0.5, 0.58), (3.15, 0, 0), mat=steel, bevel=0.01)
+    for z in (0.24, -0.24):
+        box((0.4, 0.32, 0.06), (3.33, 0, z), mat=mid, bevel=0)
+    # --- 탄 (레일 사이 빛나는 쇳조각)
+    box((0.3, 0.1, 0.13), (2.75, -0.06, 0), mat=lit, bevel=0)
+    # --- 축전기 묶음 (뒤 아래, 통 셋) + 띠
+    for k in range(3):
+        x = -0.85 + k * 0.3
+        cyl(0.13, 0.46, (x, 0, -0.58), mat=steel, n=16)
+        cyl(0.1, 0.05, (x, 0, -0.32), mat=mid, n=12)
+        cyl(0.03, 0.06, (x - 0.04, 0, -0.27), mat=dk, n=6)
+    box((0.96, 0.32, 0.05), (-0.55, 0, -0.78), mat=mid, bevel=0)
+    box((0.96, 0.3, 0.05), (-0.55, 0, -0.5), mat=dk, bevel=0)
+    # --- 굵은 전선 (축전기 -> 첫 코일)
+    tube3([(-0.25, 0, -0.42), (0.2, 0, -0.5), (0.6, 0, -0.4), (0.75, 0, -0.28)], 0.04, dk, n=6)
+    tube3([(-0.25, 0.08, -0.48), (0.25, 0.08, -0.58), (0.8, 0.08, -0.46), (1.23, 0.08, -0.28)], 0.035, dk, n=6)
+    # --- 받침 (귀축 + 기둥 + 밑판)
+    cyl(0.11, 0.6, (1.5, 0, -0.42), axis='Y', mat=mid, n=12)
+    prism([(1.2, -0.3), (1.8, -0.3), (1.66, -0.66), (1.34, -0.66)], 0.5, steel, bevel=0.01)
+    box((0.28, 0.3, 0.42), (1.5, 0, -0.86), mat=steel, bevel=0.01)
+    box((0.9, 0.6, 0.08), (1.5, 0, -1.1), mat=mid, bevel=0.005)
+    for x in (1.14, 1.86):
+        cyl(0.03, 0.04, (x, -0.2, -1.04), mat=dk, n=6, smooth=False)
+    # --- 주석
+    SB.centre((-1.1, 0, 0), (3.53, 0, 0), ext=0.03)
+    SB.dim((-1.1, 0, 0.64), (3.53, 0, 0.64), '4 630', off=0.06)
+    SB.callout((2.6, 0, 0.21), 1, d=(0.5, -1.0), L=0.05)
+    SB.callout((1.68, 0, -0.33), 2, d=(0.3, 1.0), L=0.1)
+    SB.callout((-0.85, 0, -0.8), 3, d=(-0.6, 1.0), L=0.05)
+    SB.callout((1.5, 0, -1.14), 4, d=(1.0, 0.5), L=0.05)
+    SB.red((2.75, 0, 0), r=0.05, text='Mach 7', d=(0.5, 1.0))
+    SB.parts([('1', 'RAIL PAIR'), ('2', 'COIL x6'), ('3', 'CAPACITOR'), ('4', 'MOUNT')])
+
+
+# ------------------------------------------------------------------ 포격: 속사포 포탑
+def arm_t_rapid():
+    SB.title('AUTOCANNON TURRET  AT-30', 'DWG 52-118')
+    m = _mats()
+    steel, mid, dk, sec, hole, lit = m['steel'], m['mid'], m['dk'], m['sec'], m['hole'], m['lit']
+    brass = toon('brass', '#b8b8b8')
+    # --- 밑판 · 회전 톱니 고리 · 구동 톱니 + 모터
+    cyl(0.98, 0.12, (0, 0, 0.06), mat=mid, n=40)
+    bolts((0, 0, 0), 0.9, 12, dk, 0.135)
+    cyl(0.8, 0.12, (0, 0, 0.18), mat=steel, n=40)
+    teeth((0, 0, 0.18), 0.82, 44, (0.06, 0.05, 0.1), steel)
+    cyl(0.17, 0.12, (0.42, -0.92, 0.18), mat=steel, n=16)
+    teeth((0.42, -0.92, 0.18), 0.18, 12, (0.05, 0.04, 0.1), steel)
+    box((0.3, 0.26, 0.28), (0.42, -0.92, 0.0), mat=sec, bevel=0.01)                # 모터 (단면)
+    # --- 포탑 몸 (앞이 기운 상자)
+    hull([(-0.66, s * 0.52, 0.24) for s in (-1, 1)] + [(0.56, s * 0.52, 0.24) for s in (-1, 1)] +
+         [(-0.56, s * 0.44, 0.84) for s in (-1, 1)] + [(0.18, s * 0.44, 0.88) for s in (-1, 1)] +
+         [(0.6, s * 0.48, 0.52) for s in (-1, 1)], steel)
+    box((0.3, 0.3, 0.08), (-0.25, 0, 0.9), mat=mid, bevel=0.01)                    # 해치
+    cyl(0.1, 0.06, (-0.25, 0, 0.96), mat=dk, n=12)
+    box((0.12, 0.2, 0.18), (0.05, 0.28, 0.96), mat=mid, bevel=0.01)                # 조준경
+    box((0.04, 0.16, 0.1), (0.13, 0.28, 0.98), mat=lit, bevel=0)
+    # --- 고각 톱니 (옆, 부채꼴)
+    cyl(0.26, 0.04, (0.32, -0.55, 0.56), axis='Y', mat=mid, n=24)
+    teeth((0.32, -0.55, 0.56), 0.27, 18, (0.04, 0.04, 0.05), mid, axis='Y')
+    cyl(0.06, 0.08, (0.32, -0.58, 0.56), axis='Y', mat=dk, n=10)
+    # --- 포 (축 X 로 만들고 고각)
+    g = _snap()
+    box((0.36, 0.3, 0.3), (0.62, 0, 0), mat=steel, bevel=0.01)                     # 방패 (포 막이)
+    cyl(0.12, 0.9, (1.2, 0, 0), axis='X', mat=mid, n=16)                            # 냉각 덮개
+    for k in range(6):
+        box((0.06, 0.03, 0.06), (0.86 + k * 0.13, -0.11, 0.0), mat=hole, bevel=0)
+    cyl(0.065, 0.7, (1.95, 0, 0), axis='X', mat=steel, n=12)                        # 포신
+    cyl(0.11, 0.2, (2.35, 0, 0), axis='X', mat=steel, n=8, smooth=False)            # 포구 제퇴기
+    for x in (2.3, 2.4):
+        box((0.04, 0.03, 0.12), (x, -0.1, 0), mat=hole, bevel=0)
+    cyl(0.04, 0.01, (2.46, 0, 0), axis='X', mat=hole, n=10)
+    SB.centre((0.45, 0, 0), (2.47, 0, 0), ext=0.06)
+    SB.dim((0.78, 0, 0.13), (2.45, 0, 0.13), '1 670', off=0.06)
+    SB.callout((2.35, 0, 0.11), 1, d=(0.4, -1.0), L=0.06)
+    SB.red((2.36, 0, 0), r=0.06, text='+40 mm', d=(0.9, 0.7))
+    _xf_new(g, _M((0.0, 0, 0.6), ry=-24))
+    # --- 탄통 (옆, 단면 빗금) + 탄띠 (탄통 -> 포)
+    box((0.52, 0.3, 0.44), (-0.22, -0.68, 0.58), mat=sec, bevel=0.01)
+    box((0.56, 0.32, 0.05), (-0.22, -0.68, 0.81), mat=mid, bevel=0.005)
+    pts = []
+    for k in range(9):
+        t = k / 8
+        x = -0.1 + 0.62 * t
+        y = -0.6 + 0.45 * t
+        z = 0.86 + 0.32 * math.sin(math.pi * t * 0.85)
+        pts.append((x, y, z))
+    for (x, y, z), (x2, y2, z2) in zip(pts, pts[1:]):
+        a = math.degrees(math.atan2(z2 - z, x2 - x))
+        cyl(0.03, 0.2, ((x + x2) / 2, y, (z + z2) / 2), rot=(90, 0, 0), mat=brass, n=8)
+        box((0.07, 0.24, 0.02), ((x + x2) / 2, y, (z + z2) / 2 - 0.04), rot=(0, -a, 0), mat=dk, bevel=0)
+    SB.callout(pts[4], 2, d=(-0.6, -1.0), L=0.1)
+    SB.callout((-0.22, -0.83, 0.45), 3, d=(-1.0, 0.3), L=0.06)
+    SB.callout((0.6, -0.86, 0.18), 4, d=(0.6, 1.0), L=0.06)
+    SB.parts([('1', 'BARREL 30 mm'), ('2', 'BELT FEED'), ('3', 'AMMO BOX'), ('4', 'RING GEAR')])
+
+
+# ------------------------------------------------------------------ 장판: 자석탑
+def arm_magnet():
+    SB.title('ELECTROMAGNET TOWER  EM-3', 'DWG 63-044')
+    m = _mats()
+    steel, mid, dk, sec, hole, lit = m['steel'], m['mid'], m['dk'], m['sec'], m['hole'], m['lit']
+    coil = toon('coil', '#a8a8a8')
+    # --- 밑돌 (두 단) + 볼트
+    box((1.5, 1.1, 0.16), (0, 0, 0.08), mat=mid, bevel=0.01)
+    box((1.04, 0.84, 0.16), (0, 0, 0.24), mat=steel, bevel=0.01)
+    for x in (-0.62, 0.62):
+        for y in (-0.42, 0.42):
+            cyl(0.035, 0.05, (x, y, 0.18), mat=dk, n=6, smooth=False)
+    # --- 기둥 (가늘어지는 각기둥) + 애자 원판
+    box((0.52, 0.52, 1.24), (0, 0, 0.94), mat=steel, taper=(0.7, 0.7), bevel=0.01)
+    for z in (0.5, 0.8, 1.1, 1.4):
+        cyl(0.33 - (z - 0.5) * 0.09, 0.05, (0, 0, z), mat=mid, n=20)
+    box((0.3, 0.03, 0.5), (0, -0.27, 0.85), mat=sec, bevel=0)                       # 점검 문 (단면)
+    # --- 멍에 (가로 쇠) + 말굽 팔 둘 (코일 감김) + 극편
+    box((1.44, 0.4, 0.28), (0, 0, 1.72), mat=steel, bevel=0.01)
+    for sx in (-1, 1):
+        x = sx * 0.56
+        box((0.3, 0.32, 1.0), (x, 0, 2.3), mat=dk, bevel=0.005)
+        for k in range(9):
+            cyl(0.25, 0.07, (x, 0, 1.98 + k * 0.08), mat=coil, n=20)
+        for z in (1.92, 2.7):
+            cyl(0.29, 0.04, (x, 0, z), mat=steel, n=20)
+        # 극편 (안쪽으로 굽은 머리)
+        hull([(x - 0.2, s * 0.2, 2.8) for s in (-1, 1)] + [(x + 0.2, s * 0.2, 2.8) for s in (-1, 1)] +
+             [(x - sx * 0.2, s * 0.2, 3.04) for s in (-1, 1)] + [(x + sx * 0.08, s * 0.2, 3.04) for s in (-1, 1)] +
+             [(x - sx * 0.3, s * 0.2, 2.92) for s in (-1, 1)], sec if sx < 0 else steel)
+        box((0.05, 0.03, 0.2), (x - sx * 0.25, -0.21, 2.93), mat=lit, bevel=0)        # 극 끝 빛
+    # --- 전선 (기둥 -> 코일)
+    for sx in (-1, 1):
+        tube3([(sx * 0.12, -0.2, 1.5), (sx * 0.3, -0.24, 1.6), (sx * 0.4, -0.24, 1.9), (sx * 0.38, -0.2, 2.1)],
+              0.03, dk, n=6)
+    # --- 주석: 자기력선 (극 사이 점선 호) · 치수 · 번호 · 빨간 연필
+    if not BOARD:
+        for h in (0.32, 0.62, 0.95):
+            pts = []
+            for i in range(25):
+                t = i / 24
+                x = -0.36 + 0.72 * t
+                z = 3.0 + h * math.sin(math.pi * t)
+                pts.append((x, -0.25, z))
+            SB.field(pts)
+        for sx in (-1, 1):
+            pts = []
+            for i in range(21):
+                t = i / 20
+                pts.append((sx * (0.86 + 0.34 * math.sin(math.pi * t)), -0.25, 3.0 - 1.0 * t))
+            SB.field(pts)
+    SB.label((-0.56, -0.25, 3.14), 'N')
+    SB.label((0.56, -0.25, 3.14), 'S')
+    SB.centre((0, 0, 0.0), (0, 0, 2.9), ext=0.04)
+    SB.dim((-0.36, 0, 2.62), (0.36, 0, 2.62), '720', off=-0.03)
+    SB.callout((0.81, 0, 2.3), 1, d=(1.0, 0.2), L=0.07)
+    SB.callout((-0.66, 0, 3.02), 2, d=(-1.0, -0.4), L=0.07)
+    SB.callout((-0.72, 0, 1.72), 3, d=(-1.0, 0.3), L=0.06)
+    SB.red((0, 0, 3.2), r=0.05, text='PULL 12 m', d=(-1.0, -1.1))
+    SB.parts([('1', 'COIL 2x900 T'), ('2', 'POLE PIECE'), ('3', 'YOKE'), ('4', 'COLUMN')])
+
+
+# ------------------------------------------------------------------ 총: 미사일 포드
+def arm_missilepod():
+    SB.title('MISSILE POD  MP-4  3/4 VIEW', 'DWG 77-310')
+    m = _mats()
+    steel, mid, dk, sec, hole, lit = m['steel'], m['mid'], m['dk'], m['sec'], m['hole'], m['lit']
+    skin = toon('mskin', '#d6d6d6')
+    # --- 밑판 · 기둥 · 멍에 (귀축 받침)
+    cyl(0.56, 0.1, (0, 0, 0.05), mat=mid, n=32)
+    bolts((0, 0, 0), 0.47, 8, dk, 0.115)
+    cyl(0.2, 0.42, (0, 0, 0.3), mat=steel, n=20)
+    box((0.5, 1.22, 0.12), (0, 0, 0.55), mat=steel, bevel=0.01)
+    for s in (-1, 1):
+        prism([(-0.26, 0.5), (0.26, 0.5), (0.18, 1.12), (-0.18, 1.12)], 0.08, steel, y=s * 0.58, bevel=0.005)
+    # --- 포드 (축 X, 귀축 기준으로 만들고 고각)
+    b = _snap()
+    box((1.5, 0.96, 0.96), (0, 0, 0), mat=steel, bevel=0.02)
+    box((1.3, 0.02, 0.2), (-0.05, -0.49, -0.26), mat=sec, bevel=0)                 # 점검판 (단면)
+    for x in (-0.6, -0.3, 0.0, 0.3, 0.6):
+        box((0.02, 0.02, 0.9), (x, -0.485, 0.0), mat=mid, bevel=0)                  # 판 이음
+    cyl(0.12, 1.3, (0, 0, 0), axis='Y', mat=mid, n=14)                              # 귀축
+    tubes = [(-0.23, 0.23), (0.23, 0.23), (-0.23, -0.23), (0.23, -0.23)]
+    for k, (y, z) in enumerate(tubes):
+        cyl(0.21, 0.08, (0.78, y, z), axis='X', mat=mid, n=20)                      # 관 테
+        cyl(0.17, 0.02, (0.82, y, z), axis='X', mat=hole, n=20)                     # 관 입구 (어둠)
+        if k != 0:
+            cyl(0.09, 0.03, (0.83, y, z), axis='X', r2=0.02, mat=skin, n=12)         # 안에 든 탄두
+    # 반쯤 뽑은 미사일 (앞 가까운 위 관)
+    y0, z0 = -0.23, 0.23
+    cyl(0.14, 1.5, (1.05, y0, z0), axis='X', mat=skin, n=16)                        # 몸
+    cyl(0.14, 0.4, (2.0, y0, z0), axis='X', r2=0.015, mat=skin, n=16)               # 탄두
+    cyl(0.145, 0.05, (1.7, y0, z0), axis='X', mat=mid, n=16)                        # 띠
+    cyl(0.145, 0.05, (1.0, y0, z0), axis='X', mat=mid, n=16)
+    box((0.14, 0.02, 0.08), (1.45, y0 - 0.14, z0), mat=lit, bevel=0)                  # 탐색창
+    for a in (45, 135, 225, 315):
+        r = math.radians(a)
+        prism([(0.3, 0), (0.62, 0), (0.42, 0.2), (0.32, 0.2)], 0.02, mid,
+              loc=(0, y0 + math.cos(r) * 0.14, z0 + math.sin(r) * 0.14), rot=(a - 90, 0, 0), bevel=0)
+    SB.centre((0.2, y0, z0), (2.24, y0, z0), ext=0.03)
+    SB.dim((0.3, y0, z0 + 0.2), (2.2, y0, z0 + 0.2), '1 900', off=0.06)
+    SB.callout((1.9, y0, z0 - 0.08), 2, d=(0.6, 1.0), L=0.07)
+    SB.callout((0.6, -0.48, 0.3), 1, d=(-0.8, -1.0), L=0.07)
+    SB.red((0.82, 0.23, -0.23), r=0.07, text='x 4', d=(1.0, 0.6))
+    _xf_new(b, _M((0, 0, 1.0), ry=-14))
+    SB.callout((0, -0.66, 0.82), 3, d=(-1.0, 0.4), L=0.06)
+    SB.callout((0.4, 0, 0.06), 4, d=(1.0, 0.5), L=0.06)
+    SB.parts([('1', 'POD 2x2'), ('2', 'MISSILE'), ('3', 'TRUNNION'), ('4', 'BASE')])
+
+
+_BV = {  # 카드 (고도, 방위, 기울임) / 판
+    'arm_railgun': ((0, 0, 0), (10, 16, 30)),
+    'arm_t_rapid': ((14, 30, 0), (18, 30, 0)),
+    'arm_magnet': ((6, 18, 0), (10, 20, 0)),
+    'arm_missilepod': ((16, 34, 0), (18, 34, 0)),
+}
+for _k, _f in (('arm_railgun', arm_railgun), ('arm_t_rapid', arm_t_rapid), ('arm_magnet', arm_magnet),
+               ('arm_missilepod', arm_missilepod)):
+    _v = _BV[_k][1 if BOARD else 0]
+    WEAPONS[_k] = (_f, (_v[0], _v[1]), rig.NAVY, _v[2])

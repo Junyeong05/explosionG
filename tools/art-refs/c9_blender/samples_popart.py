@@ -280,8 +280,366 @@ def arm_s_megaphone():
         arc(o, V_MEG, 0.6, 0.0, R, 0.09 - 0.015 * i, -38, 38, k, push=0.6)
 
 
+# ===================================================================== 4차 (12-05): 딱 맞는 무기 넷 + 판 컷
+# 카드 컷 = 무기마다 다른 만화 뒤 도형 (폭발 별 · 점 구름 · 만화 칸 · 점 원판)
+# 판 컷 (C11_CUT=board) = 대상만 + 몸에 붙은 작은 효과 (불씨 · 배기 · 포구 불), 큰 뒤 도형 없음
+import os
+BOARD = os.environ.get('C11_CUT') == 'board'
+
+
+def cloud(cx, cy, rx, ry, bumps, seed=0, depth=0.22, k=4):
+    """뭉게 구름 (화면 좌표): 타원 둘레에 둥근 혹 bumps 개."""
+    rnd = random.Random(seed)
+    pts = []
+    for i in range(bumps):
+        a0 = 2 * math.pi * i / bumps
+        a1 = 2 * math.pi * (i + 1) / bumps
+        h = depth * (1 + rnd.uniform(-0.3, 0.3))
+        for j in range(k + 1):
+            t = j / k
+            a = a0 + (a1 - a0) * t
+            bulge = 1 + h * math.sin(math.pi * t)
+            pts.append((cx + math.cos(a) * rx * bulge, cy + math.sin(a) * ry * bulge))
+    return pts
+
+
+def disc2(cx, cy, r, n=40):
+    return [(cx + math.cos(2 * math.pi * i / n) * r, cy + math.sin(2 * math.pi * i / n) * r) for i in range(n)]
+
+
+def turn_new(before, M):
+    for ob in bpy.context.scene.objects:
+        if ob.type == 'MESH' and ob.name not in before:
+            ob.data.transform(M)
+
+
+# ===================================================================== 로켓 런처
+V_RKT = (12, 24)
+
+
+def arm_rocket():
+    """어깨 로켓 발사기 (쇠 점 · 빨강 테 · 노랑 띠 · 먹 손잡이) 가 쏨: 빨강 로켓 + 빨강/크림 줄무늬 꼬리.
+    카드 컷은 앞에 WHAAM 폭발 별, 판 컷은 포구 불 · 뒤 불만."""
+    metal = toon('metal', '#c8ccd0', pal='metal', spec=0.6)
+    red = toon('red', '#d03a2a', pal='red', spec=0.5)
+    yel = toon('yel', '#f0c83a', pal='yellow', spec=0.3)
+    blk = toon('blk', '#111', pal='black', spec=0.4)
+    blue = toon('blue', '#3a70b0', pal='blue', spec=0.6)
+    before = _snap()
+    # 발사관: 뒤 나팔 (먹) -> 관 (쇠) -> 앞 빨강 테
+    loft([((-1.25, 0, 0), 0.26, 0.26), ((-1.05, 0, 0), 0.2, 0.2), ((-0.95, 0, 0), 0.17, 0.17)], blk, n=16,
+         smooth=True, cap=False)
+    loft([((-1.24, 0, 0), 0.23, 0.23), ((-0.98, 0, 0), 0.12, 0.12)], toon('hole', '#111', pal='fx_k'), n=16,
+         smooth=True)
+    loft([((-0.96, 0, 0), 0.165, 0.165), ((0.85, 0, 0), 0.165, 0.165)], metal, n=16, smooth=True)
+    for x in (-0.7, 0.35):
+        loft([((x, 0, 0), 0.175, 0.175), ((x + 0.12, 0, 0), 0.175, 0.175)], yel, n=16, smooth=True)
+    loft([((0.82, 0, 0), 0.2, 0.2), ((1.0, 0, 0), 0.2, 0.2)], red, n=16, smooth=True)
+    # 어깨 받침 · 손잡이 둘 · 방아쇠울 · 조준기
+    chunk((-0.4, 0, -0.22), (0.4, 0.14, 0.14), blk, bevel=0.02)
+    prism([(-0.12, -0.12), (0.04, -0.12), (0.0, -0.5), (-0.16, -0.5)], 0.12, blk, bevel=0.02)
+    prism([(0.42, -0.12), (0.56, -0.12), (0.52, -0.42), (0.38, -0.42)], 0.11, blk, bevel=0.02)
+    tube([(0.06, -0.16), (0.1, -0.3), (0.0, -0.36), (-0.06, -0.3)], [0.018] * 4, metal, n=6)
+    box((0.3, 0.08, 0.16), (0.0, -0.12, 0.24), mat=yel, bevel=0.02)
+    box((0.06, 0.06, 0.12), (0.62, 0, 0.24), mat=blk, bevel=0.01)
+    box((0.06, 0.06, 0.1), (-0.32, 0, 0.23), mat=blk, bevel=0.01)
+    # 로켓 (나가는 중): 빨강 몸 · 먹 코 · 노랑 날개
+    rx = 1.12 if BOARD else 1.3
+    TA = -28 if BOARD else -24          # 발사관을 오른쪽 위로 든 각
+    loft([((rx, 0, 0), 0.1, 0.1), ((rx + 0.45, 0, 0), 0.13, 0.13), ((rx + 0.55, 0, 0), 0.12, 0.12)], red, n=12,
+         smooth=True)
+    loft([((rx + 0.55, 0, 0), 0.12, 0.12), ((rx + 0.75, 0, 0), 0.06, 0.06), ((rx + 0.82, 0, 0), 0.01, 0.01)], blue,
+         n=12, smooth=True)
+    for a in (45, 135, 225, 315):
+        r = math.radians(a)
+        prism([(rx - 0.05, 0.0), (rx + 0.18, 0.0), (rx + 0.05, 0.2), (rx - 0.1, 0.22)], 0.025, yel,
+              plane='XZ', bevel=0, loc=(0, 0, 0), rot=(a, 0, 0))
+    # 발사관을 들어 올림 (오른쪽 위로)
+    turn_new(before, Matrix.Diagonal(Vector((1.0, 1.4, 1.4, 1.0))))    # 굵게 (작게 봐도 통이 읽히게)
+    turn_new(before, Matrix.Rotation(math.radians(TA), 4, 'Y'))
+    u, w, dd = SP.facing(V_RKT)
+    o = (0, 0, 0)
+    fy, fr, fw = toon('fy', '#000', pal='fx_y'), toon('fr', '#000', pal='fx_r'), toon('fw', '#000', pal='fx_w')
+    mz = scr(Matrix.Rotation(math.radians(TA), 3, 'Y') @ Vector((1.02, 0, 0)), V_RKT)
+    rt = scr(Matrix.Rotation(math.radians(TA), 3, 'Y') @ Vector((rx - 0.05, 0, 0)), V_RKT)
+    bk = scr(Matrix.Rotation(math.radians(TA), 3, 'Y') @ Vector((-1.28, 0, 0)), V_RKT)
+    # 줄무늬 꼬리: 포구 -> 로켓 꼬리, 빨강 / 크림 번갈아 (가운데로 갈수록 굵게)
+    n = 4 if BOARD else 6
+    for i in range(n):
+        t0, t1 = i / n, (i + 1) / n
+        p0 = (mz[0] + (rt[0] - mz[0]) * t0, mz[1] + (rt[1] - mz[1]) * t0)
+        p1 = (mz[0] + (rt[0] - mz[0]) * t1, mz[1] + (rt[1] - mz[1]) * t1)
+        h0, h1 = 0.08 + 0.07 * t0, 0.08 + 0.07 * t1
+        fxpoly([(p0[0], p0[1] + h0), (p1[0], p1[1] + h1), (p1[0], p1[1] - h1), (p0[0], p0[1] - h0)], o, V_RKT,
+               fr if i % 2 == 0 else fw, push=-0.3, name='trail')
+    # 뒤 불 (발사관 뒤로 뿜음)
+    fxpoly(star(bk[0] - 0.12, bk[1], 0.34, 0.17, 7, seed=4, rot=0.3), o, V_RKT, fy, push=0.4, name='blast')
+    fxpoly(star(bk[0] - 0.08, bk[1], 0.2, 0.1, 7, seed=5, rot=0.5), o, V_RKT, fr, push=0.35, name='blast')
+    if BOARD:
+        fxpoly(star(mz[0] + 0.08, mz[1], 0.3, 0.15, 8, seed=6), o, V_RKT, fy, push=0.5, name='flash')
+    else:
+        # WHAAM: 로켓 코 앞 큰 폭발 별 (노랑 -> 빨강 -> 크림 속)
+        tip = scr(Matrix.Rotation(math.radians(TA), 3, 'Y') @ Vector((rx + 1.25, 0, 0)), V_RKT)
+        burst(o, V_RKT, 0.9, 0.5, 12, seed=31, push=1.6, cx=tip[0], cy=tip[1],
+              layers=('fx_y', 'fx_r', 'fx_w'), k=0.6)
+
+
+# ===================================================================== TNT 상자
+V_TNT = (20, 32)
+
+
+def _letter(ch, x0, z0, h, t, y, mat):
+    """판 글자 (모난 막대). 왼쪽 아래 (x0, z0), 높이 h, 획 t, 면 y."""
+    w = h * 0.72
+    if ch == 'T':
+        box((w, 0.03, t), (x0 + w / 2, y, z0 + h - t / 2), mat=mat, bevel=0)
+        box((t, 0.03, h - t), (x0 + w / 2, y, z0 + (h - t) / 2), mat=mat, bevel=0)
+    elif ch == 'N':
+        box((t, 0.03, h), (x0 + t / 2, y, z0 + h / 2), mat=mat, bevel=0)
+        box((t, 0.03, h), (x0 + w - t / 2, y, z0 + h / 2), mat=mat, bevel=0)
+        L = math.hypot(w - t, h)
+        ang = math.degrees(math.atan2(h, w - t))
+        box((t * 1.1, 0.03, L), (x0 + w / 2, y, z0 + h / 2), rot=(0, -(90 - ang), 0), mat=mat, bevel=0)
+    return w
+
+
+def arm_tr_tnt():
+    """나무 TNT 상자 (노랑 판 · 먹 모서리대 · 빨강 판 글자) + 위 다이너마이트 셋 + 불붙은 심지.
+    카드 컷은 뒤에 벤데이 점 연기 구름 (폭발 별 아님), 판 컷은 심지 불씨만."""
+    wood = toon('wood', '#f0c83a', pal='yellow')
+    batt = toon('batt', '#111', pal='black', spec=0.3)
+    red = toon('red', '#d03a2a', pal='red', spec=0.4)
+    cream = toon('cream', '#eee', pal='cream', lift=0.1)
+    seam = toon('seam', '#111', pal='fx_k')
+    W, D, H = 1.3, 0.85, 0.85
+    box((W, D, H), (0, 0, H / 2), mat=wood, bevel=0.015)
+    # 판자 틈 (앞 · 옆 · 위)
+    for z in (H / 3, 2 * H / 3):
+        o = box((W - 0.06, 0.012, 0.018), (0, -D / 2 - 0.004, z), mat=seam, bevel=0); o['noline'] = True
+        o = box((0.012, D - 0.06, 0.018), (W / 2 + 0.004, 0, z), mat=seam, bevel=0); o['noline'] = True
+    for y in (-D / 6, D / 6):
+        o = box((W - 0.06, 0.018, 0.012), (0, y, H + 0.004), mat=seam, bevel=0); o['noline'] = True
+    # 모서리대 (먹, 세로 넷 + 위 테)
+    for x in (-W / 2, W / 2):
+        for y in (-D / 2, D / 2):
+            box((0.1, 0.1, H + 0.02), (x, y, H / 2), mat=batt, bevel=0.01)
+    for y in (-D / 2, D / 2):
+        box((W, 0.1, 0.08), (0, y, H - 0.03), mat=batt, bevel=0.01)
+    for x in (-W / 2, W / 2):
+        box((0.1, D, 0.08), (x, 0, H - 0.03), mat=batt, bevel=0.01)
+    # 앞 판 글자 TNT (빨강)
+    h, t = 0.4, 0.1
+    x = -0.46
+    for ch in 'TNT':
+        x += _letter(ch, x, 0.17, h, t, -D / 2 - 0.02, red) + 0.06
+    # 위: 다이너마이트 셋 (빨강 막대, 크림 끝) 을 묶은 끈
+    for i, (yy, zz) in enumerate(((-0.15, 0.0), (0.0, 0.0), (0.15, 0.0), (-0.075, 0.13), (0.075, 0.13))):
+        loft([((-0.42, yy, H + 0.09 + zz), 0.07, 0.07), ((0.42, yy, H + 0.09 + zz), 0.07, 0.07)], red, n=10,
+             smooth=True)
+        cyl(0.07, 0.02, (0.43, yy, H + 0.09 + zz), axis='X', mat=cream, n=10)
+    for xx in (-0.22, 0.22):
+        loft([((xx - 0.03, 0, H + 0.15), 0.23, 0.17), ((xx + 0.03, 0, H + 0.15), 0.23, 0.17)], batt, n=10,
+             smooth=True)
+    # 심지: 가운데 막대 끝에서 굽어 올라감
+    pts = [(0.44, 0.0, H + 0.22), (0.62, 0.0, H + 0.36), (0.6, 0.0, H + 0.6), (0.78, 0.0, H + 0.78)]
+    for p, q in zip(pts, pts[1:]):
+        limb(p, q, 0.02, 0.02, batt, n=6)
+    tip = pts[-1]
+    o = (0, 0, 0)
+    fy, fr, fw = toon('fy', '#000', pal='fx_y'), toon('fr', '#000', pal='fx_r'), toon('fw', '#000', pal='fx_w')
+    cx, cy = scr(tip, V_TNT)
+    fxpoly(star(cx, cy, 0.34, 0.12, 9, seed=8, jit=0.35), o, V_TNT, fy, push=-0.4, name='spark')
+    fxpoly(star(cx, cy, 0.17, 0.07, 7, seed=9, jit=0.3), o, V_TNT, fw, push=-0.45, name='spark')['noline'] = True
+    if not BOARD:
+        # 뒤: 벤데이 점 연기 구름 둘 (청 점) + 작은 빨강 불꽃 혀 몇
+        fxpoly(cloud(0.1, 0.35, 1.0, 0.72, 9, seed=3, depth=0.25), o, V_TNT, toon('smoke', '#000', pal='fx_bd'),
+               push=1.6, name='cloud')
+        fxpoly(cloud(0.55, 0.95, 0.5, 0.36, 7, seed=5, depth=0.3), o, V_TNT, toon('smoke2', '#000', pal='fx_bd'),
+               push=1.7, name='cloud')
+
+
+# ===================================================================== 오토바이 (초퍼)
+V_BK = (8, 14)
+
+
+def arm_c_bikers():
+    """초퍼 오토바이가 몸을 눕혀 돎: 길게 뻗은 앞 포크 · 빨강 물방울 탱크 (노랑 줄) · 쇠 엔진 · 먹 실루엣 탄 사람.
+    카드 컷은 기운 노랑 만화 칸 + 속도선 + 배기 별, 판 컷은 배기 불만."""
+    metal = toon('metal', '#c8ccd0', pal='metal', spec=0.7)
+    red = toon('red', '#d03a2a', pal='red', spec=0.6)
+    yel = toon('yel', '#f0c83a', pal='yellow', spec=0.3)
+    tyre = toon('tyre', '#111', pal='black', spec=0.2)
+    rider = toon('rider', '#111', pal='black', spec=0.35)
+    jacket = toon('jacket', '#3a70b0', pal='blue', spec=0.5)
+    helm = toon('helm', '#f0c83a', pal='yellow', spec=0.6)
+    blue = rider
+    lamp = glow('lamp', '#ffd040')
+    before = _snap()
+    # 바퀴: 뒤 굵게, 앞 가늘게 크게
+    torus(0.3, 0.11, (-0.95, 0, 0.41), rot=(90, 0, 0), mat=tyre, n=24, m=8)
+    annulus_f = [(-0.95 + math.cos(math.radians(a)) * 0.47, 0.41 + math.sin(math.radians(a)) * 0.47)
+                 for a in range(20, 181, 16)]
+    prism(annulus_f + [(x0 * 0.8 + (-0.95) * 0.2, z0 * 0.8 + 0.41 * 0.2) for x0, z0 in annulus_f[::-1]], 0.26,
+          red, bevel=0.01)                                                                        # 뒤 흙받이 (빨강)
+    cyl(0.2, 0.12, (-0.95, 0, 0.41), axis='Y', mat=metal, n=18)
+    torus(0.33, 0.06, (1.3, 0, 0.39), rot=(90, 0, 0), mat=tyre, n=24, m=6)
+    cyl(0.08, 0.08, (1.3, 0, 0.39), axis='Y', mat=metal, n=10)
+    for k in range(8):
+        a = math.radians(k * 22.5)
+        o = limb((1.3, 0, 0.39), (1.3 + math.cos(a) * 0.28, 0, 0.39 + math.sin(a) * 0.28), 0.008, 0.008, metal, n=4)
+        o['noline'] = True
+    # 앞 포크 (길게 누운) · 핸들 (높이 솟은 손잡이) · 전조등
+    for y in (-0.08, 0.08):
+        limb((0.52, y, 1.02), (1.3, y, 0.39), 0.035, 0.03, metal, n=6, smooth=True)
+    cyl(0.08, 0.16, (0.5, 0, 1.04), rot=(0, 40, 0), mat=metal, n=10)
+    for s in (-1, 1):
+        limb((0.48, 0.05 * s, 1.1), (0.42, 0.18 * s, 1.5), 0.022, 0.022, metal, n=6)
+        limb((0.42, 0.18 * s, 1.5), (0.28, 0.36 * s, 1.52), 0.022, 0.022, metal, n=6)
+        limb((0.28, 0.36 * s, 1.52), (0.16, 0.38 * s, 1.5), 0.034, 0.034, tyre, n=6)
+    cyl(0.1, 0.1, (0.68, 0, 0.98), axis='X', mat=metal, n=14)
+    cyl(0.085, 0.02, (0.74, 0, 0.98), axis='X', mat=lamp, n=14, smooth=False)
+    # 뼈대 · 엔진 (쇠, V 자 실린더) · 탱크 · 안장 · 등받이 막대
+    limb((0.5, 0, 1.0), (0.1, 0, 0.36), 0.04, 0.04, metal, n=6)
+    limb((0.1, 0, 0.36), (-0.95, 0, 0.41), 0.035, 0.035, metal, n=6)
+    limb((0.45, 0, 1.0), (-0.45, 0, 0.82), 0.035, 0.035, metal, n=6)
+    chunk((-0.05, 0, 0.42), (0.42, 0.24, 0.26), metal, bevel=0.02)
+    for a in (-28, 28):
+        o0 = Vector((-0.05, 0, 0.5))
+        dvec = Vector((math.sin(math.radians(a)), 0, math.cos(math.radians(a))))
+        p1 = o0 + dvec * 0.36
+        cyl(0.11, 0.34, tuple((o0 + p1) / 2), rot=(0, a, 0), mat=metal, n=12)
+        for k in range(3):
+            q = o0 + dvec * (0.12 + 0.09 * k)
+            cyl(0.14, 0.025, tuple(q), rot=(0, a, 0), mat=tyre, n=12, smooth=False)
+    loft([((-0.2, 0, 0.88), 0.05, 0.05), ((0.0, 0, 0.95), 0.2, 0.16), ((0.3, 0, 1.0), 0.19, 0.16),
+          ((0.5, 0, 1.02), 0.06, 0.06)], red, n=14, smooth=True)                                   # 물방울 탱크
+    for s in (-1, 1):
+        prism([(-0.05, 0.94), (0.38, 1.02), (0.44, 0.97), (0.0, 0.88)], 0.02, yel, y=0.17 * s, bevel=0)
+    loft([((-0.75, 0, 0.82), 0.12, 0.04), ((-0.45, 0, 0.78), 0.17, 0.06), ((-0.15, 0, 0.84), 0.12, 0.05)], tyre,
+         n=12, smooth=True)                                                                         # 안장
+    limb((-0.8, 0, 0.82), (-0.88, 0, 1.38), 0.025, 0.025, metal, n=6)                              # 등받이 막대
+    # 배기관 둘 (앞 -> 뒤로 길게, 카메라 쪽)
+    for k, z in enumerate((0.3, 0.44)):
+        limb((-0.05, -0.18, z + 0.12), (-0.3, -0.24, z), 0.04, 0.04, metal, n=8)
+        limb((-0.3, -0.24, z), (-1.25, -0.26, z + 0.05 + 0.04 * k), 0.04, 0.05, metal, n=8)
+    # 탄 사람: 먹 실루엣 (헬멧 · 몸 · 팔 뻗어 핸들), 청 바지 다리 앞으로
+    limb((-0.42, 0, 0.92), (-0.36, 0, 1.38), 0.19, 0.17, jacket, n=10, smooth=True, sq=(1.0, 1.25))
+    ball((-0.32, 0, 1.6), 0.16, helm)
+    box((0.08, 0.22, 0.06), (-0.2, 0, 1.6), mat=yel, bevel=0.02)                                   # 고글
+    for s in (-1, 1):
+        limb((-0.33, 0.16 * s, 1.36), (-0.02, 0.3 * s, 1.36), 0.07, 0.06, jacket, n=8, smooth=True)
+        limb((-0.02, 0.3 * s, 1.36), (0.16, 0.37 * s, 1.49), 0.06, 0.05, jacket, n=8, smooth=True)
+        limb((-0.45, 0.12 * s, 0.9), (0.05, 0.18 * s, 0.86), 0.09, 0.08, blue, n=8, smooth=True)
+        limb((0.05, 0.18 * s, 0.86), (0.35, 0.2 * s, 0.5), 0.075, 0.065, blue, n=8, smooth=True)
+        chunk((0.4, 0.2 * s, 0.45), (0.18, 0.1, 0.1), tyre)
+    # 몸을 눕힘 (돌기) + 조금 앞으로
+    turn_new(before, Matrix.Rotation(math.radians(16), 4, 'X'))
+    o = (0, 0, 0)
+    fy, fr, fk = toon('fy', '#000', pal='fx_y'), toon('fr', '#000', pal='fx_r'), toon('fk', '#000', pal='fx_k')
+    R16 = Matrix.Rotation(math.radians(16), 3, 'X')
+    ex = scr(R16 @ Vector((-1.3, -0.26, 0.38)), V_BK)
+    fxpoly(star(ex[0] - 0.12, ex[1], 0.3 if BOARD else 0.42, 0.14 if BOARD else 0.2, 8, seed=12, rot=0.2), o, V_BK,
+           fy, push=-0.2 if BOARD else 0.6, name='exhaust')
+    fxpoly(star(ex[0] - 0.08, ex[1], 0.17 if BOARD else 0.24, 0.08 if BOARD else 0.11, 7, seed=13), o, V_BK, fr,
+           push=-0.25 if BOARD else 0.55, name='exhaust')
+    if not BOARD:
+        # 기운 노랑 만화 칸 (먹 테는 붓 선이 그림) + 왼쪽 속도선
+        c, s_ = math.cos(math.radians(-7)), math.sin(math.radians(-7))
+        pw, ph = 1.45, 1.05
+        rect = [(-pw, -ph * 0.78), (pw, -ph * 0.78), (pw, ph), (-pw, ph)]
+        fxpoly([(x * c - y * s_ + 0.05, x * s_ + y * c + 0.15) for x, y in rect], o, V_BK, fy, push=2.0, name='panel')
+        speedlines(o, V_BK, [(-2.05, 0.95, -0.95, 0.06), (-2.2, 0.62, -1.15, 0.07), (-2.1, 0.25, -1.2, 0.07),
+                             (-1.95, -0.08, -1.05, 0.05), (-2.25, 1.25, -1.0, 0.045)], push=1.2)
+
+
+# ===================================================================== 거대 로봇
+V_RB = (6, 30)
+
+
+def arm_robot():
+    """1950년대 양철 거대 로봇이 주먹을 내지름: 청 몸 (리벳 · 빨강 가슴판 · 노랑 계기), 아코디언 팔, 빨강 주먹.
+    카드 컷은 뒤에 빨강 벤데이 점 원판 + 주먹 앞 작은 충격 별 + 움직임 선, 판 컷은 로봇만."""
+    body = toon('body', '#3a70b0', pal='blue', spec=0.6)
+    metal = toon('metal', '#c8ccd0', pal='metal', spec=0.7)
+    red = toon('red', '#d03a2a', pal='red', spec=0.6)
+    yel = toon('yel', '#f0c83a', pal='yellow', spec=0.4)
+    blk = toon('blk', '#111', pal='black', spec=0.3)
+    eye = glow('eye', '#ffd040')
+    # 몸통: 통 (위 넓게) + 허리 + 골반
+    loft([((0, 0, 1.0), 0.34, 0.3), ((0, 0, 1.15), 0.4, 0.34), ((0, 0, 1.55), 0.46, 0.38),
+          ((0, 0, 1.72), 0.42, 0.34), ((0, 0, 1.78), 0.3, 0.24)], body, n=16, axis='Z', smooth=True)
+    loft([((0, 0, 0.82), 0.3, 0.26), ((0, 0, 1.02), 0.32, 0.28)], metal, n=16, axis='Z', smooth=True)
+    for z in (0.88, 0.95):
+        loft([((0, 0, z), 0.325, 0.285), ((0, 0, z + 0.025), 0.325, 0.285)], blk, n=16, axis='Z', smooth=True)
+    chunk((0, 0, 0.7), (0.62, 0.5, 0.22), body, top=(1.0, 1.0), bot=(0.85, 0.85), bevel=0.03)
+    # 가슴판 (빨강, 앞 = +X) + 노랑 계기 둘 + 리벳
+    hull([(0.4, -0.2, 1.22), (0.4, 0.2, 1.22), (0.43, -0.22, 1.55), (0.43, 0.22, 1.55),
+          (0.34, -0.2, 1.22), (0.34, 0.2, 1.22), (0.37, -0.22, 1.55), (0.37, 0.22, 1.55)], red)
+    for y in (-0.1, 0.1):
+        cyl(0.065, 0.04, (0.44, y, 1.45), axis='X', mat=yel, n=12)
+    for k in range(3):
+        o = box((0.03, 0.07, 0.03), (0.43, -0.1 + 0.1 * k, 1.3), mat=blk, bevel=0); o['noline'] = True
+    rivets((0.3, -0.36, 1.68), (0.3, 0.36, 1.68), 7, yel, r=0.025, axis='X')
+    rivets((0.25, -0.3, 1.08), (0.25, 0.3, 1.08), 6, yel, r=0.022, axis='X')
+    # 목 + 머리 (모난 통, 노랑 눈 · 먹 입살 · 귀 원통 · 안테나 빨강 공)
+    cyl(0.12, 0.12, (0, 0, 1.84), mat=metal, n=12)
+    chunk((0.02, 0, 2.08), (0.44, 0.46, 0.36), body, top=(0.86, 0.88), bevel=0.04)
+    for y in (-0.11, 0.11):
+        cyl(0.075, 0.05, (0.25, y, 2.12), axis='X', mat=eye, n=14)
+        torus(0.08, 0.018, (0.26, y, 2.12), rot=(0, 90, 0), mat=metal, n=14, m=4)
+    for k in range(4):
+        o = box((0.02, 0.22, 0.022), (0.25, 0, 1.97 + 0.03 * k), mat=blk, bevel=0); o['noline'] = True
+    for y in (-0.25, 0.25):
+        cyl(0.08, 0.06, (0.02, y, 2.1), axis='Y', mat=red, n=12)
+    limb((0.0, 0.0, 2.26), (-0.05, 0.0, 2.52), 0.015, 0.015, metal, n=5)
+    ball((-0.05, 0, 2.55), 0.055, red)
+    # 다리: 굵은 통 다리 (아코디언 무릎) + 큰 발, 앞다리 앞으로
+    for s, fx in ((-1, 0.28), (1, -0.22)):
+        y = 0.2 * s
+        limb((0.0, y, 0.66), (fx * 0.6, y, 0.36), 0.13, 0.12, metal, n=12, smooth=True)
+        for k in range(3):
+            p = Vector((fx * 0.6, y, 0.36)) + (Vector((fx, y, 0.06)) - Vector((fx * 0.6, y, 0.36))) * (k / 3)
+            loft([((p.x, p.y, p.z - 0.03), 0.14, 0.14), ((p.x, p.y, p.z + 0.03), 0.14, 0.14)], blk if k % 2 else metal,
+                 n=12, axis='Z', smooth=True)
+        chunk((fx + 0.1, y, 0.06), (0.42, 0.24, 0.12), body, top=(0.8, 0.9), bevel=0.02)
+    # 어깨 공 · 아코디언 팔: 가까운 팔 (-Y) 은 앞으로 쭉 (주먹), 먼 팔은 뒤로 굽힘
+    for s in (-1, 1):
+        ball((0.0, 0.48 * s, 1.58), 0.14, metal)
+    def accordion(p0, p1, r, n):
+        p0, p1 = Vector(p0), Vector(p1)
+        for k in range(n):
+            a = p0 + (p1 - p0) * (k / n)
+            b = p0 + (p1 - p0) * ((k + 1) / n)
+            limb(tuple(a), tuple(b), r * (1.0 if k % 2 else 0.8), r * (0.8 if k % 2 else 1.0),
+                 metal if k % 2 else body, n=12, smooth=True)
+    accordion((0.05, -0.5, 1.56), (0.95, -0.55, 1.62), 0.11, 7)
+    F = Vector((1.18, -0.56, 1.63))
+    chunk(tuple(F), (0.34, 0.3, 0.32), red, bevel=0.06)                                     # 주먹
+    for dz in (-0.08, 0.0, 0.08):
+        o = box((0.03, 0.22, 0.02), (F.x + 0.172, F.y, F.z + dz), mat=blk, bevel=0); o['noline'] = True
+    loft([((0.93, -0.56, 1.62), 0.15, 0.15), ((1.02, -0.56, 1.62), 0.15, 0.15)], yel, n=12, smooth=True)   # 손목 테
+    accordion((-0.05, 0.5, 1.56), (-0.4, 0.55, 1.2), 0.1, 4)
+    accordion((-0.4, 0.55, 1.2), (-0.15, 0.55, 0.92), 0.1, 3)
+    chunk((-0.1, 0.55, 0.86), (0.22, 0.2, 0.22), red, bevel=0.05)
+    o = (0, 0, 0)
+    if not BOARD:
+        fy, fk, fw = toon('fy', '#000', pal='fx_y'), toon('fk', '#000', pal='fx_k'), toon('fw', '#000', pal='fx_w')
+        cx, cy = scr((0.05, 0, 1.45), V_RB)
+        fxpoly(disc2(cx + 0.05, cy - 0.05, 1.12), o, V_RB, toon('dots', '#000', pal='fx_rd'), push=2.2, name='disc')
+        fx_, fy_ = scr(tuple(F), V_RB)
+        fxpoly(star(fx_ + 0.22, fy_, 0.42, 0.17, 9, seed=17, jit=0.3), o, V_RB, fy, push=0.4, name='pow')
+        fxpoly(star(fx_ + 0.22, fy_, 0.22, 0.09, 7, seed=18, jit=0.3), o, V_RB, fw, push=0.35, name='pow')
+        # 움직임 선: 주먹 뒤로 (팔 위아래)
+        speedlines(o, V_RB, [(fx_ - 1.1, fy_ + 0.27, fx_ - 0.45, 0.04), (fx_ - 1.25, fy_ - 0.24, fx_ - 0.5, 0.045),
+                             (fx_ - 0.95, fy_ + 0.42, fx_ - 0.5, 0.03)], push=-0.2)
+
+
 WEAPONS = {
     'arm_a_bomber': (arm_a_bomber, V_JET, NAVY),
     'arm_su_gorilla': (arm_su_gorilla, V_GOR, NAVY),
     'arm_s_megaphone': (arm_s_megaphone, V_MEG, NAVY),
+    'arm_rocket': (arm_rocket, V_RKT, NAVY),
+    'arm_tr_tnt': (arm_tr_tnt, V_TNT, NAVY),
+    'arm_c_bikers': (arm_c_bikers, V_BK, NAVY),
+    'arm_robot': (arm_robot, V_RB, NAVY),
 }

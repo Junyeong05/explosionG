@@ -509,11 +509,12 @@ def _sys_python():
 def paint_plane(wid):
     """samples_dancheong.py --paint <wid> 를 시스템 파이썬에서 돌려 PNG 를 받고, 장면에 판 하나로."""
     import subprocess, tempfile, bmesh
-    out = os.path.join(tempfile.gettempdir(), 'c11_dancheong_' + wid + '.png')
+    cut = os.environ.get('C11_CUT') or 'card'      # 판 컷 (4차) 도 하위 과정에 그대로 넘어감 (환경 물려받음)
+    out = os.path.join(tempfile.gettempdir(), 'c11_dancheong_' + cut + '_' + wid + '.png')
     exe = _sys_python()
     pre = ['-3'] if os.path.splitext(os.path.basename(exe))[0].lower() == 'py' else []
     p = subprocess.run([exe] + pre + ['-I', os.path.join(HERE, 'samples_dancheong.py'), '--paint', wid, out],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, env=dict(os.environ))
     if p.returncode:
         raise RuntimeError(p.stdout + p.stderr)
     img = bpy.data.images.load(out)

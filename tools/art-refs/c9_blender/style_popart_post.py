@@ -1,6 +1,6 @@
 """c11 `popart` 후처리: Blender 값 지도 -> 1960년대 코믹 인쇄.
 
-들어오는 통로 (style_popart 참고): R = 붓 먹선, G = 밝기 (1 = 반짝), B = 판 번호 / 15
+들어오는 통로 (style_popart 참고): R = 붓 먹선, G = 밝기 (1 = 반짝), B = 판 번호 / NPAL (20)
 판마다:
 - 빨강 · 노랑 · 청 (납작): 바탕 = 원색, 그늘 = 원색 위 먹 사선, 가장 어두운 데 = 먹, 반짝 = 크림
 - 크림: 바탕 = 종이, 그늘 = 청 벤데이 점, 어둠 = 먹
@@ -22,6 +22,7 @@ DOT = 17.0          # 벤데이 점 간격 (raw px, 1024 기준)
 HATCH = 13.0        # 그늘 사선 간격
 DARK, SHADE, LIT = 0.2, 0.42, 0.8
 SEED = 7
+NPAL = 20.0       # style_popart.NPAL 과 같게
 
 
 def lin(c):
@@ -108,7 +109,7 @@ def post(im):
     line = np.clip(R, 0, 1)
     keep = np.clip(1 - line, 0.02, 1)
     T = np.clip(G / keep, 0, 1)
-    idx = _fix_idx(np.clip(B / keep, 0, 1) * 15, A)
+    idx = _fix_idx(np.clip(B / keep, 0, 1) * NPAL, A)
     # 선 밑 밝기 · 번호 메우기 (선이 지나간 자리는 이웃 값)
     w = (1 - line) * (A > 0.5)
     tf = blur(T * w, 3) / np.maximum(blur(w, 3), 1e-3)
@@ -195,6 +196,9 @@ def post(im):
         out = np.where(spec[..., None], PAPER, out)
         return out
     layers[14] = rdots
+    # 4차: 효과 도형 벤데이 점 (음영 없이 고른 큰 점)
+    layers[16] = lambda: mix(np.broadcast_to(PAPER, (H, W, 3)), BLUE, d_big)
+    layers[17] = lambda: mix(np.broadcast_to(PAPER, (H, W, 3)), RED, d_big)
 
     for k in np.unique(idx[A > 0.02]):
         if k in layers:

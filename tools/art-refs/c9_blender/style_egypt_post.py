@@ -7,7 +7,7 @@
 4. 발 아래 색 블록 띠 (이집트 무덤 벽 테두리: 파랑 · 빨강 · 초록 · 노랑 칸, 검은 줄 사이)
 5. 벗겨진 칠: 깨진 가장자리 · 금 근처에서 칠이 떨어져 석회가 드러남 (조금)
 """
-import math, random
+import math, os, random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -103,7 +103,70 @@ def _band(size, x0, x1, y0, h):
     return im
 
 
+HALO = 0.024   # 판 컷 석고 테 두께 (긴 변 비율)
+
+
+def _board(im):
+    """판 컷 (C11_CUT=board): 벽 조각 · 색 띠 없이 그림만.
+    - 안료 결 · 살짝 벗겨진 칠은 그대로
+    - 그림 둘레를 따라가는 옅은 석고빛 테 (파낸 부조의 바닥): 가장자리는 깨진 석고처럼 들쭉날쭉,
+      그 안쪽에 부조 그늘 (빛 쪽 어둡게 · 반대쪽 밝게) 이 한 줄 — 공통 스티커 테가 아닌 벽화의 '파낸 자리'
+    """
+    W, H = im.size
+    a = np.asarray(im.convert('RGBA')).astype(float) / 255
+    rnd = np.random.default_rng(W * 7 + H)
+    Lm = max(W, H)
+    m = int(Lm * 0.08)
+    W3, H3 = W + 2 * m, H + 2 * m
+    fa = np.zeros((H3, W3)); fa[m:m + H, m:m + W] = a[..., 3]
+    fc = np.zeros((H3, W3, 3)); fc[m:m + H, m:m + W] = a[..., :3]
+    # 안료 결
+    tex = (_noise((H3, W3), max(5, W3 // 60), rnd) - 0.5) * 0.10 + (_noise((H3, W3), 2, rnd) - 0.5) * 0.06
+    fc = np.clip(fc * (1 + tex[..., None]), 0, 1)
+    # 석고 테: 넓히고 · 흔들고 · 둘러싸인 틈은 메움
+    r = Lm * HALO
+    hard = (fa > 0.5).astype(float)
+    sm = _blur(_dilate(hard, r), r * 0.8)
+    wob = _noise((H3, W3), max(5, int(Lm * 0.015)), rnd) - 0.5
+    wob2 = _noise((H3, W3), max(12, int(Lm * 0.05)), rnd) - 0.5
+    halo = (np.clip((sm - 0.45 + wob * 0.22 + wob2 * 0.25) / 0.05, 0, 1) > 0.5)
+    hm = Image.fromarray((halo * 255).astype(np.uint8)).copy()
+    ImageDraw.floodfill(hm, (0, 0), 128)
+    halo = np.maximum(halo.astype(float), (np.asarray(hm) == 0).astype(float))
+    halo = _blur(halo, 1.0)
+    md = _noise((H3, W3), max(4, W3 // 40), rnd) - 0.5
+    sp = _noise((H3, W3), 2, rnd) - 0.5
+    plas = np.clip(PLASTER[None, None, :] * 0.96 * (1 + md[..., None] * 0.08 + sp[..., None] * 0.05), 0, 1)
+    # 깨진 바깥 끝: 석회 속 (짙은 흙빛) 한 줄
+    inner = _blur(halo, Lm * 0.004)
+    rimk = np.clip(1 - (inner - 0.5) * 2.6, 0, 1) * halo
+    plas = plas * (1 - 0.35 * rimk[..., None]) + EDGE[None, None, :] * 0.35 * rimk[..., None]
+    out = np.zeros((H3, W3, 4))
+    out[..., :3] = plas
+    out[..., 3] = halo * 0.95
+    # 부조 그늘 (그림 바로 바깥)
+    rr = max(2.0, Lm * 0.006)
+    s2 = _blur(hard, rr * 0.9)
+    gy, gx = np.gradient(s2)
+    gn = np.hypot(gx, gy) + 1e-6
+    ndl = (-(gx * LIGHT[0] + gy * LIGHT[1])) / gn / math.hypot(*LIGHT)
+    wall = _blur(np.clip(_dilate(hard, rr) - hard, 0, 1), 0.6) * (1 - hard) * halo
+    out[..., :3] = out[..., :3] * (1 - 0.55 * (np.clip(ndl, 0, 1) * wall)[..., None])
+    out[..., :3] = out[..., :3] + (1 - out[..., :3]) * 0.40 * (np.clip(-ndl, 0, 1) * wall)[..., None]
+    # 벗겨진 칠 (조금, 그림 안 노이즈 섬만)
+    fl = _noise((H3, W3), max(4, W3 // 70), rnd)
+    fl2 = _noise((H3, W3), max(12, W3 // 18), rnd)
+    flake = np.clip((fl * 0.6 + fl2 * 0.4 - 0.86) / 0.04, 0, 1) * hard
+    gyp = np.clip(GYPS[None, None, :] * (1 + md[..., None] * 0.2), 0, 1)
+    fc = fc * (1 - flake[..., None]) + gyp * flake[..., None]
+    out[..., :3] = out[..., :3] * (1 - fa[..., None]) + fc * fa[..., None]
+    out[..., 3] = np.maximum(out[..., 3], fa)
+    return Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8), 'RGBA')
+
+
 def post(im):
+    if os.environ.get('C11_CUT') == 'board':
+        return _board(im)
     W, H = im.size
     a = np.asarray(im.convert('RGBA')).astype(float) / 255
     rgb, al = a[..., :3], a[..., 3]

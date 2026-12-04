@@ -11,8 +11,13 @@ Note 문법 (단위: 렌더 긴 변 = 1, 원점 = 물건 가운데, x 오른쪽 
   fan:<잉크>:ox,oy,길이,반각:각,각,... (한 점에서 퍼지는 쐐기들, 각 자리에 '기준|+더할,..' 도)
   lines:<잉크>:ox,oy,d0,굵기,틈,길이,길이..:각 (글자 대신 막대 줄) · 설정 shadow=dx,dy · pad=여백
   잉크 = red · black · cream · ochre. 좌표 자리에 '@이름' 을 쓰면 style_poster 가 3D 기준점을 화면에 찍어 바꿔 넣음
+
+판 컷 (환경변수 C11_CUT=board, 12-05 4차): 뒤 판 없이 대상만. Note 에 도형이 있으면 작은 꾸밈으로만 그림
+(빛 쐐기 조각 등). 어두운 판에서 떠 보이게 하는 것은 '크림 판 어긋남' 하나: 물건 실루엣을 크림 잉크로
+왼쪽 아래로 살짝 밀어 먼저 찍은 것 (실크스크린 판이 어긋난 결, 한쪽으로만 보이는 크림 초승달).
+  설정 under=dx,dy (렌더 긴 변 = 1, 기본 -0.012,0.014) · under=0 이면 끔
 """
-import math
+import math, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -118,14 +123,15 @@ def _graphic(S, ox, oy, L, cmds):
 
 
 def post(im):
+    board = os.environ.get('C11_CUT') == 'board'
     meta = im.info.get('Note') or im.info.get('note') or ''
     cfg, cmds = _parse(meta)
-    if not cmds:
+    if not cmds and not board:
         cfg, cmds = _parse(DEFAULT)
     a = np.asarray(im.convert('RGBA'), dtype=float) / 255
     H0, W0 = a.shape[:2]
     L = float(max(H0, W0))
-    pad = float(cfg.get('pad', '0.30'))
+    pad = float(cfg.get('pad', '0.12' if board else '0.30'))
     S = int(L * (1 + 2 * pad))
     ox, oy = S / 2, S / 2               # 물건 가운데 = 판 가운데
     x0, y0 = int(ox - W0 / 2), int(oy - H0 / 2)
@@ -153,15 +159,26 @@ def post(im):
     paper_tint = np.where(lum[..., None] < 0.5, CREAM[None, None, :], BLACK[None, None, :])
     rgb = rgb * (1 - void[..., None] * 0.6) + paper_tint * (void[..., None] * 0.6)
     rgb = rgb * (0.96 + 0.06 * n2[..., None])
-    # 1) 뒤 판
+    # 1) 뒤 판 (판 컷: 크림 판 어긋남 + 작은 꾸밈만)
     g_rgb, g_a = _graphic(S, ox, oy, L, cmds)
+    if board and cfg.get('under', '') != '0':
+        udx, udy = _nums(cfg.get('under', '-0.012,0.014'))
+        und = _shift((A > 0.5).astype(float), udx * L, udy * L)
+        und = np.asarray(Image.fromarray((und * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6 * k)),
+                         float) / 255
+        und = und * (1 - 0.35 * ((n1 > 0.7) & (n2 > 0.55)))       # 석판 빠짐
+        na = g_a + und * (1 - g_a)
+        g_rgb = (g_rgb * g_a[..., None] + CREAM[None, None, :] * (und * (1 - g_a))[..., None]) /             np.maximum(na, 1e-4)[..., None]
+        g_a0, g_a = g_a, na
+    else:
+        g_a0 = g_a
     g_rgb = g_rgb * (0.97 + 0.05 * n1[..., None])
     # 2) 단단한 그림자 (판 위에만)
     sdx, sdy = _nums(cfg.get('shadow', '0.022,0.026'))
     sh = _shift((A > 0.5).astype(float), sdx * L, sdy * L)
     sh = np.asarray(Image.fromarray((sh * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8 * k)),
                     float) / 255
-    sh = sh * g_a
+    sh = sh * g_a0
     base_rgb = g_rgb * (1 - sh[..., None]) + BLACK[None, None, :] * sh[..., None]
     base_a = g_a
     # 합치기

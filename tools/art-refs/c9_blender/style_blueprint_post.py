@@ -208,6 +208,28 @@ def draw_ann(pen, anns, off, W0, H0, L0, mask, rng):
                 u = np.array(d.get('d', (1, -1)), float); u /= np.linalg.norm(u)
                 q = p + u * (r * 1.45 + 34)
                 pen.text(tuple(q), d['text'], 34, col=REDC, alpha=235, ang=6, fname='Inkfree.ttf', red=True)
+        elif k == 'fl':
+            pts = [P(q) for q in d['p']]
+            acc = 0.0
+            pat, kk, rest = [14, 8], 0, 14.0
+            for a, b in zip(pts, pts[1:]):
+                L = np.linalg.norm(b - a)
+                t = 0.0
+                while t < L:
+                    seg = min(rest, L - t)
+                    if kk % 2 == 0:
+                        pen.line(tuple(a + (b - a) * (t / L)), tuple(a + (b - a) * ((t + seg) / L)), 1.8, alpha=200)
+                    t += seg
+                    rest -= seg
+                    if rest <= 1e-6:
+                        kk += 1
+                        rest = pat[kk % 2]
+            m = len(pts) // 2
+            u = pts[m + 1] - pts[m - 1]
+            u /= max(1e-3, np.linalg.norm(u))
+            pen.arrow(pts[m] + u * 6, u, L=14, wd=5, alpha=220)
+        elif k == 'tx':
+            pen.text(tuple(P(d['p'][0])), d['text'], 30, fname='ARIALNB.TTF')
         elif k == 'ang':
             c, a, b = P(d['p'][0]), P(d['p'][1]), P(d['p'][2])
             r = np.linalg.norm(a - c)
@@ -269,6 +291,49 @@ def card_shape(x0, y0, x1, y1, W, H, rng, S=3):
     return m, np.clip(fib, 0, 1), fm
 
 
+BOARD_FILL = [np.array([0.07, 0.22, 0.48]), np.array([0.12, 0.33, 0.64]), np.array([0.22, 0.47, 0.8])]
+
+
+def _object_fill(tone, flag, L0, bands=None):
+    H, W = tone.shape
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    tb = blur(tone, 1.0)
+    band = np.where(tb < 0.33, 0, np.where(tb < 0.62, 1, 2))
+    fill = np.choose(band[..., None].repeat(3, -1), [np.broadcast_to(c, (H, W, 3)) for c in (bands or FILL)])
+    dk = (flag > 0.38) & (flag <= 0.75)
+    lt = flag > 0.75
+    sc = (flag > 0.12) & (flag <= 0.38)
+    fill = np.where(dk[..., None], DARK * (0.85 + 0.3 * (tb[..., None])), fill)
+    fill = np.where(lt[..., None], LIGHT, fill)
+    sp = L0 * 0.0115 * (2.2 if bands is not None else 1.0)
+    u = (xx + yy) / sp
+    hd = np.abs(u - np.round(u)) * sp
+    hk = np.clip(1.4 - hd, 0, 1) * sc
+    return fill * (1 - hk[..., None] * 0.85) + INKC * hk[..., None] * 0.85
+
+
+def _board(a, A, line, tone, flag, fill_a, L0, rng):
+    """판 컷: 종이 · 주석 없이 물건만. 흰 하늘빛 선 + 세 단 파랑 면, 둘레에 물건을 따라가는 옅은 청사진 파랑
+    번짐 (안에 옅은 모눈) 이 어두운 판에서 띄움. 고른 스티커 테 없음."""
+    H, W = A.shape
+    obj = (A > 0.3).astype(np.float32)
+    near = blur(obj, L0 * 0.016)
+    halo = np.clip(near * 2.6, 0, 1) ** 1.2 * 0.8
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    g = L0 * 0.03
+    dxl = np.abs(xx / g - np.round(xx / g)) * g
+    dyl = np.abs(yy / g - np.round(yy / g)) * g
+    gridk = np.maximum(np.clip(1.6 - dxl, 0, 1), np.clip(1.6 - dyl, 0, 1)) * 0.25
+    paper = PAPER[None, None] * (1 - gridk[..., None]) + np.array([0.55, 0.75, 0.95])[None, None] * gridk[..., None]
+    # 판 컷 면은 더 짙은 세 단 (흰 선이 또렷하게)
+    fill = _object_fill(tone, flag, L0, BOARD_FILL)
+    rgb = paper * (1 - fill_a[..., None]) + fill * fill_a[..., None]
+    rgb = rgb * (1 - line[..., None]) + INKC * line[..., None]
+    alpha = np.maximum(halo, np.maximum(fill_a, line) * (A > 0.02))
+    out = np.dstack([np.clip(rgb, 0, 1), np.clip(alpha, 0, 1)])
+    return Image.fromarray((out * 255 + 0.5).astype(np.uint8), 'RGBA')
+
+
 def post(im):
     try:
         cfg = json.loads(im.info.get('Note') or im.info.get('note') or '{}')
@@ -301,6 +366,9 @@ def post(im):
     fill_a = np.clip((A - line) / np.maximum(1 - line, 1e-3), 0, 1) * (A > 0.02)
     fill_a = np.maximum(fill_a, blur((A > 0.5).astype(np.float32), 1.2) * (A > 0.02))
 
+    if os.environ.get('C11_CUT') == 'board':
+        return _board(a, A, line, tone, flag, fill_a, L0, rng)
+
     # --- 주석 (먼저 그려 자리를 잼)
     pen = Pen(W, H)
     draw_ann(pen, cfg.get('ann', []), (P, P), W0, H0, L0, A > 0.5, rng)
@@ -314,25 +382,44 @@ def post(im):
     # 표제란 자리: 네 귀퉁이 중 물건이 덜 덮는 곳
     tbw, tbh = (x1 - x0) * 0.3, (y1 - y0) * 0.075
     tbh = max(tbh, L0 * 0.044)
+    parts = cfg.get('parts', [])
+    prh = tbh * 0.42
+    ph = prh * len(parts)
+    tbh_all = tbh + ph
     occ = (A > 0.05) | (np.asarray(pen.im.resize((W, H)).split()[3]) > 20)
     best = None
     for cx_, cy_ in (('r', 'b'), ('l', 'b'), ('l', 't'), ('r', 't')):
         bx0 = x1 - mg * 0.5 - tbw if cx_ == 'r' else x0 + mg * 0.5
-        by0 = y1 - mg * 0.5 - tbh if cy_ == 'b' else y0 + mg * 0.5
+        by0 = y1 - mg * 0.5 - tbh_all if cy_ == 'b' else y0 + mg * 0.5
         if cx_ == 'r' and cy_ == 't':
             bx0 -= (x1 - x0) * 0.13
-        s = occ[int(by0):int(by0 + tbh), int(bx0):int(bx0 + tbw)].mean()
+        s = occ[int(by0):int(by0 + tbh_all), int(bx0):int(bx0 + tbw)].mean()
         if best is None or s < best[0] - 1e-6:
             best = (s, bx0, by0)
     _, bx0, by0 = best
-    if best[0] > 0.04:
+    if (y1 - y0) > (x1 - x0) * 1.25 and parts:
+        # 세로로 긴 도면: 종이를 오른쪽으로 늘려 표제란 자리를 만듦 (카드가 덜 길쭉해짐)
+        x1 = min(W - 3, x1 + tbw + mg * 0.4)
+        by0 = y1 - mg * 0.5 - tbh_all
+        bx0 = x1 - mg * 0.5 - tbw
+    elif best[0] > 0.04:
         # 덮이면 종이를 아래로 늘려 표제란 자리를 만듦
-        y1 = min(H - 3, y1 + tbh + mg * 0.4)
-        by0 = y1 - mg * 0.5 - tbh
+        y1 = min(H - 3, y1 + tbh_all + mg * 0.4)
+        by0 = y1 - mg * 0.5 - tbh_all
         bx0 = x1 - mg * 0.5 - tbw
     S = pen.S
     d = pen.d
     lw = int(1.6 * S)
+    # 부품표: 표제란 바로 위 칸들 (번호 | 이름)
+    for i, (n_, name_) in enumerate(parts):
+        ry = by0 + i * prh
+        d.rectangle((bx0 * S, ry * S, (bx0 + tbw) * S, (ry + prh) * S), outline=ANN + (190,), width=max(1, lw // 2))
+        d.line(((bx0 + tbw * 0.14) * S, ry * S, (bx0 + tbw * 0.14) * S, (ry + prh) * S), fill=ANN + (190,),
+               width=max(1, lw // 2))
+        pen.text((bx0 + tbw * 0.07, ry + prh * 0.5), str(n_), prh * 0.62, fname='ARIALNB.TTF', alpha=220)
+        pen.text((bx0 + tbw * 0.15 + tbw * 0.4, ry + prh * 0.5), name_, prh * 0.6, fname='ARIALN.TTF', alpha=215,
+                 maxw=tbw * 0.8)
+    by0 += ph
     d.rectangle((bx0 * S, by0 * S, (bx0 + tbw) * S, (by0 + tbh) * S), outline=ANN + (215,), width=lw)
     d.line(((bx0 + tbw * 0.68) * S, by0 * S, (bx0 + tbw * 0.68) * S, (by0 + tbh) * S), fill=ANN + (215,), width=lw)
     d.line((bx0 * S, (by0 + tbh * 0.5) * S, (bx0 + tbw * 0.68) * S, (by0 + tbh * 0.5) * S), fill=ANN + (180,),

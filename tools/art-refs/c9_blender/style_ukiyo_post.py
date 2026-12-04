@@ -112,6 +112,34 @@ def pat_seigaiha(n, rings=4, line=0.24):
     return ((f > 1 - line) | (dist > 0.96)).astype(np.float32)
 
 
+def _seg(px, py, ax, ay, bx, by, w):
+    vx, vy = bx - ax, by - ay
+    t = np.clip(((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy), 0, 1)
+    return np.hypot(px - ax - t * vx, py - ay - t * vy) < w
+
+
+def pat_asanoha(n, line=0.03):
+    """삼잎: 정삼각 격자의 변 + 꼭짓점에서 무게중심으로. 타일 1 x sqrt3."""
+    x, y = _grid(n)
+    s3 = math.sqrt(3)
+    X, Y = x * 1.0, y * s3
+    m = np.zeros_like(X, dtype=bool)
+    h = s3 / 2
+    for row in range(-1, 3):
+        off = 0.5 if row % 2 else 0.0
+        by0 = row * h
+        for i in range(-2, 3):
+            bx0 = i + off
+            for (a, b, c) in (((bx0, by0), (bx0 + 1, by0), (bx0 + 0.5, by0 + h)),
+                              ((bx0 + 0.5, by0 + h), (bx0 + 1.5, by0 + h), (bx0 + 1, by0))):
+                gx, gy = (a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3
+                for p, q in ((a, b), (b, c), (c, a)):
+                    m |= _seg(X, Y, p[0], p[1], q[0], q[1], line)
+                for p in (a, b, c):
+                    m |= _seg(X, Y, p[0], p[1], gx, gy, line * 0.75)
+    return m.astype(np.float32)
+
+
 # ------------------------------------------------------------------ 화지 모양
 def ground_mask(H, W, box, shape, rng, k):
     """box = (x0, y0, x1, y1). 사각: 가장자리 조금 흔들림 + 둥근 모서리 살짝. 부채: 우치와 모양."""
@@ -221,6 +249,8 @@ def post(im):
     d = np.sqrt(((rgb - SUMI) ** 2).sum(-1)) * 255
     Kc = np.clip((70 - d) / 40, 0, 1) * A
     K = np.maximum(Kl, Kc)
+    if os.environ.get('C11_CUT') == 'board':
+        return _board(rgb, A, K, cfg, rng, k)
     # --- 화지 상자: 그림 상자 + 여백 (긴 변 비율), 비율 맞춤
     ys, xs = np.nonzero((A > 0.05) | (K > 0.2))
     bx0, bx1, by0, by1 = xs.min(), xs.max(), ys.min(), ys.max()
@@ -301,6 +331,17 @@ def post(im):
         out = press(out, c, dens * G)
     if moon:
         out = press(out, hexc(moon[3] if len(moon) > 3 else '#efe2b4'), mdisc * 0.55 * G)
+    # 바탕 무늬판 (삼잎 등): ('asanoha', 색, 칸 크기 (화지 폭 비율), 진하기)
+    gp = cfg.get('ground_pat')
+    if gp:
+        kind, gc, cellf, gamt = gp
+        tile = {'asanoha': pat_asanoha, 'seigaiha': pat_seigaiha}[kind](256)
+        cell = cellf * gw
+        ry = 1.732 if kind == 'asanoha' else 0.5
+        ty = ((Y - gy0) / (cell * ry) * 256).astype(np.int64) % 256
+        tx = ((X - gx0) / cell * 256).astype(np.int64) % 256
+        pm = blur(tile[ty, tx], 0.6 * k)
+        out = press(out, hexc(gc), pm * gamt * G * (0.9 + 0.1 * fine) * (1 - 0.1 * woodg))
     # 가라즈리 (민 무늬 누름): 그림 밖 종이에만, 아주 옅게
     emb = cfg.get('emboss')
     if emb:
@@ -399,4 +440,88 @@ def post(im):
     # 알파 = 화지 (그림은 화지 안)
     alpha = np.clip(G, 0, 1)
     res = np.dstack([np.clip(out, 0, 1), alpha[..., None]])
+    return Image.fromarray((res * 255 + 0.5).astype(np.uint8), 'RGBA')
+
+
+# ------------------------------------------------------------------ 판 컷 (C11_CUT=board)
+def _board(rgb, A, K, cfg, rng, k):
+    """판 위 받침 · 유닛용: 화지 · 하늘 · 제목 칸 · 도장 없이 색판 + 먹판만.
+    어두운 판에서 떠 보이게 하는 건 판화 고유의 '보카시' 하나: 대상 둘레에 그 무기 빛깔
+    (cfg['halo'] = (색, 세기)) 을 물 묻힌 판목으로 문질러 찍은 듯 두세 단으로 번져 사라지게.
+    일정한 굵기의 테가 아니라, 대상에서 멀어질수록 단마다 옅어지고 판목 결 · 바렌 얼룩이 남는다."""
+    from PIL import Image
+    h0, w0 = A.shape
+    L0 = max(h0, w0)
+    pad = int(0.08 * L0)
+    H, W = h0 + 2 * pad, w0 + 2 * pad
+
+    def P(x):
+        sh = (H, W) + x.shape[2:]
+        o = np.zeros(sh, np.float32); o[pad:pad + h0, pad:pad + w0] = x; return o
+    rgb, A, K = P(rgb), P(A), P(K)
+    # 색판: 먹 밑 메우기 + 바램
+    known = (A > 0.6) & (K < 0.25)
+    col = rgb.copy(); kk = known.astype(np.float32)
+    for r in (2, 4, 8, 16, 32):
+        num = np.stack([blur(col[..., c] * kk, r * 0.5) for c in range(3)], -1)
+        den = blur(kk, r * 0.5)
+        ok = (den > 0.02) & (kk < 0.5)
+        col[ok] = num[ok] / den[ok, None]
+        kk = np.where(ok, 1.0, kk)
+    fade = cfg.get('fade', 0.1) * 0.6
+    lum = (col * np.array([0.3, 0.59, 0.11], np.float32)).sum(-1, keepdims=True)
+    col = col * 0.9 + lum * 0.1
+    col = col * (1 - fade) + PAPER * fade
+    fibn = fbm((H, W), 2.5 * k, rng, 2)
+    Ab = np.clip(blur(A, 1.0 * k) * 1.15 + (fibn - 0.5) * 0.35, 0, 1)
+    Ab = sstep(Ab, 0.35, 0.65)
+    fine = fbm((H, W), 3 * k, rng, 2)
+    # 판목 결 (가로로 흐르는 가는 줄) · 바렌 얼룩
+    Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
+    gy = Y / (5.5 * k) + (fbm((H, W), 60 * k, rng, 2) - 0.5) * 6
+    woodg = sstep(np.sin(gy * 2 * math.pi + np.sin(X / (80 * k)) * 1.3), 0.8, 0.97) * \
+        sstep(fbm((H, W), 45 * k, rng, 3), 0.35, 0.7)
+    mott = 0.9 + 0.1 * fbm((H, W), 50 * k, rng, 3)
+    # --- 보카시 둘레
+    hc, hs = cfg.get('halo', ('#e9dec4', 0.8))
+    hcol = hexc(hc)
+    sil = np.maximum(A, K)
+    reach = cfg.get('halo_r', 1.0)
+    h1 = blur(sil, 7 * k * reach)
+    h2 = blur(sil, 18 * k * reach)
+    wob = fbm((H, W), 40 * k, rng, 3)
+    hv = np.maximum(h1 * 1.6, h2 * 1.25) + (wob - 0.5) * 0.25
+    # 두세 단 (판을 겹쳐 찍은 보카시): 단 경계는 조금 부드럽게
+    steps = sstep(hv, 0.1, 0.16) * 0.38 + sstep(hv, 0.32, 0.38) * 0.32 + sstep(hv, 0.6, 0.66) * 0.3
+    halo = steps * hs * (0.92 + 0.08 * fine) * (1 - 0.12 * woodg)
+    # 합치기 (위에 찍을수록 덮음)
+    out = np.zeros((H, W, 3), np.float32)
+    al = np.zeros((H, W), np.float32)
+
+    def lay(c, d):
+        nonlocal out, al
+        d = np.clip(d, 0, 1)
+        na = al + d * (1 - al)
+        out = (out * (al * (1 - d))[..., None] + c * d[..., None]) / np.maximum(na, 1e-5)[..., None]
+        al = na
+    texf = (1 + (fine - 0.5) * 0.1)[..., None]
+    lay(np.clip(hcol * texf, 0, 1), halo)
+    sx, sy = cfg.get('shift', (0.0025, 0.002))
+    Lw = max(H, W)
+    dxp, dyp = int(round(sx * Lw * 0.6)), int(round(sy * Lw * 0.6))
+    wx = (fbm((H, W), 90 * k, rng, 2) - 0.5) * 3 * k
+    wy = (fbm((H, W), 90 * k, rng, 2) - 0.5) * 3 * k
+    colS = shift(warp(col, wx, wy), dxp, dyp)
+    AbS = shift(warp(Ab, wx, wy), dxp, dyp)
+    lay(np.clip(colS * texf, 0, 1), AbS * mott * (1 - 0.08 * woodg))
+    # 먹판
+    kx = (fbm((H, W), 26 * k, rng, 2) - 0.5) * 2.4 * k
+    ky = (fbm((H, W), 26 * k, rng, 2) - 0.5) * 2.4 * k
+    Kw = warp(K, kx, ky)
+    nib = fbm((H, W), 2.2 * k, rng, 2)
+    tk = blur(Kw, 0.5 * k) * 1.2 + (nib - 0.5) * 0.14
+    Kc = sstep(tk, 0.34, 0.5)
+    ink = SUMI * (1 + (fine[..., None] - 0.5) * 0.25)
+    lay(ink, Kc * (0.92 + 0.08 * fine))
+    res = np.dstack([np.clip(out, 0, 1), al[..., None]])
     return Image.fromarray((res * 255 + 0.5).astype(np.uint8), 'RGBA')

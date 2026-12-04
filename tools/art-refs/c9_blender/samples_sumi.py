@@ -368,8 +368,313 @@ def arm_dragon():
     _xf_new(b0, loc=(-0.5, -0.03, 0.3), ry=-14, s=1.3)
 
 
+def _board():
+    """판 컷 (C11_CUT=board): 종이 조각 · 하늘 바림 같은 받침을 빼고 대상만."""
+    import os
+    return os.environ.get('C11_CUT') == 'board'
+
+
+# ===================================================================== 4차: 수리부엉이 (날개 펴고 내리꽂음)
+def arm_su_owl():
+    _cfg(seed=41, scrap=(0.05, 0.05), tone=0.02, prefer=(1, 0))
+    rnd = random.Random(41)
+    body = ink('owl_body', 0.6, shade=0.25, streak='z', along=1.3, across=55, dry=0.9,
+               grad=('z', -0.35, 0.15, 0.3))
+    head = ink('owl_head', 0.74, shade=0.2, streak='z', along=1.6, across=70, dry=1.1)
+    face = ink('owl_face', 0.16, shade=0.08, streak='x', along=2, across=60, dry=0.7, ao=0)
+    fea = ink('owl_fea', 0.93, shade=0.15, streak='uv', along=4, across=95, dry=1.8, load=(0.25, 2.2))
+    feal = ink('owl_feal', 0.56, shade=0.15, streak='uv', along=4, across=95, dry=2.0, load=(0.3, 2.0))
+    cov = ink('owl_cov', 0.72, shade=0.2, streak='uv', along=3, across=70, dry=1.2, load=(0.2, 1.0))
+    dark = ink('owl_dark', 1.0, flat=True)
+    paper = ink('owl_paper', 0.0, flat=True)
+    # 몸: 젖은 먹 한 덩이 (달걀꼴, 아래로 좁아짐)
+    loft([((0, 0, z), rx, rx * 0.8) for z, rx in ((-0.46, 0.02), (-0.4, 0.11), (-0.28, 0.19), (-0.12, 0.22),
+                                                    (0.04, 0.21), (0.16, 0.17), (0.2, 0.1))],
+         body, n=14, axis='Z', smooth=True, name='body')
+    # 가슴 가로 무늬 (마른 붓 짧은 점)
+    for _ in range(16):
+        x = rnd.uniform(-0.13, 0.13); z = rnd.uniform(-0.34, 0.06)
+        flick([(x - 0.03, -0.2, z), (x, -0.2, z - 0.012), (x + 0.03, -0.2, z)], 0.012, fea if rnd.random() < 0.5 else feal,
+              n=5)
+    # 머리: 넓고 납작, 귀깃 둘
+    loft([((0, 0.02, z), rx, rx * 0.72) for z, rx in ((0.1, 0.12), (0.17, 0.2), (0.28, 0.235), (0.4, 0.22),
+                                                       (0.47, 0.15), (0.5, 0.05))],
+         head, n=14, axis='Z', smooth=True, name='head')
+    for s_ in (-1, 1):
+        # 얼굴판 (옅은 먹 접시) + 진한 테 (반원 한 획)
+        ell((s_ * 0.088, -0.15, 0.3), 0.1, face, sq=(1, 0.25, 1.05))
+        pts = []
+        for k in range(9):
+            a = math.radians(110 + 200 * k / 8) if s_ < 0 else math.radians(70 - 200 * k / 8)
+            pts.append((s_ * 0.088 + math.cos(a) * 0.112, -0.18, 0.3 + math.sin(a) * 0.118))
+        sweep(pts, press(0.018, 0.6, 0.3, 0.6), fea, n=6, sq=(0.4, 1), name='rim')
+        # 눈: 종이 동그라미 + 먹 동자 (단 하나 또렷한 곳)
+        ell((s_ * 0.086, -0.2, 0.31), 0.046, paper, sq=(1, 0.3, 1))
+        ell((s_ * 0.083, -0.23, 0.308), 0.026, dark, sq=(1, 0.3, 1))
+        # 귀깃: 진먹 눌렀다 뗌
+        flick([(s_ * 0.11, -0.1, 0.44), (s_ * 0.17, -0.1, 0.54), (s_ * 0.27, -0.1, 0.66)], 0.05, fea, n=8,
+              sq=(0.4, 1), start=1.0, peak=0.08, tail=0.9)
+        # 눈썹 V
+        flick([(s_ * 0.015, -0.22, 0.36), (s_ * 0.08, -0.22, 0.4), (s_ * 0.17, -0.22, 0.42)], 0.016, dark, n=5)
+    # 부리
+    flick([(0, -0.24, 0.29), (0.006, -0.24, 0.24), (0.0, -0.24, 0.2)], 0.022, dark, n=6, start=1.0, peak=0.0, tail=0.6)
+    # 날개: 어깨 → 손목 (진먹 굵은 획) · 덮깃 (젖은 먹) · 첫째깃 부채 · 둘째깃
+    for s_ in (-1, 1):
+        S = Vector((s_ * 0.16, 0.03, 0.12))
+        Wr = Vector((s_ * 0.6, 0.05, 0.52))
+        sweep([S, (s_ * 0.36, 0.04, 0.32), Wr, (s_ * 0.78, 0.05, 0.66)], press(0.07, 1.0, 0.05, 0.7), fea, n=8,
+              sq=(0.5, 1), name='arm')
+        sweep([S + Vector((0, 0.01, -0.04)), (s_ * 0.34, 0.04, 0.2), (s_ * 0.55, 0.05, 0.38)],
+              press(0.12, 0.9, 0.2, 0.6), cov, n=10, sq=(0.35, 1), name='cov')
+        # 첫째깃: 손목에서 바깥 · 위아래로 부채
+        for j in range(7):
+            f = j / 6
+            o = Wr + Vector((s_ * (0.06 + 0.1 * f), 0.0, 0.08 - 0.16 * f))
+            a = math.radians(38 - 62 * f)
+            d = Vector((s_ * math.cos(a), 0, math.sin(a)))
+            L = (0.5 - 0.12 * f) * rnd.uniform(0.92, 1.06)
+            c = Vector((-d.z, 0, d.x)) * (-0.04 * s_)
+            flick([o, o + d * L * 0.5 + c, o + d * L], 0.038, fea if j % 2 == 0 else feal, n=7, sq=(0.35, 1),
+                  start=0.8, peak=0.15, tail=0.8)
+        # 둘째깃: 팔 아래로
+        for j in range(6):
+            f = j / 5
+            o = S.lerp(Wr, 0.15 + 0.75 * f) + Vector((0, 0.01, -0.02))
+            a = math.radians(-92 + 28 * f)
+            d = Vector((s_ * math.cos(a) + s_ * 0.25, 0, math.sin(a))).normalized()
+            L = 0.34 + 0.1 * f
+            flick([o, o + d * L * 0.5, o + d * L + Vector((s_ * 0.04, 0, 0))], 0.04, feal if j % 2 == 0 else fea, n=7,
+                  sq=(0.35, 1), start=0.8, peak=0.2, tail=0.8)
+    # 다리 (깃털 바지) + 발톱: 앞으로 내밈
+    for s_ in (-1, 1):
+        sweep([(s_ * 0.07, -0.08, -0.3), (s_ * 0.1, -0.12, -0.42), (s_ * 0.12, -0.14, -0.5)], [0.05, 0.04, 0.03],
+              feal, n=8, name='leg')
+        p = Vector((s_ * 0.12, -0.16, -0.52))
+        for k in range(3):
+            a = math.radians(-90 + s_ * (-35 + 35 * k))
+            d = Vector((math.cos(a), 0, math.sin(a)))
+            c = Vector((-d.z, 0, d.x)) * (0.05 * s_)
+            flick([p, p + d * 0.07, p + d * 0.12 + c], 0.017, dark, n=5, start=1.0, peak=0.0, tail=0.6)
+    # 꽁지
+    for k in range(5):
+        a = math.radians(-90 + (k - 2) * 12)
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        o = Vector((0, 0.06, -0.36))
+        flick([o, o + d * 0.14, o + d * 0.24], 0.03, feal if k % 2 else fea, n=6, sq=(0.4, 1))
+
+
+# ===================================================================== 4차: 긴팔원숭이 (가지에 매달려 폭탄을 던지려 함)
+def arm_monkey():
+    _cfg(seed=47, scrap=(0.05, 0.06), tone=0.03, prefer=(0, 0))
+    rnd = random.Random(47)
+    fur = ink('gib_fur', 0.78, shade=0.2, streak='uv', along=4, across=70, dry=1.4, load=(0.2, 1.6))
+    furl = ink('gib_furl', 0.45, shade=0.2, streak='uv', along=4, across=70, dry=1.6, load=(0.25, 1.8))
+    body = ink('gib_body', 0.7, shade=0.25, streak='z', along=1.2, across=55, dry=1.0, grad=('z', -0.1, 0.3, 0.2))
+    face = ink('gib_face', 0.1, flat=True)
+    branch = ink('gib_branch', 0.88, shade=0.15, streak='uv', along=3, across=85, dry=1.8, load=(0.3, 1.9))
+    leaf = ink('gib_leaf', 0.5, shade=0.1, streak='uv', along=3, across=80, dry=1.3, load=(0.2, 1.4))
+    dark = ink('gib_dark', 1.0, flat=True)
+    bomb = ink('gib_bomb', 1.0, shade=0.12, streak='x', along=2, across=40, dry=0.3)
+    b = _board()
+    # 가지: 비스듬히 위를 가로지르는 마른 붓 한 획 (판 컷은 짧게)
+    if b:
+        sweep([(-0.3, 0.02, 0.95), (0.15, 0.02, 0.9), (0.52, 0.02, 0.96)], press(0.05, 1.0, 0.0, 0.5), branch, n=8,
+              name='branch')
+    else:
+        sweep([(-1.0, 0.02, 1.02), (-0.45, 0.02, 0.94), (0.15, 0.02, 0.9), (0.7, 0.02, 0.98), (1.05, 0.02, 1.08)],
+              press(0.055, 1.0, 0.0, 0.45), branch, n=8, name='branch')
+        flick([(0.6, 0.02, 0.96), (0.7, 0.02, 1.08), (0.74, 0.02, 1.2)], 0.025, branch, n=6)
+        for x, z, a in ((0.75, 1.2, 70), (0.9, 1.07, 20), (0.68, 1.12, 140), (-0.7, 0.98, 120), (-0.86, 1.0, 60),
+                        (1.0, 1.08, -20), (-0.55, 0.95, -60)):
+            d = Vector((math.cos(math.radians(a)), 0, math.sin(math.radians(a))))
+            p = Vector((x, 0.03, z))
+            flick([p, p + d * 0.08 + Vector((0, 0, 0.01)), p + d * 0.17], 0.04, leaf, n=7, sq=(0.3, 1),
+                  start=0.5, peak=0.45, tail=0.8)
+    # 매달린 팔: 가지를 쥔 손에서 어깨까지 길고 가는 한 획
+    sweep([(0.13, -0.02, 0.92), (0.12, -0.02, 0.66), (0.08, -0.02, 0.36)], press(0.042, 0.7, 0.3, 0.2), fur, n=8,
+          name='arm1')
+    for k in range(3):     # 손가락이 가지를 감음
+        flick([(0.1 + 0.02 * k, -0.05, 0.86), (0.12 + 0.02 * k, -0.05, 0.95), (0.16 + 0.02 * k, -0.05, 0.92)], 0.012,
+              dark, n=5)
+    # 몸: 젖은 먹 덩이 (매달려 늘어진 몸통) + 가장자리 털
+    sweep([(0.07, 0.0, 0.31), (0.03, 0.0, 0.14), (-0.03, 0.0, -0.06)], press(0.13, 0.75, 0.3, 0.7), body, n=10,
+          sq=(0.5, 1), name='torso')
+    sweep([(0.12, -0.04, 0.3), (0.12, -0.04, 0.12), (0.05, -0.04, -0.07)], press(0.06, 0.9, 0.2, 0.8), fur, n=8,
+          sq=(0.4, 1), name='back')
+    sweep([(-0.05, -0.04, 0.27), (-0.1, -0.04, 0.1), (-0.07, -0.04, -0.06)], press(0.05, 0.9, 0.2, 0.8), furl, n=8,
+          sq=(0.4, 1), name='belly')
+    for _ in range(22):
+        z = rnd.uniform(-0.08, 0.3); s_ = rnd.choice([-1, 1])
+        o = Vector((s_ * rnd.uniform(0.1, 0.14) + 0.03, -0.08, z))
+        flick([o, o + Vector((s_ * 0.05, 0, -0.02)), o + Vector((s_ * 0.08, 0, -0.07))], 0.016,
+              fur if rnd.random() < 0.5 else furl, n=5)
+    # 머리: 어깨 위 · 앞으로, 흰 얼굴 테 + 어두운 얼굴
+    ell((0.2, -0.05, 0.38), 0.1, fur, sq=(1, 0.8, 0.95))
+    ell((0.24, -0.12, 0.37), 0.07, face, sq=(1, 0.3, 1.05))
+    ell((0.25, -0.14, 0.365), 0.045, ink('gib_skin', 0.82, flat=True), sq=(1, 0.3, 1.15))
+    for x in (0.235, 0.27):
+        ell((x, -0.16, 0.38), 0.009, face, sq=(1, 0.3, 1))
+    for k in range(5):     # 머리 털 (뒤로 뻗침)
+        a = math.radians(100 + 22 * k)
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        o = Vector((0.2, -0.08, 0.38)) + d * 0.08
+        flick([o, o + d * 0.05, o + d * 0.08 + Vector((-0.02, 0, 0))], 0.016, fur, n=5)
+    # 던지는 팔: 뒤로 젖혀 감아올림 (어깨 → 팔꿈치 → 손), 손에 둥근 폭탄
+    sweep([(-0.05, -0.04, 0.27), (-0.34, -0.04, 0.1), (-0.55, -0.04, 0.26), (-0.62, -0.04, 0.38)],
+          press(0.045, 0.9, 0.2, 0.25), fur, n=8, name='arm2')
+    ell((-0.67, -0.07, 0.46), 0.1, bomb)
+    flick([(-0.63, -0.1, 0.55), (-0.6, -0.1, 0.62), (-0.55, -0.1, 0.66)], 0.012, dark, n=5)
+    for a in (40, 80, 120, 10):     # 불똥 (먹 튀김)
+        d = Vector((math.cos(math.radians(a)), 0, math.sin(math.radians(a))))
+        p = Vector((-0.55, -0.1, 0.67)) + d * 0.05
+        flick([p, p + d * 0.04], 0.007, dark, n=4)
+    for k in range(3):
+        flick([(-0.6 + 0.01 * k, -0.09, 0.4 - 0.02 * k), (-0.66 + 0.012 * k, -0.11, 0.38 - 0.03 * k),
+               (-0.7 + 0.01 * k, -0.11, 0.41 - 0.035 * k)], 0.012, dark, n=5)
+    # 다리: 하나는 접어 올리고, 하나는 늘어뜨림
+    sweep([(0.0, 0.0, -0.06), (0.22, -0.02, -0.12), (0.13, -0.02, -0.3), (0.2, -0.02, -0.36)],
+          press(0.045, 1.0, 0.0, 0.5), fur, n=8, name='leg1')
+    sweep([(-0.06, 0.03, -0.06), (-0.12, 0.03, -0.3), (-0.05, 0.03, -0.46), (0.02, 0.03, -0.5)],
+          press(0.04, 1.0, 0.0, 0.5), furl, n=8, name='leg2')
+
+
+# ===================================================================== 4차: 회오리 (마른 붓 한 획이 감아 오름)
+def arm_tornado():
+    _cfg(seed=59, scrap=(0.06, 0.05), tone=0.03, prefer=(1, 0))
+    rnd = random.Random(59)
+    stroke = ink('tor_stroke', 0.96, shade=0.12, streak='uv', along=2.2, across=120, dry=1.5, load=(0.5, 2.8))
+    hair = ink('tor_hair', 0.8, shade=0.1, streak='uv', along=3, across=120, dry=2.2, load=(0.4, 2.4))
+    wash = ink('tor_wash', 0.16, shade=0.06, streak='x', along=1.0, across=55, dry=2.3, ao=0,
+               grad=('z', 0.9, -0.8, 0.2))
+    stroke2 = ink('tor_stroke2', 0.55, shade=0.1, streak='uv', along=2.2, across=120, dry=1.9, load=(0.5, 2.6))
+    dust = ink('tor_dust', 0.5, shade=0.1, streak='x', along=1.0, across=60, dry=1.6, ao=0)
+    dark = ink('tor_dark', 1.0, flat=True)
+
+    def R(s):
+        return 0.05 + 0.6 * s ** 1.2
+
+    def cx(s):
+        return 0.1 * math.sin(s * math.pi * 1.3) - 0.04
+
+    def H(s, dr=0.0, dz=0.0):
+        z = -0.9 + 1.85 * s
+        th = 2 * math.pi * 2.6 * s
+        r = R(s) + dr
+        return (cx(s) + r * math.cos(th), -r * math.sin(th), z + dz)
+
+    # 깔때기 안쪽 옅은 먹 (28px 에서 덩어리가 되게)
+    loft([((cx(s), 0.05, -0.9 + 1.85 * s), R(s) * 0.88, R(s) * 0.5) for s in [i / 12 for i in range(13)]],
+         wash, n=16, axis='Z', smooth=True, name='funnel')
+    # 감아 오르는 한 획: 밑은 굵고 진하게, 위로 갈수록 마르며 갈라짐
+    N = 110
+    pts = [H(i / (N - 1) * 0.96) for i in range(N)]
+    sweep(pts, lambda t: 0.11 * (1 - t) ** 0.9 + 0.028, stroke, n=10, sq=(0.25, 1.0), seg=2, name='spiral')
+    # 둘째 획 (옅은 먹, 반 바퀴 어긋남): 바람 덩어리가 28px 에서도 깔때기로
+    pts2 = []
+    for i in range(80):
+        s2 = 0.12 + 0.8 * i / 79
+        z = -0.9 + 1.85 * s2
+        th = 2 * math.pi * 2.6 * s2 + math.pi
+        r = R(s2) * 0.97
+        pts2.append((cx(s2) + r * math.cos(th), -r * math.sin(th) - 0.01, z))
+    sweep(pts2, lambda t: 0.07 * (1 - t) ** 0.6 + 0.02, stroke2, n=8, sq=(0.3, 1.0), seg=2, name='spiral2')
+    # 붓털이 갈라진 끝 (위쪽 바퀴를 따라 가는 털 몇 가닥)
+    for k in range(7):
+        s0 = 0.78 + 0.025 * k
+        s1 = min(1.0, s0 + 0.08 + rnd.uniform(0, 0.05))
+        dr = rnd.uniform(-0.05, 0.05); dz = rnd.uniform(-0.035, 0.035)
+        pp = [H(s0 + (s1 - s0) * j / 10, dr * (j / 10), dz * (j / 10)) for j in range(11)]
+        sweep(pp, press(0.011, 1.0, 0.0, 0.9), hair, n=6, seg=2, name='hair')
+    # 바닥: 먼지 소용돌이 (옅은 먹 납작 획) + 말려 오르는 흙
+    sweep([(-0.5, 0.0, -0.93), (-0.15, 0.0, -0.97), (0.25, 0.0, -0.95), (0.55, 0.0, -0.9)], press(0.06, 0.6, 0.4, 0.8),
+          dust, n=8, sq=(1.0, 0.5), name='ground')
+    for x0, d in ((-0.35, -1), (0.4, 1), (-0.15, -1)):
+        flick([(x0, -0.05, -0.9), (x0 + d * 0.12, -0.05, -0.8), (x0 + d * 0.1, -0.05, -0.68)], 0.025, dust, n=6)
+    # 휩쓸려 날리는 것: 먹 점 · 나뭇조각
+    b = _board()
+    for _ in range(18):
+        s = rnd.uniform(0.25, 1.0)
+        side = rnd.choice([-1, 1])
+        off = rnd.uniform(0.06, 0.3)
+        x = cx(s) + side * (R(s) + (off * 0.25 if b else off))
+        z = -0.9 + 1.85 * s + rnd.uniform(-0.08, 0.08)
+        ell((x, -0.3, z), rnd.uniform(0.01, 0.028), dark)
+    for x, z, a in (() if b else ((-0.72, 0.42, 30), (0.78, 0.12, -40), (0.64, 0.7, 120), (-0.55, -0.15, -70))):
+        d = Vector((math.cos(math.radians(a)), 0, math.sin(math.radians(a))))
+        p = Vector((x, -0.3, z))
+        flick([p, p + d * 0.06, p + d * 0.12], 0.022, dark, n=5, start=1.0, peak=0.0, tail=0.3)
+
+
+# ===================================================================== 4차: 설봉 (먹 능선 · 눈은 비운 종이 · 밑은 안개)
+def arm_t_icewall():
+    b = _board()
+    _cfg(seed=61, scrap=(0.05, 0.05), tone=0.03, prefer=(1, 0),
+         clouds=[(0.5, 0.97 if b else 0.9, 0.62, 0.1, 0.92)], lobes=5, bleed=0.8)
+    rnd = random.Random(61)
+    snow = ink('ice_snow', 0.0, flat=True)
+    ridge = ink('ice_ridge', 0.95, shade=0.1, streak='uv', along=3, across=95, dry=1.6, load=(0.35, 2.2))
+    ridgel = ink('ice_ridgel', 0.62, shade=0.1, streak='uv', along=3, across=95, dry=1.8, load=(0.35, 2.0))
+    cun = ink('ice_cun', 0.55, shade=0.1, streak='uv', along=2, across=80, dry=1.7, load=(0.3, 1.6))
+    far = ink('ice_far', 0.62, shade=0.15, streak='z', along=1.5, across=70, dry=1.5, grad=('z', -0.3, 0.3, 0.3))
+    farl = ink('ice_farl', 0.4, shade=0.1, streak='z', along=1.5, across=70, dry=1.5, grad=('z', -0.4, 0.2, 0.2))
+    sky = ink('ice_sky', 0.2, shade=0.05, streak='x', along=0.8, across=45, dry=2.4, ao=0,
+              grad=('z', 1.1, 0.3, -0.12))
+    mist = ink('ice_mist', 0.14, shade=0.0, streak='x', along=0.6, across=50, dry=1.6, ao=0)
+    dark = ink('ice_dark', 1.0, flat=True)
+    P = [(-0.8, -0.6), (-0.62, -0.32), (-0.48, -0.16), (-0.36, 0.1), (-0.22, 0.38), (-0.1, 0.66), (0.0, 0.92),
+         (0.06, 0.88), (0.14, 0.72), (0.24, 0.52), (0.36, 0.3), (0.48, 0.08), (0.62, -0.18), (0.76, -0.4), (0.9, -0.6)]
+    # 하늘 바림 (카드만): 흰 봉우리를 둘레 먹으로 살림 (烘雲托月)
+    if not b:
+        prism([(-1.08, -0.25), (-1.12, 0.2), (-0.98, 0.55), (-0.72, 0.82), (-0.36, 1.0), (0.02, 1.1), (0.4, 1.04),
+               (0.74, 0.86), (1.02, 0.56), (1.14, 0.18), (1.1, -0.25)], 0.02, sky, y=0.3, bevel=0)
+    # 뒤 봉우리 둘 (옅은 · 중간 먹)
+    prism([(-1.08, -0.6), (-0.86, -0.05), (-0.74, 0.26), (-0.62, 0.12), (-0.5, -0.05), (-0.3, -0.6)], 0.02, far,
+          y=0.15, bevel=0)
+    prism([(0.3, -0.6), (0.62, 0.08), (0.8, 0.34), (0.92, 0.22), (1.12, -0.6)], 0.02, farl, y=0.2, bevel=0)
+    # 주봉: 비워 둔 종이
+    prism(P, 0.02, snow, y=0.0, bevel=0)
+    # 능선 먹선: 왼쪽 (빛) 은 가늘게 끊어서, 오른쪽 (그늘) 은 굵게
+    L_ = [(x - 0.012, -0.03, z) for x, z in P[:7]][::-1]
+    sweep(L_[:4], press(0.022, 1.0, 0.0, 0.8), ridge, n=6, sq=(0.4, 1), name='rl1')
+    sweep(L_[3:], press(0.02, 0.8, 0.2, 0.9), ridgel, n=6, sq=(0.4, 1), name='rl2')
+    R_ = [(x + 0.014, -0.03, z) for x, z in P[6:]]
+    sweep(R_[:5], press(0.03, 1.0, 0.0, 0.6), ridge, n=6, sq=(0.4, 1), name='rr1')
+    sweep(R_[4:], press(0.034, 0.9, 0.15, 0.7), ridge, n=6, sq=(0.4, 1), name='rr2')
+    # 안쪽 능선 (봉우리에서 갈라져 내려옴)
+    for pts, r, m in (([(0.02, 0.86), (0.08, 0.6), (0.16, 0.36), (0.18, 0.08), (0.14, -0.2)], 0.02, ridge),
+                      ([(0.12, 0.64), (0.28, 0.32), (0.36, 0.06), (0.42, -0.2)], 0.018, ridge),
+                      ([(-0.06, 0.6), (-0.16, 0.34), (-0.18, 0.06), (-0.26, -0.2)], 0.014, ridgel),
+                      ([(-0.28, 0.2), (-0.38, -0.02), (-0.42, -0.25)], 0.012, ridgel)):
+        sweep([(x, -0.03, z) for x, z in pts], press(r, 1.0, 0.0, 0.7), m, n=6, sq=(0.4, 1), name='ridge')
+    # 그늘 쪽 준법 (도끼로 찍은 듯한 짧은 획): 아래로 갈수록 촘촘
+    for _ in range(26):
+        z = rnd.uniform(-0.45, 0.5)
+        f = (0.92 - z) / 1.5
+        xl = 0.04 + 0.84 * (0.92 - z) / 1.52 * 0.25
+        xr = 0.06 + 0.84 * (0.92 - z) / 1.52 * 0.95
+        if rnd.random() > 0.35 + 0.6 * f:
+            continue
+        x = rnd.uniform(xl, max(xl + 0.01, xr - 0.04))
+        L = rnd.uniform(0.06, 0.12)
+        flick([(x, -0.03, z), (x + L * 0.5, -0.03, z - L * 0.55), (x + L * 0.7, -0.03, z - L)], 0.018, cun, n=5,
+              sq=(0.5, 1), start=1.0, peak=0.0, tail=0.5)
+    # 소나무 점 (아래 능선)
+    for _ in range(14):
+        x = rnd.uniform(-0.62, 0.7); z = rnd.uniform(-0.42, -0.2)
+        ell((x, -0.05, z), rnd.uniform(0.012, 0.02), dark, sq=(1, 0.5, 1.4))
+    # 안개 (밑): 옅은 가로 바림 몇 줄
+    for z, x0, x1 in ((-0.46, -0.95, 0.4), (-0.54, -0.3, 1.0), (-0.38, 0.2, 0.95)):
+        flick([(x0, -0.1, z), ((x0 + x1) / 2, -0.1, z + 0.02), (x1, -0.1, z)], 0.05, mist, n=8, sq=(1, 0.35),
+              start=0.5, peak=0.4, tail=0.8)
+
+
 WEAPONS = {
     'arm_pistol': (arm_pistol, (2, 0), '#000000', 22),
     'arm_su_wolf': (arm_su_wolf, (2, 0), '#000000'),
     'arm_dragon': (arm_dragon, (0, 0), '#000000'),
+    # 4차 (12-05): 수묵에 딱 맞는 무기 넷
+    'arm_su_owl': (arm_su_owl, (0, 0), '#000000', -9),
+    'arm_monkey': (arm_monkey, (0, 0), '#000000'),
+    'arm_tornado': (arm_tornado, (10, 0), '#000000'),
+    'arm_t_icewall': (arm_t_icewall, (0, 0), '#000000'),
 }

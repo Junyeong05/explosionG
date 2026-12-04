@@ -63,7 +63,7 @@ TRADS = [
      '갈색 손 선, S 자 채찍 곡선, 모자이크 후광, 세이지 · 장미 · 금'),
 ]
 DEMO = [('arm_dragon', 'sumi'), ('arm_dragonling', 'pen'), ('arm_cows', 'dancheong'), ('arm_knight', 'oil'),
-        ('arm_c_horses', 'greek'), ('arm_tsunami', 'ukiyo'), ('arm_su_unicorn', 'glass'), ('arm_c_bus', 'flat')]
+        ('arm_c_horses', 'greek'), ('arm_tsunami', 'ukiyo'), ('arm_su_unicorn', 'glass')]
 ALIAS = {('pen', 'arm_dragonling'): 'arm_dragon'}   # 펜 비룡을 와이번으로
 
 

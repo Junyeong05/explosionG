@@ -7,7 +7,7 @@
 5) 빈 자리에 글씨 같은 붓 자국 한 줄 + 붉은 낙관 하나 (색은 이것 하나)
 설정은 PNG 메타데이터 'Note' (style_sumi.CFG) 에서.
 """
-import json, math
+import json, math, os
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -195,7 +195,8 @@ def post(im):
         f = f + warpc
         inside = sstep(1.0 - f, -0.05, 0.3)
         C = C * (1 - st * inside)
-        C = np.maximum(C, (1 - inside) * sstep(1.8 - f, 0.0, 0.8) * 0.09 * (0.6 + 0.8 * low))
+        near = sstep(blur(C, 10 * k), 0.03, 0.2)    # 먹이 있던 자리 둘레에만 (빈 종이에 동그라미 자국 안 남게)
+        C = np.maximum(C, (1 - inside) * sstep(1.8 - f, 0.0, 0.8) * 0.09 * (0.6 + 0.8 * low) * near)
     # 먹 튀김
     sp = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(sp)
     ys, xs = np.nonzero(dilate(C > 0.5, 14 * k) & ~dilate(C > 0.5, 5 * k))
@@ -204,6 +205,8 @@ def post(im):
             i = rng.integers(len(xs)); r = rng.uniform(1.5, 5.5) * k
             dr.ellipse([xs[i] - r, ys[i] - r, xs[i] + r, ys[i] + r], fill=int(rng.uniform(150, 235)))
     C = np.maximum(C, blur(np.asarray(sp, np.float32) / 255, 0.8 * k))
+    if os.environ.get('C11_CUT') == 'board':
+        return _board(C, A, D, fine, fbm((H, W), 3 * k, rng, 2), low, rng, k, H, W, cfg)
     # --- 4) 화선지 조각
     inkm = C > 0.06
     ys, xs = np.nonzero(inkm)
@@ -235,7 +238,7 @@ def post(im):
     tone = tone + (fine - 0.5) * 0.04
     pap = PAPER[None, None, :] * tone[..., None]
     # --- 5) 글씨 자국 + 낙관 (빈 자리)
-    free = dilate(C > 0.08, 16 * k)
+    free = dilate((C > 0.08) | (A > 0.5), 16 * k)   # 비워 둔 종이 (눈 덮인 봉우리) 위에도 낙관을 안 찍게
     c = int(36 * k)
     seal_s = int(54 * k)
     ncell = 3
@@ -274,5 +277,37 @@ def post(im):
     rgb = rgb * (1 - sealk) + (sc * 0.85 + rgb * 0.15) * sealk
     rgb = rgb * (1 - sealw[..., None]) + pap * sealw[..., None]
     alpha = np.maximum(scrapA, np.clip(C * 0.9, 0, 1))
+    out = np.dstack([np.clip(rgb, 0, 1), alpha[..., None]])
+    return Image.fromarray((out * 255 + 0.5).astype(np.uint8), 'RGBA')
+
+
+# ------------------------------------------------------------------ 판 컷 (C11_CUT=board)
+def _board(C, A, D, fine, fib, low, rng, k, H, W, cfg):
+    """판 위 받침 · 유닛용: 화선지 조각 · 글씨 · 낙관 없이 먹 그림만.
+    어두운 판에서 떠 보이게 하는 건 '그림 둘레로 아주 조금 번진 종이빛' 하나:
+    그림 실루엣 안은 종이가 받치고 (흰 눈 · 비워 둔 자리가 종이색으로 남음),
+    바깥으로는 먹이 번지듯 고르지 않게 조금 (섬유 결 · 굵기 들쭉날쭉) 사라진다. 일정한 테가 아님."""
+    spread = cfg.get('bleed', 1.0)
+    Am = np.maximum(A, np.clip(C * 1.5, 0, 1))
+    torn = fbm((H, W), 18 * k, rng, 3)
+    soft = blur(Am, 6 * k * spread)
+    fill = blur(Am, 16 * k * spread)
+    wide = blur(Am, 30 * k * spread)
+    # 안쪽: 실루엣 + 틈 메움 (깃 사이 · 다리 사이도 종이가 받침) / 바깥: 고르지 않게 번져 사라짐
+    bl = np.maximum(np.maximum(Am, soft * 1.6), fill * 2.0) + (torn - 0.5) * 0.5 * sstep(fill, 0.02, 0.5)
+    edge = fbm((H, W), 4 * k, rng, 2)
+    Pb = sstep(bl + (edge - 0.5) * 0.18, 0.3, 0.65)
+    Pa = Pb * (0.72 + 0.24 * sstep(fill, 0.3, 0.7))
+    # 더 바깥: 물이 먼저 번진 옅은 얼룩 (군데군데만)
+    Pa = np.maximum(Pa, sstep(wide * (0.6 + 1.2 * (low - 0.5)), 0.1, 0.4) * 0.3)
+    mott = fbm((H, W), 60 * k, rng, 3)
+    tone = 1 + (mott - 0.5) * 0.14 + (fine - 0.5) * 0.05 - cfg.get('tone', 0.0) * 0.5
+    # 번짐 끝의 물 자국 (조금 진한 테가 군데군데)
+    ring = sstep(Pb, 0.05, 0.3) * (1 - sstep(Pb, 0.35, 0.75)) * sstep(low, 0.45, 0.65)
+    tone = tone - 0.1 * ring
+    pap = PAPER[None, None, :] * tone[..., None]
+    Ct = np.clip(C * (0.93 + 0.07 * fib), 0, 1)
+    rgb = pap * (1 - Ct[..., None]) + INK[None, None, :] * Ct[..., None]
+    alpha = np.maximum(Pa, np.clip(Ct * 1.1, 0, 1))
     out = np.dstack([np.clip(rgb, 0, 1), alpha[..., None]])
     return Image.fromarray((out * 255 + 0.5).astype(np.uint8), 'RGBA')

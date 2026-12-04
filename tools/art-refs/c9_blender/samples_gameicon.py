@@ -4,6 +4,13 @@
 - arm_sl_crystal : 정령 — 수정 정령 (금 발톱 받침이 쥔 보랏빛 수정구 + 떠도는 조각)
 - arm_su_wolf    : 소환수 — 서리 늑대 (어두운 청회색 털 · 흰 가슴 · 얼음빛 눈과 서리 기운)
 
+4차 (12-05, 그림체에 딱 맞는 무기 넷 = 빛나는 마법 아이템):
+- arm_sl_genie   : 정령 — 지니 램프 (새긴 금 램프 + 루비, 주둥이에서 S 로 감아 오르는 푸른 연기)
+- arm_m_timestop : 주문 — 시간 정지 모래시계 (금 판 · 꼰 기둥 · 톱니, 멈춘 채 떠 있는 하늘빛 모래)
+- arm_r_freeze   : 광선 — 시간 동결 얼음 보석 (면마다 값 하나인 깎은 결정 + 자라난 서리 가시, 은 받침)
+- arm_sp_goldcd  : 회전체 — 황금 원판 (룬 띠 · 한쪽으로 휜 톱날 테 · 가운데 주황 문양)
+카드 컷 / 판 컷은 style_gameicon_post 가 C11_CUT 으로 가름.
+
 좌표는 weapons.py 와 같다: X = 앞(오른쪽), Z = 위, -Y = 카메라 쪽.
 """
 import math, random
@@ -359,8 +366,248 @@ def arm_su_wolf():
         hull(pts, frost, loc=p, rot=rot, name='ice')
 
 
+# ============================================================ 4차: 그림체에 딱 맞는 무기 넷 (빛나는 마법 아이템)
+def _st(fn, *a, **kw):
+    return getattr(rig.STYLE, fn)(*a, **kw)
+
+
+def _gear(c, R, teeth, th, mat, name='gear'):
+    """톱니바퀴 (XZ 평면, Y 로 두께)."""
+    pts = []
+    for i in range(teeth):
+        a0 = 2 * math.pi * i / teeth
+        w = math.pi / teeth
+        for a, r in ((a0 - w * 0.55, R * 0.8), (a0 - w * 0.3, R), (a0 + w * 0.3, R), (a0 + w * 0.55, R * 0.8)):
+            pts.append((c[0] + math.cos(a) * r, c[2] + math.sin(a) * r))
+    return prism(pts[::-1], th, mat, y=c[1], bevel=0.006, name=name)
+
+
+# ----------------------------------------------------------------- 정령: 지니 램프
+def arm_sl_genie():
+    persp(4.5)
+    gold = toon('gold', '#c48a2a', shadow='#6a3a10', deep='#3a1a08', light='#f0c458', hi='#fff2b8', metal=True,
+                spec=1.0, rough=0.16, rim='#7fd8ff', rim_k=0.6, mottle=0.05, engrave=('rings', 7.0, 0.24))
+    goldp = toon('goldp', '#d8a03a', shadow='#7a4612', deep='#3a1a08', light='#ffd870', hi='#fffbe0', metal=True,
+                 spec=1.0, rough=0.1, rim='#9fe6ff', rim_k=0.55, mottle=0.03)
+    bronze = toon('bronze', '#6e4418', shadow='#2e1608', deep='#160804', light='#b07a34', hi='#f0c478', metal=True,
+                  spec=0.8, rough=0.2, rim='#6fc8ff', rim_k=0.5, mottle=0.04)
+    ruby = _st('gem', 'ruby', '#c8102a', '#40040e', '#ff4a5a', core='#ff9aa8', rim='#ffd0d8', core_k=0.4)
+    smoke = glow('smoke', '#3aa8ff', core='#e8fbff', edge='#1a3cc8', swirl=0.6)
+    smoke2 = glow('smoke2', '#5ac8ff', core='#ffffff', edge='#2a50d8')
+    # 몸통: 낮고 넓은 배 (앞뒤로 긴 타원)
+    body = [((-0.56, 0, 0.0), 0.03, 0.03), ((-0.52, 0, 0.0), 0.15, 0.1), ((-0.4, 0, 0.0), 0.29, 0.19),
+            ((-0.18, 0, 0.0), 0.37, 0.24), ((0.08, 0, 0.0), 0.36, 0.23), ((0.28, 0, 0.0), 0.27, 0.17),
+            ((0.42, 0, 0.02), 0.15, 0.1), ((0.5, 0, 0.04), 0.06, 0.06)]
+    loft(body, gold, n=28, smooth=True, name='body')
+    # 배 둘레 띠 (금 테) + 앞 루비
+    torus(0.375, 0.024, (-0.03, 0, 0.0), mat=goldp, n=40, m=6, sq=1.42)
+    hull([(-0.14 + 0.07 * math.cos(a), -0.4, 0.085 * math.sin(a)) for a in (2 * math.pi * i / 8 for i in range(8))]
+         + [(-0.14, -0.45, 0.0)]
+         + [(-0.14 + 0.1 * math.cos(a), -0.35, 0.12 * math.sin(a)) for a in (2 * math.pi * i / 8 for i in range(8))],
+         ruby, name='ruby')
+    torus(0.105, 0.02, (-0.14, -0.37, 0.0), rot=(90, 0, 0), mat=goldp, n=16, m=5, sq=0.85)
+    # 목 · 뚜껑 (층진 돔) + 꼭지
+    cyl(0.17, 0.08, (-0.14, 0, 0.25), mat=bronze, n=24, r2=0.14)
+    torus(0.16, 0.022, (-0.14, 0, 0.29), mat=goldp, n=24, m=5)
+    loft([((-0.14, 0, 0.29), 0.15, 0.15), ((-0.14, 0, 0.36), 0.13, 0.13), ((-0.14, 0, 0.42), 0.08, 0.08),
+          ((-0.14, 0, 0.47), 0.04, 0.04)], gold, n=20, axis='Z', smooth=True, name='lid')
+    ball((-0.14, 0, 0.51), 0.05, goldp, n=12, rings=8)
+    spike((-0.14, 0, 0.54), (-0.14, 0, 0.68), 0.025, goldp)
+    # 받침: 짧은 목 + 넓은 굽
+    cyl(0.1, 0.1, (-0.14, 0, -0.27), mat=bronze, n=20, r2=0.13)
+    cyl(0.22, 0.06, (-0.14, 0, -0.34), mat=gold, n=28, r2=0.15, bevel=0.01)
+    torus(0.22, 0.018, (-0.14, 0, -0.37), mat=goldp, n=28, m=5)
+    # 주둥이: 앞으로 길게 뻗어 끝이 위로 들림
+    sp = bez((0.36, 0, 0.04), (0.82, 0, 0.0), (1.02, 0, 0.32), 10)
+    tube(sp, [0.13, 0.11, 0.09, 0.075, 0.064, 0.056, 0.05, 0.046, 0.044, 0.046, 0.052], gold, n=16, sq=(1.0, 0.85),
+         name='spout')
+    torus(0.05, 0.016, (1.025, 0, 0.33), rot=(0, -30, 0), mat=goldp, n=14, m=5)
+    # 손잡이: 뒤로 크게 휜 고리 + 위 말림
+    hp = bez((-0.5, 0, 0.12), (-0.98, 0, 0.26), (-0.52, 0, -0.14), 10)
+    tube(hp, [0.04] * 11, goldp, n=10, name='handle')
+    tube(bez((-0.6, 0, 0.17), (-0.66, 0, 0.36), (-0.5, 0, 0.3), 6), [0.035, 0.032, 0.03, 0.028, 0.026, 0.024, 0.03],
+         goldp, n=8, name='curl')
+    # 연기: 주둥이 끝에서 S 로 감아 오르는 푸른 기운 (위로 넓어짐) + 가는 갈래 + 작은 빛 알갱이
+    pts, rr = cr([(1.03, 0, 0.36), (1.12, -0.02, 0.6), (0.95, -0.04, 0.82), (0.68, -0.04, 0.9), (0.55, -0.02, 1.1),
+                  (0.68, 0, 1.32), (0.95, 0, 1.36), (1.06, 0, 1.22), (0.94, 0, 1.14)],
+                 [0.03, 0.06, 0.09, 0.11, 0.12, 0.13, 0.11, 0.07, 0.03], 4)
+    tube(pts, rr, smoke, n=12, sq=(1.0, 0.55), name='smoke')
+    pts, rr = cr([(1.0, 0, 0.42), (0.84, -0.06, 0.62), (0.88, -0.08, 0.78), (1.1, -0.06, 0.9), (1.24, -0.04, 1.06),
+                  (1.16, -0.02, 1.2)], [0.02, 0.035, 0.045, 0.05, 0.04, 0.012], 4)
+    tube(pts, rr, smoke2, n=10, sq=(1.0, 0.5), name='wisp')
+    for p, r in (((0.42, -0.1, 1.28), 0.03), ((1.22, -0.1, 0.7), 0.025), ((0.5, -0.1, 0.78), 0.02),
+                 ((1.18, -0.1, 1.38), 0.02)):
+        ball(p, r, smoke2, n=8, rings=5)
+
+
+# ----------------------------------------------------------------- 주문: 시간 정지 (모래시계)
+def arm_m_timestop():
+    persp(4.5)
+    gold = toon('gold', '#c48a2a', shadow='#6a3a10', deep='#3a1a08', light='#f0c458', hi='#fff2b8', metal=True,
+                spec=1.0, rough=0.16, rim='#7ff0ff', rim_k=0.6, mottle=0.05, engrave=('bands', 22.0, 0.14, 'z'))
+    goldp = toon('goldp', '#d8a03a', shadow='#7a4612', deep='#3a1a08', light='#ffd870', hi='#fffbe0', metal=True,
+                 spec=1.0, rough=0.1, rim='#9ff4ff', rim_k=0.55, mottle=0.03)
+    bronze = toon('bronze', '#7a4a1a', shadow='#34180a', deep='#180a04', light='#c08a3c', hi='#f8d088', metal=True,
+                  spec=0.8, rough=0.2, rim='#6ff0ff', rim_k=0.55, mottle=0.04)
+    glassm = _st('glass', 'glass', '#1a5a78', edge='#c8faff', alpha=0.16)
+    sand = glow('sand', '#22e0ff', core='#f0ffff', edge='#0a78c8')
+    grain = glow('grain', '#7ff4ff', core='#ffffff', edge='#20a8e0')
+    # 위 · 아래 판: 두 층 원판 + 테
+    for sg in (1, -1):
+        z = 0.64 * sg
+        cyl(0.44, 0.07, (0, 0, z), mat=gold, n=32, bevel=0.012)
+        cyl(0.36, 0.06, (0, 0, z - 0.06 * sg), mat=bronze, n=32, bevel=0.01)
+        torus(0.44, 0.022, (0, 0, z + 0.035 * sg), mat=goldp, n=32, m=5)
+        cyl(0.2, 0.06, (0, 0, z + 0.06 * sg), mat=goldp, n=24, r2=0.12)
+    # 위 꼭지 · 아래 발
+    ball((0, 0, 0.78), 0.06, goldp, n=12, rings=8)
+    spike((0, 0, 0.82), (0, 0, 0.98), 0.03, goldp)
+    for k in range(3):
+        a = math.radians(90 + k * 120)
+        ball((math.cos(a) * 0.32, math.sin(a) * 0.32, -0.76), 0.06, goldp, n=10, rings=6)
+    # 기둥 셋 (꼰 기둥: 굵기가 마디마다 바뀜)
+    for a in (210, 330, 90):
+        ar = math.radians(a)
+        x, y = math.cos(ar) * 0.36, math.sin(ar) * 0.36
+        zs = [-0.56 + i * 0.07 for i in range(17)]
+        tube([(x, y, z) for z in zs], [0.032 + 0.012 * (i % 2) for i in range(17)], bronze, n=8, name='post')
+        for z in (-0.5, 0.0, 0.5):
+            ball((x, y, z), 0.05, goldp, n=10, rings=6)
+    # 유리 (가운데 잘록)
+    prof = [(-0.58, 0.1), (-0.52, 0.2), (-0.4, 0.27), (-0.26, 0.26), (-0.14, 0.18), (-0.05, 0.06), (0.0, 0.035),
+            (0.05, 0.06), (0.14, 0.18), (0.26, 0.26), (0.4, 0.27), (0.52, 0.2), (0.58, 0.1)]
+    # 모래: 아래 쌓인 더미 + 위 남은 모래 + 멈춘 낙하 줄기
+    loft([((0, 0, -0.56), 0.21, 0.21), ((0, 0, -0.48), 0.24, 0.24), ((0, 0, -0.4), 0.16, 0.16),
+          ((0, 0, -0.32), 0.04, 0.04), ((0, 0, -0.3), 0.01, 0.01)], sand, n=24, axis='Z', smooth=True, name='pile')
+    loft([((0, 0, 0.04), 0.03, 0.03), ((0, 0, 0.12), 0.13, 0.13), ((0, 0, 0.2), 0.21, 0.21),
+          ((0, 0, 0.26), 0.245, 0.245), ((0, 0, 0.27), 0.0, 0.0)], sand, n=24, axis='Z', smooth=True, name='rest')
+    rnd = random.Random(5)
+    for i in range(12):
+        z = 0.0 - i * 0.027
+        ball((rnd.uniform(-0.012, 0.012), -0.01, z), 0.018 - 0.0005 * i, grain, n=8, rings=5)
+    for i in range(7):    # 흩어져 떠 있는 알갱이 (멈춘 시간)
+        ball((rnd.uniform(-0.18, 0.18), rnd.uniform(-0.1, 0.0), rnd.uniform(-0.25, -0.08)), 0.014, grain, n=6,
+             rings=4)
+    loft([((0, 0, z), r, r) for z, r in prof], glassm, n=32, axis='Z', smooth=True, name='glass', cap=False)
+    # 톱니바퀴 둘 (뒤에서 비죽): 왼쪽 위 큰 것, 오른쪽 아래 작은 것
+    _gear((-0.38, 0.22, 0.44), 0.24, 12, 0.04, goldp)
+    cyl(0.07, 0.06, (-0.38, 0.19, 0.44), axis='Y', mat=bronze, n=14)
+    _gear((0.4, 0.22, -0.44), 0.17, 9, 0.04, goldp)
+    cyl(0.05, 0.06, (0.4, 0.19, -0.44), axis='Y', mat=bronze, n=12)
+
+
+# ----------------------------------------------------------------- 광선: 시간 동결 (얼음 보석)
+def _shard(base, d, L, r, mat):
+    b = V(*base); dv = V(*d).normalized()
+    up = V(0, 0, 1) if abs(dv.z) < 0.9 else V(1, 0, 0)
+    u = dv.cross(up).normalized(); w = dv.cross(u).normalized()
+    P = []
+    for i in range(6):
+        a = 2 * math.pi * i / 6
+        for t in (0.0, 0.72):
+            P.append(tuple(b + dv * L * t + (u * math.cos(a) + w * math.sin(a)) * r))
+    P.append(tuple(b + dv * L))
+    hull(P, mat, name='shard')
+
+
+def arm_r_freeze():
+    persp(4.5)
+    ice = _st('gem', 'ice', '#1e70d0', '#0a1a50', '#48b0f2', core='#a8ecff', rim='#c8f2ff', core_k=0.4, facet_k=0.68)
+    icel = _st('gem', 'icel', '#4aa8ea', '#163e88', '#a8e2ff', core='#e0faff', rim='#effcff', facet_k=0.6, core_k=0.25)
+    silver = toon('silver', '#a2acbe', shadow='#424a5e', deep='#1a1e2c', light='#e4eaf4', hi='#ffffff', metal=True,
+                  spec=1.0, rough=0.12, rim='#9ff0ff', rim_k=0.6, mottle=0.03)
+    silverd = toon('silverd', '#6e788c', shadow='#283044', deep='#10131c', light='#b4bed0', hi='#f0f6ff',
+                   metal=True, spec=0.9, rough=0.15, rim='#8fe8ff', rim_k=0.55, mottle=0.03)
+    frost = glow('frost', '#8ff0ff', core='#ffffff', edge='#3aa8e8')
+    # 보석: 위로 긴 깎은 결정 (윗관 · 띠 · 아래 뾰족)
+    pts = []
+    for z, r, n, off in ((0.1, 0.38, 8, 0.0), (0.38, 0.27, 8, 22.5), (0.58, 0.12, 4, 45.0), (-0.22, 0.28, 8, 22.5)):
+        for i in range(n):
+            a = math.radians(off + 360 * i / n)
+            pts.append((math.cos(a) * r, math.sin(a) * r * 0.8, z))
+    pts.append((0, 0, -0.66))
+    hull(pts, ice, name='gem')
+    rnd = random.Random(9)
+    for base, d, L, r in (((-0.36, -0.02, 0.12), (-1, 0, 0.5), 0.3, 0.05), ((-0.36, 0, 0.08), (-1, 0, -0.1), 0.2, 0.04),
+                          ((-0.3, -0.02, 0.2), (-0.5, 0, 1), 0.22, 0.035),
+                          ((0.36, -0.02, 0.14), (1, 0, 0.35), 0.26, 0.045), ((0.34, 0, 0.06), (1, 0, -0.35), 0.17, 0.035),
+                          ((0.1, -0.03, 0.56), (0.35, 0, 1), 0.24, 0.04), ((-0.05, -0.02, 0.58), (-0.25, 0, 1), 0.16, 0.03),
+                          ((0.25, -0.05, 0.36), (0.8, -0.2, 0.6), 0.16, 0.03)):
+        _shard(base, d, L, r, icel)
+    for i in range(6):     # 작은 서리 조각
+        a = rnd.uniform(0, 2 * math.pi)
+        p = (math.cos(a) * rnd.uniform(0.25, 0.36), -0.1, 0.1 + math.sin(a) * 0.4)
+        _shard(p, (math.cos(a), -0.3, math.sin(a)), rnd.uniform(0.06, 0.1), 0.014, frost)
+    # 은 받침: 작은 잔 + 테 + 발톱 넷이 아래 뾰족 쪽을 쥠
+    loft([((0, 0, -0.86), 0.07, 0.07), ((0, 0, -0.78), 0.12, 0.12), ((0, 0, -0.66), 0.22, 0.22),
+          ((0, 0, -0.56), 0.26, 0.26)], silverd, n=24, axis='Z', smooth=True, name='cup')
+    torus(0.26, 0.03, (0, 0, -0.56), mat=silver, n=28, m=5)
+    torus(0.1, 0.025, (0, 0, -0.8), mat=silver, n=16, m=5)
+    ball((0, 0, -0.9), 0.07, silver, n=10, rings=6)
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        c, s_ = math.cos(a), math.sin(a) * 0.8
+        tube(bez((c * 0.2, s_ * 0.2, -0.58), (c * 0.32, s_ * 0.32, -0.3), (c * 0.33, s_ * 0.33, -0.08), 6),
+             [0.035, 0.032, 0.028, 0.024, 0.02, 0.016, 0.01], silver, n=8, name='prong')
+
+
+# ----------------------------------------------------------------- 회전체: 황금 원판
+def arm_sp_goldcd():
+    persp(4.5)
+    gold = toon('gold', '#c48a2a', shadow='#6a3a10', deep='#3a1a08', light='#f0c458', hi='#fff2b8', metal=True,
+                spec=1.0, rough=0.16, rim='#ffd890', rim_k=0.5, mottle=0.05)
+    goldp = toon('goldp', '#dca63e', shadow='#7a4612', deep='#3a1a08', light='#ffdc78', hi='#fffbe0', metal=True,
+                 spec=1.0, rough=0.1, rim='#fff0c0', rim_k=0.5, mottle=0.03)
+    bronze = toon('bronze', '#3e220c', shadow='#1c0c06', deep='#0c0402', light='#6e4618', hi='#b8803c', metal=True,
+                  spec=0.5, rough=0.22, rim='#ff7a30', rim_k=0.4, mottle=0.04)
+    blade = toon('blade', '#e6c27a', shadow='#7a5a2a', deep='#3a2810', light='#fff0c0', hi='#ffffff', metal=True,
+                 spec=1.0, rough=0.08, rim='#ffffff', rim_k=0.6, mottle=0.02)
+    sig = glow('sigil', '#ff4a10', core='#ffa040', edge='#b0180a')
+    sigc = glow('sigilc', '#ff7a1a', core='#fff0c0', edge='#d02a0a')
+    # 몸: 두꺼운 원판 (XZ 평면, -Y 가 앞)
+    cyl(0.7, 0.1, (0, 0, 0), axis='Y', mat=gold, n=48, bevel=0.015)
+    torus(0.7, 0.03, (0, -0.05, 0), rot=(90, 0, 0), mat=goldp, n=48, m=6)
+    torus(0.5, 0.03, (0, -0.055, 0), rot=(90, 0, 0), mat=goldp, n=40, m=6)
+    # 룬 띠: 0.5 ~ 0.7 사이 새긴 룬 12 (짙은 홈 같은 짧은 획 두셋)
+    rnd = random.Random(12)
+    for i in range(12):
+        a = 2 * math.pi * i / 12 + 0.13
+        c = V(math.cos(a) * 0.6, -0.052, math.sin(a) * 0.6)
+        t = V(-math.sin(a), 0, math.cos(a)); n_ = V(math.cos(a), 0, math.sin(a))
+        strokes = [((0, -0.045), (0, 0.045))] + rnd.sample([((-0.03, 0.03), (0.03, 0.0)), ((-0.03, -0.03), (0.03, 0.0)),
+                                                             ((0.03, 0.03), (-0.03, -0.02)), ((-0.035, 0.0), (0.035, 0.0)),
+                                                             ((0.0, 0.045), (0.035, 0.015))], 2)
+        for (u0, v0), (u1, v1) in strokes:
+            p0 = c + t * u0 + n_ * v0; p1 = c + t * u1 + n_ * v1
+            limb(tuple(p0), tuple(p1), 0.011, 0.011, bronze, n=4, name='rune')
+    # 가운데: 움푹한 어두운 판 + 빛나는 문양 (고리 + 육망성 + 심)
+    cyl(0.4, 0.1, (0, -0.02, 0), axis='Y', mat=bronze, n=40)
+    torus(0.4, 0.028, (0, -0.07, 0), rot=(90, 0, 0), mat=goldp, n=40, m=6)
+    torus(0.3, 0.026, (0, -0.085, 0), rot=(90, 0, 0), mat=sig, n=40, m=6)
+    for ph in (90, 270):
+        P = [V(math.cos(math.radians(ph + 120 * j)) * 0.28, -0.088, math.sin(math.radians(ph + 120 * j)) * 0.28)
+             for j in range(3)]
+        for j in range(3):
+            limb(tuple(P[j]), tuple(P[(j + 1) % 3]), 0.024, 0.024, sig, n=6, name='star')
+    ball((0, -0.09, 0), 0.11, sigc, n=16, rings=10, sq=(1, 0.5, 1))
+    # 날 선 테: 한쪽으로 휜 톱날 14 (돌 때 앞으로 걸림), 마름모 단면이라 날 끝이 빛남
+    n = 14
+    for i in range(n):
+        a0 = 2 * math.pi * i / n
+        w = 2 * math.pi / n
+        pts = [(math.cos(a0) * 0.66, math.sin(a0) * 0.66), (math.cos(a0 + w * 0.15) * 0.8, math.sin(a0 + w * 0.15) * 0.8),
+               (math.cos(a0 + w * 0.85) * 0.96, math.sin(a0 + w * 0.85) * 0.96),
+               (math.cos(a0 + w * 0.7) * 0.82, math.sin(a0 + w * 0.7) * 0.82),
+               (math.cos(a0 + w * 0.95) * 0.66, math.sin(a0 + w * 0.95) * 0.66)]
+        slab(pts, 0.06, blade, inset=0.3, name='tooth')
+
+
 WEAPONS = {
     'arm_revolver': (arm_revolver, (14, 36), NAVY, 8),
     'arm_sl_crystal': (arm_sl_crystal, (16, 18), NAVY),
     'arm_su_wolf': (arm_su_wolf, (12, 14), NAVY),
+    'arm_sl_genie': (arm_sl_genie, (16, 24), NAVY),
+    'arm_m_timestop': (arm_m_timestop, (12, 22), NAVY),
+    'arm_r_freeze': (arm_r_freeze, (10, 18), NAVY),
+    'arm_sp_goldcd': (arm_sp_goldcd, (14, 32), NAVY),
 }

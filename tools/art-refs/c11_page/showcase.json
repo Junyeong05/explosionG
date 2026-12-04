@@ -1,0 +1,610 @@
+{
+ "ukiyo": [
+  {
+   "id": "arm_tsunami",
+   "name": "해일",
+   "cat": "charge",
+   "catLabel": "돌격",
+   "kind": "sweep",
+   "desc": "아래에서 위로 쓸어 올린다",
+   "subject": "A towering Great-Wave crest curling left, claw-like foam fingers at the lip, prussian-blue bands with carved white foam; small cartouche and seal in the corner, woodblock flat colour and paper grain."
+  },
+  {
+   "id": "arm_t_torii",
+   "name": "번개 문",
+   "cat": "air",
+   "catLabel": "공중",
+   "kind": "strikes",
+   "desc": "벼락 두 줄기",
+   "subject": "A vermilion torii gate standing on a rocky shore under a dark storm sky, a single jagged lightning bolt striking down through the gate; Hiroshige-style diagonal rain lines and flat bokashi gradient."
+  },
+  {
+   "id": "arm_sp_star",
+   "name": "대형 표창",
+   "cat": "spinner",
+   "catLabel": "회전체",
+   "kind": "saw",
+   "desc": "크게 돌며 벤다",
+   "subject": "A large four-pointed shuriken seen almost flat, black iron with a brass rim and a red tassel, shown mid-spin with carved woodblock motion arcs and a patterned (asanoha) ground."
+  },
+  {
+   "id": "arm_t_inferno",
+   "name": "지옥불탑",
+   "cat": "field",
+   "catLabel": "장판",
+   "kind": "zoneAt",
+   "desc": "좁고 뜨거운 불바다",
+   "subject": "A tall paper chochin lantern with black kanji, glowing from inside, with stylised woodblock flame curls rising from its top and a faint yokai face hinted in the folds."
+  }
+ ],
+ "sumi": [
+  {
+   "id": "arm_su_owl",
+   "name": "야간 맹금",
+   "cat": "air",
+   "catLabel": "공중",
+   "kind": "drop",
+   "desc": "단단한 적에게 내리꽂는다",
+   "subject": "A horned owl diving with wings spread, body in one wet ink blot, feathers as dry-brush strokes, eyes the only crisp detail; on a torn hanji scrap with a red seal."
+  },
+  {
+   "id": "arm_monkey",
+   "name": "투척병",
+   "cat": "throw",
+   "catLabel": "투척",
+   "kind": "toss",
+   "desc": "수류탄을 던진다",
+   "subject": "A long-armed gibbon hanging from a branch with one arm, winding up to throw a round grenade with the other; loose wet-ink fur, the grenade a single dense black dot."
+  },
+  {
+   "id": "arm_tornado",
+   "name": "토네이도",
+   "cat": "charge",
+   "catLabel": "돌격",
+   "kind": "event",
+   "desc": "빨아들여 돌리다 폭발",
+   "subject": "A rising funnel of wind painted as one spiralling dry-brush stroke, thick and dark at the base and splitting into hairs at the top, debris as flicked ink dots."
+  },
+  {
+   "id": "arm_t_icewall",
+   "name": "빙벽탑",
+   "cat": "field",
+   "catLabel": "장판",
+   "kind": "frostArea",
+   "desc": "넓게 얼린다",
+   "subject": "A sharp snow peak in sumi landscape style: dark ink ridges, the snow left as bare paper, mist washes at the base, a small red seal; reads as a white triangle at 28px."
+  }
+ ],
+ "dancheong": [
+  {
+   "id": "arm_su_tiger",
+   "name": "호랑이",
+   "cat": "charge",
+   "catLabel": "돌격",
+   "kind": "stamp",
+   "desc": "빠르게 가로지른다",
+   "subject": "A Korean folk-painting (kkachi-horangi) tiger in mid-stride, wide grin, bold black stripes on ochre, a magpie on a pine branch behind, outlined in white dancheong lines on dark lacquer."
+  },
+  {
+   "id": "arm_mlrs",
+   "name": "다연장 로켓",
+   "cat": "gun",
+   "catLabel": "총",
+   "kind": "gun",
+   "desc": "로켓 여섯 발 연속",
+   "subject": "A Joseon hwacha cart: two-wheeled painted wooden cart with a rack of fire-arrows (singijeon) bristling forward, green-red-blue dancheong bands and cloud scrolls on the frame."
+  },
+  {
+   "id": "arm_bell",
+   "name": "종탑",
+   "cat": "sound",
+   "catLabel": "음파",
+   "kind": "pulse",
+   "desc": "울릴 때마다 주변 적을 때리고 멈칫",
+   "subject": "A Korean temple bronze bell (beomjong) hanging from a dancheong-painted beam, flying-apsara relief on the bell, concentric white sound rings around it."
+  },
+  {
+   "id": "arm_su_turtle",
+   "name": "폭뢰 거북",
+   "cat": "summon",
+   "catLabel": "소환수",
+   "kind": "walker",
+   "desc": "느리지만 크게 터진다",
+   "subject": "A longevity turtle with a hexagonal shell painted in obangsaek patterns, a fuse-lit bomb strapped on its back like a turtle-ship cannon, white outline on dark wood."
+  }
+ ],
+ "oil": [
+  {
+   "id": "arm_hammer",
+   "name": "거대 망치",
+   "cat": "air",
+   "catLabel": "공중",
+   "kind": "drop",
+   "desc": "쿵!",
+   "subject": "A huge dwarven war-hammer with rune-carved steel head and leather-wrapped haft, lit warm from one side with a cool rim light, painterly brushwork, slight motion of falling."
+  },
+  {
+   "id": "arm_wizard",
+   "name": "뇌전 술사",
+   "cat": "ray",
+   "catLabel": "광선",
+   "kind": "zap",
+   "desc": "지팡이 번개 두 줄기",
+   "subject": "A hooded old wizard raising a gnarled staff, twin forked lightning bolts crackling from the crystal tip, robe in deep blue with gold trim, classic D&D cover lighting."
+  },
+  {
+   "id": "arm_th_axe",
+   "name": "도끼",
+   "cat": "throw",
+   "catLabel": "투척",
+   "kind": "toss",
+   "desc": "좁게 아주 세게",
+   "subject": "A Viking bearded throwing axe spinning in the air, notched steel blade catching orange firelight, carved bone grip, visible brush strokes and canvas texture."
+  },
+  {
+   "id": "arm_bear",
+   "name": "전투 곰",
+   "cat": "summon",
+   "catLabel": "소환수",
+   "kind": "walker",
+   "desc": "열 번 후려친다",
+   "subject": "A massive armoured war bear rearing on hind legs, iron plates and chain over shaggy fur, one paw raised to swipe, warm torch light and dramatic shadow."
+  }
+ ],
+ "pen": [
+  {
+   "id": "arm_rhino",
+   "name": "코뿔소",
+   "cat": "charge",
+   "catLabel": "돌격",
+   "kind": "stamp",
+   "desc": "한 마리, 아주 세게 들이받는다",
+   "subject": "A Durer-style armoured rhinoceros charging, plated hide rendered as dense cross-hatching and rivets, white ink lines on the dark board, a small horn-tip highlight."
+  },
+  {
+   "id": "arm_a_anchor",
+   "name": "닻 낙하",
+   "cat": "air",
+   "catLabel": "공중",
+   "kind": "drop",
+   "desc": "몰린 곳에 닻",
+   "subject": "A heavy rusted ship anchor plunging down trailing a length of chain, iron texture in fine hatching and pitting, small splatter of ink where it hits."
+  },
+  {
+   "id": "arm_saw",
+   "name": "회전톱",
+   "cat": "spinner",
+   "catLabel": "회전체",
+   "kind": "saw",
+   "desc": "톱날이 화면을 튕겨 다니며 썬다",
+   "subject": "A rusted circular saw blade with chipped teeth, mid-spin with hatched motion arcs, stains and pitted metal; grim engraving look, no colour."
+  },
+  {
+   "id": "arm_tesla",
+   "name": "테슬라 코일",
+   "cat": "ray",
+   "catLabel": "광선",
+   "kind": "zap",
+   "desc": "세 마리를 지진다",
+   "subject": "A Victorian Tesla coil tower: copper-wound column, toroid crown, three white arcs snaking out, drawn like a 19th-century science-journal engraving."
+  }
+ ],
+ "greek": [
+  {
+   "id": "arm_archer",
+   "name": "궁수",
+   "cat": "gun",
+   "catLabel": "총",
+   "kind": "gun",
+   "desc": "화살, 한 마리 뚫음",
+   "subject": "A Scythian archer in profile in a patterned cap, kneeling and drawing a recurve bow, black-figure silhouette with incised orange musculature on a terracotta shard with meander border."
+  },
+  {
+   "id": "arm_octopus",
+   "name": "점액 투척병",
+   "cat": "throw",
+   "catLabel": "투척",
+   "kind": "toss",
+   "desc": "먹물로 적을 굳힌다",
+   "subject": "A Minoan/Greek octopus spread across a pot shard, tentacles in symmetric curling S-shapes with incised suckers, black glaze on orange clay, ink blobs as dots."
+  },
+  {
+   "id": "arm_wa_shield",
+   "name": "충격 방패",
+   "cat": "wall",
+   "catLabel": "방벽",
+   "kind": "wall",
+   "desc": "벽 앞 적을 위로 튕겨 낸다",
+   "subject": "A round hoplite aspis seen face-on, with a black-figure blazon (a Pegasus or gorgon head) and meander rim, slightly tilted so the bronze rim catches light; reads as a circle at 28px."
+  },
+  {
+   "id": "arm_m_zeus",
+   "name": "천둥 신",
+   "cat": "air",
+   "catLabel": "공중",
+   "kind": "storm",
+   "desc": "5초 동안 벼락",
+   "subject": "Zeus in striding profile hurling a thunderbolt (the double-ended keraunos), beard and himation incised, black figure on red-orange clay with a meander frieze."
+  }
+ ],
+ "glass": [
+  {
+   "id": "arm_r_prism",
+   "name": "프리즘",
+   "cat": "ray",
+   "catLabel": "광선",
+   "kind": "beam",
+   "desc": "세 마리를 꿰는 빛",
+   "subject": "A triangular prism in leaded glass, a single white beam entering from the left and fanning out into jewel-coloured bands on the right, lit from behind."
+  },
+  {
+   "id": "arm_sl_angel",
+   "name": "천사",
+   "cat": "spirit",
+   "catLabel": "정령",
+   "kind": "drone",
+   "desc": "빛 화살",
+   "subject": "A gothic window angel with tall upright wings and a halo, holding a bow of light, robes in cobalt and ruby glass pieces joined by even lead lines, glowing from behind."
+  },
+  {
+   "id": "arm_sp_saturn",
+   "name": "궤도 고리",
+   "cat": "spinner",
+   "catLabel": "회전체",
+   "kind": "saw",
+   "desc": "크게 오래",
+   "subject": "A ringed planet in a round rose-window frame, the planet in amber glass bands and the ring in pale blue pieces, small star chips around, bright back-light."
+  },
+  {
+   "id": "arm_frost",
+   "name": "냉각탑",
+   "cat": "field",
+   "catLabel": "장판",
+   "kind": "frostArea",
+   "desc": "몰린 곳을 2초 얼린다",
+   "subject": "A six-armed snowflake as a symmetric rose window, ice-blue and white glass shards between thick lead lines, cold glow from the centre."
+  }
+ ],
+ "pixel": [
+  {
+   "id": "arm_ufo",
+   "name": "공중 부양",
+   "cat": "magic",
+   "catLabel": "주문",
+   "kind": "event",
+   "desc": "빔으로 들어 올렸다 한꺼번에 터뜨림",
+   "subject": "A classic flying saucer with a glass dome and blinking rim lights, a cone tractor beam below lifting a tiny enemy; crisp 32x32-ish pixel art with 1px dark outline."
+  },
+  {
+   "id": "arm_sl_alien",
+   "name": "탐사 드론",
+   "cat": "spirit",
+   "catLabel": "정령",
+   "kind": "drone",
+   "desc": "레이저를 자주",
+   "subject": "A Space-Invaders-like crab alien drone floating, two pixel eyes and a small laser emitter, limited palette, 1px outline, readable as a sprite at 28px."
+  },
+  {
+   "id": "arm_f_jelly",
+   "name": "점액 감옥",
+   "cat": "field",
+   "catLabel": "장판",
+   "kind": "bubble",
+   "desc": "크게 가뒀다가 펑",
+   "subject": "A big translucent green RPG slime blob with a trapped enemy silhouette inside, shiny pixel highlight, bubbles, 1px dark outline."
+  },
+  {
+   "id": "arm_dual",
+   "name": "쌍권총",
+   "cat": "gun",
+   "catLabel": "총",
+   "kind": "gun",
+   "desc": "두 발씩 빠르게",
+   "subject": "Two pistols crossed or held akimbo mid-fire, chunky pixel muzzle flashes and shell casings, retro run-and-gun palette."
+  }
+ ],
+ "noir": [
+  {
+   "id": "arm_sl_imp",
+   "name": "소악마",
+   "cat": "spirit",
+   "catLabel": "정령",
+   "kind": "drone",
+   "desc": "지옥불을 쏜다",
+   "subject": "A wiry horned imp hovering with bat wings, half the body swallowed by solid black shadow, a ball of sulphur-yellow hellfire in its claw lighting one side (Mignola/Hellboy look)."
+  },
+  {
+   "id": "arm_su_zombie",
+   "name": "좀비 떼",
+   "cat": "summon",
+   "catLabel": "소환수",
+   "kind": "walker",
+   "desc": "느릿느릿, 오래 물고 늘어진다",
+   "subject": "A shambling zombie lurching forward with arms out, face and torso mostly flat black, a sickly teal rim light on the edge and glowing eye sockets."
+  },
+  {
+   "id": "arm_s_sax",
+   "name": "저음 공명기",
+   "cat": "sound",
+   "catLabel": "음파",
+   "kind": "pulse",
+   "desc": "부드럽게 꾸준히",
+   "subject": "A tenor saxophone leaning in a spotlight, brass body mostly black shadow with one sharp gold highlight band, a curl of smoke and a few red sound lines."
+  },
+  {
+   "id": "arm_revolver",
+   "name": "리볼버",
+   "cat": "gun",
+   "catLabel": "총",
+   "kind": "gun",
+   "desc": "느리지만 묵직, 한 마리 뚫음",
+   "subject": "A long-barrelled revolver with cylinder open, silhouette in solid black, a single blood-red rim light and muzzle flash; heavy shadow shapes, no gradients."
+  }
+ ],
+ "poster": [
+  {
+   "id": "arm_flamer",
+   "name": "화염방사기",
+   "cat": "gun",
+   "catLabel": "총",
+   "kind": "gun",
+   "desc": "짧고 뜨겁게, 불이 옆으로 번진다",
+   "subject": "A soldier from below in a gas mask with fuel tanks, flamethrower angled up diagonally, the flame a red-black wedge over a cream ground and a red circle, halftone texture."
+  },
+  {
+   "id": "arm_a_para",
+   "name": "낙하산 폭탄",
+   "cat": "air",
+   "catLabel": "공중",
+   "kind": "rain",
+   "desc": "낙하산 폭탄 여섯 개",
+   "subject": "Three parachute bombs descending on a diagonal across a big red disc, canopies as cream half-circles with black rigging lines, constructivist angular composition."
+  },
+  {
+   "id": "arm_r_flashlight",
+   "name": "집속 조명",
+   "cat": "ray",
+   "catLabel": "광선",
+   "kind": "beam",
+   "desc": "두 마리를 꿰는 빛",
+   "subject": "A big military searchlight on a tripod pointing up-right, its beam a cream wedge cutting across a black sky with a red circle, bold flat ink and slight misregistration."
+  },
+  {
+   "id": "arm_train",
+   "name": "폭주 기관차",
+   "cat": "charge",
+   "catLabel": "돌격",
+   "kind": "event",
+   "desc": "한 줄을 통째로 밀어버린다",
+   "subject": "A steam locomotive seen head-on from below, smoke stack and headlight, red star plate, black-red-cream wedges radiating behind; Soviet poster energy."
+  }
+ ],
+ "popart": [
+  {
+   "id": "arm_rocket",
+   "name": "로켓 런처",
+   "cat": "gun",
+   "catLabel": "총",
+   "kind": "gun",
+   "desc": "유도 로켓, 크게 터진다",
+   "subject": "A shoulder rocket launcher firing, the rocket leaving a striped trail into a yellow-red WHAAM explosion star, Ben-Day dots and thick brush ink outline."
+  },
+  {
+   "id": "arm_tr_tnt",
+   "name": "폭약 상자",
+   "cat": "trap",
+   "catLabel": "함정",
+   "kind": "trap",
+   "desc": "크게 터진다",
+   "subject": "A wooden TNT crate with stencilled letters, fuse sparking, mid-explosion with a jagged yellow comic burst and Ben-Day-dot smoke."
+  },
+  {
+   "id": "arm_c_bikers",
+   "name": "폭주족",
+   "cat": "charge",
+   "catLabel": "돌격",
+   "kind": "stamp",
+   "desc": "셋이 빠르게 가로지른다",
+   "subject": "A chopper motorcycle leaning into a turn with speed lines and an exhaust blast star, rider as a dark comic silhouette, faded primary colours and dots."
+  },
+  {
+   "id": "arm_robot",
+   "name": "전투 로봇",
+   "cat": "summon",
+   "catLabel": "소환수",
+   "kind": "walker",
+   "desc": "여덟 번 때리고 자폭",
+   "subject": "A 1950s tin-style giant robot throwing a punch, POW burst at the fist, riveted body in blue with dot shading, bold black ink lines."
+  }
+ ],
+ "codex": [
+  {
+   "id": "arm_jackpot",
+   "name": "운명의 수레바퀴",
+   "cat": "magic",
+   "catLabel": "주문",
+   "kind": "event",
+   "desc": "777이면 화면 폭파",
+   "subject": "An Aztec sun stone calendar disc: Tonatiuh face at the centre, ring of day-signs, painted in turquoise, cinnabar and ochre flat colour with even black outlines on deer-hide."
+  },
+  {
+   "id": "arm_eagle",
+   "name": "독수리",
+   "cat": "air",
+   "catLabel": "공중",
+   "kind": "drop",
+   "desc": "가장 단단한 적에게 내리꽂는다",
+   "subject": "An Aztec eagle diving with talons forward, wings as stepped feather bands of colour, almond eye, codex flat colour with even black outlines."
+  },
+  {
+   "id": "arm_sw_snakes",
+   "name": "뱀 떼",
+   "cat": "swarm",
+   "catLabel": "떼",
+   "kind": "swarm",
+   "desc": "물면 독이 퍼진다",
+   "subject": "Quetzalcoatl, a feathered serpent coiling in an S-shape, turquoise and green plumes along the body, jaws open, step-fret pattern on the scales."
+  },
+  {
+   "id": "arm_r_death",
+   "name": "죽음의 광선",
+   "cat": "ray",
+   "catLabel": "광선",
+   "kind": "beam",
+   "desc": "한 줄을 통째로",
+   "subject": "A Mictlantecuhtli-style codex skull with large round eye sockets, jaw open emitting a beam, bone white with red and black accents, flat codex outlines."
+  }
+ ],
+ "egypt": [
+  {
+   "id": "arm_cat",
+   "name": "화염 술사",
+   "cat": "throw",
+   "catLabel": "투척",
+   "kind": "toss",
+   "desc": "불덩이를 던진다",
+   "subject": "A seated Bastet cat in strict profile with gold earring and collar, holding/hurling a ball of fire, Egyptian blue and ochre on a limestone wall fragment with a hieroglyph column."
+  },
+  {
+   "id": "arm_r_eyes",
+   "name": "감시 레이저",
+   "cat": "ray",
+   "catLabel": "광선",
+   "kind": "beam",
+   "desc": "가늘고 자주",
+   "subject": "The Eye of Horus (wedjat) in bold black and Egyptian blue, a thin gold beam shooting from the pupil, on a limestone fragment with a colour-block band."
+  },
+  {
+   "id": "arm_dog",
+   "name": "군견",
+   "cat": "summon",
+   "catLabel": "소환수",
+   "kind": "walker",
+   "desc": "여섯 번 물고 돌아간다",
+   "subject": "A black Anubis jackal lying or striding in profile with tall ears and a gold collar, sleek silhouette, red-ochre and gold accents, on a painted wall fragment."
+  },
+  {
+   "id": "arm_dart",
+   "name": "독침총",
+   "cat": "gun",
+   "catLabel": "총",
+   "kind": "gun",
+   "desc": "맞은 적에 독(불)이 붙고 옆으로 번진다",
+   "subject": "A scorpion in top-down Egyptian profile (Serket), tail curled with a glowing stinger, ochre and black, framed by a strip of hieroglyphs."
+  }
+ ],
+ "nouveau": [
+  {
+   "id": "arm_s_siren",
+   "name": "사이렌",
+   "cat": "sound",
+   "catLabel": "음파",
+   "kind": "pulse",
+   "desc": "넓게 울려 얼어붙게",
+   "subject": "A Mucha-style siren singing, long hair flowing into whiplash S-curves that become sound waves, mosaic halo behind, sage, rose and gold palette, brown hand-drawn line."
+  },
+  {
+   "id": "arm_sw_jelly",
+   "name": "해파리 떼",
+   "cat": "swarm",
+   "catLabel": "떼",
+   "kind": "swarm",
+   "desc": "닿으면 찌릿, 옆으로 옮겨 간다",
+   "subject": "A Haeckel-style jellyfish with a scalloped bell and long ornamental trailing tentacles in whiplash curves, pale rose and sage with gold accents."
+  },
+  {
+   "id": "arm_sp_icering",
+   "name": "얼음 고리",
+   "cat": "spinner",
+   "catLabel": "회전체",
+   "kind": "saw",
+   "desc": "지나가며 얼린다",
+   "subject": "A Lalique-style jewelled ring: a circle of frosted ice crystals and silver-gold filigree with a central pale-blue stone, delicate whiplash scrolls."
+  },
+  {
+   "id": "arm_m_charmX",
+   "name": "집단 매혹",
+   "cat": "magic",
+   "catLabel": "주문",
+   "kind": "spell",
+   "desc": "앞줄 일곱이 우리 편",
+   "subject": "A Mucha woman in profile holding a heart-tipped arrow, roses and ribbon curls around her, a round mosaic halo; calm colours with gold."
+  }
+ ],
+ "gameicon": [
+  {
+   "id": "arm_sl_genie",
+   "name": "마인",
+   "cat": "spirit",
+   "catLabel": "정령",
+   "kind": "drone",
+   "desc": "크게 터지는 구슬",
+   "subject": "A golden magic oil lamp at a 3/4 hero angle, ornate engraved brass, a swirl of glowing blue smoke rising from the spout, dark backing halo and rim glow."
+  },
+  {
+   "id": "arm_m_timestop",
+   "name": "시간 정지",
+   "cat": "magic",
+   "catLabel": "주문",
+   "kind": "spell",
+   "desc": "사거리 안 적 전부가 멈춘다",
+   "subject": "An ornate hourglass relic with gold frame and gears, glowing cyan sand frozen mid-fall, dark halo, painted item icon look."
+  },
+  {
+   "id": "arm_r_freeze",
+   "name": "냉동 광선",
+   "cat": "ray",
+   "catLabel": "광선",
+   "kind": "beam",
+   "desc": "꿰며 얼린다",
+   "subject": "A large faceted ice-blue gem glowing from within, frost crystals growing off its edges, set in a small silver mount; dark halo and bright core."
+  },
+  {
+   "id": "arm_sp_goldcd",
+   "name": "황금 원반",
+   "cat": "spinner",
+   "catLabel": "회전체",
+   "kind": "saw",
+   "desc": "번쩍이며 벤다",
+   "subject": "A golden relic disc with engraved runes and a glowing central sigil, sharp bladed rim, gleaming specular highlights, 3/4 angle."
+  }
+ ],
+ "blueprint": [
+  {
+   "id": "arm_railgun",
+   "name": "레일건",
+   "cat": "ray",
+   "catLabel": "광선",
+   "kind": "beam",
+   "desc": "한 줄을 통째로 꿰뚫는 빛",
+   "subject": "A long railgun in side elevation: twin parallel rails, coil rings, capacitor pack, white line work on blueprint paper with dimension arrows and numbered callouts."
+  },
+  {
+   "id": "arm_t_rapid",
+   "name": "연발포",
+   "cat": "turret",
+   "catLabel": "포격",
+   "kind": "lob",
+   "desc": "작은 포탄을 자주",
+   "subject": "An automatic cannon turret on a rotating base with ammo belt feed and gears, drawn as a technical elevation with section hatching and a red-pencil correction."
+  },
+  {
+   "id": "arm_magnet",
+   "name": "자석탑",
+   "cat": "field",
+   "catLabel": "장판",
+   "kind": "pullAt",
+   "desc": "적을 한데 모았다가 쾅",
+   "subject": "A tower electromagnet: coil windings, horseshoe pole pieces, dashed magnetic field lines arcing between poles, blueprint white on blue."
+  },
+  {
+   "id": "arm_missilepod",
+   "name": "미사일 포대",
+   "cat": "gun",
+   "catLabel": "총",
+   "kind": "gun",
+   "desc": "유도 미사일 네 발",
+   "subject": "A four-tube missile pod on a pivot mount in 3/4 orthographic view, one missile drawn half-extracted with dimension lines, blueprint grid."
+  }
+ ]
+}

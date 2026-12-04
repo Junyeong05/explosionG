@@ -8,6 +8,7 @@
 4. 납: 어두운 쇠빛 + 가운데 가는 밝은 등
 5. 어두운 판 위에서 은은한 색 번짐 (불 켠 창)
 """
+import os
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -84,6 +85,10 @@ def _components(valid, key):
 
 
 def post(im):
+    # 판 컷 (C11_CUT=board): 창 없이 대상만. 28px 에서 조각 색이 살게 바림은 옅게, 불 켠 창 번짐은 크게
+    board = os.environ.get('C11_CUT') == 'board'
+    k_halo = K_HALO * (2.0 if board else 1.0)
+    matte = 0.26 if board else 0.42
     W0, H0 = im.size
     L = max(W0, H0)
     r = max(2, int(round(L * K_LEAD)))
@@ -151,7 +156,7 @@ def post(im):
     tex = 1 + 0.20 * (streak - 0.5) + 0.12 * (streak2 - 0.5) + 0.18 * (mott - 0.5) + 0.10 * (fine - 0.5)
     col = base * tex[..., None]
     # 바림: 납 쪽으로 갈색 물감
-    m = (0.42 * (1 - g))[..., None]
+    m = (matte * (1 - g))[..., None]
     col = col * (1 - m) + np.array(MATTE, np.float32) * m * 0.6 + col * m * 0.25
     # 빛: 가운데 흰빛 + 밝은 얼룩
     hot = np.clip((mott - 0.55) * 3, 0, 1) * 0.10 + 0.10 * g ** 2
@@ -176,11 +181,11 @@ def post(im):
     out[..., 3] = np.where(alpha, 1.0, a_soft) * 255
     # 불 켠 창 번짐 (바깥만, 옅게)
     lit = np.where(glass[..., None], col, 0) / 255
-    s = L * K_HALO
+    s = L * k_halo
     ha = _blur(glass.astype(np.float32), s)
     hc = np.stack([_blur(lit[..., i], s) for i in range(3)], -1) / np.maximum(ha, 1e-3)[..., None]
     hc = np.clip(hc * 1.3, 0, 1)
-    halo_a = np.clip(ha * 0.7 - 0.05, 0, 1)
+    halo_a = np.clip(ha * (0.95 if board else 0.7) - 0.05, 0, 1)
     fa = out[..., 3:4] / 255
     hA = halo_a[..., None]
     ta = fa + hA * (1 - fa)

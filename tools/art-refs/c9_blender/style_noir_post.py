@@ -5,6 +5,7 @@
    검은 화소 위에만, 빛 반대쪽을 향한 가장자리에만 그림
 3. 별색은 그림 안 화소 수로 알아냄 (style_noir.SPOT 의 색 중 가장 많은 것)
 """
+import os
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -62,7 +63,59 @@ def post(im):
     back = back * dark * (A > 0.5)
     back = np.asarray(Image.fromarray((back * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8 * k)),
                       np.float32) / 255
+    if BOARD():
+        # 판 컷: 테를 굵게 (28px 에서 한 화소쯤 남게), 방향을 부채꼴로 넓혀 실루엣 둘레 대부분을 덮음
+        # (빛 쪽 반은 흰빛, 검은 쪽 반은 별색 — 고른 테두리가 아니라 빛 방향으로 갈린 역광)
+        def rot(v, deg):
+            c, s_ = np.cos(np.radians(deg)), np.sin(np.radians(deg))
+            return np.array([v[0] * c - v[1] * s_, v[0] * s_ + v[1] * c])
+        lit = np.zeros_like(A); back = np.zeros_like(A)
+        for dg in (-30, 0, 30):
+            lit = np.maximum(lit, edge_from(A, rot(U, dg), 8 * k, 5))
+            back = np.maximum(back, edge_from(A, rot(-U, dg), 11 * k, 5))
+        lit = lit * (A > 0.5) * (1 - back)
+        back = back * (A > 0.5) * np.maximum(dark, 0.35)
+        lit = lit * np.maximum(1 - dark, 0.6)
+        lit = np.asarray(Image.fromarray((lit * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0 * k)),
+                         np.float32) / 255
+        back = np.asarray(Image.fromarray((back * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0 * k)),
+                          np.float32) / 255
     rgb = rgb * (1 - back[..., None]) + spot[None, None, :] * back[..., None]
     rgb = rgb * (1 - lit[..., None] * 0.9) + RIMC[None, None, :] * lit[..., None] * 0.9
     a[..., :3] = np.clip(rgb, 0, 1)
-    return Image.fromarray((a * 255).astype(np.uint8), 'RGBA')
+    if not BOARD():
+        a = _spotlight(a, spot)
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), 'RGBA')
+
+
+def BOARD():
+    return os.environ.get('C11_CUT') == 'board'
+
+
+def _spotlight(a, spot):
+    """카드 컷 받침: 코믹 표지식 둥근 조명 원 (별색을 눌러 둔 평평한 색, 가장자리 딱 끊김).
+    대상보다 작게 두어 대상이 원 밖으로 삐져나옴 — 검은 덩어리가 원 위에서 읽힌다."""
+    ys, xs = np.nonzero(a[..., 3] > 0.5)
+    if not len(ys):
+        return a
+    hh, ww = ys.max() - ys.min(), xs.max() - xs.min()
+    R = 0.36 * max(hh, ww)
+    # 원이 화면 밖으로 잘리지 않게 여백
+    py_ = int(max(0, R - hh / 2) + 4)
+    a = np.pad(a, ((py_, py_), (4, 4), (0, 0)))
+    A = a[..., 3]
+    ys, xs = np.nonzero(A > 0.5)
+    H, W = A.shape
+    cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2
+    cy -= 0.04 * R
+    S = 3
+    yy, xx = np.mgrid[0:H * S, 0:W * S] / S
+    d = np.sqrt((yy - cy) ** 2 + (xx - cx) ** 2)
+    disc = (d < R).astype(np.float32).reshape(H, S, W, S).mean((1, 3))
+    col = spot * 0.3 + np.array([0.11, 0.105, 0.12]) * 0.7
+    # 아래 반쪽은 조금 더 어둡게 (빛이 위에서)
+    ramp = np.clip((np.mgrid[0:H, 0:W][0] - (cy - R)) / (2 * R), 0, 1)
+    colp = col[None, None, :] * (1.08 - 0.22 * ramp[..., None])
+    out_a = A + disc * (1 - A)
+    rgb = (a[..., :3] * A[..., None] + colp * (disc * (1 - A))[..., None]) / np.maximum(out_a, 1e-4)[..., None]
+    return np.dstack([rgb, out_a])

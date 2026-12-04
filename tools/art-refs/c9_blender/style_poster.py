@@ -11,7 +11,7 @@
 재질 인자 (samples_poster 에서 씀)
   toon(name, base, ink=None, spec=0.0, dark=0.12, ht=0.40, glint=None)
   ink 를 안 주면 base 색에 가장 가까운 잉크. dark/ht: 검정 메움 · 망점 끝 문턱 (빛 값)
-  hi0: 검정 잉크에서 크림 망점이 시작하는 빛 값
+  hi0: 검정 잉크에서 크림 망점이 시작하는 빛 값 · hmax: 그 망점 덮임 상한 (4차, 검정이 검정으로 남게)
   기준점: samples 가 anchor_<이름> 점 메시를 두면 Note 의 '@이름' 이 화면 좌표로 바뀜. rig.POSTER_LIGHT (카메라 공간 빛)
   flat(name, ink): 명암 없는 잉크 한 색 (불꽃 · 소리 쐐기 · 띠)
 """
@@ -64,7 +64,8 @@ def _clamp01(N, L, s):
     return _m(N, L, 'MINIMUM', _m(N, L, 'MAXIMUM', s, 0.0), 1.0)
 
 
-def toon(name, base, shadow=None, light=None, spec=0.0, ink=None, dark=0.12, ht=0.40, glint=None, hi0=0.62, **kw):
+def toon(name, base, shadow=None, light=None, spec=0.0, ink=None, dark=0.12, ht=0.40, glint=None, hi0=0.62, hmax=1.0,
+         **kw):
     if name in _MATS:
         return _MATS[name]
     ink = ink or _nearest(base)
@@ -78,6 +79,8 @@ def toon(name, base, shadow=None, light=None, spec=0.0, ink=None, dark=0.12, ht=
     if ink == 'black':
         # 검정 잉크: 거의 메움, 가장 밝은 면만 크림 망점 (밝을수록 커져 크림 띠로)
         cov = _clamp01(N, L, _m(N, L, 'DIVIDE', _m(N, L, 'SUBTRACT', lv, hi0), 1.02 - hi0))
+        if hmax < 1.0:      # 4차: 검정이 크림으로 뒤집히지 않게 망점 크기 상한
+            cov = _m(N, L, 'MULTIPLY', cov, hmax)
         dots = _halftone(N, L, cov)
         bk = N.new('ShaderNodeRGB'); bk.outputs[0].default_value = lin4(BLACK)
         col = _mix(N, L, dots, bk.outputs[0], CREAM)

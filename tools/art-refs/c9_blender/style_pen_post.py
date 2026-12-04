@@ -8,6 +8,7 @@
 - 가는 떨리는 윤곽 (Blender Freestyle) 과 먹 튐 · 흘림
 - 뒤에 흑연을 문지른 흐린 얼룩 (그림자 쪽 아래로 치우침): 어두운 판에서 그림자 쪽 윤곽이 묻히지 않게
 """
+import os
 import numpy as np
 from PIL import Image
 
@@ -163,6 +164,8 @@ def post(im):
     white = flag >= 0.88
     blood = (flag > 0.12) & (flag <= 0.38)
     T = np.where(ink_f, 0.0, T)
+    if BOARD():
+        return _board(rgb_in=None, T=T, A=A, solid=solid, line=line, ink_f=ink_f, white=white, blood=blood, rng=rng)
     hk = hatch(T, solid, rng)
     # --- 흑연 문지름: 어두운 데 번진 회색 + 종이 결
     D = 1 - T
@@ -250,4 +253,33 @@ def post(im):
     out_rgb = out_rgb * (1 - sp_a[..., None]) + INK[None, None, :] * sp_a[..., None]
     out_a = np.maximum(out_a, sp_a)
     out = np.dstack([np.clip(out_rgb, 0, 1), np.clip(out_a, 0, 1)])
+    return Image.fromarray((out * 255 + 0.5).astype(np.uint8), 'RGBA')
+
+
+def BOARD():
+    return os.environ.get('C11_CUT') == 'board'
+
+
+def _board(rgb_in, T, A, solid, line, ink_f, white, blood, rng):
+    """판 컷: 해칭을 굵은 값 덩어리 셋으로 (종이 · 굵은 한 방향 해칭 · 굵은 교차 해칭) + 굵은 펜 윤곽.
+    먹 튐 · 흘림 · 땅 · 흑연 번짐은 뺌 (28px 에서 잿빛 뭉개짐이 되던 것들)."""
+    H, W = T.shape
+    # 값을 크게 뭉쳐 셋으로 (잔 잡음 · 결은 지움)
+    Tb = blur(T, 7)
+    Tq = np.where(Tb > 0.5, 1.0, np.where(Tb > 0.2, 0.5, 0.1))
+    Tq = blur(Tq, 1.5)
+    Tq = np.where(ink_f, 0.0, Tq)
+    hk = hatch(Tq, solid, rng, S=150, sp=30.0)
+    D = 1 - Tq
+    # 가장 어두운 덩어리: 짙은 흑연 바탕 (판보다 밝게 남아 실루엣이 안 묻힘)
+    deep = smoothstep(0.75, 0.9, D)[..., None]
+    base = PAPER[None, None, :] * (1 - deep) + np.array([0.42, 0.41, 0.395])[None, None, :] * deep
+    k = np.maximum(hk * 0.92, ink_f.astype(np.float32))
+    inkc = np.where(blood[..., None], (BLOOD * 0.55 + INK * 0.45)[None, None, :], INK[None, None, :])
+    rgb = base * (1 - k[..., None]) + inkc * k[..., None]
+    bl = blur(blood.astype(np.float32), 3)[..., None]
+    rgb = rgb * (1 - bl * 0.3) + BLOOD[None, None, :] * bl * 0.3
+    rgb = np.where(white[..., None], np.array([0.98, 0.97, 0.94])[None, None, :], rgb)
+    rgb = rgb * (1 - line[..., None]) + INK[None, None, :] * line[..., None]
+    out = np.dstack([np.clip(rgb, 0, 1), np.clip(A, 0, 1)])
     return Image.fromarray((out * 255 + 0.5).astype(np.uint8), 'RGBA')

@@ -529,9 +529,400 @@ def arm_su_unicorn():
         gris(p, 0.010)
 
 
+# ===================================================================== 4차 (12-05): 그림체에 딱 맞는 무기 넷
+# 카드 컷 = 창 (둥근 장미창 · 뾰족 아치 창) 안에 든 그림, 판 컷 (C11_CUT=board) = 대상만, 조각 적고 크게.
+import os
+ICE = '#5f9fd6'
+ICE_L = '#b6d8ee'
+FROST = '#e4eef2'
+NIGHTB = '#16245e'
+AMBER = '#c8641c'
+
+
+def _board():
+    return os.environ.get('C11_CUT') == 'board'
+
+
+def _rot(p, a, c=(0.0, 0.0)):
+    ca, sa = math.cos(a), math.sin(a)
+    x, z = p[0] - c[0], p[1] - c[1]
+    return (c[0] + x * ca - z * sa, c[1] + x * sa + z * ca)
+
+
+def arcpiece(c, r0, r1, a0, a1, n=8):
+    """고리 조각 (도)."""
+    o = [(c[0] + math.cos(math.radians(a0 + (a1 - a0) * i / n)) * r1,
+          c[1] + math.sin(math.radians(a0 + (a1 - a0) * i / n)) * r1) for i in range(n + 1)]
+    o += [(c[0] + math.cos(math.radians(a0 + (a1 - a0) * i / n)) * r0,
+           c[1] + math.sin(math.radians(a0 + (a1 - a0) * i / n)) * r0) for i in range(n, -1, -1)]
+    return o
+
+
+def ring_lead(r, c=(0.0, 0.0)):
+    """둥근 납 한 줄 (바탕을 동심원으로 가름)."""
+    pane(ribbon([(c[0] + math.cos(math.radians(t)) * r, c[1] + math.sin(math.radians(t)) * r)
+                 for t in range(0, 361, 8)], 0.004, 2), LEADKEY)
+
+
+def _chord(c, R, p, d):
+    """직선 p + t d 가 원 (c, R) 과 만나는 두 점 (없으면 None)."""
+    fx, fz = p[0] - c[0], p[1] - c[1]
+    a = d[0] * d[0] + d[1] * d[1]
+    b = 2 * (fx * d[0] + fz * d[1])
+    cc = fx * fx + fz * fz - R * R
+    disc = b * b - 4 * a * cc
+    if disc <= 0:
+        return None
+    sq = math.sqrt(disc)
+    t0, t1 = (-b - sq) / (2 * a), (-b + sq) / (2 * a)
+    return [(p[0] + d[0] * t0, p[1] + d[1] * t0), (p[0] + d[0] * t1, p[1] + d[1] * t1)]
+
+
+def diaper(c, R, step, angs=(45, -45)):
+    """둥근 바탕을 가르는 격자 납 (마름모 무늬)."""
+    for ang in angs:
+        d = (math.cos(math.radians(ang)), math.sin(math.radians(ang)))
+        nrm = (-d[1], d[0])
+        k = int(R / step) + 1
+        for i in range(-k, k + 1):
+            off = (i + 0.5) * step
+            ch = _chord(c, R, (c[0] + nrm[0] * off, c[1] + nrm[1] * off), d)
+            if ch:
+                cut(ch, 2)
+
+
+def roundel(R, band=0.13, bg=None, border=None, nb=20, step=0.24, c=(0.0, 0.0), foils=0, foil_col=None):
+    """둥근 창: 테 조각 nb 개 (번갈아) + 바탕 (격자 납) [+ 안쪽 작은 원 고리 (장미창)]."""
+    bg = bg or NIGHTB
+    border = border or (RUBY, GOLD)
+    foil_col = foil_col or RUBY
+    for i in range(nb):
+        pane(arcpiece(c, R - band, R, 90 + 360 * i / nb, 90 + 360 * (i + 1) / nb, 6), J(border[i % len(border)]))
+    pane(circle(c, R - band, 96), J(bg))
+    if step:
+        diaper(c, R - band, step)
+    if foils:
+        rf = band * 0.42
+        for i in range(foils):
+            a = 2 * math.pi * (i + 0.5) / foils
+            pane(circle((c[0] + math.cos(a) * (R - band - rf * 1.15), c[1] + math.sin(a) * (R - band - rf * 1.15)),
+                        rf, 16), J(foil_col if i % 2 == 0 else GOLD))
+
+
+def _clip_poly_line(P, p0, d):
+    """직선 p0 + t d 가 다각형 P 안에 드는 구간들."""
+    ts = []
+    n = len(P)
+    for i in range(n):
+        a, b = P[i], P[(i + 1) % n]
+        ex, ez = b[0] - a[0], b[1] - a[1]
+        den = d[0] * ez - d[1] * ex
+        if abs(den) < 1e-12:
+            continue
+        t = ((a[0] - p0[0]) * ez - (a[1] - p0[1]) * ex) / den
+        u = ((a[0] - p0[0]) * d[1] - (a[1] - p0[1]) * d[0]) / den
+        if 0 <= u < 1:
+            ts.append(t)
+    ts.sort()
+    out = []
+    for i in range(0, len(ts) - 1, 2):
+        t0, t1 = ts[i], ts[i + 1]
+        out.append([(p0[0] + d[0] * t0, p0[1] + d[1] * t0), (p0[0] + d[0] * t1, p0[1] + d[1] * t1)])
+    return out
+
+
+def lancet(w, z0, zs, band=0.12, bg=None, border=None, step=0.24, nbs=26):
+    """뾰족 아치 창 (같은 변 아치). 테는 한 유리를 납으로 토막냄, 바탕은 마름모 격자 납."""
+    bg = bg or NIGHTB
+    border = border or RUBY
+
+    def outline(w, z0, zs, n=18):
+        pts = [(-w, z0), (-w, zs)]
+        for i in range(1, n):
+            a = math.radians(180 - 60 * i / n)
+            pts.append((w + math.cos(a) * 2 * w, zs + math.sin(a) * 2 * w))
+        pts.append((0.0, zs + math.sqrt(3) * w))
+        for i in range(1, n):
+            a = math.radians(60 - 60 * i / n)
+            pts.append((-w + math.cos(a) * 2 * w, zs + math.sin(a) * 2 * w))
+        pts.append((w, zs)); pts.append((w, z0))
+        return pts
+    pane(outline(w, z0, zs), J(border))
+    P = outline(w - band, z0 + band, zs)
+    dense = []
+    for a, b in zip(P, P[1:] + P[:1]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1]); k = max(1, int(L / 0.03))
+        dense += [(a[0] + (b[0] - a[0]) * t / k, a[1] + (b[1] - a[1]) * t / k) for t in range(k)]
+    tot = len(dense)
+    cx = 0.0; cz = (z0 + zs) / 2 + 0.3
+    for i in range(nbs):
+        p = dense[int(i * tot / nbs)]
+        dx, dz = p[0] - cx, p[1] - cz
+        ln = math.hypot(dx, dz) or 1
+        cut([p, (p[0] + dx / ln * band * 1.0, p[1] + dz / ln * band * 1.0)], 2)
+    pane(P, J(bg))
+    if step:
+        for ang in (45, -45):
+            d = (math.cos(math.radians(ang)), math.sin(math.radians(ang)))
+            nrm = (-d[1], d[0])
+            for i in range(-16, 17):
+                off = (i + 0.5) * step
+                p0 = (cx + nrm[0] * off, cz + nrm[1] * off)
+                for sgm in _clip_poly_line(P, p0, d):
+                    cut(sgm, 2)
+
+
+def star4g(c, r, col, rot=0.0, k=0.34):
+    pts = []
+    for i in range(8):
+        a = rot + math.pi / 4 * i
+        rr = r if i % 2 == 0 else r * k
+        pts.append((c[0] + math.cos(a) * rr, c[1] + math.sin(a) * rr))
+    pane(pts, col)
+
+
+# --------------------------------------------------------------------- 프리즘 (빛 갈래)
+def arm_r_prism():
+    _reset()
+    B = _board()
+    if not B:
+        roundel(1.0, band=0.12, border=(RUBY, GOLD), nb=22, step=0.25)
+        sc, off = 0.86, (0.0, -0.02)
+    else:
+        sc, off = 1.0, (0.0, 0.0)
+    T = lambda p: (p[0] * sc + off[0], p[1] * sc + off[1])
+    # 들어오는 흰 빛 (왼쪽 아래 -> 왼쪽 면)
+    hit = (-0.20, 0.04)
+    src = (-1.0, -0.30) if not B else (-0.92, -0.42)
+    pane([T(p) for p in ribbon([src, hit], [0.055, 0.05] if not B else [0.09, 0.08], 2)], J(WHITE))
+    # 갈래 빛 (오른쪽 면에서 부채꼴로)
+    O = (0.20, 0.04)
+    cols = [RUBY, GOLD, PALEG, EMER, COBALT, VIOLET] if not B else [RUBY, GOLD, EMER, COBALT]
+    a_top, a_bot = (18, -40) if not B else (30, -46)
+    n = len(cols)
+    for i, c in enumerate(cols):
+        a0 = math.radians(a_top + (a_bot - a_top) * i / n)
+        a1 = math.radians(a_top + (a_bot - a_top) * (i + 1) / n)
+
+        def endp(a):
+            if not B:
+                return _chord((0, 0), 0.87 / sc, O, (math.cos(a), math.sin(a)))[1]
+            return (O[0] + math.cos(a) * 0.86, O[1] + math.sin(a) * 0.86)
+        e0, e1 = endp(a0), endp(a1)
+        s0 = (O[0] - 0.02 * i, O[1] + 0.11 - 0.22 * i / n)
+        s1 = (O[0] - 0.02 * (i + 1), O[1] + 0.11 - 0.22 * (i + 1) / n)
+        pane([T(s0), T(e0), T(e1), T(s1)], J(c, dv=0.08))
+    # 프리즘 (세모, 위가 꼭짓점): 왼쪽 밝은 면 · 오른쪽 그늘 면 [· 아래 띠]
+    A, Bl, Br = (0.0, 0.54), (-0.52, -0.38), (0.52, -0.38)
+    M = (0.05, -0.38)
+    pane([T(A), T(Bl), T(M)], J(FROST))
+    pane([T(A), T(M), T(Br)], J(ICE_L, dv=-0.12))
+    if not B:
+        gris([T((-0.30, -0.16)), T((-0.12, 0.20)), T((-0.03, 0.40))], 0.010)
+        gris([T((0.12, 0.22)), T((0.28, -0.10))], 0.008)
+    else:
+        gris([(-0.32, -0.20), (-0.12, 0.22)], 0.018)
+
+
+# --------------------------------------------------------------------- 천사 (고딕 창 천사, 빛의 활)
+def _wing(s, B):
+    """s = +1 오른쪽 / -1 왼쪽. 위로 곧게 선 날개: 겉깃 (금) + 첫째깃 (초록, 깃 끝 톱니)."""
+    X = lambda p: (p[0] * s, p[1])
+    edge = [(0.44, 1.10), (0.50, 0.98), (0.56, 0.86), (0.60, 0.70), (0.64, 0.56), (0.66, 0.38), (0.66, 0.20),
+            (0.62, 0.02), (0.56, -0.16), (0.48, -0.36), (0.38, -0.50)]
+    pts = [(0.14, 0.16, 1), (0.15, 0.55), (0.20, 0.92), (0.33, 1.20, 1)]
+    for i, e in enumerate(edge):
+        if i % 2 == 0:
+            pts.append(e + (1,))
+        else:
+            pts.append((e[0] - 0.05, e[1] + 0.02, 1))
+    pts += [(0.26, -0.18), (0.18, 0.0, 1)]
+    pane([X(p) for p in shape(pts, 4)], J(EMER, dv=-0.02 if s > 0 else -0.12))
+    if not B:
+        for a, b in (((0.24, 0.10), (0.64, 0.12)), ((0.22, -0.10), (0.58, -0.22)), ((0.30, 0.40), (0.66, 0.46)),
+                     ((0.36, 0.72), (0.60, 0.78))):
+            cut([X(a), X(b)])
+        for k in range(5):
+            z = -0.22 + 0.24 * k
+            gris([X((0.40, z + 0.02)), X((0.58, z + 0.10))], 0.008, 2)
+    cov = [(0.14, 0.16, 1), (0.15, 0.55), (0.20, 0.92), (0.33, 1.20, 1), (0.40, 0.98), (0.44, 0.72),
+           (0.42, 0.42), (0.34, 0.18), (0.22, 0.04, 1)]
+    pane([X(p) for p in shape(cov, 5)], J(GOLD, dv=0.02 if s > 0 else -0.08))
+    if not B:
+        cut([X((0.17, 0.62)), X((0.43, 0.66))])
+        for k in range(4):
+            z = 0.12 + 0.18 * k
+            gris([X((0.20, z + 0.10)), X((0.30, z)), X((0.38, z + 0.08))], 0.009)
+
+
+def arm_sl_angel():
+    _reset()
+    B = _board()
+    if not B:
+        lancet(0.92, -1.24, 0.06, band=0.12, border=RUBY, step=0.27)
+        star4g((0.0, 1.30), 0.11, J(PALEG))
+    for s in (-1, 1):
+        _wing(s, B)
+    # 후광
+    hc = (0.0, 0.50)
+    if not B:
+        pane(circle(hc, 0.27, 40), J(RUBY, dv=0.05))
+        pane(circle(hc, 0.215, 36), J(GOLD, dv=0.06))
+    else:
+        pane(circle(hc, 0.28, 40), J(GOLD, dv=0.06))
+    # 빛의 활 (오른쪽)
+    bow = [(0.50, 0.46), (0.70, 0.26), (0.78, -0.04), (0.70, -0.34), (0.50, -0.56)]
+    pane(ribbon(bow, [0.022, 0.05, 0.06, 0.05, 0.022] if not B else [0.035, 0.07, 0.08, 0.07, 0.035], 6,
+                cap=True), J(PALEG, dv=0.1))
+    if not B:
+        gris([(0.50, 0.46), (0.47, -0.04), (0.50, -0.56)], 0.006, 4, taper=False)
+    # 속옷 (코발트, 발끝까지 퍼짐)
+    robe = [(-0.10, 0.30, 1), (-0.24, 0.22), (-0.27, -0.10), (-0.33, -0.55), (-0.42, -0.94, 1), (-0.20, -0.99),
+            (0.0, -1.0), (0.20, -0.99), (0.42, -0.94, 1), (0.33, -0.55), (0.27, -0.10), (0.24, 0.22), (0.10, 0.30, 1)]
+    pane(shape(robe, 5), J(COBALT, dv=0.14))
+    if not B:
+        for x0, x1 in ((-0.04, -0.10), (0.12, 0.18), (0.26, 0.34)):
+            gris([(x0, -0.44), (x1, -0.92)], 0.010)
+    for x in (-0.12, 0.12):
+        pane(shape([(x - 0.07, -0.96, 1), (x + 0.07, -0.96, 1), (x + 0.05, -1.06), (x - 0.05, -1.06)], 3),
+             J(WHITE))
+    # 겉옷 (루비): 어깨에서 비스듬히 감아 내림
+    mantle = [(-0.12, 0.28, 1), (-0.27, 0.20), (-0.32, -0.12), (-0.37, -0.50), (-0.40, -0.80, 1), (-0.10, -0.64),
+              (0.12, -0.42), (0.28, -0.20, 1), (0.25, 0.10), (0.20, 0.22), (0.06, 0.24, 1)]
+    pane(shape(mantle, 5), J(RUBY, dv=0.08))
+    if not B:
+        cut([(-0.28, 0.06), (-0.10, -0.10), (0.10, -0.12)])
+        cut([(-0.34, -0.36), (-0.18, -0.46)])
+        for p in ([(-0.20, 0.10), (-0.24, -0.30)], [(-0.06, -0.02), (-0.20, -0.50)], [(0.10, -0.02), (0.02, -0.30)]):
+            gris(p, 0.010)
+    pane(ribbon([(-0.40, -0.80), (-0.10, -0.64), (0.12, -0.42), (0.28, -0.20)], 0.035 if not B else 0.05, 4),
+         J(GOLD))
+    # 오른팔 (소매) + 손 + 빛 화살
+    pane(ribbon([(0.20, 0.16), (0.34, 0.02), (0.48, -0.06)], [0.075, 0.065, 0.055], 5, cap=True), J(RUBY, dv=-0.14))
+    pane(ribbon([(0.40, -0.13), (0.90, 0.09)], 0.018 if not B else 0.03, 2), J(WHITE, dv=0.02))
+    pane([(0.84, 0.15), (1.0, 0.13), (0.89, 0.01)], J(GOLD, dv=0.1))
+    pane(circle((0.53, -0.06), 0.055, 14), J(WHITE))
+    # 목 · 머리 (머리칼 금 + 얼굴 흰)
+    pane(shape([(-0.05, 0.36, 1), (0.05, 0.36, 1), (0.06, 0.26, 1), (-0.06, 0.26, 1)], 2), J(WHITE, dv=-0.06))
+    pane(shape([(0.0, 0.67), (0.13, 0.62), (0.16, 0.46), (0.12, 0.33), (0.0, 0.30), (-0.12, 0.33), (-0.16, 0.46),
+                (-0.13, 0.62)], 6), J(PALEG, dv=-0.06))
+    pane(shape([(0.0, 0.60), (0.095, 0.55), (0.105, 0.44), (0.07, 0.36), (0.0, 0.335), (-0.07, 0.36),
+                (-0.105, 0.44), (-0.095, 0.55)], 6), J(WHITE))
+    for s in (-1, 1):
+        gris([(s * 0.065, 0.505), (s * 0.04, 0.515), (s * 0.015, 0.505)], 0.010 if not B else 0.016)
+        gdot((s * 0.04, 0.488), 0.012 if not B else 0.016)
+        gris([(s * 0.075, 0.535), (s * 0.04, 0.55), (s * 0.012, 0.54)], 0.006)
+    gris([(0.0, 0.52), (-0.008, 0.45), (0.012, 0.425)], 0.006)
+    gris([(-0.025, 0.385), (0.0, 0.378), (0.025, 0.385)], 0.007)
+    if not B:
+        for s in (-1, 1):
+            gris([(s * 0.03, 0.64), (s * 0.11, 0.58), (s * 0.13, 0.42)], 0.008)
+
+
+# --------------------------------------------------------------------- 궤도 행성 (장미창 속 고리 행성)
+def arm_sp_saturn():
+    _reset()
+    B = _board()
+    phi = math.radians(-22)
+    if not B:
+        roundel(1.42, band=0.12, border=(COBALT, GOLD), nb=24, step=0.0, foils=16, foil_col=RUBY)
+        for k in range(12):
+            a = math.radians(15 + 30 * k)
+            cut([(math.cos(a) * 1.05, math.sin(a) * 1.05), (math.cos(a) * 1.20, math.sin(a) * 1.20)], 2)
+        ring_lead(1.05)
+        for (x, z, r) in ((-0.62, 0.66, 0.10), (0.66, -0.70, 0.09), (0.18, 0.88, 0.07), (-0.84, -0.40, 0.07),
+                          (0.86, 0.50, 0.07), (-0.30, -0.90, 0.06)):
+            star4g((x, z), r, J(WHITE if r > 0.075 else PALEG))
+    Rp = 0.50
+    a_in, a_mid, a_out = 0.66, 0.84, 1.02
+    sq = 0.30
+
+    def ring_part(r0, r1, t0, t1, n=8):
+        o = []
+        for i in range(n + 1):
+            t = t0 + (t1 - t0) * i / n
+            o.append(_rot((math.cos(t) * r1, math.sin(t) * r1 * sq), phi))
+        for i in range(n, -1, -1):
+            t = t0 + (t1 - t0) * i / n
+            o.append(_rot((math.cos(t) * r0, math.sin(t) * r0 * sq), phi))
+        return o
+
+    segs = 2 if B else 4
+
+    def ring(t0, t1):
+        for (r0, r1), col in zip(((a_in, a_mid), (a_mid + 0.012, a_out)), (ICE_L, ICE)):
+            for k in range(segs):
+                u0 = t0 + (t1 - t0) * k / segs
+                u1 = t0 + (t1 - t0) * (k + 1) / segs
+                pane(ring_part(r0, r1, u0, u1), J(col, dv=(0.06 if k % 2 else -0.04)))
+    ring(0, math.pi)
+    bands = [-Rp, -0.30, -0.10, 0.10, 0.30, Rp] if not B else [-Rp, -0.17, 0.17, Rp]
+    cols = [GOLD, AMBER, PALEG, GOLD, AMBER] if not B else [GOLD, PALEG, AMBER]
+    for (v0, v1), col in zip(zip(bands, bands[1:]), cols):
+        pts = []
+        n = 10
+        for i in range(n + 1):
+            v = v0 + (v1 - v0) * i / n
+            pts.append(_rot((math.sqrt(max(Rp * Rp - v * v, 0)), v), phi))
+        for i in range(n, -1, -1):
+            v = v0 + (v1 - v0) * i / n
+            pts.append(_rot((-math.sqrt(max(Rp * Rp - v * v, 0)), v), phi))
+        pane(_dedupe(pts), J(col, dv=0.02))
+    if not B:
+        gris([_rot((-0.30, 0.34), phi), _rot((-0.12, 0.43), phi)], 0.012)
+        for v in (-0.20, 0.0, 0.20):
+            w = math.sqrt(Rp * Rp - v * v) * 0.8
+            gris([_rot((-w, v), phi), _rot((0.0, v + 0.025), phi), _rot((w, v), phi)], 0.007)
+    ring(math.pi, 2 * math.pi)
+
+
+# --------------------------------------------------------------------- 얼음탑 (눈송이 장미창)
+def arm_frost():
+    _reset()
+    B = _board()
+    if not B:
+        R = 1.24
+        for i in range(24):
+            pane(arcpiece((0, 0), R - 0.13, R, 90 + 15 * i, 105 + 15 * i, 4), J(ICE if i % 2 else COBALT))
+        pane(circle((0, 0), R - 0.13, 96), J(NIGHTB))
+        ring_lead(0.68)
+        for k in range(6):
+            a = math.radians(120 + 60 * k)
+            cut([(math.cos(a) * 0.30, math.sin(a) * 0.30), (math.cos(a) * 1.11, math.sin(a) * 1.11)], 2)
+    Lm = 1.11 if not B else 1.0
+    wsh = 0.075 if not B else 0.11
+    for k in range(6):
+        a = math.radians(90 + 60 * k)
+        P = lambda u, v, a=a: _rot((u, v), a)
+        brs = ((0.50, 0.30, 0.085), (0.26, 0.17, 0.06)) if not B else ((0.48, 0.32, 0.12),)
+        for (u0, ln, wb) in brs:
+            for sgn in (1, -1):
+                e = (u0 + ln * 0.80, sgn * ln * 0.95)
+                pane([P(u0 - wb * 0.4, 0), P(e[0] - wb * 0.3, e[1] + sgn * wb * 0.5),
+                      P(e[0] + wb * 0.45, e[1] - sgn * wb * 0.05), P(u0 + wb * 0.9, 0)],
+                     J(ICE_L if u0 > 0.4 else ICE, dv=0.04 * sgn))
+        pane([P(0.18, 0), P(0.24, wsh), P(0.56, wsh * 0.92), P(0.56, -wsh * 0.92), P(0.24, -wsh)], J(FROST))
+        pane([P(0.56, wsh * 0.92), P(Lm - 0.20, wsh * 0.75), P(Lm - 0.20, -wsh * 0.75), P(0.56, -wsh * 0.92)],
+             J(ICE, dv=0.1))
+        pane([P(Lm - 0.20, wsh * 1.5), P(Lm, 0), P(Lm - 0.20, -wsh * 1.5), P(Lm - 0.26, 0)], J(ICE_L, dv=0.06))
+        if not B:
+            gris([P(0.26, 0), P(0.52, 0)], 0.008, 2)
+            gris([P(0.60, 0), P(0.86, 0)], 0.007, 2)
+    hexa = [_rot((0.24, 0), math.radians(90 + 60 * k + 30)) for k in range(6)]
+    pane(hexa, J(FROST, dv=0.06))
+    if not B:
+        star4g((0, 0), 0.13, J(WHITE, dv=0.1), rot=math.pi / 2)
+    else:
+        pane(circle((0, 0), 0.10, 12), J(WHITE, dv=0.1))
+
+
 WEAPONS = {
     'arm_pistol': (arm_pistol, (0, 0), NAVY, 22),
     'arm_su_wolf': (arm_su_wolf, (0, 0), NAVY),
     'arm_dragon': (arm_dragon, (0, 0), NAVY),
     'arm_su_unicorn': (arm_su_unicorn, (0, 0), NAVY),
+    'arm_r_prism': (arm_r_prism, (0, 0), NAVY),
+    'arm_sl_angel': (arm_sl_angel, (0, 0), NAVY),
+    'arm_sp_saturn': (arm_sp_saturn, (0, 0), NAVY),
+    'arm_frost': (arm_frost, (0, 0), NAVY),
 }

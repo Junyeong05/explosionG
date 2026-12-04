@@ -13,6 +13,7 @@ post.py 는 자른 뒤 긴 변을 256 으로 LANCZOS 줄이는데, 자른 긴 �
 
 팔레트는 Blender 쪽 (samples_pixel) 도 읽는다 -> 이 파일 맨 위는 numpy 만 (PIL 은 post 안에서).
 """
+import os
 import sys
 import numpy as np
 
@@ -48,9 +49,45 @@ DRAGON = {
     'bone': ['#1c1016', '#54382e', '#8e6c4e', '#c6a676', '#efe0b0'],
     'fire': ['#3a1006', '#ff8a2a', '#ffe066'],
 }
-PALS = {'arm_pistol': GUN, 'arm_su_wolf': WOLF, 'arm_dragon': DRAGON}
-ART = {'arm_pistol': 40, 'arm_su_wolf': 40, 'arm_dragon': 40, 'arm_sw_bats': 40}       # 긴 변 픽셀 (x 240/ART 배로 키움)
-ACCENTS = {'gold', 'glass', 'eye', 'fire'}                           # 작아도 살리는 색 (눈빛)
+# c11 4차 --------------------------------------------------------------
+# 비행 접시: 푸른 쇠 접시 · 하늘빛 유리 돔 · 노랑/빨강 등 · 초록 끌개 빛 · 붉은 작은 적
+UFO = {
+    'hull': ['#0d0c1a', '#22223a', '#3c4462', '#62708f', '#97a8bc', '#d7e0d8'],
+    'dome': ['#081626', '#163a5a', '#2a6e96', '#56b2d6', '#a8e8f6'],
+    'beam': ['#0a2418', '#1e6a3e', '#3cb866', '#8cf09a'],
+    'imp': ['#1e0a14', '#7a2030', '#c84040', '#f07a52'],
+    'lamp': ['#2a1206', '#ffd23a'],
+    'lamp2': ['#2a0610', '#ff4a5a'],
+}
+# 게 외계인: 형광 연두 몸 (두 단) · 붉은 눈 · 쇠 레이저 구멍 · 분홍 레이저
+ALIEN = {
+    'body': ['#08160c', '#18402a', '#2c7a3c', '#58c048', '#a8ec6a'],
+    'metal': ['#0d0c1a', '#3c4462', '#97a8bc'],
+    'eye': ['#2a0610', '#ff3a4a'],
+    'laser': ['#2a0620', '#ff5ad0', '#ffd0f4'],
+}
+# 슬라임: 초록 젤 사다리 · 안에 갇힌 적 그림자 (탁한 올리브) · 흰빛 반짝
+JELLY = {
+    'jel': ['#06140c', '#0f3a22', '#1a6234', '#2e9440', '#5cc84c', '#a6ec7c'],
+    'inner': ['#0a1008', '#1a2c14', '#2a4220'],
+    'shine': ['#0e2a18', '#eaffdc'],
+    'eye': ['#2a0610', '#ff4a3a'],
+}
+# 쌍권총: 은빛 쇠 · 검은 쇠 · 붉은 나무 손잡이 · 놋쇠 · 총구 불꽃
+DUAL = {
+    'steel': ['#0d0c1a', '#2a3048', '#4c5878', '#8494b0', '#c4d0dc', '#eef2ea'],
+    'black': ['#0a0a14', '#1c2034', '#30385a', '#4c5a86', '#7486b4'],
+    'grip': ['#1c0c14', '#45192a', '#712f2c', '#a0503a', '#cd7f4e'],
+    'brass': ['#26120e', '#6a3620', '#a8682c', '#dba646', '#f6e092'],
+    'fire': ['#3a1006', '#ff7a1a', '#ffc23a', '#fff6b0'],
+}
+PALS = {'arm_pistol': GUN, 'arm_su_wolf': WOLF, 'arm_dragon': DRAGON,
+        'arm_ufo': UFO, 'arm_sl_alien': ALIEN, 'arm_f_jelly': JELLY, 'arm_dual': DUAL}
+ART = {'arm_pistol': 40, 'arm_su_wolf': 40, 'arm_dragon': 40, 'arm_sw_bats': 40,       # 긴 변 픽셀 (x 240/ART 배로 키움)
+       'arm_ufo': 42, 'arm_sl_alien': 35, 'arm_f_jelly': 40, 'arm_dual': 42}
+# 판 컷 (C11_CUT=board): 28px 받침에서 그림 한 칸 ≈ 화면 한 칸. 외계인은 칸 하나 = 2px (11칸 x2 + 테 2)
+ART_BOARD = {'arm_ufo': 28, 'arm_sl_alien': 24, 'arm_f_jelly': 26, 'arm_dual': 28}
+ACCENTS = {'gold', 'glass', 'eye', 'fire', 'lamp', 'lamp2', 'shine', 'laser'}   # 작아도 살리는 색 (눈빛)
 N4 = ((-1, 0), (1, 0), (0, -1), (0, 1))
 N8 = N4 + ((-1, -1), (-1, 1), (1, -1), (1, 1))
 
@@ -112,6 +149,8 @@ def post(im):
     wid = _wid()
     pal = PALS.get(wid, SWARM)
     art = ART.get(wid, 30)
+    if os.environ.get('C11_CUT') == 'board':
+        art = ART_BOARD.get(wid, art)
     scale = 240 // art
     cols, ramp, step, isout, acc, up, outc = _build(pal)
     a = np.asarray(im, dtype=np.float32) / 255

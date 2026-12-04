@@ -3,7 +3,7 @@
 Blender 는 색을 칠하지 않고 세 통로에 정보를 실어 보낸다 (style_pen 과 같은 방식):
 - R = Freestyle 붓 먹선 (빨강으로 그림 -> 후처리가 선 덮임으로 읽음)
 - G = 밝기 (해 x 그림자), 반짝 = 1.0
-- B = 판 번호 PAL (idx / 15): 어느 인쇄 잉크 · 어떤 칠 방식인지
+- B = 판 번호 PAL (idx / NPAL): 어느 인쇄 잉크 · 어떤 칠 방식인지 (4차에 15 -> 20 으로 늘림)
 후처리(style_popart_post)가 판마다 납작한 원색 · 벤데이 점 · 먹 그늘 · 흰 반짝 줄로 바꾼다.
 
 알아보는 점
@@ -26,7 +26,9 @@ PAL = {
     'fx_y': 9, 'fx_r': 10, 'fx_w': 11, 'fx_k': 12,   # 효과 도형: 음영 없는 납작한 색
     'glow': 13,      # 빛 (노랑, 가운데 크림)
     'rdots': 14,     # 빨강 위 먹 점 (어두운 빨강 쇠)
+    'fx_bd': 16, 'fx_rd': 17,   # 4차: 효과 도형 = 종이 위 큰 청 / 빨강 벤데이 점 (연기 구름 · 점 원판)
 }
+NPAL = 20.0
 SOFT = set()
 L_POP = Vector((-0.5, 0.85, 0.95)).normalized()
 
@@ -54,7 +56,7 @@ def _emit(m, N, L, out, gsock, idx, gconst=None):
         L.new(gsock, cc.inputs[1])
     else:
         cc.inputs[1].default_value = gconst
-    cc.inputs[2].default_value = idx / 15.0
+    cc.inputs[2].default_value = idx / NPAL
     em = N.new('ShaderNodeEmission'); em.inputs[1].default_value = 1.0
     L.new(cc.outputs[0], em.inputs[0])
     L.new(em.outputs[0], out.inputs[0])

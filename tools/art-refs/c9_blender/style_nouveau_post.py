@@ -7,6 +7,7 @@
 3. 금 칸: 황토 -> 밝은 금 띠가 흐르는 금속 + 작은 반짝
 4. 손 선 (LINE) 은 그대로 갈색 선
 """
+import os
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -62,7 +63,7 @@ def post(im):
     W0, H0 = im.size
     L = max(W0, H0)
     R = int(L * K_OUT * 1.9) + 2
-    P = R + 4
+    P = R + 4 + (int(L * 0.07) if os.environ.get('C11_CUT') == 'board' else 0)
     src = np.zeros((H0 + 2 * P, W0 + 2 * P, 4), np.uint8)
     src[P:P + H0, P:P + W0] = np.asarray(im.convert('RGBA'))
     H, W = src.shape[:2]
@@ -146,4 +147,20 @@ def post(im):
     out[..., :3] = np.where(alpha[..., None], out[..., :3], INK)
     a_soft = np.clip(_blur(alpha.astype(np.float32), 0.7) * 1.2, 0, 1)
     out[..., 3] = np.where(alpha, 1.0, a_soft) * 255
+    if os.environ.get('C11_CUT') == 'board':
+        out = _paper_haze(out, alpha, L)
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
+
+
+def _paper_haze(out, alpha, L):
+    """판 컷: 후광 대신 석판 종이빛이 그림 둘레로 옅게 번짐 (테가 아니라 바림)."""
+    a = alpha.astype(np.float32)
+    h1 = _blur(a, L * 0.010)
+    h2 = _blur(a, L * 0.030)
+    ha = np.clip(h1 * 0.30 + h2 * 0.22, 0, 0.42)
+    hc = np.array([232, 214, 178], np.float32)
+    fa = out[..., 3:4] / 255
+    hA = ha[..., None]
+    ta = fa + hA * (1 - fa)
+    rgb = (out[..., :3] * fa + hc * hA * (1 - fa)) / np.maximum(ta, 1e-4)
+    return np.concatenate([rgb, ta * 255], -1)

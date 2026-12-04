@@ -13,7 +13,7 @@ after_finish 에서 화면 좌표로 바꿔 PNG 메타데이터 'Note' 로 후�
 - 일점쇄선 중심선 · 화살표 치수 · 번호 동그라미 지시선 · 단면 빗금
 - 빨간 연필 고침 한 군데
 """
-import bpy, math, json
+import bpy, math, json, os
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 import bmesh
@@ -112,6 +112,21 @@ def red_angle(c, a, b, text):
 def title(text, no):
     CFG['title'] = text
     CFG['no'] = no
+
+
+def parts(rows):
+    """부품표 (표제란 위): [(번호, 이름), ...]. c11 4차."""
+    CFG['parts'] = [list(r) for r in rows]
+
+
+def field(pts):
+    """자기력선 · 궤적: 점들을 잇는 점선 곡선 + 가운데 화살촉."""
+    return _ann('fl', pts)
+
+
+def label(p, text):
+    """글자 하나 (극 N · S 등) 를 점 p 에."""
+    return _ann('tx', [p], text=text)
 
 
 finish_kw = {'no_outline': True}
@@ -222,6 +237,12 @@ def after_finish(cam):
             st.dash1, st.gap1 = dash
         return ls
 
+    if os.environ.get('C11_CUT') == 'board':
+        # 판 컷: 28px 에서 남도록 선을 굵게, 숨은 선 (점선) 은 뺌
+        lineset('detail', 4.0, 'VISIBLE', ('material_boundary', 'border'), alpha=0.75)
+        lineset('sil', 7.0, 'VISIBLE', ('silhouette', 'contour'))
+        lineset('outer', 16.0, 'VISIBLE', ('external_contour',))
+        return
     lineset('hidden', 2.0, 'HIDDEN', ('silhouette', 'border', 'external_contour'), alpha=0.5, dash=(11, 8))
     lineset('detail', 2.4, 'VISIBLE', ('crease', 'material_boundary', 'border'))
     lineset('sil', 3.6, 'VISIBLE', ('silhouette', 'contour'))

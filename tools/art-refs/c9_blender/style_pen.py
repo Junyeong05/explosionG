@@ -12,7 +12,7 @@ Blender 는 '값'만 그린다. 색을 칠하지 않고 세 통로에 정보를 
 - 가늘고 떨리는 윤곽선 (굵은 스티커 테 없음)
 - 앙상하고 섬뜩한 형태: 드러난 뼈 · 너무 많은 이빨 · 눈 · 녹슨 톱날 · 넝마
 """
-import bpy, math, colorsys
+import bpy, math, colorsys, os
 from mathutils import Vector
 import rig
 from rig import _nodes, _m, hex3, _MATS
@@ -21,6 +21,7 @@ from rig import _nodes, _m, hex3, _MATS
 SOFT = set()
 
 VIS = True
+BOARD = os.environ.get('C11_CUT') == 'board'   # c11 판 컷
 # 해: 카메라 기준 왼쪽 위에서 비스듬히 (앞에서 덜 비춰 그늘 · 반그늘이 넓게 = 해칭 거리가 생김)
 L_PEN = Vector((-0.85, 0.95, 0.38)).normalized()
 FLAG = {'blood': 0.25, 'ink': 0.5, 'ground': 0.75, 'white': 1.0}
@@ -42,7 +43,7 @@ def _noise(N, L, tc, scale, detail=4.0, rough=0.6, dist=0.0):
     return nz.outputs['Fac']
 
 
-def toon(name, base, *a, kind=None, flag=0.0, soft=False, tex=1.0, ao=True, spec=0.0, rad=None, **kw):
+def toon(name, base, *a, kind=None, flag=0.0, soft=False, tex=1.0, ao=True, spec=0.0, rad=None, band=True, **kw):
     """값 재질. kind: metal(녹 얼룩) · fur(결 줄) · bone(잔 얼룩) · leather(갈라짐) · cloth · flesh."""
     if name in _MATS:
         return _MATS[name]
@@ -98,7 +99,7 @@ def toon(name, base, *a, kind=None, flag=0.0, soft=False, tex=1.0, ao=True, spec
         dd = _m(N, L, 'SQRT', _m(N, L, 'ADD', _m(N, L, 'MULTIPLY', dx, dx), _m(N, L, 'MULTIPLY', dz, dz)))
         f = _m(N, L, 'MINIMUM', _m(N, L, 'MAXIMUM', _m(N, L, 'DIVIDE', _m(N, L, 'SUBTRACT', dd, r0), r1 - r0), 0.0), 1.0)
         v = _m(N, L, 'MULTIPLY', v, _m(N, L, 'SUBTRACT', 1.0, _m(N, L, 'MULTIPLY', f, amt)))
-    if kind == 'metal':
+    if kind == 'metal' and band:
         # 쇠 비침 띠 (삽화식): 위를 보는 면은 하늘빛 밝게, 옆은 어두운 띠, 아래는 되비침
         gm = N.new('ShaderNodeNewGeometry')
         vt = N.new('ShaderNodeVectorTransform'); vt.vector_type = 'NORMAL'
@@ -231,5 +232,11 @@ def after_finish(cam):
         st.use_length_min = True; st.length_min = 6.0
         return ls
 
-    lineset('contour', 3.4, True)
-    lineset('crease', 1.7, False)
+    if BOARD:
+        # 판 컷 (28px 받침): 굵은 펜 윤곽, 잔 주름 선은 짧은 건 버림
+        lineset('contour', 9.5, True)
+        cr = lineset('crease', 4.2, False)
+        cr.linestyle.length_min = 30.0
+    else:
+        lineset('contour', 3.4, True)
+        lineset('crease', 1.7, False)

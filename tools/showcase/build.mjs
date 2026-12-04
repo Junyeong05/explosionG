@@ -19,7 +19,8 @@ const out = await build({
 });
 const js = out.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 // 페이지 이름: 페이지 정의의 name: '...'
-const title = /name:\s*'([^']+)'/.exec(readFileSync(entry, 'utf8'))?.[1] ?? '연출 미리보기';
+const src = readFileSync(entry, 'utf8');
+const title = /name:\s*'([^']+)'/.exec(src.slice(Math.max(0, src.indexOf('const page'))))?.[1] ?? '연출 미리보기';
 const tpl = readFileSync('tools/showcase/template.html', 'utf8')
   .replace('/*__TITLE__*/', () => title)
   .replace('/*__SCRIPT__*/', () => js);

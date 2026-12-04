@@ -132,6 +132,10 @@ def after_build(objs):
         sm = bool(mats) and mats[0] in SOFT
         for p in o.data.polygons:
             p.use_smooth = sm
+        if sm:
+            # 생물: 둥글게 (각진 로우폴리가 아니라 매끈한 몸 위에 설계한 검은 덩어리)
+            md = o.modifiers.new('sub', 'SUBSURF')
+            md.levels = 2; md.render_levels = 2
 
 
 def after_finish(cam):

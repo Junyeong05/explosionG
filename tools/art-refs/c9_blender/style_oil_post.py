@@ -8,7 +8,13 @@
 4. 붓털 줄 (결 따라 늘인 잡음) + 획마다 물감 높이 (임파스토, 왼쪽 위 빛으로 돋움)
 5. 경계를 지키는 선명하게 (넘침 없는 언샵: 이웃 최소 · 최대로 자름)
 6. 색: 바니시 조금 · 캔버스 결
+
+4차: 두 컷 (환경변수 C11_CUT)
+- 카드 (기본): 대상 뒤에 칠한 바탕 한 판 (카드 그림처럼): 어두운 흙빛 땅 + 빛 쪽 (왼쪽 위) 에 밝은 빛 웅덩이,
+  가장자리는 붓 자국으로 들쭉날쭉 사라짐. 대상이 파란 쪽이면 (마법사) 폭풍 하늘빛 바탕
+- 판 (board): 바탕 없이 대상 + 얇은 연기 · 역광 쪽 금빛 번짐만 (어두운 판에서 뜨는 최소한)
 """
+import os
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -173,30 +179,76 @@ def lic(nz, tx, ty, length, step=1.0):
 
 def post(im, seed=11):
     rng = np.random.default_rng(seed)
+    board = os.environ.get('C11_CUT') == 'board'
     W0, H0 = im.size
     S = max(W0, H0) / 1024.0
-    pad = int(56 * S)
-    big = Image.new('RGBA', (W0 + 2 * pad, H0 + 2 * pad), (0, 0, 0, 0))
-    big.paste(im, (pad, pad))
+    pad = int(40 * S)
+    padx = pady = pad
+    if not board:
+        # 카드: 바탕 타원이 다 들어가게 (대상 크기에서 계산)
+        bb = im.split()[3].point(lambda v: 255 if v > 8 else 0).getbbox() or (0, 0, W0, H0)
+        bw, bh = bb[2] - bb[0], bb[3] - bb[1]
+        rr = max(bw, bh) / 2 + 70 * S
+        rx = max(bw / 2 + 70 * S, rr * 0.8); ry = max(bh / 2 + 70 * S, rr * 0.8)
+        padx = int(max(pad, rx * 1.2 - W0 / 2)); pady = int(max(pad, ry * 1.2 - H0 / 2))
+    big = Image.new('RGBA', (W0 + 2 * padx, H0 + 2 * pady), (0, 0, 0, 0))
+    big.paste(im, (padx, pady))
     a = np.asarray(big, dtype=np.float32) / 255
     H, W = a.shape[:2]
     A = a[..., 3]
     rgb = a[..., :3]
     # ---- 1. 후광 (연기 + 역광 쪽 금빛)
-    Ab = blur(A, 9 * S); Ab2 = blur(A, 26 * S)
+    Ab = blur(A, (5 if board else 9) * S); Ab2 = blur(A, 26 * S)
     gy, gx = np.gradient(blur(A, 14 * S))
     nrm = np.sqrt(gx * gx + gy * gy) + 1e-6
     face = (-(gx / nrm) * 0.78 + (gy / nrm) * 0.62)          # 바깥 방향 · 오른쪽 위
     glow_k = np.clip(face, 0, 1) ** 1.3
     smoke_n = blur(rng.random((H, W)).astype(np.float32), 10 * S)
     smoke_n = (smoke_n - smoke_n.mean()) / (smoke_n.std() + 1e-6)
-    halo_a = np.clip(Ab * 0.75 + Ab2 * 0.55, 0, 1)
-    halo_a = np.clip(halo_a * (1 + 0.35 * smoke_n), 0, 1) * (0.45 + 0.25 * glow_k)
+    if board:
+        halo_a = np.clip(Ab * 1.25, 0, 1)
+        halo_a = np.clip(halo_a * (1 + 0.3 * smoke_n), 0, 1) * (0.28 + 0.4 * glow_k)
+    else:
+        halo_a = np.clip(Ab * 0.75 + Ab2 * 0.55, 0, 1)
+        halo_a = np.clip(halo_a * (1 + 0.35 * smoke_n), 0, 1) * (0.45 + 0.25 * glow_k)
     smoke = np.array([0.17, 0.13, 0.12], np.float32)
     gold = np.array([0.86, 0.58, 0.30], np.float32)
     hk = np.clip(glow_k * np.clip(Ab * 1.6, 0, 1), 0, 1)[..., None]
     halo_c = smoke * (1 - hk) + gold * hk
     halo_c = halo_c * (1 + 0.12 * smoke_n[..., None])
+    if not board:
+        # ---- 카드: 칠한 바탕 한 판 (대상 둘레 타원, 가장자리 들쭉날쭉)
+        ys, xs = np.nonzero(A > 0.5)
+        cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2
+        rx = (xs.max() - xs.min()) / 2 + 70 * S; ry = (ys.max() - ys.min()) / 2 + 70 * S
+        rr = max(rx, ry); rx = max(rx, rr * 0.8); ry = max(ry, rr * 0.8)
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
+        en = blur(rng.random((H, W)).astype(np.float32), 22 * S)
+        en = (en - en.mean()) / (en.std() + 1e-6)
+        en2 = blur(rng.random((H, W)).astype(np.float32), 5 * S)
+        en2 = (en2 - en2.mean()) / (en2.std() + 1e-6)
+        dn = d + 0.035 * en + 0.015 * en2
+        back_a = np.clip((1.0 - dn) / 0.16, 0, 1)
+        sel = A > 0.5
+        mc = rgb[sel].mean(0) if sel.any() else np.array([0.5, 0.4, 0.3])
+        cool = mc[2] > mc[0] * 1.05
+        if cool:      # 폭풍 하늘: 짙은 남회색 + 번개빛 도는 밝은 구름
+            ground = np.array([0.1, 0.12, 0.17], np.float32); far = np.array([0.05, 0.055, 0.08], np.float32)
+            light = np.array([0.42, 0.5, 0.6], np.float32)
+        else:         # 횃불 · 대장간: 짙은 흙빛 + 따뜻한 빛 웅덩이
+            ground = np.array([0.13, 0.095, 0.075], np.float32); far = np.array([0.06, 0.05, 0.05], np.float32)
+            light = np.array([0.46, 0.32, 0.19], np.float32)
+        lx, ly = cx - rx * 0.28, cy - ry * 0.3
+        pool = np.exp(-(((xx - lx) / (rx * 0.75)) ** 2 + ((yy - ly) / (ry * 0.75)) ** 2))
+        vig = np.clip(d, 0, 1) ** 1.5
+        bc = ground[None, None] * (1 - vig[..., None]) + far[None, None] * vig[..., None]
+        bc = bc + (light - ground)[None, None] * (pool * 0.75)[..., None]
+        bc = bc * (1 + 0.12 * en[..., None]) * (1 + 0.05 * en2[..., None])
+        # 대상 바로 둘레는 조금 어둡게 (대상이 빛 웅덩이에서 떨어져 보이게)
+        bc = bc * (1 - 0.25 * Ab2[..., None] * (1 - Ab[..., None]))
+        halo_c = bc
+        halo_a = np.maximum(back_a * 0.98, halo_a)
     # 그릴 원본: 물체를 후광 위에
     Aa = A[..., None]
     ref = rgb * Aa + halo_c * (1 - Aa)

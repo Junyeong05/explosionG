@@ -6,7 +6,7 @@
 3. 발 아래 뇌문 띠 조각 (조각 모양으로 잘림)
 4. 검은 광택: 위쪽이 살짝 밝은 윤 + 덜 구워진 갈색 얼룩 조금
 """
-import math, random
+import math, os, random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -136,7 +136,74 @@ def _meander(size, x0, x1, y0, h, t):
     return m
 
 
+def _board(im):
+    """판 컷 (C11_CUT=board): 도기 조각 없이 그림만.
+    - 새김선은 구멍 대신 흙빛으로 채움 (어두운 판이 비치면 선이 사라지므로)
+    - 그림 둘레를 바짝 따라가는 얇은 흙빛 반점 (남긴 도기 바탕) — 가장자리는 손으로 칠한 듯 들쭉날쭉,
+      바깥쪽 끝은 살짝 짙게 (구운 흙의 깨진 가장자리)
+    """
+    W, H = im.size
+    a = np.asarray(im.convert('RGBA')).astype(float) / 255
+    rgb, al = a[..., :3], a[..., 3]
+    rnd = np.random.default_rng(W * 7 + H)
+    k = np.clip(rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2]), 0, 1)
+    k = np.clip((k - 0.04) / 0.92, 0, 1)
+    inv = np.maximum(1 - k, 1e-3)[..., None]
+    rgb = np.clip((rgb - k[..., None] * KEY) / inv, 0, 1)
+    # 새김선 자리: 흙빛 (구멍 대신)
+    lum = rgb.max(axis=2)
+    dark = (lum < 0.16)[..., None].astype(float)
+    yy = np.linspace(0, 1, H)[:, None, None]
+    sheen = 0.05 * np.clip(1 - yy * 1.6, 0, 1)
+    blot = _noise((H, W), max(8, W // 14), rnd)
+    blot = np.clip((blot - 0.62) / 0.2, 0, 1)[..., None] * 0.55
+    g = GLOSS + (BROWN - GLOSS) * blot + sheen
+    rgb = rgb * (1 - dark) + g * dark
+    tex = (_noise((H, W), max(6, W // 30), rnd)[..., None] - 0.5) * 0.10
+    rgb = np.clip(rgb * (1 + tex * (1 - dark)), 0, 1)
+    incl = CLAY * 1.04
+    rgb = rgb * (1 - k[..., None]) + incl[None, None, :] * k[..., None]
+    # 캔버스 넓힘
+    Lm = max(W, H)
+    m = int(Lm * 0.08)
+    W2, H2 = W + 2 * m, H + 2 * m
+    A = np.zeros((H2, W2)); A[m:m + H, m:m + W] = al
+    C = np.zeros((H2, W2, 3)); C[m:m + H, m:m + W] = rgb
+    # 흙빛 반점: 실루엣을 넓히고 (작은 틈은 메움) 가장자리를 붓질처럼 흔듦
+    r = Lm * HALO
+    hard = Image.fromarray(((A > 0.3) * 255).astype(np.uint8))
+    big = hard.filter(ImageFilter.MaxFilter(2 * int(r) + 1))
+    sm = np.asarray(big.filter(ImageFilter.GaussianBlur(r * 0.9))).astype(float) / 255
+    wob = _noise((H2, W2), max(6, int(Lm * 0.02)), rnd) - 0.5
+    halo = np.clip((sm - 0.42 + wob * 0.22) / 0.06, 0, 1)
+    # 둘러싸인 틈 (활과 시위 사이 · 다리 사이 고리) 은 메움: 흙 바탕 한 덩이
+    hm = Image.fromarray(((halo > 0.5) * 255).astype(np.uint8)).copy()
+    ImageDraw.floodfill(hm, (0, 0), 128)
+    holes = (np.asarray(hm) == 0).astype(float)
+    halo = np.maximum((halo > 0.5).astype(float), holes)
+    halo = np.asarray(Image.fromarray((halo * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(float) / 255
+    # 흙 면 색 (얼룩 · 낟알) + 바깥 끝 짙게
+    lo = _noise((H2, W2), max(10, W2 // 8), rnd) - 0.5
+    sp = _noise((H2, W2), 3, rnd) - 0.5
+    face = CLAY[None, None, :] * (1.0 + lo[..., None] * 0.10 + sp[..., None] * 0.06)
+    inner = np.asarray(Image.fromarray((halo * 255).astype(np.uint8)).filter(
+        ImageFilter.GaussianBlur(Lm * 0.006))).astype(float) / 255
+    rimk = np.clip(1 - (inner - 0.5) * 2.4, 0, 1) * halo
+    face = face * (1 - 0.28 * rimk[..., None])
+    out = np.zeros((H2, W2, 4))
+    out[..., :3] = np.clip(face, 0, 1)
+    out[..., 3] = halo
+    out[..., :3] = out[..., :3] * (1 - A[..., None]) + C * A[..., None]
+    out[..., 3] = np.maximum(out[..., 3], A)
+    return Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8), 'RGBA')
+
+
+HALO = 0.022   # 판 컷 흙빛 반점 두께 (긴 변 비율)
+
+
 def post(im):
+    if os.environ.get('C11_CUT') == 'board':
+        return _board(im)
     W, H = im.size
     a = np.asarray(im.convert('RGBA')).astype(float) / 255
     rgb, al = a[..., :3], a[..., 3]
