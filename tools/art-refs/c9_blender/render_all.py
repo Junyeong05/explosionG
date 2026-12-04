@@ -7,8 +7,13 @@ id 를 안 주면 20개 전부. 다듬기(자르기 · 256 줄이기 · 대조�
 import sys, os, time, importlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import rig, weapons
+import rig, weapons, glob
 importlib.reload(rig); importlib.reload(weapons)
+# 묶음 파일 weapons_<묶음>.py 의 WEAPONS 도 합친다 (12-04 시작 무기 26 부터)
+for _f in sorted(glob.glob(os.path.join(HERE, 'weapons_*.py'))):
+    _m = importlib.import_module(os.path.basename(_f)[:-3])
+    importlib.reload(_m)
+    weapons.WEAPONS.update(_m.WEAPONS)
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 import tempfile

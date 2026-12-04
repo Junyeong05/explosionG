@@ -4,7 +4,7 @@
 
 대조표 한 줄 = 무기 하나: 24px 검은 실루엣 | 받침(34px 원 + 금 테) 안 28px | 그 3배 확대 | 40 | 72 | 128 (판 #1a1d25 위)
 """
-import sys, os, argparse
+import sys, os, argparse, glob
 from PIL import Image, ImageDraw, ImageFont
 
 BOARD = (26, 29, 37, 255)
@@ -108,7 +108,11 @@ def main():
     if a.sheet:
         # 대조표는 늘 전부 (out 폴더에서)
         allims = []
-        for wid in ORDER:
+        order = ORDER + sorted(os.path.basename(q)[:-4] for q in glob.glob(os.path.join(a.out, '*.png'))
+                               if os.path.basename(q)[:-4] not in ORDER)
+        if a.ids:
+            order = [w for w in order if w in a.ids]
+        for wid in order:
             p = os.path.join(a.out, wid + '.png')
             if os.path.exists(p):
                 allims.append((wid, Image.open(p).convert('RGBA')))
