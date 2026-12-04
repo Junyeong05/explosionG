@@ -1,0 +1,252 @@
+<title>그림체 방향 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 문화권 그림체 비교: 위에 같은 무기를 문화권별로 나란히 (드래곤 · 늑대 · 권총), 판 크기 줄, 아래 문화권마다 판정 */
+:root {
+  --bg: #121419;
+  --board: #1a1d25;       /* 게임 판 색 */
+  --panel: #1a1d24;
+  --line: #2b2f39;
+  --fg: #ebe7de;
+  --mute: #9b978b;
+  --accent: #e0a84a;      /* 받침 고리 금색 */
+  --good: #6fbf7a;
+  --meh: #d6b04e;
+  --no: #d0606a;
+  --font: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--font); margin: 0 }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 28px 140px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.2; margin: 0 0 10px; font-weight: 700; text-wrap: balance }
+h2 { font-size: 20px; line-height: 1.3; margin: 0; font-weight: 700; text-wrap: balance }
+h3 { font-size: 15px; margin: 0; font-weight: 700 }
+p { margin: 0 }
+.lead { color: var(--mute); max-width: 68ch }
+.lead b { color: var(--fg); font-weight: 500 }
+.intro { display: grid; gap: 14px; margin-bottom: 30px }
+.status { font: 500 12px/1.4 var(--mono); color: var(--mute) }
+.status.ok { color: var(--good) }
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+.cap { font-size: 13px; color: var(--mute) }
+
+/* 같은 무기 나란히 */
+.cmp { display: grid; gap: 22px; margin-bottom: 34px }
+.cmp section { display: grid; gap: 10px }
+.cmp .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px }
+.tile { display: grid; gap: 6px; justify-items: center; padding: 10px 6px 8px; background: var(--board); border: 1px solid var(--line); border-radius: 10px; cursor: zoom-in; color: var(--fg); font: inherit; min-width: 0 }
+.tile:focus-visible, .big:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.tile img { width: 112px; height: 112px; object-fit: contain }
+.tile span { font-size: 12px; color: var(--mute); text-align: center; line-height: 1.3 }
+.tile.old { border-style: dashed }
+
+/* 판 크기 */
+.boardsz { background: var(--board); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; margin-bottom: 34px }
+.boardsz .grid { display: grid; grid-template-columns: 84px repeat(3, minmax(0, 1fr)); gap: 8px 6px; align-items: center }
+.boardsz .nm { font-size: 12px; color: var(--mute); line-height: 1.25 }
+.ped { display: flex; gap: 14px; align-items: center; justify-content: center }
+.pd { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #c9a54a; background: radial-gradient(circle at 50% 40%, #2a2f3b, #14171e); display: grid; place-items: center; flex: none }
+.pd img { width: 28px; height: 28px; object-fit: contain }
+.pd.m { width: 64px; height: 64px } .pd.m img { width: 48px; height: 48px }
+@media (max-width: 520px) { .pd.m { display: none } .boardsz .grid { grid-template-columns: 66px repeat(3, minmax(0, 1fr)) } }
+
+/* 문화권마다 */
+.trad { border-top: 1px solid var(--line); padding-block: 24px 8px; display: grid; gap: 14px; scroll-margin-top: 12px }
+.thead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 20px; align-items: start }
+@media (max-width: 720px) { .thead { grid-template-columns: minmax(0, 1fr) } }
+.thead .txt { display: grid; gap: 6px; min-width: 0 }
+.desc { max-width: 66ch }
+.how { color: var(--mute); font-size: 14px; max-width: 66ch }
+.how b { color: var(--fg); font-weight: 500 }
+.bigs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+.big { background: var(--board); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; justify-items: center; gap: 4px; cursor: zoom-in; color: var(--fg); font: inherit; min-width: 0 }
+.big img { width: 100%; max-width: 220px; aspect-ratio: 1; object-fit: contain }
+.big span { font-size: 12px; color: var(--mute) }
+
+.vote { display: grid; gap: 8px; justify-items: end }
+@media (max-width: 720px) { .vote { justify-items: start } }
+.btns { display: flex; gap: 6px }
+.btns button { font: 500 14px var(--font); color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; cursor: pointer }
+.btns button:hover { border-color: var(--mute) }
+.btns button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.btns button[aria-pressed="true"][data-v="good"] { background: var(--good); border-color: var(--good); color: #10140f }
+.btns button[aria-pressed="true"][data-v="meh"] { background: var(--meh); border-color: var(--meh); color: #17140a }
+.btns button[aria-pressed="true"][data-v="no"] { background: var(--no); border-color: var(--no); color: #170c0d }
+.memo { width: min(320px, 100%); font: 14px var(--font); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px }
+.memo::placeholder { color: var(--mute) }
+
+.dock { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(18, 20, 25, .94); border-top: 1px solid var(--line); z-index: 5;
+  padding-block: 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.dock .in { max-width: 1120px; margin: 0 auto; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between }
+.dock .sum { font-size: 14px; font-variant-numeric: tabular-nums }
+.dock .sum span { margin-right: 10px }
+.dock button { font: 500 14px var(--font); background: var(--accent); color: #1a1408; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer }
+.copied { font-size: 13px; color: var(--good) }
+textarea.fallback { width: 100%; height: 120px; margin-top: 8px; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; font: 13px var(--mono) }
+
+dialog { border: 0; padding: 12px; background: var(--board); border-radius: 10px; max-width: 96vw; max-height: 92vh }
+dialog::backdrop { background: rgba(0, 0, 0, .82) }
+dialog img { display: block; width: min(512px, 88vw); height: auto; max-height: 80vh; object-fit: contain }
+dialog .cap { margin-top: 6px; text-align: center; color: #d7d2c6 }
+@media (prefers-reduced-motion: no-preference) { .btns button { transition: background .12s, border-color .12s } }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <span class="tag">c11 · 그림체 방향 2</span>
+    <h1>문화권마다 다른 그림체</h1>
+    <p class="lead">지난번 아홉 가지는 <b>같은 3D 모델에 필터만 바꾼</b> 결이라 서로 비슷했고, 둘레에 두꺼운 스티커 테두리를 공통으로 둘러서 촌스러웠어요. 이번에는 보내 주신 그림처럼 <b>모양부터 그 문화권 식으로</b> 다시 만들었어요. 같은 드래곤이라도 동양은 날개 없는 긴 뱀 몸, 서양은 날개 달린 네 발 짐승이에요. 공통 테두리는 뺐고, 어두운 판에서 떠 보이게 하는 방법도 문화권마다 달라요 (종이 조각, 도자기 조각, 흰 선, 역광 등).</p>
+    <p class="lead">같은 무기 셋(드래곤 · 늑대 · 권총)을 일곱 문화권으로 그렸어요. 문화권마다 <b>좋음 · 애매 · 아님</b> 을 누르고 메모를 남겨 주세요. 누른 건 바로 저장돼서 제가 읽어요.</p>
+    <p class="status" id="status">저장 연결 중…</p>
+  </header>
+
+  <div class="cmp" id="cmp"></div>
+
+  <section class="boardsz" aria-label="판 위 크기">
+    <h3>판 위 크기 (받침 28px · 크게 48px)</h3>
+    <p class="cap">게임에서는 이 크기로 보여요. 작아져도 문화권이 구분되는지 보는 줄이에요.</p>
+    <div class="grid" id="sizes"></div>
+  </section>
+
+  <main id="trads"></main>
+</div>
+
+<div class="dock" role="region" aria-label="고른 것">
+  <div class="in">
+    <p class="sum" id="sum"></p>
+    <div><button type="button" id="copy">고른 것 복사</button> <span class="copied" id="copied" hidden>복사했어요</span></div>
+  </div>
+  <textarea class="fallback" id="fallback" hidden readonly aria-label="고른 것 글"></textarea>
+</div>
+
+<dialog id="lb" aria-label="크게 보기"><img id="lbimg" alt=""><p class="cap" id="lbcap"></p></dialog>
+
+<script>
+const DATA = /*DATA*/null;
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const V = { good: '좋음', meh: '애매', no: '아님' };
+const SUBJ = [['arm_dragon', '드래곤'], ['arm_su_wolf', '늑대'], ['arm_pistol', '권총']];
+const state = {};
+for (const t of DATA.trads) state[t.key] = { v: '', memo: '' };
+try { const s = JSON.parse(localStorage.getItem('c11pick.v1') || 'null'); if (s) for (const k in s) if (state[k]) Object.assign(state[k], s[k]); } catch (e) {}
+let db = null;
+const timers = {};
+function setStatus(t, ok) { const s = $('#status'); s.textContent = t; s.classList.toggle('ok', !!ok); }
+function save(key) {
+  try { localStorage.setItem('c11pick.v1', JSON.stringify(state)); } catch (e) {}
+  if (!db) return;
+  clearTimeout(timers[key]);
+  timers[key] = setTimeout(() => {
+    db.doc('picks/' + key).set({ ...state[key], at: new Date().toISOString() })
+      .then(() => setStatus('저장됨 · Claude 가 읽을 수 있어요', true))
+      .catch((e) => setStatus('저장 안 됨 (' + (e && e.code || '오류') + '). 아래 "고른 것 복사" 로 보내 주세요', false));
+  }, 500);
+}
+const lb = $('#lb');
+function openLb(src, cap) { $('#lbimg').src = src; $('#lbimg').alt = cap; $('#lbcap').textContent = cap; try { lb.showModal(); } catch (e) {} }
+lb.addEventListener('click', () => lb.close());
+const pic = (t, id) => (t.icons.find((i) => i.id === id) || null);
+
+function tile(src, label, old) {
+  const b = el('button', 'tile' + (old ? ' old' : '')); b.type = 'button';
+  const im = el('img'); im.src = src; im.alt = label; im.loading = 'lazy'; b.append(im, el('span', null, label));
+  b.onclick = () => openLb(src, label); return b;
+}
+// 같은 무기 나란히
+for (const [id, nm] of SUBJ) {
+  const sec = el('section'); sec.append(el('h2', null, nm));
+  const row = el('div', 'row');
+  for (const t of DATA.trads) { const p = pic(t, id); if (p) row.append(tile(p.src, t.name, false)); }
+  const old = DATA.before.find((b) => b.id === id);
+  if (old) row.append(tile(old.src, '지난번 (' + old.style + ')', true));
+  sec.append(row); $('#cmp').append(sec);
+}
+// 판 크기
+{
+  const g = $('#sizes');
+  for (const t of DATA.trads) {
+    g.append(el('span', 'nm', t.name));
+    for (const [id, nm] of SUBJ) {
+      const p = pic(t, id); const c = el('div', 'ped');
+      if (p) for (const m of ['', ' m']) { const d = el('div', 'pd' + m); const im = el('img'); im.src = p.src; im.alt = t.name + ' ' + nm; d.append(im); c.append(d); }
+      g.append(c);
+    }
+  }
+}
+function render() {
+  const main = $('#trads'); main.textContent = '';
+  for (const t of DATA.trads) {
+    const st = state[t.key];
+    const sec = el('section', 'trad'); sec.id = 't-' + t.key;
+    const head = el('div', 'thead');
+    const txt = el('div', 'txt');
+    txt.append(el('span', 'tag', t.tag), el('h2', null, t.name), el('p', 'desc', t.desc));
+    const how = el('p', 'how'); how.append(el('b', null, '알아보는 점: '), document.createTextNode(t.cues)); txt.append(how);
+    const vote = el('div', 'vote');
+    const btns = el('div', 'btns'); btns.setAttribute('role', 'group'); btns.setAttribute('aria-label', t.name + ' 판정');
+    for (const v of ['good', 'meh', 'no']) {
+      const b = el('button', null, V[v]); b.type = 'button'; b.dataset.v = v; b.setAttribute('aria-pressed', String(st.v === v));
+      b.onclick = () => { st.v = st.v === v ? '' : v; save(t.key); btns.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === st.v))); sum(); };
+      btns.append(b);
+    }
+    const memo = el('input', 'memo'); memo.type = 'text'; memo.placeholder = '메모 (예: 드래곤만 좋음, 색이 탁함)'; memo.value = st.memo;
+    memo.setAttribute('aria-label', t.name + ' 메모');
+    memo.oninput = () => { st.memo = memo.value; save(t.key); sum(); };
+    vote.append(btns, memo);
+    head.append(txt, vote); sec.append(head);
+    const bigs = el('div', 'bigs');
+    for (const [id, nm] of SUBJ) {
+      const p = pic(t, id); if (!p) continue;
+      const b = el('button', 'big'); b.type = 'button';
+      const im = el('img'); im.src = p.src; im.alt = t.name + ' ' + nm; im.loading = 'lazy';
+      b.append(im, el('span', null, nm)); b.onclick = () => openLb(p.src, t.name + ' · ' + nm);
+      bigs.append(b);
+    }
+    sec.append(bigs); main.append(sec);
+  }
+  sum();
+}
+function sum() {
+  const c = { good: 0, meh: 0, no: 0 };
+  for (const k in state) if (state[k].v) c[state[k].v]++;
+  const s = $('#sum'); s.textContent = '';
+  for (const [k, t] of [['good', '좋음'], ['meh', '애매'], ['no', '아님']]) s.append(el('span', null, t + ' ' + c[k]));
+}
+function text() {
+  const lines = [];
+  for (const t of DATA.trads) { const st = state[t.key]; if (st.v || st.memo) lines.push(`${t.name}: ${st.v ? V[st.v] : '-'}${st.memo ? ' · ' + st.memo : ''}`); }
+  return lines.length ? '그림체 방향 2 고른 것\n' + lines.join('\n') : '아직 고른 게 없어요';
+}
+$('#copy').onclick = () => {
+  const t = text();
+  const done = () => { $('#copied').hidden = false; setTimeout(() => ($('#copied').hidden = true), 1800); };
+  const fb = () => { const f = $('#fallback'); f.hidden = false; f.value = t; f.focus(); f.select(); };
+  try { navigator.clipboard.writeText(t).then(done, fb); } catch (e) { fb(); }
+};
+render();
+(async () => {
+  const to = setTimeout(() => setStatus('저장 연결이 안 돼요. 고른 뒤 아래 "고른 것 복사" 로 보내 주세요', false), 10000);
+  try { db = await (window.claude && window.claude.use ? window.claude.use('db') : null); } catch (e) { db = null; }
+  if (!db) { clearTimeout(to); setStatus('이 화면에서는 저장이 안 돼요. 고른 뒤 아래 "고른 것 복사" 로 보내 주세요', false); return; }
+  try {
+    const snap = await db.collection('picks').get();
+    clearTimeout(to);
+    for (const doc of snap.docs) {
+      const v = doc.data(); if (!v || !state[doc.id]) continue;
+      state[doc.id] = { v: typeof v.v === 'string' ? v.v : '', memo: typeof v.memo === 'string' ? v.memo : '' };
+    }
+    render();
+    setStatus('저장 연결됨 · 누르면 바로 저장돼요', true);
+  } catch (e) {
+    clearTimeout(to);
+    setStatus('저장을 못 읽었어요 (' + (e && e.code || '오류') + '). 고른 뒤 "고른 것 복사" 로 보내 주세요', false);
+  }
+})();
+</script>

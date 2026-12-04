@@ -57,3 +57,22 @@
   - 명령: `py -3 -I run.py --blender <blender.exe> --style <키> --final <id…>`
   - 결과: `docs/design/concept-art/c10/<키>/<id>.png`
 - styles-c10 (갈래별 그림체 9 × 샘플 3, 12-04): https://claude.ai/artifact/AhA5nkCLGj4wBzrG4f3pun · 방향 고르기 https://claude.ai/artifact/XsEj38iKV2pQKwjizgHZLH
+
+## c11 방향 2: 문화권마다 다른 그림체 (12-04)
+
+- 유저 (c10 을 보고): 테두리가 두꺼워지는 애들이 어색하고 촌스럽다. 그림체가 확확 다르다는 맛이 덜하다. 동양 요괴 · 용과 서양 드래곤 · 드레이크처럼 느낌이 확 달랐으면 한다. 참고: 쿠니요시 우키요에, 흑백 펜 거인, 단청 용, 서양 판타지 드래곤, 수묵 용.
+- 왜 c10 이 비슷했나: 같은 모델 · 각도 · 빛에 필터만 바꿨다. 크림색 스티커 테 (ink · gothic · print) + 뒤집은 껍질 외곽선을 공통으로 둘렀다.
+- c11 에서 바꾼 것:
+  - 모양부터 그 문화권 식으로 다시 만든다. 예를 들어 드래곤이 동양이면 날개 없는 뱀 몸이고 서양이면 날개 달린 네 발 짐승이다.
+  - 공통 테두리는 뺐다.
+  - 판에서 떠 보이게 하는 방법은 문화권마다 다르다:
+    - 종이 조각: 수묵화
+    - 도기 조각: 그리스 흑회식 도기
+    - 흰 선: 단청
+    - 역광: 서양 유화
+    - 납 테: 스테인드글라스
+- 문화권 일곱: `ukiyo` · `sumi` · `dancheong` · `oil` · `pen` · `greek` · `glass` (키트 `style_<키>.py` · `_post.py` · `samples_<키>.py`).
+- 각 문화권마다 드래곤 · 늑대 · 권총 셋을 그렸다. 결과는 `docs/design/concept-art/c11/<키>/` 에 있다.
+- 굽기: `run.py --style <키> --set c11 --final arm_dragon arm_su_wolf arm_pistol`
+- 페이지: `tools/art-refs/c11_page/build.py` → `docs/design/concept-art/c11/index.html`. 주소 https://claude.ai/artifact/GUeHbVksXViaUEoe9oYV1k (판정은 db `picks`).
+- 약한 점: 늑대가 대체로 가장 약하다. 28px 에서는 종이 · 도기 조각이 있는 문화권끼리 "밝은 판 + 검은 그림" 으로 비슷해진다. 그리스 · 스테인드글라스는 무기마다 옆 윤곽을 손으로 그려야 해서 품이 든다.

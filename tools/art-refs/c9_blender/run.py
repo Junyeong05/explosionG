@@ -16,10 +16,11 @@ ap.add_argument('--blender', default=os.environ.get('BLENDER', 'blender'))
 ap.add_argument('--work', default=os.path.join(tempfile.gettempdir(), 'c9_blender'))
 ap.add_argument('--final', action='store_true')
 ap.add_argument('--style', help='c10 그림체 키트 키 (style_<키>.py). --final 이면 c10/<키>/ 에 씀')
+ap.add_argument('--set', default='c10', help='--style 결과 폴더 (c10 · c11 …)')
 ap.add_argument('ids', nargs='*')
 a = ap.parse_args()
 if a.style:
-    FINAL = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'docs', 'design', 'concept-art', 'c10', a.style))
+    FINAL = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'docs', 'design', 'concept-art', a.set, a.style))
 sty = ['--style', a.style] if a.style else []
 
 raw = os.path.join(a.work, 'raw')
