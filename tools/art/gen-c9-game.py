@@ -17,6 +17,13 @@ W = [
   ('arm_a_bomber', 'air'), ('arm_satellite', 'air'), ('arm_volcano', 'air'), ('arm_eagle', 'air'), ('arm_a_anchor', 'air'),
   ('arm_knight', 'charge'), ('arm_rhino', 'charge'), ('arm_train', 'charge'), ('arm_c_bikers', 'charge'), ('arm_c_dozer', 'charge'),
   ('arm_robot', 'summon'), ('arm_bear', 'summon'), ('arm_su_wolf', 'summon'), ('arm_su_crab', 'summon'), ('arm_su_kangaroo', 'summon'),
+  # 12-04 시작 무기 24 (판마다 처음 카드에 나와서 가장 자주 보인다. 폭탄 탭 · 번개 손은 받침이 없어 뺌)
+  ('arm_pistol', 'gun'), ('arm_smg', 'gun'), ('arm_tesla', 'ray'), ('arm_s_guitar', 'sound'), ('arm_s_howl', 'sound'),
+  ('arm_c_tractor', 'charge'), ('arm_a_chili', 'air'), ('arm_meteor', 'air'),
+  ('arm_soldier', 'summon'), ('arm_sheep', 'summon'), ('arm_cat', 'throw'), ('arm_sw_mosquito', 'swarm'),
+  ('arm_sw_sparrows', 'swarm'), ('arm_sl_fairy', 'spirit'), ('arm_sl_ghost', 'spirit'), ('arm_mine', 'hand'),
+  ('arm_tr_mines', 'trap'), ('arm_tr_spikes', 'trap'), ('arm_sp_boomerang', 'spinner'), ('arm_sp_disc', 'spinner'),
+  ('arm_f_lava', 'field'), ('arm_f_holy', 'field'), ('arm_th_volley', 'throw'), ('arm_th_pinata', 'throw'),
 ]
 
 
