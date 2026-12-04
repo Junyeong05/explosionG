@@ -37,6 +37,30 @@ TRADS = [
     ('pixel', '3D → PIXEL', '3D → 픽셀',
      '3D 를 작게 렌더해 픽셀로 (Dead Cells 방식). 작은 떼 · 레트로 무기에 무난하게.',
      '또렷한 픽셀 덩어리, 색상 옮겨 가는 명암, 1px 어두운 테'),
+    ('gameicon', 'GAME ITEM ICON', '게임 아이템 아이콘',
+     '디아블로 · 패스 오브 엑자일 · 하스스톤 같은 칠한 아이템 아이콘. 평면 아이콘보다 "게임" 쪽으로.',
+     '원근 3/4 영웅 각도, 무채색 몸에 색 하나, 쇠 반짝 · 빛나는 심, 테 빛과 검은 후광'),
+    ('noir', 'HARD SHADOW', '하드 섀도 코믹',
+     '헬보이 (마이크 미뇰라) · Hades. 통짜 검은 그늘이 형태 절반을 먹고, 별색 하나만.',
+     '검정 덩어리 + 빛 두 단, 별색 하나 (피 빨강 · 유황 노랑 · 유령 청록), 별색 역광 테'),
+    ('poster', 'CONSTRUCTIVIST', '구성주의 포스터',
+     '1920~40년대 선전 포스터. 빨강 · 검정 · 크림, 올려다보는 대각선 구도.',
+     '잉크 넷 + 망점, 빨간 원 · 쐐기 · 빛줄기 위에, 판 어긋남'),
+    ('popart', 'POP ART', '팝아트 망점',
+     '리히텐슈타인 · 60년대 미국 전쟁 코믹 인쇄. 벤데이 점과 폭발 별.',
+     '바랜 원색 셋 + 먹, 벤데이 점, 붓 먹선, 폭발 별 · 속도선'),
+    ('blueprint', 'BLUEPRINT', '청사진 도면',
+     '기계 설계 도면. 파란 청사진 종이 위 흰 선, 치수 · 지시선 · 빨간 연필 고침.',
+     '청사진 종이 조각, 선 굵기 단계 · 점선, 치수 화살표 · 번호 동그라미, 기계에만'),
+    ('codex', 'AZTEC CODEX', '아즈텍 코덱스',
+     '아즈텍 · 믹스텍 그림책. 광물 안료 평면 색에 고른 검은 선, 깃털 뱀 · 해.',
+     '청록 · 진사 빨강 · 황토 평면, 아몬드 눈 · 깃털 · 계단 무늬, 사슴 가죽 책 쪽'),
+    ('egypt', 'EGYPTIAN', '이집트 벽화',
+     '무덤 벽화 · 색칠한 부조. 옆모습, 흙 안료, 상형문자.',
+     '석회 벽 조각 위, 이집트 파랑 · 황토 · 금, 색 블록 띠, 상형문자 줄'),
+    ('nouveau', 'ART NOUVEAU', '아르누보',
+     '무하 포스터 · 라리크 장신구. 채찍 곡선과 무늬 후광, 차분한 색에 금.',
+     '갈색 손 선, S 자 채찍 곡선, 모자이크 후광, 세이지 · 장미 · 금'),
 ]
 DEMO = [('arm_dragon', 'sumi'), ('arm_dragonling', 'pen'), ('arm_cows', 'dancheong'), ('arm_knight', 'oil'),
         ('arm_c_horses', 'greek'), ('arm_tsunami', 'ukiyo'), ('arm_su_unicorn', 'glass'), ('arm_c_bus', 'flat')]
@@ -57,7 +81,7 @@ import glob
 MAP = json.load(open(os.path.join(HERE, 'style-map.json'), encoding='utf-8'))
 names = {m['id']: m['name'] for m in MAP}
 names.update({'arm_su_wolf': '늑대', 'arm_dragon': '드래곤', 'arm_pistol': '권총', 'arm_bomb_jp': '호로쿠 화약 폭탄',
-              'arm_bull_kr': '황소', 'arm_satellite_laser': '위성 레이저'})
+              'arm_bull_kr': '황소', 'arm_satellite_laser': '위성 레이저', 'arm_satellite': '위성 레이저'})
 trads = []
 for key, tag, name, desc, cues in TRADS:
     fs = sorted(glob.glob(os.path.join(ART, 'c11', key, 'arm_*.png')))
