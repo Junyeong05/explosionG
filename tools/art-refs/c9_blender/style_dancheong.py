@@ -1,50 +1,59 @@
-"""c11 그림체 키트 dancheong — 단청 · 민화 (절 천장 그림, 민화 까치호랑이).
+"""c11 그림체 키트 dancheong (2차) — 단청 · 민화: 절 천장 널판에 손으로 칠한 그림.
+
+1차 (concept-art/c11/dancheong_v1) 는 거리장으로 칠한 고른 띠라 '종이 오려 붙이기' 같았다.
+2차는 붓으로 칠한 판을 흉내 낸다.
 
 알아보는 점
-- 오방색: 뇌록/양록 초록 · 주홍 · 군청/삼청 파랑 · 석황 노랑 · 흰색, 그늘 대신 '휘' (평행한 밝음->어둠 띠 단계)
-- 모양마다 안쪽을 따라가는 가는 흰 선 (먹선 + 백선). 통째로 두른 스티커 테두리는 없음
-- 무늬로 채움: 물고기 비늘 (흰 테) · 구름 문양 소용돌이 · 꼬인 줄 띠 · 머리초 띠
-- 칠한 나무 결 · 칠 벗겨짐 (후처리 style_dancheong_post)
+- 검게 옻칠한 천장 널판 (널 이음 · 나뭇결 · 갈라짐 · 두께가 보이는 깨진 판 조각) 위에 그림
+- 손 붓 선: 굵기가 눌렀다 빠지는 가는 흰 선 · 먹선, 끝이 마른 붓으로 갈라짐. 벡터처럼 고른 테두리 없음
+- 칠 겹: 어두운 바탕 -> 밝은 덧칠 -> 흰 하이라이트 획. 고르지 않은 칠 · 안료 알갱이 · 붓결
+- 세월: 칠 벗겨짐 (나무가 비침) · 결 따라 갈라짐 · 그을음 · 흰색이 누레짐
+- 무늬 밀도: 낱낱이 테 두른 비늘 · 겹겹 갈기 가닥 · 꼬인 줄 · 털 획 수천
 
-이 파일에는 두 가지가 있다
-1) 평면 그림 붓 (Canvas): 거리장(SDF) 으로 모양을 칠하고 테두리 띠를 모양 따라 안쪽으로 겹겹이. numpy 만 씀
-   (Blender 밖에서도 돌아 미리보기 가능). to_plane() 이 그림을 장면 속 판으로 올린다
-2) 3D 재질: 휘 띠 (보는 방향 기준 계단 띠) · 무늬 그림 (UV) · 기본 무기용 toon()
+구조
+- 이 파일: 붓 엔진 (numpy + PIL, 시스템 파이썬) + 널판 + Blender 쪽 붙이기 (그림 PNG 를 판 하나로 올림)
+- samples_dancheong.py: 그림 (권총 · 늑대 · 용 · 황소). `py -3 samples_dancheong.py --paint <id> <png>` 로 따로도 칠함
+- Blender 안 파이썬에는 PIL 이 없어서 그림은 시스템 파이썬 (py -3, 또는 DANCHEONG_PY) 하위 과정으로 칠해 받는다
 """
-import math
+import math, os
 import numpy as np
 
 try:
     import bpy
     import rig
-    from rig import _nodes, _m, _mix, lin4, hex3, _MATS
-except ImportError:          # Blender 밖 (미리보기)
+    from rig import _nodes, lin4, hex3, _MATS
+except ImportError:          # 시스템 파이썬 (그림 칠하기)
     bpy = None
 
-# ------------------------------------------------------------------ 오방색 (단청 안료)
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# ------------------------------------------------------------------ 안료 (낡은 절 천장 색)
 PAL = dict(
-    ink='#1d1714', white='#f4f0e2', cream='#eadcb6',
-    red='#d9442b', red_d='#8c2a1e', red_l='#f08a5e', pink='#f0aaa0', orange='#ea7a2e',
-    green='#3f9e5e', green_d='#1d5a3a', green_l='#8fd08c', green_p='#cfeec4',
-    blue='#3a5cae', blue_d='#1e2f6c', blue_l='#87a7de', blue_p='#c9d7f2',
-    sky='#7f93c8', sky_d='#4d5f98', sky_l='#b4c2e6',
-    ochre='#e3a93e', ochre_d='#94601e', ochre_l='#f4d27c',
-    bronze='#a8763a', bronze_d='#5a3a1c', bronze_l='#e0b064',
-    wood='#5a3524',
+    ink='#17110d', white='#efe9d8', cream='#e6d6ae', bone='#d9cfb8',
+    red='#d4472a', red_d='#8e2a1b', red_l='#ee8a5c', vermil='#e2603a', brick='#9c3b22',
+    green='#2f9358', green_d='#175236', green_l='#78c477', green_p='#c3e3a6',
+    blue='#3d5da8', blue_d='#1f3270', blue_l='#7d9bd6', blue_p='#c3d1ee',
+    sky='#6d86b8', sky_d='#3f5487', sky_l='#a9bbdf',
+    ochre='#d9a03c', ochre_d='#8e5a1a', ochre_l='#f0cf7a',
+    grey='#7d8288', grey_d='#3c4048', grey_l='#b6bcc2',
+    gold='#c9963a', gold_d='#6e4a1a', gold_l='#f2d58a',
+    pink='#eea38e',
 )
 
 
 def C(h):
-    """hex -> float32 rgb (sRGB)."""
     if not isinstance(h, str):
         return np.asarray(h, np.float32)
     h = PAL.get(h, h).lstrip('#')
     return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)], np.float32)
 
 
-# ------------------------------------------------------------------ 곡선 도구
+def mixc(a, b, t):
+    return C(a) * (1 - t) + C(b) * t
+
+
+# ------------------------------------------------------------------ 곡선 도구 (설계 좌표: x 오른쪽, y 아래)
 def spline(pts, n=10, closed=False):
-    """Catmull-Rom: 조절점 -> 고운 점들."""
     P = [np.array(p, float) for p in pts]
     if closed:
         P = [P[-1]] + P + [P[0], P[1]]
@@ -60,266 +69,462 @@ def spline(pts, n=10, closed=False):
                               + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
     if not closed:
         out.append(P[-2])
-    return [tuple(p) for p in out]
+    return np.array(out)
 
 
-def spiral(c, r0, r1, a0, turns, n=60, sx=1.0):
-    """소용돌이 (구름 · 털 말림): r0 -> r1 로 줄며 a0(도) 에서 turns 바퀴 (음수면 시계 방향)."""
-    out = []
-    for i in range(n + 1):
-        t = i / n
-        a = math.radians(a0) + 2 * math.pi * turns * t
-        r = r0 + (r1 - r0) * t
-        out.append((c[0] + math.cos(a) * r * sx, c[1] + math.sin(a) * r))
+def resample(pts, step, closed=False):
+    P = np.asarray(pts, float)
+    if closed:
+        P = np.vstack([P, P[:1]])
+    seg = np.hypot(*(P[1:] - P[:-1]).T)
+    cum = np.concatenate([[0], np.cumsum(seg)])
+    L = cum[-1]
+    n = max(2, int(math.ceil(L / max(step, 1e-6))) + 1)
+    s = np.linspace(0, L, n)
+    out = np.stack([np.interp(s, cum, P[:, 0]), np.interp(s, cum, P[:, 1])], 1)
+    if closed:
+        out = out[:-1]
     return out
 
 
-# ------------------------------------------------------------------ 거리장 모양
-class Shape:
-    """f(X, Z) -> 부호 거리 (안쪽 음수). bb = (x0, z0, x1, z1)."""
-
-    def __init__(self, f, bb):
-        self.f, self.bb = f, bb
-
-    def __or__(self, o):
-        return Shape(lambda X, Z: np.minimum(self.f(X, Z), o.f(X, Z)), _bbu(self.bb, o.bb))
-
-    def __sub__(self, o):
-        return Shape(lambda X, Z: np.maximum(self.f(X, Z), -o.f(X, Z)), self.bb)
-
-    def __and__(self, o):
-        return Shape(lambda X, Z: np.maximum(self.f(X, Z), o.f(X, Z)), self.bb)
-
-    def grow(self, d):
-        x0, z0, x1, z1 = self.bb
-        g = max(d, 0)
-        return Shape(lambda X, Z: self.f(X, Z) - d, (x0 - g, z0 - g, x1 + g, z1 + g))
+def normals(P, closed=False):
+    if closed:
+        T = np.roll(P, -1, 0) - np.roll(P, 1, 0)
+    else:
+        T = np.gradient(P, axis=0)
+    T = T / (np.hypot(T[:, 0], T[:, 1])[:, None] + 1e-9)
+    return np.stack([-T[:, 1], T[:, 0]], 1), T
 
 
-def _bbu(a, b):
-    return (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
+def noise1(n, wl, rng):
+    """길이 n 의 부드러운 1D 잡음 (진폭 ~1). wl = 파장 (점 개수)."""
+    k = max(2, int(n / max(wl, 1)) + 3)
+    g = rng.uniform(-1, 1, k)
+    x = np.linspace(0, k - 2.0001, n)
+    i = x.astype(int)
+    f = x - i
+    f = f * f * (3 - 2 * f)
+    return g[i] * (1 - f) + g[i + 1] * f
 
 
-def smooth(a, b, k=0.06):
-    """부드러운 합집합 (몸통 + 다리 이음)."""
-    def f(X, Z):
-        da, db = a.f(X, Z), b.f(X, Z)
-        h = np.clip(0.5 + 0.5 * (db - da) / k, 0, 1)
-        return db * (1 - h) + da * h - k * h * (1 - h)
-    return Shape(f, _bbu(a.bb, b.bb))
+def arc(c, r, a0, a1, n=24, rx=None):
+    rx = r if rx is None else rx
+    a = np.radians(np.linspace(a0, a1, n))
+    return np.stack([c[0] + np.cos(a) * rx, c[1] + np.sin(a) * r], 1)
 
 
-def union(*ss, k=0.0):
-    s = ss[0]
-    for o in ss[1:]:
-        s = smooth(s, o, k) if k else (s | o)
-    return s
+def spiral(c, r0, r1, a0, turns, n=60):
+    t = np.linspace(0, 1, n)
+    a = math.radians(a0) + 2 * math.pi * turns * t
+    r = r0 + (r1 - r0) * t
+    return np.stack([c[0] + np.cos(a) * r, c[1] + np.sin(a) * r], 1)
 
 
-def circle(c, r):
-    cx, cz = c
-    return Shape(lambda X, Z: np.hypot(X - cx, Z - cz) - r, (cx - r, cz - r, cx + r, cz + r))
+def ribbon_poly(path, w):
+    P = np.asarray(path, float)
+    N, _ = normals(P)
+    w = np.broadcast_to(np.asarray(w, float), (len(P),))
+    return np.vstack([P + N * w[:, None], (P - N * w[:, None])[::-1]])
 
 
-def ellipse(c, rx, rz, rot=0.0):
-    cx, cz = c
-    ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
-    m = max(rx, rz)
-
-    def f(X, Z):
-        x, z = X - cx, Z - cz
-        u, v = x * ca + z * sa, -x * sa + z * ca
-        k = np.hypot(u / rx, v / rz)
-        return (k - 1) * min(rx, rz)          # 근사 거리 (띠 굵기는 가로 · 세로가 조금 다름)
-    return Shape(f, (cx - m, cz - m, cx + m, cz + m))
+def press(n, a=0.12, b=0.35, lo=0.15, end=0.05):
+    """붓 누름: 시작은 빨리 눌렀다 (a), 끝은 천천히 빠짐 (b). lo = 시작 굵기 비, end = 끝 굵기 비."""
+    t = np.linspace(0, 1, n)
+    up = np.clip(t / max(a, 1e-6), 0, 1)
+    up = lo + (1 - lo) * np.sin(up * math.pi / 2)
+    dn = np.clip((1 - t) / max(b, 1e-6), 0, 1)
+    dn = end + (1 - end) * np.sin(dn * math.pi / 2)
+    return np.minimum(up, dn)
 
 
-def poly(pts):
-    P = np.array(pts, float)
-
-    def f(X, Z):
-        d = np.full(X.shape, 1e9)
-        s = np.ones(X.shape)
-        n = len(P)
-        for i in range(n):
-            ax, az = P[i]
-            bx, bz = P[i - 1]
-            ex, ez = bx - ax, bz - az
-            wx, wz = X - ax, Z - az
-            ee = ex * ex + ez * ez
-            t = np.clip((wx * ex + wz * ez) / ee, 0, 1) if ee > 0 else 0
-            dx, dz = wx - ex * t, wz - ez * t
-            d = np.minimum(d, dx * dx + dz * dz)
-            c1 = Z >= az
-            c2 = Z < bz
-            c3 = ex * wz > ez * wx
-            flip = (c1 & c2 & c3) | (~c1 & ~c2 & ~c3)
-            s = np.where(flip, -s, s)
-        return s * np.sqrt(d)
-    return Shape(f, (P[:, 0].min(), P[:, 1].min(), P[:, 0].max(), P[:, 1].max()))
+def even(n):
+    """고른 굵기 (양 끝만 조금)."""
+    return press(n, 0.06, 0.08, 0.5, 0.5)
 
 
-def stroke(pts, w0, w1=None, wmid=None):
-    """굵기 바뀌는 붓 획 (반지름 w0 -> w1, wmid 가 있으면 가운데가 그 굵기)."""
-    P = np.array(pts, float)
-    w1 = w0 if w1 is None else w1
-    seg = np.hypot(*(P[1:] - P[:-1]).T)
-    cum = np.concatenate([[0], np.cumsum(seg)])
-    L = max(cum[-1], 1e-9)
-
-    def wf(t):
-        if wmid is None:
-            return w0 + (w1 - w0) * t
-        return np.where(t < 0.5, w0 + (wmid - w0) * t * 2, wmid + (w1 - wmid) * (t - 0.5) * 2)
-
-    def f(X, Z):
-        d = np.full(X.shape, 1e9)
-        for i in range(len(P) - 1):
-            ax, az = P[i]
-            ex, ez = P[i + 1] - P[i]
-            ee = ex * ex + ez * ez
-            wx, wz = X - ax, Z - az
-            t = np.clip((wx * ex + wz * ez) / ee, 0, 1) if ee > 0 else np.zeros(X.shape)
-            dist = np.hypot(wx - ex * t, wz - ez * t)
-            tt = (cum[i] + t * seg[i]) / L
-            d = np.minimum(d, dist - wf(tt))
-        return d
-    m = max(w0, w1, wmid or 0)
-    return Shape(f, (P[:, 0].min() - m, P[:, 1].min() - m, P[:, 0].max() + m, P[:, 1].max() + m))
+def _orient(P):
+    """normals() 법선에 곱하면 바깥 쪽이 되는 부호."""
+    a = np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1])
+    return -1.0 if a > 0 else 1.0
 
 
-# ------------------------------------------------------------------ 평면 그림판
-class Canvas:
-    """세상 좌표 (x 오른쪽, z 위) 의 그림판. paint() 는 덧칠 (나중 것이 위)."""
+# ------------------------------------------------------------------ 붓 엔진
+class Painter:
+    """설계 좌표 (w x h, y 아래) 를 k 배 픽셀로 칠하는 판. 칠 겹 하나 (P 미리 곱한 색, A)."""
 
-    def __init__(self, x0, z0, x1, z1, ppu=440):
-        self.x0, self.z0, self.x1, self.z1 = x0, z0, x1, z1
-        self.ppu = ppu
-        self.px = 1.0 / ppu
-        self.W = int(math.ceil((x1 - x0) * ppu))
-        self.H = int(math.ceil((z1 - z0) * ppu))
-        self.xs = x0 + (np.arange(self.W) + 0.5) / ppu
-        self.zs = z1 - (np.arange(self.H) + 0.5) / ppu
-        self.P = np.zeros((self.H, self.W, 3), np.float32)    # 미리 곱한 색
+    def __init__(self, w, h, k=2.0, seed=1):
+        self.k = k
+        self.w, self.h = w, h
+        self.W, self.H = int(math.ceil(w * k)), int(math.ceil(h * k))
+        self.P = np.zeros((self.H, self.W, 3), np.float32)
         self.A = np.zeros((self.H, self.W), np.float32)
-        self.wobble = 0.0035
-        rng = np.random.default_rng(7)
-        self._wp = [[(rng.uniform(5, 14), rng.uniform(0, 2 * math.pi), rng.uniform(0, 2 * math.pi),
-                      rng.uniform(-1, 1)) for _ in range(4)] for _ in range(2)]
+        self.rng = np.random.default_rng(seed)
+        self.seed = seed
+        self._nz = {}
+        self._streak = {}
+        self.masks = {}
 
-    def _wob(self, X, Z, k):
-        out = np.zeros(X.shape)
-        for f, p1, p2, mix in self._wp[k]:
-            out += np.sin(X * f + p1 + Z * f * mix) * np.cos(Z * f * 0.8 + p2)
-        return out * (self.wobble / 2.0)
+    # -- 잡음
+    def nz(self, s, seed=0, sx=None, sy=None):
+        """캔버스 크기 부드러운 잡음 0..1, 칸 크기 s 픽셀 (sx, sy 로 늘이기)."""
+        from PIL import Image
+        sx = sx or s
+        sy = sy or s
+        key = (sx, sy, seed)
+        if key not in self._nz:
+            r = np.random.default_rng(1000 + seed * 7 + self.seed)
+            gw, gh = int(self.W / sx) + 3, int(self.H / sy) + 3
+            g = (r.random((gh, gw)) * 255).astype(np.uint8)
+            im = Image.fromarray(g).resize((int(gw * sx), int(gh * sy)), Image.BICUBIC)
+            self._nz[key] = np.asarray(im, np.float32)[:self.H, :self.W] / 255
+        return self._nz[key]
 
-    def _win(self, bb, m=0.0):
-        x0, z0, x1, z1 = bb
-        m += 3 * self.px
-        i0 = max(0, int((x0 - m - self.x0) * self.ppu))
-        i1 = min(self.W, int(math.ceil((x1 + m - self.x0) * self.ppu)))
-        j0 = max(0, int((self.z1 - z1 - m) * self.ppu))
-        j1 = min(self.H, int(math.ceil((self.z1 - z0 + m) * self.ppu)))
-        if i1 <= i0 or j1 <= j0:
+    def streak(self, ang, seed=0):
+        """붓결 (ang 도 방향으로 길게 늘인 잡음) 512 타일."""
+        from PIL import Image
+        b = int(round((ang % 180) / 15)) % 12
+        key = (b, seed)
+        if key not in self._streak:
+            r = np.random.default_rng(77 + b * 13 + seed)
+            g = (r.random((190, 38)) * 255).astype(np.uint8)
+            im = Image.fromarray(g).resize((760, 760), Image.BICUBIC)   # 가로 20px · 세로 4px 칸
+            im = im.rotate(b * 15, resample=Image.BICUBIC)
+            self._streak[key] = np.asarray(im, np.float32)[124:636, 124:636] / 255
+        return self._streak[key]
+
+    # -- 좌표 · 마스크
+    def px(self, pts):
+        return np.asarray(pts, float) * self.k
+
+    def rough(self, P, amp, wl, closed=True, step=1.5):
+        """손 떨림: 외곽을 촘촘히 다시 찍어 법선 방향으로 잡음만큼 밀기 (픽셀 단위)."""
+        P = resample(P, step, closed)
+        if amp <= 0 or len(P) < 4:
+            return P
+        N, _ = normals(P, closed)
+        n = noise1(len(P), wl / step, self.rng) * 0.75 + noise1(len(P), wl * 0.3 / step, self.rng) * 0.25
+        return P + N * (n * amp)[:, None]
+
+    def _mask(self, poly_px, ss=2):
+        from PIL import Image, ImageDraw
+        x0 = int(math.floor(poly_px[:, 0].min())) - 2
+        y0 = int(math.floor(poly_px[:, 1].min())) - 2
+        x1 = int(math.ceil(poly_px[:, 0].max())) + 3
+        y1 = int(math.ceil(poly_px[:, 1].max())) + 3
+        X0, Y0 = max(x0, 0), max(y0, 0)
+        X1, Y1 = min(x1, self.W), min(y1, self.H)
+        if X1 <= X0 or Y1 <= Y0:
             return None
-        X, Z = np.meshgrid(self.xs[i0:i1], self.zs[j0:j1])
-        return (slice(j0, j1), slice(i0, i1)), X, Z
+        w, h = X1 - X0, Y1 - Y0
+        im = Image.new('L', (w * ss, h * ss), 0)
+        q = (poly_px - [X0, Y0]) * ss
+        ImageDraw.Draw(im).polygon([tuple(p) for p in q], fill=255)
+        if ss > 1:
+            im = im.resize((w, h), Image.BOX)
+        return np.asarray(im, np.float32) / 255, X0, Y0
 
-    def paint(self, sh, fill, bands=(), clip=None, alpha=1.0, under=False):
-        """sh 모양을 fill 로 칠함. bands = [(굵기, 색), ...] 바깥 -> 안쪽 (모양 따라 겹 띠 = 휘).
-        fill: 색 또는 함수 (X, Z, d) -> (h, w, 3). clip: 이 모양 안만. under: 이미 칠한 곳 아래로."""
-        w = self._win(sh.bb)
-        if w is None:
-            return
-        sl, X, Z = w
-        if self.wobble:
-            # 붓 떨림: 좌표를 낮은 주파수 사인 합으로 살짝 비틀어 선이 손으로 그은 듯
-            X, Z = X + self._wob(X, Z, 0), Z + self._wob(X, Z, 1)
-        d = sh.f(X, Z)
+    def mask(self, pts, name=None, rough=0.4, smooth=0, add=None):
+        """전체 캔버스 마스크 (자르기용). add = 이미 있는 마스크 이름에 더함."""
+        P = self.px(pts)
+        if smooth:
+            P = spline(P, smooth, True)
+        P = self.rough(P, rough * self.k, 10 * self.k)
+        out = np.zeros((self.H, self.W), np.float32)
+        r = self._mask(P)
+        if r is not None:
+            m, x0, y0 = r
+            out[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] = m
+        if add is not None:
+            out = np.maximum(out, self.masks[add])
+        if name:
+            self.masks[name] = out
+        return out
+
+    def ribbon_mask_poly(self, path, w, prof=None, rough=0.3, smooth=0):
+        P = self.px(path)
+        if smooth:
+            P = spline(P, smooth, False)
+        P = resample(P, 1.2)
+        n = len(P)
+        if prof is None:
+            prof = press(n)
+        elif callable(prof):
+            prof = prof(n)
+        else:
+            prof = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(prof)), prof)
+        ww = np.full(n, float(w)) if np.ndim(w) == 0 else \
+            np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(w)), w)
+        jit = 1 + noise1(n, 14, self.rng) * rough * 0.4
+        return ribbon_poly(P, ww * self.k * prof * jit), P
+
+    # -- 칠하기
+    def _apply(self, m, x0, y0, col, alpha=1.0, var=0.08, gran=0.10, clip=None, brush=None, under=False,
+               dry=None, wood=0.0):
+        h, w = m.shape
+        sl = (slice(y0, y0 + h), slice(x0, x0 + w))
+        a = m * alpha
         if clip is not None:
-            d = np.maximum(d, clip.f(X, Z))
-        px = self.px
-        cov = np.clip(0.5 - d / px, 0, 1) * alpha
-        if callable(fill):
-            col = fill(X, Z, d).astype(np.float32)
+            cm = self.masks[clip] if isinstance(clip, str) else clip
+            a = a * cm[sl]
+        if dry is not None:
+            a = a * dry
+        if not a.any():
+            return
+        if callable(col):
+            ys = (np.arange(y0, y0 + h) + 0.5) / self.k
+            xs = (np.arange(x0, x0 + w) + 0.5) / self.k
+            X, Y = np.meshgrid(xs, ys)
+            c = np.asarray(col(X, Y), np.float32)
         else:
-            col = np.broadcast_to(C(fill), X.shape + (3,)).astype(np.float32).copy()
-        cum = 0.0
-        lay = []
-        for bw, bc in bands:
-            cum += bw
-            lay.append((cum, bc))
-        for W, bc in reversed(lay):
-            t = np.clip(0.5 + (d + W) / px, 0, 1)[..., None]
-            bcol = bc(X, Z, d) if callable(bc) else C(bc)
-            col = col * (1 - t) + bcol * t
-        c = cov[..., None]
+            c = np.broadcast_to(C(col), (h, w, 3)).astype(np.float32).copy()
+        if var:
+            lo = self.nz(36, 1)[sl] - 0.5
+            c = c * (1 + lo[..., None] * var * 1.6)
+        if brush is not None:
+            st = self.streak(brush, (x0 * 7 + y0) % 3)
+            s = st[np.ix_(np.arange(y0, y0 + h) % 512, np.arange(x0, x0 + w) % 512)] - 0.5
+            c = c * (1 + s[..., None] * 0.18)
+            a = a * np.clip(1.0 + s * 0.3, 0, 1)
+        if gran:
+            g = self.nz(1.3, 2)[sl]
+            g2 = self.nz(2.2, 3)[sl]
+            c = c * (1 - gran * np.clip((g - 0.62) * 3, 0, 1)[..., None]) \
+                + gran * 0.5 * np.clip((g2 - 0.74) * 3, 0, 1)[..., None]
+        if wood:
+            gr = self.nz(1, 5, sx=60, sy=1.6)[sl]
+            a = a * (1 - wood * np.clip((gr - 0.55) * 4, 0, 1))
+        c = np.clip(c, 0, 1)
+        A0 = self.A[sl]
         if under:
-            a0 = self.A[sl][..., None]
-            self.P[sl] = self.P[sl] + col * c * (1 - a0)
-            self.A[sl] = self.A[sl] + cov * (1 - self.A[sl])
+            self.P[sl] += c * (a * (1 - A0))[..., None]
+            self.A[sl] = A0 + a * (1 - A0)
         else:
-            self.P[sl] = col * c + self.P[sl] * (1 - c)
-            self.A[sl] = cov + self.A[sl] * (1 - cov)
+            self.P[sl] = c * a[..., None] + self.P[sl] * (1 - a[..., None])
+            self.A[sl] = a + A0 * (1 - a)
 
-    def line(self, pts, w0, col, w1=None, wmid=None, clip=None, alpha=1.0):
-        self.paint(stroke(pts, w0, w1, wmid), col, clip=clip, alpha=alpha)
+    def fill(self, pts, col, alpha=1.0, rough=0.5, wl=12, var=0.08, gran=0.10, clip=None, brush=None,
+             under=False, wood=0.0, smooth=0):
+        P = self.px(pts)
+        if smooth:
+            P = spline(P, smooth, True)
+        P = self.rough(P, rough * self.k, wl * self.k)
+        r = self._mask(P)
+        if r is None:
+            return
+        m, x0, y0 = r
+        self._apply(m, x0, y0, col, alpha, var, gran, clip, brush, under, wood=wood)
+
+    def line(self, path, w, col, prof=None, alpha=1.0, rough=0.3, dry=0.0, clip=None, var=0.05, gran=0.05,
+             smooth=0, under=False):
+        """붓 선: 반지름 w (설계 단위), prof = 누름 곡선 (함수 · 배열). dry > 0 이면 끝이 갈라짐."""
+        poly, P = self.ribbon_mask_poly(path, w, prof, rough, smooth)
+        r = self._mask(poly)
+        if r is None:
+            return
+        m, x0, y0 = r
+        dm = None
+        if dry > 0 and len(P) > 6:
+            from PIL import Image, ImageDraw
+            h, w_ = m.shape
+            tm = Image.new('L', (w_, h), 0)
+            d = ImageDraw.Draw(tm)
+            n = len(P)
+            Nn, _ = normals(P)
+            rad = float(np.max(np.hypot(*(poly[:n] - P).T))) + 3
+            for i in range(n - 1):
+                t = i / (n - 1)
+                q = [P[i] + Nn[i] * rad, P[i + 1] + Nn[i + 1] * rad, P[i + 1] - Nn[i + 1] * rad, P[i] - Nn[i] * rad]
+                d.polygon([(float(p[0] - x0), float(p[1] - y0)) for p in q], fill=int(t * 255))
+            tt = np.asarray(tm, np.float32) / 255
+            dv = P[-1] - P[0]
+            st = self.streak(math.degrees(math.atan2(-dv[1], dv[0])), 1)
+            s = st[np.ix_(np.arange(y0, y0 + h) % 512, np.arange(x0, x0 + w_) % 512)]
+            thr = np.clip((tt - (1 - dry)) / max(dry, 1e-3), 0, 1) * 0.8
+            dm = np.where(thr > 0, np.clip((s - thr) * 6 + 0.5, 0, 1), 1.0)
+        self._apply(m, x0, y0, col, alpha, var, gran, clip, None, under, dry=dm)
+
+    def outline(self, pts, w, col, closed=True, seg_len=70, **kw):
+        """모양 둘레를 몇 획으로 나눠 긋기 (붓을 떼었다 다시 댄 자리가 남음)."""
+        P = np.asarray(pts, float)
+        if closed:
+            P = np.vstack([P, P[:1]])
+        P = resample(P, 0.8)
+        n = len(P)
+        L = np.sum(np.hypot(*(P[1:] - P[:-1]).T))
+        seg = max(1, int(L / seg_len))
+        cuts = np.linspace(0, n - 1, seg + 1).astype(int)
+        for i in range(seg):
+            a2 = max(0, cuts[i] - 2)
+            b2 = min(n, cuts[i + 1] + 3)
+            if b2 - a2 < 3:
+                continue
+            self.line(P[a2:b2], w, col, prof=lambda m: press(m, 0.1, 0.15, 0.35, 0.3), **kw)
 
     def rgba(self):
         a = self.A[..., None]
         rgb = np.where(a > 1e-4, self.P / np.maximum(a, 1e-4), 0)
-        return np.concatenate([np.clip(rgb, 0, 1), self.A[..., None]], -1)
-
-    def crop(self):
-        """칠한 곳만 남긴 (rgba, x0, z0, x1, z1)."""
-        im = self.rgba()
-        ys, xs = np.nonzero(im[..., 3] > 0.003)
-        if len(xs) == 0:
-            return None
-        j0, j1 = max(0, ys.min() - 2), min(self.H, ys.max() + 3)
-        i0, i1 = max(0, xs.min() - 2), min(self.W, xs.max() + 3)
-        x0 = self.x0 + i0 / self.ppu
-        x1 = self.x0 + i1 / self.ppu
-        z1 = self.z1 - j0 / self.ppu
-        z0 = self.z1 - j1 / self.ppu
-        return im[j0:j1, i0:i1], x0, z0, x1, z1
-
-    def save(self, path, bg='#1a1d25'):
-        from PIL import Image
-        im = self.rgba()
-        b = C(bg)
-        rgb = im[..., :3] * im[..., 3:] + b * (1 - im[..., 3:])
-        Image.fromarray((rgb * 255 + 0.5).astype(np.uint8)).save(path)
+        return np.concatenate([np.clip(rgb, 0, 1), a], -1)
 
 
-# ------------------------------------------------------------------ 무늬 채우기 (fill 함수)
-def fill_vgrad(cols, z0, z1):
-    """위 -> 아래 계단 띠 (휘): cols 를 z1 (위) 에서 z0 (아래) 로 끊어서."""
-    cs = [C(c) for c in cols]
+# ------------------------------------------------------------------ 세월 (칠 겹에)
+def age_paint(pt, flake=1.0, crack=1.0):
+    """칠 벗겨짐 · 결 따라 갈라짐 · 그을음 · 흰색 누레짐."""
+    rgb = pt.rgba()
+    c, A = rgb[..., :3], rgb[..., 3]
+    L = (c @ np.array([0.3, 0.59, 0.11], np.float32))[..., None]
+    c = L + (c - L) * 0.94
+    c = c * np.array([1.0, 0.975, 0.915], np.float32)
+    so = pt.nz(90, 11) * 0.6 + pt.nz(26, 12) * 0.4
+    c = c * (1 - np.clip((so - 0.5) * 0.5, 0, 0.16)[..., None])
+    # 붓결 (칠 전체에 아주 옅게)
+    st = pt.nz(1, 17, sx=30, sy=3.5)
+    c = c * (1 + (st[..., None] - 0.5) * 0.05)
+    fl = pt.nz(14, 13, sx=22, sy=9) * 0.6 + pt.nz(60, 14) * 0.4
+    hole = np.clip((fl - (0.77 - 0.03 * flake)) / 0.02, 0, 1) * min(flake, 1)
+    hole = hole * np.clip((pt.nz(3, 18) - 0.25) * 3, 0, 1)    # 벗겨진 자리 가장자리가 들쭉날쭉
+    A2 = A * (1 - hole * 0.9)
+    gr = pt.nz(1, 15, sx=90, sy=1.4)
+    cr = np.clip((gr - 0.86) * 8, 0, 1) * np.clip((pt.nz(40, 16) - 0.45) * 3, 0, 1) * crack
+    c = c * (1 - cr[..., None] * 0.5)
+    pt.P = (c * A2[..., None]).astype(np.float32)
+    pt.A = A2.astype(np.float32)
 
-    def f(X, Z, d):
-        t = np.clip((z1 - Z) / (z1 - z0), 0, 0.9999)
-        k = (t * len(cs)).astype(int)
-        return np.stack(cs)[k]
-    return f
+
+# ------------------------------------------------------------------ 널판 (판 조각)
+def board(w, h, k, outline_pts, seed=5, depth=8.0, plank=110.0):
+    """옻칠한 천장 널판 조각 -> (rgba, 윗면 마스크). outline_pts = 판 윗면 모양 (설계 좌표).
+    두께: 아래 · 조금 오른쪽으로 depth 만큼 옆면이 보임."""
+    from PIL import Image, ImageDraw, ImageFilter
+    pt = Painter(w, h, k, seed)
+    rng = np.random.default_rng(seed)
+    Q = resample(np.asarray(outline_pts, float) * k, 2.0, True)
+    N, _ = normals(Q, True)
+    o = _orient(Q)
+    n = len(Q)
+    chip = noise1(n, 40, rng) * 1.4 + noise1(n, 8, rng) * 0.7
+    for _ in range(max(4, n // 120)):
+        c = rng.integers(0, n)
+        L = int(rng.integers(6, 26))
+        idx = (c + np.arange(L)) % n
+        chip[idx] -= rng.uniform(2.5, 8) * np.sin(np.linspace(0, math.pi, L)) ** 0.6
+    Q = Q + N * o * (chip * k)[:, None]
+    side = Q + np.array([depth * 0.3, depth]) * k
+    H_, W_ = pt.H, pt.W
+    out = np.zeros((H_, W_, 4), np.float32)
+    yy = (np.arange(H_) + 0.5)[:, None]
+
+    def put(r, col):
+        if r is None:
+            return
+        m, x0, y0 = r
+        hh, ww = m.shape
+        sl = (slice(y0, y0 + hh), slice(x0, x0 + ww))
+        o_ = out[sl]
+        o_[..., :3] = col[sl] * m[..., None] + o_[..., :3] * (1 - m[..., None])
+        o_[..., 3] = m + o_[..., 3] * (1 - m)
+
+    # 나뭇결
+    warp = pt.nz(70, 21) * 26 + pt.nz(16, 22) * 5
+    ring = np.sin((yy + warp * k / 2) / (2.1 * k) + pt.nz(200, 23, sx=320, sy=50) * 9)
+    fine = pt.nz(1, 24, sx=120, sy=1.5)
+    nplank = int(h / plank) + 2
+    edges = (np.arange(nplank + 1) * plank + rng.uniform(-plank * 0.5, 0)) * k
+    edges = edges + np.concatenate([[0], rng.uniform(-14, 14, nplank)]) * k
+    pid = np.clip(np.searchsorted(edges, yy[:, 0]), 0, nplank)
+    tone = rng.uniform(-0.07, 0.07, nplank + 2).astype(np.float32)
+    col = np.broadcast_to(mixc(LACQ[0], LACQ[1], 0.5), (H_, W_, 3)).copy()
+    col *= (1 + tone[pid])[:, None, None]
+    col = col * (1 + ring[..., None] * 0.07) * (1 + (fine[..., None] - 0.5) * 0.24)
+    dust = np.clip((pt.nz(50, 25) * 0.6 + pt.nz(9, 26) * 0.4 - 0.55) * 2.2, 0, 1)
+    col = col * (1 - dust[..., None] * 0.3) + C('#4c4844') * dust[..., None] * 0.3
+    for e in edges[1:-1]:
+        ey = e + (pt.nz(80, 27) - 0.5) * 3 * k
+        g = np.clip(1 - np.abs(yy - ey) / (1.7 * k), 0, 1)
+        col = col * (1 - g[..., None] * 0.8)
+        hl = np.clip(1 - np.abs(yy - ey - 2.8 * k) / (1.1 * k), 0, 1)
+        col = col + hl[..., None] * 0.04
+    crk_im = Image.new('L', (W_, H_), 0)
+    dr = ImageDraw.Draw(crk_im)
+    for _ in range(5):
+        cy = rng.uniform(0.08, 0.92) * H_
+        x0 = rng.uniform(-0.1, 0.7) * W_
+        L = rng.uniform(0.12, 0.4) * W_
+        xs = np.linspace(x0, x0 + L, 90)
+        ys = cy + np.cumsum(rng.normal(0, 0.5, 90)) * k * 0.4
+        for i in range(89):
+            wdt = max(1, int(k * 1.4 * math.sin(math.pi * i / 89) + 0.5))
+            dr.line([(xs[i], ys[i]), (xs[i + 1], ys[i + 1])], fill=255, width=wdt)
+    crk = np.asarray(crk_im, np.float32) / 255
+    sidec = np.broadcast_to(C('#4a3121'), (H_, W_, 3)).copy() * (1 + (fine[..., None] - 0.5) * 0.35)
+    sidec = sidec * (1 + (pt.nz(1, 29, sx=2, sy=60)[..., None] - 0.5) * 0.25)   # 옆면은 세로 결
+    put(pt._mask(side), sidec)
+    mt = pt._mask(Q)
+    put(mt, col)
+    top = np.zeros((H_, W_), np.float32)
+    if mt is not None:
+        m, x0, y0 = mt
+        hh, ww = m.shape
+        sl = (slice(y0, y0 + hh), slice(x0, x0 + ww))
+        top[sl] = m
+        im = Image.fromarray((m * 255).astype(np.uint8))
+        er = np.asarray(im.filter(ImageFilter.MinFilter(int(2.2 * k) * 2 + 1)), np.float32) / 255
+        rim = np.clip(m - er, 0, 1) * np.clip(pt.nz(6, 28)[sl] * 1.5 - 0.25, 0, 1)
+        o_ = out[sl]
+        o_[..., :3] = o_[..., :3] * (1 - rim[..., None] * 0.6) + C('#6e4d34') * (rim * 0.6)[..., None]
+    return out, top, crk
 
 
-# ------------------------------------------------------------------ Blender 로 올리기
-def to_plane(cv, y=0.0, name='paint'):
-    """그림판을 장면 속 판 (XZ 평면, 깊이 y; 작을수록 앞) 으로. 외곽선 없음."""
-    import bmesh
-    cr = cv.crop()
-    if cr is None:
-        return None
-    im, x0, z0, x1, z1 = cr
-    H, W = im.shape[:2]
-    img = bpy.data.images.new(name, W, H, alpha=True)
+LACQ = ('#241a14', '#30231a')
+
+
+def compose(bd, pt, flake=1.0):
+    """널판 (board() 결과) 위에 칠 겹을 얹음 (칠은 윗면 안만) + 판 금이 칠 위로도."""
+    out, top, crk = bd
+    age_paint(pt, flake)
+    a = np.clip(pt.A, 0, 1) * top
+    paint = np.where(pt.A[..., None] > 1e-4, pt.P / np.maximum(pt.A[..., None], 1e-4), 0)
+    rgb = out[..., :3] * (1 - a[..., None]) + paint * a[..., None]
+    rgb = rgb * (1 - crk[..., None] * 0.75 * top[..., None])
+    return np.concatenate([np.clip(rgb, 0, 1), out[..., 3:4]], -1)
+
+
+def to_png(rgba, path, scale=1.0):
+    from PIL import Image
+    im = Image.fromarray((np.clip(rgba, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGBA')
+    if scale != 1.0:
+        im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
+    im.save(path)
+    return im
+
+
+# ------------------------------------------------------------------ Blender 쪽: 하위 과정으로 칠해 판으로 올림
+def _sys_python():
+    import shutil
+    for c in (os.environ.get('DANCHEONG_PY'), shutil.which('py'), shutil.which('python3'), shutil.which('python')):
+        if c:
+            return c
+    raise RuntimeError('시스템 파이썬을 못 찾음 (DANCHEONG_PY)')
+
+
+def paint_plane(wid):
+    """samples_dancheong.py --paint <wid> 를 시스템 파이썬에서 돌려 PNG 를 받고, 장면에 판 하나로."""
+    import subprocess, tempfile, bmesh
+    out = os.path.join(tempfile.gettempdir(), 'c11_dancheong_' + wid + '.png')
+    exe = _sys_python()
+    pre = ['-3'] if os.path.splitext(os.path.basename(exe))[0].lower() == 'py' else []
+    p = subprocess.run([exe] + pre + ['-I', os.path.join(HERE, 'samples_dancheong.py'), '--paint', wid, out],
+                       capture_output=True, text=True)
+    if p.returncode:
+        raise RuntimeError(p.stdout + p.stderr)
+    img = bpy.data.images.load(out)
     img.colorspace_settings.name = 'sRGB'
     img.alpha_mode = 'STRAIGHT'
-    img.pixels.foreach_set(np.ascontiguousarray(im[::-1]).astype(np.float32).ravel())
     img.pack()
-    m = bpy.data.materials.new(name)
-    nt, out = _nodes(m)
+    W, H = img.size
+    s = 2.0 / max(W, H)
+    x0, x1, z0, z1 = -W * s / 2, W * s / 2, -H * s / 2, H * s / 2
+    m = bpy.data.materials.new(wid)
+    nt, outn = _nodes(m)
     N, L = nt.nodes, nt.links
     tx = N.new('ShaderNodeTexImage'); tx.image = img; tx.interpolation = 'Linear'; tx.extension = 'CLIP'
     em = N.new('ShaderNodeEmission'); em.inputs[1].default_value = 1.0
@@ -328,113 +533,22 @@ def to_plane(cv, y=0.0, name='paint'):
     mx = N.new('ShaderNodeMixShader')
     L.new(tx.outputs['Alpha'], mx.inputs[0])
     L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2])
-    L.new(mx.outputs[0], out.inputs[0])
+    L.new(mx.outputs[0], outn.inputs[0])
     try:
         m.surface_render_method = 'DITHERED'
     except Exception:
         pass
     bm = bmesh.new()
-    vs = [bm.verts.new(p) for p in ((x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1))]
+    vs = [bm.verts.new(p) for p in ((x0, 0, z0), (x1, 0, z0), (x1, 0, z1), (x0, 0, z1))]
     f = bm.faces.new(vs)
     uv = bm.loops.layers.uv.new('UVMap')
     for lp, c in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
         lp[uv].uv = c
-    return rig._link(bm, name, m, outline=False)
+    return rig._link(bm, wid, m, outline=False)
 
 
-# ------------------------------------------------------------------ 3D 재질
-def _shade_mul(N, L, col, k=0.80, step=0.32):
-    """빛 반대쪽만 한 단 어둡게 (그림자 없는 평면 칠에 아주 조금의 덩어리감)."""
-    dif = N.new('ShaderNodeBsdfDiffuse'); dif.inputs[0].default_value = (1, 1, 1, 1)
-    s2r = N.new('ShaderNodeShaderToRGB'); L.new(dif.outputs[0], s2r.inputs[0])
-    bw = N.new('ShaderNodeRGBToBW'); L.new(s2r.outputs[0], bw.inputs[0])
-    lit = _m(N, L, 'GREATER_THAN', bw.outputs[0], step)
-    mul = _m(N, L, 'ADD', _m(N, L, 'MULTIPLY', lit, 1 - k), k)
-    vm = N.new('ShaderNodeMix'); vm.data_type = 'RGBA'; vm.blend_type = 'MULTIPLY'
-    vm.inputs['Factor'].default_value = 1.0
-    L.new(col, vm.inputs[6])
-    cc = N.new('ShaderNodeCombineColor')
-    for i in range(3):
-        L.new(mul, cc.inputs[i])
-    L.new(cc.outputs[0], vm.inputs[7])
-    return vm.outputs[2]
-
-
-def hwi(name, cols, edges=None, shade=0.86):
-    """휘 띠 재질: 보는 쪽 정면(0) -> 실루엣(1) 로 cols 를 계단으로. edges = 문턱들 (len(cols)-1).
-    둥근 것 (총열 · 다리) 이 칠한 띠처럼 보이게. 마지막 색을 흰색으로 두면 실루엣 안쪽 흰 선."""
-    if name in _MATS:
-        return _MATS[name]
-    m = bpy.data.materials.new(name)
-    nt, out = _nodes(m)
-    N, L = nt.nodes, nt.links
-    n = len(cols)
-    edges = edges or [(i + 1) / n for i in range(n - 1)]
-    lw = N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = 0.5
-    ramp = N.new('ShaderNodeValToRGB'); ramp.color_ramp.interpolation = 'CONSTANT'
-    els = ramp.color_ramp.elements
-    els[0].position = 0.0; els[0].color = lin4(PAL.get(cols[0], cols[0]))
-    els[1].position = edges[0]; els[1].color = lin4(PAL.get(cols[1], cols[1]))
-    for e, c in zip(edges[1:], cols[2:]):
-        el = els.new(e); el.color = lin4(PAL.get(c, c))
-    L.new(lw.outputs['Facing'], ramp.inputs[0])
-    col = ramp.outputs[0]
-    if shade < 1:
-        col = _shade_mul(N, L, col, shade)
-    em = N.new('ShaderNodeEmission'); em.inputs[1].default_value = 1.0
-    L.new(col, em.inputs[0]); L.new(em.outputs[0], out.inputs[0])
-    _MATS[name] = m
-    return m
-
-
-def flat(name, c, shade=0.82):
-    if name in _MATS:
-        return _MATS[name]
-    m = bpy.data.materials.new(name)
-    nt, out = _nodes(m)
-    N, L = nt.nodes, nt.links
-    rgb = N.new('ShaderNodeRGB'); rgb.outputs[0].default_value = lin4(PAL.get(c, c))
-    col = rgb.outputs[0]
-    if shade < 1:
-        col = _shade_mul(N, L, col, shade)
-    em = N.new('ShaderNodeEmission'); em.inputs[1].default_value = 1.0
-    L.new(col, em.inputs[0]); L.new(em.outputs[0], out.inputs[0])
-    _MATS[name] = m
-    return m
-
-
-def texmat(name, rgba, shade=0.86, rim=None, rim_at=0.80, repeat=True):
-    """무늬 그림 (numpy rgba, 행 0 = v 큰 쪽) 을 UV 로 붙인 재질. rim: 실루엣 안쪽 띠 색 (휘 끝)."""
-    if name in _MATS:
-        return _MATS[name]
-    H, W = rgba.shape[:2]
-    img = bpy.data.images.new(name, W, H, alpha=True)
-    img.colorspace_settings.name = 'sRGB'
-    img.pixels.foreach_set(np.ascontiguousarray(rgba[::-1]).astype(np.float32).ravel())
-    img.pack()
-    m = bpy.data.materials.new(name)
-    nt, out = _nodes(m)
-    N, L = nt.nodes, nt.links
-    uvn = N.new('ShaderNodeUVMap'); uvn.uv_map = 'UVMap'
-    tx = N.new('ShaderNodeTexImage'); tx.image = img; tx.interpolation = 'Linear'
-    tx.extension = 'REPEAT' if repeat else 'EXTEND'
-    L.new(uvn.outputs[0], tx.inputs[0])
-    col = tx.outputs['Color']
-    if rim:
-        lw = N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = 0.5
-        k = _m(N, L, 'GREATER_THAN', lw.outputs['Facing'], rim_at)
-        col = _mix(N, L, k, col, PAL.get(rim, rim))
-    if shade < 1:
-        col = _shade_mul(N, L, col, shade)
-    em = N.new('ShaderNodeEmission'); em.inputs[1].default_value = 1.0
-    L.new(col, em.inputs[0]); L.new(em.outputs[0], out.inputs[0])
-    _MATS[name] = m
-    return m
-
-
-# ------------------------------------------------------------------ 기본 무기 (rig.toon 대체)
+# ------------------------------------------------------------------ 기본 무기용 (rig.toon 대체: 단청 색 계단)
 def _family(base):
-    """아무 색 -> 가장 가까운 단청 색 가족 (밝음, 바탕, 어둠)."""
     import colorsys
     r, g, b = hex3(base)
     h, s, v = colorsys.rgb_to_hsv(r, g, b)
@@ -454,6 +568,28 @@ def _family(base):
     return ('blue_l', 'blue', 'blue_d')
 
 
+def hwi(name, cols, edges=None):
+    if name in _MATS:
+        return _MATS[name]
+    m = bpy.data.materials.new(name)
+    nt, out = _nodes(m)
+    N, L = nt.nodes, nt.links
+    n = len(cols)
+    edges = edges or [(i + 1) / n for i in range(n - 1)]
+    lw = N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = 0.5
+    ramp = N.new('ShaderNodeValToRGB'); ramp.color_ramp.interpolation = 'CONSTANT'
+    els = ramp.color_ramp.elements
+    els[0].position = 0.0; els[0].color = lin4(PAL.get(cols[0], cols[0]))
+    els[1].position = edges[0]; els[1].color = lin4(PAL.get(cols[1], cols[1]))
+    for e, c in zip(edges[1:], cols[2:]):
+        el = els.new(e); el.color = lin4(PAL.get(c, c))
+    L.new(lw.outputs['Facing'], ramp.inputs[0])
+    em = N.new('ShaderNodeEmission'); em.inputs[1].default_value = 1.0
+    L.new(ramp.outputs[0], em.inputs[0]); L.new(em.outputs[0], out.inputs[0])
+    _MATS[name] = m
+    return m
+
+
 def toon(name, base, *a, **kw):
     if name in _MATS:
         return _MATS[name]
@@ -462,8 +598,7 @@ def toon(name, base, *a, **kw):
 
 
 def glow(name, color, core=None):
-    # 빛나는 것도 칠한 색: 주홍 · 석황 계단
-    return hwi(name, ['ochre_l', 'orange', 'red'], edges=[0.4, 0.7], shade=1.0)
+    return hwi(name, ['ochre_l', 'vermil', 'red'], edges=[0.4, 0.7])
 
 
 finish_kw = {'no_outline': True}

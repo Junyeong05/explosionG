@@ -1,30 +1,72 @@
-"""c10 `pixel` 후처리: raw 렌더 -> 진짜 픽셀 그림.
+"""`pixel` 후처리: raw 렌더 -> 진짜 픽셀 그림 (c10 떼 -> c11 무기마다 팔레트).
 
-1) 긴 변 ART 픽셀로 줄임 (미리 곱한 평균) -> 알파 문턱으로 딱 떨어진 실루엣
-2) 정해진 팔레트(떼 가족 공용, 탁한 색 20)로 가장 가까운 색 (Lab)
-3) 외톨이 픽셀 정리 -> 1px 어두운 테 -> 왼쪽 위 가장자리 1px 밝힘
-4) 정수배 NEAREST 로 키움
+1) 긴 변 ART 픽셀로 줄임: 큰 그림을 팔레트로 바꾼 뒤 칸마다 다수결 (평균이 아니라 -> 손으로 찍은 듯 또렷)
+2) 팔레트 = 색 사다리(ramp) 몇 줄. 사다리마다 [테, 그늘 .. 밝음]. 그늘은 남보라 쪽, 밝음은 노랑 쪽으로 돌린 색 (hue shift)
+3) 외톨이 점 정리 (8 이웃에 같은 색이 없으면 이웃 다수 색으로) · 튀어나온 실루엣 점 지움
+4) 왼쪽 위 가장자리만 한 단 밝힘 (빛 쪽 테두리 빛, 어두운 단은 그대로)
+5) 1px sel-out: 테 색이 하나가 아니라 맞닿은 칸의 사다리에서 가장 어두운 색 (붉은 몸 옆은 검붉게, 쇠 옆은 남색).
+   두꺼운 스티커 테 없음
+6) 정수배 NEAREST 로 키움
 
 post.py 는 자른 뒤 긴 변을 256 으로 LANCZOS 줄이는데, 자른 긴 변이 242 면 여백 7 을 더해 꼭 256 이 되어
 크기가 안 바뀐다 (흐림 없음). 그래서 ART * SCALE = 240 으로 두고 양 끝에 거의 안 보이는 점(알파 9)을 찍어 242 로 맞춘다.
-"""
-import numpy as np
-from PIL import Image
 
-ART, SCALE = 30, 8          # 30px 그림 x8 = 240
+팔레트는 Blender 쪽 (samples_pixel) 도 읽는다 -> 이 파일 맨 위는 numpy 만 (PIL 은 post 안에서).
+"""
+import sys
+import numpy as np
+
 ALPHA_CUT = 0.42
 
-PAL_HEX = [
-    '#17121c',                                  # 테 (보라 먹)
-    '#2b2430', '#43394a', '#655a68', '#948a92', '#c9bfbd', '#efe7dc',   # 회보라 단
-    '#5c1e2c', '#933a3a', '#c8664f', '#e7a37a',                         # 핏빛 단
-    '#232a45', '#3a4870', '#61729e', '#9aaccc',                         # 까마귀 남청 단
-    '#3e2a2a', '#64443a', '#8f6a50', '#bf9a72',                         # 박쥐 밤색 단
-    '#d9b65a', '#9ab4c2',                                               # 눈 금빛 · 날개 유리
-]
-PAL = np.array([[int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)] for h in PAL_HEX])
-OUT_I = 0
-ACCENT = [PAL_HEX.index('#d9b65a')]   # 눈빛
+# ---------------------------------------------------------------- 팔레트 (사다리: [테, 어둠 -> 밝음])
+# c10 떼 (박쥐 · 모기 · 까마귀) 그대로의 색, 테만 사다리별로
+SWARM = {
+    'gray': ['#17121c', '#2b2430', '#43394a', '#655a68', '#948a92', '#c9bfbd', '#efe7dc'],
+    'blood': ['#1e0a14', '#5c1e2c', '#933a3a', '#c8664f', '#e7a37a'],
+    'navy': ['#0c0e1e', '#232a45', '#3a4870', '#61729e', '#9aaccc'],
+    'brown': ['#170e12', '#3e2a2a', '#64443a', '#8f6a50', '#bf9a72'],
+    'gold': ['#2a1a10', '#d9b65a'],
+    'glass': ['#1a2430', '#9ab4c2'],
+}
+# 권총: 푸른 쇠 · 붉은 나무 · 놋쇠
+GUN = {
+    'steel': ['#0d0c1a', '#22223a', '#3c4462', '#62708f', '#97a8bc', '#d7e0d8'],
+    'wood': ['#1c0c14', '#45192a', '#712f2c', '#a0503a', '#cd7f4e'],
+    'brass': ['#26120e', '#6a3620', '#a8682c', '#dba646', '#f6e092'],
+}
+# 늑대: 찬 그늘의 잿빛 털 · 따뜻한 크림 배 · 붉은 입 · 호박 눈
+WOLF = {
+    'fur': ['#0e0c18', '#23223a', '#3e4058', '#646880', '#9599a6', '#bfc0c4'],
+    'cream': ['#1e1418', '#6e6460', '#a49a8c', '#d2c8b4', '#f0e8d2'],
+    'mouth': ['#1a0812', '#4e1024', '#972636', '#d9584a'],
+    'eye': ['#2a1206', '#ffc23a'],
+}
+# 드래곤: 핏빛 비늘 · 어두운 포도색 날개막 · 뼈빛 뿔/배 · 불 눈
+DRAGON = {
+    'scale': ['#13071a', '#33102e', '#621a34', '#9c2c36', '#cf5236', '#f08c4c'],
+    'memb': ['#120818', '#2a1030', '#4a1a3c', '#722c48', '#a04a50'],
+    'bone': ['#1c1016', '#54382e', '#8e6c4e', '#c6a676', '#efe0b0'],
+    'fire': ['#3a1006', '#ff8a2a', '#ffe066'],
+}
+PALS = {'arm_pistol': GUN, 'arm_su_wolf': WOLF, 'arm_dragon': DRAGON}
+ART = {'arm_pistol': 40, 'arm_su_wolf': 40, 'arm_dragon': 40, 'arm_sw_bats': 40}       # 긴 변 픽셀 (x 240/ART 배로 키움)
+ACCENTS = {'gold', 'glass', 'eye', 'fire'}                           # 작아도 살리는 색 (눈빛)
+N4 = ((-1, 0), (1, 0), (0, -1), (0, 1))
+N8 = N4 + ((-1, -1), (-1, 1), (1, -1), (1, 1))
+
+
+def _hex(h):
+    return [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+
+
+def _wid():
+    """post.py 가 부르는 곳의 무기 id (post(im) 에는 이미지만 오므로)."""
+    f = sys._getframe(1)
+    while f is not None:
+        if 'wid' in f.f_locals:
+            return f.f_locals['wid']
+        f = f.f_back
+    return None
 
 
 def _lab(rgb):
@@ -35,83 +77,101 @@ def _lab(rgb):
     return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
 
 
-PAL_LAB = _lab(PAL)
+def _build(pal):
+    """팔레트 표: 색 · 사다리 번호 · 사다리 안 단 · 테 여부 · 강조색 · 한 단 밝은 색 · 그 사다리 테."""
+    cols, ramp, step, isout, acc = [], [], [], [], []
+    for r, (key, hs) in enumerate(pal.items()):
+        for k, h in enumerate(hs):
+            cols.append(_hex(h)); ramp.append(r); step.append(k); isout.append(k == 0); acc.append(key in ACCENTS)
+    cols, ramp, step = np.array(cols), np.array(ramp), np.array(step)
+    n = len(cols)
+    up, outc = np.arange(n), np.zeros(n, int)
+    for i in range(n):
+        same = np.where(ramp == ramp[i])[0]
+        outc[i] = same[step[same].argmin()]
+        nxt = same[step[same] == step[i] + 1]
+        if len(nxt) and step[i] >= 1:
+            up[i] = nxt[0]
+    return cols, ramp, step, np.array(isout), np.array(acc), up, outc
 
 
-def _quant(rgb):
-    lab = _lab(rgb)
-    d = ((lab[..., None, :] - PAL_LAB) ** 2).sum(-1)
-    d[..., OUT_I] += 400          # 테 색은 테에만 (안쪽 깊은 그늘이 다 먹으로 가지 않게)
+def _quant(rgb, cols, isout):
+    d = ((_lab(rgb)[..., None, :] - _lab(cols)) ** 2).sum(-1)
+    d[..., isout] += 1e9          # 테 색은 안쪽에 안 씀
     return d.argmin(-1)
 
 
+def _nb(I, offs):
+    H, W = I.shape
+    P = np.pad(I, 1, constant_values=-1)
+    return [P[1 + dy:H + 1 + dy, 1 + dx:W + 1 + dx] for dy, dx in offs]
+
+
 def post(im):
+    from PIL import Image
+    wid = _wid()
+    pal = PALS.get(wid, SWARM)
+    art = ART.get(wid, 30)
+    scale = 240 // art
+    cols, ramp, step, isout, acc, up, outc = _build(pal)
     a = np.asarray(im, dtype=np.float32) / 255
-    al = a[..., 3]
-    ys, xs = np.where(al > 0.03)
+    ys, xs = np.where(a[..., 3] > 0.03)
     a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     h, w = a.shape[:2]
-    inner = ART - 2                                  # 테 1px 씩
-    s = inner / max(w, h)
+    s = (art - 2) / max(w, h)                         # 테 1px 씩
     tw, th = max(1, round(w * s)), max(1, round(h * s))
-    # 큰 그림을 먼저 팔레트로 -> 칸마다 가장 많은 색 (평균이 아니라 다수결: 손으로 찍은 듯 또렷하게).
-    # 눈빛 같은 작은 강조색은 무게를 더 줘서 살림
-    full = _quant(np.clip(a[..., :3], 0, 1))
+    full = _quant(np.clip(a[..., :3], 0, 1), cols, isout)
     op = a[..., 3] > 0.5
     yy = (np.arange(h) * th // h)[:, None].repeat(w, 1)
     xx = (np.arange(w) * tw // w)[None, :].repeat(h, 0)
-    P = len(PAL)
-    cnt = np.zeros((th, tw, P), np.float32)
-    wgt = np.where(np.isin(full, ACCENT), 3.0, 1.0).astype(np.float32)
+    cnt = np.zeros((th, tw, len(cols)), np.float32)
+    wgt = np.where(acc[full], 3.0, 1.0).astype(np.float32)
     np.add.at(cnt, (yy[op], xx[op], full[op]), wgt[op])
     tot = np.zeros((th, tw), np.float32)
     np.add.at(tot, (yy, xx), 1.0)
     cov = np.zeros((th, tw), np.float32)
     np.add.at(cov, (yy[op], xx[op]), 1.0)
     mask = cov / np.maximum(tot, 1) > ALPHA_CUT
-    idx = cnt.argmax(-1)
-    # 테를 둘 자리
     H, W = th + 2, tw + 2
     I = np.full((H, W), -1, int)
-    I[1:-1, 1:-1] = np.where(mask, idx, -1)
-    # 외톨이 정리: 네 이웃이 모두 같은 색인데 혼자 다르면 그 색으로
+    I[1:-1, 1:-1] = np.where(mask, cnt.argmax(-1), -1)
+    # 외톨이 점: 8 이웃에 같은 색이 하나도 없으면 (눈빛 같은 강조색 빼고) 이웃에서 가장 많은 색으로
     for _ in range(2):
-        P = np.pad(I, 1, constant_values=-1)
-        up, dn, lf, rt = P[:-2, 1:-1], P[2:, 1:-1], P[1:-1, :-2], P[1:-1, 2:]
-        dl = ((PAL_LAB[np.maximum(I, 0)] - PAL_LAB[np.maximum(up, 0)]) ** 2).sum(-1)
-        same = (up == dn) & (dn == lf) & (lf == rt) & (I != up) & (I >= 0) & (up >= 0) & (dl < 30 ** 2)
-        I = np.where(same, up, I)
-    # 혼자 튀어나온 실루엣 점 (이웃 셋 이상이 빈칸) 지움
-    P = np.pad(I, 1, constant_values=-1)
-    nb = sum((P[1 + dy:H + 1 + dy, 1 + dx:W + 1 + dx] >= 0).astype(int)
-             for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)))
-    I = np.where((I >= 0) & (nb == 0), -1, I)
-    # 왼쪽 위 가장자리 밝힘: 위나 왼쪽이 빈칸인 픽셀은 한 단 밝은 이웃 색으로
-    P = np.pad(I, 1, constant_values=-1)
-    edge = (I >= 0) & ((P[:-2, 1:-1] < 0) | (P[1:-1, :-2] < 0))
-    lab = PAL_LAB
-    bright = np.arange(len(PAL))
-    for k in range(len(PAL)):
-        # 같은 색 갈래에서 가장 가까운 한 단 밝은 색
-        cand = [j for j in range(len(PAL)) if j != OUT_I and lab[j, 0] > lab[k, 0] + 6]
-        if cand:
-            dd = [((lab[j, 1:] - lab[k, 1:]) ** 2).sum() * 2 + (lab[j, 0] - lab[k, 0] - 14) ** 2 for j in cand]
-            bright[k] = cand[int(np.argmin(dd))]
-    I = np.where(edge, bright[np.maximum(I, 0)], I)
-    # 1px 테 (네 이웃)
-    P = np.pad(I, 1, constant_values=-1)
-    near = sum((P[1 + dy:H + 1 + dy, 1 + dx:W + 1 + dx] >= 0).astype(int)
-               for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)))
-    I = np.where((I < 0) & (near > 0), OUT_I, I)
+        nbs = np.stack(_nb(I, N8))
+        lone = (I >= 0) & ((nbs == I[None]).sum(0) == 0) & ~acc[np.maximum(I, 0)]
+        for y, x in zip(*np.where(lone)):
+            v = nbs[:, y, x]
+            v = v[v >= 0]
+            if len(v):
+                vals, c = np.unique(v, return_counts=True)
+                I[y, x] = vals[c.argmax()]
+    # 혼자 튀어나온 실루엣 점 (4 이웃이 다 빈칸) 지움
+    near = sum((q >= 0).astype(int) for q in _nb(I, N4))
+    I = np.where((I >= 0) & (near == 0), -1, I)
+    # 빛 쪽 (위 · 왼쪽) 가장자리만 한 단 밝힘. 어두운 두 단은 그대로 (빛이 안 닿는 곳, 테처럼 둘러지지 않게)
+    upn, dnn, lfn, rtn = _nb(I, N4)
+    k = np.maximum(I, 0)
+    edge = (I >= 0) & ((upn < 0) | (lfn < 0)) & (step[k] >= 3) & ~acc[k]
+    I = np.where(edge, up[k], I)
+    # sel-out: 빈칸 중 네 이웃에 그림이 있으면 -> 맞닿은 칸 사다리의 테 색 (여럿이면 많은 쪽, 같으면 어두운 칸 쪽)
+    nbs = np.stack(_nb(I, N4))
+    ring = (I < 0) & (nbs >= 0).any(0)
+    for y, x in zip(*np.where(ring)):
+        v = nbs[:, y, x]
+        v = v[v >= 0]
+        vals, c = np.unique(ramp[v], return_counts=True)
+        best = vals[c == c.max()]
+        r = best[0] if len(best) == 1 else ramp[v[step[v].argmin()]]
+        I[y, x] = outc[np.where(ramp == r)[0][0]]
     out = np.zeros((H, W, 4), np.uint8)
     o = I >= 0
-    out[o, :3] = (PAL[I[o]] * 255 + 0.5).astype(np.uint8)
+    out[o, :3] = (cols[I[o]] * 255 + 0.5).astype(np.uint8)
     out[o, 3] = 255
-    img = Image.fromarray(out, 'RGBA').resize((W * SCALE, H * SCALE), Image.NEAREST)
+    img = Image.fromarray(out, 'RGBA').resize((W * scale, H * scale), Image.NEAREST)
     # 자른 긴 변이 242 가 되게 (post.py 가 256 으로 크기를 안 바꾸게)
-    L = max(W, H) * SCALE
+    L = max(W, H) * scale
     pad = (242 - L) // 2 if L <= 242 else 0
-    cw, ch = W * SCALE + (2 * pad if W >= H else 0), H * SCALE + (2 * pad if H > W else 0)
+    cw, ch = W * scale + (2 * pad if W >= H else 0), H * scale + (2 * pad if H > W else 0)
     can = Image.new('RGBA', (cw, ch), (0, 0, 0, 0))
     ox, oy = (pad if W >= H else 0), (pad if H > W else 0)
     can.paste(img, (ox, oy))

@@ -1,34 +1,34 @@
-"""c11 `oil` 후처리: 유화 붓질.
+"""c11 `oil` 후처리 (2차): 붓 획으로 다시 칠하기.
 
-1. 쿠와하라: 잔 결을 물감 덩어리로 뭉갬
-2. 흐름 번짐: 모양의 결(구조 텐서) 을 따라 색을 끌어 붓이 지나간 방향을 남김
-3. 붓털 줄: 잡음을 결 따라 길게 끌어(LIC) 명도를 조금씩 흔듦 + 굵은 붓 덩어리
-4. 가장자리: 붓털 줄로 알파를 조금 흔들어 칼로 오린 테가 아니라 칠한 가장자리로
-5. 색: 바니시 (따뜻한 노란 막) · 그늘은 고동 쪽 · 빛은 상아 · 살짝 S 곡선
-6. 캔버스 결: 아주 옅은 짠 천 무늬
+1차는 쿠와하라 한 번 (고른 뭉갬 -> 찰흙). 2차는 화가처럼 큰 붓 -> 작은 붓 순서로 획을 긋는다:
+1. 후광: 실루엣 뒤에 연기 같은 어두운 따뜻한 물감 + 역광 쪽(오른쪽 위)은 금빛으로 번짐 (테두리 선 대신)
+2. 방향장: 구조 텐서 (명도 + 실루엣) 로 '모양을 따라가는 결' — 비늘 줄 · 털 결 · 쇠 모서리를 따라
+3. 붓 세 벌 (Hertzmann 식): 큰 붓으로 전체를 덮고, 원본과 많이 다른 곳 (세부 · 경계) 만 중간 · 작은 붓으로
+   획은 방향장을 따라 휘어 가며 색이 바뀌는 곳(경계)에서 멈춤 -> 경계는 살고 넓은 면은 큰 획
+4. 붓털 줄 (결 따라 늘인 잡음) + 획마다 물감 높이 (임파스토, 왼쪽 위 빛으로 돋움)
+5. 경계를 지키는 선명하게 (넘침 없는 언샵: 이웃 최소 · 최대로 자름)
+6. 색: 바니시 조금 · 캔버스 결
 """
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
-RNG = np.random.default_rng(11)
+LUM = np.array([0.3, 0.59, 0.11], np.float32)
 
 
 def _boxf(a, r, axis):
-    """한 축 상자 평균 (float, 가장자리 늘이기)."""
     if r < 1:
         return a
     pad = [(0, 0)] * a.ndim
     pad[axis] = (r + 1, r)
     p = np.pad(a, pad, mode='edge')
-    s = p.cumsum(axis)
+    s = p.cumsum(axis, dtype=np.float64)
     k = 2 * r + 1
     hi = np.take(s, np.arange(k, s.shape[axis]), axis=axis)
     lo = np.take(s, np.arange(0, s.shape[axis] - k), axis=axis)
-    return (hi - lo) / k
+    return ((hi - lo) / k).astype(np.float32)
 
 
 def blur(a, sigma):
-    """가우스 근사 (상자 세 번)."""
     r = max(1, int(round(sigma * 0.85)))
     for _ in range(3):
         a = _boxf(a, r, 0)
@@ -36,125 +36,212 @@ def blur(a, sigma):
     return a
 
 
-def _box2(a, r):
-    return _boxf(_boxf(a, r, 0), r, 1)
+def _maxf(a, r):
+    out = a.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            out = np.maximum(out, np.roll(np.roll(a, dy, 0), dx, 1))
+    return out
 
 
-def kuwahara(pm, r):
-    lum = (pm[..., :3] @ np.array([0.3, 0.59, 0.11]))[..., None]
-    st = np.concatenate([pm, lum, lum * lum], axis=2)
-    hr = max(1, r // 2)
-    m = _box2(st, hr)
-    best = None; bestv = None
-    for dy in (-hr, hr):
-        for dx in (-hr, hr):
-            sh = np.roll(np.roll(m, dy, 0), dx, 1)
-            v = sh[..., 5] - sh[..., 4] ** 2
-            if best is None:
-                best = sh[..., :4].copy(); bestv = v
-            else:
-                k = v < bestv
-                best[k] = sh[..., :4][k]; bestv = np.where(k, v, bestv)
-    return best
+def _minf(a, r):
+    out = a.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            out = np.minimum(out, np.roll(np.roll(a, dy, 0), dx, 1))
+    return out
 
 
-def tangent(lum, sigma=7.0):
-    g = blur(lum, 1.5)
+def field(lum, al, s1=4.0, s2=22.0):
+    """구조 텐서 -> 결 방향 (tx, ty), 결 뚜렷함 coh."""
+    g = blur(lum + al * 0.6, 1.2)
     gy, gx = np.gradient(g)
-    E = blur(gx * gx, sigma); F = blur(gx * gy, sigma); G = blur(gy * gy, sigma)
-    th = 0.5 * np.arctan2(2 * F, E - G)      # 기울기 방향
-    tx, ty = -np.sin(th), np.cos(th)          # 결 방향 (기울기에 수직)
-    coh = np.sqrt((E - G) ** 2 + 4 * F * F) / (E + G + 1e-6)
-    return tx, ty, np.clip(coh, 0, 1)
+    E = gx * gx; F = gx * gy; G = gy * gy
+    E1, F1, G1 = blur(E, s1), blur(F, s1), blur(G, s1)
+    E2, F2, G2 = blur(E, s2), blur(F, s2), blur(G, s2)
+    E = E1 + 0.5 * E2; F = F1 + 0.5 * F2; G = G1 + 0.5 * G2
+    th = 0.5 * np.arctan2(2 * F, E - G)
+    tx, ty = -np.sin(th), np.cos(th)
+    coh = np.sqrt((E - G) ** 2 + 4 * F * F) / (E + G + 1e-7)
+    # 결이 흐린 넓은 면: 화가의 기본 붓 방향 (오른쪽 위로 비스듬)
+    k = np.clip((coh - 0.08) / 0.25, 0, 1)
+    dx, dy = 0.8, -0.6
+    s = np.sign(tx * dx + ty * dy + 1e-6)
+    tx = tx * s * k + dx * (1 - k); ty = ty * s * k + dy * (1 - k)
+    n = np.sqrt(tx * tx + ty * ty) + 1e-6
+    return (tx / n).astype(np.float32), (ty / n).astype(np.float32), coh
 
 
-def flow(a, tx, ty, length, step=1.0, weight_fn=None):
-    """a (H,W[,C]) 를 결 방향 직선으로 앞뒤 length 만큼 평균 (가장 가까운 칸 집기)."""
-    H, W = a.shape[:2]
+def paint_layer(canvas, hmap, ref, region, tx, ty, R, T, rng, first, alpha=0.92, maxlen=12, minlen=2):
+    """Hertzmann 식 휜 획 한 벌. canvas (H,W,3) float 를 직접 고침."""
+    H, W = ref.shape[:2]
+    if first:
+        err = np.ones((H, W), np.float32)
+    else:
+        err = np.sqrt(((canvas - ref) ** 2).sum(-1))
+    err = err * region
+    g = max(2, int(R))
+    strokes = []
+    for y0 in range(0, H, g):
+        for x0 in range(0, W, g):
+            cell = err[y0:y0 + g, x0:x0 + g]
+            if cell.size == 0:
+                continue
+            if first:
+                if region[y0:y0 + g, x0:x0 + g].max() < 0.5:
+                    continue
+                yy = y0 + int(rng.integers(0, cell.shape[0])); xx = x0 + int(rng.integers(0, cell.shape[1]))
+                if region[yy, xx] < 0.5:
+                    continue
+            else:
+                if cell.mean() < T:
+                    continue
+                k = int(np.argmax(cell))
+                yy = y0 + k // cell.shape[1]; xx = x0 + k % cell.shape[1]
+            strokes.append((xx, yy))
+    order = rng.permutation(len(strokes))
+    img = Image.fromarray((np.clip(canvas, 0, 1) * 255).astype(np.uint8), 'RGB')
+    d = ImageDraw.Draw(img, 'RGBA')
+    hm = Image.fromarray(hmap, 'L')
+    dh = ImageDraw.Draw(hm)
+    step = max(1.0, R * 0.9)
+    wid = max(1, int(round(R * 2)))
+    for i in order:
+        x, y = strokes[i]
+        C = ref[y, x]
+        pts = [(x, y)]
+        px, py = 0.0, 0.0
+        cx, cy = float(x), float(y)
+        sg = 1.0 if rng.random() < 0.5 else -1.0
+        for s in range(maxlen):
+            ix, iy = int(cx), int(cy)
+            dx, dy = tx[iy, ix] * sg, ty[iy, ix] * sg
+            if px * dx + py * dy < 0:
+                dx, dy = -dx, -dy
+            if s > 0:  # 너무 꺾이지 않게
+                dx, dy = 0.6 * dx + 0.4 * px, 0.6 * dy + 0.4 * py
+                n = (dx * dx + dy * dy) ** 0.5 + 1e-6
+                dx, dy = dx / n, dy / n
+            nx, ny = cx + dx * step, cy + dy * step
+            if not (0 <= nx < W - 1 and 0 <= ny < H - 1):
+                break
+            jx, jy = int(nx), int(ny)
+            if region[jy, jx] < 0.5:
+                break
+            c2 = ref[jy, jx]
+            if s >= minlen and (abs(c2[0] - C[0]) + abs(c2[1] - C[1]) + abs(c2[2] - C[2])) > 0.16 + 0.01 * R:
+                break
+            cx, cy, px, py = nx, ny, dx, dy
+            pts.append((cx, cy))
+        # 획 색: 원본 색 + 조금 흔들기 (물감 섞임)
+        j = rng.normal(0, 0.028)
+        col = np.clip(C * (1 + j) + rng.normal(0, 0.012, 3), 0, 1)
+        rgba = tuple(int(v * 255) for v in col) + (int(alpha * 255),)
+        hv = int(rng.integers(70, 200))
+        w = max(1, int(round(wid * (0.8 + 0.3 * rng.random()))))
+        if len(pts) == 1:
+            r = w / 2
+            d.ellipse((x - r, y - r, x + r, y + r), fill=rgba)
+            dh.ellipse((x - r, y - r, x + r, y + r), fill=hv)
+            continue
+        d.line(pts, fill=rgba, width=w, joint='curve')
+        dh.line(pts, fill=hv, width=w, joint='curve')
+        r = w / 2 * 0.9
+        for (ex, ey) in (pts[0], pts[-1]):
+            d.ellipse((ex - r, ey - r, ex + r, ey + r), fill=rgba)
+            dh.ellipse((ex - r, ey - r, ex + r, ey + r), fill=hv)
+    canvas[...] = np.asarray(img, np.float32) / 255
+    hmap[...] = np.asarray(hm)
+    return len(strokes)
+
+
+def lic(nz, tx, ty, length, step=1.0):
+    H, W = nz.shape
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    acc = a.astype(np.float32).copy(); wsum = 1.0
+    acc = nz.copy(); ws = 1.0
     n = int(length / step)
-    for s in range(1, n + 1):
-        w = 1.0 - s / (n + 1)
-        for sg in (-1, 1):
-            x = np.clip(np.rint(xx + tx * s * step * sg), 0, W - 1).astype(np.int32)
-            y = np.clip(np.rint(yy + ty * s * step * sg), 0, H - 1).astype(np.int32)
-            acc += a[y, x] * w
-        wsum += 2 * w
-    return acc / wsum
+    for sg in (-1, 1):
+        x, y = xx.copy(), yy.copy()
+        for s in range(1, n + 1):
+            ix = np.clip(x, 0, W - 1).astype(np.int32); iy = np.clip(y, 0, H - 1).astype(np.int32)
+            x = x + tx[iy, ix] * step * sg; y = y + ty[iy, ix] * step * sg
+            ix = np.clip(x, 0, W - 1).astype(np.int32); iy = np.clip(y, 0, H - 1).astype(np.int32)
+            w = 1.0 - s / (n + 1)
+            acc += nz[iy, ix] * w; ws += w
+    return acc / ws
 
 
-def grade(rgb, A):
-    L = rgb @ np.array([0.3, 0.59, 0.11])
-    t = np.clip(L, 0, 1)[..., None]
-    # 그늘: 고동 (따뜻한 어둠), 빛: 상아
-    sh = np.array([0.22, 0.17, 0.24]); hi = np.array([1.0, 0.92, 0.76])
-    gm = sh * (1 - t) ** 1.4 + hi * (1 - (1 - t) ** 1.4)
-    sl = (1 - 2 * gm) * rgb * rgb + 2 * gm * rgb       # 소프트 라이트
-    rgb = rgb * 0.55 + sl * 0.45
-    # 바니시 (노란 막 조금)
-    rgb = rgb * np.array([1.03, 1.0, 0.9])
-    L2 = (rgb @ np.array([0.3, 0.59, 0.11]))[..., None]
-    rgb = L2 + (rgb - L2) * 0.96
-    rgb = np.clip(rgb, 0, 1)
-    rgb = rgb + (rgb - rgb * rgb) * (rgb - 0.45) * 0.5
-    return np.clip(rgb, 0, 1)
-
-
-def post(im):
+def post(im, seed=11):
+    rng = np.random.default_rng(seed)
     W0, H0 = im.size
-    pad = 40
+    S = max(W0, H0) / 1024.0
+    pad = int(56 * S)
     big = Image.new('RGBA', (W0 + 2 * pad, H0 + 2 * pad), (0, 0, 0, 0))
     big.paste(im, (pad, pad))
     a = np.asarray(big, dtype=np.float32) / 255
     H, W = a.shape[:2]
-    al = a[..., 3:4]
-    pm = np.concatenate([a[..., :3] * al, al], axis=2)
-    pm = kuwahara(pm, 8)
-    al = pm[..., 3:4]
-    rgb = np.where(al > 1e-3, pm[..., :3] / np.maximum(al, 1e-3), 0)
-    lum = rgb @ np.array([0.3, 0.59, 0.11])
-    # 결 방향: 안쪽은 명도, 바깥 테는 알파 결도 섞어 가장자리를 따라 칠하게
-    tx, ty, coh = tangent(lum * al[..., 0] + al[..., 0] * 0.5, 6.0)
-    # 흐름 번짐 (색만, 미리 곱한 채로)
-    pmf = flow(np.concatenate([rgb * al, al], -1), tx, ty, 7)
-    alf = pmf[..., 3:4]
-    rgb2 = np.where(alf > 1e-3, pmf[..., :3] / np.maximum(alf, 1e-3), 0)
-    # 가장자리 모양은 원래 알파를 거의 지킴 (작게 봐도 실루엣 또렷)
-    A = al[..., 0] * 0.75 + alf[..., 0] * 0.25
-    rgb = rgb2
-    # 붓털 줄
-    nz = RNG.random((H, W)).astype(np.float32)
-    nz = blur(nz, 2.2)
+    A = a[..., 3]
+    rgb = a[..., :3]
+    # ---- 1. 후광 (연기 + 역광 쪽 금빛)
+    Ab = blur(A, 9 * S); Ab2 = blur(A, 26 * S)
+    gy, gx = np.gradient(blur(A, 14 * S))
+    nrm = np.sqrt(gx * gx + gy * gy) + 1e-6
+    face = (-(gx / nrm) * 0.78 + (gy / nrm) * 0.62)          # 바깥 방향 · 오른쪽 위
+    glow_k = np.clip(face, 0, 1) ** 1.3
+    smoke_n = blur(rng.random((H, W)).astype(np.float32), 10 * S)
+    smoke_n = (smoke_n - smoke_n.mean()) / (smoke_n.std() + 1e-6)
+    halo_a = np.clip(Ab * 0.75 + Ab2 * 0.55, 0, 1)
+    halo_a = np.clip(halo_a * (1 + 0.35 * smoke_n), 0, 1) * (0.45 + 0.25 * glow_k)
+    smoke = np.array([0.17, 0.13, 0.12], np.float32)
+    gold = np.array([0.86, 0.58, 0.30], np.float32)
+    hk = np.clip(glow_k * np.clip(Ab * 1.6, 0, 1), 0, 1)[..., None]
+    halo_c = smoke * (1 - hk) + gold * hk
+    halo_c = halo_c * (1 + 0.12 * smoke_n[..., None])
+    # 그릴 원본: 물체를 후광 위에
+    Aa = A[..., None]
+    ref = rgb * Aa + halo_c * (1 - Aa)
+    region = ((A > 0.02) | (halo_a > 0.03)).astype(np.float32)
+    # ---- 2. 방향장
+    lum = ref @ LUM
+    tx, ty, coh = field(lum * np.maximum(A, 0.15), A, 4.0 * S, 22.0 * S)
+    # ---- 3. 붓 세 벌
+    canvas = ref.copy() * 0 + halo_c        # 바탕 (안 덮인 틈은 후광 색)
+    canvas = np.where(Aa > 0.5, blur(ref, 6 * S), canvas)
+    hmap = np.full((H, W), 128, np.uint8)
+    n = 0
+    for R, T, sig, ml in ((20 * S, 0.0, 0.5, 8), (9 * S, 0.055, 0.45, 9), (4 * S, 0.07, 0.4, 8),
+                          (2.0 * S, 0.1, 0.3, 6)):
+        refR = blur(ref, max(1.0, R * sig))
+        n += paint_layer(canvas, hmap, refR, region, tx, ty, R, T, rng, first=(T == 0.0), maxlen=ml)
+    # ---- 4. 붓털 줄 + 임파스토
+    nz = rng.random((H, W)).astype(np.float32)
+    nz = blur(nz, 0.8 * S)
     nz = (nz - nz.mean()) / (nz.std() + 1e-6)
-    st = flow(nz, tx, ty, 22, step=1.5)
+    st = lic(nz, tx, ty, 9 * S, step=1.0)
     st = st / (st.std() + 1e-6)
-    # 굵은 붓 덩어리 (명도 얼룩)
-    cz = RNG.random((H // 8 + 1, W // 8 + 1)).astype(np.float32)
-    cz = np.asarray(Image.fromarray((cz * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255
-    cz = flow(cz - 0.5, tx, ty, 18, step=2.0)
-    cz = cz / (cz.std() + 1e-6)
-    lum = rgb @ np.array([0.3, 0.59, 0.11])
-    mid = 0.5 + 0.5 * np.clip(1 - np.abs(lum - 0.45) * 2.2, 0, 1)      # 가운데 톤에서 붓질이 가장 보임
-    k = (st * 0.085 + cz * 0.055) * mid
-    rgb = np.clip(rgb * (1 + k[..., None]), 0, 1)
-    # 임파스토: 붓털 줄을 물감 높이로 보고 왼쪽 위 빛으로 살짝 돋움 (밝은 곳일수록 두껍게 칠함)
-    h = blur(st + cz * 0.6, 1.0) * (0.4 + lum)
-    gy, gx = np.gradient(h)
-    relief = np.clip(-(gx * 0.7 + gy * 0.7), -1.5, 1.5) * 0.065
-    rgb = np.clip(rgb + relief[..., None] * np.array([1.0, 0.95, 0.85]), 0, 1)
-    # 가장자리 흔들기 (붓 끝)
-    edge = np.clip(1 - np.abs(A - 0.5) * 2, 0, 1)
-    A = np.clip(A + st * 0.12 * edge, 0, 1)
-    rgb = grade(rgb, A)
-    # 초점 가장자리 살리기 (명도만 살짝 언샵)
-    lum2 = rgb @ np.array([0.3, 0.59, 0.11])
-    det = lum2 - blur(lum2, 3.0)
-    rgb = np.clip(rgb + det[..., None] * 0.6, 0, 1)
-    # 캔버스 결
+    lum = canvas @ LUM
+    midt = 0.45 + 0.55 * np.clip(1 - np.abs(lum - 0.45) * 2.0, 0, 1)
+    canvas = np.clip(canvas * (1 + (st * 0.035 * midt)[..., None]), 0, 1)
+    h = blur(hmap.astype(np.float32) / 255, 1.2 * S) + st * 0.025
+    hy, hx = np.gradient(h)
+    relief = np.clip(-(hx * 0.75 + hy * 0.65) * 6.0, -1, 1) * 0.07 * (0.35 + lum)
+    canvas = np.clip(canvas + relief[..., None] * np.array([1.0, 0.95, 0.85], np.float32), 0, 1)
+    # ---- 5. 경계를 지키는 선명하게
+    sharp = canvas + (canvas - blur(canvas, 1.6 * S)) * 0.9
+    lo = _minf(canvas, 1); hi = _maxf(canvas, 1)
+    canvas = np.clip(sharp, lo, hi)
+    # ---- 6. 색: 바니시 · 살짝 S 곡선 · 캔버스 결
+    canvas = canvas * np.array([1.03, 1.0, 0.93], np.float32)
+    canvas = np.clip(canvas, 0, 1)
+    canvas = canvas + (canvas - canvas * canvas) * (canvas - 0.5) * 0.35
     yy, xx = np.mgrid[0:H, 0:W]
-    cv = (np.sin(xx * 2 * np.pi / 7.0) * np.sin(yy * 2 * np.pi / 7.0)) * 0.02
-    rgb = np.clip(rgb * (1 + cv[..., None]), 0, 1)
-    A = np.where(A < 0.04, 0, A)
-    o = np.concatenate([rgb, A[..., None]], -1)
+    cv = (np.sin(xx * 2 * np.pi / (6.0 * S)) * np.sin(yy * 2 * np.pi / (6.0 * S))) * 0.018
+    canvas = np.clip(canvas * (1 + cv[..., None]), 0, 1)
+    # ---- 알파: 물체는 원래 실루엣 (또렷한 모양) + 후광 (붓털 줄로 흔든 옅은 막)
+    edge = np.clip(1 - np.abs(A - 0.5) * 2, 0, 1)
+    Aout = np.clip(A + st * 0.035 * edge, 0, 1)
+    ha = np.clip(halo_a * (1 + 0.25 * st), 0, 1)
+    Aout = np.maximum(Aout, ha)
+    Aout = np.where(Aout < 0.035, 0, Aout)
+    o = np.concatenate([canvas, Aout[..., None]], -1)
     return Image.fromarray((o * 255 + 0.5).astype(np.uint8), 'RGBA')

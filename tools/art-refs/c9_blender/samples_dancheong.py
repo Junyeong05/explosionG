@@ -1,591 +1,1194 @@
-"""c11 dancheong 샘플: 승자총통 권총 · 민화 늑대 · 천장 용 (단청 · 민화).
+"""c11 dancheong 샘플 (2차): 절 천장 널판에 손으로 칠한 단청 · 민화.
 
-모양 말 (form language)
-- 총: 조선 승자총통 — 마디 고리가 줄지어 선 청동 통 + 둥근 약통 + 자루. 자루는 머리초 띠를 칠한 나무, 끝에 붉은 술
-- 늑대: 민화 까치호랑이 다루듯 — 납작한 옆모습, 등 털은 불꽃 혀 (화염 갈기), 어깨 · 엉덩이에 털 소용돌이,
-  흰 선으로 모양을 따라 그림. 이빨 드러낸 사나운 승냥이 (둥근 눈 · 큰 머리 없음)
-- 용: 절 천장 용 — 날개 없는 긴 뱀 몸이 S 로 감김, 물고기 비늘 + 꼬인 줄 배 띠, 사슴뿔 · 수염 · 초록 갈기,
-  매 발톱, 여의주, 둘레에 구름 문양
-그림 (평면) 은 style_dancheong.Canvas 로 칠해 판으로 올리고, 둥근 것 (총열 · 용 몸) 만 3D.
+- arm_dragon : 천장 용 (해인사 · 쌍계사 천장 용 다루듯) — 낱낱이 흰 테 두른 비늘 수백, 꼬인 줄 배 띠, 초록 갈기 가닥,
+               사슴뿔 · 흰 수염 · 붉은 코, 매 발톱, 둘레에 운문 (구름 무늬)
+- arm_su_wolf: 민화 늑대 — 긴 주둥이 · 곧은 귀 · 덥수룩한 꼬리, 잿빛 푸른 몸에 털 획 수천, 오방색은 입 · 목 띠 · 풀
+- arm_bull_kr: 민화 · 십장생 황소 — 머리 숙이고 뿔 앞세워 돌진, 누런 몸 털 획, 붉은 굴레 · 코뚜레, 흙먼지는 운문
+- arm_cows   : 들소 떼 — 황소 셋이 겹쳐 비스듬히 위로 돌진
+- arm_pistol : 단청 권총 — 청동 총열 마디 · 머리초 띠를 칠한 붉은 자루 · 금 장식 · 붉은 술
+
+그림은 설계 좌표 (가로 ~1000, y 아래) 로 짓고 style_dancheong.Painter 가 k 배 픽셀로 칠한다.
+`py -3 samples_dancheong.py --paint <id> <png>` (Blender 에서는 style_dancheong.paint_plane 이 이걸 부름).
 """
-import math
+import math, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from style_dancheong import (C, PAL, Canvas, spline, spiral, poly, stroke, circle, ellipse, union, smooth,
-                             fill_vgrad)
+from style_dancheong import (C, PAL, mixc, Painter, spline, resample, normals, noise1, arc, spiral, ribbon_poly,
+                             press, even, board, compose, to_png)
 
 try:
-    import bpy, bmesh
-    from mathutils import Vector
+    import bpy  # noqa
     import rig
     from rig import NAVY
-    from style_dancheong import to_plane, hwi, flat, texmat
+    from style_dancheong import paint_plane
 except ImportError:
     bpy = None
     NAVY = '#0e1019'
 
-# 흔한 띠: 먹선 -> 흰 선 -> 밝은 띠 (단청 테)
-def edge(light, ink=0.006, white=0.009, lw=0.022):
-    b = [(ink, 'ink'), (white, 'white')]
-    if light:
-        b.append((lw, light))
-    return b
+K = 2.0     # 설계 1 = 2 픽셀
 
 
-def P(pts, n=8, closed=True):
-    return poly(spline(pts, n, closed))
+# ===================================================================== 공통 도구
+class Xf:
+    """국소 좌표 -> 설계 좌표 (이동 o, 회전 rot 도, 배율 s, 좌우 뒤집기 fx)."""
+
+    def __init__(self, o=(0, 0), s=1.0, rot=0.0, fx=False):
+        self.o = np.array(o, float)
+        self.s = s
+        a = math.radians(rot)
+        self.R = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
+        self.fx = -1.0 if fx else 1.0
+
+    def __call__(self, pts):
+        P = np.asarray(pts, float).reshape(-1, 2) * [self.fx, 1.0]
+        return (P @ self.R.T) * self.s + self.o
+
+    def w(self, v):
+        return v * self.s
 
 
-# ===================================================================== 구름 문양
-def cloud(cv, c, s, col='red', flip=False, tail=True):
-    """단청 구름: 동그라미 셋이 뭉친 머리 + 꼬리, 겹 띠 (흰 -> 밝음 -> 바탕 -> 어둠 속) + 흰 소용돌이."""
-    cx, cz = c
-    fx = -1 if flip else 1
-    fam = {'red': ('pink', 'red', 'red_d'), 'green': ('green_l', 'green', 'green_d'),
-           'blue': ('blue_l', 'blue', 'blue_d'), 'ochre': ('ochre_l', 'ochre', 'ochre_d')}[col]
-    blobs = [circle((cx, cz), 0.30 * s), circle((cx + fx * 0.34 * s, cz + 0.08 * s), 0.22 * s),
-             circle((cx - fx * 0.30 * s, cz + 0.04 * s), 0.2 * s), circle((cx + fx * 0.05 * s, cz + 0.26 * s), 0.18 * s)]
-    sh = union(*blobs, k=0.05 * s)
-    if tail:
-        tl = [(cx - fx * 0.3 * s, cz - 0.15 * s), (cx - fx * 0.62 * s, cz - 0.24 * s),
-              (cx - fx * 0.95 * s, cz - 0.16 * s), (cx - fx * 1.2 * s, cz - 0.02 * s)]
-        sh = smooth(sh, stroke(spline(tl, 6, False), 0.12 * s, 0.015 * s), 0.06 * s)
-    w = s * 0.045
-    cv.paint(sh, fam[2], bands=[(0.007, 'ink'), (w * 0.5, 'white'), (w, fam[0]), (w, fam[1])])
-    # 소용돌이 (흰 선) 셋
-    for (dx, dz, r, tn) in ((0, 0, 0.2, 1.4), (0.34, 0.08, 0.14, 1.2), (-0.30, 0.04, 0.12, 1.1)):
-        sp = spiral((cx + fx * dx * s, cz + dz * s), r * s, 0.02 * s, 90 if fx > 0 else 90, -tn * fx, 50)
-        cv.line(sp, 0.016 * s, 'white', 0.006 * s)
+def inside(pts, poly):
+    """점들이 다각형 안인가 (짝홀)."""
+    pts = np.asarray(pts, float)
+    P = np.asarray(poly, float)
+    x, y = pts[:, 0][:, None], pts[:, 1][:, None]
+    ax, ay = P[:, 0][None], P[:, 1][None]
+    bx, by = np.roll(P[:, 0], -1)[None], np.roll(P[:, 1], -1)[None]
+    c = ((ay > y) != (by > y)) & (x < (bx - ax) * (y - ay) / (by - ay + 1e-12) + ax)
+    return (np.sum(c, 1) % 2) == 1
 
 
-# ===================================================================== 불꽃 혀 (갈기 · 털)
-def flame_pts(base, tip, w, bend=0.3, hook=0.25, n=14):
-    """불꽃 혀 하나의 윤곽: 밑이 넓고, S 로 휘어 끝이 갈고리처럼 뾰족."""
-    bx, bz = base; tx, tz = tip
-    dx, dz = tx - bx, tz - bz
-    L = math.hypot(dx, dz)
-    ux, uz = dx / L, dz / L
-    nx, nz = -uz, ux
+def runs(mask):
+    """참인 구간들 (시작, 끝)."""
+    out, s = [], None
+    for i, m in enumerate(mask):
+        if m and s is None:
+            s = i
+        if not m and s is not None:
+            out.append((s, i)); s = None
+    if s is not None:
+        out.append((s, len(mask)))
+    return out
+
+
+def blob_outline(pt, polys, w, col, margin=1.5, only=None, **kw):
+    """여러 다각형 합친 모양의 바깥 테만 붓으로 (다른 조각 안에 든 부분은 건너뜀). only = 테를 그을 조각 번호."""
+    for i, p in enumerate(polys):
+        if only is not None and i not in only:
+            continue
+        P = resample(p, 1.5, True)
+        hid = np.zeros(len(P), bool)
+        for j, q in enumerate(polys):
+            if i != j:
+                N, _ = normals(P, True)
+                hid |= inside(P, q)
+        vis = ~hid
+        # 닫힌 고리: 처음 · 끝이 이어지면 하나로
+        rr = runs(vis)
+        if len(rr) >= 2 and rr[0][0] == 0 and rr[-1][1] == len(P):
+            a = np.vstack([P[rr[-1][0]:], P[:rr[0][1]]])
+            segs = [a] + [P[s:e] for s, e in rr[1:-1]]
+        elif len(rr) == 1 and rr[0] == (0, len(P)):
+            segs = [np.vstack([P, P[:2]])]
+        else:
+            segs = [P[s:e] for s, e in rr]
+        for s in segs:
+            if len(s) >= 4:
+                pt.outline(s, w, col, closed=False, **kw)
+
+
+def circ(c, r, n=40, rx=None):
+    return arc(c, r, 0, 360, n, rx)[:-1]
+
+
+def tuft(base, tip, w, bend=0.25, hook=0.3, n=18):
+    """불꽃 혀 · 털 다발 윤곽: 밑이 넓고 S 로 휘어 끝이 갈고리."""
+    bx, by = base; tx, ty = tip
+    dx, dy = tx - bx, ty - by
+    L = math.hypot(dx, dy) or 1
+    nx, ny = -dy / L, dx / L
     cen, wid = [], []
     for i in range(n + 1):
         t = i / n
         off = L * (bend * math.sin(math.pi * t) + hook * t ** 3)
-        cen.append((bx + dx * t + nx * off, bz + dz * t + nz * off))
-        wid.append(w * (1 - t) ** 0.9 * (1 + 0.35 * math.sin(math.pi * t * 0.9)))
-    left, right = [], []
-    for i in range(n + 1):
-        a = cen[max(i - 1, 0)]; b = cen[min(i + 1, n)]
-        tx_, tz_ = b[0] - a[0], b[1] - a[1]
-        l = math.hypot(tx_, tz_) or 1
-        px, pz = -tz_ / l, tx_ / l
-        left.append((cen[i][0] + px * wid[i], cen[i][1] + pz * wid[i]))
-        right.append((cen[i][0] - px * wid[i], cen[i][1] - pz * wid[i]))
-    return left + right[::-1][1:]
+        cen.append((bx + dx * t + nx * off, by + dy * t + ny * off))
+        wid.append(w * (1 - t) ** 0.85 * (1 + 0.3 * math.sin(math.pi * t * 0.9)))
+    cen = np.array(cen)
+    N, _ = normals(cen)
+    wid = np.array(wid)[:, None]
+    return np.vstack([cen + N * wid, (cen - N * wid)[::-1][1:]]), cen
 
 
-def flame(base, tip, w, bend=0.3, hook=0.25):
-    return poly(flame_pts(base, tip, w, bend, hook))
+def flame_tufts(pt, roots, fam, ink=True, clip=None, white=True, lines=3):
+    """불꽃 털 다발: 어두운 바탕 -> 밝은 덧칠 -> 가는 흰 선 · 먹선 (손 획)."""
+    for b, t, w, bend, hook in roots:
+        poly, cen = tuft(b, t, w, bend, hook)
+        pt.fill(poly, fam[2], rough=0.5, clip=clip)
+        poly2, _ = tuft(b, t, w * 0.62, bend, hook)
+        pt.fill(poly2, fam[1], rough=0.6, clip=clip, brush=0)
+        # 가운데 결 따라 밝은 획 몇 개
+        for j in range(lines):
+            f = (j - (lines - 1) / 2) * 0.28
+            N, _ = normals(cen)
+            ww = np.linspace(w, 0, len(cen))[:, None]
+            path = cen[:int(len(cen) * 0.92)] + N[:int(len(cen) * 0.92)] * ww[:int(len(cen) * 0.92)] * f
+            pt.line(path, max(w * 0.07, 1.0), fam[0], dry=0.3, clip=clip)
+        if white:
+            pt.outline(poly, max(w * 0.045, 0.9), 'white', seg_len=60, clip=clip)
+        if ink:
+            pt.outline(poly, max(w * 0.03, 0.7), 'ink', seg_len=90, clip=clip, alpha=0.8)
 
 
-def flames(cv, roots, fam, s=1.0, core=True):
-    """roots: [(밑, 끝, 굵기, 휨[, 갈고리])]. fam = (밝음, 바탕, 어둠): 겉 흰 선 -> 밝음 -> 바탕 -> 속 어둠."""
-    sh = union(*[flame(r[0], r[1], r[2] * s, r[3], r[4] if len(r) > 4 else 0.25) for r in roots])
-    cv.paint(sh, fam[2] if core else fam[1],
-             bands=[(0.006, 'ink'), (0.009, 'white'), (0.018 * s, fam[0]), (0.026 * s, fam[1])])
+CLOUD = {'red': ('#f2a36c', '#d9542e', '#8c2a1a'), 'green': ('#8fd08a', '#2f9358', '#165034'),
+         'orange': ('#f4c86a', '#e3822e', '#9a4a18'), 'blue': ('#a9bbdf', '#5b75b0', '#2b3e78'),
+         'ochre': ('#f3d58a', '#d9a03c', '#8e5a1a')}
 
 
-def fur(cv, ctrl, body, col='ochre_d', every=3, L=0.055, slant=0.5, w=0.0065, closed=True, skip=None):
-    """민화 범 털처럼 윤곽 안쪽으로 가는 붓 털을 촘촘히 (모양 따라)."""
-    pts = spline(ctrl, 10, closed)
-    clip = body.grow(-0.013)
-    for i in range(0, len(pts), every):
-        x, z = pts[i]
-        if skip and skip(x, z):
+def cloud(pt, c, s, kind='red', flip=False, tail=1.0, rot=0.0):
+    """단청 운문: 말린 머리 둘 · 셋 + 꼬리. 바탕 -> 밝은 띠 -> 흰 선, 소용돌이는 어두운 선 + 흰 선."""
+    X = Xf(c, s, rot, flip)
+    li, mid, dk = CLOUD[kind]
+    lobes = [((0, 0), 30), ((40, -8), 22), ((-36, -4), 20), ((8, -30), 18)]
+    polys = [X(circ(p, r, 36)) for p, r in lobes]
+    if tail:
+        tp = spline([(-30, 18), (-62, 26), (-96, 20), (-124 * tail, 4), (-140 * tail, -10)], 6)
+        poly = ribbon_poly(tp, np.linspace(16, 2, len(tp)))
+        polys.append(X(poly))
+    for p in polys:
+        pt.fill(p, dk, rough=0.4)
+    # 안쪽 덧칠 (조금 작게, 아래 오른쪽으로 비켜서 어두운 바탕이 테처럼 남음)
+    for (p, r) in lobes:
+        pt.fill(X(circ((p[0] - 1.5, p[1] - 1.5), r * 0.82, 30)), mid, rough=0.5, brush=30)
+        pt.fill(X(circ((p[0] - 3, p[1] - 3), r * 0.5, 24)), li, rough=0.6, alpha=0.85)
+    if tail:
+        pt.fill(X(ribbon_poly(tp, np.linspace(10, 1, len(tp)))), mid, rough=0.4)
+    # 소용돌이
+    for (p, r), turns in zip(lobes, (1.3, 1.1, 1.1, 1.0)):
+        sp = spiral(p, r * 0.72, r * 0.08, 200, -turns, 40)
+        pt.line(X(sp), X.w(r * 0.13), dk, prof=lambda n: press(n, 0.05, 0.5, 0.8, 0.1))
+        sp2 = spiral(p, r * 0.86, r * 0.18, 205, -turns, 40)
+        pt.line(X(sp2), X.w(r * 0.07), 'white', prof=lambda n: press(n, 0.05, 0.6, 0.6, 0.1), dry=0.25)
+    blob_outline(pt, polys, X.w(1.8), 'white', seg_len=45)
+
+
+def claw_foot(pt, X, toes, col=('#e8e4d8', '#a9b2bd', '#4c5560'), wtoe=7.0):
+    """매 발톱: toes = [(밑, 마디, 끝)] 국소 좌표. 발가락 (비늘 마디) + 갈고리 발톱."""
+    for b, m, t in toes:
+        P = spline([b, m, t], 8)
+        pt.line(X(P[:-6]), X.w(wtoe), col[2], prof=lambda n: press(n, 0.02, 0.2, 1, 0.7), rough=0.2)
+        pt.line(X(P[:-6]), X.w(wtoe * 0.7), col[1], prof=lambda n: press(n, 0.02, 0.2, 1, 0.6), rough=0.2)
+        # 발가락 마디 흰 금
+        for f in (0.35, 0.6):
+            i = int(len(P) * f)
+            N, T = normals(P)
+            q = [P[i] + N[i] * wtoe * 0.7, P[i] - N[i] * wtoe * 0.7]
+            pt.line(X(q), X.w(0.9), col[0], prof=even)
+        # 발톱: 끝에서 갈고리
+        d = P[-1] - P[-7]
+        d = d / (np.hypot(*d) + 1e-9)
+        n_ = np.array([-d[1], d[0]])
+        hook = [P[-7], P[-7] + d * 10, P[-7] + d * 16 + n_ * 6, P[-7] + d * 15 + n_ * 13]
+        hp = spline(hook, 6)
+        pt.line(X(hp), X.w(wtoe * 0.62), col[0], prof=lambda n: np.linspace(1, 0.08, n), rough=0.1)
+        pt.line(X(hp), X.w(1.0), col[2], prof=lambda n: np.linspace(1, 0.1, n))
+
+
+# ===================================================================== 용
+def d_spine():
+    ctrl = [(585, 312), (650, 360), (700, 450), (672, 540), (560, 582), (420, 560), (300, 520), (196, 560),
+            (170, 660), (238, 742), (370, 770), (520, 744), (650, 700), (760, 690), (840, 728), (880, 790),
+            (850, 840)]
+    ctrl = [((x - 520) * 1.1 + 520, (y - 600) * 1.12 + 600) for x, y in ctrl]
+    P = resample(spline(ctrl, 14), 2.0)
+    n = len(P)
+    t = np.linspace(0, 1, n)
+    w = 56 * (1 - t ** 1.6 * 0.86) * (0.9 + 0.1 * np.sin(t * math.pi))
+    w[:12] *= np.linspace(0.92, 1, 12)
+    return P, w, t
+
+
+def draw_dragon(pt):
+    P, w, t = d_spine()
+    n = len(P)
+    N, T = normals(P)
+    # 등 쪽 = +N (몸 오른쪽), 배 쪽 = -N
+    back = P + N * w[:, None]
+    belly = P - N * w[:, None]
+    body = np.vstack([back, belly[::-1]])
+
+    # -- 구름 (뒤)
+    cloud(pt, (170, 150), 1.0, 'green', flip=True)
+    cloud(pt, (880, 200), 0.95, 'red', flip=False, tail=0.8)
+    cloud(pt, (110, 400), 0.75, 'orange', flip=False, tail=0.6)
+    cloud(pt, (470, 670), 0.68, 'red', flip=True, tail=0.6)
+    cloud(pt, (900, 520), 0.8, 'green', flip=True, tail=0.6)
+    cloud(pt, (120, 880), 0.7, 'blue', flip=True, tail=0.6)
+
+    # -- 등지느러미 (붉은 불꽃 톱니, 몸 뒤)
+    fins = []
+    for i in range(10, n - 40, 9):
+        b = back[i] - N[i] * 4
+        L = 26 * (w[i] / 46) ** 0.7 + 6
+        tip = back[i] + N[i] * L + T[i] * L * 0.75
+        fins.append((tuple(b - T[i] * 6), tuple(tip), 8.5 * (w[i] / 46) ** 0.6 + 2, 0.08, 0.18))
+    for b, tp, ww, bd, hk in fins:
+        poly, cen = tuft(b, tp, ww, bd, hk, 10)
+        pt.fill(poly, '#8e2a1b', rough=0.3)
+        poly2, _ = tuft(b, tp, ww * 0.55, bd, hk, 10)
+        pt.fill(poly2, '#e2603a', rough=0.3)
+        pt.line(cen[:-2], 0.8, '#f4c86a', dry=0.3)
+        pt.outline(poly, 0.8, 'white', seg_len=200, alpha=0.9)
+
+    # -- 다리 (먼 쪽 둘: 몸 뒤). 엉덩이 = 몸 위 한 점, 무릎 · 발은 그 점에서 비켜서
+    def at(f):
+        return P[int(f * (n - 1))]
+    h1, h2 = at(0.13), at(0.40)
+    draw_leg(pt, h1, h1 + (92, -38), h1 + (140, -96), far=True, ang=-40)
+    draw_leg(pt, h2, h2 + (-62, -54), h2 + (-112, -96), far=True, ang=210)
+    h3, h4 = at(0.31), at(0.71)
+    draw_leg(pt, h3, h3 + (-20, 104), h3 + (-92, 140), far=False, ang=150)
+    draw_leg(pt, h4, h4 + (70, 70), h4 + (120, 104), far=False, ang=60)
+
+    # -- 몸
+    pt.mask(body, 'body', rough=0.2)
+    pt.fill(body, '#2b3e6e', rough=0.3, var=0.06)
+    # 배 쪽 (v: 가운데 0 -> 배 끝 1): 초록 띠 0.40-0.52 · 꼬인 줄 0.52-0.84 · 석황 배 비늘 0.84-1
+    vb = lambda v: P - N * (w * v)[:, None]
+    pt.fill(np.vstack([vb(0.80), vb(1.05)[::-1]]), '#d9a03c', rough=0.2, clip='body', brush=0)
+    for i in range(6, n - 4, 6):
+        a_ = P[i] - N[i] * w[i] * 0.84
+        b_ = P[i] - N[i] * w[i] * 1.05
+        pt.line([a_, b_ + T[i] * 2], max(1.0, w[i] * 0.03), '#8e3a1a', prof=even, clip='body')
+        pt.line([a_ + T[i] * 3, b_ + T[i] * 5], max(0.7, w[i] * 0.022), '#f3d58a', clip='body')
+    pt.fill(np.vstack([vb(0.38), vb(0.54)[::-1]]), '#2f9358', rough=0.2, clip='body')
+    pt.line(vb(0.44)[2:-8], 0.9, '#8fd08a', prof=even, clip='body', alpha=0.8)
+    v0, v1 = 0.52, 0.84
+    for i in range(0, n - 8, 5):
+        j = i + 5
+        q = [P[i] - N[i] * w[i] * v0, P[j] - N[j] * w[j] * v0, P[j + 3] - N[j + 3] * w[j + 3] * v1,
+             P[i + 3] - N[i + 3] * w[i + 3] * v1]
+        red = (i // 5) % 2
+        pt.fill(q, '#d4472a' if red else '#efe9d8', rough=0.12, clip='body', var=0.05)
+        # 마디마다 그늘 획 (꼬인 느낌)
+        pt.line([q[1], q[2]], max(0.6, w[i] * 0.03), '#7a1a12' if red else '#b9ad94', prof=even, clip='body',
+                alpha=0.9)
+    pt.line(vb(v0)[2:-8], 1.0, '#4a120c', prof=even, clip='body')
+    pt.line(vb(v1)[2:-8], 1.0, '#4a120c', prof=even, clip='body')
+
+    # 비늘: 꼬리 -> 머리 순 (머리 쪽 비늘이 위로 덮임), 흰 테 호는 꼬리 쪽
+    rows = [(-0.40, 0), (-0.12, 1), (0.16, 0), (0.44, 1), (0.72, 0), (0.98, 1)]
+    step = 8
+    idx = list(range(4, n - 6, step))
+    for ii in reversed(idx):
+        for v, off in rows:
+            i = min(n - 1, ii + off * step // 2)
+            r = w[i] * 0.21
+            if r < 2.0:
+                continue
+            c = P[i] + N[i] * w[i] * v
+            ang = math.degrees(math.atan2(T[i][1], T[i][0]))
+            sc = circ(c, r * 1.12, 22)
+            pt.fill(sc, '#3f5487', rough=0.15, clip='body', var=0.05, gran=0.05)
+            # 밝은 덧칠: 꼬리 쪽으로 치우친 초승달
+            lc = c + T[i] * r * 0.25
+            pt.fill(circ(lc, r * 0.82, 18), '#7f97c8', rough=0.2, clip='body', var=0.06, alpha=0.95)
+            pt.fill(circ(lc + T[i] * r * 0.2, r * 0.45, 14), '#a9bbdf', rough=0.25, clip='body', alpha=0.8)
+            # 흰 테: 꼬리 쪽 반원 호
+            rim = arc(c, r * 1.02, ang - 95, ang + 95, 14)
+            pt.line(rim, max(0.75, r * 0.13), 'white', prof=lambda m: press(m, 0.3, 0.4, 0.2, 0.15), clip='body',
+                    rough=0.2)
+    # 등줄: 초록 띠 + 흰 선
+    pt.line(P[2:-8] + N[2:-8] * (w[2:-8] * 0.93)[:, None], 1.0, '#2f9358',
+            prof=lambda m: np.interp(np.linspace(0, 1, m), [0, 1], [4.2, 1.0]), clip='body')
+    # 몸 테: 먹선 (굵기 흔들림) + 안쪽 흰 선
+    for side in (back, belly):
+        pt.outline(side[:-2], 1.25, 'ink', closed=False, seg_len=110)
+    pt.outline(belly[:-6] + N[:-6] * 3.0, 0.9, 'white', closed=False, seg_len=80, alpha=0.8)
+
+    # -- 가까운 다리
+
+
+    # -- 꼬리 끝 털 (불꽃 갈기 다발)
+    tb = P[-6]
+    flame_tufts(pt, [(tuple(tb), (tb[0] + 70, tb[1] + 10), 15, -0.3, 0.4),
+                     (tuple(tb), (tb[0] + 40, tb[1] + 60), 13, 0.3, -0.3),
+                     (tuple(tb), (tb[0] + 76, tb[1] + 46), 12, 0.2, 0.3)],
+                ('#8fd08a', '#2f9358', '#165034'))
+
+    # -- 머리
+    draw_dragon_head(pt, Xf((566, 236), 1.3))
+
+
+def draw_leg(pt, hip, knee, foot, far=False, ang=0.0):
+    base = '#26365f' if far else '#33497e'
+    lite = '#5d76aa' if far else '#7f97c8'
+    path = spline([hip, knee, foot], 10)
+    wl = np.linspace(27, 14, len(path))
+    poly = ribbon_poly(path, wl)
+    pt.fill(poly, base, rough=0.3)
+    pt.fill(ribbon_poly(path, wl * 0.55), lite, rough=0.4, alpha=0.8, brush=0)
+    # 다리 비늘 마디 (가로 흰 호)
+    N, T = normals(path)
+    for i in range(4, len(path) - 3, 4):
+        c = path[i]
+        a = math.degrees(math.atan2(T[i][1], T[i][0]))
+        pt.line(arc(c, wl[i] * 0.85, a - 70, a + 70, 10), 0.8, 'white', prof=even, alpha=0.8)
+    pt.outline(poly, 1.1, 'ink', seg_len=80)
+    # 팔꿈치 불꽃 털 (주홍)
+    kn = np.array(knee)
+    dk = np.array(knee) - np.array(hip)
+    dk = dk / np.hypot(*dk)
+    tipd = np.array([-dk[1], dk[0]]) * (1 if not far else -1)
+    flame_tufts(pt, [(tuple(kn), tuple(kn - dk * 30 + tipd * 34), 10, 0.25, 0.4),
+                     (tuple(kn - dk * 6), tuple(kn - dk * 50 + tipd * 16), 8, 0.2, 0.4)],
+                ('#f4c86a', '#e2603a', '#8e2a1b'), lines=2)
+    # 발: 발톱 넷이 부챗살
+    X = Xf(foot, 1.0, ang)
+    toes = [((0, 0), (16, -12), (30, -22)), ((0, 0), (20, -3), (36, -4)), ((0, 0), (18, 8), (31, 16)),
+            ((-2, 2), (-6, 16), (-2, 28))]
+    X = Xf(foot, 1.35, ang)
+    pt.fill(X(circ((0, 0), 11, 20)), base, rough=0.3)
+    claw_foot(pt, X, toes, wtoe=5.5)
+
+
+def draw_dragon_head(pt, X):
+    """머리 (왼쪽을 봄). 국소 좌표: (0,0) = 정수리 근처. 주둥이가 -x 쪽."""
+    # 갈기: 머리 뒤로 흩날리는 초록 가닥 (겹겹: 짙은 바탕 다발 -> 밝은 다발 -> 가는 선)
+    rng = np.random.default_rng(4)
+    for layer, (fam, wd, Ls, cnt) in enumerate(((('#78c477', '#23774a', '#123f2a'), 16, 150, 15),
+                                                 (('#c3e3a6', '#2f9358', '#175236'), 11, 120, 13),
+                                                 (('#e8f2c8', '#78c477', '#2f9358'), 6, 90, 9))):
+        roots = []
+        for k in range(cnt):
+            f = k / (cnt - 1)
+            a = math.radians(-95 + f * 175 + rng.uniform(-5, 5))
+            L = Ls * 0.72 * (0.75 + 0.35 * math.sin(f * math.pi)) + rng.uniform(-10, 10)
+            b = (34 + math.cos(a) * 14, 8 + math.sin(a) * 26)
+            tip = (b[0] + math.cos(a) * L + 30, b[1] + math.sin(a) * L * 0.8 + 10)
+            roots.append((X([b])[0], X([tip])[0], X.w(wd), rng.uniform(0.15, 0.35) * (1 if k % 2 else -1), 0.55))
+        flame_tufts(pt, roots, fam, lines=3 if layer < 2 else 2, white=layer == 2, ink=layer == 0)
+    # 뿔 (사슴뿔, 뒤 · 위로): 상아색, 짙은 테, 가지 둘
+    for o, sc in (((14, -34), 1.0), ((-4, -40), 0.82)):
+        main = spline([o, (o[0] + 30 * sc, o[1] - 40 * sc), (o[0] + 80 * sc, o[1] - 72 * sc),
+                       (o[0] + 132 * sc, o[1] - 84 * sc)], 8)
+        pr = lambda n: np.linspace(1, 0.3, n)
+        pt.line(X(main), X.w(11 * sc), '#4a3a24', prof=pr, rough=0.2)
+        pt.line(X(main), X.w(8.5 * sc), '#e9dfc4', prof=pr, rough=0.3)
+        pt.line(X(main + [2, 2]), X.w(3 * sc), '#b9a57c', prof=pr, rough=0.3, alpha=0.8)
+        for f, d in ((0.38, (36, -34)), (0.66, (30, -50))):
+            i = int(len(main) * f)
+            br = spline([main[i], main[i] + np.array(d) * sc * 0.55, main[i] + np.array(d) * sc], 6)
+            pt.line(X(br), X.w(8 * sc), '#4a3a24', prof=lambda n: np.linspace(1, 0.3, n), rough=0.2)
+            pt.line(X(br), X.w(5.5 * sc), '#e9dfc4', prof=lambda n: np.linspace(1, 0.25, n), rough=0.3)
+        pt.line(X(main - [1.5, 2]), X.w(1.4), '#fffaf0', prof=lambda n: press(n, 0.2, 0.6, 0.1, 0.05), alpha=0.9)
+
+    # 머리 덩어리 (위턱 + 정수리): 주둥이는 길게 뻗다 끝이 들려 붉은 코 말림
+    skull = spline([(54, -8), (36, -40), (4, -50), (-36, -42), (-78, -34), (-118, -30), (-150, -36), (-170, -50),
+                    (-184, -50), (-190, -34), (-180, -18), (-150, -8), (-110, -2), (-70, 6), (-30, 20), (10, 30),
+                    (44, 22)], 6, True)
+    # 아래턱: 경첩 (24, 34) 에서 아래로 벌림
+    hinge = np.array([24.0, 34.0])
+    a = math.radians(-14)
+    Rj = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
+    J = lambda pts: (np.asarray(pts, float) - hinge) @ Rj.T + hinge
+    jaw = J(spline([(24, 30), (-20, 32), (-70, 28), (-120, 22), (-156, 24), (-164, 34), (-150, 44), (-110, 46),
+                    (-60, 52), (-10, 56), (26, 46)], 6, True))
+    # 입 안 (붉은 목구멍)
+    mouth = np.vstack([spline([(40, 26), (-30, 18), (-100, 0), (-146, -4)], 6), [(-152, 14)],
+                       J(spline([(-146, 26), (-100, 24), (-30, 30), (30, 32)], 6))])
+    pt.fill(X(mouth), '#4e0e0a', rough=0.3)
+    pt.fill(X(spline([(10, 24), (-60, 16), (-120, 10), (-110, 22), (-40, 30)], 6, True)), '#9a2416', rough=1.0,
+            alpha=0.7)
+    # 혀 (입 밖으로 말려 나옴)
+    tongue = spline([(-20, 30), (-80, 30), (-140, 34), (-186, 30), (-214, 14), (-220, -4), (-208, -10)], 8)
+    pt.line(X(tongue), X.w(8), '#c83a22', prof=lambda n: np.linspace(1, 0.25, n), rough=0.3)
+    pt.line(X(tongue + [0, -2]), X.w(2.2), '#f2a36c', prof=lambda n: np.linspace(1, 0.1, n), rough=0.3, alpha=0.9)
+    # 아래턱 (바탕 -> 밝은 덧칠 -> 흰 선)
+    pt.fill(X(jaw), '#2b3e6e', rough=0.3)
+    pt.fill(X(J(spline([(10, 36), (-50, 36), (-120, 30), (-150, 34), (-110, 40), (-40, 46)], 6, True))), '#7f97c8',
+            alpha=0.85, brush=0)
+    for x, l in ((-148, 24), (-46, 20)):          # 아래 송곳니
+        q = J([(x - 6, 26), (x + 6, 26), (x + 1, 26 - l)])
+        pt.fill(X(q), '#efe9d8', rough=0.15)
+        pt.line(X([q[0], q[2]]), X.w(0.6), '#8a8270', prof=even, alpha=0.7)
+    for x in (-128, -108, -88, -68, -26):
+        pt.fill(X(J([(x - 4, 26), (x + 4, 26), (x, 18)])), '#efe9d8', rough=0.1)
+    pt.line(X(J(spline([(16, 40), (-40, 44), (-100, 38), (-150, 36)], 6))), X.w(1.1), 'white', dry=0.3)
+    pt.outline(X(jaw), X.w(0.9), 'ink', seg_len=70, alpha=0.85)
+    # 위턱 · 머리
+    pt.fill(X(skull), '#2b3e6e', rough=0.3)
+    pt.fill(X(spline([(34, -30), (0, -40), (-50, -30), (-110, -22), (-160, -36), (-176, -40), (-170, -26),
+                      (-120, -12), (-60, -2), (-10, 10), (30, 10)], 6, True)), '#6d86b8', rough=0.6, brush=0)
+    pt.fill(X(spline([(20, -30), (-20, -36), (-70, -26), (-120, -20), (-90, -14), (-30, -16), (10, -16)], 6, True)),
+            '#a9bbdf', rough=0.8, alpha=0.75)
+    # 얼굴 비늘 (작은 흰 테 호, 줄지어)
+    for row, (y0, xs) in enumerate(((-24, range(-10, 40, 14)), (-8, range(-24, 34, 14)), (8, range(-6, 30, 14)))):
+        for cx in xs:
+            pt.line(X(arc((cx + (row % 2) * 6, y0), 6.5, -20, 160, 8)), X.w(0.85), 'white', prof=even, alpha=0.85)
+    # 위 송곳니 · 이
+    for x, l in ((-142, 30), (-52, 26)):
+        q = [(x - 7, -4), (x + 7, -2), (x, -4 + l)]
+        pt.fill(X(q), '#efe9d8', rough=0.15)
+        pt.line(X([q[0], q[2]]), X.w(0.6), '#8a8270', prof=even, alpha=0.7)
+    for x in (-124, -104, -84, -30, -12):
+        pt.fill(X([(x - 4, -2), (x + 4, 0), (x, 10)]), '#efe9d8', rough=0.1)
+    # 붉은 코 (위로 말린 윗입술 끝) + 흰 콧구멍 소용돌이
+    nose = spline([(-150, -40), (-166, -62), (-190, -70), (-212, -58), (-216, -36), (-202, -20), (-182, -16),
+                   (-166, -24)], 6, True)
+    pt.fill(X(nose), '#a8301c', rough=0.4)
+    pt.fill(X(spline([(-160, -46), (-176, -62), (-198, -62), (-206, -46), (-194, -30), (-176, -30)], 6, True)),
+            '#d9542e', rough=0.6, brush=0)
+    pt.fill(X(spline([(-172, -56), (-190, -60), (-196, -50), (-180, -44)], 6, True)), '#f2a36c', alpha=0.8)
+    pt.line(X(spiral((-192, -42), 11, 2, 200, -1.2, 30)), X.w(1.4), 'white', prof=lambda n: press(n, 0.05, 0.6, 0.7, 0.1))
+    pt.fill(X(circ((-192, -40), 3.5, 10)), '#3a0c06')
+    pt.outline(X(nose), X.w(0.9), 'ink', seg_len=60, alpha=0.85)
+    pt.outline(X(skull), X.w(1.0), 'ink', seg_len=80, alpha=0.85)
+    # 흰 선 (단청 백선): 윗입술 · 콧등 · 광대 소용돌이 · 눈두덩
+    pt.line(X(spline([(-150, -6), (-110, 0), (-70, 8), (-30, 22), (8, 30)], 6)), X.w(1.3), 'white', dry=0.3)
+    pt.line(X(spline([(-150, -40), (-112, -34), (-74, -40), (-40, -48), (0, -50)], 6)), X.w(1.1), 'white', dry=0.3)
+    pt.line(X(spiral((22, 8), 15, 3, 160, -1.15, 30)), X.w(1.2), 'white', prof=lambda n: press(n, 0.05, 0.6, 0.6, 0.1))
+    pt.line(X(spiral((22, 8), 9, 2, 170, -1.0, 20)), X.w(0.8), '#d4472a', prof=even, alpha=0.9)
+    # 눈썹: 초록 불꽃 + 흰 눈썹 가시
+    flame_tufts(pt, [(tuple(X([(-80, -40)])[0]), tuple(X([(4, -80)])[0]), X.w(12), -0.2, 0.35),
+                     (tuple(X([(-60, -42)])[0]), tuple(X([(24, -66)])[0]), X.w(9), -0.2, 0.35)],
+                ('#c3e3a6', '#2f9358', '#175236'), lines=2)
+    for k in range(5):
+        b = (-84 + k * 8, -42)
+        pt.line(X(spline([b, (b[0] + 10, b[1] - 14 - k), (b[0] + 24, b[1] - 22 - k * 2)], 4)), X.w(1.4), 'white',
+                prof=lambda n: press(n, 0.1, 0.8, 0.7, 0.02))
+    eye = spline([(-78, -26), (-62, -38), (-38, -36), (-30, -22), (-54, -16)], 6, True)
+    pt.fill(X(eye), '#efe9d8', rough=0.2)
+    pt.fill(X(circ((-52, -27), 8, 18)), '#e3a93e', rough=0.1)
+    pt.fill(X(circ((-53, -27), 3.4, 12)), '#120c08', rough=0.1)
+    pt.fill(X(circ((-50, -30), 1.4, 8)), '#fffaf0')
+    pt.outline(X(eye), X.w(1.6), '#8e2a1b', seg_len=40)
+    pt.line(X([(-84, -30), (-64, -42), (-34, -40), (-24, -26)]), X.w(1.8), 'ink', smooth=6)
+    # 콧등 주름
+    for k in range(3):
+        x = -100 - k * 14
+        pt.line(X(spline([(x, -36), (x - 6, -28), (x - 2, -20)], 4)), X.w(1.0), 'white', prof=even)
+    # 볼 지느러미 (흰 · 붉은 가시)
+    for k in range(5):
+        a = math.radians(20 + k * 18)
+        b = (34, 30)
+        tip = (b[0] + math.cos(a) * 46, b[1] + math.sin(a) * 40)
+        poly, cen = tuft(X([b])[0], X([tip])[0], X.w(6), 0.15, 0.2, 8)
+        pt.fill(poly, '#efe9d8', rough=0.2)
+        pt.line(cen[:-2], 0.7, '#d4472a', prof=even)
+    # 흰 수염 (턱 아래 가닥, 길이 · 휨 제각각, 뒤로 쓸림)
+    rng = np.random.default_rng(9)
+    for k in range(16):
+        f = k / 15
+        b = np.array([-128 + f * 150 + rng.uniform(-4, 4), 84 - f * 30])
+        L = 26 + rng.uniform(0, 26) + f * 14
+        d = np.array([0.45 + f * 0.4, 1.0])
+        d = d / np.hypot(*d)
+        nn = np.array([-d[1], d[0]])
+        hook = rng.uniform(0.25, 0.5) * L
+        path = spline([b, b + d * L * 0.5 + nn * 3, b + d * L - nn * 2, b + d * L + d * 6 + nn * hook * 0.5], 5)
+        col = ['#efe9d8', '#e0d8c2', '#f6f0e0'][k % 3]
+        pt.line(X(path), X.w(3.4 + rng.uniform(-0.6, 0.8)), '#5a5446', prof=lambda n: press(n, 0.05, 0.9, 1, 0.02),
+                alpha=0.6)
+        pt.line(X(path), X.w(2.6 + rng.uniform(-0.5, 0.6)), col, prof=lambda n: press(n, 0.05, 0.9, 1, 0.02),
+                dry=0.2)
+    # 긴 수염 (코에서 말려 뒤로)
+    for path in ([(-190, -36), (-226, -70), (-232, -120), (-200, -150), (-160, -150)],
+                 [(-178, 4), (-224, 30), (-260, 70), (-250, 110), (-220, 120)]):
+        P = spline(path, 10)
+        pt.line(X(P), X.w(3.2), '#efe9d8', prof=lambda n: press(n, 0.05, 0.85, 0.6, 0.02), rough=0.2, dry=0.25)
+
+
+# ===================================================================== 털 (민화 털 획)
+def hair(pt, poly, flow, cols, n=600, L=16.0, w=0.9, clip=None, seed=1, bend=0.25, alpha=0.9, jit=14):
+    """poly 안에 털 획 n 개: 방향 flow(x, y) -> (dx, dy), cols = [(색, 몫)], 길이 L, 굵기 w (설계 단위)."""
+    rng = np.random.default_rng(seed)
+    P = np.asarray(poly, float)
+    x0, y0 = P.min(0)
+    x1, y1 = P.max(0)
+    pts = np.stack([rng.uniform(x0, x1, n * 4), rng.uniform(y0, y1, n * 4)], 1)
+    pts = pts[inside(pts, P)][:n]
+    cw = np.array([c[1] for c in cols], float)
+    cw /= cw.sum()
+    for p in pts:
+        d = np.asarray(flow(p[0], p[1]), float)
+        d = d / (np.hypot(*d) + 1e-9)
+        a = math.radians(rng.uniform(-jit, jit))
+        d = np.array([d[0] * math.cos(a) - d[1] * math.sin(a), d[0] * math.sin(a) + d[1] * math.cos(a)])
+        nn = np.array([-d[1], d[0]])
+        l = L * rng.uniform(0.6, 1.25)
+        b = rng.uniform(-bend, bend) * l
+        path = [p, p + d * l * 0.5 + nn * b * 0.6, p + d * l + nn * b]
+        col = cols[rng.choice(len(cols), p=cw)][0]
+        pt.line(spline(path, 3), w * rng.uniform(0.75, 1.2), col, prof=lambda m: press(m, 0.15, 0.7, 0.4, 0.05),
+                clip=clip, alpha=alpha * rng.uniform(0.75, 1), var=0, gran=0, rough=0.1)
+
+
+def fringe(pt, poly, cols, every=5.0, L=9.0, w=0.8, out=1.0, slant=0.6, seed=2, skip=None, alpha=0.95):
+    """윤곽을 따라 털 끝이 삐죽 (out > 0 바깥으로, < 0 안으로). skip(x, y) 참이면 건너뜀."""
+    from style_dancheong import _orient
+    rng = np.random.default_rng(seed)
+    Q = resample(poly, every, True)
+    N, T = normals(Q, True)
+    o = _orient(Q)
+    for i, q in enumerate(Q):
+        if skip is not None and skip(q[0], q[1]):
             continue
-        a, b = pts[i - 1], pts[(i + 1) % len(pts)]
-        tx, tz = b[0] - a[0], b[1] - a[1]
-        l = math.hypot(tx, tz) or 1
-        tx, tz = tx / l, tz / l
-        nx, nz = -tz, tx
-        if body.f(np.array([[x + nx * 0.03]]), np.array([[z + nz * 0.03]]))[0, 0] > 0:
-            nx, nz = -nx, -nz
-        ll = L * (0.7 + 0.3 * math.sin(i * 1.7))
-        p0 = (x + nx * 0.006, z + nz * 0.006)
-        p1 = (x + nx * ll + tx * ll * slant, z + nz * ll + tz * ll * slant)
-        cv.paint(stroke([p0, p1], w, 0.0012), col, clip=clip)
+        nn = N[i] * o * out
+        l = L * rng.uniform(0.6, 1.3)
+        d = nn + T[i] * slant * rng.uniform(0.6, 1.4)
+        d = d / np.hypot(*d)
+        p0 = q - nn * l * 0.35
+        col = cols[rng.integers(len(cols))]
+        pt.line([p0, p0 + d * l * 0.6, p0 + d * l], w * rng.uniform(0.8, 1.2), col,
+                prof=lambda m: press(m, 0.1, 0.75, 0.6, 0.02), alpha=alpha, var=0, gran=0, rough=0.1)
+
+
+def curl(pt, c, r, col, w=1.2, turns=1.4, a0=0.0, alpha=0.9, white=None):
+    """민화 털 소용돌이."""
+    pt.line(spiral(c, r, r * 0.12, a0, turns, 40), w, col, prof=lambda m: press(m, 0.05, 0.6, 0.7, 0.1),
+            alpha=alpha)
+    if white:
+        pt.line(spiral(c, r * 1.15, r * 0.25, a0 + 20, turns, 40), w * 0.6, white,
+                prof=lambda m: press(m, 0.05, 0.6, 0.5, 0.1), alpha=0.8)
+
+
+def _loc(X, x, y):
+    """설계 좌표 -> 국소 좌표."""
+    q = np.linalg.solve(X.R, (np.array([x, y]) - X.o) / X.s)
+    return q * [X.fx, 1]
+
+
+def _dir(X, d):
+    return X.R @ (np.asarray(d, float) * [X.fx, 1])
+
+
+# ===================================================================== 황소 (민화 · 십장생)
+BULL = dict(base='#b8762e', dark='#6e3c14', deep='#3e200c', light='#e2ae5c', pale='#f0d39a', belly='#e9cc94')
+
+
+def draw_bull(pt, X, seed=3, tag='bull', dust=True, hair_k=1.0, pal=None):
+    """오른쪽으로 머리 숙여 돌진하는 황소. 국소 좌표: 몸길이 ~560, 바닥 y ~230."""
+    B = dict(BULL, **(pal or {}))
+    rng = np.random.default_rng(seed)
+    S = lambda pts, n=6: X(spline(pts, n, True))
+    O = lambda pts, n=6: X(spline(pts, n, False))
+    hk = hair_k * X.s ** 2 * 2.2
+    if dust:
+        cloud(pt, X([(-290, 214)])[0], X.s * 0.95, 'ochre', flip=not X.fx < 0, tail=0.8, rot=0)
+        cloud(pt, X([(120, 258)])[0], X.s * 0.7, 'orange', flip=not X.fx < 0, tail=0.6)
+    # -- 꼬리 (채찍처럼 위로 휘고 끝에 검은 털 술)
+    tail = O([(-236, -84), (-280, -140), (-320, -160), (-352, -140), (-366, -190)], 8)
+    pt.line(tail, X.w(7), B['dark'], prof=lambda m: np.linspace(1, 0.45, m))
+    pt.line(tail, X.w(4), B['base'], prof=lambda m: np.linspace(1, 0.3, m))
+    tb = tail[-6]
+    for k in range(9):
+        a = -130 + k * 14 + rng.uniform(-5, 5)
+        d = _dir(X, (math.cos(math.radians(a)), math.sin(math.radians(a))))
+        q = [tb, tb + d * X.w(22) + _dir(X, (-6, 0)) * X.s, tb + d * X.w(40) + _dir(X, (-14, -4)) * X.s]
+        pt.line(spline(q, 4), X.w(3.2), B['deep'], prof=lambda m: press(m, 0.1, 0.8, 0.8, 0.02), dry=0.3)
+    # -- 다리 · 몸 모양 (국소 좌표). 다리 = 마디 점 + 굵기 (허벅지 굵고 정강이 가늘게)
+    def limb(j, ws):
+        p = spline(j, 8)
+        w = np.interp(np.linspace(0, 1, len(p)), np.linspace(0, 1, len(ws)), ws)
+        return ribbon_poly(p, w), p
+    LF = limb([(140, 30), (170, 110), (214, 166), (266, 204), (282, 216)], [52, 32, 16, 12, 11])
+    LH = limb([(-190, 0), (-214, 84), (-270, 140), (-320, 196), (-334, 210)], [66, 42, 17, 12, 11])
+    FF = limb([(90, 50), (92, 130), (70, 190), (52, 226)], [36, 22, 13, 11])
+    FH = limb([(-120, 30), (-120, 120), (-140, 180), (-136, 228)], [46, 22, 13, 11])
+    torso_l = spline([(-250, -40), (-226, -90), (-140, -100), (-40, -116), (40, -156), (100, -194), (170, -190),
+                      (230, -152), (264, -80), (274, -10), (246, 54), (196, 90), (124, 112), (40, 110), (-50, 98),
+                      (-140, 82), (-210, 62), (-250, 14)], 6, True)
+    # 먼 다리 (어둡게, 몸 뒤)
+    for poly_l, path in (FF, FH):
+        lp = X(poly_l)
+        pt.fill(lp, B['dark'], rough=0.4)
+        pt.fill(lp, B['deep'], alpha=0.4, rough=1.5, brush=90)
+        hair(pt, lp, lambda x, y: _dir(X, (0.2, 1.0)), [(B['deep'], 3), (B['base'], 1)], n=int(60 * hk),
+             L=X.w(9), w=X.w(0.7), seed=seed + 31)
+        pt.outline(lp, X.w(0.8), B['deep'], seg_len=60)
+    hoof(pt, X, FF[1], B)
+    hoof(pt, X, FH[1], B)
+    # -- 몸 (몸통 + 가까운 다리 둘 한 덩어리)
+    body = X(torso_l)
+    parts = [body, X(LF[0]), X(LH[0])]
+    tb_ = tag + '_b'
+    pt.mask(body, tb_, rough=0.3)
+    pt.mask(parts[1], add=tb_, name=tb_)
+    pt.mask(parts[2], add=tb_, name=tb_)
+    for q in parts:
+        pt.fill(q, B['base'], rough=0.4, var=0.1)
+    # 휘: 등 · 배 그늘, 옆구리 밝게 (붓으로 덧칠)
+    pt.fill(S([(-250, -70), (-180, -100), (20, -140), (110, -182), (220, -140), (170, -136), (40, -112),
+               (-120, -90), (-240, -50)]), B['dark'], alpha=0.55, clip=tb_, rough=3, brush=0)
+    pt.fill(S([(-200, -50), (-100, -74), (20, -84), (130, -120), (200, -70), (150, 10), (20, 40), (-140, 20)]),
+            B['light'], alpha=0.55, clip=tb_, rough=4, brush=0)
+    pt.fill(S([(-190, 60), (-50, 76), (100, 86), (200, 72), (150, 116), (-60, 104), (-210, 80)]),
+            B['dark'], alpha=0.5, clip=tb_, rough=3, brush=0)
+    for poly_l, path in (LF, LH):
+        pt.fill(X(ribbon_poly(path[len(path) // 3:], 9)), B['dark'], alpha=0.45, clip=tb_, rough=2, brush=60)
+    # 목 · 가슴 주름 (늘어진 턱밑살)
+    for k in range(4):
+        x = 192 + k * 14
+        pt.line(O([(x, -80 + k * 12), (x - 10, -20 + k * 8), (x - 26, 40 + k * 2)], 4), X.w(1.2), B['dark'],
+                alpha=0.8)
+    hair(pt, body, lambda x, y: _flow_bull(X, x, y),
+         [(B['deep'], 3), (B['dark'], 4), (B['light'], 3), (B['pale'], 1.2)],
+         n=int(700 * hk), L=X.w(15), w=X.w(0.85), clip=tb_, seed=seed)
+    for poly_l, path in (LF, LH):
+        hair(pt, X(poly_l), lambda x, y: _dir(X, (0.25, 1.0)), [(B['deep'], 3), (B['light'], 2), (B['dark'], 2)],
+             n=int(180 * hk), L=X.w(11), w=X.w(0.8), clip=tb_, seed=seed + 5)
+    # 어깨 · 엉덩이 털 소용돌이 (민화)
+    for c, r in (((130, -90), 28), ((-180, -40), 30)):
+        curl(pt, X([c])[0], X.w(r), B['deep'], X.w(1.6), 1.5 * X.fx, 30, white=B['pale'])
+    fringe(pt, body, [B['dark'], B['deep'], B['base']], every=X.w(5), L=X.w(9), w=X.w(0.9), out=1.0,
+           slant=0.8 * X.fx, seed=seed + 1)
+    blob_outline(pt, parts, X.w(0.9), B['deep'], seg_len=55, alpha=0.85)
+    hoof(pt, X, LF[1], B)
+    hoof(pt, X, LH[1], B)
+    # -- 머리 (숙여서 앞을 봄): 머리 쪽 좌표는 (14, 46) 만큼 아래로 옮긴 Xh
+    X0 = X
+    X = Xf(X0([(14, 46)])[0], X0.s, math.degrees(math.atan2(X0.R[1, 0], X0.R[0, 0])), X0.fx < 0)
+    S = lambda pts, n=6: X(spline(pts, n, True))
+    O = lambda pts, n=6: X(spline(pts, n, False))
+    # 먼 뿔 (머리 뒤에서 위로 솟음)
+    hornf = O([(244, -124), (230, -166), (240, -204), (272, -228), (302, -228)], 8)
+    pt.line(hornf, X.w(12), '#4a3a24', prof=lambda m: np.linspace(1, 0.12, m))
+    pt.line(hornf, X.w(9), '#c9bb96', prof=lambda m: np.linspace(1, 0.1, m))
+    head = S([(222, -112), (240, -134), (290, -132), (326, -96), (350, -40), (370, 10), (380, 50), (370, 80),
+              (332, 88), (286, 64), (244, 20), (220, -40)])
+    th = tag + '_h'
+    pt.mask(head, th)
+    pt.fill(head, B['base'], rough=0.4)
+    pt.fill(S([(282, -120), (322, -90), (348, -26), (366, 30), (338, 20), (300, -40), (270, -90)]), B['light'],
+            alpha=0.6, clip=th, rough=2)
+    hair(pt, head, lambda x, y: _dir(X, (0.5, 1.0)), [(B['deep'], 3), (B['dark'], 2), (B['pale'], 1)],
+         n=int(160 * hk), L=X.w(9), w=X.w(0.7), clip=th, seed=seed + 9)
+    curl(pt, X([(318, -84)])[0], X.w(15), B['deep'], X.w(1.3), 1.3 * X.fx, 0, white=B['pale'])
+    muz = S([(330, 30), (366, 30), (382, 56), (376, 84), (340, 90), (316, 64)])
+    pt.fill(muz, '#6e5048', rough=0.4, clip=th)
+    pt.fill(S([(338, 36), (364, 38), (374, 56), (346, 54)]), '#9a7a6c', alpha=0.85, clip=th)
+    pt.fill(S([(356, 50), (372, 50), (374, 62), (360, 64)]), '#2a1a16')
+    pt.line(O([(334, 72), (356, 80), (372, 78)], 4), X.w(1.4), '#4a2a22', alpha=0.9)
+    pt.outline(muz, X.w(0.8), '#4a2a22', seg_len=40, alpha=0.7)
+    # 코뚜레 (나무 고리) + 붉은 굴레 줄
+    ring = X(arc((360, 88), 15, -40, 250, 30))
+    pt.line(ring, X.w(4), '#4a3220', prof=even)
+    pt.line(ring, X.w(2.4), '#c9963a', prof=even)
+    for rp in (O([(250, -96), (292, -54), (326, -4), (350, 36)], 6), O([(238, -60), (272, 4), (314, 50), (350, 72)], 6),
+               O([(248, -100), (232, -40), (234, 6)], 6)):
+        pt.line(rp, X.w(3.6), '#7a1a12', prof=even)
+        pt.line(rp, X.w(2.4), '#d4472a', prof=even)
+        pt.line(rp, X.w(0.8), '#f2a36c', prof=even, alpha=0.8)
+    # 굴레 매듭에 오방 술
+    kn = X([(234, 6)])[0]
+    for k, c in enumerate(('#d4472a', '#2f9358', '#3d5da8', '#d9a03c')):
+        q = X([(234 - 10 + k * 7, 6 + 30), (234 - 14 + k * 8, 6 + 62)])
+        pt.line([kn, q[0], q[1]], X.w(2.6), c, prof=lambda m: press(m, 0.1, 0.6, 0.9, 0.2), dry=0.3)
+    pt.fill(X(circ((234, 6), 7, 14)), '#d9a03c')
+    # 귀
+    ear = S([(246, -100), (214, -126), (190, -134), (198, -112), (232, -90)])
+    pt.fill(ear, B['dark'], rough=0.3)
+    pt.fill(S([(238, -102), (212, -122), (200, -124), (222, -106)]), '#c48a6a', alpha=0.9)
+    pt.outline(ear, X.w(0.8), B['deep'], seg_len=40)
+    # 눈 (치켜뜬 흰자 · 붉은 테, 사나운 눈썹)
+    eye = S([(272, -70), (286, -80), (302, -76), (296, -64), (280, -62)], 5)
+    pt.fill(eye, '#efe9d8', rough=0.1)
+    pt.fill(X(circ((290, -72), 4.8, 12)), '#1a100a', rough=0.05)
+    pt.outline(eye, X.w(1.0), '#8e2a1b', seg_len=30)
+    pt.line(O([(264, -82), (282, -94), (306, -88)], 4), X.w(2.2), B['deep'], prof=lambda m: press(m, 0.1, 0.5, 0.4))
+    blob_outline(pt, [head, body], X.w(0.9), B['deep'], only=[0], seg_len=50, alpha=0.85)
+    fringe(pt, head, [B['dark'], B['deep']], every=X.w(6), L=X.w(6), w=X.w(0.7), slant=0.5, seed=seed + 3,
+           alpha=0.7)
+    # 콧김
+    for k in range(2):
+        sp = O([(382, 66 + k * 12), (408, 74 + k * 16), (428, 70 + k * 18), (436, 56 + k * 18), (426, 48 + k * 18)], 6)
+        pt.line(sp, X.w(2.0 - k * 0.5), '#efe9d8', prof=lambda m: press(m, 0.1, 0.6, 0.5, 0.05), dry=0.4, alpha=0.85)
+    # 가까운 뿔: 앞으로 휘어 위로
+    horn = O([(262, -120), (286, -160), (330, -180), (372, -170), (394, -146)], 8)
+    up = _dir(X, (0, 3)) * X.s
+    pt.line(horn, X.w(15), '#4a3a24', prof=lambda m: np.linspace(1, 0.12, m))
+    pt.line(horn, X.w(11.5), '#e2d6b4', prof=lambda m: np.linspace(1, 0.1, m))
+    pt.line(horn + up, X.w(3), '#a8946a', prof=lambda m: np.linspace(1, 0.1, m), alpha=0.8)
+    N, T = normals(horn)
+    for f in (0.12, 0.22, 0.32):
+        i = int(len(horn) * f)
+        pt.line([horn[i] + N[i] * X.w(9), horn[i] - N[i] * X.w(9)], X.w(0.9), '#8a7a5a', prof=even)
+    pt.line(horn - up, X.w(1.2), '#fffaf0', prof=lambda m: press(m, 0.2, 0.6, 0.1, 0.05))
+
+
+def hoof(pt, X, path, B):
+    """다리 끝 (국소 path) 에 갈라진 검은 굽."""
+    e = path[-1]
+    d = path[-1] - path[-4]
+    d = d / (np.hypot(*d) + 1e-9)
+    n = np.array([-d[1], d[0]])
+    q = [e - d * 4 + n * 12, e + d * 14 + n * 14, e + d * 18 - n * 10, e - d * 2 - n * 12]
+    hp = X(spline(q, 4, True))
+    pt.fill(hp, '#1c140e', rough=0.3)
+    pt.line(X([e - d * 2, e + d * 16]), X.w(1.0), '#6a5a48', alpha=0.8)
+    pt.line(X([e - d * 4 + n * 10, e - d * 2 - n * 10]), X.w(1.0), '#efe9d8', alpha=0.6)
+
+
+def _flow_bull(X, x, y):
+    loc = _loc(X, x, y)
+    d = (-1.0, 0.18 + 0.004 * max(loc[1], -60))
+    if loc[0] > 150:
+        d = (-0.4, 1.0)           # 목 · 가슴: 아래로
+    return _dir(X, d)
 
 
 # ===================================================================== 늑대 (민화)
-def draw_wolf(cv):
-    # -- 꼬리: 엉덩이에서 위 · 뒤로 부챗살처럼 뻗는 불꽃 털 다발 (민화 사자 · 범 꼬리 다루듯)
-    tb = (-0.56, 0.80)
-    tails = []
-    for k, (ang, L, w) in enumerate(((150, 0.62, 0.10), (132, 0.80, 0.12), (114, 0.92, 0.12), (98, 0.80, 0.10),
-                                     (166, 0.46, 0.08))):
-        a = math.radians(ang)
-        tails.append((tb, (tb[0] + math.cos(a) * L, tb[1] + math.sin(a) * L), w, -0.22, -0.30))
-    flames(cv, tails, ('ochre_l', 'ochre', 'ochre_d'))
-    flames(cv, [(tb, (tb[0] - 0.30, tb[1] + 0.74), 0.05, -0.22, -0.3), (tb, (tb[0] - 0.02, tb[1] + 0.72), 0.045,
-                                                                         -0.22, -0.3)],
-           ('pink', 'red', 'red_d'))
-    # -- 갈기: 목덜미 · 어깨 위로 곤두선 불꽃 혀 (주홍, 속은 초록) — 몸 뒤에 깔아 밑동을 가림
-    flames(cv, [((0.56, 0.80), (0.42, 1.30), 0.09, -0.18, -0.25), ((0.40, 0.84), (0.14, 1.22), 0.085, -0.18, -0.25),
-                ((0.66, 0.78), (0.70, 1.22), 0.07, -0.15, -0.25), ((0.22, 0.86), (-0.08, 1.12), 0.075, -0.2, -0.25),
-                ((0.04, 0.84), (-0.26, 1.02), 0.06, -0.2, -0.25)],
-           ('pink', 'red', 'red_d'))
-    flames(cv, [((0.50, 0.80), (0.34, 1.12), 0.05, -0.18, -0.2), ((0.62, 0.78), (0.58, 1.12), 0.045, -0.15, -0.2),
-                ((0.30, 0.84), (0.10, 1.06), 0.045, -0.2, -0.2)],
-           ('green_l', 'green', 'green_d'))
-    # -- 먼 쪽 다리 (어두운 칠)
-    far = dict(fill='ochre_d', bands=edge('ochre', lw=0.016))
-    cv.paint(union(stroke(spline([(0.30, 0.56), (0.40, 0.30), (0.54, 0.08)], 6, False), 0.105, 0.06),
-                   ellipse((0.60, 0.045), 0.1, 0.05)), **far)
-    cv.paint(union(stroke(spline([(-0.50, 0.60), (-0.76, 0.32), (-0.78, 0.08)], 6, False), 0.11, 0.06),
-                   ellipse((-0.73, 0.045), 0.1, 0.05)), **far)
-    # -- 몸 (몸통 + 목 + 머리 + 가까운 다리 한 덩어리)
-    torso_c = [(-0.66, 0.78), (-0.46, 0.88), (-0.18, 0.86), (0.08, 0.93), (0.30, 1.00), (0.55, 0.96), (0.70, 0.78),
-               (0.64, 0.46), (0.42, 0.30), (0.15, 0.35), (-0.10, 0.43), (-0.35, 0.44), (-0.56, 0.42), (-0.72, 0.58)]
-    head_c = [(0.50, 0.96), (0.68, 0.94), (0.84, 0.92), (0.97, 0.84), (1.10, 0.77), (1.24, 0.71), (1.32, 0.685),
-              (1.335, 0.64), (1.28, 0.605), (1.16, 0.585), (1.04, 0.56), (0.94, 0.53), (0.82, 0.48), (0.64, 0.54)]
-    torso, head = P(torso_c, 8), P(head_c, 8)
-    jaw = P([(0.92, 0.535), (1.06, 0.49), (1.21, 0.45), (1.245, 0.42), (1.14, 0.395), (0.98, 0.415),
-             (0.84, 0.465)], 8)
-    fleg = union(stroke(spline([(0.48, 0.58), (0.56, 0.34), (0.72, 0.12), (0.78, 0.07)], 6, False), 0.135, 0.07),
-                 ellipse((0.85, 0.05), 0.115, 0.055))
-    hleg = union(ellipse((-0.42, 0.64), 0.27, 0.23, -15),
-                 stroke(spline([(-0.32, 0.50), (-0.20, 0.34), (-0.56, 0.18), (-0.54, 0.07)], 6, False), 0.125, 0.065),
-                 ellipse((-0.48, 0.05), 0.115, 0.055))
-    cv.paint(P([(0.90, 0.545), (1.30, 0.62), (1.27, 0.43), (0.96, 0.455)], 6), 'red_d', bands=[(0.018, 'red')])
-    body = union(torso, head, fleg, hleg, k=0.05)
-    cv.paint(body, 'ochre', bands=edge('ochre_l'))
-    cv.paint(jaw, 'ochre', bands=edge('ochre_l'))
-    inner = body.grow(-0.016)
-    # 배 · 가슴 · 목 아래: 흰 털 (위 끝이 불꽃 톱니)
-    belly = P([(0.76, 0.80), (0.66, 0.40), (0.30, 0.24), (-0.1, 0.38), (-0.42, 0.34), (-0.34, 0.46),
-               (-0.22, 0.44), (-0.14, 0.52), (-0.02, 0.47), (0.08, 0.55), (0.18, 0.49), (0.28, 0.59),
-               (0.38, 0.53), (0.48, 0.68), (0.56, 0.62)], 6)
-    cv.paint(belly, 'cream', bands=[(0.009, 'white')], clip=inner)
-    # 등에서 흘러내리는 짙은 불꽃 줄무늬 (민화 범 줄무늬를 불꽃 혀로)
-    stripes = [((-0.50, 0.90), (-0.64, 0.60), 0.065, 0.2, 0.15), ((-0.26, 0.90), (-0.38, 0.58), 0.065, 0.2, 0.15),
-               ((-0.02, 0.92), (-0.14, 0.60), 0.065, 0.2, 0.15), ((0.20, 0.98), (0.08, 0.66), 0.065, 0.2, 0.15),
-               ((0.40, 1.02), (0.30, 0.76), 0.055, 0.2, 0.15)]
-    cv.paint(union(*[flame(*r) for r in stripes]), 'ochre_d', bands=[(0.009, 'white')], clip=inner)
-    # 털 소용돌이: 어깨 · 엉덩이
-    for c, r, tn in (((0.42, 0.64), 0.11, 1.6), ((-0.42, 0.64), 0.13, 1.7)):
-        cv.paint(circle(c, r), 'ochre', bands=[(0.009, 'white'), (0.024, 'ochre_l')], clip=inner)
-        cv.line(spiral(c, r * 0.8, 0.01, 100, -tn, 60), 0.013, 'ochre_d', 0.005)
-    # 민화 털: 등 · 엉덩이 · 목덜미 · 머리 윤곽 안쪽으로 가는 붓 털
-    fur(cv, torso_c, body, every=1, L=0.075, slant=-0.9, w=0.0048, skip=lambda x, z: z < 0.62 or x > 0.62)
-    fur(cv, head_c, body, every=1, L=0.05, slant=-0.9, w=0.0042, skip=lambda x, z: z < 0.66 or x > 1.2)
-    fur(cv, torso_c, body, col='ochre', every=1, L=0.05, slant=0.9, w=0.0042, skip=lambda x, z: z > 0.5 or x < -0.45)
-    # 다리 가르는 흰 선 · 발톱
-    cv.line(spline([(0.46, 0.62), (0.48, 0.42), (0.56, 0.26)], 6, False), 0.006, 'white', 0.003)
-    cv.line(spline([(-0.18, 0.56), (-0.10, 0.42), (-0.16, 0.32)], 6, False), 0.006, 'white', 0.003)
-    for x0 in (0.88, -0.46):
-        for k in range(3):
-            cv.paint(poly([(x0 + k * 0.042, 0.04), (x0 + k * 0.042 + 0.024, 0.035), (x0 + k * 0.042 + 0.07, -0.025)]),
-                     'white')
-    # -- 귀 (뒤로 젖힌 뾰족 귀)
-    cv.paint(P([(0.60, 0.90), (0.44, 1.12), (0.80, 0.92)], 4), 'ochre', bands=edge('ochre_l'))
-    cv.paint(P([(0.63, 0.93), (0.50, 1.07), (0.75, 0.93)], 4), 'red_d')
-    # -- 얼굴: 이빨 · 코 · 콧등 주름 · 눈 · 눈썹
-    for x, l in ((1.08, 0.095), (1.23, 0.075)):
-        cv.paint(poly([(x - 0.034, 0.585), (x + 0.028, 0.59), (x + 0.004, 0.585 - l)]), 'white')
-    for x, l in ((1.04, 0.075), (1.17, 0.06)):
-        cv.paint(poly([(x - 0.028, 0.46), (x + 0.026, 0.445), (x + 0.008, 0.455 + l)]), 'white')
-    cv.paint(ellipse((1.33, 0.66), 0.04, 0.034), 'ink', bands=[(0.009, 'red_d')])
+WOLF = dict(base='#6e7a8a', dark='#38414f', deep='#1b2029', light='#a7b2c0', pale='#e2e4e2', cream='#d6cdb6')
+
+
+def grass(pt, c, s=1.0, seed=1, cols=('#78c477', '#2f9358', '#175236')):
+    """민화 풀 포기: 가는 잎이 부챗살로 (진한 잎 위에 밝은 잎)."""
+    rng = np.random.default_rng(seed)
+    for layer, col in enumerate((cols[2], cols[1], cols[0])):
+        for k in range(7 - layer * 2):
+            a = math.radians(-90 + rng.uniform(-55, 55))
+            L = s * rng.uniform(30, 60) * (1 - layer * 0.18)
+            b = np.array(c) + [rng.uniform(-8, 8) * s, 0]
+            tip = b + [math.cos(a) * L, math.sin(a) * L]
+            mid = (b + tip) / 2 + [rng.uniform(-10, 10) * s, 0]
+            pt.line(spline([b, mid, tip], 5), s * (3.4 - layer * 0.7), col, prof=lambda m: press(m, 0.05, 0.9, 1, 0.02))
+
+
+def draw_wolf(pt, X, seed=11):
+    """오른쪽을 보고 머리 낮춰 으르렁대며 다가오는 늑대. 국소 좌표: 바닥 y ~205."""
+    W = WOLF
+    rng = np.random.default_rng(seed)
+    S = lambda pts, n=6: X(spline(pts, n, True))
+    O = lambda pts, n=6: X(spline(pts, n, False))
+
+    def limb(j, ws):
+        p = spline(j, 8)
+        w = np.interp(np.linspace(0, 1, len(p)), np.linspace(0, 1, len(ws)), ws)
+        return ribbon_poly(p, w), p
+
+    # -- 붉은 해 · 구름 · 풀 (민화 배경, 오방색)
+    sun = X([(300, -180)])[0]
+    pt.fill(circ(sun, X.w(34), 48), '#c8381f', rough=0.4)
+    pt.fill(circ(sun + [-4, -4], X.w(26), 40), '#e0542e', rough=0.6, alpha=0.8, brush=30)
+    pt.outline(circ(sun, X.w(34), 48), X.w(1.2), 'white', seg_len=40)
+    cloud(pt, X([(170, -176)])[0], X.s * 0.8, 'blue', flip=True, tail=0.8)
+    cloud(pt, X([(-230, -150)])[0], X.s * 0.72, 'green', flip=False, tail=0.7)
+    # -- 꼬리 (덥수룩, 아래 뒤로 늘어짐)
+    tail_p = spline([(-214, -46), (-262, -36), (-300, -6), (-322, 34), (-330, 70)], 8)
+    tw = np.interp(np.linspace(0, 1, len(tail_p)), [0, 0.35, 0.75, 1], [18, 30, 26, 6])
+    tail = X(ribbon_poly(tail_p, tw))
+    pt.fill(tail, W['dark'], rough=0.8)
+    pt.fill(X(ribbon_poly(tail_p, tw * 0.6)), W['base'], rough=1.2, alpha=0.7)
+    hair(pt, tail, lambda x, y: _dir(X, _tail_dir(X, x, y, tail_p)),
+         [(W['deep'], 3), (W['light'], 2), (W['dark'], 2), (W['pale'], 0.6)], n=int(260 * X.s ** 2 * 2.2),
+         L=X.w(18), w=X.w(0.9), seed=seed + 1)
+    fringe(pt, tail, [W['deep'], W['dark'], W['light']], every=X.w(3.5), L=X.w(11), w=X.w(0.9), slant=1.2,
+           seed=seed + 2)
+    pt.fill(X(ribbon_poly(tail_p[-8:], tw[-8:] * 0.8)), W['deep'], alpha=0.9, rough=0.8)
+    # -- 다리
+    LF = limb([(140, 30), (168, 96), (196, 146), (228, 176), (250, 186)], [32, 20, 11, 9, 8])
+    LH = limb([(-168, -4), (-176, 76), (-214, 128), (-220, 186), (-204, 200)], [46, 30, 12, 9, 8])
+    FF = limb([(90, 30), (96, 108), (98, 168), (110, 200)], [28, 15, 10, 8])
+    FH = limb([(-110, 10), (-100, 96), (-128, 146), (-120, 200)], [36, 17, 10, 8])
+    for poly_l, path in (FF, FH):
+        lp = X(poly_l)
+        pt.fill(lp, W['dark'], rough=0.4)
+        hair(pt, lp, lambda x, y: _dir(X, (0.1, 1.0)), [(W['deep'], 3), (W['base'], 1)], n=int(50 * X.s ** 2 * 2.2),
+             L=X.w(8), w=X.w(0.7), seed=seed + 3)
+        pt.outline(lp, X.w(0.8), W['deep'], seg_len=60)
+        paw(pt, X, path, W, far=True)
+    # -- 몸통
+    torso_l = spline([(-226, -36), (-200, -72), (-120, -80), (-20, -84), (60, -96), (130, -104), (180, -86),
+                      (206, -44), (212, 8), (186, 50), (126, 68), (50, 56), (-30, 36), (-110, 38), (-180, 30),
+                      (-228, 2)], 6, True)
+    body = X(torso_l)
+    parts = [body, X(LF[0]), X(LH[0])]
+    tb = 'wolf_b'
+    pt.mask(body, tb, rough=0.3)
+    pt.mask(parts[1], add=tb, name=tb)
+    pt.mask(parts[2], add=tb, name=tb)
+    for q in parts:
+        pt.fill(q, W['base'], rough=0.4, var=0.1)
+    # 휘: 검푸른 등 안장, 밝은 옆구리, 크림색 배 · 가슴
+    pt.fill(S([(-230, -60), (-160, -84), (0, -92), (120, -110), (190, -80), (150, -70), (40, -60), (-80, -50),
+               (-200, -30)]), W['deep'], alpha=0.7, clip=tb, rough=3, brush=0)
+    pt.fill(S([(-180, -30), (-80, -40), (40, -40), (150, -50), (180, 0), (100, 30), (-40, 20), (-160, 10)]),
+            W['light'], alpha=0.45, clip=tb, rough=4, brush=0)
+    pt.fill(S([(130, -10), (200, -20), (210, 20), (180, 56), (120, 70), (60, 56), (100, 30)]), W['cream'],
+            alpha=0.85, clip=tb, rough=3)
+    pt.fill(S([(-110, 30), (-30, 30), (40, 50), (-30, 44), (-120, 44)]), W['cream'], alpha=0.6, clip=tb, rough=2)
+    for poly_l, path in (LF, LH):
+        pt.fill(X(ribbon_poly(path[len(path) // 2:], 6)), W['light'], alpha=0.4, clip=tb, rough=1.5)
+    hair(pt, body, lambda x, y: _flow_wolf(X, x, y), [(W['deep'], 4), (W['dark'], 3), (W['light'], 3),
+                                                       (W['pale'], 1.5)],
+         n=int(900 * X.s ** 2 * 2.2), L=X.w(16), w=X.w(0.8), clip=tb, seed=seed)
+    for poly_l, path in (LF, LH):
+        hair(pt, X(poly_l), lambda x, y: _dir(X, (0.15, 1.0)), [(W['deep'], 3), (W['light'], 2), (W['dark'], 2)],
+             n=int(160 * X.s ** 2 * 2.2), L=X.w(10), w=X.w(0.75), clip=tb, seed=seed + 5)
+    # 어깨 · 엉덩이 털 소용돌이 (민화)
+    for c, r in (((110, -50), 22), ((-160, -34), 26)):
+        curl(pt, X([c])[0], X.w(r), W['deep'], X.w(1.4), 1.4 * X.fx, 20, white=W['pale'])
+    # 목 갈기: 목덜미 · 가슴에 길게 곤두선 털 (바깥으로)
+    ruff = S([(150, -104), (196, -96), (222, -50), (226, 10), (200, 50), (170, 40), (180, -40)])
+    fringe(pt, body, [W['deep'], W['dark'], W['base'], W['light']], every=X.w(3.2), L=X.w(11), w=X.w(0.85),
+           slant=-0.9 * X.fx, seed=seed + 7)
+    fringe(pt, ruff, [W['deep'], W['dark'], W['cream']], every=X.w(3), L=X.w(18), w=X.w(1.0), slant=-1.0 * X.fx,
+           seed=seed + 8)
+    blob_outline(pt, parts, X.w(0.8), W['deep'], seg_len=55, alpha=0.8)
+    paw(pt, X, LF[1], W)
+    paw(pt, X, LH[1], W)
+    # -- 머리 (낮추고 앞으로, 긴 주둥이 · 곧은 귀)
+    ear_far = S([(184, -84), (180, -150), (206, -92)])
+    pt.fill(ear_far, W['deep'], rough=0.3)
+    head = S([(186, -84), (222, -100), (260, -92), (284, -76), (330, -62), (356, -54), (362, -44), (354, -34),
+              (330, -30), (300, -22), (264, -6), (226, 6), (198, -16)])
+    th = 'wolf_h'
+    pt.mask(head, th)
+    # 아래턱 (벌림) + 입 안
+    mouth = S([(296, -26), (352, -34), (344, -14), (300, -8)])
+    pt.fill(mouth, '#6a1810', rough=0.2)
+    jaw = S([(262, -6), (300, -18), (344, -12), (342, -2), (300, 6), (262, 10)])
+    pt.fill(jaw, W['cream'], rough=0.3)
+    hair(pt, jaw, lambda x, y: _dir(X, (-1, 0.3)), [(W['dark'], 2), (W['light'], 1)], n=int(30 * X.s ** 2 * 2.2),
+         L=X.w(6), w=X.w(0.6), seed=seed + 9)
+    pt.outline(jaw, X.w(0.8), W['deep'], seg_len=40)
+    # 혀 · 이빨
+    pt.line(O([(300, -14), (322, -14), (338, -8), (344, 2)], 4), X.w(3.2), '#d4472a', prof=lambda m: np.linspace(1, 0.4, m))
+    for x0 in (306, 318, 330, 340):
+        pt.fill(X([(x0 - 3, -28), (x0 + 3, -28), (x0, -20)]), '#efe9d8', rough=0.1)
+    pt.fill(X([(334, -30), (341, -30), (338, -16)]), '#efe9d8', rough=0.1)
+    pt.fill(X([(326, -8), (332, -8), (330, -20)]), '#efe9d8', rough=0.1)
+    pt.fill(head, W['base'], rough=0.4)
+    pt.fill(S([(186, -84), (222, -100), (260, -92), (284, -76), (250, -74), (210, -70)]), W['deep'], alpha=0.65,
+            clip=th, rough=2)
+    pt.fill(S([(250, -50), (300, -40), (350, -44), (330, -32), (290, -24), (250, -30)]), W['pale'], alpha=0.8,
+            clip=th, rough=1.5)
+    pt.fill(S([(210, -30), (250, -24), (262, -6), (226, 6), (204, -10)]), W['cream'], alpha=0.8, clip=th, rough=2)
+    hair(pt, head, lambda x, y: _dir(X, (-1.0, 0.15)), [(W['deep'], 3), (W['dark'], 2), (W['pale'], 1.2)],
+         n=int(160 * X.s ** 2 * 2.2), L=X.w(8), w=X.w(0.6), clip=th, seed=seed + 10)
+    # 코 · 주둥이 주름 (으르렁)
+    pt.fill(S([(346, -58), (362, -52), (364, -42), (352, -42)]), '#141010', rough=0.2)
     for k in range(3):
-        x = 1.02 + k * 0.06
-        cv.line(spline([(x, 0.79 - k * 0.022), (x + 0.035, 0.755 - k * 0.022), (x + 0.02, 0.72 - k * 0.022)], 4,
-                       False), 0.01, 'ochre_d', 0.004)
-    eye = P([(0.82, 0.765), (0.89, 0.80), (0.99, 0.785), (0.90, 0.745)], 6)
-    cv.paint(eye, 'ochre_l', bands=[(0.01, 'ink'), (0.008, 'red')])
-    cv.paint(ellipse((0.915, 0.776), 0.011, 0.017), 'ink')
-    cv.line([(0.78, 0.82), (0.88, 0.83), (1.02, 0.79)], 0.018, 'green_d', 0.007)
-    cv.line([(0.79, 0.85), (0.89, 0.855), (1.00, 0.82)], 0.006, 'white', 0.003)
+        x = 296 + k * 12
+        pt.line(O([(x, -70 + k * 2), (x + 6, -62 + k * 2), (x + 2, -54 + k * 2)], 3), X.w(1.0), W['deep'],
+                alpha=0.9)
+    # 눈 (가늘고 치켜 올라간 노란 눈, 짙은 눈두덩)
+    eye = S([(250, -72), (264, -80), (280, -78), (270, -70)], 5)
+    pt.fill(eye, '#e3b13e', rough=0.1)
+    pt.fill(X(circ((266, -75), 2.6, 10)), '#120c08')
+    pt.outline(eye, X.w(1.1), '#120c08', seg_len=30)
+    pt.line(O([(240, -76), (258, -88), (284, -84)], 4), X.w(2.0), W['deep'], prof=lambda m: press(m, 0.1, 0.5, 0.4))
+    pt.line(O([(244, -66), (262, -64), (282, -70)], 4), X.w(0.8), W['pale'], alpha=0.8)
+    # 볼 갈기 (뺨 털이 뒤로 삐침)
+    cheek = S([(200, -40), (236, -32), (250, -10), (226, 8), (196, -6)])
+    fringe(pt, cheek, [W['pale'], W['cream'], W['light']], every=X.w(3), L=X.w(12), w=X.w(0.8), slant=-1.2 * X.fx,
+           seed=seed + 11, skip=lambda x, y: _loc(X, x, y)[0] > 236)
+    blob_outline(pt, [head, body], X.w(0.8), W['deep'], only=[0], seg_len=50, alpha=0.85)
+    # 귀 (곧게 선 뾰족 귀, 안은 밝은 털)
+    ear = S([(210, -88), (224, -162), (250, -90)])
+    pt.fill(ear, W['dark'], rough=0.3)
+    pt.fill(S([(219, -94), (226, -146), (240, -96)]), '#c9a896', alpha=0.9, rough=0.3)
+    pt.line(O([(212, -92), (222, -150)], 3), X.w(1.1), W['pale'], dry=0.3)
+    fringe(pt, S([(219, -94), (226, -146), (240, -96)]), [W['pale']], every=X.w(3), L=X.w(7), w=X.w(0.6), out=-1,
+           slant=0.3, seed=seed + 12)
+    pt.outline(ear, X.w(0.9), W['deep'], seg_len=40)
+    # 풀 (앞)
+    for c, sd in (((-260, 206), 1), ((30, 210), 2), ((280, 200), 3)):
+        grass(pt, X([c])[0], X.s, seed + sd)
 
 
-def preview_wolf(path):
-    cv = Canvas(-1.2, -0.1, 1.45, 2.0, ppu=300)
-    draw_wolf(cv)
-    cv.save(path)
-
-
-# ===================================================================== 무늬 그림 (UV 용, numpy)
-def _grid(W, H):
-    u = (np.arange(W) + 0.5) / W
-    v = (np.arange(H) + 0.5) / H
-    return np.meshgrid(u, v)          # 행 = v (0 = 아래)
-
-
-def _put(img, mask, col):
-    m = np.clip(mask.astype(np.float32), 0, 1)[..., None]
-    img[...] = img * (1 - m) + C(col) * m
-
-
-def scale_tex(W=512, H=512, cols=4, v0=0.075, v1=0.70, rows=2.6):
-    """용 몸 무늬: v 0 = 등 (갈기 쪽) -> 1 = 배. 등 줄 · 물고기 비늘 (흰 테) · 초록 줄 · 꼬인 줄 · 배 비늘."""
-    U, V = _grid(W, H)
-    img = np.zeros((H, W, 3), np.float32) + C('sky')
-    # 등 줄: 짙은 초록 + 흰 선
-    _put(img, (V < 0.05), 'green_d')
-    _put(img, (V >= 0.05) & (V < 0.075), 'white')
-    # 비늘: 머리 쪽 비늘이 위 (낮은 u 가 마지막에 칠해짐) -> 흰 테 호가 꼬리 쪽을 봄
-    xs = U * cols
-    pitch = (v1 - v0) / rows
-    ys = (V - v0) / pitch
-    R = 0.98
-    band = (V >= v0) & (V < v1)
-    cen = []
-    for j in range(-1, int(math.ceil(rows)) + 2):
-        for i in range(-2, cols + 3):
-            cen.append((i + 0.5 * (j % 2), j + 0.5))
-    cen.sort(key=lambda c: -c[0])
-    sc = np.zeros((H, W, 3), np.float32) + C('sky_d')
-    for cx, cy in cen:
-        d = np.hypot(xs - cx, ys - cy) / R
-        m = d < 1
-        if not m.any():
-            continue
-        c = np.where((d < 0.55)[..., None], C('sky_d'),
-             np.where((d < 0.76)[..., None], C('sky'),
-             np.where((d < 0.87)[..., None], C('sky_l'), C('white'))))
-        sc = np.where(m[..., None], c, sc)
-    img = np.where(band[..., None], sc, img)
-    # 초록 줄 · 꼬인 줄 (주홍/흰 사선) · 배 비늘 (석황 + 주홍 가로줄)
-    _put(img, (V >= v1) & (V < v1 + 0.035), 'green')
-    r0, r1 = v1 + 0.035, v1 + 0.11
-    rope = (V >= r0) & (V < r1)
-    f = np.mod(U * cols * 2 + (V - r0) / (r1 - r0) * 0.9, 1.0)
-    rc = np.where((f < 0.5)[..., None], C('red'), C('white'))
-    rc = np.where(((f < 0.07) | ((f > 0.5) & (f < 0.57)))[..., None], C('red_d'), rc)
-    img = np.where(rope[..., None], rc, img)
-    _put(img, (V >= r1) & (V < r1 + 0.02), 'ink')
-    bel = V >= r1 + 0.02
-    fb = np.mod(U * cols * 1.5, 1.0)
-    bc = np.where((fb < 0.12)[..., None], C('red_d'), np.where((fb < 0.22)[..., None], C('ochre_l'), C('ochre')))
-    img = np.where(bel[..., None], bc, img)
-    return np.concatenate([img, np.ones((H, W, 1), np.float32)], -1)
-
-
-def handle_tex(W=512, H=128):
-    """총 자루: 머리초 띠 (휘: 같은 색을 밝음 -> 어둠 으로 줄지어) + 가운데 뇌록 몸 + 흰 선 마름모."""
-    U, V = _grid(W, H)
-    img = np.zeros((H, W, 3), np.float32) + C('green')
-    seq = [(0.10, 'red_d'), (0.12, 'white'), (0.135, 'blue_p'), (0.15, 'blue_l'), (0.175, 'blue'), (0.20, 'blue_d'),
-           (0.215, 'white'), (0.23, 'pink'), (0.25, 'red'), (0.275, 'red_d'), (0.29, 'white'), (0.305, 'green_p'),
-           (0.32, 'green_l'), (0.345, 'green'), (0.36, 'green_d'), (0.375, 'white')]
-
-    def bands(Uc):
-        out = img.copy()
-        lo = 0.0
-        for hi, c in seq:
-            _put(out, (Uc >= lo) & (Uc < hi), c)
-            lo = hi
-        return out, Uc < seq[-1][0]
-    a, ma = bands(U)
-    b, mb = bands(1 - U + 0.06)
-    # 가운데: 뇌록 바탕 + 흰 선 마름모 (금문)
-    f1 = np.mod(U * 9 + V * 1.2, 1.0); f2 = np.mod(U * 9 - V * 1.2, 1.0)
-    lat = (np.minimum(np.minimum(f1, 1 - f1), np.minimum(f2, 1 - f2)) < 0.06)
-    body = np.zeros_like(img) + C('green')
-    _put(body, (np.abs(V - 0.5) > 0.36), 'green_d')
-    _put(body, lat & (np.abs(V - 0.5) < 0.34), 'green_p')
-    img = np.where(ma[..., None], a, np.where(mb[..., None], b, body))
-    _put(img, U < 0.10, 'bronze')
-    _put(img, U > 0.96, 'bronze')
-    return np.concatenate([img, np.ones((H, W, 1), np.float32)], -1)
-
-
-# ===================================================================== 3D 관 (UV)
-def tube_uv(path, radii, mat, n=20, side=(0, 1, 0), sq=1.0, ulen=None, name='tube', cap=True, ukr=1.0):
-    """3D 점을 따라 굵기 바뀌는 관 + UV. v = (1 - cos a)/2 (화면에서 곧게), u: ulen 이면 길이/ulen,
-    아니면 ∫ds/r (비늘 크기가 굵기 따라 줄어듦)."""
-    bm = bmesh.new()
-    Pp = [Vector(p) for p in path]
-    S = Vector(side).normalized()
-    rings, us = [], []
-    u = 0.0
-    for i, p in enumerate(Pp):
-        if i:
-            ds = (p - Pp[i - 1]).length
-            u += ds / ulen if ulen else ds / max(0.5 * (radii[i] + radii[i - 1]), 1e-3) / ukr
-        us.append(u)
-        t = (Pp[min(i + 1, len(Pp) - 1)] - Pp[max(i - 1, 0)]).normalized()
-        a_ = t.cross(S).normalized()
-        w_ = t.cross(a_).normalized()
-        r = radii[i]
-        rings.append([bm.verts.new(p + a_ * math.cos(2 * math.pi * k / n) * r
-                                   + w_ * math.sin(2 * math.pi * k / n) * r * sq) for k in range(n)])
-    uvl = bm.loops.layers.uv.new('UVMap')
-    vk = [(1 - math.cos(2 * math.pi * k / n)) / 2 for k in range(n + 1)]
-    for i in range(len(rings) - 1):
-        A, B = rings[i], rings[i + 1]
-        for k in range(n):
-            j = (k + 1) % n
-            f = bm.faces.new((A[k], A[j], B[j], B[k]))
-            for lp, (uu, vv) in zip(f.loops, ((us[i], vk[k]), (us[i], vk[k + 1]), (us[i + 1], vk[k + 1]),
-                                             (us[i + 1], vk[k]))):
-                lp[uvl].uv = (uu, vv)
-    if cap:
-        for R_, uu in ((rings[0][::-1], us[0]), (rings[-1], us[-1])):
-            f = bm.faces.new(R_)
-            for lp in f.loops:
-                lp[uvl].uv = (uu, 0.5)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    for f in bm.faces:
-        f.smooth = True
-    return rig._link(bm, name, mat, outline=False)
-
-
-# ===================================================================== 총통 (승자총통 권총)
-def lotus_tex(W=256, H=256, n=2):
-    """약통 무늬: 양 끝에서 가운데로 향한 연꽃잎 (분홍 -> 주홍 휘, 흰 테) 두 줄, 바탕 뇌록."""
-    U, V = _grid(W, H)
-    img = np.zeros((H, W, 3), np.float32) + C('green')
-    for side in (0, 1):
-        uu = U if side == 0 else 1 - U
-        vv = np.mod(V * n + 0.5 * side, 1.0) - 0.5          # 꽃잎 가운데 0
-        L = 0.48
-        t = np.clip(uu / L, 0, 1)
-        half = 0.46 * np.sqrt(np.clip(1 - t, 0, 1)) * (0.6 + 0.4 * np.sin(np.pi * np.clip(t * 1.3, 0, 1)))
-        d = np.abs(vv) / np.maximum(half, 1e-3)              # 0 가운데 -> 1 테
-        inside = (uu < L) & (d < 1)
-        c = np.where((d < 0.45)[..., None], C('pink'),
-             np.where((d < 0.72)[..., None], C('red'),
-             np.where((d < 0.86)[..., None], C('red_d'), C('white'))))
-        img = np.where(inside[..., None], c, img)
-    _put(img, (U < 0.04) | (U > 0.96), 'white')
-    return np.concatenate([img, np.ones((H, W, 1), np.float32)], -1)
-
-
-def arm_pistol():
-    bronze = hwi('bronze', ['cream', 'bronze_l', 'bronze', 'bronze_d'], edges=[0.04, 0.30, 0.70])
-    ring = hwi('ring', ['white', 'ochre_l', 'bronze_l', 'bronze_d'], edges=[0.06, 0.30, 0.72])
-    bore = flat('bore', 'ink', 1.0)
-    red = hwi('cord', ['red_l', 'red', 'red_d'], edges=[0.35, 0.75])
-    gold = hwi('gold', ['white', 'ochre_l', 'ochre', 'ochre_d'], edges=[0.06, 0.35, 0.75])
-    X = lambda x: (x, 0, 0)
-    # 통: 가는 청동 통 + 대나무 마디 같은 고리 줄
-    rig.cyl(0.108, 1.0, X(0.5), axis='X', mat=bronze, n=24)
-    for x in (0.17, 0.41, 0.65, 0.87):
-        rig.cyl(0.134, 0.06, X(x), axis='X', mat=ring, n=24)
-    rig.cyl(0.158, 0.12, X(0.97), axis='X', mat=ring, n=24)
-    rig.cyl(0.072, 0.02, X(1.035), axis='X', mat=bore, n=16)
-    # 약통 (불룩, 연꽃잎 칠) + 양 끝 고리
-    lot = texmat('lotus', lotus_tex()[::-1], shade=0.9, rim='green_d', rim_at=0.86)
-    secs = [(-0.52, 0.125), (-0.48, 0.16), (-0.39, 0.19), (-0.28, 0.2), (-0.17, 0.19), (-0.08, 0.16),
-            (-0.04, 0.125)]
-    tube_uv([(x, 0, 0) for x, r in secs], [r for x, r in secs], lot, n=24, side=(0, 0, 1), ulen=0.48,
-            name='chamber')
-    for x in (-0.52, -0.04):
-        rig.cyl(0.142, 0.05, X(x), axis='X', mat=ring, n=24)
-    # 불씨 구멍
-    rig.cyl(0.034, 0.07, (-0.28, 0, 0.2), mat=ring, n=10)
-    # 자루 꽂는 통 (뒤)
-    rig.cyl(0.112, 0.26, X(-0.66), axis='X', mat=bronze, n=24, r2=0.104)
-    for x in (-0.78, -0.57):
-        rig.cyl(0.128, 0.045, X(x), axis='X', mat=ring, n=24)
-    # 나무 자루: 머리초 칠 (휘 띠 + 뇌록 + 마름모), 아래로 꺾여 권총 손잡이
-    hp2 = spline([(-0.74, 0.0), (-0.92, -0.05), (-1.06, -0.30), (-1.14, -0.68)], 6, False)
-    hp = [(x, 0, z) for x, z in hp2]
-    hl = sum(math.hypot(hp2[i + 1][0] - hp2[i][0], hp2[i + 1][1] - hp2[i][1]) for i in range(len(hp2) - 1))
-    hr = [0.092 + 0.016 * (i / (len(hp) - 1)) ** 2 for i in range(len(hp))]
-    tube_uv(hp, hr, texmat('handle', handle_tex()[::-1], shade=0.9), n=24, side=(0, 1, 0), ulen=hl, name='handle')
-    # 자루 끝 쇠 + 매듭 + 붉은 술
-    p1 = Vector(hp[-1])
-    dvec = (p1 - Vector(hp[-2])).normalized()
-    e0 = p1 - dvec * 0.02
-    e1 = p1 + dvec * 0.07
-    rig.limb(tuple(e0), tuple(e1), 0.112, 0.096, gold, n=20, smooth=True)
-    knot = e1 + dvec * 0.05
-    from weapons_a import ball
-    ball(tuple(knot), 0.065, red, n=14, rings=8)
-    rig.cyl(0.04, 0.05, tuple(knot + Vector((0, 0, -0.07))), mat=gold, n=14)
-    top = knot + Vector((0, 0, -0.1))
-    for k in range(7):
-        a = math.radians(-36 + 12 * k)
-        end = top + Vector((math.sin(a) * 0.15, -0.02 + 0.02 * (k % 2), -0.42 + abs(math.sin(a)) * 0.06))
-        rig.limb(tuple(top), tuple(end), 0.03, 0.016, red, n=8, smooth=True)
-    rig.cyl(0.066, 0.05, tuple(top + Vector((0, 0, -0.015))), mat=gold, n=16)
-
-
-# ===================================================================== 용 (천장 그림)
-D_PATH = [(0.50, 0.78), (0.12, 0.70), (-0.38, 0.52), (-0.60, 0.16), (-0.30, -0.10), (0.30, -0.12), (0.70, -0.36),
-          (0.52, -0.72), (-0.06, -0.86), (-0.56, -0.74), (-0.80, -0.52)]
-
-
-def d_radius(t):
-    if t < 0.18:
-        return 0.105 + (0.15 - 0.105) * t / 0.18
-    if t < 0.55:
-        return 0.15
-    return 0.15 - (0.15 - 0.022) * ((t - 0.55) / 0.45) ** 1.2
-
-
-def d_samples():
-    pts = spline(D_PATH, 14, False)
-    seg = [math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) for i in range(len(pts) - 1)]
-    L = sum(seg)
-    cum = [0.0]
-    for s_ in seg:
-        cum.append(cum[-1] + s_)
-    return pts, [c / L for c in cum]
-
-
-def d_frame(pts, i):
-    a = pts[max(i - 1, 0)]; b = pts[min(i + 1, len(pts) - 1)]
-    tx, tz = b[0] - a[0], b[1] - a[1]
-    l = math.hypot(tx, tz) or 1
-    tx, tz = tx / l, tz / l
-    return (tx, tz), (tz, -tx)     # 접선, 등 쪽 (오른쪽 법선 = 관 v=0 쪽, side=-Y)
-
-
-def H(o, s, pts):
-    return [(o[0] + x * s, o[1] + z * s) for x, z in pts]
-
-
-def leg(cv, pts, claw, ang, dark=False, grip=False):
-    """가는 용 다리: 비늘 색 + 흰 테, 팔꿈치 주홍 불꽃, 매 발톱 넷."""
-    fam = ('sky', 'sky_d') if not dark else ('sky_d', 'blue_d')
-    sp = spline(pts, 8, False)
-    ex, ez = pts[1]
-    px, pz = pts[0]
-    flames(cv, [((ex, ez), (ex + (ex - px) * 0.6 + 0.04, ez + (ez - pz) * 0.6 + 0.14), 0.04, 0.3, 0.3),
-                ((ex, ez), (ex + (ex - px) * 0.8 - 0.02, ez + (ez - pz) * 0.8 + 0.02), 0.035, -0.3, -0.3)],
-           ('red_l', 'red', 'red_d'))
-    cv.paint(stroke(sp, 0.055, 0.035, 0.04), fam[0], bands=edge(None) + [(0.015, fam[1])])
-    cx, cz = claw
-    cv.paint(circle(claw, 0.045), fam[0], bands=edge(None))
-    for k, da in enumerate((-55, -18, 18, 55)):
-        a = math.radians(ang + da)
-        L = 0.16 if abs(da) < 30 else 0.12
-        mid = (cx + math.cos(a) * L * 0.55, cz + math.sin(a) * L * 0.55)
-        a2 = a + math.radians(40 if grip else -25) * (1 if da >= 0 else -1) * (-1 if grip else 1)
-        tip = (mid[0] + math.cos(a2) * L * 0.6, mid[1] + math.sin(a2) * L * 0.6)
-        cv.paint(stroke(spline([claw, mid], 4, False), 0.026, 0.02), fam[0], bands=edge(None, white=0.007))
-        cv.paint(stroke(spline([mid, tip], 3, False), 0.02, 0.003), 'white', bands=[(0.005, 'ink')])
-
-
-def draw_dragon_back(cv):
-    """뒤 판: 구름 · 먼 다리 · 등 지느러미 · 꼬리 불꽃."""
-    cloud(cv, (-0.55, 1.02), 0.42, 'green', flip=True)
-    cloud(cv, (1.00, -0.92), 0.40, 'red')
-    cloud(cv, (1.10, 0.30), 0.30, 'blue', tail=False)
-    pts, ts = d_samples()
-    # 등 지느러미: 등 쪽 법선으로 뾰족한 주홍 불꽃 (꼬리로 갈수록 작게)
-    fl = []
-    for i in range(4, len(pts) - 6, 5):
-        (tx, tz), (nx, nz) = d_frame(pts, i)
-        r = d_radius(ts[i])
-        b = (pts[i][0] + nx * r * 0.6, pts[i][1] + nz * r * 0.6)
-        L = 0.10 + r * 0.6
-        tip = (b[0] + nx * L + tx * L * 0.7, b[1] + nz * L + tz * L * 0.7)
-        fl.append((b, tip, 0.03 + r * 0.25, 0.15, 0.2))
-    flames(cv, fl, ('red_l', 'red', 'red_d'), core=False)
-    e = pts[-1]
-    flames(cv, [(e, (e[0] - 0.30, e[1] + 0.30), 0.06, 0.25, 0.3), (e, (e[0] - 0.36, e[1] + 0.02), 0.05, -0.2, -0.3),
-                (e, (e[0] - 0.16, e[1] + 0.36), 0.045, 0.3, 0.3)], ('red_l', 'red', 'red_d'))
-    leg(cv, [(-0.52, 0.30), (-0.86, 0.30), (-0.98, 0.04)], (-1.0, -0.02), -150, dark=True)
-    leg(cv, [(0.02, -0.80), (-0.04, -1.08), (0.18, -1.20)], (0.24, -1.22), -40, dark=True)
-
-
-def draw_dragon_front(cv):
-    """앞 판: 머리 (갈기 · 뿔 · 수염 · 턱) · 가까운 다리 · 여의주."""
-    pc = (0.30, 0.26)
-    fl = []
-    for k in range(6):
-        a = math.radians(60 + k * 60)
-        fl.append((pc, (pc[0] + math.cos(a) * 0.24 - math.sin(a) * 0.06, pc[1] + math.sin(a) * 0.24 + math.cos(a) * 0.06),
-                   0.07, 0.25, 0.3))
-    flames(cv, fl, ('ochre_l', 'orange', 'red'))
-    cv.paint(circle(pc, 0.11), 'blue_p', bands=[(0.006, 'ink'), (0.012, 'white'), (0.025, 'blue_p'),
-                                                 (0.02, 'blue_l')])
-    cv.line(spiral(pc, 0.07, 0.0, 30, -1.1, 40), 0.012, 'white', 0.004)
-    leg(cv, [(-0.36, 0.40), (-0.06, 0.40), (0.10, 0.20)], (0.20, 0.18), 10, grip=True)
-    leg(cv, [(0.60, -0.26), (0.92, -0.14), (1.02, -0.36)], (1.06, -0.44), -60)
-    # ----- 머리 (머리 기준점 o, 크기 s, 오른쪽을 봄)
-    o, s = (0.42, 0.78), 0.70
-    T = lambda pts: H(o, s, pts)
-    mane = [((0.10, 0.20), (-0.75, 0.62), 0.16, 0.2, 0.2), ((0.05, 0.10), (-0.85, 0.20), 0.15, -0.15, -0.2),
-            ((0.10, 0.0), (-0.60, -0.28), 0.12, -0.2, -0.25), ((0.20, 0.30), (-0.30, 0.86), 0.12, 0.25, 0.2),
-            ((0.0, 0.05), (-0.40, -0.45), 0.09, -0.3, -0.3)]
-    sh = union(*[flame(T([b])[0], T([t])[0], w * s, bd, hk) for b, t, w, bd, hk in mane])
-    cv.paint(sh, 'green_d', bands=[(0.006, 'ink'), (0.016, 'red'), (0.008, 'white'), (0.03, 'green_l'),
-                                   (0.035, 'green')])
-    for dx, col in ((-0.10, 'cream'), (0.0, 'white')):
-        beam = T([(0.30 + dx, 0.30), (0.18 + dx, 0.62), (-0.05 + dx, 0.90), (-0.30 + dx, 1.02)])
-        t1 = T([(0.17 + dx, 0.64), (0.28 + dx, 0.92), (0.30 + dx, 1.06)])
-        t2 = T([(-0.06 + dx, 0.90), (0.02 + dx, 1.10), (0.0 + dx, 1.22)])
-        sh = union(stroke(spline(beam, 6, False), 0.045 * s, 0.014 * s, 0.035 * s),
-                   stroke(spline(t1, 5, False), 0.03 * s, 0.01 * s), stroke(spline(t2, 5, False), 0.028 * s, 0.01 * s))
-        cv.paint(sh, 'ochre_l', bands=[(0.006, 'ink'), (0.012, col)])
-    cv.paint(P(T([(0.28, 0.03), (0.98, 0.13), (0.86, 0.02), (0.82, -0.10), (0.90, -0.24), (0.40, -0.13)]), 6),
-             'red_d', bands=[(0.02, 'red')])
-    cv.paint(stroke(spline(T([(0.45, -0.04), (0.80, -0.06), (1.08, -0.02), (1.18, 0.10), (1.12, 0.16)]), 8, False),
-                    0.03 * s, 0.008 * s, 0.035 * s), 'red_l', bands=[(0.005, 'ink'), (0.008, 'pink')])
-    jaw = P(T([(0.22, -0.02), (0.55, -0.10), (0.86, -0.20), (0.95, -0.27), (0.82, -0.32), (0.50, -0.26),
-               (0.20, -0.14)]), 6)
-    cv.paint(jaw, 'sky', bands=edge('sky_l'))
-    beard = [((0.45, -0.24), (0.20, -0.62), 0.07, -0.2, -0.2), ((0.62, -0.28), (0.52, -0.66), 0.06, -0.25, -0.2),
-             ((0.30, -0.16), (0.0, -0.50), 0.06, -0.2, -0.2)]
-    sh = union(*[flame(T([b])[0], T([t])[0], w * s, bd, hk) for b, t, w, bd, hk in beard])
-    cv.paint(sh, 'cream', bands=[(0.006, 'ink'), (0.012, 'white')])
-    head = P(T([(-0.02, 0.05), (0.06, 0.30), (0.30, 0.40), (0.48, 0.32), (0.66, 0.27), (0.86, 0.25), (0.98, 0.33),
-                (1.07, 0.27), (1.04, 0.12), (0.86, 0.08), (0.56, 0.05), (0.30, -0.02)]), 6)
-    cv.paint(head, 'sky', bands=edge('sky_l'))
+def paw(pt, X, path, W, far=False):
+    e = path[-1]
+    d = path[-1] - path[-4]
+    d = d / (np.hypot(*d) + 1e-9)
+    f = np.array([1.0, 0.0])
+    pp = X(spline([e - f * 10 + [0, -6], e + f * 14 + [0, -4], e + f * 18 + [0, 6], e - f * 10 + [0, 6]], 4, True))
+    pt.fill(pp, W['deep'] if far else W['dark'], rough=0.3)
     for k in range(3):
-        x = 0.58 + k * 0.1
-        cv.line(spline(T([(x, 0.30), (x + 0.03, 0.22), (x + 0.0, 0.14)]), 4, False), 0.008, 'sky_d', 0.003)
-    cv.paint(circle(T([(1.00, 0.24)])[0], 0.085 * s), 'red', bands=[(0.006, 'ink'), (0.01, 'white'), (0.02, 'red_l')])
-    for x, l in ((0.55, 0.13), (0.88, 0.12)):
-        cv.paint(poly(T([(x - 0.05, 0.065), (x + 0.04, 0.07), (x + 0.005, 0.065 - l)])), 'white',
-                 bands=[(0.004, 'ink')])
-    for x, l in ((0.50, 0.11), (0.80, 0.10)):
-        cv.paint(poly(T([(x - 0.04, -0.10), (x + 0.04, -0.13), (x + 0.01, -0.10 + l)])), 'white',
-                 bands=[(0.004, 'ink')])
-    ec = T([(0.36, 0.25)])[0]
-    cv.paint(circle(ec, 0.075 * s), 'white', bands=[(0.007, 'ink'), (0.01, 'red')])
-    cv.paint(circle((ec[0] + 0.012, ec[1]), 0.034 * s), 'ink', bands=[(0.006, 'ochre')])
-    brow = [((0.22, 0.32), (0.05, 0.56), 0.07, -0.25, -0.3), ((0.40, 0.36), (0.12, 0.62), 0.06, -0.25, -0.3)]
-    sh = union(*[flame(T([b])[0], T([t])[0], w * s, bd, hk) for b, t, w, bd, hk in brow])
-    cv.paint(sh, 'green', bands=[(0.006, 'ink'), (0.01, 'white'), (0.02, 'green_l')])
-    cv.paint(stroke(spline(T([(0.95, 0.20), (1.18, 0.40), (1.05, 0.70), (0.70, 0.86), (0.30, 1.02)]), 8, False),
-                    0.02, 0.004), 'white', bands=[(0.005, 'ink')])
-    cv.paint(stroke(spline(T([(0.92, 0.10), (1.22, 0.02), (1.30, -0.22), (1.18, -0.50)]), 8, False), 0.018, 0.004),
-             'white', bands=[(0.005, 'ink')])
+        c = e + f * (6 + k * 5) + [0, 6]
+        pt.line(X([c, c + [4, 3]]), X.w(1.0), '#e8e2d2', prof=lambda m: np.linspace(1, 0.1, m))
 
 
-def preview_dragon(path):
-    cv = Canvas(-1.3, -1.45, 1.5, 1.6, ppu=260)
-    draw_dragon_back(cv)
-    pts, ts = d_samples()
-    cv.paint(stroke(pts, 0.105, 0.022, 0.15), 'sky', bands=edge('sky_l'))
-    draw_dragon_front(cv)
-    cv.save(path)
+def _tail_dir(X, x, y, tail_p):
+    loc = _loc(X, x, y)
+    i = int(np.argmin(np.hypot(*(tail_p - loc).T)))
+    j = min(i + 3, len(tail_p) - 1)
+    d = tail_p[j] - tail_p[max(i - 3, 0)]
+    return d
 
 
-def arm_dragon():
-    cvb = Canvas(-1.4, -1.5, 1.6, 1.7)
-    draw_dragon_back(cvb)
-    to_plane(cvb, 0.6, 'dragon_back')
-    pts, ts = d_samples()
-    body = texmat('dragon_scales', scale_tex()[::-1], shade=1.0)
-    tube_uv([(x, 0.0, z) for x, z in pts], [d_radius(t) for t in ts], body, n=24, sq=0.7, side=(0, -1, 0), ukr=2.2,
-           name='dragon_body')
-    cvf = Canvas(-1.4, -1.5, 1.6, 1.7)
-    draw_dragon_front(cvf)
-    to_plane(cvf, -0.6, 'dragon_front')
+def _flow_wolf(X, x, y):
+    loc = _loc(X, x, y)
+    d = (-1.0, 0.12 + 0.004 * max(loc[1], -40))
+    if loc[0] > 150:
+        d = (-0.6, 0.8)
+    return _dir(X, d)
+
+
+# ===================================================================== 권총 (단청을 칠한 조선 총)
+BR = dict(dk='#3e2610', base='#8e5c24', mid='#c08a3a', li='#efd08a', glint='#fff6dc')
+GD = dict(dk='#5a3c14', base='#c9963a', li='#f2d58a')
+HWI = [('#efe9d8', 3), ('#7d9bd6', 4), ('#3d5da8', 5), ('#1f3270', 4), ('#efe9d8', 3), ('#ee8a5c', 4),
+       ('#d4472a', 5), ('#8e2a1b', 4), ('#efe9d8', 3), ('#78c477', 4), ('#2f9358', 5), ('#175236', 4)]
+
+
+def tube(pt, X, x0, x1, yc, r0, r1, cols, n=40, clip=None):
+    """옆에서 본 둥근 통을 칠한 띠로: cols = (어둠, 바탕, 중간, 밝음, 반짝). 위가 밝고 아래가 어두움."""
+    xs = np.linspace(x0, x1, n)
+    r = np.linspace(r0, r1, n)
+
+    def strip(a, b):
+        top = np.stack([xs, yc + r * a], 1)
+        bot = np.stack([xs, yc + r * b], 1)[::-1]
+        return X(np.vstack([top, bot]))
+    pt.fill(strip(-1, 1), cols[0], rough=0.25, clip=clip)
+    pt.fill(strip(-0.92, 0.55), cols[1], rough=0.4, clip=clip, brush=0)
+    pt.fill(strip(-0.8, 0.1), cols[2], rough=0.6, clip=clip, brush=0, alpha=0.9)
+    pt.fill(strip(-0.68, -0.32), cols[3], rough=0.6, clip=clip, alpha=0.9)
+    pt.line(X(np.stack([xs[2:-3], yc - r[2:-3] * 0.52], 1)), X.w(1.1), cols[4], dry=0.4, clip=clip,
+            prof=lambda m: press(m, 0.2, 0.5, 0.2, 0.05))
+    return strip(-1, 1)
+
+
+def ring(pt, X, x, yc, r, w, cols=None):
+    """통에 두른 마디 고리 (조금 튀어나옴)."""
+    c = cols or GD
+    q = X([(x - w, yc - r), (x + w, yc - r), (x + w, yc + r), (x - w, yc + r)])
+    pt.fill(q, c['dk'], rough=0.3)
+    pt.fill(X([(x - w * 0.6, yc - r * 0.92), (x + w * 0.5, yc - r * 0.92), (x + w * 0.5, yc + r * 0.5),
+               (x - w * 0.6, yc + r * 0.5)]), c['base'], rough=0.3)
+    pt.line(X([(x - w * 0.2, yc - r * 0.85), (x - w * 0.2, yc + r * 0.2)]), X.w(w * 0.25), c['li'], dry=0.3)
+    pt.outline(q, X.w(0.8), '#1a1008', seg_len=40, alpha=0.8)
+
+
+def hwi_band(pt, X, x0, yc_top, yc_bot, flip=False, clip=None, seq=HWI):
+    """머리초 휘: 색 띠를 밝음 -> 어둠 으로 줄지어 (세로 띠)."""
+    x = x0
+    for col, wd in (seq[::-1] if flip else seq):
+        q = X([(x, yc_top), (x + wd, yc_top), (x + wd, yc_bot), (x, yc_bot)])
+        pt.fill(q, col, rough=0.3, clip=clip, var=0.06)
+        x += wd
+    return x
+
+
+def lotus(pt, c, r, rot=0.0, cols=('#f6c9b8', '#e0543a', '#8e2a1b')):
+    """연화 (연꽃 머리초): 꽃잎 여덟 · 흰 테 · 노란 가운데."""
+    for layer, (rr, k0) in enumerate(((1.0, 0.0), (0.68, 22.5))):
+        for k in range(8):
+            a = math.radians(rot + k0 + k * 45)
+            d = np.array([math.cos(a), math.sin(a)])
+            nn = np.array([-d[1], d[0]])
+            tip = c + d * r * rr
+            base = c + d * r * 0.2
+            pet = spline([base + nn * r * 0.16 * rr, c + d * r * 0.62 * rr + nn * r * 0.26 * rr, tip,
+                          c + d * r * 0.62 * rr - nn * r * 0.26 * rr, base - nn * r * 0.16 * rr], 5, True)
+            pt.fill(pet, cols[2] if layer == 0 else cols[1], rough=0.2)
+            pt.fill(spline([base, c + d * r * 0.55 * rr + nn * r * 0.14 * rr, tip - d * r * 0.12,
+                            c + d * r * 0.55 * rr - nn * r * 0.14 * rr], 5, True), cols[0 if layer else 1],
+                    rough=0.2, alpha=0.9)
+            pt.outline(pet, r * 0.04 + 0.5, '#efe9d8', seg_len=80, alpha=0.9)
+    pt.fill(circ(c, r * 0.24, 20), '#e3a93e', rough=0.2)
+    pt.fill(circ(c, r * 0.12, 14), '#8e5a1a', rough=0.2)
+    for k in range(10):
+        a = math.radians(k * 36)
+        pt.fill(circ(c + np.array([math.cos(a), math.sin(a)]) * r * 0.18, r * 0.035, 8), '#f4e6b0')
+
+
+def draw_pistol(pt, X):
+    """오른쪽을 보는 권총. 국소 좌표: 총열 y -40, 손잡이는 왼쪽 아래로, 술은 손잡이 끝에 매달림."""
+    S = lambda pts, n=6: X(spline(pts, n, True))
+    O = lambda pts, n=6: X(spline(pts, n, False))
+    Y = -40
+    # -- 술 (매듭 + 늘어진 붉은 술): 맨 뒤
+    knot = np.array([-206.0, 192.0])
+    cord = O([(-210, 166), (-214, 182), (-206, 196)], 4)
+    pt.line(cord, X.w(3.5), '#7a1a12', prof=even)
+    # 매듭 (국화 매듭: 고리 넷)
+    for k in range(4):
+        a = math.radians(45 + k * 90)
+        c = knot + np.array([math.cos(a), math.sin(a)]) * 9
+        pt.fill(X(circ(c, 7.5, 16)), '#3d5da8' if k % 2 else '#d4472a', rough=0.3)
+        pt.line(X(arc(c, 5, 200, 340, 8)), X.w(1.0), '#efe9d8', prof=even, alpha=0.8)
+    pt.fill(X(circ(knot, 6, 14)), '#e3a93e', rough=0.2)
+    # 술 가닥
+    rng = np.random.default_rng(5)
+    top = knot + [0, 12]
+    pt.fill(S([top + [-9, 0], top + [9, 0], top + [8, 14], top + [-8, 14]]), '#d9a03c', rough=0.3)
+    for k in range(26):
+        x = -12 + k * 0.95 + rng.uniform(-0.6, 0.6)
+        b = top + [x * 0.6, 14]
+        e = top + [x * 1.25 + rng.uniform(-3, 3), 14 + rng.uniform(62, 76)]
+        m = (b + e) / 2 + [rng.uniform(-3, 3), 0]
+        col = ['#8e2a1b', '#d4472a', '#e2603a', '#d4472a'][k % 4]
+        pt.line(O([b, m, e], 4), X.w(1.5), col, prof=lambda n: press(n, 0.02, 0.4, 1, 0.3), rough=0.2)
+    pt.line(O([top + [-10, 18], top + [10, 18]], 2), X.w(2.2), '#e3a93e', prof=even)
+    # -- 꽂을대 (총열 아래 나무 막대)
+    pt.line(X([(-10, Y + 46), (352, Y + 46)]), X.w(4.6), '#4a2a14', prof=even)
+    pt.line(X([(-10, Y + 45), (352, Y + 45)]), X.w(2.8), '#9c6a3a', prof=even)
+    pt.fill(S([(346, Y + 40), (360, Y + 40), (362, Y + 52), (346, Y + 52)]), GD['base'], rough=0.2)
+    # -- 앞 나무 (총열 받침): 붉은 옻칠 + 끝 초록 띠
+    fore = S([(-40, Y - 6), (300, Y - 4), (322, Y + 10), (316, Y + 38), (-40, Y + 40)], 4)
+    pt.fill(fore, '#7e2a18', rough=0.3)
+    pt.fill(S([(-40, Y + 10), (296, Y + 12), (310, Y + 22), (-40, Y + 26)], 4), '#b4452a', rough=0.5, alpha=0.9,
+            brush=0)
+    hwi_band(pt, X, 262, Y - 4, Y + 39, seq=[('#efe9d8', 3), ('#78c477', 4), ('#2f9358', 5), ('#175236', 5),
+                                             ('#efe9d8', 3)])
+    pt.outline(fore, X.w(0.9), '#1a0c08', seg_len=60, alpha=0.85)
+    # -- 총열 (청동): 둥근 통 + 마디 고리 + 나팔 총구
+    bar = tube(pt, X, -40, 404, Y, 30, 24, (BR['dk'], BR['base'], BR['mid'], BR['li'], BR['glint']))
+    mz = S([(396, Y - 30), (428, Y - 38), (436, Y - 34), (436, Y + 34), (428, Y + 38), (396, Y + 30)], 3)
+    pt.fill(mz, BR['dk'], rough=0.3)
+    pt.fill(S([(400, Y - 26), (428, Y - 33), (430, Y + 6), (400, Y + 6)], 3), BR['mid'], rough=0.3)
+    pt.fill(S([(404, Y - 23), (426, Y - 29), (426, Y - 16), (404, Y - 13)], 3), BR['li'], rough=0.3)
+    pt.fill(X([(432, Y - 30), (440, Y - 30), (440, Y + 30), (432, Y + 30)]), '#1a1008', rough=0.2)
+    pt.outline(mz, X.w(0.9), '#1a1008', seg_len=50)
+    for x in (70, 170, 270, 380):
+        ring(pt, X, x, Y, 31, 7)
+    # 총열 무늬: 넝쿨 (가는 금 선) 사이사이
+    for x0 in (90, 190, 290):
+        sp = spline([(x0, Y + 8), (x0 + 18, Y - 10), (x0 + 38, Y + 6), (x0 + 58, Y - 10), (x0 + 72, Y + 4)], 6)
+        pt.line(X(sp), X.w(1.1), GD['li'], prof=lambda m: press(m, 0.1, 0.4, 0.3, 0.1), alpha=0.85)
+        for k in range(2):
+            c = sp[int(len(sp) * (0.3 + k * 0.4))]
+            pt.line(X(spiral(c, 5, 1, 90, -1.0, 16)), X.w(0.9), GD['li'], prof=even, alpha=0.85)
+    pt.outline(bar, X.w(0.9), '#1a1008', seg_len=80, alpha=0.85)
+    # 약실 머리초 띠 (단청 휘)
+    hwi_band(pt, X, -36, Y - 30, Y + 30)
+    pt.line(X([(-38, Y - 30), (16, Y - 30)]), X.w(1.0), '#1a1008', prof=even, alpha=0.8)
+    pt.line(X([(-38, Y + 30), (16, Y + 30)]), X.w(1.0), '#1a1008', prof=even, alpha=0.8)
+    # 가늠쇠
+    pt.fill(X([(404, Y - 30), (412, Y - 42), (418, Y - 30)]), GD['base'], rough=0.1)
+    # -- 손잡이 (붉은 옻칠 나무, 단청 무늬)
+    grip = S([(-30, Y - 30), (-104, Y - 36), (-150, Y - 20), (-190, 20), (-220, 80), (-236, 130), (-232, 160),
+              (-208, 172), (-180, 168), (-168, 140), (-150, 90), (-120, 46), (-84, 22), (-30, 18)], 6)
+    pt.mask(grip, 'grip', rough=0.2)
+    pt.fill(grip, '#7e2a18', rough=0.3)
+    pt.fill(S([(-40, Y - 22), (-104, Y - 26), (-146, Y - 8), (-184, 30), (-212, 86), (-222, 136), (-206, 156),
+               (-186, 150), (-172, 112), (-146, 64), (-110, 28), (-40, 8)], 6), '#b4452a', rough=1.0, clip='grip',
+            alpha=0.9, brush=60)
+    # 가운데 판: 초록 바탕 + 흰 금문 (마름모 격자)
+    panel = S([(-148, 0), (-172, 36), (-196, 86), (-204, 124), (-192, 132), (-180, 100), (-160, 58), (-136, 22)], 6)
+    pt.mask(panel, 'panel', rough=0.2)
+    pt.fill(panel, '#2f9358', rough=0.3)
+    for k in range(-14, 16):
+        a = np.array([-230.0, 0.0]) + [k * 14, 0]
+        pt.line(X([a, a + [120, 200]]), X.w(0.9), '#c3e3a6', prof=even, clip='panel', alpha=0.85)
+        pt.line(X([a + [120, 0], a + [0, 200]]), X.w(0.9), '#c3e3a6', prof=even, clip='panel', alpha=0.85)
+    pt.outline(panel, X.w(2.2), '#efe9d8', seg_len=50)
+    pt.outline(panel, X.w(0.8), '#175236', seg_len=60)
+    # 연꽃 (손잡이 위쪽 머리초 가운데)
+    lotus(pt, X([(-106, -8)])[0], X.w(25), rot=10)
+    # 손잡이 끝: 휘 띠 + 금 고리
+    for k, (col, d) in enumerate((('#efe9d8', 0), ('#3d5da8', 4), ('#1f3270', 9), ('#efe9d8', 14))):
+        pt.line(O([(-240, 146 - d), (-210, 154 - d), (-172, 146 - d)], 4), X.w(2.6), col, prof=even, clip='grip')
+    pt.outline(grip, X.w(1.0), '#1a0c08', seg_len=60, alpha=0.85)
+    cap = S([(-238, 150), (-216, 172), (-180, 172), (-170, 160), (-192, 156), (-224, 146)], 4)
+    pt.fill(cap, GD['dk'], rough=0.2)
+    pt.fill(S([(-230, 152), (-214, 166), (-186, 166), (-194, 160), (-220, 152)], 4), GD['base'], rough=0.2)
+    pt.line(O([(-222, 156), (-192, 162)], 2), X.w(1.0), GD['li'], prof=even)
+    # -- 방아쇠 울 · 방아쇠 (금)
+    guard = O([(-26, 18), (-32, 54), (-62, 76), (-102, 64), (-118, 40)], 8)
+    pt.line(guard, X.w(5.2), GD['dk'], prof=even)
+    pt.line(guard, X.w(3.4), GD['base'], prof=even)
+    pt.line(guard, X.w(1.0), GD['li'], prof=lambda m: press(m, 0.2, 0.4, 0.2, 0.1))
+    trig = O([(-66, 18), (-70, 34), (-62, 50)], 4)
+    pt.line(trig, X.w(4), '#2a1a10', prof=lambda m: np.linspace(1, 0.5, m))
+    pt.line(trig, X.w(2), GD['base'], prof=lambda m: np.linspace(1, 0.4, m))
+    # -- 격발 쇠 (S 자 공이치기, 금) + 판
+    plate = S([(-30, Y - 26), (-100, Y - 30), (-108, Y + 2), (-30, Y + 14)], 4)
+    pt.fill(plate, GD['dk'], rough=0.2)
+    pt.fill(S([(-36, Y - 22), (-96, Y - 24), (-100, Y - 4), (-36, Y + 4)], 4), GD['base'], rough=0.3, brush=0)
+    for x in (-50, -88):
+        pt.fill(X(circ((x, Y - 8), 3.4, 10)), GD['li'], rough=0.1)
+        pt.fill(X(circ((x + 0.8, Y - 7.2), 1.6, 8)), GD['dk'])
+    pt.outline(plate, X.w(0.8), '#1a0c08', seg_len=50)
+    # 공이 (용 머리 닮은 굽은 쇠) + 앞 부시
+    fr = S([(-52, Y - 28), (-48, Y - 62), (-36, Y - 66), (-38, Y - 28)], 4)
+    pt.fill(fr, GD['dk'], rough=0.2)
+    pt.fill(S([(-48, Y - 32), (-45, Y - 58), (-40, Y - 58), (-42, Y - 32)], 4), GD['base'], rough=0.2)
+    ham = S([(-74, Y - 28), (-96, Y - 34), (-104, Y - 56), (-94, Y - 78), (-70, Y - 84), (-56, Y - 76), (-62, Y - 66),
+             (-78, Y - 66), (-84, Y - 52), (-70, Y - 40)], 6)
+    pt.fill(ham, GD['dk'], rough=0.2)
+    pt.fill(S([(-78, Y - 34), (-94, Y - 40), (-98, Y - 56), (-90, Y - 72), (-72, Y - 78), (-64, Y - 74),
+               (-80, Y - 70), (-88, Y - 54), (-76, Y - 42)], 6), GD['base'], rough=0.3)
+    pt.line(O([(-92, Y - 46), (-90, Y - 64), (-74, Y - 74)], 4), X.w(1.2), GD['li'], prof=lambda m: press(m, 0.2, 0.4, 0.2, 0.1))
+    pt.fill(X(circ((-66, Y - 78), 4, 10)), '#d4472a', rough=0.1)
+    pt.outline(ham, X.w(0.8), '#1a0c08', seg_len=40)
+
+
+# ===================================================================== 판에 얹기
+def make(draw, w, h, board_pts, seed=5, plank=110, flake=1.0):
+    pt = Painter(w, h, K, seed)
+    draw(pt)
+    bd = board(w, h, K, board_pts, seed=seed, plank=plank)
+    return compose(bd, pt, flake)
+
+
+def paint_dragon():
+    w, h = 1000, 960
+    bp = [(28, 40), (980, 30), (972, 930), (36, 940)]
+    return make(draw_dragon, w, h, bp, seed=5, flake=0.5)
+
+
+def paint_bull():
+    w, h = 1000, 720
+    bp = [(24, 30), (978, 24), (974, 690), (30, 696)]
+    return make(lambda pt: draw_bull(pt, Xf((520, 296), 1.12)), w, h, bp, seed=7, flake=0.6)
+
+
+def paint_wolf():
+    w, h = 1000, 640
+    bp = [(26, 28), (976, 34), (970, 610), (32, 604)]
+    return make(lambda pt: draw_wolf(pt, Xf((476, 340), 1.3)), w, h, bp, seed=9, flake=0.6)
+
+
+def paint_pistol():
+    w, h = 1000, 640
+
+    def draw(pt):
+        cloud(pt, (830, 480), 0.9, 'blue', flip=True, tail=0.8)
+        cloud(pt, (610, 560), 0.6, 'red', flip=False, tail=0.6)
+        cloud(pt, (120, 96), 0.7, 'green', flip=False, tail=0.6)
+        draw_pistol(pt, Xf((372, 232), 1.3, -9))
+    bp = [(26, 30), (976, 24), (972, 612), (30, 606)]
+    return make(draw, w, h, bp, seed=13, flake=0.6)
+
+
+def paint_cows():
+    """들소 떼: 황소 셋 (검은 소 · 칡소 · 누렁소) 이 엇갈려 겹쳐 오른쪽 위로 돌진 (뒤 -> 앞 순서로 칠함)."""
+    w, h = 1000, 860
+    black = dict(base='#4a3a30', dark='#2a1f18', deep='#140e0a', light='#7a6250', pale='#a88e74')
+    brindle = dict(base='#8a5a2a', dark='#3e2412', deep='#1e120a', light='#c08a46', pale='#e0b878')
+
+    def draw(pt):
+        cloud(pt, (130, 120), 0.75, 'green', flip=False, tail=0.6)
+        cloud(pt, (890, 770), 0.7, 'blue', flip=True, tail=0.6)
+        draw_bull(pt, Xf((360, 300), 0.56, -18), seed=21, tag='c0', dust=False, pal=black)
+        draw_bull(pt, Xf((700, 330), 0.6, -18), seed=22, tag='c1', dust=False, pal=brindle)
+        draw_bull(pt, Xf((480, 600), 0.72, -18), seed=23, tag='c2', dust=True)
+    bp = [(26, 28), (976, 34), (970, 832), (32, 826)]
+    return make(draw, w, h, bp, seed=17, flake=0.6)
+
+
+PAINT = {
+    'arm_cows': paint_cows,
+    'arm_pistol': paint_pistol,
+    'arm_su_wolf': paint_wolf,
+    'arm_dragon': paint_dragon,
+    'arm_bull_kr': paint_bull,
+}
 
 
 # ===================================================================== Blender 쪽
-def arm_su_wolf():
-    cv = Canvas(-1.2, -0.1, 1.45, 2.0)
-    draw_wolf(cv)
-    to_plane(cv, 0.0, 'wolf')
+def _plane(wid):
+    return lambda: paint_plane(wid)
 
 
-WEAPONS = {
-    'arm_su_wolf': (arm_su_wolf, (0, 0), NAVY),
-    'arm_dragon': (arm_dragon, (0, 0), NAVY),
-    'arm_pistol': (arm_pistol, (8, 14), NAVY, 10),
-}
+WEAPONS = {wid: (_plane(wid), (0, 0), NAVY) for wid in PAINT}
+
+
+if __name__ == '__main__' and '--paint' in sys.argv:
+    i = sys.argv.index('--paint')
+    wid, out = sys.argv[i + 1], sys.argv[i + 2]
+    to_png(PAINT[wid](), out)

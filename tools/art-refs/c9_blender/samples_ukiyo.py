@@ -1,18 +1,27 @@
-"""c11 ukiyo 샘플 모델: 다네가시마 화승 권총 · 오카미 (일본 늑대 영) · 류 (일본 용).
+"""c11 ukiyo v2 샘플: 판화 한 장으로 그린 무기.
 
-형태 말 (form language): 에도 판화가 그리는 그대로
-- 털 · 갈기 · 불꽃 · 연기 · 물보라는 모두 끝이 말리는 '불꽃 말림' (curl) 획 하나의 되풀이
-- 몸은 S 자 흐름, 판(XZ) 위에 납작하게 펼친 구도 (판화는 옆모습이 기본)
-- 색은 판마다 납작: 남 · 프러시안 블루 · 주홍 · 황토 · 뼈빛 · 먹, 무늬판 (비늘 · 청해파 · 나뭇결)
-좌표: X 오른쪽, Z 위, -Y 가 보는 사람 쪽.
+- arm_pistol  : 마키에 화승 단총 (스리모노 정물: 가로 판, 위 쪽빛 이치몬지, 청해파 가라즈리)
+- arm_bomb_jp : 호로쿠비야 (焙烙火矢: 흙 단지 폭탄 + 새끼줄 망 + 심지 불 + 부적) 네모 스리모노, 위 연지 보카시
+- arm_su_wolf : 오카미 (옆모습, 바위 위에서 으르렁) 부채 판 (우치와에), 쥐색 밤하늘 + 달
+- arm_dragon  : 구름 속 용 (몸은 구름에 들락날락, 여의주) 세로 판
+- arm_tsunami : 해일 (호쿠사이 큰 파도: 손톱 물보라, 베로 보카시) 가로 판
+좌표: X 오른쪽, Z 위, -Y 가 보는 사람 쪽. 옆모습 (판화는 옆모습이 기본), 카메라 정면.
+먹 (U.SUMI) 재질 = 먹판 (가는 털 결 · 주름 · 글씨 획).
 """
-import math
+import math, random
 import bpy, bmesh
 from mathutils import Vector
-from rig import toon, glow, box, cyl, prism, slab, hull, loft, _link, NAVY
+import rig
+from rig import toon, box, cyl, prism, slab, loft, _link, NAVY
 import style_ukiyo as U
 
 V = Vector
+
+
+def _cfg(**kw):
+    rig.STYLE.CFG.clear()
+    rig.STYLE.CFG.update(kw)
+
 
 # ===================================================================== 도구
 def spline(ctrl, per=10):
@@ -30,10 +39,9 @@ def spline(ctrl, per=10):
     out.append(P[-2])
     return out
 
-def tube(pts, radii, mat, n=12, name='tube', mat2=None, belly=None, sq=1.0, cap=True, **kw):
-    """점열을 따라가는 매끈한 관 + UV (u = 길이, v = 둘레).
-    radii: 숫자 · 목록 · 함수(t). mat2 + belly=(중심 각°, 반폭°) 이면 배 쪽 면에 두 번째 재질.
-    둘레 기준: n = 판(XZ) 안에서 진행 방향의 왼쪽, w = 그와 진행에 수직 (대개 보는 쪽)."""
+
+def tube(pts, radii, mat, n=12, name='tube', sq=1.0, cap=True, **kw):
+    """점열을 따라가는 관 + UV (u = 길이, v = 둘레). radii: 숫자 · 목록 · 함수(t)."""
     P = [V(p) for p in pts]
     m = len(P)
     bm = bmesh.new()
@@ -60,22 +68,14 @@ def tube(pts, radii, mat, n=12, name='tube', mat2=None, belly=None, sq=1.0, cap=
             for lp, (uu, vv) in zip(f.loops, ((us[i], k / n), (us[i], (k + 1) / n),
                                               (us[i + 1], (k + 1) / n), (us[i + 1], k / n))):
                 lp[uvl].uv = (uu, vv)
-            if mat2 is not None and belly:
-                a = 360.0 * (k + 0.5) / n
-                d = abs(((a - belly[0] + 180) % 360) - 180)
-                f.material_index = 1 if d < belly[1] else 0
     if cap:
         bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    ob = _link(bm, name, mat, smooth=True, sharp_angle=80, **kw)
-    if mat2 is not None:
-        ob.data.materials.append(mat2)
-    return ob
+    return _link(bm, name, mat, smooth=True, sharp_angle=80, **kw)
 
-def curl_line(x0, z0, ang, length, w, bend=0.6, curl=1.6, n=18, w_end=0.0, head=0.0):
-    """불꽃 말림 획의 중심선: [(점, 각(라디안), t, 굵기)]. (x0,z0) 에서 ang° 로 나가 끝이 말린다.
-    bend: 처음부터 휘는 정도, curl: 끝에서 감기는 정도 (+ 왼쪽(반시계)으로 감김, - 오른쪽).
-    head>0: 시작이 둥근 머리 (쉼표 · 도모에)."""
+
+def curl_line(x0, z0, ang, length, w, bend=0.6, curl=1.6, n=18, w_end=0.0, head=0.0, pw=0.65):
+    """끝이 말리는 획의 중심선: [(점, 각, t, 굵기)]. curl + 반시계로 감김."""
     a = math.radians(ang)
     p = V((x0, z0, 0))
     ds = length / n
@@ -83,7 +83,7 @@ def curl_line(x0, z0, ang, length, w, bend=0.6, curl=1.6, n=18, w_end=0.0, head=
     cen = []
     for i in range(n + 1):
         t = i / n
-        wi = w * (1 - t) ** 0.65 + w_end * t
+        wi = w * (1 - t) ** pw + w_end * t
         if head:
             wi = max(wi, head * math.sqrt(max(0.0, 1 - (t / 0.22) ** 2)))
         cen.append((p.copy(), a, t, wi))
@@ -92,324 +92,797 @@ def curl_line(x0, z0, ang, length, w, bend=0.6, curl=1.6, n=18, w_end=0.0, head=
         p += V((math.cos(a), math.sin(a), 0)) * ds
     return cen
 
+
 def curl_pts(x0, z0, ang, length, w, **kw):
     cen = curl_line(x0, z0, ang, length, w, **kw)
-    L, R = [], []
+    Lf, R = [], []
     for c, aa, t, wi in cen:
         nrm = V((-math.sin(aa), math.cos(aa), 0))
-        L.append(c + nrm * wi / 2); R.append(c - nrm * wi / 2)
-    poly = L + R[::-1]
-    return [(q.x, q.y) for q in poly]
+        Lf.append(c + nrm * wi / 2); R.append(c - nrm * wi / 2)
+    return [(q.x, q.y) for q in Lf + R[::-1]]
 
-def curl(x0, z0, ang, length, w, mat, y=0.0, depth=0.04, **kw):
-    ext = {k: kw.pop(k) for k in list(kw) if k in ('bend', 'curl', 'n', 'w_end', 'head')}
-    return prism(curl_pts(x0, z0, ang, length, w, **ext), depth, mat, y=y, bevel=0, **kw)
 
-def teardrop(cx, cz, r, h, sway, n=14):
-    """도깨비불: 둥근 밑 + 흔들리며 위로 뾰족해지는 꼬리."""
-    pts = []
-    for i in range(n + 1):                      # 아래 반원 (오른쪽 -> 왼쪽 거꾸로 돌아 왼쪽 위로)
-        a = math.radians(0 - 180 * i / n)
-        pts.append((cx + math.cos(a) * r, cz + math.sin(a) * r))
-    tip = (cx + sway, cz + h)
-    def bez(p0, p1, p2, k=10):
-        return [((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
-                 (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]) for t in (j / k for j in range(1, k + 1))]
-    pts += bez((cx - r, cz), (cx - r * 0.9 - sway * 0.5, cz + h * 0.55), tip)
-    pts += bez(tip, (cx + r * 1.1 + sway * 0.2, cz + h * 0.4), (cx + r, cz))[:-1]
-    return pts
+INK2D = [False]        # 참이면 curl · disc 의 윤곽도 Freestyle 대신 붓 획 먹선
 
-def claw3(base, ang, s, mat, y):
-    """세 발톱 (류): 부채꼴로 벌린 굽은 발톱 셋."""
-    for da in (-38, 0, 38):
-        a = math.radians(ang + da)
-        p0 = V(base) + V((math.cos(a), 0, math.sin(a))) * s * 0.25
-        curl(p0.x, p0.z, ang + da, s * 0.85, s * 0.2, mat, y=y, depth=0.05, bend=0.2, curl=-0.9, n=10)
 
-# ===================================================================== 류: 일본 용
-def arm_dragon():
-    body = toon('ryu', '#6f9a6a', pat='scales', pat_col='#2f4b3a', pat_map='uv', pat_scale=(14, 7), pat_rot=90,
-                edge=0.75, edge_col='#24384a')
-    belly = toon('ryu_belly', '#e4c47c', pat='bars', pat_col='#9b6f2c', pat_map='uv', pat_scale=(1, 3.2),
-                 pat_rot=90, edge=0.4)
-    mane = toon('mane', U.VERMIL, edge=0.0, boka=('z', 0.6, 1.4, '#e98a4a', 0.5))
-    horn = toon('horn', '#e8d9b4', edge=0.6, edge_col='#a88a5a')
-    claw = toon('claw', '#efe3c4', edge=0.0)
-    sumi = toon('sumi', U.SUMI, edge=0.0)
-    eye = toon('eye', '#f2c14a', edge=0.0)
-    mouth = toon('mouth', U.BENI, edge=0.0)
-    tooth = toon('tooth', '#f4ecd6', edge=0.0)
-    wave = toon('wave', U.PRUSSIAN, pat='stripe', pat_col='#5d8db8', pat_map='xz', pat_scale=(1.3, 5.5),
-                edge=0.0, boka=('z', -0.95, -0.45, U.INDIGO, 0.85))
-    foam = toon('foam', '#f1e8d2', edge=0.0)
-    spine = toon('spine', '#b5432a', edge=0.0)
+def curl(x0, z0, ang, length, w, mat, y=0.0, depth=0.02, **kw):
+    ext = {k: kw.pop(k) for k in list(kw) if k in ('bend', 'curl', 'n', 'w_end', 'head', 'pw')}
+    pts = curl_pts(x0, z0, ang, length, w, **ext)
+    if INK2D[0]:
+        return blob(pts, mat, y=y, depth=depth, outline=kw.get('outline', True), ink=kw.get('ink'), corner=75)
+    return prism(pts, depth, mat, y=y, bevel=0, **kw)
 
-    # --- 몸 (S 자 굽이, 앞뒤로 겹쳐 감김)
-    ctrl = [(0.86, 0, 0.98), (0.62, 0.04, 0.80), (0.28, 0.08, 0.84), (-0.06, 0.05, 0.66), (-0.20, -0.04, 0.32),
-            (0.04, -0.14, 0.06), (0.44, -0.12, 0.02), (0.70, -0.02, -0.22), (0.56, 0.10, -0.52),
-            (0.14, 0.14, -0.58), (-0.26, 0.10, -0.46), (-0.58, 0.04, -0.54), (-0.84, 0.0, -0.74)]
-    path = spline(ctrl, 10)
-    def rad(t):
-        if t < 0.12:
-            return 0.105 + 0.03 * t / 0.12
-        return max(0.016, 0.135 * (1 - ((t - 0.12) / 0.88) ** 1.6))
-    tube(path, rad, body, n=16, mat2=belly, belly=(40, 48), name='ryu_body')
-    # 등지느러미 가시: 진행 오른쪽(-n) 으로 톱니 (배는 +n 쪽)
-    for i in range(3, len(path) - 6, 4):
-        p, q = path[i], path[i + 1]
-        t = (q - p).normalized(); nn = V((-t.z, 0, t.x)).normalized()
-        r = rad(i / (len(path) - 1))
-        nn = -nn
-        b0 = p + nn * r * 0.75
-        tip = p + nn * (r + 0.1) - t * 0.07
-        b1 = p + nn * r * 0.75 + t * 0.07
-        prism([(b0.x, b0.z), (tip.x, tip.z), (b1.x, b1.z)], 0.03, spine, y=p.y + 0.02, bevel=0)
-    # 꼬리 끝 불꽃 술
-    e = path[-1]
-    for ang, L, c in ((200, 0.26, -1.4), (235, 0.2, 1.2), (170, 0.18, 1.3)):
-        curl(e.x + 0.02, e.z, ang, L, 0.07, mane, y=e.y - 0.02, curl=c, bend=0.3)
 
-    # --- 다리 넷: 어깨 -> 팔꿈치 -> 발목, 세 발톱 + 팔꿈치 불꽃 술
-    def leg(sh, el, wr, y, ang, near=True):
-        pts = spline([sh, el, wr], 6)
-        tube(pts, lambda t: 0.06 * (1 - t) + 0.035 * t, body, n=10, name='leg')
-        for a2, L2, c2 in ((ang + 150, 0.2, 1.3), (ang + 185, 0.16, -1.3)):
-            curl(el[0], el[2], a2, L2, 0.06, mane, y=y - 0.03, curl=c2, bend=0.2)
-        claw3(wr, ang, 0.16, claw, y - 0.01)
-    leg((0.0, -0.18, 0.56), (0.26, -0.24, 0.48), (0.38, -0.24, 0.62), -0.24, 60)
-    leg((-0.12, 0.2, 0.62), (-0.36, 0.22, 0.76), (-0.46, 0.22, 0.94), 0.2, 110)
-    leg((0.62, -0.12, -0.14), (0.88, -0.16, -0.06), (0.98, -0.16, 0.12), -0.16, 70)
-    leg((0.46, 0.2, -0.42), (0.30, 0.22, -0.78), (0.44, 0.22, -0.92), 0.22, -40)
+def stroke(pts, w0, w1, mat, y=-0.3, depth=0.01, per=6, outline=False, mid=None):
+    """붓 획 하나 (먹판 털 결 · 주름): 점열을 따라 굵기 w0 -> (mid) -> w1 인 납작한 띠."""
+    P = spline([(p[0], 0, p[1]) for p in pts], per) if len(pts) > 2 else \
+        [V((pts[0][0], 0, pts[0][1])).lerp(V((pts[1][0], 0, pts[1][1])), i / per) for i in range(per + 1)]
+    n = len(P)
+    Lf, R = [], []
+    for i, p in enumerate(P):
+        t = i / (n - 1)
+        d = (P[min(i + 1, n - 1)] - P[max(i - 1, 0)]).normalized()
+        nr = V((-d.z, 0, d.x))
+        if mid is None:
+            w = w0 + (w1 - w0) * t
+        else:
+            w = (w0 + (mid - w0) * t / 0.4) if t < 0.4 else (mid + (w1 - mid) * (t - 0.4) / 0.6)
+        Lf.append(p + nr * w / 2); R.append(p - nr * w / 2)
+    poly = [(q.x, q.z) for q in Lf + R[::-1]]
+    return prism(poly, depth, mat, y=y, bevel=0, outline=outline)
 
-    # --- 머리 (오른쪽 위, 긴 주둥이 · 벌린 입 · 짙은 눈썹 · 사슴뿔 · 수염 · 갈기)
-    hy = -0.04
-    loft([((0.80, hy, 1.04), 0.10, 0.11), ((0.92, hy, 1.08), 0.12, 0.13), ((1.04, hy, 1.10), 0.11, 0.10),
-          ((1.18, hy, 1.10), 0.085, 0.075), ((1.32, hy, 1.10), 0.075, 0.065), ((1.40, hy, 1.12), 0.06, 0.06)],
-         body, n=12, smooth=True, name='head')
-    # 코 (말린 콧구멍 덩이)
-    loft([((1.34, hy, 1.16), 0.05, 0.05), ((1.42, hy, 1.19), 0.06, 0.06), ((1.48, hy, 1.17), 0.04, 0.045)],
-         body, n=10, smooth=True, name='nose')
-    curl(1.40, 1.20, 140, 0.1, 0.035, sumi, y=hy - 0.07, curl=1.5, bend=0.4)
-    # 아래턱 (벌림)
-    loft([((0.92, hy, 0.98), 0.08, 0.06), ((1.08, hy, 0.94), 0.07, 0.05), ((1.24, hy, 0.88), 0.05, 0.04),
-          ((1.32, hy, 0.86), 0.035, 0.03)], body, n=10, smooth=True, name='jaw')
-    prism([(1.0, 1.02), (1.36, 1.06), (1.30, 0.9), (1.0, 0.98)], 0.1, mouth, y=hy, bevel=0)
-    for x, z0, z1 in ((1.30, 1.05, 0.97), (1.12, 1.03, 0.97)):
-        prism([(x - 0.025, z0), (x + 0.025, z0), (x + 0.01, z1)], 0.14, tooth, y=hy, bevel=0, outline=False)
-    for x, z0, z1 in ((1.26, 0.9, 0.97), (1.10, 0.95, 1.0)):
-        prism([(x - 0.02, z0), (x + 0.02, z0), (x + 0.005, z1)], 0.14, tooth, y=hy, bevel=0, outline=False)
-    # 눈 (치켜뜬 황금 눈 + 먹 눈동자) · 눈썹 불꽃
-    prism([(0.96, 1.14), (1.08, 1.18), (1.06, 1.12), (0.98, 1.10)], 0.02, eye, y=hy - 0.13, bevel=0)
-    prism([(1.02, 1.16), (1.05, 1.165), (1.045, 1.12), (1.02, 1.12)], 0.02, sumi, y=hy - 0.145, bevel=0,
-          outline=False)
-    curl(1.10, 1.19, 160, 0.26, 0.07, horn, y=hy - 0.11, curl=1.2, bend=0.3)
-    # 사슴뿔 (뒤 위로, 가지 하나씩)
-    for yy, s in ((hy - 0.05, 1.0), (hy + 0.08, 0.85)):
-        a = spline([(0.92, yy, 1.18), (0.84, yy, 1.36), (0.70, yy, 1.48)], 5)
-        tube(a, lambda t: 0.032 * (1 - t) * s + 0.008, horn, n=8, name='antler')
-        b = spline([(0.86, yy, 1.32), (0.94, yy, 1.44), (0.92, yy, 1.54)], 4)
-        tube(b, lambda t: 0.022 * (1 - t) * s + 0.006, horn, n=8, name='antler')
-    # 수염 (길게 흐름)
-    tube(spline([(1.44, hy - 0.06, 1.16), (1.56, hy - 0.06, 1.28), (1.46, hy - 0.06, 1.44), (1.28, hy - 0.06, 1.46),
-                 (1.20, hy - 0.06, 1.38)], 6), lambda t: 0.014 * (1 - t) + 0.004, sumi, n=6, name='whisker')
-    tube(spline([(1.38, hy - 0.06, 0.92), (1.52, hy - 0.06, 0.84), (1.58, hy - 0.06, 0.66), (1.50, hy - 0.06, 0.56),
-                 (1.42, hy - 0.06, 0.62)], 6), lambda t: 0.014 * (1 - t) + 0.004, sumi, n=6, name='whisker')
-    # 갈기 (머리 뒤 · 목을 따라 주홍 불꽃 말림)
-    for x, z, ang, L, c in ((0.84, 1.14, 150, 0.36, 1.2), (0.78, 1.04, 175, 0.4, 1.4), (0.74, 0.92, 200, 0.34, -1.3),
-                            (0.86, 0.94, 215, 0.26, 1.3), (0.62, 0.92, 160, 0.3, 1.3), (0.48, 0.96, 150, 0.26, -1.2)):
-        curl(x, z, ang, L, 0.1, mane, y=0.12, curl=c, bend=0.35)
-    # 턱수염
-    for x, ang, c in ((1.0, 250, -1.2), (1.1, 260, 1.2)):
-        curl(x, 0.9, ang, 0.22, 0.07, mane, y=hy - 0.02, curl=c, bend=0.3)
 
-    # --- 물결 (호쿠사이 파도: 프러시안 블루 + 뼈빛 물보라 손가락)
-    def nami(x0, z0, s, y, flip=1):
-        """한 파도: 넓은 밑동에서 솟아 앞으로 말려 떨어지는 큰 말림 + 마루 바깥의 물보라 손가락."""
-        ang = 100 if flip > 0 else 80
-        c = -1.25 * flip
-        cen = curl_line(x0, z0, ang, 0.95 * s, 0.55 * s, bend=0.55, curl=c, n=26)
-        prism(curl_pts(x0, z0, ang, 0.95 * s, 0.55 * s, bend=0.55, curl=c, n=26), 0.06, wave, y=y, bevel=0)
-        # 바깥 = 감기는 반대쪽 (오른쪽으로 감기면 왼쪽 법선)
-        for i in range(9, 25, 2):
-            p, a, t, wi = cen[i]
-            nrm = V((-math.sin(a), math.cos(a), 0)) * flip
-            q = p + nrm * wi * 0.42
-            fa = math.degrees(a) + 70 * flip
-            curl(q.x, q.y, fa, (0.2 - 0.1 * t) * s, (0.09 - 0.04 * t) * s, foam, y=y - 0.035, curl=c * 1.2,
-                 bend=0.3, n=10)
-    # 바다 띠 (밑) + 파도 셋
-    prism([(-1.0, -1.12), (1.0, -1.12), (1.0, -0.98), (0.6, -0.94), (0.0, -0.99), (-0.5, -0.94), (-1.0, -0.98)],
-          0.05, wave, y=0.35, bevel=0)
-    nami(-0.62, -1.08, 0.85, 0.3, 1)
-    nami(0.62, -1.08, 0.7, 0.32, -1)
-    nami(-0.05, -1.1, 0.55, -0.3, 1)
+def closed(ctrl, per=6):
+    """닫힌 Catmull-Rom: 제어점 (x, z) 을 지나는 매끈한 윤곽."""
+    P = [V((p[0], 0, p[1])) for p in ctrl]
+    n = len(P)
+    out = []
+    for i in range(n):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[(i + 1) % n], P[(i + 2) % n]
+        for k in range(per):
+            t = k / per
+            t2, t3 = t * t, t * t * t
+            q = 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
+            out.append((q.x, q.z))
+    return out
 
-# ===================================================================== 오카미: 일본 늑대 영
-def arm_su_wolf():
-    fur = toon('fur', '#e8ddc2', edge=0.75, edge_col='#6f7486', boka=('z', 0.56, 0.84, '#8f909c', 0.9))
-    back = toon('back', '#5b6172', edge=0.4, edge_col='#2b3040')
-    sumi = toon('sumi', U.SUMI, edge=0.0)
-    mouth = toon('mouth', U.BENI, edge=0.0)
-    tooth = toon('tooth', '#f6efdc', edge=0.0)
-    eye = toon('eye', '#f0b432', edge=0.0)
-    cloud = toon('cloud', '#efe4c8', edge=0.0, boka=('z', 0.05, -0.14, '#d7b26a', 0.8))
-    cloud2 = toon('cloud2', U.OCHRE, edge=0.0)
-    # 몸: 가슴 깊고 허리 가는 마른 몸 (X 방향 단면)
-    loft([((-0.64, 0, 0.66), 0.1, 0.11), ((-0.52, 0, 0.68), 0.15, 0.16), ((-0.32, 0, 0.66), 0.11, 0.1),
-          ((-0.12, 0, 0.64), 0.11, 0.11), ((0.08, 0, 0.6), 0.15, 0.2), ((0.28, 0, 0.56), 0.16, 0.25),
-          ((0.44, 0, 0.62), 0.14, 0.19), ((0.52, 0, 0.68), 0.1, 0.12)], fur, n=14, smooth=True, name='body')
-    # 갈비 (마른 옆구리: 먹 획 셋)
-    for x in (-0.02, 0.08, 0.18):
-        curl(x, 0.72, 262, 0.2, 0.024, sumi, y=-0.2, curl=0.15, bend=0.5, outline=False)
-    # 배 털 (아래로 늘어진 말림)
-    for x, c in ((-0.3, 1.3), (-0.14, -1.3), (0.02, 1.3)):
-        curl(x, 0.56, 250, 0.18, 0.07, fur, y=-0.16, curl=c, bend=0.2)
-    # 목 · 머리 (낮게 앞으로 내밀고 으르렁)
-    tube(spline([(0.4, 0, 0.66), (0.6, 0, 0.66), (0.74, 0, 0.6)], 5), lambda t: 0.14 - 0.04 * t, fur, n=12)
-    loft([((0.68, 0, 0.62), 0.09, 0.1), ((0.78, 0, 0.64), 0.12, 0.13), ((0.88, 0, 0.62), 0.11, 0.11),
-          ((1.0, 0, 0.58), 0.07, 0.07), ((1.12, 0, 0.55), 0.05, 0.05), ((1.2, 0, 0.54), 0.04, 0.035)],
-         fur, n=12, smooth=True, name='skull')
-    # 아래턱 (크게 벌림)
-    loft([((0.82, 0, 0.52), 0.07, 0.05), ((0.96, 0, 0.44), 0.05, 0.04), ((1.08, 0, 0.38), 0.035, 0.03),
-          ((1.12, 0, 0.37), 0.025, 0.02)], fur, n=10, smooth=True, name='jaw')
-    prism([(0.86, 0.56), (1.16, 0.53), (1.1, 0.39), (0.86, 0.5)], 0.08, mouth, y=0, bevel=0)
-    for x, z0, z1 in ((1.12, 0.52, 0.43), (0.98, 0.54, 0.48)):
-        prism([(x - 0.02, z0), (x + 0.02, z0), (x, z1)], 0.12, tooth, y=0, bevel=0, outline=False)
-    for x, z0, z1 in ((1.06, 0.39, 0.47), (0.94, 0.43, 0.49)):
-        prism([(x - 0.018, z0), (x + 0.018, z0), (x, z1)], 0.12, tooth, y=0, bevel=0, outline=False)
-    cyl(0.03, 0.06, (1.21, -0.0, 0.56), axis='Y', mat=sumi, n=8, outline=False)
-    # 눈: 치켜뜬 노란 눈 + 먹 눈썹 (사나움)
-    prism([(0.84, 0.69), (0.94, 0.70), (0.91, 0.65), (0.85, 0.66)], 0.02, eye, y=-0.12, bevel=0)
-    prism([(0.89, 0.70), (0.91, 0.70), (0.905, 0.655), (0.89, 0.66)], 0.02, sumi, y=-0.135, bevel=0, outline=False)
-    curl(0.96, 0.72, 165, 0.18, 0.04, sumi, y=-0.12, curl=0.6, bend=0.2)
-    # 콧등 주름 (먹 획)
-    for x in (0.98, 1.04):
-        curl(x, 0.62, 100, 0.05, 0.018, sumi, y=-0.06, curl=0.0, bend=0.4, outline=False)
-    # 귀 (뒤로 젖힘, 뾰족)
-    for yy, m in ((-0.06, fur), (0.07, back)):
-        slab([(0.74, 0.70), (0.86, 0.72), (0.66, 0.92), (0.70, 0.78)], 0.05, m, y=yy, inset=0.3)
-    # 뺨 갈기 (뒤로 흐르는 말림)
-    for x, z, ang, L, c in ((0.78, 0.56, 200, 0.28, -1.4), (0.74, 0.5, 220, 0.24, 1.3), (0.7, 0.62, 185, 0.26, 1.4)):
-        curl(x, z, ang, L, 0.09, fur, y=-0.12, curl=c, bend=0.3)
-    # 등 갈기: 곤두선 먹빛 회색 말림 (목 -> 엉덩이)
-    for i, (x, z) in enumerate(((0.72, 0.74), (0.6, 0.8), (0.46, 0.84), (0.3, 0.84), (0.14, 0.82), (-0.02, 0.78),
-                                (-0.18, 0.77), (-0.34, 0.8), (-0.5, 0.84))):
-        curl(x, z - 0.07, 112 + 5 * i, 0.32 - 0.012 * i, 0.085, back, y=0.05, curl=0.55 if i % 2 else 0.35, bend=0.25)
-    # 가슴 털 (아래로 흐름)
-    for x, ang, c in ((0.42, 250, -1.3), (0.3, 245, 1.3), (0.18, 240, -1.2)):
-        curl(x, 0.42, ang, 0.2, 0.08, fur, y=-0.1, curl=c, bend=0.2)
-    # 다리: 길고 마름. 먼 쪽 (뒤) 은 짙게
-    def leg(pts, y, m, r0=0.07, r1=0.035):
-        tube(spline([(p[0], y, p[1]) for p in pts], 5), lambda t: r0 * (1 - t) + r1 * t, m, n=10, name='leg')
-        x, z = pts[-1]
-        loft([((x - 0.02, y, z - 0.02), 0.045, 0.03), ((x + 0.06, y, z - 0.04), 0.05, 0.03),
-              ((x + 0.12, y, z - 0.05), 0.035, 0.02)], m, n=10, smooth=True, name='paw')
-        for dx in (0.11, 0.14):
-            curl(x + dx, z - 0.04, -30, 0.05, 0.02, sumi, y=y - 0.03, curl=-1.0, bend=0.3, outline=False)
-    leg([(0.32, 0.46), (0.36, 0.24), (0.44, 0.06)], 0.1, back, 0.06, 0.028)          # 앞 먼
-    leg([(-0.46, 0.56), (-0.3, 0.34), (-0.5, 0.18), (-0.44, 0.06)], 0.1, back, 0.07, 0.028)   # 뒤 먼
-    leg([(0.3, 0.46), (0.52, 0.3), (0.7, 0.07)], -0.12, fur, 0.075, 0.03)   # 앞 가까운 (앞으로 뻗음)
-    leg([(-0.54, 0.6), (-0.32, 0.34), (-0.62, 0.2), (-0.6, 0.06)], -0.12, fur, 0.09, 0.03)  # 뒤 가까운
-    # 팔꿈치 · 뒤꿈치 털 술
-    for x, z, ang, c in ((0.5, 0.32, 200, 1.3), (-0.32, 0.34, 190, -1.3), (-0.6, 0.22, 200, 1.3)):
-        curl(x, z, ang, 0.16, 0.06, fur, y=-0.16, curl=c, bend=0.3)
-    # 꼬리: 위로 솟는 불꽃 다발
-    for x, z, ang, L, w_, c, m, yy in ((-0.6, 0.7, 128, 0.62, 0.2, 1.1, fur, -0.02),
-                                       (-0.62, 0.66, 150, 0.56, 0.17, -1.2, back, 0.03),
-                                       (-0.6, 0.72, 110, 0.5, 0.15, 1.3, back, -0.06),
-                                       (-0.66, 0.62, 172, 0.42, 0.14, 1.3, fur, -0.08),
-                                       (-0.62, 0.68, 140, 0.4, 0.12, -1.4, fur, -0.1)):
-        curl(x, z, ang, L, w_, m, y=yy, curl=c, bend=0.5)
-    # 발밑 구름 (상서로운 구름: 둥근 덩이들 + 황토 소용돌이)
-    lobes = ((-0.8, 0.0, 0.09), (-0.62, 0.02, 0.13), (-0.4, -0.01, 0.11), (-0.18, 0.02, 0.14), (0.06, -0.01, 0.11),
-             (0.3, 0.02, 0.14), (0.52, 0.0, 0.11), (0.72, 0.02, 0.13), (0.9, 0.0, 0.09))
-    top = []
-    for i in range(121):
-        x = -0.89 + 1.88 * i / 120
-        z = max((cz + math.sqrt(max(0.0, r * r - (x - cx) ** 2)) for cx, cz, r in lobes), default=0.0)
-        top.append((x, max(z, -0.04)))
-    poly = top + [(0.95, -0.08), (0.6, -0.12), (0.1, -0.1), (-0.4, -0.13), (-0.85, -0.08)]
-    prism(poly, 0.05, cloud, y=0.18, bevel=0)
-    for x, c in ((-0.6, 1.0), (-0.16, -1.0), (0.3, 1.0), (0.72, -1.0)):
-        curl(x - 0.06 * c, -0.04, 90 - 60 * c, 0.2, 0.035, cloud2, y=0.14, curl=1.6 * c, bend=0.5, n=20,
+
+def _area(poly):
+    return sum(poly[i - 1][0] * poly[i][1] - poly[i][0] * poly[i - 1][1] for i in range(len(poly))) / 2
+
+
+def _normals(poly):
+    """바깥 법선 (x, z) 과 접선."""
+    ccw = _area(poly) > 0
+    n = len(poly)
+    out = []
+    for i in range(n):
+        a, b = poly[i - 1], poly[(i + 1) % n]
+        tx, tz = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(tx, tz) or 1
+        tx, tz = tx / L, tz / L
+        out.append(((tz, -tx) if ccw else (-tz, tx), (tx, tz)))
+    return out
+
+
+def furry(poly, zone, tooth=0.03, flow=(-1, 0), every=3, rnd=None):
+    """털 가장자리: zone(x, z) 가 참인 곳의 윤곽에 결 방향(flow) 으로 누운 톱니."""
+    rnd = rnd or random.Random(1)
+    nm = _normals(poly)
+    out = []
+    for i, (p, (nr, tg)) in enumerate(zip(poly, nm)):
+        if zone(*p) and i % every == 0:
+            s = tooth * rnd.uniform(0.6, 1.3)
+            out.append((p[0] + nr[0] * s + flow[0] * s * 0.9, p[1] + nr[1] * s + flow[1] * s * 0.9))
+        else:
+            out.append(p)
+    return out
+
+
+def kebori(poly, zone, mat, y, L=0.07, w=0.011, flow=(-1, 0), every=2, rnd=None, inset=0.7):
+    """먹판 털 결 (毛彫り): 윤곽 안쪽에서 바깥으로 결 따라 나가는 가는 획들."""
+    rnd = rnd or random.Random(2)
+    nm = _normals(poly)
+    for i, (p, (nr, tg)) in enumerate(zip(poly, nm)):
+        if not zone(*p) or i % every:
+            continue
+        l = L * rnd.uniform(0.6, 1.2)
+        a = (p[0] - nr[0] * l * inset, p[1] - nr[1] * l * inset)
+        b = (p[0] + nr[0] * l * 0.05 + flow[0] * l * 0.5, p[1] + nr[1] * l * 0.05 + flow[1] * l * 0.5)
+        m = ((a[0] + b[0]) / 2 + flow[0] * l * 0.15, (a[1] + b[1]) / 2 + flow[1] * l * 0.15)
+        stroke([a, m, b], w, w * 0.15, mat, y=y, per=3)
+
+
+def hairs(x, z, ang, n, L, mat, y, spread=10, gap=0.02, w=0.009, bend=8, rnd=None):
+    """털 결 한 묶음 (몸 안쪽: 어깨 · 허벅지 결)."""
+    rnd = rnd or random.Random(3)
+    a0 = math.radians(ang)
+    for i in range(n):
+        ox = x - math.sin(a0) * gap * (i - n / 2); oz = z + math.cos(a0) * gap * (i - n / 2)
+        a = a0 + math.radians(rnd.uniform(-spread, spread) * 0.3)
+        l = L * rnd.uniform(0.7, 1.1)
+        b = math.radians(bend)
+        p1 = (ox + math.cos(a) * l * 0.5, oz + math.sin(a) * l * 0.5)
+        p2 = (ox + math.cos(a + b) * l, oz + math.sin(a + b) * l)
+        stroke([(ox, oz), p1, p2], w, w * 0.15, mat, y=y, per=3)
+
+
+def limb(pts, widths, mat, y=0.0, depth=0.04, per=6, outline=True, ink=None, clip=None):
+    """2D 다리 · 꼬리: 점 (x, z) 을 따라 굵기 widths (점마다) 인 띠 (끝은 둥글게 닫힘)."""
+    P = spline([(p[0], 0, p[1]) for p in pts], per)
+    n = len(P)
+    m = len(widths) - 1
+    Lf, R = [], []
+    for i, p in enumerate(P):
+        f = i / (n - 1) * m
+        j = min(int(f), m - 1); t = f - j
+        w = widths[j] * (1 - t) + widths[j + 1] * t
+        d = (P[min(i + 1, n - 1)] - P[max(i - 1, 0)]).normalized()
+        nr = V((-d.z, 0, d.x))
+        Lf.append(p + nr * w / 2); R.append(p - nr * w / 2)
+    poly = [(q.x, q.z) for q in Lf + R[::-1]]
+    return blob(poly, mat, y=y, depth=depth, outline=outline, ink=ink, clip=clip), poly
+
+
+INK_W = 0.016          # 먹선 굵기 (모델 단위), 그림마다 바꿈
+
+
+def ribbon(pts, widths):
+    """점열 (x, z) 과 점마다 굵기 -> 띠 다각형."""
+    n = len(pts)
+    Lf, R = [], []
+    for i, p in enumerate(pts):
+        a, b = pts[max(i - 1, 0)], pts[min(i + 1, n - 1)]
+        tx, tz = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(tx, tz) or 1
+        nx, nz = -tz / L, tx / L
+        w = widths[i] / 2
+        Lf.append((p[0] + nx * w, p[1] + nz * w)); R.append((p[0] - nx * w, p[1] - nz * w))
+    return Lf + R[::-1]
+
+
+def strip(pts, widths, mat, y):
+    """띠를 사각 조각으로 이은 납작한 메시 (스스로 겹쳐도 안 깨짐)."""
+    n = len(pts)
+    bm = bmesh.new()
+    Lv, Rv = [], []
+    for i, p in enumerate(pts):
+        a, b = pts[max(i - 1, 0)], pts[min(i + 1, n - 1)]
+        tx, tz = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(tx, tz) or 1
+        nx, nz = -tz / L, tx / L
+        w = widths[i] / 2
+        Lv.append(bm.verts.new((p[0] + nx * w, y, p[1] + nz * w)))
+        Rv.append(bm.verts.new((p[0] - nx * w, y, p[1] - nz * w)))
+    for i in range(n - 1):
+        try:
+            bm.faces.new((Lv[i], Lv[i + 1], Rv[i + 1], Rv[i]))
+        except ValueError:
+            pass
+    return _link(bm, 'ink', mat, outline=False)
+
+
+def ink_outline(poly, y, w=None, clip=None, corner=58, closed_=True, orient=35, rnd=None):
+    """먹판 윤곽: 다각형 둘레를 모서리에서 끊어 붓 획 여럿으로 (획마다 들어가고 빠짐 + 방향 따라 굵기)."""
+    w = w or INK_W
+    rnd = rnd or random.Random(len(poly))
+    n = len(poly)
+    pts = list(poly) + ([poly[0]] if closed_ else [])
+    m = len(pts)
+    ok = [clip(*p) if clip else True for p in pts]
+    # 모서리 찾기
+    cut = set()
+    for i in range(1, m - 1):
+        a, b, c = pts[i - 1], pts[i], pts[i + 1]
+        a1 = math.atan2(b[1] - a[1], b[0] - a[0]); a2 = math.atan2(c[1] - b[1], c[0] - b[0])
+        d = abs((math.degrees(a2 - a1) + 180) % 360 - 180)
+        if d > corner:
+            cut.add(i)
+    runs, cur = [], []
+    for i in range(m):
+        if not ok[i]:
+            if len(cur) > 1:
+                runs.append(cur)
+            cur = []
+            continue
+        cur.append(pts[i])
+        if i in cut:
+            if len(cur) > 1:
+                runs.append(cur)
+            cur = [pts[i]]
+    if len(cur) > 1:
+        runs.append(cur)
+    for run in runs:
+        k = len(run)
+        seg = [math.hypot(run[i + 1][0] - run[i][0], run[i + 1][1] - run[i][1]) for i in range(k - 1)]
+        tot = sum(seg) or 1
+        acc = [0.0]
+        for sgm in seg:
+            acc.append(acc[-1] + sgm)
+        ws = []
+        wr = w * rnd.uniform(0.85, 1.1)
+        for i in range(k):
+            a, b = run[max(i - 1, 0)], run[min(i + 1, k - 1)]
+            th = math.atan2(b[1] - a[1], b[0] - a[0])
+            cal = 0.5 + 0.5 * abs(math.sin(th - math.radians(orient)))
+            t = acc[i] / tot
+            e = min(acc[i], tot - acc[i]) / max(1e-6, min(tot * 0.3, w * 6))
+            tap = 0.3 + 0.7 * min(1.0, e) ** 0.7
+            ws.append(wr * cal * tap)
+        strip(run, ws, U_SUMI(), y)
+
+
+def U_SUMI():
+    return U.sumi()
+
+
+def blob(poly, mat, y=0.0, depth=0.04, outline=True, ink=None, clip=None, corner=58):
+    """2D 판 하나 (옆 윤곽). outline 이면 Freestyle 대신 붓 획 먹선 (ink_outline) 을 앞면에 붙임."""
+    ob = prism(poly, depth, mat, y=y, bevel=0, outline=False)
+    if outline:
+        ink_outline(poly, y - depth / 2 - 0.003, w=ink, clip=clip, corner=corner)
+    return ob
+
+
+def disc(cx, cz, r, mat, y=0.0, depth=0.02, n=24, outline=True, sx=1.0, ink=None):
+    pts = [(cx + math.cos(2 * math.pi * i / n) * r * sx, cz + math.sin(2 * math.pi * i / n) * r) for i in range(n)]
+    if INK2D[0]:
+        return blob(pts, mat, y=y, depth=depth, outline=outline, ink=ink, corner=80)
+    return prism(pts, depth, mat, y=y, bevel=0, outline=outline)
+
+
+def tomoe(cx, cz, r, mat, y, depth=0.006):
+    """세 도모에 (가문)."""
+    for k in range(3):
+        a = 90 + k * 120
+        ox, oz = cx + math.cos(math.radians(a)) * r * 0.42, cz + math.sin(math.radians(a)) * r * 0.42
+        curl(ox, oz, a + 90, r * 1.0, 0.0, mat, y=y, depth=depth, curl=0.8, bend=1.4, head=r * 0.5,
              outline=False)
 
-# ===================================================================== 다네가시마 화승 권총 (바조즈츠)
+
+FLAME = [(0.0, 0.0), (-0.34, 0.1), (-0.5, 0.32), (-0.44, 0.52), (-0.62, 0.74), (-0.32, 0.64), (-0.26, 0.86),
+         (-0.4, 1.08), (-0.08, 0.96), (0.04, 1.34), (0.14, 1.0), (0.38, 1.12), (0.3, 0.8), (0.54, 0.7),
+         (0.42, 0.5), (0.52, 0.28), (0.34, 0.08)]
+
+
+def flame(x, z, s, mats, y, ang=90, seed=1):
+    """판화 불꽃 (화염): 혀 여럿이 말려 오르는 한 덩이 + 안쪽 황벽 불꽃."""
+    outer, inner = mats
+    r = math.radians(ang - 90)
+    def tf(pts, k, dz=0.0):
+        out = []
+        for px, pz in pts:
+            px, pz = px * k, pz * k + dz
+            out.append((x + (px * math.cos(r) - pz * math.sin(r)) * s, z + (px * math.sin(r) + pz * math.cos(r)) * s))
+        return out
+    blob(closed(tf(FLAME, 1.0), 4), outer, y=y, ink=INK_W * 0.8, corner=70)
+    blob(closed(tf(FLAME, 0.52, 0.12), 4), inner, y=y - 0.01, outline=False)
+
+
+# ===================================================================== 화승 단총 (바조즈츠)
 def arm_pistol():
-    iron = toon('iron', '#56667a', edge=0.0, boka=('z', 0.24, 0.38, '#2a3a52', 0.75), shine=0.0)
-    brass = toon('brass', '#d2a447', edge=0.0, shine=0.9, shine_col='#f6dc8c')
-    lac = toon('lacquer', '#a7392a', pat='grain', pat_col='#6e2018', pat_map='xz', pat_scale=(0.9, 2.4),
-               pat_amt=0.8, edge=0.0, boka=('z', 0.25, -0.35, '#5e1c16', 0.55))
-    rod = toon('rod', '#d8b67a', edge=0.0)
-    cord = toon('cord', '#8c6a3c', pat='stripe', pat_col='#5a4024', pat_map='uv', pat_scale=(14, 1), pat_rot=60)
-    ember = toon('ember', '#f06a2a', edge=0.0)
-    smoke = toon('smoke', '#e6e2d6', edge=0.0, boka=('z', 0.4, 0.85, '#9fb0c0', 0.7))
-    tassel = toon('tassel', U.VERMIL, pat='stripe', pat_col='#7c1e18', pat_map='xz', pat_scale=(30, 0.5),
-                  pat_rot=90, edge=0.0)
-    sumi = toon('sumi', U.SUMI, edge=0.0)
+    INK2D[0] = False
+    _cfg(shape='rect', margin=(0.04, 0.12, 0.04, 0.03), aspect=1.75, seed=11,
+         sky=[('#3a5675', 0.0, 0.2, 0.92, 0.0)], emboss=(0.022, 0.07),
+         title={'pos': 'tr', 'text': '連鎖爆發', 'sub': '短筒', 'col': '#dcc26e', 'subcol': '#c3cfc0',
+                'w': 0.052, 'h': 0.36},
+         sign={'pos': 'br', 'text': '爆斎画'}, line=(1.35, 1.3))
+    iron = toon('iron', '#4c5563', boka=('z', 0.38, 0.22, '#2f3644', 0.8), pat='karakusa', pat_col='#9c9a8e',
+                pat_map='xz', pat_scale=(3.2, 3.2), pat_amt=0.75)
+    iron2 = toon('iron2', '#4c5563', boka=('z', 0.38, 0.22, '#2f3644', 0.8))
+    brass = toon('brass', U.KIHADA, boka=('z', 0.3, 0.18, U.OCHRE, 0.9))
+    lac = toon('lac', '#8c3a2c', pat='grain', pat_col='#6e2a20', pat_map='xz', pat_scale=(1.1, 2.6), pat_amt=0.7,
+               boka=('z', 0.2, -0.3, '#5d2219', 0.6))
+    makie = toon('makie', '#3b4257', pat='seigaiha', pat_col='#c9a24c', pat_map='xz', pat_scale=(6.0, 12.0))
+    rod = toon('rod', '#d6c08c')
+    cord = toon('cord', '#9a7a4a', pat='rope', pat_col='#6d5432', pat_map='uv', pat_scale=(22, 1))
+    ember = toon('ember', U.SHU)
+    ember2 = toon('ember2', U.KIHADA)
+    smoke = toon('smoke', '#d9d4c6', boka=('z', 0.45, 0.9, U.SORA, 0.65))
+    tassel = toon('tassel', U.BENI, pat='shima', pat_col='#7a2528', pat_map='xz', pat_scale=(28, 1))
+    knot = toon('knot', U.MURASAKI)
+    sm = U.sumi()
     zb = 0.30
-    # 총열: 긴 팔각 (뒤 굵고 앞 가늘게) + 포구 나팔 + 놋쇠 띠
-    cyl(0.078, 1.6, (0.62, 0, zb), axis='X', mat=iron, n=8, r2=0.064, smooth=False, rot=(22.5, 0, 0))
-    cyl(0.082, 0.1, (1.45, 0, zb), axis='X', mat=iron, n=8, smooth=False, rot=(22.5, 0, 0))
-    for x in (0.08, 0.95, 1.32):
-        cyl(0.085, 0.045, (x, 0, zb), axis='X', mat=brass, n=8, smooth=False, rot=(22.5, 0, 0))
-    box((0.05, 0.03, 0.05), (1.42, 0, zb + 0.09), mat=brass, bevel=0)           # 앞 가늠쇠
-    box((0.06, 0.04, 0.05), (0.02, 0, zb + 0.09), mat=iron, bevel=0)            # 뒤 가늠자
-    # 총열 옆 놋쇠 상감: 구름 말림 둘
-    curl(0.5, zb - 0.035, 10, 0.34, 0.05, brass, y=-0.076, depth=0.01, curl=1.5, bend=0.2, outline=False)
-    # 총상 (주홍 옻칠 나무): 총열 밑을 따라 앞까지, 뒤는 아래로 꺾인 손잡이
-    prism([(1.18, zb - 0.02), (1.18, zb - 0.1), (0.4, zb - 0.13), (0.06, zb - 0.15), (-0.14, zb - 0.2),
+    cyl(0.074, 1.6, (0.62, 0, zb), axis='X', mat=iron, n=8, r2=0.06, smooth=False, rot=(22.5, 0, 0))
+    cyl(0.084, 0.11, (1.46, 0, zb), axis='X', mat=iron2, n=8, smooth=False, rot=(22.5, 0, 0))
+    for x in (0.08, 0.9, 1.3):
+        cyl(0.082, 0.045, (x, 0, zb), axis='X', mat=brass, n=8, smooth=False, rot=(22.5, 0, 0))
+    box((0.05, 0.03, 0.05), (1.43, 0, zb + 0.09), mat=brass, bevel=0)
+    box((0.06, 0.04, 0.05), (0.04, 0, zb + 0.085), mat=iron2, bevel=0)
+    # 총상 (주칠 나무)
+    prism([(1.2, zb - 0.02), (1.2, zb - 0.1), (0.4, zb - 0.13), (0.06, zb - 0.15), (-0.14, zb - 0.2),
            (-0.42, -0.08), (-0.56, -0.26), (-0.6, -0.36), (-0.76, -0.33), (-0.80, -0.22), (-0.62, 0.04),
-           (-0.42, zb - 0.02), (-0.22, zb + 0.04)], 0.15, lac, bevel=0.02)
-    # 손잡이 마키에 판: 주홍 옻칠 위 금 청해파
-    makie = toon('makie', '#9c3326', pat='seigaiha', pat_col='#d9ad4e', pat_map='xz', pat_scale=(4.2, 8.4),
-                 edge=0.0)
-    prism([(-0.24, zb - 0.05), (-0.42, zb - 0.1), (-0.58, 0.0), (-0.7, -0.17), (-0.6, -0.21), (-0.44, -0.04),
-           (-0.2, zb - 0.16)], 0.006, makie, y=-0.078, bevel=0)
-    # 개머리 놋쇠 덮개
+           (-0.42, zb - 0.02), (-0.22, zb + 0.04)], 0.15, lac, bevel=0.0)
+    # 손잡이 마키에 판 (먹빛 옻칠 위 금 청해파)
+    prism([(-0.24, zb - 0.06), (-0.42, zb - 0.11), (-0.56, 0.0), (-0.68, -0.17), (-0.6, -0.21), (-0.44, -0.05),
+           (-0.22, zb - 0.16)], 0.006, makie, y=-0.078, bevel=0)
     prism([(-0.56, -0.26), (-0.6, -0.36), (-0.76, -0.33), (-0.80, -0.22), (-0.75, -0.18), (-0.71, -0.27),
-           (-0.6, -0.29)], 0.16, brass, bevel=0.01)
-    # 꽂을대 (총상 밑)
+           (-0.6, -0.29)], 0.16, brass, bevel=0)
     cyl(0.018, 1.0, (0.72, 0, zb - 0.155), axis='X', mat=rod, n=8)
-    # 기관부: 놋쇠 판 + 화약 접시 + S 자 용두(火鋏) + 방아쇠
-    box((0.36, 0.02, 0.09), (-0.02, -0.08, zb - 0.06), mat=brass, bevel=0.005)
-    box((0.1, 0.05, 0.03), (-0.1, -0.06, zb - 0.0), mat=brass, bevel=0.005)        # 접시
-    box((0.1, 0.012, 0.05), (-0.1, -0.09, zb + 0.03), mat=brass, bevel=0.0)        # 접시 뚜껑
+    # 기관부: 놋쇠 판 · 화약 접시 · S 자 용두 · 방아쇠
+    box((0.36, 0.02, 0.09), (-0.02, -0.08, zb - 0.06), mat=brass, bevel=0)
+    box((0.1, 0.05, 0.03), (-0.1, -0.06, zb), mat=brass, bevel=0)
+    box((0.1, 0.012, 0.05), (-0.1, -0.09, zb + 0.03), mat=brass, bevel=0)
     sk = dict(bend=1.1, curl=0.5, w_end=0.04, n=18)
     curl(0.14, zb - 0.08, 92, 0.4, 0.065, brass, y=-0.1, depth=0.025, **sk)
     sp = curl_line(0.14, zb - 0.08, 92, 0.4, 0.065, **sk)[-1][0]
-    cyl(0.03, 0.03, (0.14, -0.12, zb - 0.08), axis='Y', mat=brass, n=10, outline=False)
+    cyl(0.03, 0.03, (0.14, -0.12, zb - 0.08), axis='Y', mat=brass, n=12, outline=False)
     prism([(-0.06, zb - 0.18), (-0.02, zb - 0.18), (-0.06, zb - 0.32), (-0.1, zb - 0.3)], 0.04, brass, bevel=0)
-    # 가문 (도모에 셋) : 손잡이 옆 놋쇠
-    cxm, czm = -0.5, 0.0
-    cyl(0.075, 0.012, (cxm, -0.082, czm), axis='Y', mat=brass, n=20, outline=True)
-    for k in range(3):
-        a = 90 + k * 120
-        ox, oz = cxm + math.cos(math.radians(a)) * 0.03, czm + math.sin(math.radians(a)) * 0.03
-        curl(ox, oz, a + 90, 0.075, 0.0, sumi, y=-0.092, depth=0.006, curl=0.8, bend=1.4, head=0.036,
-             outline=False)
-    # 화승 (불붙은 노끈): 용두 끝에서 손목을 감고 늘어짐 + 불씨 + 말린 연기
+    # 가문: 놋쇠 원 + 세 도모에 (먹)
+    disc(-0.47, 0.0, 0.075, brass, y=-0.085, depth=0.01)
+    ring = [(-0.47 + math.cos(2 * math.pi * i / 24) * 0.05, math.sin(2 * math.pi * i / 24) * 0.05) for i in range(25)]
+    stroke(ring, 0.014, 0.014, sm, y=-0.095, per=2)
+    stroke([(-0.47, 0.05), (-0.47, -0.05)], 0.016, 0.016, sm, y=-0.095)
+    stroke([(-0.52, 0.0), (-0.42, 0.0)], 0.016, 0.016, sm, y=-0.095)
+    # 화승 (노끈) + 불씨 + 연기
     tip = V((sp.x, -0.12, sp.y))
     tube(spline([tuple(tip), (tip.x - 0.14, -0.13, tip.z - 0.06), (-0.34, -0.13, 0.02), (-0.26, -0.13, -0.18),
-                 (-0.34, -0.13, -0.4)], 6), 0.02, cord, n=8, name='cord')
-    cyl(0.03, 0.06, tuple(tip + V((0.03, 0, 0.0))), axis='X', mat=ember, n=8, outline=False)
-    # 연기: 가늘게 올라가 넓어지며 S 로 감기는 띠 (판화의 연기 말림)
+                 (-0.36, -0.13, -0.42)], 6), 0.02, cord, n=8, name='cord')
+    disc(tip.x + 0.04, tip.z + 0.01, 0.035, ember, y=-0.15)
+    disc(tip.x + 0.04, tip.z + 0.01, 0.016, ember2, y=-0.16, outline=False)
     sk1 = dict(bend=0.6, curl=-0.25, n=16, w_end=0.06)
-    c1 = curl_line(tip.x + 0.03, tip.z + 0.02, 75, 0.34, 0.025, **sk1)
-    curl(tip.x + 0.03, tip.z + 0.02, 75, 0.34, 0.025, smoke, y=-0.11, **sk1)
+    c1 = curl_line(tip.x + 0.05, tip.z + 0.03, 75, 0.32, 0.03, **sk1)
+    curl(tip.x + 0.05, tip.z + 0.03, 75, 0.32, 0.03, smoke, y=-0.11, **sk1)
     e, ea = c1[-1][0], math.degrees(c1[-1][1])
-    curl(e.x, e.y, ea, 0.4, 0.07, smoke, y=-0.11, bend=0.4, curl=1.3, n=22)
-    # 술 (주홍 비단 술): 개머리에서 늘어짐
-    tube(spline([(-0.78, 0.0, -0.32), (-0.82, -0.02, -0.42), (-0.8, -0.02, -0.5)], 4), 0.012, sumi, n=6)
-    loft([((-0.8, -0.02, -0.5), 0.03, 0.03), ((-0.8, -0.02, -0.54), 0.04, 0.04)], toon('knot', U.OCHRE, edge=0),
-         n=10, axis='Z', smooth=True)
-    loft([((-0.8, -0.02, -0.56), 0.035, 0.035), ((-0.8, -0.02, -0.66), 0.05, 0.05),
-          ((-0.8, -0.02, -0.78), 0.065, 0.06)], tassel, n=12, axis='Z', smooth=True, name='tassel')
+    curl(e.x, e.y, ea, 0.42, 0.075, smoke, y=-0.11, bend=0.4, curl=1.3, n=22)
+    # 술 (연지 비단 술, 보라 매듭)
+    tube(spline([(-0.78, 0.0, -0.32), (-0.82, -0.02, -0.42), (-0.8, -0.02, -0.5)], 4), 0.012, knot, n=6)
+    loft([((-0.8, -0.02, -0.49), 0.034, 0.034), ((-0.8, -0.02, -0.55), 0.042, 0.042)], knot, n=12, axis='Z',
+         smooth=True)
+    prism([(-0.84, -0.56), (-0.76, -0.56), (-0.72, -0.8), (-0.88, -0.8)], 0.06, tassel, y=-0.02, bevel=0)
+    for x in (-0.86, -0.82, -0.78, -0.74):
+        stroke([(x + 0.02, -0.6), (x + 0.005, -0.79)], 0.006, 0.003, sm, y=-0.06)
 
-from rig import torus  # noqa: E402
+
+# ===================================================================== 호로쿠비야 (焙烙火矢)
+def arm_bomb_jp():
+    global INK_W
+    INK_W = 0.014
+    INK2D[0] = True
+    _cfg(shape='rect', margin=(0.08, 0.1, 0.08, 0.06), aspect=0.92, seed=23,
+         sky=[('#9c3a38', 0.0, 0.26, 0.88, 0.0), ('#5f747e', 1.0, 0.8, 0.6, 0.0)],
+         title={'pos': 'tl', 'text': '連鎖爆發', 'sub': '焙烙火矢', 'col': '#e0cf8a', 'subcol': '#d9b9a8',
+                'w': 0.06, 'h': 0.32},
+         sign={'pos': 'br', 'text': '爆斎画'}, line=(1.0, 1.1))
+    clay = toon('clay', '#a2704a', boka=('z', 0.0, 0.36, '#4a3328', 0.92), edge=0.6, edge_col='#5e3b28')
+    wood = toon('plug', '#b88a52', pat='grain', pat_col='#8a6236', pat_map='xz', pat_scale=(4, 8))
+    rope = toon('rope', '#cdb172', pat='rope', pat_col='#8f7440', pat_map='uv', pat_scale=(16, 1))
+    fuse = toon('fuse', '#7d5d3c', pat='rope', pat_col='#4f3a26', pat_map='uv', pat_scale=(30, 1))
+    paper = toon('ofuda', U.GOFUN, boka=('z', -0.2, -0.75, '#d8cdb4', 0.7))
+    red = toon('seal', U.BENI)
+    redcord = toon('redcord', U.SHU, pat='shima', pat_col=U.GOFUN, pat_map='uv', pat_scale=(18, 1), pat_rot=90)
+    fire_o = toon('fire_o', U.SHU, boka=('z', 0.75, 1.25, U.TAN, 0.8))
+    fire_i = toon('fire_i', U.KIHADA)
+    spark = toon('spark', U.TAN)
+    sm = U.sumi()
+    R = 0.42
+    secs = []
+    for i in range(17):
+        t = i / 16
+        a = -math.pi / 2 + math.pi * t
+        r = math.cos(a) * R * (1.0 - 0.1 * max(0, math.sin(a)))
+        secs.append(((0, 0, math.sin(a) * R * 0.9), max(r, 0.004), max(r, 0.004)))
+    loft(secs, clay, n=32, axis='Z', smooth=True, name='pot')
+    zt = R * 0.9
+    cyl(0.13, 0.07, (0, 0, zt + 0.0), mat=clay, n=24)
+    cyl(0.15, 0.03, (0, 0, zt + 0.045), mat=clay, n=24)
+    cyl(0.09, 0.12, (0, 0, zt + 0.11), mat=wood, n=16, r2=0.08)
+    # 새끼줄 망: 엇갈린 나선 두 갈래 -> 마름모 그물
+    def sph(lon, lat, rr=R + 0.018):
+        return (math.sin(lon) * math.cos(lat) * rr, -math.cos(lon) * math.cos(lat) * rr,
+                math.sin(lat) * rr * 0.9)
+    for sg in (1, -1):
+        for l0 in range(-150, 151, 30):
+            pts = [sph(math.radians(l0 + sg * l * 1.0), math.radians(l)) for l in range(-66, 67, 4)]
+            pts = [p for p in pts if p[1] < 0.08]
+            if len(pts) > 3:
+                tube(pts, 0.014, rope, n=8, name='net')
+    for lat in (-66, 64):
+        pts = [sph(math.radians(lo), math.radians(lat)) for lo in range(-180, 181, 10)]
+        tube(pts, 0.02, rope, n=8, name='ring')
+    # 들고 다니는 고리
+    tube(spline([(-0.17, -0.02, 0.36), (-0.24, -0.03, 0.62), (0.0, -0.03, 0.8), (0.24, -0.03, 0.62),
+                 (0.17, -0.02, 0.36)], 8), 0.022, rope, n=8, name='loop')
+    # 심지 + 큰 불꽃 + 불똥
+    fz = zt + 0.17
+    path = spline([(0.0, -0.02, fz), (0.07, -0.03, fz + 0.1), (0.22, -0.03, fz + 0.12), (0.36, -0.03, fz + 0.24)], 8)
+    tube(path, lambda t: 0.024 * (1 - t) + 0.016, fuse, n=8, name='fuse')
+    fx, fzz = path[-1].x, path[-1].z
+    flame(fx, fzz, 0.4, (fire_o, fire_i), y=-0.06, ang=78, seed=3)
+    rnd = random.Random(4)
+    for _ in range(11):
+        a = math.radians(rnd.uniform(-20, 200)); dd = rnd.uniform(0.3, 0.5)
+        cx, cz = fx + math.cos(a) * dd, fzz + 0.12 + math.sin(a) * dd * 0.85
+        disc(cx, cz, rnd.uniform(0.01, 0.02), spark, y=-0.1, n=10, outline=rnd.random() < 0.5)
+    for a0, c in ((150, 1.4), (30, -1.4), (95, 1.2)):
+        a = math.radians(a0)
+        curl(fx + math.cos(a) * 0.36, fzz + 0.15 + math.sin(a) * 0.3, a0, 0.12, 0.022, spark, y=-0.1, curl=c, bend=0.3)
+    # 부적 (오후다): 망에 붉은 끈으로 묶여 왼쪽 아래로 늘어짐
+    ox, oz = -0.4, -0.2
+    prism([(ox - 0.075, oz), (ox + 0.075, oz + 0.012), (ox + 0.085, oz - 0.5), (ox - 0.07, oz - 0.51)], 0.01,
+          paper, y=-0.5, bevel=0)
+    def glyph(cx, cz, s, kind):
+        if kind == 0:
+            stroke([(cx - s, cz + s * 0.6), (cx + s, cz + s * 0.65)], s * 0.32, s * 0.2, sm, y=-0.52)
+            stroke([(cx, cz + s), (cx + s * 0.05, cz - s)], s * 0.3, s * 0.12, sm, y=-0.52)
+            stroke([(cx - s * 0.8, cz - s * 0.1), (cx + s * 0.8, cz - s * 0.05)], s * 0.28, s * 0.16, sm, y=-0.52)
+        elif kind == 1:
+            stroke([(cx - s * 0.9, cz + s * 0.8), (cx + s * 0.9, cz + s * 0.8)], s * 0.3, s * 0.18, sm, y=-0.52)
+            stroke([(cx - s * 0.1, cz + s * 0.8), (cx - s * 0.7, cz - s)], s * 0.3, s * 0.1, sm, y=-0.52)
+            stroke([(cx + s * 0.05, cz + s * 0.2), (cx + s * 0.8, cz - s)], s * 0.3, s * 0.14, sm, y=-0.52)
+        else:
+            stroke([(cx - s * 0.7, cz + s), (cx - s * 0.7, cz - s)], s * 0.28, s * 0.16, sm, y=-0.52)
+            stroke([(cx - s * 0.7, cz + s), (cx + s * 0.7, cz + s), (cx + s * 0.65, cz - s)], s * 0.28, s * 0.14,
+                   sm, y=-0.52)
+            stroke([(cx - s * 0.6, cz), (cx + s * 0.6, cz)], s * 0.24, s * 0.14, sm, y=-0.52)
+    for i, kd in enumerate((0, 1, 2)):
+        glyph(ox + 0.005, oz - 0.08 - i * 0.12, 0.04, kd)
+    prism([(ox - 0.035, oz - 0.41), (ox + 0.045, oz - 0.41), (ox + 0.05, oz - 0.48), (ox - 0.03, oz - 0.48)], 0.01,
+          red, y=-0.52, bevel=0)
+    tube(spline([(ox, -0.5, oz + 0.01), (-0.38, -0.45, -0.08), (-0.33, -0.4, -0.02)], 6), 0.014, redcord, n=8)
+    tube(spline([(ox, -0.52, oz + 0.01), (ox - 0.08, -0.52, oz - 0.08), (ox - 0.12, -0.52, oz - 0.2)], 6),
+         lambda t: 0.013 * (1 - t) + 0.005, redcord, n=8)
+    tube(spline([(ox, -0.52, oz + 0.01), (ox - 0.03, -0.52, oz - 0.12), (ox - 0.02, -0.52, oz - 0.26)], 6),
+         lambda t: 0.013 * (1 - t) + 0.005, redcord, n=8)
+
+
+# ===================================================================== 오카미 (일본 늑대): 바위 위 으르렁, 달
+def arm_su_wolf():
+    _cfg(shape='fan', margin=(0.05, 0.26, 0.05, -0.12), aspect=1.08, seed=31,
+         sky=[('#36435a', 0.0, 0.78, 0.95, 0.0)], moon=(0.6, 0.3, 0.17, '#eddcab'),
+         title={'pos': 'tl', 'text': '連鎖爆發', 'sub': '狼', 'col': '#d9c37a', 'subcol': '#c9cfc4',
+                'w': 0.052, 'h': 0.3, 'dx': 0.1, 'dy': 0.06},
+         sign={'pos': 'tr', 'text': '爆斎画', 'dx': -0.1, 'dy': 0.1, 'kiwame': False}, line=(1.0, 1.0))
+    rnd = random.Random(5)
+    global INK_W
+    INK_W = 0.017
+    INK2D[0] = True
+    fur = toon('fur', '#a89a84', boka=('z', 0.64, 0.92, '#57534e', 0.9), boka2=('z', 0.56, 0.38, '#e2d6bc', 0.8))
+    far = toon('farfur', '#7c766d', boka=('z', 0.45, 0.05, '#4f4b46', 0.5))
+    earin = toon('earin', '#8d6f5c')
+    mouth = toon('mouth', U.BENI)
+    gum = toon('gum', '#c9706a')
+    tooth = toon('tooth', U.GOFUN)
+    eye = toon('eye', U.KIHADA)
+    rock = toon('rock', '#7d8a8c', boka=('z', -0.12, 0.03, '#3c4d5c', 0.85), boka2=('z', -0.2, -0.45, '#5d6a70', 0.6))
+    moss = toon('moss', U.KUSA)
+    grass = toon('grass', '#8a8f5a', boka=('z', 0.0, 0.45, '#b9a160', 0.8))
+    plume = toon('plume', '#c8ab72')
+    sm = U.sumi()
+    # --- 몸통 (목 · 가슴 · 배 · 엉덩이)
+    body = closed([(0.18, 0.9), (0.36, 0.88), (0.5, 0.8), (0.56, 0.62), (0.5, 0.54), (0.44, 0.48), (0.34, 0.42),
+                   (0.15, 0.4), (-0.05, 0.44), (-0.25, 0.52), (-0.42, 0.52), (-0.58, 0.5), (-0.67, 0.6),
+                   (-0.65, 0.74), (-0.5, 0.8), (-0.25, 0.79), (0.0, 0.83)], 10)
+    zone_hack = lambda x, z: z > 0.8 and -0.1 < x < 0.5
+    zone_chest = lambda x, z: x > 0.3 and z < 0.62 and z > 0.41
+    zone_belly = lambda x, z: z < 0.52 and -0.45 < x < 0.3
+    zone_rump = lambda x, z: x < -0.6 and z < 0.72
+    body = furry(body, zone_hack, 0.03, (-0.7, 0.5), 2, rnd)
+    body = furry(body, zone_chest, 0.022, (0.0, -1.0), 2, rnd)
+    body = furry(body, zone_belly, 0.02, (-0.4, -1.0), 2, rnd)
+    body = furry(body, zone_rump, 0.016, (-0.3, -1.0), 2, rnd)
+    blob(body, fur, y=0.0)
+    kebori(body, zone_hack, sm, -0.08, L=0.07, w=0.008, flow=(-0.7, 0.5), every=2, rnd=rnd)
+    kebori(body, zone_chest, sm, -0.08, L=0.05, w=0.008, flow=(0.0, -1.0), every=2, rnd=rnd)
+    kebori(body, zone_belly, sm, -0.08, L=0.04, w=0.007, flow=(-0.4, -1.0), every=3, rnd=rnd)
+    # 꼬리 (낮게 뻗음, 숱 많음)
+    tl, tpoly = limb([(-0.6, 0.76), (-0.78, 0.64), (-0.88, 0.44), (-0.87, 0.2)], [0.08, 0.15, 0.14, 0.02], fur,
+                     y=0.03, outline=False)
+    bpy.data.objects.remove(tl)
+    tpoly = furry(tpoly, lambda x, z: z < 0.7, 0.024, (-0.2, -1.0), 2, rnd)
+    blob(tpoly, fur, y=0.03, clip=lambda x, z: not (x > -0.68 and z > 0.62))
+    kebori(tpoly, lambda x, z: z < 0.66, sm, -0.08, L=0.05, w=0.007, flow=(-0.2, -1.0), every=2, rnd=rnd)
+    # --- 다리: 먼 쪽 (짙게, 뒤) / 가까운 쪽
+    def paw(x0, mat, y):
+        blob(closed([(x0 - 0.045, 0.085), (x0 + 0.05, 0.095), (x0 + 0.14, 0.05), (x0 + 0.16, 0.005),
+                     (x0 - 0.045, 0.0)], 5), mat, y=y)
+        for dx in (0.06, 0.1):
+            stroke([(x0 + dx, 0.06), (x0 + dx + 0.01, 0.02)], 0.01, 0.004, sm, y=y - 0.03)
+    for pts, ws, x0 in (([(0.12, 0.66), (0.1, 0.42), (0.06, 0.14), (0.08, 0.05)], [0.17, 0.13, 0.085, 0.078], 0.06),
+                        ([(-0.4, 0.7), (-0.3, 0.42), (-0.48, 0.22), (-0.46, 0.05)],
+                         [0.25, 0.16, 0.095, 0.08], -0.48)):
+        limb(pts, ws, far, y=0.07, clip=lambda x, z: z < 0.5)
+        paw(x0, far, 0.07)
+    for pts, ws, x0 in (([(0.2, 0.84), (0.27, 0.62), (0.25, 0.42), (0.32, 0.14), (0.35, 0.05)],
+                         [0.03, 0.23, 0.15, 0.09, 0.08], 0.33),
+                        ([(-0.46, 0.82), (-0.53, 0.62), (-0.42, 0.42), (-0.6, 0.22), (-0.57, 0.05)],
+                         [0.04, 0.3, 0.18, 0.1, 0.082], -0.6)):
+        _, lp = limb(pts, ws, fur, y=-0.05, per=8, clip=lambda x, z: z < 0.68)
+        paw(x0, fur, -0.05)
+        kebori(lp, lambda x, z: 0.28 < z < 0.6, sm, -0.09, L=0.04, w=0.007, flow=(-0.5, -1.0), every=3, rnd=rnd,
+               inset=0.5)
+    # 어깨 · 허벅지 결
+    hairs(0.33, 0.68, 250, 4, 0.09, sm, -0.1, gap=0.02, bend=-14, rnd=rnd)
+    hairs(-0.5, 0.66, 245, 5, 0.1, sm, -0.1, gap=0.022, bend=14, rnd=rnd)
+    hairs(0.42, 0.78, 215, 4, 0.08, sm, -0.1, gap=0.018, bend=-10, rnd=rnd)
+    hairs(0.0, 0.74, 200, 4, 0.08, sm, -0.1, gap=0.02, bend=8, rnd=rnd)
+    # --- 머리 (낮게 내밀고 으르렁)
+    blob(closed([(0.440, 0.880), (0.390, 0.980), (0.540, 0.820)], 4), fur, y=0.02)          # 귀 (뒤로 젖힘)
+    blob(closed([(0.450, 0.860), (0.420, 0.930), (0.500, 0.840)], 4), earin, y=0.0, outline=False)
+    head = closed([(0.420, 0.800), (0.560, 0.830), (0.700, 0.770), (0.840, 0.720), (0.960, 0.690), (1.010, 0.650), (1.000, 0.600),
+                   (0.900, 0.585), (0.780, 0.565), (0.710, 0.550), (0.620, 0.520), (0.520, 0.540), (0.440, 0.620)], 8)
+    zone_cheek = lambda x, z: x < 0.74 and z < 0.7
+    head = furry(head, zone_cheek, 0.03, (-1.080, -0.480), 3, rnd)
+    blob(head, fur, y=-0.02)
+    kebori(head, zone_cheek, sm, -0.1, L=0.05, flow=(-1.0, -0.4), every=3, rnd=rnd)
+    blob(closed([(0.700, 0.555), (0.800, 0.500), (0.880, 0.452), (0.935, 0.428), (0.905, 0.402), (0.770, 0.428),
+                 (0.650, 0.490)], 6), fur, y=-0.015)                                      # 아래턱 (벌림)
+    blob([(0.690, 0.565), (0.985, 0.612), (0.935, 0.442), (0.710, 0.518)], mouth, y=0.01)
+    blob(closed([(0.720, 0.565), (0.920, 0.592), (0.980, 0.600), (0.920, 0.580), (0.760, 0.558)], 3), gum, y=-0.04,
+         outline=False)
+    for tri in (((0.920, 0.590), (0.948, 0.590), (0.936, 0.520)), ((0.870, 0.584), (0.888, 0.584), (0.880, 0.552)),
+                ((0.820, 0.577), (0.836, 0.577), (0.828, 0.550)), ((0.868, 0.462), (0.896, 0.452), (0.893, 0.53)),
+                ((0.812, 0.487), (0.83, 0.478), (0.83, 0.512))):
+        blob(list(tri), tooth, y=-0.035, depth=0.01)
+    blob(closed([(0.975, 0.695), (1.020, 0.672), (1.018, 0.632), (0.980, 0.635)], 4), sm, y=-0.04, outline=False)
+    blob(closed([(0.675, 0.695), (0.720, 0.715), (0.758, 0.700), (0.720, 0.685)], 4), eye, y=-0.04, depth=0.01)
+    blob(closed([(0.723, 0.710), (0.735, 0.710), (0.735, 0.690), (0.723, 0.690)], 3), sm, y=-0.05, outline=False)
+    stroke([(0.620, 0.755), (0.700, 0.740), (0.780, 0.710)], 0.026, 0.006, sm, y=-0.05)       # 성난 눈썹
+    for x0 in (0.81, 0.86, 0.91):
+        zz = 0.705 - (x0 - 0.81) * 0.3
+        stroke([(x0, zz), (x0 + 0.012, zz - 0.018), (x0 + 0.016, zz - 0.036)], 0.011, 0.003, sm, y=-0.05)
+    stroke([(0.720, 0.552), (0.820, 0.566), (0.920, 0.584), (0.990, 0.600)], 0.012, 0.004, sm, y=-0.05)
+    stroke([(0.580, 0.700), (0.620, 0.640), (0.660, 0.600)], 0.014, 0.004, sm, y=-0.05)         # 뺨 선
+    # --- 바위 (위 짙은 쪽빛 보카시 · 이끼 점 · 금)
+    blob(closed([(-1.12, 0.0), (-0.86, 0.035), (-0.55, 0.0), (-0.25, 0.025), (0.15, 0.0), (0.5, 0.02),
+                 (0.74, -0.02), (0.84, -0.14), (0.9, -0.4), (0.98, -0.7), (-1.14, -0.7), (-1.16, -0.2)], 5),
+         rock, y=0.2)
+    for _ in range(26):
+        x = rnd.uniform(-1.05, 0.75); z = rnd.uniform(-0.05, 0.01)
+        disc(x, z, rnd.uniform(0.01, 0.018), moss if rnd.random() < 0.6 else sm, y=0.1, n=8, outline=False)
+    for pts in (((0.62, -0.04), (0.66, -0.16), (0.62, -0.3)), ((-0.2, -0.08), (-0.14, -0.2), (-0.18, -0.34)),
+                ((-0.7, -0.06), (-0.76, -0.18)), ((0.2, -0.1), (0.26, -0.22))):
+        stroke(list(pts), 0.016, 0.003, sm, y=0.1)
+    # --- 억새 (앞)
+    for x0, ang, L, c in ((-1.06, 100, 0.56, 0.4), (-0.98, 78, 0.42, -0.7), (-1.12, 112, 0.46, 0.6),
+                          (0.84, 80, 0.42, -0.5), (0.92, 70, 0.5, -0.5), (0.76, 96, 0.3, 0.6)):
+        curl(x0, -0.12, ang, L, 0.032, grass, y=-0.25, curl=c, bend=0.3, n=16, pw=1.2, ink=0.008)
+
+
+# ===================================================================== 류: 구름 속 용 + 여의주 (세로 판)
+def arm_dragon():
+    global INK_W
+    INK_W = 0.014
+    INK2D[0] = True
+    _cfg(shape='rect', margin=(0.05, 0.05, 0.05, 0.05), aspect=0.8, seed=41,
+         sky=[('#2c3646', 0.0, 0.62, 0.95, 0.15), ('#58606a', 1.0, 0.7, 0.6, 0.0)],
+         title={'pos': 'tl', 'text': '連鎖爆發', 'sub': '龍', 'col': '#d8c070', 'subcol': '#cfc1a0',
+                'w': 0.06, 'h': 0.3},
+         sign={'pos': 'br', 'text': '爆斎画', 'kiwame': False}, line=(1.0, 1.0))
+    rnd = random.Random(9)
+    body = toon('ryu', '#6d8a64', pat='uroko', pat_col='#3c5a46', pat_map='uv', pat_scale=(9.5, 4.0),
+                edge=0.55, edge_col='#33504a')
+    limbm = toon('ryu_leg', '#6d8a64', boka=('x', -0.2, 0.6, '#4c6a52', 0.3))
+    belly = toon('ryu_belly', '#d6b35e', boka=('z', 0.9, -0.5, '#c08a3c', 0.5))
+    mane = toon('mane', U.SHU, boka=('z', 1.2, 0.6, U.TAN, 0.5))
+    spine = toon('spine', U.TAN)
+    horn = toon('horn', '#e2cfa0', boka=('x', 0.3, 0.05, '#a88552', 0.8))
+    claw = toon('claw', U.GOFUN)
+    mouth = toon('mouth', U.BENI)
+    tongue = toon('tongue', '#cf6a5a')
+    tooth = toon('tooth', U.GOFUN)
+    eyew = toon('eyew', U.GOFUN)
+    eye = toon('eye', U.KIHADA)
+    cloud = toon('cloud', '#e4dccb', boka=('z', 0.0, -0.12, '#a3a7a8', 0.75))
+    cloud2 = toon('cloud2', '#e4dccb', boka=('z', -0.28, -0.44, '#a3a7a8', 0.75))
+    pearl = toon('pearl', '#e9e4d2', boka=('z', 0.92, 0.78, '#8fb0c0', 0.7))
+    fire = toon('fire', U.SHU)
+    sm = U.sumi()
+    # --- 몸 (굽이: 구름 뒤로 들락날락)
+    ctrl = [(0.3, 0.97), (0.12, 0.93), (-0.12, 0.83), (-0.3, 0.64), (-0.26, 0.4), (-0.02, 0.26), (0.3, 0.18),
+            (0.5, 0.0), (0.36, -0.2), (0.04, -0.28), (-0.28, -0.36), (-0.5, -0.56), (-0.56, -0.74)]
+    path = spline([(x, 0, z) for x, z in ctrl], 12)
+    n = len(path)
+    def rad(t):
+        return 0.09 + 0.02 * math.sin(min(1, t / 0.4) * math.pi / 2) if t < 0.45 else max(0.012, 0.11 * (1 - ((t - 0.45) / 0.55) ** 1.4))
+    R = [rad(i / (n - 1)) for i in range(n)]
+    tube(path, R, body, n=16, name='ryu_body', outline=False)
+    P2 = [(p.x, p.z) for p in path]
+    nr = []
+    for i in range(n):
+        a, b = P2[max(i - 1, 0)], P2[min(i + 1, n - 1)]
+        tx, tz = b[0] - a[0], b[1] - a[1]; L = math.hypot(tx, tz) or 1
+        nr.append((-tz / L, tx / L))
+    off = lambda i, f: (P2[i][0] + nr[i][0] * R[i] * f, P2[i][1] + nr[i][1] * R[i] * f)
+    # 배 비늘 띠 (-n 쪽) + 마디 먹선
+    band = [off(i, -0.3) for i in range(n)] + [off(i, -0.97) for i in range(n)][::-1]
+    prism(band, 0.01, belly, y=-0.2, bevel=0, outline=False)
+    for i in range(3, n - 4, 3):
+        stroke([off(i, -0.32), off(i + 1, -0.66), off(i, -0.96)], 0.009, 0.004, sm, y=-0.215, per=2)
+    # 등 지느러미 가시 (+n 쪽, 뒤)
+    for i in range(4, n - 8, 4):
+        t = (P2[i + 1][0] - P2[i][0], P2[i + 1][1] - P2[i][1]); tl = math.hypot(*t) or 1; t = (t[0] / tl, t[1] / tl)
+        b0 = off(i, 0.8); b1 = off(i + 3, 0.8)
+        tip = off(i + 1, 1.0 + 0.9 * (1 - i / n))
+        tip = (tip[0] - t[0] * 0.03, tip[1] - t[1] * 0.03)
+        blob([b0, tip, b1], spine, y=0.06, ink=0.008)
+    # 몸 윤곽 먹선 (양쪽), 굵기는 몸 굵기 따라
+    for f in (1.0, -1.0):
+        pts = [off(i, f * 0.98) for i in range(n)]
+        ws = [INK_W * (0.45 + 0.55 * min(1.0, R[i] / 0.1)) * (0.4 + 0.6 * min(1.0, i / 4, (n - 1 - i) / 6)) for i in range(n)]
+        strip(pts, ws, sm, -0.21)
+    # 꼬리 끝 불꽃 술
+    e = P2[-1]
+    for ang, L, c in ((200, 0.22, -1.2), (240, 0.18, 1.1), (165, 0.16, 1.2)):
+        curl(e[0], e[1], ang, L, 0.07, mane, y=-0.05, curl=c, bend=0.3, ink=0.009)
+
+    # --- 다리: 굵은 팔 -> 가는 팔뚝 -> 발목 덩이 + 세 발톱, 팔꿈치 불꽃 술. 몸에 붙는 쪽은 먹선 안 그림
+    def near_body(x, z):
+        return min((x - P2[i][0]) ** 2 + (z - P2[i][1]) ** 2 - (R[i] * 1.05) ** 2 for i in range(0, n, 2)) < 0
+    def leg(pts, ws, ang, y):
+        _, lp = limb(pts, ws, limbm, y=y, ink=0.011, per=8, clip=lambda x, z: not near_body(x, z))
+        el = pts[len(pts) // 2]
+        for a2, L2, c2 in ((ang + 160, 0.17, 1.3), (ang + 200, 0.13, -1.3)):
+            curl(el[0], el[1], a2, L2, 0.055, mane, y=y + 0.02, curl=c2, bend=0.2, ink=0.008)
+        wx, wz = pts[-1]
+        disc(wx, wz, ws[-1] * 0.75, limbm, y=y - 0.005, ink=0.009)
+        for da in (-42, 0, 42):
+            a = math.radians(ang + da)
+            p0 = (wx + math.cos(a) * ws[-1] * 0.55, wz + math.sin(a) * ws[-1] * 0.55)
+            curl(p0[0], p0[1], ang + da, 0.11, 0.03, claw, y=y - 0.012, curl=-0.9, bend=0.25, n=10, ink=0.007)
+    leg([(0.0, 0.86), (0.05, 0.76), (0.12, 0.69), (0.24, 0.71), (0.33, 0.74)], [0.13, 0.11, 0.08, 0.06, 0.055], 15,
+        -0.25)
+    leg([(-0.24, 0.74), (-0.34, 0.7), (-0.44, 0.74), (-0.48, 0.84)], [0.12, 0.09, 0.065, 0.05], 95, 0.05)
+    leg([(0.42, 0.1), (0.54, 0.14), (0.64, 0.1), (0.7, -0.02)], [0.13, 0.1, 0.07, 0.055], -55, -0.25)
+    leg([(0.08, -0.26), (0.06, -0.4), (0.04, -0.5), (0.14, -0.58)], [0.12, 0.09, 0.065, 0.05], -15, 0.05)
+
+    # --- 머리 (오른쪽 위, 벌린 입)
+    hy = -0.26
+    before = {o.name for o in bpy.context.scene.objects}
+    for (bx, bz), s in (((0.33, 1.12), 1.0), ((0.37, 1.13), 0.85)):          # 사슴뿔 둘
+        limb([(bx, bz), (bx - 0.1, bz + 0.12), (bx - 0.26, bz + 0.2)], [0.045 * s, 0.03 * s, 0.01], horn,
+             y=hy + 0.04 + (0.02 if s < 1 else 0), ink=0.009)
+        limb([(bx - 0.12, bz + 0.13), (bx - 0.1, bz + 0.24)], [0.025 * s, 0.008], horn, y=hy + 0.035, ink=0.008)
+    for x, z, ang, L, c in ((0.3, 1.08, 165, 0.3, 1.2), (0.28, 1.0, 190, 0.32, -1.3), (0.22, 0.94, 205, 0.26, 1.3),
+                            (0.12, 0.96, 175, 0.24, -1.2), (0.0, 0.9, 190, 0.22, 1.3), (-0.1, 0.84, 205, 0.2, -1.2)):
+        curl(x, z, ang, L, 0.09, mane, y=hy + 0.08, curl=c, bend=0.35, ink=0.01)          # 갈기
+    blob(closed([(0.27, 1.08), (0.36, 1.135), (0.46, 1.125), (0.53, 1.095), (0.63, 1.075), (0.7, 1.11),
+                 (0.765, 1.085), (0.775, 1.035), (0.7, 1.005), (0.58, 0.995), (0.46, 0.98), (0.37, 0.965),
+                 (0.29, 0.97), (0.25, 1.02)], 6), limbm, y=hy)
+    blob(closed([(0.46, 0.975), (0.56, 0.945), (0.66, 0.905), (0.725, 0.885), (0.7, 0.858), (0.56, 0.875),
+                 (0.42, 0.92)], 5), limbm, y=hy + 0.01)                                   # 아래턱
+    blob([(0.44, 0.985), (0.765, 1.012), (0.73, 0.885), (0.46, 0.952)], mouth, y=hy + 0.03)
+    curl(0.52, 0.94, 0, 0.3, 0.05, tongue, y=hy + 0.02, curl=0.9, bend=0.4, ink=0.008)     # 혀
+    for tri in (((0.7, 1.008), (0.722, 1.01), (0.712, 0.955)), ((0.62, 1.0), (0.638, 1.0), (0.63, 0.965)),
+                ((0.66, 0.9), (0.68, 0.895), (0.674, 0.945)), ((0.58, 0.92), (0.596, 0.915), (0.592, 0.95))):
+        blob(list(tri), tooth, y=hy - 0.03, depth=0.01, ink=0.005)
+    blob(closed([(0.455, 1.07), (0.49, 1.092), (0.53, 1.088), (0.545, 1.068), (0.5, 1.058)], 4), eye, y=hy - 0.03,
+         ink=0.009)                                                                    # 치켜뜬 눈
+    blob(closed([(0.5, 1.088), (0.512, 1.088), (0.514, 1.062), (0.502, 1.062)], 3), sm, y=hy - 0.04, outline=False)
+    curl(0.53, 1.12, 160, 0.2, 0.05, horn, y=hy - 0.02, curl=1.2, bend=0.3, ink=0.008)     # 눈썹 불꽃
+    curl(0.75, 1.1, 150, 0.08, 0.02, sm, y=hy - 0.04, curl=1.5, bend=0.4, outline=False)    # 콧구멍
+    stroke([(0.74, 1.06), (0.86, 1.14), (0.98, 1.18), (1.06, 1.28), (1.02, 1.36)], 0.014, 0.003, sm, y=hy - 0.04)
+    stroke([(0.7, 0.9), (0.8, 0.82), (0.88, 0.72), (0.86, 0.62)], 0.013, 0.003, sm, y=hy - 0.04)   # 수염
+    for x, ang, c in ((0.5, 255, -1.2), (0.58, 262, 1.2), (0.44, 245, 1.1)):
+        curl(x, 0.9, ang, 0.18, 0.06, mane, y=hy + 0.03, curl=c, bend=0.3, ink=0.008)      # 턱수염
+    piv = V((0.3, 0, 1.0))
+    for ob in bpy.context.scene.objects:
+        if ob.type == 'MESH' and ob.name not in before:
+            for v in ob.data.vertices:
+                v.co.x = piv.x + (v.co.x - piv.x) * 1.22
+                v.co.z = piv.z + (v.co.z - piv.z) * 1.22
+    # --- 여의주 + 불꽃
+    px, pz, pr = 0.98, 0.82, 0.08
+    for ang, L, c in ((60, 0.2, 1.2), (100, 0.24, -1.0), (140, 0.18, 1.2), (20, 0.16, -1.2), (180, 0.14, 1.3)):
+        a = math.radians(ang)
+        curl(px + math.cos(a) * pr * 0.6, pz + math.sin(a) * pr * 0.6, ang, L, 0.06, fire, y=-0.28, curl=c,
+             bend=0.3, ink=0.008)
+    disc(px, pz, pr, pearl, y=-0.32, n=32, ink=0.01)
+    # --- 구름 (앞): 몸을 가림
+    kumo([(-0.5, 0.48, 0.1), (-0.36, 0.52, 0.13), (-0.2, 0.5, 0.11), (-0.06, 0.47, 0.09)], cloud, y=-0.45)
+    kumo([(-0.2, -0.3, 0.1), (-0.04, -0.27, 0.14), (0.14, -0.3, 0.12), (0.32, -0.28, 0.13), (0.5, -0.32, 0.1),
+          (0.64, -0.36, 0.07)], cloud2, y=-0.45)
+    kumo([(-0.66, -0.66, 0.08), (-0.5, -0.64, 0.11), (-0.34, -0.68, 0.08)], cloud2, y=-0.45)
+
+
+def kumo(lobes, mat, y, swirl=True, ink=None, flat=0.55):
+    """서운 (판화 구름): 둥근 덩이들의 윗선 + 납작한 아랫선, 덩이마다 먹 소용돌이."""
+    x0 = min(cx - r for cx, cz, r in lobes) + 0.002
+    x1 = max(cx + r for cx, cz, r in lobes) - 0.002
+    top, bot = [], []
+    N = 90
+    for i in range(N + 1):
+        x = x0 + (x1 - x0) * i / N
+        hs = [(cz, math.sqrt(max(0.0, r * r - (x - cx) ** 2))) for cx, cz, r in lobes if abs(x - cx) < r]
+        if not hs:
+            continue
+        top.append((x, max(cz + h for cz, h in hs)))
+        bot.append((x, min(cz - h * flat for cz, h in hs)))
+    poly = top + bot[::-1]
+    blob(poly, mat, y=y, ink=ink)
+    if swirl:
+        for cx, cz, r in lobes:
+            pts = []
+            for k in range(14):
+                a = math.radians(200 - k * 22)
+                rr = r * (0.62 - k * 0.032)
+                pts.append((cx + math.cos(a) * rr, cz + r * 0.12 + math.sin(a) * rr * 0.8))
+            stroke(pts, (ink or INK_W) * 0.7, 0.002, U.sumi(), y=y - 0.03, per=2)
+
+
+# ===================================================================== 해일: 큰 파도 (호쿠사이 결) 가로 판
+def arm_tsunami():
+    global INK_W
+    INK_W = 0.016
+    INK2D[0] = True
+    _cfg(shape='rect', margin=(-0.12, 0.05, -0.12, -0.04), aspect=1.3, seed=53,
+         sky=[('#7c7d80', 0.0, 0.34, 0.75, 0.0)],
+         title={'pos': 'tr', 'text': '連鎖爆發', 'sub': '海嘯', 'col': '#d9c37a', 'subcol': '#c8d3d2',
+                'w': 0.045, 'h': 0.32},
+         sign={'pos': 'tl', 'text': '爆斎画', 'kiwame': False}, line=(1.0, 1.0))
+    rnd = random.Random(13)
+    wave = toon('wave', U.BERO, boka=('z', 0.3, -0.5, U.AI, 0.55))
+    deep = toon('deep', U.AI, boka=('z', 0.5, -0.2, '#22344f', 0.6))
+    foam = toon('foam', '#ece4d0')
+    line_w = toon('wline', '#d9dfdc')
+    sea = toon('sea', U.BERO, boka=('z', -0.3, -0.6, U.AI, 0.7))
+    sm = U.sumi()
+
+    def bands(cen, f0, f1, t0=0.0, t1=1.0):
+        """중심선 cen 의 굵기 안에서 f0..f1 (-0.5 안쪽 .. 0.5 바깥) 사이 띠, 길이 t0..t1."""
+        Lf, Rr = [], []
+        for c, aa, t, wi in cen:
+            if t < t0 or t > t1:
+                continue
+            nx, nz = -math.sin(aa), math.cos(aa)
+            Lf.append((c.x + nx * wi * f1, c.y + nz * wi * f1)); Rr.append((c.x + nx * wi * f0, c.y + nz * wi * f0))
+        return Lf + Rr[::-1], Lf, Rr
+
+    def big_wave(x0, z0, ang, L, w, curl_, y, claws=True, s=1.0, n=70, pw=1.15, bend=0.5):
+        cen = curl_line(x0, z0, ang, L, w, bend=bend, curl=curl_, n=n, pw=pw, w_end=0.0)
+        body, outer, inner = bands(cen, -0.5, 0.5)
+        blob(body, wave, y=y)
+        # 안쪽 (말림 아래) 짙은 띠 보카시
+        d, _, _ = bands(cen, -0.5, -0.18, 0.0, 0.97)
+        blob(d, deep, y=y - 0.01, outline=False)
+        # 등의 흰 줄 (물결 결): 먹선 없이 가는 흰 띠
+        for f, t0, t1 in ((0.36, 0.02, 0.62), (0.24, 0.05, 0.72), (0.12, 0.08, 0.8), (0.0, 0.12, 0.86),
+                          (-0.12, 0.2, 0.8), (0.44, 0.0, 0.45)):
+            pts = [(c.x - math.sin(aa) * wi * f, c.y + math.cos(aa) * wi * f) for c, aa, t, wi in cen if t0 < t < t1]
+            if len(pts) > 2:
+                ws = [0.022 * s * math.sin(math.pi * i / (len(pts) - 1)) + 0.002 for i in range(len(pts))]
+                strip(pts, ws, line_w, y - 0.02)
+        # 마루의 흰 거품 띠 + 손톱 물보라
+        fb, fo, fi = bands(cen, 0.05, 0.5, 0.8, 0.995)
+        blob(fb, foam, y=y - 0.03)
+        if claws:
+            for c, aa, t, wi in cen:
+                if not (0.42 < t < 0.97) or (len(cen) and rnd.random() > 0.38):
+                    continue
+                nx, nz = -math.sin(aa), math.cos(aa)
+                bx, bz = c.x + nx * wi * 0.4, c.y + nz * wi * 0.4
+                fa = math.degrees(aa) + 62 + rnd.uniform(-10, 10)
+                ln = 0.3 * s * rnd.uniform(0.75, 1.15) * (1.2 - t * 0.55)
+                curl(bx, bz, fa, ln, ln * 0.4, foam, y=y - 0.04, curl=-1.4, bend=0.45, n=14, ink=INK_W * 0.55 * (0.5 + 0.5 * s))
+                curl(bx + nx * ln * 0.25, bz + nz * ln * 0.25, fa + 28, ln * 0.55, ln * 0.22, foam, y=y - 0.045,
+                     curl=-1.6, bend=0.4, n=10, ink=INK_W * 0.45 * (0.5 + 0.5 * s))
+        return cen
+
+    # 큰 파도 (왼쪽에서 솟아 오른쪽으로 말려 떨어짐)
+    cen = big_wave(-0.72, -0.78, 72, 2.55, 1.1, -1.12, 0.0)
+    # 떨어지는 물보라 점 (흰 점)
+    tip = cen[-1][0]
+    for _ in range(40):
+        x = rnd.uniform(0.0, 0.9); z = rnd.uniform(0.0, 0.95)
+        disc(x, z, rnd.uniform(0.008, 0.017), foam, y=-0.3, n=8, ink=0.004)
+    # 작은 파도 둘 (뒤 · 앞)
+    big_wave(0.62, -0.6, 80, 0.95, 0.42, -1.1, 0.1, s=0.6)
+    big_wave(0.05, -0.72, 78, 0.64, 0.3, -1.15, 0.05, s=0.45)
+    # 바다 띠 (밑)
+    top = [(-1.6 + 3.2 * i / 60, -0.52 + 0.03 * math.sin(i * 0.9)) for i in range(61)]
+    blob(top + [(1.6, -0.95), (-1.6, -0.95)], sea, y=-0.08, clip=lambda x, z: z > -0.6)
+    for k in range(4):
+        z = -0.6 - k * 0.075
+        pts = [(-1.6 + 3.2 * i / 40, z + 0.012 * math.sin(i * 0.8 + k)) for i in range(41)]
+        strip(pts, [0.007] * 41, line_w, -0.11)
+
+
+from rig import torus  # noqa: E402,F401
 
 WEAPONS = {
-    'arm_pistol': (arm_pistol, (6, 10), NAVY),
-    'arm_su_wolf': (arm_su_wolf, (8, 8), NAVY),
-    'arm_dragon': (arm_dragon, (6, 6), NAVY),
+    'arm_tsunami': (arm_tsunami, (0, 0), NAVY),
+    'arm_dragon': (arm_dragon, (0, 0), NAVY),
+    'arm_su_wolf': (arm_su_wolf, (3, 4), NAVY),
+    'arm_pistol': (arm_pistol, (3, 4), NAVY, 4),
+    'arm_bomb_jp': (arm_bomb_jp, (4, 0), NAVY),
 }

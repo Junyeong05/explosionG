@@ -31,7 +31,16 @@ TRADS = [
     ('glass', 'STAINED GLASS', '중세 스테인드글라스',
      '고딕 성당 창. 보석 색 유리 조각을 납선으로 이어 붙이고, 뒤에서 빛이 비쳐 나와요.',
      '보석 색 유리 조각, 고른 납선, 뒤에서 비치는 빛, 문장(紋章) 짐승 자세'),
+    ('flat', 'CLEAN ICON', '깔끔한 평면 아이콘',
+     '무난하게 쓸 현대 게임 아이콘 결. 또렷한 면 서너 단, 빛 쪽 테 하나, 깊이에 따라 굵기가 바뀌는 가는 선.',
+     '면 서너 단 + 날카로운 경계, 빛 쪽 하이라이트 테, 색 적게, 현대 · SF 기계에 강함'),
+    ('pixel', '3D → PIXEL', '3D → 픽셀',
+     '3D 를 작게 렌더해 픽셀로 (Dead Cells 방식). 작은 떼 · 레트로 무기에 무난하게.',
+     '또렷한 픽셀 덩어리, 색상 옮겨 가는 명암, 1px 어두운 테'),
 ]
+DEMO = [('arm_dragon', 'sumi'), ('arm_dragonling', 'pen'), ('arm_cows', 'dancheong'), ('arm_knight', 'oil'),
+        ('arm_c_horses', 'greek'), ('arm_tsunami', 'ukiyo'), ('arm_su_unicorn', 'glass'), ('arm_c_bus', 'flat')]
+ALIAS = {('pen', 'arm_dragonling'): 'arm_dragon'}   # 펜 비룡을 와이번으로
 
 
 def pack(path):
@@ -44,15 +53,24 @@ def pack(path):
     return 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode()
 
 
+import glob
+MAP = json.load(open(os.path.join(HERE, 'style-map.json'), encoding='utf-8'))
+names = {m['id']: m['name'] for m in MAP}
+names.update({'arm_su_wolf': '늑대', 'arm_dragon': '드래곤', 'arm_pistol': '권총', 'arm_bomb_jp': '호로쿠 화약 폭탄',
+              'arm_bull_kr': '황소', 'arm_satellite_laser': '위성 레이저'})
 trads = []
 for key, tag, name, desc, cues in TRADS:
-    icons = []
-    for i in IDS:
-        p = os.path.join(ART, 'c11', key, i + '.png')
-        if os.path.exists(p):
-            icons.append({'id': i, 'src': pack(p)})
+    fs = sorted(glob.glob(os.path.join(ART, 'c11', key, 'arm_*.png')))
+    fs.sort(key=lambda f: (IDS.index(os.path.basename(f)[:-4]) if os.path.basename(f)[:-4] in IDS else 9, f))
+    icons = [{'id': os.path.basename(f)[:-4], 'src': pack(f)} for f in fs]
+    v1 = [{'id': os.path.basename(f)[:-4], 'src': pack(f)} for f in sorted(glob.glob(os.path.join(ART, 'c11', key + '_v1', 'arm_*.png')))]
     if icons:
-        trads.append({'key': key, 'tag': tag, 'name': name, 'desc': desc, 'cues': cues, 'icons': icons})
+        trads.append({'key': key, 'tag': tag, 'name': name, 'desc': desc, 'cues': cues, 'icons': icons, 'v1': v1})
+demo = []
+for i, st in DEMO:
+    p = os.path.join(ART, 'c11', st, ALIAS.get((st, i), i) + '.png')
+    if os.path.exists(p):
+        demo.append({'id': i, 'style': st, 'name': names.get(i, i), 'src': pack(p)})
 before = []
 for i, st in (('arm_pistol', 'ink'), ('arm_su_wolf', 'gothic')):
     p = os.path.join(ART, 'c10', st, i + '.png')
@@ -60,8 +78,8 @@ for i, st in (('arm_pistol', 'ink'), ('arm_su_wolf', 'gothic')):
         before.append({'id': i, 'style': {'ink': '코믹 잉크', 'gothic': '다크 고딕'}[st], 'src': pack(p)})
 
 tpl = open(os.path.join(HERE, 'tpl.html'), encoding='utf-8').read()
-data = json.dumps({'trads': trads, 'before': before}, ensure_ascii=False).replace('<', '\\u003c')
+data = json.dumps({'trads': trads, 'before': before, 'demo': demo, 'names': names, 'map': MAP, 'styleOrder': [t[0] for t in TRADS]}, ensure_ascii=False).replace('<', '\\u003c')
 html = tpl.replace('/*DATA*/null', data)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 open(OUT, 'w', encoding='utf-8', newline='\n').write(html)
-print('trads', [t['key'] + ':' + str(len(t['icons'])) for t in trads], 'before', len(before), os.path.getsize(OUT), 'bytes')
+print('trads', [t['key'] + ':' + str(len(t['icons'])) + '/' + str(len(t['v1'])) for t in trads], 'demo', len(demo), os.path.getsize(OUT), 'bytes')

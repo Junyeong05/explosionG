@@ -55,6 +55,26 @@ p { margin: 0 }
 .pd.m { width: 64px; height: 64px } .pd.m img { width: 48px; height: 48px }
 @media (max-width: 520px) { .pd.m { display: none } .boardsz .grid { grid-template-columns: 66px repeat(3, minmax(0, 1fr)) } }
 
+/* 섞기 · 표 */
+.demo, .map { display: grid; gap: 10px; margin-bottom: 34px }
+.demo .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
+@media (max-width: 560px) { .demo .row { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.dped { display: flex; flex-wrap: wrap; gap: 10px; background: var(--board); border: 1px solid var(--line); border-radius: 10px; padding: 12px; justify-content: center }
+.mtx { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px }
+table { border-collapse: collapse; font-size: 13px; width: 100% }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
+th { color: var(--mute); font-weight: 500; white-space: nowrap }
+td.n { text-align: right; font-variant-numeric: tabular-nums; color: var(--fg) }
+td.z { color: #4a4e58 }
+details { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-top: 8px }
+summary { cursor: pointer; padding: 10px 12px; font-weight: 500 }
+details .tw { overflow-x: auto }
+.sty { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap }
+td.why { color: var(--mute); min-width: 220px }
+.v1 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.v1 img { width: 64px; height: 64px; object-fit: contain; background: var(--board); border-radius: 8px; border: 1px dashed var(--line) }
+.bigs { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important }
+
 /* 문화권마다 */
 .trad { border-top: 1px solid var(--line); padding-block: 24px 8px; display: grid; gap: 14px; scroll-margin-top: 12px }
 .thead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 20px; align-items: start }
@@ -102,7 +122,7 @@ dialog .cap { margin-top: 6px; text-align: center; color: #d7d2c6 }
     <span class="tag">c11 · 그림체 방향 2</span>
     <h1>문화권마다 다른 그림체</h1>
     <p class="lead">지난번 아홉 가지는 <b>같은 3D 모델에 필터만 바꾼</b> 결이라 서로 비슷했고, 둘레에 두꺼운 스티커 테두리를 공통으로 둘러서 촌스러웠어요. 이번에는 보내 주신 그림처럼 <b>모양부터 그 문화권 식으로</b> 다시 만들었어요. 같은 드래곤이라도 동양은 날개 없는 긴 뱀 몸, 서양은 날개 달린 네 발 짐승이에요. 공통 테두리는 뺐고, 어두운 판에서 떠 보이게 하는 방법도 문화권마다 달라요 (종이 조각, 도자기 조각, 흰 선, 역광 등).</p>
-    <p class="lead">같은 무기 셋(드래곤 · 늑대 · 권총)을 일곱 문화권으로 그렸어요. 문화권마다 <b>좋음 · 애매 · 아님</b> 을 누르고 메모를 남겨 주세요. 누른 건 바로 저장돼서 제가 읽어요.</p>
+    <p class="lead">같은 무기 셋(드래곤 · 늑대 · 권총)을 그림체마다 그렸어요. 1차에서 애매했던 우키요에 · 단청 · 유화는 다시 만들었고, 무난하게 쓸 평면 아이콘 · 픽셀을 더했어요. 문화권마다 <b>좋음 · 애매 · 아님</b> 을 누르고 메모를 남겨 주세요. 누른 건 바로 저장돼서 제가 읽어요.</p>
     <p class="status" id="status">저장 연결 중…</p>
   </header>
 
@@ -112,6 +132,22 @@ dialog .cap { margin-top: 6px; text-align: center; color: #d7d2c6 }
     <h3>판 위 크기 (받침 28px · 크게 48px)</h3>
     <p class="cap">게임에서는 이 크기로 보여요. 작아져도 문화권이 구분되는지 보는 줄이에요.</p>
     <div class="grid" id="sizes"></div>
+  </section>
+
+  <section class="demo" aria-label="한 갈래 섞어 보기">
+    <span class="tag">무기마다 고르기</span>
+    <h2>한 갈래 안에서 섞기: 돌격 여덟</h2>
+    <p class="lead">갈래 하나를 그림체 하나에 맡기지 않고, 무기마다 그 대상이 가장 멋있게 그려지는 그림체를 골랐어요. 돌격 갈래에서 여덟을 골라 실제로 구웠어요.</p>
+    <div class="row" id="demo"></div>
+    <div class="dped" id="demoped"></div>
+  </section>
+
+  <section class="map" aria-label="무기별 그림체 표">
+    <span class="tag">배정표 · 무기 307</span>
+    <h2>무기마다 고른 그림체</h2>
+    <p class="lead">손 공격 · 강화는 받침 그림이 없어서 빼고, 합성은 메인 무기 그림체를 따라요. ⚑ 는 이모지와 이름이 따로 놀아서 그릴 대상을 해석으로 정한 무기예요.</p>
+    <div class="mtx" id="mtx"></div>
+    <div id="cats"></div>
   </section>
 
   <main id="trads"></main>
@@ -135,16 +171,16 @@ const V = { good: '좋음', meh: '애매', no: '아님' };
 const SUBJ = [['arm_dragon', '드래곤'], ['arm_su_wolf', '늑대'], ['arm_pistol', '권총']];
 const state = {};
 for (const t of DATA.trads) state[t.key] = { v: '', memo: '' };
-try { const s = JSON.parse(localStorage.getItem('c11pick.v1') || 'null'); if (s) for (const k in s) if (state[k]) Object.assign(state[k], s[k]); } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem('c11pick.v2') || 'null'); if (s) for (const k in s) if (state[k]) Object.assign(state[k], s[k]); } catch (e) {}
 let db = null;
 const timers = {};
 function setStatus(t, ok) { const s = $('#status'); s.textContent = t; s.classList.toggle('ok', !!ok); }
 function save(key) {
-  try { localStorage.setItem('c11pick.v1', JSON.stringify(state)); } catch (e) {}
+  try { localStorage.setItem('c11pick.v2', JSON.stringify(state)); } catch (e) {}
   if (!db) return;
   clearTimeout(timers[key]);
   timers[key] = setTimeout(() => {
-    db.doc('picks/' + key).set({ ...state[key], at: new Date().toISOString() })
+    db.doc('picks2/' + key).set({ ...state[key], at: new Date().toISOString() })
       .then(() => setStatus('저장됨 · Claude 가 읽을 수 있어요', true))
       .catch((e) => setStatus('저장 안 됨 (' + (e && e.code || '오류') + '). 아래 "고른 것 복사" 로 보내 주세요', false));
   }, 500);
@@ -180,6 +216,42 @@ for (const [id, nm] of SUBJ) {
     }
   }
 }
+// 섞어 보기
+const SN = Object.fromEntries(DATA.trads.map((t) => [t.key, t.name]));
+for (const d of DATA.demo) {
+  $('#demo').append(tile(d.src, d.name + ' · ' + (SN[d.style] || d.style), false));
+  const pd = el('div', 'pd'); const im = el('img'); im.src = d.src; im.alt = d.name; pd.append(im); $('#demoped').append(pd);
+}
+// 표
+{
+  const cats = [...new Set(DATA.map.map((m) => m.catLabel))];
+  const keys = DATA.styleOrder;
+  const tb = el('table'); const hr = el('tr'); hr.append(el('th', null, '갈래'));
+  for (const k of keys) hr.append(el('th', null, SN[k] || k)); hr.append(el('th', null, '합')); tb.append(hr);
+  for (const c of cats) {
+    const tr = el('tr'); tr.append(el('th', null, c)); const rows = DATA.map.filter((m) => m.catLabel === c);
+    for (const k of keys) { const n = rows.filter((m) => m.style === k).length; tr.append(el('td', 'n' + (n ? '' : ' z'), n ? String(n) : '·')); }
+    tr.append(el('td', 'n', String(rows.length))); tb.append(tr);
+  }
+  const tot = el('tr'); tot.append(el('th', null, '합'));
+  for (const k of keys) tot.append(el('td', 'n', String(DATA.map.filter((m) => m.style === k).length)));
+  tot.append(el('td', 'n', String(DATA.map.length))); tb.append(tot);
+  $('#mtx').append(tb);
+  for (const c of cats) {
+    const rows = DATA.map.filter((m) => m.catLabel === c);
+    const d = el('details'); d.append(el('summary', null, c + ' (' + rows.length + ')'));
+    const w = el('div', 'tw'); const t = el('table');
+    const h = el('tr'); for (const x of ['무기', '그림체', '이유', '2순위']) h.append(el('th', null, x)); t.append(h);
+    for (const m of rows) {
+      const tr = el('tr');
+      tr.append(el('td', null, m.emoji + ' ' + m.name));
+      const sc = el('td'); sc.append(el('span', 'sty', SN[m.style] || m.style)); tr.append(sc);
+      tr.append(el('td', 'why', m.why)); tr.append(el('td', null, SN[m.alt] || m.alt || ''));
+      t.append(tr);
+    }
+    w.append(t); d.append(w); $('#cats').append(d);
+  }
+}
 function render() {
   const main = $('#trads'); main.textContent = '';
   for (const t of DATA.trads) {
@@ -202,14 +274,20 @@ function render() {
     vote.append(btns, memo);
     head.append(txt, vote); sec.append(head);
     const bigs = el('div', 'bigs');
-    for (const [id, nm] of SUBJ) {
-      const p = pic(t, id); if (!p) continue;
+    for (const p of t.icons) {
+      const nm = DATA.names[p.id] || p.id;
       const b = el('button', 'big'); b.type = 'button';
       const im = el('img'); im.src = p.src; im.alt = t.name + ' ' + nm; im.loading = 'lazy';
       b.append(im, el('span', null, nm)); b.onclick = () => openLb(p.src, t.name + ' · ' + nm);
       bigs.append(b);
     }
-    sec.append(bigs); main.append(sec);
+    sec.append(bigs);
+    if (t.v1 && t.v1.length) {
+      const v = el('div', 'v1'); v.append(el('span', 'cap', '고치기 전 (1차):'));
+      for (const p of t.v1) { const im = el('img'); im.src = p.src; im.alt = t.name + ' 1차'; im.loading = 'lazy'; v.append(im); }
+      sec.append(v);
+    }
+    main.append(sec);
   }
   sum();
 }
@@ -236,7 +314,7 @@ render();
   try { db = await (window.claude && window.claude.use ? window.claude.use('db') : null); } catch (e) { db = null; }
   if (!db) { clearTimeout(to); setStatus('이 화면에서는 저장이 안 돼요. 고른 뒤 아래 "고른 것 복사" 로 보내 주세요', false); return; }
   try {
-    const snap = await db.collection('picks').get();
+    const snap = await db.collection('picks2').get();
     clearTimeout(to);
     for (const doc of snap.docs) {
       const v = doc.data(); if (!v || !state[doc.id]) continue;
