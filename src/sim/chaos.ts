@@ -1,3 +1,4 @@
+import { ART_PACE } from '../data/fx-artpace';
 import { BALANCE } from '../data/balance';
 import { AUGMENTS, FALLBACK_AUGMENTS } from '../data/augments';
 import {
@@ -2529,7 +2530,7 @@ export class Chaos {
     a.target = null;
     a.vx *= MISSILE.start;
     a.vy *= MISSILE.start;
-    const speed = shotSpeed(a.p ?? {}, !!this.w.config.shotOld) * (1 + 0.15 * this.lv('arm_velocity'));
+    const speed = shotSpeed(a.p ?? {}, !!this.w.config.shotOld, !this.w.isOld('artpace')) * (1 + 0.15 * this.lv('arm_velocity'));
     a.ttl = Math.min(6, (range / speed) * MISSILE.ttlMul + a.boost + 0.4);
   }
 
@@ -2537,8 +2538,9 @@ export class Chaos {
   bullet(src: string, x: number, y: number, ang: number, p: WeaponParams, dmg: number, range: number, delay: number): Actor | null {
     // 총알 빠르기 (data/fx-shots.ts): 나는 빠르기만 줄인다 (수명은 사거리 / 빠르기라 같은 데까지 간다)
     const old = !!this.w.config.shotOld;
-    const speed = shotSpeed(p, old) * (1 + 0.15 * this.lv('arm_velocity'));
+    const speed = shotSpeed(p, old, !this.w.isOld('artpace')) * (1 + 0.15 * this.lv('arm_velocity'));
     if (!old && SHOTS.dmg[src]) dmg *= SHOTS.dmg[src];
+    if (!old && ART_PACE.dmg[src] && !this.w.isOld('artpace')) dmg *= ART_PACE.dmg[src];
     const a = this.add('bullet', x, y, {
       vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, ttl: p.pullOrb ? range / speed : Math.min(4, range / speed + 0.05),
       p, dmg, hits: true, left: (p.pierce ?? 0) + this.lv('arm_pierce') + (p.bounce ? 0 : 0),
@@ -2974,7 +2976,7 @@ export class Chaos {
         const dx = d.x - a.x;
         const dy = d.y - a.y;
         const dist = Math.hypot(dx, dy) || 1;
-        const sp = 140 + 560 * Math.min(1, a.t / 0.7);
+        const sp = (140 + 560 * Math.min(1, a.t / 0.7)) * (this.w.isOld('artpace') ? 1 : ART_PACE.soul);
         if (dist <= sp * dt + 6) {
           d.left++;
           // 나르는 정령: 혼 둘마다, 그 혼이 빠져나온 (적이 죽은) 자리에서
@@ -3424,7 +3426,7 @@ export class Chaos {
     const W = w.field.width;
     // 미사일: 뻗어 나가며 가속 → boost 뒤 가장 가까운 적을 잡아 점점 세게 꺾는다 (잡은 적이 죽으면 다시 찾는다)
     if (p.homing && a.boost) {
-      const full = shotSpeed(p, !!w.config.shotOld) * (1 + 0.15 * this.lv('arm_velocity'));
+      const full = shotSpeed(p, !!w.config.shotOld, !w.isOld('artpace')) * (1 + 0.15 * this.lv('arm_velocity'));
       const sp0 = Math.hypot(a.vx, a.vy) || 1;
       const want = full * clamp(MISSILE.start + a.t / (a.boost + 0.35), MISSILE.start, MISSILE.top);
       a.vx *= want / sp0;

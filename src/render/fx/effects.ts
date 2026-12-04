@@ -1,3 +1,4 @@
+import { ART } from './artSkin';
 import { CappedList } from '../../core/pool';
 import { TAU, easeOutCubic } from '../../core/math';
 import { LOOK, rgba, shade, toonColor } from '../palette';
@@ -96,7 +97,9 @@ export class Rings {
       if (LOOK.toon) {
         // 셀: 굵은 평평한 띠 + 남색 테, 알파는 계단으로 (번지는 빛 · 옅은 칠 없이)
         const w = Math.max(2, r.width * 1.5) * (1 - 0.55 * p);
+        ART.skin = ART.byColor.get(r.color) ?? null;
         band(ctx, r.x, r.y, rr, w, r.color, stepA(1 - p));
+        ART.skin = null;
         continue;
       }
       if (LOOK.flat) {
@@ -251,6 +254,7 @@ export class Particles {
     ctx.lineJoin = 'miter';
     for (const color of this.colors) {
       const t = tones(color[0] === '#' ? color : '#ffffff');
+      ART.skin = ART.byColor.get(color) ?? null;
       for (let band = 0; band < 3; band++) {
         let any = false;
         ctx.beginPath();
@@ -279,6 +283,7 @@ export class Particles {
         ctx.fill();
       }
     }
+    ART.skin = null;
     ctx.globalAlpha = 1;
     ctx.lineJoin = 'round';
     if (this.colors.size > 48) this.colors.clear();
@@ -628,6 +633,7 @@ export class Bolts {
       for (const b of this.list.items) {
         if (!b.alive) continue;
         ctx.globalAlpha = stepA(1 - b.t / b.life);
+        ART.skin = ART.byColor.get(b.color) ?? null;
         ctx.beginPath();
         ctx.moveTo(b.pts[0], b.pts[1]);
         for (let i = 1; i < BOLT_POINTS; i++) ctx.lineTo(b.pts[i * 2], b.pts[i * 2 + 1]);
@@ -636,6 +642,7 @@ export class Bolts {
           ctx.lineWidth = w;
           ctx.stroke();
         }
+        ART.skin = null;
       }
       ctx.globalAlpha = 1;
       ctx.lineJoin = 'round';

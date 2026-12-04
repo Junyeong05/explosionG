@@ -14,10 +14,12 @@ const SEC = 18;
 const nSeeds = Number(process.argv[2] ?? 6);
 const only = process.argv[3]?.split(',');
 // SHOTS.dmg 를 빼고 잰다 (NODMG=1): 되돌릴 몫을 정할 때
+// ART=1: 12-05 나는 것 빠르기 한 번 더 (fx-artpace.ts) 전(olds artpace) / 지금을 견준다
+const ART = !!process.env.ART;
 if (process.env.NODMG) for (const k of Object.keys(SHOTS.dmg)) delete SHOTS.dmg[k];
 
 function sim(id: string, seed: number, shotOld: boolean): { dmg: number; kills: number; leaks: number } {
-  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, shotOld });
+  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, shotOld: ART ? false : shotOld, olds: ART && shotOld ? ['artpace'] : [] });
   const skip = () => {
     const a = w as unknown as { offerQueue: unknown[]; offer: unknown; phase: string };
     a.offerQueue.length = 0;

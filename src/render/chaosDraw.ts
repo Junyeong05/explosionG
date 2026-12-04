@@ -15,6 +15,7 @@ import { INK, celDisc, chevron, decal, flashStar, plain, stepA, tones } from './
 import { COLORS, LOOK, rgba, shade, toonColor } from './palette';
 import { WeaponColors } from './weaponColors';
 import { drawThemeSprite, type ThemeSet, type ThemeSprite } from './themeSprites';
+import { ART, skinOf, type ArtSkin } from './fx/artSkin';
 import { drawSkinnedUnit, drawUnitShape, type UnitLook } from './unitLook';
 import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
 import { SKY, type SkyFall } from '../sim/sky';
@@ -111,6 +112,8 @@ function mixHex(a: string, b: string, t: number): string {
   return v;
 }
 /** 합친 몸이 낸 것 중 안에 든 무기를 태워 보일 것 (움직이는 탄 · 소환수 · 낙하물) */
+/** 박힌 낙하물 (theme.art.stick): 남는 초 · 가라앉는 초 · 닿을 때 눌림 초 · 묻히는 깊이 (그림 크기 몫) */
+const STICK = { hold: 1.6, sink: 0.45, squash: 0.16, bury: 0.24 };
 const RIDE_KINDS: ReadonlySet<string> = new Set(['bullet', 'thrown', 'tossed', 'walker', 'stamp', 'saw', 'drone', 'faller', 'swarm', 'soul', 'shell', 'banana', 'fireball', 'rocket', 'arrow', 'ball', 'sweep', 'cow', 'dino', 'sheep', 'soldier', 'plane', 'bomb']);
 /** 미사일 연기 한 줌이 사라지는 시간 (초) */
 const PUFF_LIFE = 0.5;
@@ -340,6 +343,23 @@ export class ChaosDraw {
   theme: ThemeSet | null = null;
   /** 걷고 달리는 유닛을 도형 + 쥔 무기로 · 안 튀게 (12-01 다듬기 미리보기, unitLook.ts). null 이면 지금 그대로 */
   units: UnitLook | null = null;
+  /** 걷는 것 다듬기: units.smooth (12-01) 또는 그림체 판 다듬기 (theme.art.smooth, 12-05) */
+  private get smoothOn(): boolean {
+    return !!(this.units?.smooth || this.theme?.art?.smooth);
+  }
+  /** 옆모습 그림의 좌우 (-1 … 1, 돌아볼 때 납작해졌다 펴짐) · 마지막으로 본 쪽 (art.smooth) */
+  private faces = new Map<number, { s: number; turn: boolean; t: number }>();
+  /** sprite() 가 지금 그리는 유닛 (좌우 여유용, 0 = 없음) */
+  private faceId = 0;
+  /** 이 무기 연출의 그림체 결 (theme.art.styles). 고유 색도 그 결로 적어 둔다 (불똥 · 고리가 색으로 찾는다) */
+  private artOf(id: string | null | undefined): ArtSkin | null {
+    const sk = skinOf(this.theme?.art?.styles, id);
+    if (sk && this.srcColors) {
+      const c = this.colors.of(id);
+      if (c && ART.byColor.get(c) !== sk) ART.byColor.set(c, sk);
+    }
+    return sk;
+  }
 
   /**
    * 다듬기 (units.smooth): 그림이 시뮬 위치를 부드럽게 따라간다. 빠르기를 16/s 로 따라가며 그만큼 가고, 남은 차이는 10/s 로 좁힌다.
@@ -456,7 +476,8 @@ export class ChaosDraw {
       const L = w.augments.stacks(id);
       const glowCol = this.srcCol(root, spec.fusion ? '#ff3cc8' : CATEGORY_COLOR[spec.cat]);
       // 셀: 받침은 어두운 원판 위에 (빛나는 고리 대신 칠한 고리가 그 위에, lvRing)
-      if (LOOK.toon && !w.config.fxOld && root === id) {
+      if (this.theme?.art?.plinth && !w.config.fxOld && root === id) this.plinthBase(m.x, m.y);
+      else if (LOOK.toon && !w.config.fxOld && root === id) {
         const R = FEEL_V.ring;
         plain(() => {
           ctx.beginPath();
@@ -465,7 +486,9 @@ export class ChaosDraw {
           ctx.fill();
         });
       }
+      ART.skin = this.artOf(root);
       const ik = this.identMount(w, root, id, m, glowCol);
+      ART.skin = null;
       // 고유 색: 자리 밑에 그 무기 색 받침 고리 (이 색 = 이 무기, 판 위에 같은 색이 보이면 이 무기가 낸 것)
       if (this.srcColors && root === id && w.config.fxOld) {
         ctx.beginPath();
@@ -587,9 +610,13 @@ export class ChaosDraw {
     }
     // 다듬은 범위 공격: 끌려가는 적 꼬리 · 땅 갈라짐 (적 아래)
     if (!w.config.fxOld) this.areaUnder(w);
+    ART.skin = null;
     // 무기 다듬기 2차 (sky): 떨어질 자리 그림자 예고 (적 아래)
     if (!w.config.fxOld) this.skyUnder(w);
+    ART.skin = null;
+    if (this.stuck.length) this.drawStuck();
     this.identDrawLinks();
+    ART.skin = null;
     this.ident2Mounts(w);
   }
 
@@ -1089,9 +1116,11 @@ export class ChaosDraw {
     this.tint = LOOK.flat && this.srcColors ? this.colors.of(a.src) : null;
     this.lvK = this.lvScale(a);
     this.curSrc = a.src ?? null;
+    ART.skin = this.artOf(a.src);
     if (!this.identBody(a, ctx)) this.actorBody(a, ctx);
     this.curSrc = null;
     this.ident2Ring(a, ctx);
+    ART.skin = null;
     this.lvK = 1;
     this.tint = null;
   }
@@ -1998,14 +2027,16 @@ export class ChaosDraw {
       const col = this.srcCol(id, CATEGORY_COLOR[info.cat]);
       if (LOOK.toon) {
         // 셀 무기 칩: 어두운 원판 · 남색 테 · 셀 색 쿨다운 띠 (빛 없이, 무기 색은 그대로 갈린다)
-        const tc = toonColor(col);
+        // 그림체 판 다듬기 (plinth): 받침처럼 무기 색 없이 (돌빛 테 · 뼈빛 쿨다운 띠), 칩 그림도 무기 그림
+        const neutral = !!this.theme?.art?.plinth;
+        const tc = neutral ? '#d9ceb4' : toonColor(col);
         ctx.beginPath();
         ctx.arc(ix, iy, 9.5, 0, TAU);
         ctx.fillStyle = rgba(INK, 0.85);
         ctx.fill();
         ctx.beginPath();
         ctx.arc(ix, iy, 8, 0, TAU);
-        ctx.strokeStyle = rgba(shade(tc, 0.45), 0.9);
+        ctx.strokeStyle = neutral ? '#4a443d' : rgba(shade(tc, 0.45), 0.9);
         ctx.lineWidth = 2;
         ctx.stroke();
         ctx.beginPath();
@@ -2026,7 +2057,13 @@ export class ChaosDraw {
       ctx.lineWidth = 1.5;
       ctx.stroke();
       }
-      this.icon(info.emoji, ix, iy, 12);
+      if (this.theme?.art?.plinth) {
+        this.curSrc = id;
+        this.themeMount = true;
+        this.icon(info.emoji, ix, iy, 15 / this.theme.mount);
+        this.themeMount = false;
+        this.curSrc = null;
+      } else this.icon(info.emoji, ix, iy, 12);
       ctx.font = `900 7px ${FONT}`;
       ctx.textAlign = 'center';
       ctx.fillStyle = COLORS.text;
@@ -2841,6 +2878,7 @@ export class ChaosDraw {
     const ctx = this.ctx;
     const pm = BALANCE.chaos.pullMul;
     for (const a of c.actors) {
+      ART.skin = this.artOf(a.src);
       if (a.t < 0) continue;
       if (a.kind === 'vortex') {
         const col = this.armCol(a.src);
@@ -2976,6 +3014,8 @@ export class ChaosDraw {
   private skyWorld: World | null = null;
   private readonly skySeen = new Map<number, SkySeen>();
   private skyFx: SkyFx[] = [];
+  /** 박힌 낙하물 (theme.art.stick): 착지 뒤 STICK.hold 초 남았다가 STICK.sink 초에 가라앉는다 */
+  private stuck: { x: number; y: number; emoji: string; src: string | null; size: number; r: number; t0: number; crater: boolean; tilt: number; cracks: { a: number; l: number }[] }[] = [];
 
   /** 떨어질 자리 그림자 예고 (적 아래): 가까워질수록 커지고 짙어지며 터질 고리가 조여 든다 */
   private skyUnder(w: World): void {
@@ -2983,6 +3023,7 @@ export class ChaosDraw {
     const ctx = this.ctx;
     const area = c.areaMul;
     for (const a of c.actors) {
+      ART.skin = this.artOf(a.src);
       if (a.t < 0) continue;
       if (a.kind === 'thrown' && a.p?.fromBottom) {
         // 바닥에서 솟는 비 (화산): 떨어질 자리가 달아오른다
@@ -3088,6 +3129,79 @@ export class ChaosDraw {
     this.icon(emoji, x, y, size, false, rot);
   }
 
+  /**
+   * 박힌 낙하물 (12-05 유저: "망치 · 닻 같은 게 떨어지면 떨어져서 박혀 있는 게 살짝 있어야 뭐가 떨어졌구나 느껴진다").
+   * 땅 갈라짐 + 아래가 묻힌 그림 (닿는 순간 눌렸다 펴짐) + 앞쪽 흙 턱. STICK.hold 초 남았다가 STICK.sink 초에 가라앉으며 옅어진다.
+   * 운석은 그림 없이 그을린 구덩이 + 식어 가는 불씨 테
+   */
+  private drawStuck(): void {
+    const ctx = this.ctx;
+    const { hold, sink } = STICK;
+    for (const s of this.stuck) {
+      const age = this.time - s.t0;
+      const k = age < hold ? 0 : clamp((age - hold) / sink, 0, 1);
+      const a = 1 - k;
+      const sz = s.size * this.lvK * (this.theme?.unit ?? 1);
+      plain(() => {
+        // 갈라짐: 가운데서 바깥으로 꺾인 금 (위에서 본 바닥이라 세로는 납작하게)
+        ctx.strokeStyle = rgba('#080706', 0.6 * a);
+        ctx.lineWidth = 1.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        const R = Math.max(sz * 0.7, s.r * 0.45);
+        for (const c of s.cracks) {
+          const L = R * c.l;
+          const ca = Math.cos(c.a);
+          const sa = Math.sin(c.a);
+          ctx.moveTo(s.x + ca * sz * 0.2, s.y + sa * sz * 0.08);
+          ctx.lineTo(s.x + Math.cos(c.a + 0.25) * L * 0.55, s.y + Math.sin(c.a + 0.25) * L * 0.55 * 0.45);
+          ctx.lineTo(s.x + ca * L, s.y + sa * L * 0.45);
+        }
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(s.x, s.y + 1, sz * (s.crater ? 0.7 : 0.42), sz * (s.crater ? 0.28 : 0.15), 0, 0, TAU);
+        ctx.fillStyle = rgba('#0d0b09', 0.62 * a);
+        ctx.fill();
+        if (s.crater) {
+          const hot = clamp(1 - age / hold, 0, 1);
+          ctx.beginPath();
+          ctx.ellipse(s.x, s.y + 1, sz * 0.7, sz * 0.28, 0, 0, TAU);
+          ctx.strokeStyle = rgba('#ff8a3c', 0.65 * hot * a);
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      });
+      if (s.crater) continue;
+      // 닿는 순간: 옆으로 눌렸다가 펴진다
+      const q = clamp(age / STICK.squash, 0, 1);
+      const sq = 1 - (1 - q) * (1 - q);
+      const bury = sz * STICK.bury + k * sz * 0.65;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(s.x - sz * 1.5, s.y - sz * 2, sz * 3, sz * 2 + 1.5);
+      ctx.clip();
+      ctx.globalAlpha = a;
+      ctx.translate(s.x, s.y + bury);
+      ctx.scale(1.3 - 0.3 * sq, 0.62 + 0.38 * sq);
+      ctx.translate(0, -sz * 0.5);
+      ctx.rotate(s.tilt);
+      this.curSrc = s.src;
+      const th = this.themed(s.emoji);
+      this.curSrc = null;
+      if (th) drawThemeSprite(ctx, th, sz);
+      else ctx.drawImage(this.emoji.get(s.emoji), -sz / 2, -sz / 2, sz, sz);
+      ctx.restore();
+      // 앞쪽 흙 턱 (묻힌 자리 앞가장자리)
+      plain(() => {
+        ctx.beginPath();
+        ctx.ellipse(s.x, s.y + 1, sz * 0.34, sz * 0.1, 0, 0, Math.PI);
+        ctx.fillStyle = rgba('#2e2822', 0.95 * a);
+        ctx.fill();
+      });
+    }
+    this.stuck = this.stuck.filter((s) => this.time - s.t0 < hold + sink);
+  }
+
   /** 사라진 다듬은 낙하물 · 벼락 자리에 섬광 · 먼지 (낙하 무기는 납작, 급강하는 박고 날아오른다) */
   private skyAfter(w: World): void {
     const c = w.chaos!;
@@ -3096,6 +3210,7 @@ export class ChaosDraw {
       this.skyWorld = w;
       this.skySeen.clear();
       this.skyFx = [];
+      this.stuck = [];
     }
     const area = c.areaMul;
     const live = new Set<number>();
@@ -3107,6 +3222,7 @@ export class ChaosDraw {
         this.skySeen.set(a.id, {
           x: a.tx, y: a.ty, r: (a.kind === 'meteor' ? 48 : a.r || a.p?.radius || 30) * area, look: s.look,
           emoji: a.emoji ?? '☄️', size: a.p?.size ?? 26, col: this.tone(a.src, s.look === SKY_LOOK.meteor ? '#ff8a3c' : '#fff1cf'), eta: s.eta, vx: a.vx,
+          src: a.src,
         });
       } else if (a.kind === 'storm' && a.n === 1) {
         live.add(a.id);
@@ -3119,8 +3235,13 @@ export class ChaosDraw {
       if (v.eta > 0.25 || this.skyFx.length > 90) continue;
       const nd = v.look === SKY_LOOK.drizzle ? 3 : v.look === 0 ? 5 : 7;
       this.skyFx.push({ ...v, t0: this.time, dust: Array.from({ length: nd }, (_, i) => ({ a: (i / nd) * TAU + Math.random() * 0.9, s: 0.6 + Math.random() * 0.8 })) });
+      // 그림체 판 다듬기: 낙하 무기의 무거운 것 (망치 · 닻 · 고래 …) 은 땅에 박혀 잠깐 남는다, 운석은 그을린 구덩이.
+      // 비 (낙하산 · 빗발 · 낙석) 는 많고 터지는 것이라 그대로 (박혀 서 있으면 판에 사람이 서 있는 것처럼 보인다)
+      if (this.theme?.art?.stick && this.stuck.length < 24 && (v.look === SKY_LOOK.slam || v.look === SKY_LOOK.meteor))
+        this.stuck.push({ x: v.x, y: v.y, emoji: v.emoji, src: v.src ?? null, size: v.size, r: v.r, t0: this.time, crater: v.look === SKY_LOOK.meteor, tilt: (Math.random() - 0.5) * 0.5, cracks: Array.from({ length: 5 }, () => ({ a: Math.random() * TAU, l: 0.5 + Math.random() * 0.6 })) });
     }
     for (const f of this.skyFx) {
+      ART.skin = this.artOf(f.src);
       const age = this.time - f.t0;
       if (f.look === 0) {
         // 벼락이 떨어진 자리: 번쩍 + 짧은 불꽃 가지
@@ -3169,14 +3290,18 @@ export class ChaosDraw {
         }
         ctx.globalAlpha = 1;
       }
-      if (f.look === SKY_LOOK.slam && age < 0.28) {
+      if (f.look === SKY_LOOK.slam && age < 0.28 && !this.theme?.art?.stick) {
         // 착지에 납작: 옆으로 퍼졌다가 돌아오며 사라진다
         const k = age / 0.28;
         ctx.save();
         ctx.translate(f.x, f.y + f.size * 0.18);
         ctx.scale(1.4 - 0.3 * k, 0.45 + 0.3 * k);
         ctx.globalAlpha = 1 - k * k;
-        ctx.drawImage(this.emoji.get(f.emoji), -f.size / 2, -f.size / 2, f.size, f.size);
+        this.curSrc = f.src ?? null;
+        const th = this.theme?.art?.stick ? this.themed(f.emoji) : null;
+        this.curSrc = null;
+        if (th) drawThemeSprite(ctx, th, f.size * this.theme!.unit);
+        else ctx.drawImage(this.emoji.get(f.emoji), -f.size / 2, -f.size / 2, f.size, f.size);
         ctx.restore();
       }
       if (f.look === SKY_LOOK.swoop && age < 0.42) {
@@ -3397,8 +3522,25 @@ export class ChaosDraw {
       // 옆모습은 세운 채로: 가는 쪽(좌우)을 보게 뒤집는다 (위아래로 갈 땐 그대로). 늘림 · 눌림은 그대로
       if (th.upright) {
         const d = Math.sin(rot);
-        const turn = Math.abs(d) > 0.3 && Math.sign(d) !== (th.face ?? -1);
-        ctx.scale(Math.abs(sx) * (turn ? -1 : 1), sy);
+        let turn = Math.abs(d) > 0.3 && Math.sign(d) !== (th.face ?? -1);
+        let fs = turn ? -1 : 1;
+        if (this.faceId && this.theme?.art?.smooth) {
+          // 그림체 판 다듬기: 위아래로 갈 땐 보던 쪽 그대로, 좌우로 확실히 (0.45) 갈 때만 돌아보고, 돌아볼 땐 0.12초에 납작해졌다 펴짐
+          let f = this.faces.get(this.faceId);
+          if (!f || this.simT < f.t || this.simT - f.t > 0.5) {
+            f = { s: turn ? -1 : 1, turn, t: this.simT };
+            this.faces.set(this.faceId, f);
+            if (this.faces.size > 400) for (const [k, o] of this.faces) if (this.simT - o.t > 1) this.faces.delete(k);
+          }
+          if (Math.abs(d) > 0.45) f.turn = Math.sign(d) !== (th.face ?? -1);
+          turn = f.turn;
+          const dt = Math.max(0, this.simT - f.t);
+          f.t = this.simT;
+          const want = turn ? -1 : 1;
+          f.s = want > f.s ? Math.min(want, f.s + dt / 0.06) : Math.max(want, f.s - dt / 0.06);
+          fs = Math.abs(f.s) < 0.15 ? 0.15 * Math.sign(f.s || want) : f.s;
+        }
+        ctx.scale(Math.abs(sx) * fs, sy);
       } else {
         ctx.rotate(rot);
         ctx.scale(sx, sy);
@@ -3440,7 +3582,7 @@ export class ChaosDraw {
     if (a.t < STAMP.windup) {
       // 발 구르기: 뒤로 살짝 물러서며 세 번 구른다, 구를 때마다 먼지
       const f = a.t / STAMP.windup;
-      const stomp = this.units?.smooth ? 0 : Math.abs(Math.sin(f * Math.PI * 3));
+      const stomp = this.smoothOn ? 0 : Math.abs(Math.sin(f * Math.PI * 3));
       x -= ux * 4 * f;
       y -= uy * 4 * f + stomp * 2.5;
       sx = 1 + 0.08 * stomp;
@@ -3455,7 +3597,7 @@ export class ChaosDraw {
       } else {
         sx = 1 - 0.06 * sp;
         sy = 1 + 0.12 * sp;
-        if (!this.units?.smooth) y -= Math.abs(Math.sin(a.t * 15)) * 2;
+        if (!this.smoothOn) y -= Math.abs(Math.sin(a.t * 15)) * 2;
       }
       if (Math.random() < 0.2 + 0.45 * sp) {
         const sd = Math.random() < 0.5 ? -1 : 1;
@@ -3464,7 +3606,7 @@ export class ChaosDraw {
     }
     if (a.cd > 0) this.flare('#ffffff', a.x + ux * size * 0.4, a.y + uy * size * 0.4, size * 1.1, 0.75);
     let head = s.head;
-    if (this.units?.smooth) {
+    if (this.smoothOn) {
       const v = this.follow(a, a.x, a.y, s.head, sx, sy, false);
       x = v.x + (x - a.x);
       y = v.y + (y - a.y);
@@ -3474,7 +3616,11 @@ export class ChaosDraw {
     }
     // 도형: 늘어남은 가는 쪽(+x) 이 길어지게 (sprite 는 위쪽이 앞이라 sy 가 길이)
     if (this.units?.shape) this.unitShape(a, x, y, size, head, false, sy, sx);
-    else this.sprite(a.emoji ?? '🦖', x, y, size, head + Math.PI / 2, sx, sy);
+    else {
+      this.faceId = a.id;
+      this.sprite(a.emoji ?? '🦖', x, y, size, head + Math.PI / 2, sx, sy);
+      this.faceId = 0;
+    }
   }
 
   /** 소환수: 가는 쪽으로 머리, 통통 걷고, 튀어나가거나 돌진할 땐 늘어나며 먼지. 근접은 들이받는 모션, 자폭은 부풀며 깜빡 */
@@ -3496,7 +3642,7 @@ export class ChaosDraw {
       y += (Math.random() - 0.5) * 2.4 * f;
       this.flare(Math.sin(this.time * 40) > 0 ? '#ff5a3c' : '#ffffff', a.x, a.y, size * (1.4 + 1.2 * f), 0.35 + 0.5 * f);
     } else if (v > 0) {
-      if (!this.units?.smooth) y -= Math.abs(Math.sin(a.t * 13)) * 3;
+      if (!this.smoothOn) y -= Math.abs(Math.sin(a.t * 13)) * 3;
       if (v > base * 1.3) {
         // 튀어나감 · 돌진: 앞으로 늘어나며 먼지
         sx = 0.9;
@@ -3507,7 +3653,7 @@ export class ChaosDraw {
       // 들이받기: 맞힌 순간 앞으로 확 붙었다가 물러난다, 맞힌 자리에 충격 호
       const f = clamp(1 - a.cd / 0.35, 0, 1);
       const lunge = (1 - f) * (1 - f);
-      const reach = this.units?.smooth ? 4 : 7;
+      const reach = this.smoothOn ? 4 : 7;
       x += ux * reach * lunge;
       y += uy * reach * lunge;
       sx = 1 + 0.16 * lunge;
@@ -3520,9 +3666,9 @@ export class ChaosDraw {
         ctx.lineWidth = 2;
         ctx.stroke();
       }
-    } else if (!this.units?.smooth) y -= Math.abs(Math.sin(a.t * 6)) * 1.5;
+    } else if (!this.smoothOn) y -= Math.abs(Math.sin(a.t * 6)) * 1.5;
     let head = s.head;
-    if (this.units?.smooth) {
+    if (this.smoothOn) {
       // 좌우 흔들림(sim 이 위치에 더한 것)을 그림에서만 지우고, 부드럽게 따라간다 (찌르기 · 떨림은 그 위에)
       const v = this.follow(a, a.x + Math.sin(s.head) * s.wob, a.y - Math.cos(s.head) * s.wob, s.head, sx, sy, !!a.p?.melee && a.cd > 0);
       x = v.x + (x - a.x);
@@ -3533,7 +3679,11 @@ export class ChaosDraw {
     }
     // 도형은 가는 쪽이 +x 라 sprite 의 (가로, 세로=앞) 늘어남을 바꿔 준다
     if (this.units?.shape) this.unitShape(a, x, y, size * 1.15, head, true, sy, sx);
-    else this.sprite(a.emoji ?? '💂', x, y, size, head + Math.PI / 2, sx, sy);
+    else {
+      this.faceId = a.id;
+      this.sprite(a.emoji ?? '💂', x, y, size, head + Math.PI / 2, sx, sy);
+      this.faceId = 0;
+    }
   }
 
   /** 정령: 겨눈 쪽으로 살짝 기울고, 쏜 순간 커졌다 돌아오며 총구 빛 */
@@ -3544,7 +3694,7 @@ export class ChaosDraw {
     const col = this.tone(a.src, a.p?.color ?? '#b4a0ff');
     if (kick > 0) this.flare(col, a.x + Math.cos(s.aim) * size * 0.55, a.y + Math.sin(s.aim) * size * 0.55, 10 + 12 * kick, kick);
     const tilt = clamp(angDiff(s.aim, -Math.PI / 2), -0.7, 0.7) * 0.4;
-    this.sprite(a.p?.emoji ?? '🚁', a.x, a.y, size, tilt, this.units?.smooth ? 1 : Math.cos(this.time * 2 + a.n) > 0 ? -1 : 1, 1);
+    this.sprite(a.p?.emoji ?? '🚁', a.x, a.y, size, tilt, this.smoothOn ? 1 : Math.cos(this.time * 2 + a.n) > 0 ? -1 : 1, 1);
   }
 
   /** 쓸기: 넓은 것은 물결치는 띠 하나 (앞머리 거품 · 물보라, 무기 그림 하나가 탄다), 좁은 공은 구른 자국 */
@@ -3644,6 +3794,59 @@ export class ChaosDraw {
   }
 
   /**
+   * 그림체 판 다듬기 받침 (12-05 유저: "아이콘 테두리 색 구분 너무 별로 · 촌스럽다"): 무기 색 테 대신 어두운 돌 받침.
+   * 윗면 + 아래로 보이는 옆면 두께 + 바닥 그늘. 색은 무기와 상관없이 하나 (그림이 무기를 말한다)
+   */
+  private plinthBase(x: number, y: number): void {
+    const ctx = this.ctx;
+    const r = 16.5;
+    plain(() => {
+      ctx.beginPath();
+      ctx.ellipse(x, y + 5, r + 1.5, r * 0.55, 0, 0, TAU);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x, y + 3, r, 0, TAU);
+      ctx.fillStyle = '#211e1b';
+      ctx.fill();
+      const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.45, 1, x, y, r);
+      g.addColorStop(0, '#4b453e');
+      g.addColorStop(1, '#2c2824');
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x, y, r - 0.6, Math.PI * 1.05, Math.PI * 1.75);
+      ctx.strokeStyle = 'rgba(255, 238, 214, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+  }
+
+  /** 받침 레벨: 받침 위 가장자리에 작은 눈금 (레벨 수만큼, 5 면 금빛). 합친 몸은 안에 든 무기 수. 아래는 탭 안내 글이 덮어서 위에 */
+  private plinthPips(x: number, y: number, n: number, top: boolean): void {
+    const ctx = this.ctx;
+    const k = Math.min(n, 7);
+    const step = 0.3;
+    plain(() => {
+      for (let i = 0; i < k; i++) {
+        const a = -Math.PI / 2 + (i - (k - 1) / 2) * step;
+        const px = x + Math.cos(a) * 15.2;
+        const py = y + Math.sin(a) * 15.2 - 0.5;
+        ctx.beginPath();
+        ctx.arc(px, py, 2, 0, TAU);
+        ctx.fillStyle = '#14110f';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px, py, 1.25, 0, TAU);
+        ctx.fillStyle = top ? '#f0c35a' : '#d9ceb4';
+        ctx.fill();
+      }
+    });
+  }
+
+  /**
    * 받침 레벨 고리 (1.6px 점 대신): 무기 색 고리를 레벨 수만큼 칸으로 나눈다, Lv5 는 안쪽 고리 한 겹 더.
    * 합친 몸은 안에 든 무기 수만큼 칸 (등급 5 면 겹고리)
    */
@@ -3654,6 +3857,10 @@ export class ChaosDraw {
     const body = c.fusion.kids.has(id);
     const L = body ? c.gradeOf(id) : w.augments.stacks(id);
     const n = Math.max(1, body ? c.bodyMembers(id).length : L);
+    if (this.theme?.art?.plinth) {
+      this.plinthPips(x, y, n, L >= 5);
+      return;
+    }
     if (LOOK.toon) {
       // 셀 받침 고리: 어두운 원판 (위에서 깔았다) 위 칠한 띠 (남색 테 · 셀 색, 갈고리가 색을 가라앉힌다), 칸 = 레벨
       const seg = TAU / n;
@@ -4405,7 +4612,7 @@ export class ChaosDraw {
   private readonly identFired = new Map<string, number>();
   /** 몸 → 마지막 출처 선 sim 시각 */
   private readonly identLinkAt = new Map<string, number>();
-  private identLinks: { x0: number; y0: number; x1: number; y1: number; t0: number; col: string }[] = [];
+  private identLinks: { x0: number; y0: number; x1: number; y1: number; t0: number; col: string; src?: string }[] = [];
 
   /** 터짐 불똥 수 (Renderer.onExplosion): 무기 색으로 칠하는 보통 터짐은 하나 덜 (출처 선 · 받침 고리를 더한 만큼 판을 덜 채운다) */
   identBitN(src: string | undefined, chainKills: number, n: number): number {
@@ -4464,7 +4671,7 @@ export class ChaosDraw {
       const [x1, y1] = this.identSpot(a);
       if (Math.hypot(x1 - m.x, y1 - m.y) <= L.far) continue;
       this.identLinkAt.set(root, w.time);
-      this.identLinks.push({ x0: m.x, y0: m.y, x1, y1, t0: w.time, col });
+      this.identLinks.push({ x0: m.x, y0: m.y, x1, y1, t0: w.time, col, src: root });
     }
   }
 
@@ -4509,6 +4716,7 @@ export class ChaosDraw {
     const L = IDENT.link;
     const ctx = this.ctx;
     for (const k of this.identLinks) {
+      ART.skin = this.artOf(k.src);
       const u = (this.identNow - k.t0) / L.sec;
       if (u < 0 || u >= 1) continue;
       const dx = k.x1 - k.x0;
@@ -4958,6 +5166,7 @@ interface SkySeen {
   col: string;
   eta: number;
   vx: number;
+  src?: string;
 }
 interface SkyFx extends SkySeen {
   t0: number;
