@@ -7,7 +7,7 @@ import { BALANCE, FIXED_DT } from '../../src/data/balance';
 import { ARMS } from '../../src/data/chaos';
 import { Renderer } from '../../src/render/Renderer';
 import { NO_META } from '../../src/sim/stats';
-import type { Command } from '../../src/sim/types';
+import type { Command, RunConfig } from '../../src/sim/types';
 import { World } from '../../src/sim/World';
 import type { InputPattern } from '../../src/data/combineV2';
 import { fuseId } from '../../src/data/combineV4';
@@ -84,7 +84,9 @@ export interface Scene {
    * 개선 tempo: 웨이브가 도는 실제 엔드리스 판 (sandbox 아님, 적은 판이 낸다). 봇이 탭하고 카드를 고른다.
    * wave 에서 시작 (그 앞 웨이브는 건너뜀: weapons · levels · fuse · runMult 로 그때 봇 판을 옮겨 둠). weapons 가 비면 시작 무기 카드부터
    */
-  run?: { wave: number; seed: number; level?: number; runMult?: number; fuse?: [string, string][] };
+  run?: { wave: number; seed: number; level?: number; runMult?: number; fuse?: [string, string][]; cfg?: Partial<RunConfig> };
+  /** 판의 주인공 (12-04): 상태 줄에 몸 수 · 피해 몫 1·2·3등 (장면 시작부터) */
+  shares?: boolean;
   /** 개선 punch: 챕터 모드 (도파민 아님: 무기 없이 모으는 탭 · 폭발형 적이 죽으며 터져 연쇄) */
   classic?: boolean;
   /** 개선 punch: 나오는 적 종류와 몫 (기본 일반 70 · 장갑 15 · 돌격 15) */
@@ -190,7 +192,7 @@ class Stage {
     this.runs++;
     const run = this.scene.run;
     const w = run
-      ? new World({ seed: run.seed, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: true, wall: !!this.scene.wall, olds: this.scene.olds ?? [] })
+      ? new World({ seed: run.seed, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: true, wall: !!this.scene.wall, olds: this.scene.olds ?? [], ...(run.cfg ?? {}) })
       : new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: this.scene.classic ? {} : { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld, wall: !!this.scene.wall, olds: this.scene.olds ?? [] });
     if (!run || this.scene.weapons.length) skipOffers(w);
     this.bot = run ? new Bot({ seed: run.seed, pressDelay: [0.12, 0.28] }) : null;
@@ -355,10 +357,26 @@ class Stage {
     }
     let shown = 0;
     if (this.scene.run) for (const e of this.w.enemies) if (!e.dead && e.y > 0) shown++;
-    const pre = this.scene.run ? `웨이브 ${this.w.wave} · 화면 적 ${shown} · ` : this.scene.attach ? `열림 ${opens} · ` : this.scene.fuse ? `합성 ${fired} · ` : '';
+    const pre = this.scene.shares ? this.shareText() : this.scene.run ? `웨이브 ${this.w.wave} · 화면 적 ${shown} · ` : this.scene.attach ? `열림 ${opens} · ` : this.scene.fuse ? `합성 ${fired} · ` : '';
     const stops = this.r.punchActive ? ` · 멈칫 ${this.r.punch.stops + this.r.tension.stops}` : '';
     const clutch = this.r.tensionActive ? ` · 아슬 ${this.clutch}` : '';
     this.stat.textContent = `${pre}처치 ${this.w.kills} · 놓침 ${this.leaks}${clutch}${stops} · 다시 시작까지 ${left.toFixed(0)}초`;
+  }
+
+  /** 판의 주인공: 몸 수 · 피해 몫 1·2·3등 (장면 시작부터) */
+  private shareText(): string {
+    const c = this.w!.chaos!;
+    const by = new Map<string, number>();
+    let T = 0;
+    for (const [k, v] of c.dmgBy) {
+      if (!ARMS[k] || ARMS[k].cat === 'passive' || c.lv(k) <= 0) continue;
+      const r = c.rootOf(k);
+      by.set(r, (by.get(r) ?? 0) + v);
+      T += v;
+    }
+    const bodies = c.attackOwned().filter((id) => c.rootOf(id) === id).length;
+    const sh = [...by.values()].sort((a, b) => b - a).slice(0, 3).map((v) => Math.round((100 * v) / Math.max(1, T)) + '%');
+    return `몸 ${bodies} · 피해 몫 ${sh.join(' · ') || '-'} · `;
   }
 
   /** 체감 (V): Scene.levelUps 때가 되면 레벨 업 카드 한 장을 띄우고 고른다 */

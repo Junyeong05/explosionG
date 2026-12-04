@@ -151,6 +151,21 @@ export class FeelG {
     return out;
   }
 
+  /** 판의 주인공 실험: 몸(뿌리) → 최근 맞힌 피해 몫 (반감 capHalf) */
+  rootShares(): Map<string, number> {
+    this.tick();
+    const by = new Map<string, number>();
+    let T = 0;
+    for (const [src, v] of this.capD) {
+      if (this.c.lv(src) <= 0) continue;
+      const r = this.c.rootOf(src);
+      by.set(r, (by.get(r) ?? 0) + v);
+      T += v;
+    }
+    if (T > 0) for (const [k, v] of by) by.set(k, v / T);
+    return by;
+  }
+
   /** 넘침 선: 깎인 몸 → 받는 몸들 (보일 때만) */
   spill(): { from: string; to: string[]; k: number } | null {
     if (!FEEL_G.on || !this.capped || this.capF > FEEL_G.lineBelow || this.boost <= 1.02) return null;

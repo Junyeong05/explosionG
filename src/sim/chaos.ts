@@ -164,6 +164,8 @@ const CENTER_OUT = [5, 4, 6, 3, 7, 2, 8, 1, 9, 0];
 
 /** 자리 실험: 합친 몸 하나에 무기 몇까지 (자리를 계속 비울 수 있게 지금 규칙의 둘보다 크게) */
 const SLOT_BODY = 4;
+/** 판의 주인공 실험 (heroSpread): 최근 피해 몫이 big 넘는 몸은 카드 무게 ×bigWt, small 아래 몸은 ×smallWt */
+const HERO_SPREAD = { big: 0.4, bigWt: 0.35, small: 0.15, smallWt: 2 } as const;
 
 export class Chaos {
   readonly actors: Actor[] = [];
@@ -746,6 +748,13 @@ export class Chaos {
       } else if (weapons.length < WEAPON_SLOTS && !slotsFull) newWeapons.push(d.id);
     }
     const cand: { id: string; wt: number }[] = [];
+    // 판의 주인공 실험 (heroSpread): 최근 몫이 작은 몸에 카드를 더, 큰 몸은 덜
+    const shares = this.w.config.heroSpread ? this.feelG.rootShares() : null;
+    const heroWt = (r: string): number => {
+      if (!shares) return 1;
+      const sh = shares.get(r) ?? 0;
+      return sh >= HERO_SPREAD.big ? HERO_SPREAD.bigWt : sh < HERO_SPREAD.small ? HERO_SPREAD.smallWt : 1;
+    };
     // 융합 짝: 가진 무기의 짝은 새 무기로 훨씬 자주, 짝을 이미 가진 무기의 레벨 업도 더 자주
     const partnerOwned = (id: string) => fusionsOf(id).some((f) => this.lv(f.id) === 0 && f.fusion!.some((x) => x !== id && this.lv(x) > 0));
     const upWt = (id: string) => (partnerOwned(id) && this.lv(id) < FUSE_LEVEL ? 2 : 1);
@@ -756,7 +765,7 @@ export class Chaos {
       const done = new Set<string>();
       for (const id of ups) {
         if (!this.inBody(id)) {
-          cand.push({ id, wt: upWt(id) });
+          cand.push({ id, wt: upWt(id) * heroWt(id) });
           continue;
         }
         const r = this.rootOf(id);
@@ -764,7 +773,7 @@ export class Chaos {
         done.add(r);
         const ms = this.bodyMembers(r).filter((m) => ups.includes(m));
         const low = ms.reduce((a, b) => (this.lv(b) < this.lv(a) ? b : a));
-        cand.push({ id: low, wt: ms.reduce((t, m) => t + upWt(m), 0) });
+        cand.push({ id: low, wt: ms.reduce((t, m) => t + upWt(m), 0) * heroWt(r) });
       }
     }
     const newTotal = Math.max(2, 0.25 * weapons.length);
@@ -789,7 +798,7 @@ export class Chaos {
     const pairs = resting ? [] : this.fuseCandidates();
     if (pairs.length > 0 && (lab || slotsFull || rng.chance(OFFER5.chance))) {
       const wt = (p: [string, string]) =>
-        ({ 반응: 3, 무리: 2, 모양: 2, 보통: 1 })[kind4(ARMS[p[0]].cat as never, ARMS[p[1]].cat as never)] * (this.fusion.kids.has(p[0]) ? OFFER5.growWt : OFFER5.freshWt);
+        ({ 반응: 3, 무리: 2, 모양: 2, 보통: 1 })[kind4(ARMS[p[0]].cat as never, ARMS[p[1]].cat as never)] * (this.fusion.kids.has(p[0]) ? OFFER5.growWt : OFFER5.freshWt) * heroWt(p[0]);
       for (let i = 0; i < (lab ? 2 : 1) && pairs.length; i++) {
         const p = rng.weighted(pairs, wt);
         if (!p) break;
@@ -863,7 +872,7 @@ export class Chaos {
   }
   /** 지금 한 몸에 무기 몇까지: 폭·무기 수·호흡은 둘 (반응 도감 12 를 보면 셋), 표와 그릇은 셋 */
   bodyMaxNow(): number {
-    if (this.w.config.weaponSlots) return SLOT_BODY;
+    if (this.w.config.weaponSlots) return this.w.config.heroBody ?? SLOT_BODY;
     const r = this.fuseRule;
     if (r === 'now') return OFFER5.bodyMax;
     if (r === 'bowl') return GATE.bowlBody;
