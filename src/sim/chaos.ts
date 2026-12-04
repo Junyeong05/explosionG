@@ -14,6 +14,7 @@ import { Fusion, TAG_BURSTB, TAG_HOP, TAG_HOPTOSS, TAG_ORBIT, TAG_RAMP, TAG_RICO
 import { V3, keepOf } from '../data/combineV3';
 import { CAT4, OFFER5, V5, fuseId, fuseName, kind4, parseFuse, reactName } from '../data/combineV4';
 import { GATE, GRADE_MUL, gated, type FuseRule } from '../data/fuseRules';
+import { HERO } from '../data/fix-hero';
 import { DRONE, STAMP, SWEEP, UFX0, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
 import { clamp, dist2 } from '../core/math';
 import { BEAM, SAW, SPELL, SWARM, ZAP, type BeamCharge, type BeamSweep, type Flock, type FlockMember, type SawSeek, type SpellFx } from '../data/fx-lines';
@@ -796,7 +797,7 @@ export class Chaos {
     const resting = !slotsFull && (gated(this.fuseRule) || (kind !== 'start' && this.fuseRest > 0));
     if (resting && !gated(this.fuseRule)) this.fuseRest--;
     const pairs = resting ? [] : this.fuseCandidates();
-    if (pairs.length > 0 && (lab || slotsFull || rng.chance(OFFER5.chance))) {
+    if (pairs.length > 0 && (lab || slotsFull || rng.chance(this.hero ? HERO.chance : OFFER5.chance))) {
       const wt = (p: [string, string]) =>
         ({ 반응: 3, 무리: 2, 모양: 2, 보통: 1 })[kind4(ARMS[p[0]].cat as never, ARMS[p[1]].cat as never)] * (this.fusion.kids.has(p[0]) ? OFFER5.growWt : OFFER5.freshWt) * heroWt(p[0]);
       for (let i = 0; i < (lab ? 2 : 1) && pairs.length; i++) {
@@ -875,9 +876,14 @@ export class Chaos {
     if (this.w.config.heroBody) return this.w.config.heroBody;
     if (this.w.config.weaponSlots) return SLOT_BODY;
     const r = this.fuseRule;
-    if (r === 'now') return OFFER5.bodyMax;
+    if (r === 'now') return this.hero ? HERO.body : OFFER5.bodyMax;
     if (r === 'bowl') return GATE.bowlBody;
     return (this.w.config.reactsSeen?.length ?? 0) >= GATE.bodyCodex ? 3 : GATE.body;
+  }
+  /** 개선 hero (data/fix-hero.ts): 도파민 모드 보통 판 (합성 시험판 · 자리 실험 · 꼬리표 hero 는 빼고) */
+  get hero(): boolean {
+    const c = this.w.config;
+    return !c.fusionLab && !c.weaponSlots && !this.w.isOld('hero');
   }
   /** 자리 실험: 지금 자리 수 (없으면 무한) */
   slotCap(): number {
@@ -1173,13 +1179,16 @@ export class Chaos {
     const p = parseFuse(id);
     // 개선 rulefix: 버프 주문은 늘 재료 쪽 (이름 · 시연도 그 순서로)
     if (p) [p[0], p[1]] = this.fusion.order5(p[0], p[1]);
+    // 개선 hero 5: 둘 다 아직 안 합친 무기면 새 몸 (따라잡기 대상)
+    const fresh = !!p && !this.fusion.kids.has(p[0]) && !this.fusion.kids.has(p[1]) && !this.parent.has(p[0]) && !this.parent.has(p[1]);
     if (!p || !this.fuse4(p[0], p[1])) return false;
+    if (fresh && this.hero) this.catchUp(p[0]);
     this.fusion.drama = true;
     this.fusion.v5 = true;
     this.fusion.announce(p[0], p[1]);
     // 체감 F: 합성 시연 (몸 쿨 0 · 가까운 적에 상태 · 늦으면 한 번 작용) + 조용한 창
     this.fusion.demo5(p[0], p[1]);
-    if (!this.w.config.fusionLab && !gated(this.fuseRule)) this.fuseRest = OFFER5.rest;
+    if (!this.w.config.fusionLab && !gated(this.fuseRule)) this.fuseRest = this.hero ? HERO.rest : OFFER5.rest;
     // 호흡: 그 짝은 비우고, 다른 짝은 절반, 안에 든 무기의 호흡은 사라짐
     if (this.fuseRule === 'breath') {
       for (const [k, v] of this.breath) {
@@ -1189,6 +1198,18 @@ export class Chaos {
       }
     }
     return true;
+  }
+
+  /** 개선 hero 5: 새 합친 몸의 안 무기를 다른 합친 몸의 가장 높은 레벨까지 (HERO.catchOff 만큼 낮게) */
+  private catchUp(a: string): void {
+    const r = this.rootOf(a);
+    let top = 0;
+    for (const o of this.attackOwned()) {
+      const ro = this.rootOf(o);
+      if (ro !== r && this.bodyMembers(ro).length > 1) top = Math.max(top, this.lv(o));
+    }
+    const to = Math.min(MAX_LEVEL, top - HERO.catchOff);
+    for (const m of this.bodyMembers(r)) for (let k = this.lv(m); k < to; k++) this.w.augments.acquire(m, this.w);
   }
 
   /** 지금 고를 수 있는 융합 (재료 둘이 다 FUSE_LEVEL 이상, 아직 안 가짐) */

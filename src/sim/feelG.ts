@@ -355,7 +355,9 @@ export class FeelG {
    */
   filter(out: string[], cand: { id: string; wt: number }[]): void {
     if (!FEEL_G.on || !FEEL_G.filter) return;
-    const val = (id: string) => this.estimate(id)?.gain ?? Number.POSITIVE_INFINITY;
+    // 개선 hero 2 (data/fix-hero.ts): 가진 공격 무기 레벨 업은 안 거름 (합성 재료 2레벨)
+    const keep = (id: string) => this.c.hero && !!ARMS[id] && ARMS[id].cat !== 'passive' && this.c.lv(id) > 0;
+    const val = (id: string) => (keep(id) ? Number.POSITIVE_INFINITY : (this.estimate(id)?.gain ?? Number.POSITIVE_INFINITY));
     const rng = this.c.w.rng;
     for (let i = 0; i < out.length; i++) {
       if (parseFuse(out[i]) || !ARMS[out[i]] || val(out[i]) >= FEEL_G.floor || this.auUtility(out[i])) continue;

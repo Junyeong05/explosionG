@@ -14,11 +14,11 @@ export interface FuseRuleInfo {
 }
 
 export const FUSE_RULES: readonly FuseRuleInfo[] = [
+  { id: 'now', name: '기본 (주인공 여럿)', desc: '2레벨 넘은 다른 갈래 둘 · 레벨 업마다 70% · 한 몸에 무기 둘 · 새 몸은 다른 합친 몸 레벨까지 따라잡음 (fix-hero.ts)' },
   { id: 'width', name: '폭=칸·레벨=등급', desc: '갈래 4·7·10·13종마다 합성 칸 1 (최대 4) · 재료 중 낮은 레벨이 반응 세기 (합친 직후 약 1.5배, 재료를 키울수록 2.4배까지) · 칸이 있으면 합성 카드 확정' },
   { id: 'count', name: '무기 수=칸', desc: '공격 무기 4·8·12·16종마다 합성 칸 1 (최대 4) · 등급은 추천안과 같음 · 칸이 있으면 합성 카드 확정' },
   { id: 'bowl', name: '표와 그릇', desc: '공격 무기 5·9·13…종마다 합성 표 1 · 몸이 될 무기 레벨 + 2 = 그 몸에 담을 레벨 합 (무기 셋까지) · 반응 세기는 재료 중 낮은 레벨' },
   { id: 'breath', name: '호흡', desc: '두 무기가 같은 적을 이어 칠 때마다 그 짝의 호흡이 참 (상태를 노리는 짝은 두 배) · 다 차면 그 짝 합성 카드 확정 · 반응 세기는 재료 중 낮은 레벨' },
-  { id: 'now', name: '지금 규칙', desc: '2레벨 넘은 다른 갈래 둘 · 레벨 업마다 35% · 고른 뒤 두 번 쉼 (비교용)' },
 ];
 
 export const FUSE_RULE_IDS: readonly FuseRule[] = FUSE_RULES.map((r) => r.id);

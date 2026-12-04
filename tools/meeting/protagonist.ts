@@ -64,7 +64,7 @@ const FREST = process.env.FREST;
 const O5 = OFFER5 as { chance: number; rest: number };
 if (FCH) O5.chance = Number(FCH);
 if (FREST) O5.rest = Number(FREST);
-const tag = `hero-${SLOTS}-${PER_BOSS}-b${BODY}-${SPREAD ? 's' : 'n'}${NOCAP ? '-nocap' : ''}${P5 ? '-p5' : ''}${CATCH ? '-catch' + (CATCH_OFF ? CATCH_OFF : '') : ''}${RULE ? '-r' + RULE : ''}${FCH ? '-c' + FCH : ''}${FREST ? '-rs' + FREST : ''}`;
+const tag = `hero-${SLOTS}-${PER_BOSS}-b${BODY}-${SPREAD ? 's' : 'n'}${NOCAP ? '-nocap' : ''}${P5 ? '-p5' : ''}${CATCH ? '-catch' + (CATCH_OFF ? CATCH_OFF : '') : ''}${RULE ? '-r' + RULE : ''}${FCH ? '-c' + FCH : ''}${FREST ? '-rs' + FREST : ''}${process.env.OLDS ? '-old' + process.env.OLDS : ''}`;
 /** 장면용 가진 것을 뜨는 판 시간 (초, 판이 먼저 끝나면 끝에서) */
 const SNAPAT = Number(process.env.SNAPAT ?? 360);
 const { i: shard, mine } = shardArgs();
@@ -81,6 +81,7 @@ for (const s of mine(Array.from({ length: runs }, (_, k) => k + 1))) {
     ...(BODY ? { heroBody: BODY } : {}),
     ...(SPREAD ? { heroSpread: true } : {}),
     ...(RULE ? { fuseRule: RULE as never } : {}),
+    ...(process.env.OLDS ? { olds: process.env.OLDS.split(','), ...(RULE ? {} : { fuseRule: 'width' as const }) } : {}),
   });
   const bot = new Bot({ seed: s, pressDelay: [0.12, 0.28] });
   const c = w.chaos!;
