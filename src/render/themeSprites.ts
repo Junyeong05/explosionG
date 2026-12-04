@@ -11,6 +11,8 @@ export interface ThemeSprite {
   upright: boolean;
   /** 옆모습이 보는 쪽 (1 = 오른쪽, -1 = 왼쪽). 없으면 왼쪽 (이모지처럼) */
   face?: 1 | -1;
+  /** 픽셀 그림 (c10 3D → 픽셀): 부드럽게 늘이지 않고 점 그대로 */
+  pixel?: boolean;
 }
 
 export interface ThemeSet {
@@ -52,5 +54,12 @@ export function drawThemeSprite(ctx: CanvasRenderingContext2D, t: ThemeSprite, s
   const dw = t.w * k;
   const dh = t.h * k;
   if (flipX) ctx.scale(-1, 1);
+  if (t.pixel) {
+    const sm = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(t.img, -dw / 2, -dh / 2, dw, dh);
+    ctx.imageSmoothingEnabled = sm;
+    return;
+  }
   ctx.drawImage(t.img, -dw / 2, -dh / 2, dw, dh);
 }

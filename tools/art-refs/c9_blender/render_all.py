@@ -20,15 +20,28 @@ import tempfile
 raw = os.path.join(tempfile.gettempdir(), 'c9_blender', 'raw')
 res = 1024
 ids = []
+style = None
 i = 0
 while i < len(argv):
     if argv[i] == '--raw':
         raw = argv[i + 1]; i += 2
+    elif argv[i] == '--style':
+        style = argv[i + 1]; i += 2
     elif argv[i] == '--res':
         res = int(argv[i + 1]); i += 2
     else:
         ids.append(argv[i]); i += 1
 ids = ids or list(weapons.WEAPONS)
+# c10 그림체 키트: style_<키>.py (rig.STYLE) + 샘플 모델 samples_<키>.py 의 WEAPONS 도 합침
+if style:
+    rig.STYLE = importlib.import_module('style_' + style)
+    importlib.reload(rig.STYLE)
+    try:
+        _sm = importlib.import_module('samples_' + style)
+        importlib.reload(_sm)
+        weapons.WEAPONS.update(_sm.WEAPONS)
+    except ModuleNotFoundError:
+        pass
 os.makedirs(raw, exist_ok=True)
 
 for wid in ids:

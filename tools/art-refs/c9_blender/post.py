@@ -93,8 +93,17 @@ def main():
     ap.add_argument('--raw', required=True)
     ap.add_argument('--out', required=True)
     ap.add_argument('--sheet')
+    ap.add_argument('--style')
     ap.add_argument('ids', nargs='*')
     a = ap.parse_args()
+    # c10 그림체 키트의 후처리 (style_<키>_post.py 의 post(im) -> im, 자르기 전 raw 에)
+    stpost = None
+    if a.style:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        try:
+            stpost = __import__('style_' + a.style + '_post').post
+        except ModuleNotFoundError:
+            stpost = None
     ids = a.ids or ORDER
     os.makedirs(a.out, exist_ok=True)
     ims = []
@@ -102,7 +111,10 @@ def main():
         p = os.path.join(a.raw, wid + '.png')
         if not os.path.exists(p):
             print('missing', wid); continue
-        im = trim(Image.open(p).convert('RGBA'))
+        im = Image.open(p).convert('RGBA')
+        if stpost:
+            im = stpost(im)
+        im = trim(im)
         im.save(os.path.join(a.out, wid + '.png'))
         ims.append((wid, im))
     if a.sheet:

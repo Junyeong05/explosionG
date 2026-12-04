@@ -16,6 +16,9 @@ STEPS = (0.24, 0.64)                             # 램프 문턱: 그늘 | 바�
 HL_STEP = 0.86                                   # 이 위는 모서리 반짝 (위 · 왼쪽 위 모따기)
 OUTLINE_K = 0.030                                # 외곽선 굵기 / 물건 가장 긴 변
 NAVY = '#0e1019'
+# c10 그림체 키트 (style_<키>.py 모듈). None 이면 c9 그대로. render_all.py --style 로 정한다.
+# 모듈이 가질 수 있는 것: toon(name, base, **kw) · glow(name, color, core=None) · after_build(objs) · finish_kw (dict) · after_finish(cam)
+STYLE = None
 BROWN = '#180f0a'
 
 # ---------------------------------------------------------------- 색
@@ -119,7 +122,13 @@ def _mix(N, L, fac, c1, c2):
 def _darker(rgb, k):
     return _hsv_shift(rgb, 0.70, 0.02, 1.05, k)
 
-def toon(name, base, shadow=None, light=None, spec=0.0, hatch=0.0, hatch_n=48, hatch_base=0.0,
+def toon(name, base, *a, **kw):
+    """툰 재질 (그림체 키트가 있으면 키트가 바꿔 만든다). 원래 재질은 toon_base."""
+    if STYLE is not None and hasattr(STYLE, 'toon'):
+        return STYLE.toon(name, base, *a, **kw)
+    return toon_base(name, base, *a, **kw)
+
+def toon_base(name, base, shadow=None, light=None, spec=0.0, hatch=0.0, hatch_n=48, hatch_base=0.0,
          steps=None, two_tone=False, outline=None, hl=True, panel=None, grain=0.0, bands=None, grad=None):
     """툰 재질: 그늘 / 바탕 / 밝음 + 모서리 반짝 단(hl) 의 끊어진 단계.
     spec   : 반짝(흰빛) 세기 (금속)
@@ -217,6 +226,11 @@ def toon(name, base, shadow=None, light=None, spec=0.0, hatch=0.0, hatch_n=48, h
     return m
 
 def glow(name, color, core=None):
+    if STYLE is not None and hasattr(STYLE, 'glow'):
+        return STYLE.glow(name, color, core)
+    return glow_base(name, color, core)
+
+def glow_base(name, color, core=None):
     """빛나는 면 (용암 · 렌즈 · 눈). core 가 있으면 빛 받는 쪽을 core 색으로."""
     if name in _MATS:
         return _MATS[name]
@@ -523,6 +537,15 @@ def finish(view=(8, 14), outline=NAVY, res=1024, outline_k=None, pad=0.04, tilt=
     tilt>0 이면 물건을 앞(+X)이 위로 가게 기울임 (긴 총을 작은 원 받침에 채우려고)."""
     sc = bpy.context.scene
     objs = [o for o in sc.objects if o.type == 'MESH']
+    if STYLE is not None:
+        if hasattr(STYLE, 'after_build'):
+            STYLE.after_build(objs)
+        kw = getattr(STYLE, 'finish_kw', {})
+        outline = kw.get('outline', outline)
+        outline_k = kw.get('outline_k', outline_k)
+        if kw.get('no_outline'):
+            for o in objs:
+                o['outline'] = False
     if tilt:
         R0 = Matrix.Rotation(math.radians(-tilt), 4, 'Y')
         for o in objs:
@@ -579,6 +602,8 @@ def finish(view=(8, 14), outline=NAVY, res=1024, outline_k=None, pad=0.04, tilt=
     ld.specular_factor = 1.0
     lo = bpy.data.objects.new('key', ld); sc.collection.objects.link(lo)
     lo.rotation_mode = 'QUATERNION'; lo.rotation_quaternion = (-Lw).to_track_quat('-Z', 'Y')
+    if STYLE is not None and hasattr(STYLE, 'after_finish'):
+        STYLE.after_finish(cam)
     return cam
 
 def render(path):
