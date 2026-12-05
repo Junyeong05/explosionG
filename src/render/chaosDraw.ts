@@ -207,6 +207,11 @@ export class ChaosDraw {
   /** 무기마다 고유 색 (켜면 그 무기 · 그 몸이 낸 것 모두 그 색 톤, weaponColors.ts). 끄면 예전처럼 갈래 색 */
   readonly colors = new WeaponColors();
   srcColors = false;
+  /** 미리보기 읽힘 (12-06 유저: "뭐가 뭔지 안 들어온다"): 무기 그림 크기 배율 (1 = 그대로). 유닛 · 줄 (빔 · 레이저) 은 빼고 */
+  fxScale = 1;
+  /** 미리보기 읽힘: 합친 몸만 또렷 (나머지 무기 그림은 FOCUS_DIM 만큼 작게 · 옅은 막 아래) */
+  focusFused = false;
+  private fusedTeam: Set<string> | null = null;
   /**
    * 쿨타임 보이는 법 (12-06 유저: "우측 상단 쿨타임 좋긴 한데 조금 가리는 느낌", 시안 cd-chip).
    * top = 오른쪽 위 칩 (지금) · dim = 칩 작게 · 흐리게 (적이 오면 더) · rim = 받침 테두리 띠 · pie = 받침 위 그늘이 걷힘 · bar = 받침 아래 막대 · none = 표시 없이 쏠 때 받침이 번쩍
@@ -821,6 +826,7 @@ export class ChaosDraw {
     const ctx = this.ctx;
     this.lnChaos = c;
     this.lvKs.clear();
+    this.fusedTeam = this.focusFused ? this.fusedOf(w) : null;
     // 다듬기 2차 (돌격 · 소환수 · 쓸기 · 정령): 움직임 상태와 sim 시각, 발밑 먼지
     this.ufx = this.fxOld ? null : c.unitFx;
     this.simT = w.time;
@@ -885,11 +891,12 @@ export class ChaosDraw {
     }
     // 무기를 눌러 고른 동안: 그 무기(합친 무기면 안에 든 무기까지)가 낸 것만 밝게, 나머지는 어둡게 (어느 무기가 무슨 공격인지)
     const sel = this.selectedTeam(w);
-    const team = sel ?? this.upFocusTeam(w);
+    const up = sel ? null : this.upFocusTeam(w);
+    const team = sel ?? up ?? this.fusedTeam;
     if (team) {
       for (const a of c.actors) if (a.t >= 0 && !team.has(a.src)) this.actor(a, ctx);
-      // 눌러 고른 무기는 진하게, 레벨 업을 고른 순간은 옅게 (흐름을 덜 끊게)
-      ctx.fillStyle = sel ? 'rgba(5, 6, 12, 0.72)' : `rgba(5, 6, 12, ${0.4 * clamp((this.upFocus!.until - this.time) / 0.4, 0, 1)})`;
+      // 눌러 고른 무기는 진하게, 레벨 업을 고른 순간은 옅게 (흐름을 덜 끊게), 미리보기 합친 몸만 또렷은 늘 옅게
+      ctx.fillStyle = sel ? 'rgba(5, 6, 12, 0.72)' : up ? `rgba(5, 6, 12, ${0.4 * clamp((this.upFocus!.until - this.time) / 0.4, 0, 1)})` : `rgba(5, 6, 12, ${FOCUS_VEIL})`;
       ctx.fillRect(0, 0, FW, LINE_Y);
       ctx.globalCompositeOperation = 'lighter';
       if (!this.feelFlat) for (const a of c.actors) {
@@ -1095,6 +1102,23 @@ export class ChaosDraw {
     }
   }
 
+  /** 미리보기 읽힘: 합친 몸 모두와 그 안에 든 무기들 (합친 게 없으면 null) */
+  private fusedOf(w: World): Set<string> | null {
+    const c = w.chaos!;
+    if (!c.fusion.kids.size) return null;
+    const out = new Set<string>();
+    for (const [root, ks] of c.fusion.kids) {
+      out.add(root);
+      for (const k of ks) out.add(k);
+    }
+    return out;
+  }
+
+  /** 미리보기 읽힘: 이 무기가 합친 몸 밖이라 흐리게 그리나 */
+  dimmed(src: string | undefined): boolean {
+    return !!this.fusedTeam && !!src && !this.fusedTeam.has(src);
+  }
+
   /** 눌러 고른 무기와 그 안에 든 무기들 (고른 게 없으면 null) */
   private selectedTeam(w: World): Set<string> | null {
     const c = w.chaos!;
@@ -1205,7 +1229,16 @@ export class ChaosDraw {
     this.lvK = this.lvScale(a);
     this.curSrc = a.src ?? null;
     ART.skin = this.artOf(a.src);
+    // 미리보기 읽힘: 그 자리를 가운데로 줄여 그린다
+    const sk = NO_FX_SCALE.has(a.kind) ? 1 : this.fxScale * (this.fusedTeam && !this.fusedTeam.has(a.src) ? FOCUS_DIM : 1);
+    if (sk !== 1) {
+      ctx.save();
+      ctx.translate(a.x, a.y);
+      ctx.scale(sk, sk);
+      ctx.translate(-a.x, -a.y);
+    }
     if (!this.identBody(a, ctx)) this.actorBody(a, ctx);
+    if (sk !== 1) ctx.restore();
     this.curSrc = null;
     this.ident2Ring(a, ctx);
     ART.skin = null;
@@ -5351,6 +5384,11 @@ const IDENT2_TAG: ReadonlySet<string> = new Set(['bullet', 'thrown', 'tossed', '
 const IDENT_LINK: ReadonlySet<string> = new Set(['faller', 'meteor', 'laser', 'cast', 'storm', 'vortex', 'frost']);
 
 /** 체감 (V): 레벨 = 크기에 드는 물체 (data/feel-v.ts lvSize) */
+/** 미리보기 읽힘: 줄여 그리지 않는 것 (유닛은 몸 크기 그대로, 빔 · 레이저 · 줄은 끝점이 있어서) */
+const NO_FX_SCALE: ReadonlySet<string> = new Set(['walker', 'stamp', 'soldier', 'dino', 'cow', 'sheep', 'donkey', 'train', 'beam', 'laser', 'ray', 'tether', 'open', 'post', 'czone', 'fzone', 'mark']);
+/** 미리보기 읽힘: 합친 몸 밖 무기 그림 크기 · 그 위 막 */
+export const FOCUS_DIM = 0.6;
+const FOCUS_VEIL = 0.42;
 const LV_KINDS: ReadonlySet<string> = new Set(['bullet', 'thrown', 'tossed', 'shell', 'banana', 'bananaBit', 'fireball', 'walker', 'stamp', 'drone', 'saw', 'swarm', 'soul', 'faller', 'meteor', 'sweep', 'trap', 'post', 'ring']);
 
 /** 다듬은 낙하물 · 벼락을 지난 그림에서 본 모습 (look 0 = 벼락) */

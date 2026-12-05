@@ -80,6 +80,12 @@ export interface Scene {
   art?: boolean;
   /** 쿨타임 보이는 법 (Renderer.cdLook, 시안 cd-chip) */
   cd?: CdLook;
+  /** 읽힘 (12-06): 이 카드만 판 빠르기 배율 (위 1× · 0.5× 단추에 곱한다) */
+  timeScale?: number;
+  /** 읽힘: 무기 그림 · 터짐 크기 배율 (Renderer.setReadab) */
+  fxScale?: number;
+  /** 읽힘: 합친 몸만 또렷 (나머지 무기는 작게 · 옅은 막 아래) */
+  focusFused?: boolean;
   /** 체감 (V): [초, 무기] 그때 그 무기 레벨 업 카드를 고른다 (World.choose 흐름 그대로: 바로 쏘기 · 전 → 후 글) */
   levelUps?: [number, string][];
   /** 체감 F: 이 초에 합성 카드 [A, B] 를 고른 것처럼 (Chaos.applyFuse: 시연 · 변신 장면 · 조용한 창) */
@@ -235,6 +241,7 @@ class Stage {
       this.r.theme = c11Theme('full');
     }
     this.r.cdLook = this.scene.cd ?? 'top';
+    this.r.setReadab(this.scene.fxScale ?? 1, !!this.scene.focusFused);
     this.t = 0;
     this.spawnT = 0;
     this.tapT = 1;
@@ -353,8 +360,9 @@ class Stage {
     if (this.t >= (sc.seconds ?? 18)) this.reset();
   }
 
-  frame(realDt: number): void {
+  frame(realDt0: number): void {
     if (!this.visible || !this.r || !this.w) return;
+    const realDt = realDt0 * (this.scene.timeScale ?? 1);
     // 개선 punch: 화면 멈칫 (히트스톱) 은 게임처럼 루프 시간에만 곱한다. 미리보기 속도를 따라가서 0.25× 면 네 배 길게 보인다
     const stop = this.r.punchStop(realDt * speed) * this.r.tensionStop(realDt * speed);
     this.acc += realDt * speed * stop;

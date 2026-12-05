@@ -11,7 +11,7 @@ import { Bolts, DamageNumbers, GlowCache, Particles, Puffs, Rings, Shake } from 
 import { TOON, decal, installToonHooks, stepA } from './fx/toon';
 import { ExpDraw } from './expDraw';
 import { HpBars } from './hpBars';
-import { type CdLook, ChaosDraw } from './chaosDraw';
+import { type CdLook, ChaosDraw, FOCUS_DIM } from './chaosDraw';
 import { SigFx } from './fx/sigFx';
 import { NapalmFx } from './fx/napalmFx';
 import type { ThemeSet } from './themeSprites';
@@ -84,6 +84,20 @@ export class Renderer {
     this.chaosFx.srcColors = on;
   }
   /** 쿨타임 보이는 법 (chaosDraw.ts CdLook, 시안 cd-chip) */
+  /** 미리보기 읽힘 (12-06): 무기 그림 · 터짐 크기 배율, 합친 몸만 또렷 (ChaosDraw.fxScale · focusFused). 게임은 1 · false */
+  setReadab(fxScale: number, focusFused: boolean): void {
+    this.chaosFx.fxScale = fxScale;
+    this.chaosFx.focusFused = focusFused;
+  }
+
+  /** 미리보기 읽힘: 터짐 반경을 줄인 이벤트 (그대로면 같은 것) */
+  private readabEv(e: SimEvent): SimEvent {
+    const r = (e as { radius?: number }).radius;
+    if (typeof r !== 'number') return e;
+    const k = this.chaosFx.fxScale * (this.chaosFx.dimmed((e as { src?: string }).src) ? FOCUS_DIM : 1);
+    return k === 1 ? e : ({ ...e, radius: r * k } as SimEvent);
+  }
+
   get cdLook(): CdLook {
     return this.chaosFx.cdLook;
   }
@@ -222,7 +236,8 @@ export class Renderer {
   // ─── 이벤트 → 연출 ─────────────────────────────────────────
 
   consume(events: readonly SimEvent[]): void {
-    for (const e of events) {
+    for (const e0 of events) {
+      const e = this.readabEv(e0);
       this.punchNote(e);
       this.tensionNote(e);
       this.expFx.consume(e);
