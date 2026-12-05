@@ -210,9 +210,270 @@ def arm_drone():
     _drone(-0.85, -1.05, 0.0, 0.8)
 
 
+
+# ===================================================================== 12-05 굽기 (옮겨 온 무기 여덟)
+from style_retrosf import ORANGE
+
+
+def bolt(pts, w, mat, y=-0.02):
+    """번개 지그재그 (XZ 평면, 끝으로 가늘어짐)."""
+    n = len(pts)
+    for i in range(n - 1):
+        (x0, z0), (x1, z1) = pts[i], pts[i + 1]
+        dx, dz = x1 - x0, z1 - z0
+        d = math.hypot(dx, dz) or 1
+        nx, nz = -dz / d, dx / d
+        w0 = w * (1 - 0.6 * i / (n - 1)); w1 = w * (1 - 0.6 * (i + 1) / (n - 1))
+        prism([(x0 + nx * w0, z0 + nz * w0), (x1 + nx * w1, z1 + nz * w1), (x1 - nx * w1, z1 - nz * w1),
+               (x0 - nx * w0, z0 - nz * w0)], 0.03, mat, y=y, bevel=0.0, name='bolt')
+
+
+# ------------------------------------------------------------------ 레이저 소총 (긴 저격 결 + 가는 마젠타 빛줄기)
+def arm_laser():
+    ch = chrome('lr', slope=0.12)
+    body = paint(VIOLET, 'lrbody', panel=(0.3, 0.012, 0.1))
+    dark = paint('#2c2366', 'lrdark', gloss=0.5, panel=(0.1, 0.012))
+    strip = paint(MAGENTA, 'lrstrip')
+    at(0.0, 0.3)
+    tube([(0.2, 0.07, 0.07), (1.45, 0.055, 0.055), (1.7, 0.045, 0.045)], ch)
+    # 총열 덮개 (앞이 낮아지는 쐐기)
+    hull([(0.1, -0.11, 0.18), (0.1, 0.11, 0.18), (0.1, -0.11, 0.44), (0.1, 0.11, 0.44),
+          (1.05, -0.07, 0.24), (1.05, 0.07, 0.24), (1.05, -0.07, 0.36), (1.05, 0.07, 0.36)], body, name='shroud')
+    # 몸 (쐐기)
+    hull([(-0.82, -0.13, 0.12), (-0.82, 0.13, 0.12), (-0.72, -0.12, 0.48), (-0.72, 0.12, 0.48),
+          (0.15, -0.13, 0.12), (0.15, 0.13, 0.12), (0.15, -0.12, 0.48), (0.15, 0.12, 0.48)], body, name='recv')
+    box((1.4, 0.02, 0.035), loc=(-0.2, -0.135, 0.3), mat=strip, bevel=0.0)
+    # 조준경 (크롬 관 + 청록 렌즈)
+    at(0.0, 0.64)
+    tube([(-0.5, 0.075, 0.075), (-0.35, 0.06, 0.06), (0.05, 0.06, 0.06), (0.18, 0.085, 0.085)], ch)
+    cyl(0.07, 0.02, loc=(0.19, 0, 0.64), axis='X', mat=light(CYAN, '#ffffff', 'lrlens', 0.4, width=0.2), n=24)
+    for x in (-0.3, 0.0):
+        box((0.06, 0.06, 0.12), loc=(x, 0, 0.53), mat=ch, bevel=0.0)
+    # 개머리 (뒤로 각진 판, 가운데 뚫린 듯 어두운 판) + 손잡이
+    prism([(-0.8, 0.46), (-1.5, 0.36), (-1.56, 0.02), (-1.42, -0.04), (-1.0, 0.12), (-0.8, 0.14)], 0.18, dark,
+          name='stock')
+    if not BOARD:
+        prism([(-1.08, 0.3), (-1.36, 0.26), (-1.38, 0.1), (-1.12, 0.18)], 0.2, flatc('#0b0716'), name='stockhole')
+    prism([(-0.55, 0.14), (-0.32, 0.14), (-0.44, -0.38), (-0.68, -0.34)], 0.16, dark, name='grip')
+    # 전지 (몸 아래 빛나는 관)
+    at(0.0, 0.06)
+    tube([(-0.22, 0.07, 0.07), (0.1, 0.07, 0.07)], light(MAGENTA, '#ffe0f4', 'lrcell', 0.45, width=0.12))
+    # 빛줄기
+    L = 0.8 if BOARD else 1.7
+    bm = beam(MAGENTA, '#ffffff', 'lrbeam', axis='X', a0=1.75 + L * 0.5, a1=1.75 + L, width=0.35)
+    at(0.0, 0.3)
+    tube([(1.7, 0.045, 0.045), (1.75 + L, 0.035, 0.035)], bm, n=20)
+    ball((1.76, 0, 0.3), 0.075, light(MAGENTA, '#ffffff', 'lrmuz', 0.35, width=0.25))
+
+
+# ------------------------------------------------------------------ 냉동총 (위에 냉각 통 · 팔각 나팔 · 얼음 빛 원뿔)
+def arm_freezegun():
+    ch = chrome('fz', slope=0.1)
+    chc = chrome('fzc', tint='#b8ecff', amt=0.55)
+    body = paint('#2a86b4', 'fzbody', panel=(0.3, 0.012, 0.1))
+    dark = paint('#1f2a6a', 'fzdark', gloss=0.5)
+    at(0.0, 0.3)
+    hull([(-0.62, -0.17, 0.04), (-0.62, 0.17, 0.04), (-0.7, -0.15, 0.48), (-0.7, 0.15, 0.48),
+          (0.38, -0.16, 0.1), (0.38, 0.16, 0.1), (0.3, -0.15, 0.5), (0.3, 0.15, 0.5)], body, name='body')
+    tube([(0.3, 0.12, 0.12), (0.9, 0.1, 0.1)], ch)
+    for x in (0.48, 0.6, 0.72):
+        cyl(0.18, 0.045, loc=(x, 0, 0.3), axis='X', mat=chc, n=8, smooth=False)
+    # 팔각 나팔 + 빛 입
+    cyl(0.12, 0.26, loc=(1.0, 0, 0.3), axis='X', mat=chc, n=8, r2=0.32, smooth=False)
+    cyl(0.29, 0.02, loc=(1.135, 0, 0.3), axis='X', mat=light(CYAN, '#ffffff', 'fzmouth', 0.3, width=0.5), n=8)
+    # 위 냉각 통 (빛나는 유리 관 + 크롬 마개 + 받침)
+    at(0.0, 0.7)
+    tube([(-0.5, 0.12, 0.12), (0.18, 0.12, 0.12)], light(CYAN, ICE, 'fztank', 0.45, width=0.15))
+    for x in (-0.54, 0.22):
+        cyl(0.15, 0.08, loc=(x, 0, 0.7), axis='X', mat=ch, n=24)
+    for x in (-0.36, 0.04):
+        box((0.08, 0.1, 0.14), loc=(x, 0, 0.55), mat=ch, bevel=0.0)
+    # 손잡이 · 뒤 지느러미
+    prism([(-0.5, 0.06), (-0.26, 0.06), (-0.38, -0.5), (-0.62, -0.46)], 0.2, dark, name='grip')
+    if not BOARD:
+        prism([(-0.62, 0.5), (-0.9, 0.5), (-1.08, 0.82), (-0.94, 0.82)], 0.04, ch, name='fin')
+    # 얼음 빛 원뿔 + 얼음 조각
+    L = 0.85 if BOARD else 1.5
+    bm = beam(CYAN, '#ffffff', 'fzbeam', axis='X', a0=1.14 + L * 0.35, a1=1.14 + L, width=0.3)
+    at(0.0, 0.3)
+    tube([(1.14, 0.22, 0.22), (1.14 + L * 0.5, 0.36, 0.36), (1.14 + L, 0.48, 0.48)], bm, n=32)
+    if not BOARD:
+        ice = chrome('fzice', tint='#d6f6ff', amt=0.7)
+        for k, (x, z, s) in enumerate(((1.6, 0.5, 0.09), (1.9, 0.12, 0.07), (2.25, 0.58, 0.06), (1.45, 0.08, 0.06))):
+            hull([(x - s, 0, z), (x + s, 0, z), (x, -s * 0.6, z + s * 1.6), (x, -s * 0.6, z - s * 1.6),
+                  (x, s * 0.6, z)], ice, name='ice')
+
+
+# ------------------------------------------------------------------ 펄스 소총 (마젠타 불펍 + 세 줄로 나가는 청록 펄스)
+def arm_g_pulse():
+    ch = chrome('pr', slope=0.12)
+    body = paint(MAGENTA, 'prbody', panel=(0.28, 0.012, 0.1))
+    dark = paint('#2c2366', 'prdark', gloss=0.5)
+    at(0.0, 0.3)
+    hull([(-0.95, -0.13, 0.06), (-0.95, 0.13, 0.06), (-0.88, -0.12, 0.5), (-0.88, 0.12, 0.5),
+          (0.55, -0.12, 0.16), (0.55, 0.12, 0.16), (0.3, -0.11, 0.5), (0.3, 0.11, 0.5)], body, name='body')
+    prism([(-0.5, 0.5), (-0.45, 0.68), (0.22, 0.68), (0.27, 0.5), (0.14, 0.5), (0.12, 0.6), (-0.33, 0.6),
+           (-0.36, 0.5)], 0.08, ch, name='handle')
+    tube([(0.5, 0.08, 0.08), (1.0, 0.07, 0.07)], ch)
+    ring = light(CYAN, '#ffffff', 'prring', 0.4, width=0.2)
+    for x in (0.72, 0.83, 0.94):
+        cyl(0.12, 0.03, loc=(x, 0, 0.3), axis='X', mat=ring, n=24)
+    prism([(-0.15, 0.08), (0.04, 0.08), (-0.06, -0.4), (-0.24, -0.36)], 0.16, dark, name='grip')
+    prism([(-0.75, 0.08), (-0.5, 0.08), (-0.52, -0.34), (-0.74, -0.3)], 0.14, ch, name='mag')
+    n = 2 if BOARD else 3
+    pm = light(CYAN, '#ffffff', 'prb', 0.45, width=0.3)
+    for k in range(n):
+        x = 1.35 + 0.5 * k
+        at(0.0, 0.3)
+        tube([(x - 0.24, 0.01, 0.01), (x - 0.06, 0.075, 0.075), (x + 0.1, 0.065, 0.065), (x + 0.17, 0.01, 0.01)], pm,
+             n=20)
+
+
+# ------------------------------------------------------------------ 초신성 (흰 심 별 + 가시 빛살 + 기운 충격 고리)
+def arm_m_supernova():
+    ball((0, 0, 0), 0.55, light(ORANGE, '#ffffff', 'snc', 0.5, width=0.5), n=32)
+    K = 8 if BOARD else 12
+    for i in range(K):
+        a = math.radians(i * 360 / K + 15)
+        L = (1.65 if i % 2 == 0 else 1.05) * (0.85 if BOARD else 1.0)
+        w = 0.15 if i % 2 == 0 else 0.11
+        if BOARD:
+            w *= 1.3
+        ca, sa = math.cos(a), math.sin(a)
+        nx, nz = -sa, ca
+        m = light(MAGENTA if i % 2 == 0 else ORANGE, PINK if i % 2 == 0 else '#ffd2a8', 'snsp%d' % (i % 2), 0.5, width=0.12)
+        hull([(ca * 0.35 + nx * w, -0.05, sa * 0.35 + nz * w), (ca * 0.35 - nx * w, -0.05, sa * 0.35 - nz * w),
+              (ca * L, -0.02, sa * L), (ca * 0.35, -0.1, sa * 0.35), (ca * 0.35, 0.02, sa * 0.35)], m, name='spike')
+    torus(1.05, 0.045 if not BOARD else 0.07, loc=(0, 0, 0), rot=(72, 0, 18),
+          mat=light(CYAN, ICE, 'snring', 0.5, width=0.1), n=48, m=8, name='ring')
+    if not BOARD:
+        # 앞 아래 타 들어가는 행성 (어두운 칠, 별 쪽 가장자리만 빛)
+        ball((-0.95, -1.2, -0.95), 0.42, paint('#2a2470', 'planet', gloss=0.3), n=28)
+
+
+# ------------------------------------------------------------------ 레이저 그물 (오벨리스크 둘 + 가로 빛줄 일곱)
+def arm_m_lasergrid():
+    ch = chrome('lg', slope=0.1, panel=(0.3, 0.010, 0.1))
+    base = paint(VIOLET, 'lgbase', panel=(0.24, 0.010))
+    em = light(CYAN, '#ffffff', 'lgem', 0.4, width=0.25)
+    H = 2.0
+    for sx in (-1, 1):
+        x = sx * 1.0
+        hull([(x - 0.2, -0.2, 0), (x + 0.2, -0.2, 0), (x - 0.2, 0.2, 0), (x + 0.2, 0.2, 0),
+              (x - 0.09, -0.09, H), (x + 0.09, -0.09, H), (x - 0.09, 0.09, H), (x + 0.09, 0.09, H)], ch, name='pylon')
+        hull([(x - 0.11, -0.11, H), (x + 0.11, -0.11, H), (x - 0.11, 0.11, H), (x + 0.11, 0.11, H),
+              (x, 0, H + 0.32)], base, name='cap')
+        hull([(x - 0.3, -0.3, -0.12), (x + 0.3, -0.3, -0.12), (x - 0.3, 0.3, -0.12), (x + 0.3, 0.3, -0.12),
+              (x - 0.22, -0.22, 0.1), (x + 0.22, -0.22, 0.1), (x - 0.22, 0.22, 0.1), (x + 0.22, 0.22, 0.1)], base,
+             name='foot')
+    zs = [0.3 + 0.25 * k for k in range(7)] if not BOARD else [0.35 + 0.42 * k for k in range(4)]
+    r = 0.03 if not BOARD else 0.05
+    for k, z in enumerate(zs):
+        m = light(CYAN if k % 2 == 0 else MAGENTA, '#ffffff', 'lgl%d' % (k % 2), 0.5, width=0.3)
+        _C[0], _C[1] = 0.0, z
+        tube([(-0.95, r, r), (0.95, r, r)], m, n=12)
+        for sx in (-1, 1):
+            cyl(0.05 if not BOARD else 0.07, 0.04, loc=(sx * (1.0 - 0.13 + 0.06 * (H - z) / H), 0, z), axis='X',
+                mat=em, n=12)
+
+
+# ------------------------------------------------------------------ 이온 광선 (위성: 세운 날개 판 둘 + 방사기 + 번개 튀는 빔)
+def arm_r_ion():
+    ch = chrome('ion', slope=0.1, panel=(0.3, 0.010, 0.1))
+    pnl = paint('#3d2bb0', 'ionpanel', gloss=0.6, panel=(0.14, 0.012, 0.05), dark='#0c0722')
+    at(0.0, 0.0)
+    cyl(0.3, 0.7, loc=(-0.2, 0, 0), axis='X', mat=ch, n=8, smooth=False)
+    cyl(0.24, 0.08, loc=(-0.6, 0, 0), axis='X', mat=pnl, n=8, smooth=False)
+    # 날개 판 (위 · 아래로 세움) + 버팀대
+    for sg in (1, -1):
+        z0, z1 = sg * 0.38, sg * (1.35 if not BOARD else 1.1)
+        box((0.04, 0.04, abs(z1 - z0) + 0.1), loc=(-0.2, 0, (z0 + z1) / 2), mat=ch, bevel=0.0)
+        zz0, zz1 = sg * 0.5, sg * (1.45 if not BOARD else 1.2)
+        prism([(-0.55, zz0), (0.15, zz0), (0.15, zz1), (-0.55, zz1)], 0.04, pnl, y=0.06, name='panel')
+    # 방사기: 앞으로 가늘어지는 크롬 + 빛 고리
+    tube([(0.12, 0.2, 0.2), (0.55, 0.13, 0.13), (0.95, 0.08, 0.08)], ch)
+    rg = light(CYAN, '#ffffff', 'ionring', 0.4, width=0.2)
+    for x in ((0.45, 0.62, 0.79) if not BOARD else (0.5, 0.75)):
+        cyl(0.18, 0.035, loc=(x, 0, 0), axis='X', mat=rg, n=24)
+    # 빔 + 번개
+    L = 0.9 if BOARD else 1.7
+    bm = beam(CYAN, '#ffffff', 'ionbeam', axis='X', a0=1.0 + L * 0.55, a1=1.0 + L, width=0.4)
+    tube([(0.95, 0.1, 0.1), (1.0 + L, 0.08, 0.08)], bm, n=24)
+    zm = light(MAGENTA, '#ffffff', 'ionzap', 0.5, width=0.3)
+    zaps = [[(1.3, 0.05), (1.4, 0.3), (1.33, 0.38), (1.5, 0.62)], [(1.7, -0.05), (1.78, -0.3), (1.7, -0.36), (1.88, -0.6)],
+            [(2.1, 0.05), (2.2, 0.26), (2.14, 0.32), (2.3, 0.48)]]
+    for zp in (zaps if not BOARD else [[(1.25, 0.05), (1.36, 0.32), (1.28, 0.4), (1.46, 0.66)],
+                                       [(1.45, -0.05), (1.56, -0.3), (1.48, -0.38), (1.66, -0.62)]]):
+        bolt(zp, 0.04 if not BOARD else 0.06, zm)
+
+
+# ------------------------------------------------------------------ 플라즈마 커터 (짧은 공구 몸 + 짧고 굵은 날 불꽃 + 불똥)
+def arm_r_cutter():
+    ch = chrome('ct', slope=0.15)
+    gun = paint('#3a3550', 'ctbody', gloss=0.6, panel=(0.2, 0.012, 0.08), dark='#0c0820')
+    warn = paint(ORANGE, 'ctwarn', gloss=0.5)
+    at(0.0, 0.3)
+    tube([(-0.6, 0.15, 0.15), (0.2, 0.15, 0.15)], ch, n=24)
+    hull([(-0.15, -0.2, 0.1), (-0.15, 0.2, 0.1), (-0.15, -0.2, 0.52), (-0.15, 0.2, 0.52),
+          (0.32, -0.15, 0.16), (0.32, 0.15, 0.16), (0.32, -0.15, 0.44), (0.32, 0.15, 0.44)], gun, name='guard')
+    box((0.4, 0.02, 0.05), loc=(0.08, -0.205, 0.44), mat=warn, bevel=0.0)
+    # 노즐 (길게 가늘어짐) + 고리
+    tube([(0.3, 0.11, 0.11), (0.62, 0.08, 0.08), (0.9, 0.045, 0.045)], ch)
+    for x in (0.4, 0.5):
+        cyl(0.13, 0.03, loc=(x, 0, 0.3), axis='X', mat=gun, n=6, smooth=False)
+    # 손잡이 · 뒤 가스 통 · 호스
+    prism([(-0.42, 0.16), (-0.18, 0.16), (-0.3, -0.38), (-0.52, -0.34)], 0.18, gun, name='grip')
+    cyl(0.11, 0.42, loc=(-0.62, 0, 0.0), rot=(0, 70, 0), axis='X', mat=chrome('ctank', tint='#ffc6ea', amt=0.4), n=20)
+    # 날 불꽃 (짧고 굵음, 끝이 뾰족)
+    L = 0.6 if BOARD else 0.75
+    bm = beam(MAGENTA, '#ffffff', 'ctblade', axis='X', a0=0.9 + L * 0.6, a1=0.92 + L, width=0.45)
+    tube([(0.9, 0.05, 0.05), (1.02, 0.1, 0.1), (0.92 + L, 0.012, 0.012)], bm, n=24)
+    ball((0.93, 0, 0.3), 0.06, light(PINK, '#ffffff', 'ctmuz', 0.35, width=0.3))
+    if not BOARD:
+        sp = light(ORANGE, '#fff2d6', 'ctspark', 0.5, width=0.3)
+        for (x, z, a, Ls) in ((1.45, 0.12, -35, 0.22), (1.55, 0.2, -60, 0.18), (1.35, 0.05, -80, 0.2),
+                              (1.62, 0.36, 20, 0.14), (1.28, 0.0, -110, 0.16)):
+            r = math.radians(a)
+            bolt([(x, z), (x + math.cos(r) * Ls, z + math.sin(r) * Ls)], 0.018, sp)
+
+
+# ------------------------------------------------------------------ 번개 정령 (빛 결정 심 + 크롬 날개 셋 + 마젠타 번개)
+def arm_sl_spark():
+    ch = chrome('spk', slope=0.15)
+    core = light(CYAN, '#e8fbff', 'skcore', 0.5, width=0.12)
+    # 길쭉한 결정 (여덟 면)
+    hull([(0, 0, 0.82), (0, 0, -0.82), (0.3, 0, 0), (-0.3, 0, 0), (0, 0.3, 0), (0, -0.3, 0),
+          (0.2, 0.2, 0.25), (-0.2, -0.2, 0.25), (0.2, -0.2, -0.25), (-0.2, 0.2, -0.25)], core, name='core')
+    # 크롬 날개 셋: 결정을 둘러싼 갈고리 판 (120° 씩)
+    for i in range(3):
+        a = math.radians(90 + 120 * i)
+        ca, sa = math.cos(a), math.sin(a)
+        nx, nz = -sa, ca
+
+        def P(r, t):
+            return (ca * r + nx * t, sa * r + nz * t)
+        prism([P(0.45, -0.1), P(0.62, -0.18), P(1.0, 0.18), P(0.86, 0.32), P(0.7, 0.1), P(0.5, 0.06)], 0.05, ch,
+              y=0.04, name='blade')
+    torus(0.52, 0.03 if not BOARD else 0.05, loc=(0, 0, 0), rot=(68, 0, 0), mat=ch, n=40, m=8, name='halo')
+    # 번개 (결정에서 바깥으로)
+    zm = light(MAGENTA, PINK, 'skzap', 0.5, width=0.12)
+    bolts = [[(0.2, 0.3), (0.55, 0.5), (0.48, 0.62), (0.95, 0.9)], [(-0.2, -0.3), (-0.6, -0.45), (-0.52, -0.6), (-1.0, -0.8)],
+             [(0.25, -0.2), (0.7, -0.3), (0.64, -0.46), (1.12, -0.55)], [(-0.22, 0.25), (-0.62, 0.32), (-0.58, 0.48), (-1.0, 0.6)]]
+    for b in (bolts if not BOARD else bolts[:2]):
+        bolt(b, 0.045 if not BOARD else 0.065, zm, y=-0.12)
+
+
 WEAPONS = {
     'arm_plasma': (arm_plasma, (6, 16), NAVY),
     'arm_a_galaxy': (arm_a_galaxy, (-12, 26), NAVY),
     'arm_r_hyper': (arm_r_hyper, (10, 22), NAVY, 32),
     'arm_drone': (arm_drone, (58, 12), NAVY),
+    'arm_laser': (arm_laser, (6, 16), NAVY, 10 if BOARD else 0),
+    'arm_freezegun': (arm_freezegun, (8, 20), NAVY),
+    'arm_g_pulse': (arm_g_pulse, (6, 18), NAVY, 8 if BOARD else 0),
+    'arm_m_supernova': (arm_m_supernova, (6, 0), NAVY),
+    'arm_m_lasergrid': (arm_m_lasergrid, (10, 14), NAVY),
+    'arm_r_ion': (arm_r_ion, (12, 22), NAVY),
+    'arm_r_cutter': (arm_r_cutter, (6, 18), NAVY),
+    'arm_sl_spark': (arm_sl_spark, (6, 10), NAVY),
 }

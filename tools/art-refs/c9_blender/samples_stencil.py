@@ -375,9 +375,368 @@ def arm_c_skate():
               y=0.0, bevel=0)
 
 
+
+# ===================================================================== 12-05 굽기 (옮겨 온 무기 아홉)
+def _streaks(x0, rows, mat, back=True):
+    """스프레이 속도 줄 (x0 에서 뒤/앞으로 가늘어지는 띠). rows = [(z, L, w)]."""
+    sg = -1 if back else 1
+    for z, L, w in rows:
+        prism([(x0, z + w / 2), (x0 + sg * L, z + w * 0.15), (x0 + sg * L, z - w * 0.15), (x0, z - w / 2)], 0.02,
+              mat, bevel=0)
+
+
+# ---- 미니건 (여섯 총열 · 탄띠 내려오는 관 · 자홍 총구 불)
+def arm_minigun():
+    spot('magenta')
+    light((-0.6, 0.75, 0.3))
+    steel = mt('mgsteel', '#7a7a7a')
+    steel2 = mt('mgsteel2', '#484848')
+    poly = mt('mgpoly', '#262626')
+    brass = mt('mgbrass', '#d0d0c8')
+    flash = glow('mgflash', None)
+    core = glow('mgcore', None, core=True)
+    zc = 0.0
+    for k in range(6):
+        a = 2 * math.pi * k / 6 + math.pi / 6
+        cyl(0.032, 1.3, (0.66, 0.09 * math.cos(a), zc + 0.09 * math.sin(a)), axis='X', mat=steel, n=8)
+    for x in (0.32, 0.86, 1.24):
+        cyl(0.15, 0.06, (x, 0, zc), axis='X', mat=steel2, n=6, smooth=False)
+    cyl(0.19, 0.2, (0.0, 0, zc), axis='X', mat=steel2, n=12)
+    # 몸통 (모터 집) + 옆 모터
+    prism([(-0.66, zc + 0.2), (-0.1, zc + 0.22), (-0.08, zc - 0.22), (-0.62, zc - 0.24)], 0.32, poly, bevel=0.03)
+    cyl(0.1, 0.34, (-0.36, -0.18, zc - 0.06), axis='X', mat=steel, n=10)
+    # 위 손잡이 (네모 고리)
+    prism([(-0.48, zc + 0.2), (-0.42, zc + 0.46), (0.06, zc + 0.46), (0.12, zc + 0.2), (0.03, zc + 0.2),
+           (-0.01, zc + 0.37), (-0.35, zc + 0.37), (-0.39, zc + 0.2)], 0.07, steel2, bevel=0.01)
+    # 뒤 손잡이 · 앞 손잡이
+    limb((-0.66, 0, zc + 0.08), (-0.86, 0, zc - 0.34), 0.05, 0.045, poly, n=6)
+    limb((0.26, 0, zc - 0.16), (0.2, 0, zc - 0.5), 0.045, 0.04, poly, n=6)
+    # 탄띠 관: 몸 아래에서 뒤 아래로 휘어 내려감
+    cp = spline([(-0.3, 0, zc - 0.2), (-0.3, 0, zc - 0.46), (-0.5, 0, zc - 0.66), (-0.86, 0, zc - 0.74)], 5)
+    tube3(cp, 0.065, steel2, n=8)
+    if not BOARD:
+        for i in range(6):
+            x = -0.92 - 0.07 * i
+            z = zc - 0.74 - 0.03 * i * i
+            cyl(0.026, 0.16, (x, -0.02, z), rot=(0, 20 + 8 * i, 0), axis='Z', mat=brass, n=6)
+    # 총구 불 (자홍 별 + 흰 속) — 길게 갈기는 느낌으로 앞으로 늘임
+    star((1.62, zc), 0.36, 0.08, 8, flash, stretch=(1.5, 0.55), jit=(1.0, 0.55, 0.8, 0.5, 0.9, 0.55, 0.8, 0.5))
+    star((1.48, zc), 0.13, 0.05, 6, core, y=-0.08, rot=10, stretch=(1.3, 0.7))
+    if not BOARD:
+        _streaks(2.0, ((zc + 0.12, 0.3, 0.035), (zc - 0.12, 0.26, 0.03)), flash, back=False)
+
+
+# ---- 유탄발사기 (회전 탄창 M32 결 · 날아가는 연두 유탄)
+def arm_glauncher():
+    spot('lime')
+    light((-0.65, 0.7, 0.32))
+    steel = mt('glsteel', '#7c7c7c')
+    steel2 = mt('glsteel2', '#4a4a4a')
+    poly = mt('glpoly', '#262626')
+    hole = paint('black')
+    nade = sp('glnade')
+    shell = mt('glshell', '#9a9a9a')
+    zc = 0.14
+    # 회전 탄창 (깎은 여섯 모 원통 + 홈)
+    cyl(0.26, 0.44, (0.0, 0, zc - 0.06), axis='X', mat=steel2, n=6, smooth=False, rot=(30, 0, 0))
+    for x in (-0.24, 0.24):
+        cyl(0.21, 0.05, (x, 0, zc - 0.06), axis='X', mat=steel, n=12)
+    for dz in (-0.14, 0.02):
+        box((0.38, 0.01, 0.05), (0.0, -0.235, zc - 0.06 + dz), mat=hole, bevel=0, outline=False)
+    # 위 틀 · 총열 (굵은 관 + 골진 덮개)
+    prism([(-0.46, zc + 0.2), (0.62, zc + 0.2), (0.62, zc + 0.3), (-0.4, zc + 0.32)], 0.12, poly, bevel=0.015)
+    cyl(0.085, 0.72, (0.62, 0, zc + 0.12), axis='X', mat=steel, n=12)
+    for k in range(4):
+        cyl(0.11, 0.05, (0.38 + 0.12 * k, 0, zc + 0.12), axis='X', mat=poly, n=10)
+    cyl(0.1, 0.06, (0.99, 0, zc + 0.12), axis='X', mat=steel2, n=10)
+    # 앞 손잡이 · 권총 손잡이
+    prism([(0.5, zc + 0.04), (0.62, zc + 0.04), (0.6, zc - 0.38), (0.48, zc - 0.38)], 0.12, poly, bevel=0.02)
+    prism([(-0.3, zc - 0.02), (-0.14, zc - 0.02), (-0.2, zc - 0.48), (-0.38, zc - 0.48)], 0.16, poly, bevel=0.02)
+    # 접이 개머리 (관 둘 + 판)
+    cyl(0.03, 0.5, (-0.7, 0, zc + 0.24), axis='X', mat=steel, n=8)
+    cyl(0.026, 0.5, (-0.7, 0, zc + 0.02), axis='X', mat=steel, n=8)
+    prism([(-1.0, zc + 0.34), (-0.92, zc + 0.34), (-0.92, zc - 0.12), (-1.0, zc - 0.16)], 0.16, steel2, bevel=0.01)
+    # 날아가는 유탄 (40mm: 짧은 관 + 둥근 코) + 연두 띠 · 뒤 줄
+    gx = 1.5
+    cyl(0.085, 0.16, (gx, 0, zc + 0.16), axis='X', mat=shell, n=12)
+    cyl(0.085, 0.12, (gx + 0.14, 0, zc + 0.16), axis='X', mat=nade, n=12, r2=0.03)
+    cyl(0.09, 0.04, (gx - 0.05, 0, zc + 0.16), axis='X', mat=nade, n=12)
+    rows = ((zc + 0.22, 0.42, 0.04), (zc + 0.1, 0.34, 0.035)) if not BOARD else ((zc + 0.16, 0.3, 0.05),)
+    _streaks(gx - 0.1, rows, nade)
+
+
+# ---- 네일건 (공기 타정기: 머리 · 코 · 탄창 · 감긴 청록 호스)
+def arm_nailgun():
+    spot('cyan')
+    light((-0.65, 0.7, 0.35))
+    steel = mt('ngsteel', '#8a8a8a')
+    steel2 = mt('ngsteel2', '#4c4c4c')
+    poly = mt('ngpoly', '#2a2a2a')
+    body = mt('ngbody', '#cfcfcf')
+    hose = sp('nghose')
+    nail = paint('white')
+    b0 = _snap()
+    zc = 0.2
+    # 머리 (세운 원통 + 위 마개)
+    cyl(0.17, 0.46, (0.44, 0, zc + 0.02), axis='Z', mat=body, n=14)
+    cyl(0.19, 0.08, (0.44, 0, zc + 0.27), axis='Z', mat=steel2, n=14)
+    # 코 (아래로 좁아짐)
+    prism([(0.34, zc - 0.2), (0.56, zc - 0.2), (0.5, zc - 0.66), (0.4, zc - 0.66)], 0.12, steel, bevel=0.01)
+    box((0.14, 0.14, 0.06), (0.45, 0, zc - 0.68), mat=steel2, bevel=0.01)
+    # 손잡이 (뒤로) + 뒤 마개
+    tube3([(0.3, 0, zc + 0.16), (-0.05, 0, zc + 0.14), (-0.46, 0, zc + 0.1)], 0.1, poly, n=10)
+    # 머리와 손잡이를 잇는 몸 판 (덩어리 하나로 읽히게)
+    prism([(0.3, zc + 0.12), (0.3, zc - 0.22), (0.1, zc - 0.3), (0.0, zc + 0.1)], 0.14, body, bevel=0.02)
+    cyl(0.1, 0.12, (-0.52, 0, zc + 0.1), axis='X', mat=steel2, n=12)
+    # 방아쇠
+    prism([(0.2, zc + 0.08), (0.27, zc + 0.08), (0.24, zc - 0.06), (0.18, zc - 0.05)], 0.05, steel, bevel=0)
+    # 탄창 (코 아래에서 뒤 위로) + 못 줄
+    prism([(0.36, zc - 0.4), (0.46, zc - 0.62), (-0.5, zc - 0.2), (-0.56, zc + 0.02)], 0.12, steel2, bevel=0.015)
+    if not BOARD:
+        prism([(0.28, zc - 0.44), (0.33, zc - 0.5), (-0.42, zc - 0.17), (-0.44, zc - 0.1)], 0.14, nail, bevel=0)
+    # 호스 (뒤 마개에서 감겨 내려감)
+    hp = spline([(-0.58, 0, zc + 0.1), (-0.82, -0.04, zc + 0.02), (-0.86, 0, zc - 0.26), (-0.62, 0.04, zc - 0.38),
+                 (-0.6, 0, zc - 0.58), (-0.84, -0.04, zc - 0.68), (-1.02, 0, zc - 0.56)]
+                if not BOARD else [(-0.58, 0, zc + 0.1), (-0.78, -0.04, zc + 0.02), (-0.8, 0, zc - 0.2)], 5)
+    tube3(hp, 0.05, hose, n=8)
+    # 박혀 나가는 못 (코 끝에서 아래로) + 청록 튐
+    if not BOARD:
+        for k, (dx, dz) in enumerate(((0.0, -0.9), (0.16, -1.1), (0.32, -1.3))):
+            box((0.025, 0.025, 0.2), (0.45 + dx, 0, zc + dz), rot=(0, -20, 0), mat=nail, bevel=0)
+    star((0.47, zc - 0.82), 0.2, 0.06, 6, glow('ngflash', None), rot=-90, stretch=(1.0, 1.0),
+         jit=(1.0, 0.6, 0.8, 0.6, 0.9, 0.6))
+    _xf_new(b0, ry=-18)
+
+
+# ---- 3점사 권총 (권총 + 끊어 나가는 세 발)
+def arm_g_burst():
+    spot('magenta')
+    light((-0.6, 0.75, 0.3))
+    slide = mt('gbslide', '#5a5a5a')
+    frame = mt('gbframe', '#262626')
+    steel = mt('gbsteel', '#9a9a9a')
+    hole = paint('black')
+    flash = glow('gbflash', None)
+    core = glow('gbcore', None, core=True)
+    zc = 0.3
+    # 슬라이드 (앞이 비스듬히 깎임) + 홈 줄
+    prism([(-0.5, zc + 0.02), (0.46, zc + 0.02), (0.5, zc + 0.16), (0.42, zc + 0.24), (-0.46, zc + 0.24),
+           (-0.52, zc + 0.16)], 0.18, slide, bevel=0.02)
+    for k in range(5 if not BOARD else 0):
+        box((0.018, 0.01, 0.16), (-0.42 + 0.05 * k, -0.092, zc + 0.13), mat=hole, bevel=0, outline=False)
+    box((0.12, 0.01, 0.05), (0.08, -0.092, zc + 0.15), mat=hole, bevel=0, outline=False)   # 탄피 구멍
+    box((0.06, 0.08, 0.05), (-0.46, 0, zc + 0.27), mat=slide, bevel=0.005)
+    box((0.04, 0.08, 0.05), (0.42, 0, zc + 0.27), mat=slide, bevel=0.005)
+    # 몸 (레일) + 손잡이 (뒤로 기욺) + 늘인 탄창 + 방아쇠울
+    prism([(-0.48, zc + 0.03), (0.4, zc + 0.03), (0.4, zc - 0.07), (-0.1, zc - 0.08), (-0.48, zc - 0.04)],
+          0.16, frame, bevel=0.015)
+    prism([(-0.46, zc - 0.02), (-0.18, zc - 0.04), (-0.28, zc - 0.56), (-0.56, zc - 0.52)], 0.17, frame, bevel=0.03)
+    prism([(-0.5, zc - 0.52), (-0.28, zc - 0.56), (-0.31, zc - 0.74), (-0.53, zc - 0.7)], 0.14, steel, bevel=0.01)
+    torus(0.08, 0.02, (-0.04, 0, zc - 0.12), rot=(90, 0, 0), mat=frame, n=12, m=5, sq=1.3)
+    prism([(-0.06, zc - 0.06), (-0.02, zc - 0.06), (-0.04, zc - 0.17), (-0.08, zc - 0.17)], 0.04, steel, bevel=0)
+    # 총구 불 + 세 발 (끊어진 자홍 띠 셋, 앞으로 갈수록 짧게)
+    star((0.62, zc + 0.12), 0.2, 0.06, 7, flash, stretch=(1.3, 0.6))
+    star((0.56, zc + 0.12), 0.08, 0.04, 6, core, y=-0.08, stretch=(1.2, 0.7))
+    for k, (x, L) in enumerate(((0.9, 0.3), (1.32, 0.26), (1.7, 0.22))):
+        prism([(x, zc + 0.12 + 0.045), (x + L, zc + 0.12 + 0.02), (x + L + 0.06, zc + 0.12), (x + L, zc + 0.12 - 0.02),
+               (x, zc + 0.12 - 0.045)], 0.03, flash, bevel=0)
+        cyl(0.03, 0.08, (x + L, -0.03, zc + 0.12), axis='X', mat=core, n=8)
+
+
+# ---- 자동 산탄총 (AA-12 결: 일자 몸 · 큰 드럼 탄창 · 연두 산탄)
+def arm_g_autoshot():
+    spot('lime')
+    light((-0.6, 0.75, 0.3))
+    body = mt('asbody', '#3a3a3a')
+    body2 = mt('asbody2', '#6a6a6a')
+    steel = mt('assteel', '#9a9a9a')
+    drum = mt('asdrum', '#2c2c2c')
+    hole = paint('black')
+    flash = glow('asflash', None)
+    core = glow('ascore', None, core=True)
+    zc = 0.28
+    # 일자 몸 (개머리까지 한 덩어리)
+    prism([(-1.0, zc + 0.14), (0.4, zc + 0.16), (0.42, zc - 0.12), (-0.2, zc - 0.14), (-0.62, zc - 0.1),
+           (-0.98, zc - 0.22), (-1.04, zc - 0.18)], 0.22, body, bevel=0.03)
+    # 위 레일 손잡이
+    prism([(-0.5, zc + 0.14), (-0.46, zc + 0.3), (0.2, zc + 0.3), (0.24, zc + 0.14), (0.14, zc + 0.14),
+           (0.12, zc + 0.22), (-0.36, zc + 0.22), (-0.38, zc + 0.14)], 0.08, body2, bevel=0.01)
+    # 총열 덮개 (구멍 줄) + 총열
+    prism([(0.4, zc + 0.12), (0.98, zc + 0.1), (0.98, zc - 0.06), (0.4, zc - 0.08)], 0.18, body2, bevel=0.02)
+    for k in range(4 if not BOARD else 2):
+        box((0.07, 0.01, 0.05), (0.52 + 0.12 * k, -0.092, zc + 0.02), mat=hole, bevel=0, outline=False)
+    cyl(0.05, 0.12, (1.04, 0, zc + 0.02), axis='X', mat=steel, n=10)
+    # 드럼 탄창 (옆에서 보면 둥근 판) + 가운데 축
+    cyl(0.3, 0.2, (0.02, 0, zc - 0.42), axis='Y', mat=drum, n=24)
+    cyl(0.1, 0.24, (0.02, 0, zc - 0.42), axis='Y', mat=body2, n=12)
+    box((0.24, 0.16, 0.12), (0.02, 0, zc - 0.14), mat=body, bevel=0.01)
+    # 권총 손잡이 · 방아쇠
+    prism([(-0.5, zc - 0.1), (-0.34, zc - 0.1), (-0.42, zc - 0.56), (-0.6, zc - 0.54)], 0.16, body, bevel=0.03)
+    prism([(-0.28, zc - 0.1), (-0.24, zc - 0.1), (-0.26, zc - 0.22), (-0.3, zc - 0.22)], 0.04, steel, bevel=0)
+    # 총구 불 + 산탄 (연두 점 퍼짐)
+    star((1.24, zc + 0.02), 0.26, 0.07, 8, flash, stretch=(1.1, 0.6), jit=(1.0, 0.6, 0.8, 0.6, 0.9, 0.6, 0.8, 0.6))
+    star((1.18, zc + 0.02), 0.1, 0.04, 6, core, y=-0.08, stretch=(1.2, 0.7))
+    pel = ((1.6, 0.2), (1.72, 0.0), (1.62, -0.18), (1.9, 0.12), (1.92, -0.1), (2.12, 0.02)) if not BOARD else \
+        ((1.58, 0.14), (1.6, -0.12), (1.8, 0.0))
+    for x, dz in pel:
+        cyl(0.045, 0.04, (x, -0.02, zc + 0.02 + dz), axis='Y', mat=flash, n=8)
+
+
+# ---- 확산총 (오리발 권총: 부채꼴로 벌어진 총열 넷 + 청록 부채 줄)
+def arm_g_spread():
+    spot('cyan')
+    light((-0.65, 0.7, 0.32))
+    steel = mt('spsteel', '#8a8a8a')
+    steel2 = mt('spsteel2', '#4a4a4a')
+    wood = mt('spwood', '#2e2e2e', wobble=0.12)
+    flash = glow('spflash', None)
+    core = glow('spcore', None, core=True)
+    zc = 0.3
+    angs = (-21, -7, 7, 21)
+    for a in angs:
+        r = math.radians(a)
+        L = 0.78
+        cx, cz = 0.06 + math.cos(r) * L / 2, zc + math.sin(r) * L / 2
+        cyl(0.05, L, (cx, 0, cz), rot=(0, -a, 0), axis='X', mat=steel, n=10)
+        cyl(0.065, 0.06, (0.06 + math.cos(r) * L, 0, zc + math.sin(r) * L), rot=(0, -a, 0), axis='X',
+            mat=steel2, n=10)
+    box((0.24, 0.16, 0.26), (0.02, 0, zc), mat=steel2, bevel=0.02)
+    prism([(-0.42, zc + 0.1), (-0.06, zc + 0.12), (-0.06, zc - 0.1), (-0.4, zc - 0.08)], 0.16, steel2, bevel=0.02)
+    prism([(-0.36, zc + 0.12), (-0.3, zc + 0.24), (-0.22, zc + 0.24), (-0.2, zc + 0.12)], 0.06, steel, bevel=0.0)
+    gp = [(-0.18, zc - 0.06), (-0.44, zc - 0.06), (-0.66, zc - 0.36), (-0.7, zc - 0.56), (-0.52, zc - 0.6),
+          (-0.4, zc - 0.36), (-0.22, zc - 0.18)]
+    prism(gp, 0.16, wood, bevel=0.03)
+    torus(0.075, 0.018, (-0.22, 0, zc - 0.16), rot=(90, 0, 0), mat=steel2, n=12, m=5, sq=1.2)
+    for a in (angs if not BOARD else (-21, 0, 21)):
+        r = math.radians(a)
+        x0, z0 = 0.06 + math.cos(r) * 0.92, zc + math.sin(r) * 0.92
+        L = 0.75 if not BOARD else 0.55
+        nx, nz = -math.sin(r), math.cos(r)
+        w0, w1 = 0.04, 0.1
+        pts = [(x0 + nx * w0, z0 + nz * w0), (x0 + math.cos(r) * L + nx * w1, z0 + math.sin(r) * L + nz * w1),
+               (x0 + math.cos(r) * (L + 0.1), z0 + math.sin(r) * (L + 0.1)),
+               (x0 + math.cos(r) * L - nx * w1, z0 + math.sin(r) * L - nz * w1), (x0 - nx * w0, z0 - nz * w0)]
+        prism(pts, 0.03, flash, bevel=0)
+    star((0.96, zc), 0.16, 0.05, 6, core, y=-0.08, stretch=(1.0, 0.8))
+
+
+def _arcs(arcs, mat, a0=-46, a1=46):
+    for r, w in arcs:
+        n = 14
+        outer = [((r + w / 2) * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+                  (r + w / 2) * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+        inner = [((r - w / 2) * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+                  (r - w / 2) * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+        prism(outer + inner[::-1], 0.03, mat, bevel=0)
+
+
+# ---- 음파 스피커 (삼각대 위 PA 통 + 나팔 + 연두 음파)
+def arm_s_speaker():
+    spot('lime')
+    light((-0.7, 0.6, 0.38))
+    cab = mt('spkcab', '#3a3a3a')
+    cab2 = mt('spkcab2', '#5e5e5e')
+    steel = mt('spkst', '#8e8e8e')
+    cone = mt('spkcone', '#4a4a4a', wobble=0.05)
+    cap = mt('spkcap', '#d0d0d0')
+    hole = paint('black')
+    wave = glow('spkwave', None)
+    b0 = _snap()
+    W, D, H, zb = 0.72, 0.5, 1.0, 1.15
+    box((W, D, H), (0, 0, zb + H / 2), mat=cab, bevel=0.04, taper=(0.86, 0.9))
+    fy = -D / 2 - 0.01
+    cyl(0.27, 0.03, (0, fy - 0.01, zb + 0.34), axis='Y', mat=steel, n=24)
+    torus(0.2, 0.04, (0, fy - 0.03, zb + 0.34), rot=(90, 0, 0), mat=cab, n=24, m=6)
+    cyl(0.18, 0.1, (0, fy + 0.04, zb + 0.34), axis='Y', mat=cone, n=24, r2=0.07)
+    cyl(0.07, 0.04, (0, fy - 0.02, zb + 0.34), axis='Y', mat=cap, n=14)
+    hull([(-0.26, fy - 0.02, zb + 0.66), (0.26, fy - 0.02, zb + 0.66), (-0.26, fy - 0.02, zb + 0.9),
+          (0.26, fy - 0.02, zb + 0.9), (-0.06, fy + 0.2, zb + 0.74), (0.06, fy + 0.2, zb + 0.74),
+          (-0.06, fy + 0.2, zb + 0.82), (0.06, fy + 0.2, zb + 0.82)], hole)
+    box((0.58, 0.04, 0.03), (0, fy - 0.02, zb + 0.92), mat=steel, bevel=0)
+    box((0.58, 0.04, 0.03), (0, fy - 0.02, zb + 0.64), mat=steel, bevel=0)
+    # 받침대: 기둥 + 삼각대 다리 셋
+    cyl(0.04, 0.9, (0, 0, zb - 0.4), axis='Z', mat=steel, n=8)
+    cyl(0.06, 0.12, (0, 0, zb - 0.02), axis='Z', mat=cab2, n=8)
+    for a in (210, 330, 90):
+        r = math.radians(a)
+        limb((0, 0, zb - 0.55), (0.62 * math.cos(r), 0.62 * math.sin(r), 0.0), 0.028, 0.024, steel, n=6)
+    limb((0, 0, zb - 0.55), (0, 0, zb - 0.85), 0.03, 0.03, steel, n=6)
+    b1 = _snap()
+    _arcs(((0.62, 0.11), (0.9, 0.1), (1.16, 0.09)) if not BOARD else ((0.66, 0.14), (0.98, 0.13)), wave)
+    _xf_new(b1, loc=(0.3, -0.45, zb + 0.55))
+    _xf_new(b0, rz=-28)
+
+
+# ---- 확성기 (권총 손잡이 달린 나팔 + 자홍 외침 쐐기)
+def arm_s_megaphone():
+    spot('magenta')
+    light((-0.65, 0.7, 0.35))
+    horn = mt('mphorn', '#d6d6d6')
+    horn2 = mt('mphorn2', '#5a5a5a')
+    body = mt('mpbody', '#303030')
+    hole = paint('black')
+    shout = glow('mpshout', None)
+    zc = 0.4
+    cyl(0.14, 0.82, (0.5, 0, zc), axis='X', mat=horn, n=24, r2=0.46)
+    cyl(0.47, 0.05, (0.92, 0, zc), axis='X', mat=horn2, n=24)
+    cyl(0.4, 0.03, (0.925, 0, zc), axis='X', mat=hole, n=24)
+    cyl(0.16, 0.4, (-0.06, 0, zc), axis='X', mat=body, n=16)
+    cyl(0.17, 0.05, (-0.27, 0, zc), axis='X', mat=horn2, n=16)
+    prism([(-0.06, zc - 0.1), (0.1, zc - 0.1), (0.04, zc - 0.56), (-0.12, zc - 0.54)], 0.15, body, bevel=0.03)
+    prism([(0.12, zc - 0.14), (0.17, zc - 0.14), (0.15, zc - 0.28), (0.1, zc - 0.27)], 0.05, horn2, bevel=0)
+    if not BOARD:
+        torus(0.14, 0.025, (-0.02, 0, zc + 0.2), rot=(90, 0, 0), mat=horn2, n=14, m=5, sq=1.3)
+        box((0.1, 0.04, 0.06), (-0.12, -0.165, zc + 0.04), mat=hole, bevel=0, outline=False)
+    wedges = ((0, 1.0, 0.16), (26, 0.8, 0.13), (-26, 0.8, 0.13)) if not BOARD else \
+        ((0, 0.8, 0.2), (30, 0.6, 0.16), (-30, 0.6, 0.16))
+    for a, L, w in wedges:
+        r = math.radians(a)
+        x0, z0 = 1.08 + math.cos(r) * 0.12, zc + math.sin(r) * 0.42
+        nx, nz = -math.sin(r), math.cos(r)
+        pts = [(x0 + nx * w / 2, z0 + nz * w / 2),
+               (x0 + math.cos(r) * L + nx * w * 0.1, z0 + math.sin(r) * L + nz * w * 0.1),
+               (x0 + math.cos(r) * L - nx * w * 0.1, z0 + math.sin(r) * L - nz * w * 0.1),
+               (x0 - nx * w / 2, z0 - nz * w / 2)]
+        prism(pts, 0.03, shout, bevel=0)
+
+
+# ---- 지뢰 띠 (대전차 지뢰 셋, 청록 테이프 띠)
+def _mine(c, s, mats, handle=True):
+    body, plate, steel, hole, tape = mats
+    x, y, z = c
+    cyl(0.5 * s, 0.2 * s, (x, y, z + 0.1 * s), axis='Z', mat=body, n=24)
+    cyl(0.46 * s, 0.04 * s, (x, y, z + 0.22 * s), axis='Z', mat=steel, n=24)
+    cyl(0.2 * s, 0.07 * s, (x, y, z + 0.26 * s), axis='Z', mat=plate, n=18)
+    cyl(0.08 * s, 0.04 * s, (x, y, z + 0.31 * s), axis='Z', mat=hole, n=10)
+    cyl(0.505 * s, 0.06 * s, (x, y, z + 0.08 * s), axis='Z', mat=tape, n=24)
+    if handle:
+        torus(0.1 * s, 0.022 * s, (x + 0.5 * s, y, z + 0.12 * s), mat=steel, n=10, m=5, sq=0.6)
+
+
+def arm_wa_mines():
+    spot('cyan')
+    light((-0.6, 0.55, 0.6))
+    mats = (mt('mnbody', '#4a4a4a'), mt('mnplate', '#bdbdbd'), mt('mnsteel', '#7e7e7e'), paint('black'), sp('mntape'))
+    if BOARD:
+        _mine((0, 0, 0), 1.0, mats)
+        return
+    _mine((-0.95, 0.75, 0.0), 0.8, mats, handle=False)
+    _mine((0.05, 0.4, 0.0), 0.8, mats, handle=False)
+    _mine((0.55, -0.55, 0.0), 1.0, mats)
+
+
 WEAPONS = {
     'arm_smg': (arm_smg, (4, 10), NAVY, 16 if BOARD else 0),
     'arm_s_woofer': (arm_s_woofer, (12, 0), NAVY),
     'arm_th_molotov': (arm_th_molotov, (4, 8), NAVY),
     'arm_c_skate': (arm_c_skate, (4, 8), NAVY),
+    'arm_minigun': (arm_minigun, (4, 10), NAVY, 14 if BOARD else 0),
+    'arm_glauncher': (arm_glauncher, (4, 10), NAVY, 12 if BOARD else 0),
+    'arm_nailgun': (arm_nailgun, (4, 8), NAVY),
+    'arm_g_burst': (arm_g_burst, (4, 10), NAVY, 8 if BOARD else 0),
+    'arm_g_autoshot': (arm_g_autoshot, (4, 10), NAVY, 12 if BOARD else 0),
+    'arm_g_spread': (arm_g_spread, (4, 10), NAVY),
+    'arm_s_speaker': (arm_s_speaker, (8, 0), NAVY),
+    'arm_s_megaphone': (arm_s_megaphone, (8, 26), NAVY),
+    'arm_wa_mines': (arm_wa_mines, (28, 8), NAVY),
 }
