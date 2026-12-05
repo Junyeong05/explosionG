@@ -1765,92 +1765,150 @@ def _shinkyo(M, cx, cz, R, sx, y, board=False):
     _ring(cx, cz, R * 0.94, 0.02, M['rim_hi'], y - 0.02, n=24, sx=sx, a0=100, a1=170)
 
 
+# ----------------------------------------------------------------- 거울 반사 (12-05 다시, 유저 "다시"):
+# 아마테라스 바위굴 (天岩戸) — 굴 틈에서 새어 나온 빛줄기가 비쭈기 가지에 걸린 야타 거울의 '닦은 앞면' 에 맞고
+# 꺾여 오른쪽 아래로 넓게 쏟아짐 (들어오는 빛 / 나가는 빛이 거울에서 Λ 로 꺾임). 앞면은 은빛 · 빛 줄 (광택) 로.
+# 판 컷: 거울 앞면 + 두 빛줄기 (가는 것 들어옴 · 넓은 것 나감) 만.
+def _clip_half(poly, nx, nz, d):
+    """다각형을 nx*x + nz*z <= d 쪽만 남김 (서덜랜드-호지먼 한 번)."""
+    out = []
+    n = len(poly)
+    for i in range(n):
+        a, b = poly[i], poly[(i + 1) % n]
+        fa, fb = nx * a[0] + nz * a[1] - d, nx * b[0] + nz * b[1] - d
+        if fa <= 0:
+            out.append(a)
+        if (fa <= 0) != (fb <= 0):
+            t = fa / (fa - fb)
+            out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+    return out
+
+
+def _sheen(cx, cz, rx, rz, ang, d0, d1):
+    """타원 안 비스듬한 빛 줄 (거울 광택): 방향 ang 에 수직인 두 평행선 사이."""
+    a = math.radians(ang)
+    nx, nz = -math.sin(a), math.cos(a)
+    poly = _ell(cx, cz, rx, rz, n=48)
+    poly = _clip_half(poly, nx, nz, nx * cx + nz * cz + d1)
+    poly = _clip_half(poly, -nx, -nz, -(nx * cx + nz * cz + d0))
+    return poly
+
+
+def _beam(A, B, wa, wb):
+    ax, az = A; bx, bz = B
+    L = math.hypot(bx - ax, bz - az)
+    nx, nz = -(bz - az) / L, (bx - ax) / L
+    return [(ax + nx * wa / 2, az + nz * wa / 2), (bx + nx * wb / 2, bz + nz * wb / 2),
+            (bx - nx * wb / 2, bz - nz * wb / 2), (ax - nx * wa / 2, az - nz * wa / 2)]
+
+
+def _star(cx, cz, r, r2, k, ang=0.0):
+    return [(cx + math.cos(math.radians(ang + 180 * i / k)) * (r if i % 2 == 0 else r2),
+             cz + math.sin(math.radians(ang + 180 * i / k)) * (r if i % 2 == 0 else r2)) for i in range(2 * k)]
+
+
+def _yata(M, cx, cz, rx, rz, y, board=False):
+    """야타 거울 앞면 (아래를 보게 기울어 세로로 눌린 타원): 뒤 두께 · 청동 테 · 은빛 닦은 면 · 광택 줄."""
+    sm = U.sumi()
+    # 뒤 두께 (기울어 위로 보이는 테 뒷면) + 매다는 고리
+    blob(_ell(cx, cz + rz * 0.16, rx * 1.02, rz * 1.04, n=48), M['back'], y=y + 0.03)
+    disc(cx, cz + rz * 1.12, rx * 0.09, M['rim'], y=y + 0.035, n=16, ink=INK_W * 0.7)
+    # 청동 테
+    blob(_ell(cx, cz, rx, rz, n=48), M['rim'], y=y)
+    # 닦은 앞면 (은빛, 오른쪽 아래로 차가워짐) + 안 테 먹선
+    face = _ell(cx, cz, rx * 0.86, rz * 0.84, n=48)
+    blob(face, M['face'], y=y - 0.012, ink=INK_W * 0.6)
+    # 광택: 왼쪽 위에서 오른쪽 아래로 비스듬한 흰 줄 둘 (굵은 것 · 가는 것) — 비치는 면이라는 표시
+    for d0, d1 in ((-0.34, -0.2), (-0.12, -0.07)) if board else ((-0.36, -0.22), (-0.14, -0.09), (0.3, 0.34)):
+        p = _sheen(cx, cz, rx * 0.86, rz * 0.84, 35, d0 * rx, d1 * rx)
+        if len(p) >= 3:
+            blob(p, M['gloss'], y=y - 0.02, outline=False)
+    # 테 빛 (왼쪽 위 호) · 테 안 먹 호 (오른쪽 아래 그늘)
+    arc = [(cx + math.cos(math.radians(a)) * rx * 0.93, cz + math.sin(math.radians(a)) * rz * 0.92)
+           for a in range(100, 176, 6)]
+    stroke(arc, 0.022, 0.012, M['rim_hi'], y=y - 0.015)
+    if not board:
+        arc2 = [(cx + math.cos(math.radians(a)) * rx * 0.93, cz + math.sin(math.radians(a)) * rz * 0.92)
+                for a in range(-80, 2, 6)]
+        stroke(arc2, 0.012, 0.02, sm, y=y - 0.016)
+
+
 def arm_r_mirror():
     _ink(0.014)
     b = _board()
-    _card('神鏡', [('#262b38', 0.0, 0.8, 0.96, 0.2)], aspect=1.2, seed=173, pos='tr', sign='bl',
+    _card('神鏡', [('#1c2030', 0.0, 0.85, 0.97, 0.45)], aspect=1.2, seed=173, pos='tr', sign='bl',
           halo=('#f0dfa0', 0.9))
-    M = dict(edge=toon('mr_edge', '#d9b65e', boka=('x', -0.3, 0.1, '#a8823e', 0.6)),
-             rim=toon('mr_rim', '#8a6a36', boka=('z', 0.5, -0.5, '#5e4626', 0.7)),
-             band=toon('mr_band', '#c49a48'),
-             patina=toon('mr_patina', '#5d8574', boka=('z', -0.4, 0.4, '#7aa08c', 0.5), pat='karakusa',
-                         pat_col='#46695b', pat_map='xz', pat_scale=(5, 5), pat_amt=0.7),
-             boss=toon('mr_boss', '#c9a24c'), knob=toon('mr_knob', '#b48a42', boka=('z', 0.0, -0.2, '#7a5a2e', 0.6)),
-             knob_hi=toon('mr_knob_hi', '#f2e3b0'), rim_hi=toon('mr_rim_hi', '#e7cf8a'))
-    beam = toon('mr_beam', '#efd98a', boka=('x', 0.3, 1.2, '#f7ecc4', 0.6))
-    beam2 = toon('mr_beam2', '#f7eecb')
-    core = toon('mr_core', '#fdf8e6')
-    cord = toon('mr_cord', U.MURASAKI, pat='rope', pat_col='#4c3c56', pat_map='uv', pat_scale=(30, 1))
-    cx, cz, R, sx = (-0.12, 0.0, 0.6, 0.62) if b else (-0.3, -0.02, 0.58, 0.62)
-    # ---- 반사광 (거울 앞면 = 오른쪽에서 퍼져 나감): 넓은 빛 기둥 + 줄 + 가운데 심
-    ex = cx + R * sx + R * 0.1
-    Lx = 0.95 if b else 1.32
+    M = dict(back=toon('mr2_back', '#6e5228', boka=('x', -0.2, 0.4, '#4a361c', 0.6)),
+             rim=toon('mr2_rim', '#b48a3e', boka=('z', 0.4, -0.3, '#7a5a2a', 0.7)),
+             face=toon('mr2_face', '#e4e8e2', boka=('x', -0.25, 0.45, '#9fb0b6', 0.75)),
+             gloss=toon('mr2_gloss', '#fcfbf2'),
+             rim_hi=toon('mr2_rim_hi', '#f0dc98'))
+    beam = toon('mr2_beam', '#e9cf72', boka=('x', 0.2, 1.3, '#f6e8b4', 0.7))
+    beam_in = toon('mr2_beam_in', '#ecd27a', boka=('z', 1.0, 0.2, '#f8ecc0', 0.6))
+    core = toon('mr2_core', '#fffbea')
+    flash = toon('mr2_flash', U.KIHADA)
+    # 거울은 거의 정면 (닦은 면이 보이게), 빛은 왼쪽 위에서 가늘게 내리꽂혀 면 가운데서 꺾여 오른쪽으로 넓게 나감
     if b:
-        blob([(ex - 0.06, cz + 0.28), (Lx, cz + 0.42), (Lx + 0.06, cz + 0.08), (Lx, cz - 0.24), (ex - 0.06, cz - 0.16)],
-             beam, y=0.06, ink=INK_W * 0.9, corner=30)
-        blob([(ex - 0.04, cz + 0.1), (Lx, cz + 0.12), (Lx + 0.04, cz + 0.07), (Lx, cz + 0.02), (ex - 0.04, cz + 0.02)],
-             core, y=0.05, outline=False)
-    else:
-        top0, bot0 = cz + 0.36, cz - 0.3
-        top1, bot1 = 0.98, -0.5
-        blob([(ex - 0.06, top0), (Lx, top1), (Lx, bot1), (ex - 0.06, bot0)], beam, y=0.06, ink=INK_W * 0.9, corner=30)
-        for k in range(1, 6):
-            t = k / 6
-            z0 = bot0 + (top0 - bot0) * t; z1 = bot1 + (top1 - bot1) * t
-            if k % 2:
-                strip([(ex - 0.04, z0), (Lx, z1)], [0.02, 0.09], beam2, 0.05)
-        for (x, z, r) in ((0.62, 0.42, 0.06), (0.95, 0.1, 0.05), (1.12, 0.62, 0.07), (0.8, -0.18, 0.045)):
-            blob([(x + math.cos(math.radians(i * 45 + 8)) * (r if i % 2 == 0 else r * 0.22),
-                   z + math.sin(math.radians(i * 45 + 8)) * (r if i % 2 == 0 else r * 0.22)) for i in range(8)],
-                 core, y=0.03, ink=INK_W * 0.35, corner=30)
-        blob([(ex - 0.04, cz + 0.1), (Lx, 0.36), (Lx, 0.2), (ex - 0.04, cz + 0.02)], core, y=0.045, outline=False)
-        # 뿜어나오는 자리 빛살 (짧은 가시)
-        for k in range(9):
-            a = math.radians(-70 + 140 * k / 8)
-            x0, z0 = ex - 0.02, cz + 0.05
-            L_ = 0.16 if k % 2 else 0.26
-            blob([(x0 + math.cos(a + 0.12) * 0.05, z0 + math.sin(a + 0.12) * 0.05),
-                  (x0 + math.cos(a) * L_, z0 + math.sin(a) * L_),
-                  (x0 + math.cos(a - 0.12) * 0.05, z0 + math.sin(a - 0.12) * 0.05)], core, y=0.03,
-                 ink=INK_W * 0.4, corner=30)
-    # ---- 거울 뒷면
-    _shinkyo(M, cx, cz, R, sx, 0.0, board=b)
-    # 끈 (꼭지에서 위로, 술은 아래로)
-    if b:
-        limb([(cx, cz), (cx - 0.02, cz - R * 0.6), (cx - 0.04, cz - R - 0.12)], [0.03, 0.03, 0.03], cord, y=-0.06,
-             per=3, ink=INK_W * 0.6)
-        blob(closed([(cx - 0.1, cz - R - 0.1), (cx + 0.02, cz - R - 0.1), (cx + 0.04, cz - R - 0.34),
-                     (cx - 0.12, cz - R - 0.34)], 2), cord, y=-0.065, ink=INK_W * 0.6)
+        cx, cz, rx, rz = 0.0, 0.0, 0.46, 0.42
+        P = (cx - 0.08, cz + 0.04)
+        O = (-0.46, 0.8)
+        E = (0.9, -0.1)
+        # 들어오는 빛: 막대처럼 안 보이게 먹선 없이 끝이 가는 빛 (흰 심) + 빛 알갱이
+        blob(_beam(O, P, 0.02, 0.1), beam_in, y=-0.05, outline=False)
+        blob(_beam(O, P, 0.006, 0.035), core, y=-0.055, outline=False)
+        for t, r in ((0.35, 0.05), (0.62, 0.04)):
+            blob(_star(O[0] + (P[0] - O[0]) * t + 0.05, O[1] + (P[1] - O[1]) * t, r, r * 0.25, 4, 0), core,
+                 y=-0.06, ink=INK_W * 0.3, corner=30)
+        blob(_beam(P, E, 0.07, 0.6), beam, y=-0.05, ink=INK_W * 0.9, corner=30)
+        blob(_beam(P, E, 0.025, 0.18), core, y=-0.06, outline=False)
+        _yata(M, cx, cz, rx, rz, 0.0, board=True)
+        blob(_star(P[0], P[1], 0.15, 0.045, 8, 12), flash, y=-0.08, ink=INK_W * 0.6, corner=30)
+        disc(P[0], P[1], 0.04, core, y=-0.09, n=12, outline=False)
         return
-    limb([(cx, cz), (cx + 0.02, cz + R * 0.5), (cx + 0.0, cz + R + 0.3)], [0.028, 0.028, 0.028], cord, y=-0.06, per=3,
-         ink=INK_W * 0.6)
-    limb([(cx, cz), (cx - 0.03, cz - R * 0.6), (cx - 0.06, cz - R - 0.08)], [0.028, 0.028, 0.026], cord, y=-0.06,
-         per=3, ink=INK_W * 0.6)
-    blob(closed([(cx - 0.12, cz - R - 0.06), (cx + 0.0, cz - R - 0.06), (cx + 0.03, cz - R - 0.34),
-                 (cx - 0.15, cz - R - 0.34)], 2),
-         toon('mr_tassel', '#7a5f88', pat='shima', pat_col='#4c3c56', pat_map='xz', pat_scale=(40, 1), pat_rot=90),
-         y=-0.065)
-    disc(cx - 0.06, cz - R - 0.06, 0.04, cord, y=-0.07, n=12)
-    # 비쭈기 가지 (위로 가로) + 잎 + 시데
-    twig = toon('mr_twig', '#5e3d24')
-    leaf = toon('mr_leaf', '#3f5a48', boka=('z', 0.6, 0.8, '#5b7d70', 0.6))
-    gz = cz + R + 0.3
-    _, tw = limb([(-1.25, gz - 0.06), (-0.7, gz + 0.02), (-0.1, gz + 0.0), (0.4, gz + 0.08)], [0.05, 0.04, 0.035, 0.02],
-                 twig, y=0.02, per=4)
+    cx, cz, rx, rz = 0.04, -0.1, 0.5, 0.46
+    P = (cx - 0.06, cz + 0.02)
+    S = (-0.62, 0.66)                       # 해 (아마테라스의 빛)
+    E = (1.36, -0.34)
+    # ---- 해: 붉은 해 + 가로지르는 구름 띠 (판화 해)
+    sun = toon('mr2_sun', U.SHU, boka=('z', 0.9, 0.45, '#d8743e', 0.6))
+    disc(S[0], S[1], 0.2, sun, y=0.2, n=40)
+    cl = toon('mr2_cloud', '#3a4256', boka=('z', 0.62, 0.48, '#4c5670', 0.6))
+    kumo([(-1.1, 0.56, 0.08), (-0.94, 0.6, 0.11), (-0.76, 0.57, 0.09), (-0.6, 0.6, 0.1), (-0.44, 0.56, 0.08)], cl,
+         y=0.15)
+    # ---- 빛: 해에서 내리꽂는 가는 줄기 -> 거울 면 -> 꺾여 오른쪽 아래로 넓게 (가운데 심 · 줄 · 반짝)
+    blob(_beam(S, P, 0.08, 0.1), beam_in, y=-0.04, ink=INK_W * 0.5, corner=30)
+    blob(_beam(S, P, 0.035, 0.02), core, y=-0.05, outline=False)
+    blob(_beam(P, E, 0.07, 0.6), beam, y=-0.04, ink=INK_W * 0.9, corner=30)
+    for k, (f, w) in enumerate(((0.0, 0.14), (0.36, 0.05), (-0.36, 0.05))):
+        blob(_beam(P, (E[0], E[1] + f * 0.5), 0.02, w), core, y=-0.05 - 0.002 * k, outline=False)
+    for (x, z, r) in ((0.72, -0.02, 0.05), (1.06, -0.4, 0.06), (0.98, 0.02, 0.04)):
+        blob(_star(x, z, r, r * 0.25, 4, 8), core, y=-0.06, ink=INK_W * 0.35, corner=30)
+    # ---- 거울 + 맞은 자리 빛 터짐
+    _yata(M, cx, cz, rx, rz, 0.0)
+    blob(_star(P[0], P[1], 0.17, 0.05, 8, 12), flash, y=-0.08, ink=INK_W * 0.6, corner=30)
+    disc(P[0], P[1], 0.045, core, y=-0.09, n=12, outline=False)
+    # ---- 비쭈기 가지 (오른쪽 위에서 들어옴) + 잎 + 매단 붉은 끈 (술 없음)
+    twig = toon('mr2_twig', '#5e3d24')
+    leaf = toon('mr2_leaf', '#3f5a48', boka=('z', 0.5, 0.75, '#5b7d70', 0.6))
+    cord = toon('mr2_cord', U.BENI)
+    gz = 0.56
+    limb([(1.4, gz + 0.1), (0.9, gz + 0.02), (0.4, gz + 0.0), (-0.12, gz + 0.05)], [0.055, 0.045, 0.035, 0.02], twig,
+         y=0.02, per=4)
     rnd = random.Random(173)
-    for i in range(13):
-        t = i / 12
-        x = -1.2 + 1.55 * t
+    for i in range(11):
+        t = i / 10
+        x = 1.3 - 1.4 * t
         z = gz + 0.02 * math.sin(t * 3) + (0.03 if i % 2 else -0.03)
-        a = (60 if i % 2 else -60) + rnd.uniform(-15, 15)
+        a = (60 if i % 2 else -60) + 180 + rnd.uniform(-15, 15)
         blob(_tf(closed([(0, 0), (0.09, 0.035), (0.19, 0.0), (0.09, -0.035)], 3), x, z, 1, a), leaf, y=0.0,
              ink=INK_W * 0.55)
-    shide = toon('mr_shide', U.GOFUN)
-    for x in (-0.88, 0.22):
-        stroke([(x, gz), (x, gz - 0.08)], 0.008, 0.008, U.sumi(), y=-0.01)
-        blob([(x - 0.06, gz - 0.07), (x + 0.04, gz - 0.07), (x + 0.0, gz - 0.2), (x + 0.07, gz - 0.24),
-              (x + 0.01, gz - 0.4), (x - 0.06, gz - 0.36), (x - 0.02, gz - 0.24), (x - 0.08, gz - 0.2)], shide,
-             y=-0.02, ink=INK_W * 0.5, corner=40)
+    top = (cx, cz + rz * 1.12)
+    for dx in (-0.1, 0.14):
+        limb([top, (cx + dx * 0.6, (top[1] + gz) / 2), (cx + dx, gz)], [0.024, 0.024, 0.022], cord, y=0.01, per=3,
+             ink=INK_W * 0.5)
+    # ---- 아래: 판화 구름 (왼쪽 아래 · 오른쪽 끝) 으로 빈 곳을 채움
+    cl2 = toon('mr2_cloud2', '#e2d6b4', boka=('z', -0.5, -0.75, '#cbbd96', 0.6))
+    kumo([(-1.2, -0.62, 0.12), (-1.0, -0.56, 0.16), (-0.78, -0.6, 0.13), (-0.58, -0.66, 0.1)], cl2, y=0.1)
 
 
 # ----------------------------------------------------------------- 공명 북: 와다이코를 북채로 내려치는 순간 — 걷어붙인 팔 · 세 도모에 · 울려 퍼지는 테
