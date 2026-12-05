@@ -813,3 +813,276 @@ WEAPONS = {
     'arm_t_fortress': (arm_t_fortress, (0, 0), NAVY),
     'arm_tr_spikes': (arm_tr_spikes, (0, 0), NAVY),
 }
+
+
+# ===================================================================== 12-05 다시 배정: 그리스의 불 · 기사 · 궁수 · 화살비 · 혜성
+# 실루엣 · 주색: 화염방사기 = 올리브 통 + 가로로 긴 테라코타 불 부채, 기사단 = 테라코타 말 + 탄 기사 + 치켜든 긴 창,
+# 궁수 = 선 사람 + 큰 D 활, 독침 비 = 비스듬히 나란히 떨어지는 화살 다발 (올리브 독 촉),
+# 혜성 = 황토 별 머리 + 회청 · 청록 실 꼬리 (바이외 핼리 혜성)
+
+# --------------------------------------------------------------------- 화염방사기 (그리스의 불 사이펀: 데운 통 · 펌프 · 사자 머리 관)
+def _siphon(board=False):
+    k = 1.3 if board else 1.0
+    # 통 다리 + (카드) 통 밑 불씨
+    for x in (-0.74, -0.36):
+        stripes((x, 0.0), (x, 0.36), 0.09 * k, ['NAVY'])
+    if not board:
+        _flame((-0.55, 0.02), math.radians(90), 0.26, 0.14)
+    # 통 (올리브 배불뚝이 + 황토 테 둘)
+    fill([(-0.82, 0.34), (-0.90, 0.62), (-0.84, 0.96), (-0.26, 0.96), (-0.20, 0.62), (-0.28, 0.34)], 'OLIVE', n=5)
+    for z in (0.48, 0.82):
+        line([(-0.89, z, 1), (-0.21, z, 1)], 0.07 * k, 'OCHRE', n=1, ol='S_NAVY', ow=0.02)
+    # 펌프 지렛대 (통 위 기둥에 걸쳐 뒤로 길게)
+    stripes((-0.55, 0.96), (-0.55, 1.24), 0.07 * k, ['NAVY'])
+    line([(-1.08, 1.30), (-0.55, 1.24), (-0.22, 1.18)], 0.06 * k, 'NAVY', n=1, ol='S_NAVY', ow=0.02)
+    disc((-0.55, 1.24), 0.05 * k, 'OCHRE', w=0.025, n=10)
+    # 관 (통 옆에서 앞으로, 두 색 띠)
+    stripes((-0.26, 0.78), (0.44, 1.00), 0.15 * k, ['OCHRE', 'TERRA'])
+    # 사자 머리 부리 (벌린 입: 위턱 · 아래턱 · 갈기 술)
+    with xf(0.40, 1.00, k):
+        for a in (130, 160, 200, 230):
+            r = math.radians(a)
+            poly([(math.cos(r + 0.25) * 0.10, math.sin(r + 0.25) * 0.12), (math.cos(r) * 0.26, math.sin(r) * 0.26),
+                  (math.cos(r - 0.25) * 0.10, math.sin(r - 0.25) * 0.12)], 'TERRA', w=0.025)
+        fill([(-0.06, 0.04), (0.04, 0.16), (0.24, 0.15), (0.38, 0.07, 1), (0.20, 0.03), (0.02, -0.02)], 'OCHRE', n=4,
+             w=0.03)
+        fill([(-0.06, -0.04), (0.06, -0.06), (0.22, -0.08), (0.34, -0.15, 1), (0.16, -0.16), (0.0, -0.13)], 'OCHRE',
+             n=4, w=0.03)
+        disc((0.12, 0.10), 0.025, 'NAVY', ol=None, n=8)
+    # 불 부채 (가로로 길게, 끝이 벌어짐)
+    _flame((0.40 + 0.36 * k, 1.00), math.radians(3), 1.25 if board else 1.15, 0.52 if board else 0.46)
+
+
+def arm_flamer():
+    reset()
+    if BOARD:
+        with xf(0.0, 0.0, 1.0, 8.0):
+            _siphon(board=True)
+        return
+    # 뒤에서 펌프를 누르는 병사
+    with xf(-1.62, 0.0, 0.95):
+        soldier([((0.30, 1.30), (0.56, 1.37)), ((0.26, 1.18), (0.52, 1.32))], tunic='BLUE', legs=('OCHRE', 'TERRA'),
+                helm='NAVY', shield=None)
+    _siphon()
+    # 불 끝에서 옆으로 번지는 불씨
+    for x, z, a in ((1.55, 0.62, 70), (1.80, 1.52, 110)):
+        _flame((x, z), math.radians(a), 0.20, 0.10)
+    text('HIC : IGNIS : GRAECVS', 0.10, 2.25, 0.20)
+
+
+# --------------------------------------------------------------------- 기사단 (노르만 기사: 원뿔 투구 · 쇠사슬 갑옷 · 연 꼴 방패 · 치켜든 창)
+def _rider(mail='BLUE', shield='OCHRE', boss='TERRA', pennon='TERRA', board=False):
+    """_horse 안장 위 (x 0, z 1.45) 에 앉은 기사. 창은 먼 팔로 치켜듦 (앞 위로)."""
+    k = 1.25 if board else 1.0
+    # 창 (먼 팔, 뒤에서 앞 위로 길게) + 창끝 + 깃발
+    line([(-0.85, 1.72), (2.05, 2.52)], 0.055 * k, 'OCHRE', n=1, ol='S_NAVY', ow=0.022)
+    ux, uz = 2.90, 0.80
+    d = math.hypot(ux, uz); ux, uz = ux / d, uz / d
+    nx, nz = -uz, ux
+    tx, tz = 2.05, 2.52
+    poly([(tx + nx * 0.07 * k, tz + nz * 0.07 * k), (tx + ux * 0.30, tz + uz * 0.30), (tx - nx * 0.07 * k, tz - nz * 0.07 * k)],
+         'NAVY', w=0.025)
+    if not board:
+        px, pz = tx - ux * 0.30, tz - uz * 0.30
+        poly([(px, pz), (px - ux * 0.32, pz - uz * 0.32), (px - ux * 0.20 + nx * 0.22, pz - uz * 0.20 + nz * 0.22)],
+             pennon, w=0.025)
+    line([(0.06, 1.98), (0.24, 1.86), (0.40, 1.96)], [0.10, 0.09, 0.08], mail, n=3, ol='S_NAVY', ow=0.028)
+    # 가까운 다리 (말 옆구리로 내림, 등자)
+    line([(0.0, 1.56), (0.20, 1.32), (0.12, 1.00)], [0.15, 0.12, 0.10], mail, n=3, ol='S_NAVY', ow=0.03)
+    fill([(0.06, 1.02), (0.30, 0.96, 1), (0.06, 0.90, 1)], 'NAVY', n=2, w=0.025)
+    # 몸 (쇠사슬 갑옷, 안장 위로 갈라진 자락)
+    fill([(-0.34, 1.48), (0.30, 1.50), (0.26, 1.64), (0.20, 1.84), (0.16, 2.10), (-0.14, 2.10), (-0.22, 1.84),
+          (-0.26, 1.64)], mail, n=5)
+    if not board:   # 쇠사슬 (작은 고리 땀)
+        for r_ in range(4):
+            for c_ in range(3):
+                ring((-0.12 + c_ * 0.11 + (r_ % 2) * 0.05, 1.62 + r_ * 0.11), 0.03, 0.016, 'S_NAVY', n=8)
+    # 머리 (천 얼굴) + 원뿔 투구 + 코막이
+    with xf(0.0, 0.82, 1.0):
+        fill([(-0.05, 1.30), (-0.07, 1.40), (-0.09, 1.52), (0.02, 1.56), (0.12, 1.53), (0.15, 1.47, 1), (0.19, 1.43, 1),
+              (0.14, 1.41), (0.15, 1.37), (0.12, 1.33), (0.05, 1.31), (0.05, 1.28)], 'LINEN', n=4, w=0.032)
+        disc((0.10, 1.47), 0.018, 'NAVY', ol=None, n=8)
+        poly([(-0.13, 1.49), (0.18, 1.49), (0.02, 1.84 if board else 1.80)], 'NAVY', w=0.032)
+        stem([(-0.13, 1.50, 1), (0.18, 1.50, 1)], 'S_OCHRE', w=0.04, n=1)
+        poly([(0.13, 1.51), (0.17, 1.51), (0.17, 1.39), (0.14, 1.39)], 'NAVY', w=0.022)
+    # 연 꼴 방패 (가까운 쪽, 몸을 가림)
+    fill([(-0.16, 2.02), (0.06, 2.08), (0.28, 2.00), (0.26, 1.76), (0.06, 1.26, 1), (-0.14, 1.74)], shield, n=5)
+    if not board:
+        stem([(0.06, 2.04), (0.06, 1.34)], 'S_TERRA', w=0.04, n=1)
+        stem([(-0.12, 1.82, 1), (0.26, 1.82, 1)], 'S_TERRA', w=0.04, n=1)
+    disc((0.06, 1.82), 0.06 * k, boss, w=0.025, n=12)
+
+
+def arm_knight():
+    reset()
+    if BOARD:
+        _horse('TERRA', 'OCHRE', 'NAVY', 'S_NAVY', cloth=None)
+        _rider(mail='BLUE', shield='OCHRE', boss='NAVY', board=True)
+        return
+    # 뒤 기사 (뒤 · 조금 위): 황토 말 · 청록 다리
+    with xf(-1.35, 0.55, 0.86):
+        _horse('OCHRE', 'SAGE', 'TEAL', 'S_TERRA', cloth=None, bridle='S_NAVY', gallop=0.6)
+        _rider(mail='NAVY', shield='TERRA', boss='OCHRE', pennon='OCHRE')
+    # 앞 기사: 테라코타 말
+    _horse('TERRA', 'OCHRE', 'NAVY', 'S_NAVY', cloth=None)
+    _rider(mail='BLUE', shield='OCHRE', boss='TERRA', pennon='TEAL')
+    text('HIC : FRANCI : PVGNANT', -0.30, 3.20, 0.20)
+
+
+# --------------------------------------------------------------------- 궁수 (바이외 아래 띠의 궁수: 큰 활을 끝까지 당김)
+def _longbow(h, k=1.0, draw=(0.08, 1.44)):
+    """활 잡은 손 h, 당긴 손 draw. 활은 세운 D 꼴 (위아래 끝이 활 손보다 조금 뒤)."""
+    top, bot = (h[0] - 0.16, h[1] + 0.66), (h[0] - 0.16, h[1] - 0.66)
+    for q in (top, bot):
+        stem([q, draw], 'S_OCHRE', w=0.028, n=1)
+    arc = [top, (h[0] + 0.02, h[1] + 0.40), (h[0] + 0.08, h[1]), (h[0] + 0.02, h[1] - 0.40), bot]
+    BW = [v * k for v in (0.05, 0.09, 0.11, 0.09, 0.05)]
+    line(arc, BW, 'TERRA', n=8, ol='S_NAVY', ow=0.032)
+    line(arc, [v * 0.4 for v in BW], 'OCHRE', n=8)
+    # 메긴 화살 (당긴 손 -> 활 앞으로)
+    line([draw, (h[0] + 0.36, h[1] + 0.01)], 0.04 * k, 'OCHRE', n=1, ol='S_NAVY', ow=0.02)
+    poly([(h[0] + 0.36, h[1] + 0.07 * k), (h[0] + 0.52, h[1] + 0.01), (h[0] + 0.36, h[1] - 0.05 * k)], 'BLUE', w=0.022)
+    poly([draw, (draw[0] + 0.12, draw[1] + 0.005), (draw[0] + 0.02, draw[1] + 0.10)], 'TERRA', w=0.02)
+
+
+def _archer(k=1.0, tunic='OLIVE', legs=('TERRA', 'OCHRE')):
+    # 화살통 (등 뒤 허리, 깃 셋)
+    poly([(-0.30, 0.80), (-0.14, 0.84), (-0.20, 1.26), (-0.36, 1.22)], 'TEAL', w=0.03)
+    for dx, col in ((-0.30, 'TERRA'), (-0.24, 'OCHRE'), (-0.18, 'SAGE')):
+        stem([(dx, 1.22), (dx - 0.02, 1.40)], 'S_NAVY', w=0.022, n=1)
+        poly([(dx - 0.05, 1.34), (dx + 0.03, 1.36), (dx - 0.02, 1.46)], col, w=0.02)
+    hand = (0.66, 1.40)
+    soldier([((0.34, 1.36), hand), ((-0.16, 1.28), (0.08, 1.44))], tunic=tunic, legs=legs, helm='NAVY', shield=None)
+    _longbow(hand, k)
+
+
+def arm_archer():
+    reset()
+    if BOARD:
+        _archer(k=1.35)
+        return
+    # 뒤 궁수 (작게, 왼쪽 위)
+    with xf(-0.95, 0.30, 0.78):
+        _archer(tunic='SAGE', legs=('BLUE', 'TERRA'))
+    _archer()
+    # 날아가는 화살 둘
+    for (x, z) in ((1.40, 1.70), (1.72, 1.36)):
+        line([(x - 0.42, z - 0.04), (x, z)], 0.035, 'OCHRE', n=1, ol='S_NAVY', ow=0.018)
+        poly([(x, z + 0.05), (x + 0.13, z + 0.01), (x + 0.01, z - 0.05)], 'BLUE', w=0.02)
+        stem([(x - 0.70, z - 0.06), (x - 0.50, z - 0.05)], 'S_TEAL', w=0.022, n=1)
+    text('HIC : SAGITTARII', 0.20, 2.35, 0.21)
+
+
+# --------------------------------------------------------------------- 독침 비 (헤이스팅스 화살비: 위에서 비스듬히 쏟아지는 독 촉 화살)
+def _parrow(tail, head, w=0.05, head_col='OLIVE', fl='TERRA', drop=True):
+    dx, dz = head[0] - tail[0], head[1] - tail[1]
+    d = math.hypot(dx, dz); ux, uz = dx / d, dz / d; nx, nz = -uz, ux
+    line([tail, head], w, 'OCHRE', n=1, ol='S_NAVY', ow=0.022)
+    hw = w * 2.0
+    hx, hz = head
+    poly([(hx + nx * hw, hz + nz * hw), (hx + ux * hw * 3.0, hz + uz * hw * 3.0), (hx - nx * hw, hz - nz * hw),
+          (hx - ux * hw * 0.6, hz - uz * hw * 0.6)], head_col, ol='S_OLIVE', w=0.03)
+    tx, tz = tail
+    for s in (1, -1):
+        poly([(tx + ux * 0.02, tz + uz * 0.02), (tx + ux * 0.22, tz + uz * 0.22),
+              (tx - ux * 0.04 + nx * s * w * 2.4, tz - uz * 0.04 + nz * s * w * 2.4)], fl, w=0.022)
+    if drop:   # 촉 끝 독 방울
+        px, pz = hx + ux * hw * 3.4, hz + uz * hw * 3.4
+        fill([(px, pz + 0.05), (px + 0.045, pz - 0.02), (px, pz - 0.07), (px - 0.045, pz - 0.02)], 'SAGE', n=3,
+             ol='S_OLIVE', w=0.022)
+
+
+def arm_m_frogs():
+    reset()
+    ang = math.radians(-62)
+    ux, uz = math.cos(ang), math.sin(ang)
+    if BOARD:
+        for (x, z), L in (((-0.55, 0.95), 1.25), ((-0.05, 1.15), 1.40), ((0.45, 0.90), 1.20),
+                          ((-0.30, 0.10), 1.00), ((0.20, 0.25), 1.05)):
+            _parrow((x - ux * L / 2, z - uz * L / 2), (x + ux * L / 2, z + uz * L / 2), w=0.085)
+        return
+    # 땅 띠
+    poly([(-1.60, -0.25), (1.60, -0.25), (1.60, 0.02), (-1.60, 0.02)], 'OCHRE', ol=None)
+    stem([(-1.60, 0.02, 1), (1.60, 0.02, 1)], 'S_NAVY', w=0.04, n=1)
+    # 방패를 머리 위로 든 색슨 병사 (방패에 화살이 꽂힘)
+    with xf(-0.55, 0.02, 0.95):
+        soldier([((0.30, 1.50), (0.40, 1.86)), ((0.24, 1.46), (0.30, 1.84))], tunic='SAGE', legs=('NAVY', 'TERRA'),
+                helm='BLUE', shield=None)
+        fill([(-0.20, 1.92), (0.30, 2.14), (0.78, 2.02), (0.74, 1.88), (0.20, 1.86), (-0.14, 1.80)], 'TERRA', n=4)
+        stem([(-0.12, 1.86), (0.30, 2.04), (0.70, 1.96)], 'S_OCHRE', w=0.04, n=4)
+    for (x, z) in ((-0.42, 2.06), (0.02, 2.20)):
+        _parrow((x - ux * 0.55, z - uz * 0.55), (x, z), w=0.04, drop=False)
+    # 땅에 꽂힌 화살
+    for x in (0.70, 1.05, 1.32, -1.30):
+        _parrow((x - ux * 0.50, 0.10 - uz * 0.50), (x, 0.10), w=0.04, drop=False)
+    # 쏟아지는 화살 (위에서 비스듬히)
+    for x, z in ((-1.20, 2.60), (-0.85, 2.85), (0.50, 2.70), (0.85, 2.30), (1.20, 2.75), (0.70, 1.40), (1.25, 1.55),
+                 (-1.25, 1.30)):
+        _parrow((x - ux * 0.55, z - uz * 0.55), (x, z), w=0.04)
+    text('HIC : SAGITTAE : CADVNT', 0.0, 3.35, 0.20)
+
+
+# --------------------------------------------------------------------- 혜성 (바이외 핼리 혜성: 별 머리 + 갈라진 실 꼬리)
+def _comet(board=False):
+    """머리 (0, 0), 꼬리는 왼쪽 위로 (떨어지는 쪽 = 오른쪽 아래)."""
+    k = 1.3 if board else 1.0
+    tails = (('BLUE', 0.0, 1.0), ('TEAL', 0.20, 0.86), ('OCHRE', -0.20, 0.86), ('SAGE', 0.38, 0.70),
+             ('TERRA', -0.38, 0.70))
+    if board:
+        tails = tails[:3]
+    ang = math.radians(152)
+    ux, uz = math.cos(ang), math.sin(ang)
+    nx, nz = -uz, ux
+    for col, off, ln in reversed(tails):
+        L = 2.0 * ln
+        pts = []
+        for i in range(6):
+            t = i / 5
+            wav = math.sin(t * math.pi * 1.6 + off * 4) * 0.10 * t
+            o = off * (0.35 + 0.9 * t) + wav
+            pts.append((ux * L * t + nx * o, uz * L * t + nz * o))
+        W = [0.26 * k, 0.22 * k, 0.17 * k, 0.12 * k, 0.07 * k, 0.03]
+        line(pts, W, col, n=6, ol='S_NAVY', ow=0.03)
+        if not board:
+            stem(pts[1:5], 'S_NAVY', w=0.018, n=4)
+    # 머리: 빛살 (뾰족 혀 여덟) + 둥근 몸 + 가운데 십자 땀
+    for i in range(8):
+        a = math.radians(i * 45 - 20)
+        L = (0.42 if i % 2 == 0 else 0.32) * k
+        poly([(math.cos(a - 0.30) * 0.18 * k, math.sin(a - 0.30) * 0.18 * k), (math.cos(a) * L, math.sin(a) * L),
+              (math.cos(a + 0.30) * 0.18 * k, math.sin(a + 0.30) * 0.18 * k)], 'TERRA' if i % 2 == 0 else 'OCHRE',
+             w=0.03)
+    disc((0, 0), 0.22 * k, 'OCHRE', n=18)
+    disc((0, 0), 0.10 * k, 'TERRA', w=0.03, n=12)
+    if not board:
+        stem([(-0.16, 0.0, 1), (0.16, 0.0, 1)], 'S_NAVY', w=0.025, n=1)
+        stem([(0.0, -0.16, 1), (0.0, 0.16, 1)], 'S_NAVY', w=0.025, n=1)
+
+
+def arm_m_comet():
+    reset()
+    if BOARD:
+        _comet(board=True)
+        return
+    with xf(0.95, 2.10, 0.95):
+        _comet()
+    # 혜성을 가리키며 올려다보는 사람들 (ISTI MIRANT STELLA)
+    with xf(-1.10, 0.0, 0.90):
+        soldier([((0.20, 1.40), (0.36, 1.62)), ((0.28, 1.44), (0.52, 1.82))], tunic='TERRA', legs=('BLUE', 'OCHRE'),
+                helm='NAVY', shield=None)
+    with xf(-0.55, 0.0, 0.90):
+        soldier([((0.22, 1.10), (0.42, 1.20)), ((0.30, 1.46), (0.56, 1.86))], tunic='OLIVE', legs=('TERRA', 'SAGE'),
+                helm='BLUE', shield=None)
+    with xf(-1.62, 0.0, 0.86):
+        soldier([((0.26, 1.10), (0.40, 1.24)), ((0.22, 1.16), (0.36, 1.34))], tunic='BLUE', legs=('OCHRE', 'TERRA'),
+                helm='TEAL', shield=None)
+    text('ISTI : MIRANT : STELLA', -0.20, 3.30, 0.20)
+
+
+WEAPONS.update({
+    'arm_flamer': (arm_flamer, (0, 0), NAVY),
+    'arm_knight': (arm_knight, (0, 0), NAVY),
+    'arm_archer': (arm_archer, (0, 0), NAVY),
+    'arm_m_frogs': (arm_m_frogs, (0, 0), NAVY),
+    'arm_m_comet': (arm_m_comet, (0, 0), NAVY),
+})

@@ -1121,3 +1121,339 @@ WEAPONS_13 = {
     'arm_sl_eye': (arm_sl_eye, (0, 0), NAVY),
 }
 WEAPONS.update(WEAPONS_13)
+
+
+# ===================================================================== 12-05 다시 배정: 불의 제단 · 불의 마구스 · 무굴 대포 · 차크람 · 디브
+# 실루엣 · 주색: 화염탑 = 높은 흰 제단 기둥 + 위에 큰 주홍 불 (밑에 번진 불), 화염 술사 = 진홍 겉옷 사람 + 치켜든 불덩이,
+# 소이포 = 놋쇠 긴 포신 + 붉은 바퀴 둘 + 포구 불, 고리 칼날 = 강철 고리 둘 (금 상감, 가운데 뚫림),
+# 마인 = 초록 얼룩 디브 (뿔 · 엄니) 가 연기에서 솟아 터키석 구슬을 치켜듦
+STEEL = '#8b9bb0'      # 강철 (차크람)
+STEEL_D = '#5d6c82'
+BRASS = '#b08030'      # 놋쇠 (대포)
+DIV = '#5f8a62'        # 디브 살빛 (초록)
+DIV_D = '#2f4d36'
+
+
+def _altar(board=False):
+    """조로아스터 불 제단 (아타시단): 계단 밑단 · 잘록한 기둥 · 계단 윗단 · 불 사발 — 발 z 0, 사발 윗면 z 1.30."""
+    k = 1.25 if board else 1.0
+    steps = ((0.00, 0.12, 0.62), (0.12, 0.24, 0.50), (0.24, 0.32, 0.38))
+    for z0, z1, hw in steps:
+        poly([(-hw * k, z0), (hw * k, z0), (hw * k, z1), (-hw * k, z1)], GOLD if z0 == 0.12 else WHITE)
+    shaft = [(-0.26 * k, 0.32), (0.26 * k, 0.32), (0.20 * k, 0.62), (0.22 * k, 0.96), (-0.22 * k, 0.96),
+             (-0.20 * k, 0.62)]
+    fill(shaft, WHITE if board else P(WHITE, LAPIS, 'diaper', 0.08, 0.30, GOLD), n=1)
+    if not board:   # 가운데 감실 (청금석 아치 + 금 불 표지)
+        fill([(-0.09, 0.42), (0.09, 0.42), (0.09, 0.66), (0.0, 0.78, 1), (-0.09, 0.66)], LAPIS, n=3)
+        lobed((0.0, 0.58), 0.05, 5, 0.4, GOLD, w=0.006)
+    for z0, z1, hw in ((0.96, 1.04, 0.36), (1.04, 1.14, 0.48), (1.14, 1.30, 0.60)):
+        poly([(-hw * k, z0), (hw * k, z0), (hw * k, z1), (-hw * k, z1)],
+             TURQ if z0 == 1.04 else (WHITE if board else P(WHITE, VERM, 'dots', 0.05, 0.16)))
+    # 불 (가운데 크게 · 양옆 갈래)
+    for a, L, w in ((112, 0.70, 0.18), (68, 0.70, 0.18), (90, 1.15 if board else 1.05, 0.30)):
+        _flame((0.0, 1.30), a, L * k, w * k)
+
+
+def arm_flametower():
+    reset()
+    if not BOARD:
+        picture(-1.25, -0.18, 1.55, 2.80, 1.45, seed=53, night=True, rock_side='L', panel_side='R', tufts=8,
+                hill=0.06)
+    if BOARD:
+        _altar(board=True)
+        for x, s in ((-0.86, 1), (0.86, -1)):        # 밑에 번진 불
+            _flame((x, 0.0), 90 + 12 * s, 0.50, 0.17)
+        return
+    # 바닥에 번진 불바다 (제단 둘레)
+    for x, L in ((-1.05, 0.42), (-0.78, 0.55), (0.78, 0.55), (1.05, 0.42), (1.30, 0.32)):
+        _flame((x, 0.02), 90 + (8 if x < 0 else -8), L, 0.14)
+    _altar()
+    # 불티 (금 점)
+    for x, z in ((-0.42, 2.30), (0.38, 2.52), (0.62, 2.10), (-0.20, 2.62)):
+        lobed((x, z), 0.04, 4, 0.5, GOLD, w=0.005)
+
+
+# --------------------------------------------------------------------- 화염 술사 (샤나메의 불의 마구스: 흰 높은 모자 · 흰 수염 · 진홍 겉옷)
+def _magus(board=False):
+    """발 z 0, 오른쪽을 봄. 먼 팔을 치켜들어 불덩이를 던짐, 가까운 손엔 바르솜 (가는 막대 다발)."""
+    ROBE = CRIM if board else P(CRIM, GOLD, 'flower', 0.075, 0.13, WHITE)
+    # 먼 팔 (치켜듦) — 몸보다 먼저
+    line([(0.06, 1.42), (0.30, 1.70), (0.46, 1.98)], [0.15, 0.13, 0.10], ROBE, n=4)
+    disc((0.49, 2.03), 0.055, SKIN, n=12)
+    # 겉옷 (발목까지, 자락이 벌어짐)
+    robe = [(-0.17, 1.46), (0.17, 1.46), (0.24, 1.10), (0.32, 0.56), (0.44, 0.06), (-0.40, 0.04), (-0.30, 0.58),
+            (-0.24, 1.10)]
+    fill(robe, ROBE, n=5)
+    # 앞섶 터키석 띠 · 금 허리띠
+    line([(0.14, 1.42), (0.24, 0.80), (0.38, 0.08)], 0.06, TURQ, n=4)
+    line([(-0.25, 0.98, 1), (0.27, 1.00, 1)], 0.06, GOLD, n=1)
+    if not board:
+        line([(0.02, 0.98), (-0.02, 0.70), (0.04, 0.52)], 0.03, GOLD, n=3)
+    # 신 (검정 뾰족 신)
+    for x in (-0.30, 0.12):
+        fill([(x, 0.06), (x + 0.24, 0.04), (x + 0.30, 0.10, 1), (x + 0.20, 0.0), (x, -0.01)], INK, n=3, ol=None)
+    # 머리: 긴 얼굴 옆모습 · 흰 긴 수염 · 높은 흰 모자 (금 띠)
+    fill([(-0.08, 1.50), (-0.11, 1.68), (-0.02, 1.80), (0.12, 1.78), (0.16, 1.70), (0.21, 1.64, 1), (0.16, 1.60),
+          (0.15, 1.54), (0.04, 1.48)], SKIN, n=4)
+    fill([(-0.04, 1.62), (0.06, 1.58), (0.17, 1.56), (0.16, 1.42), (0.10, 1.24), (0.04, 1.12, 1), (-0.02, 1.30),
+          (-0.08, 1.50)], WHITE, n=5)
+    fill([(0.08, 1.69), (0.12, 1.705), (0.15, 1.69), (0.12, 1.675)], INK, n=2, ol=None)
+    hair([(0.06, 1.725), (0.15, 1.73)], INK, w=0.012, n=1)
+    fill([(-0.14, 1.76), (0.16, 1.78), (0.12, 2.06), (0.02, 2.18, 1), (-0.10, 2.06)], WHITE, n=5)
+    line([(-0.14, 1.80, 1), (0.16, 1.82, 1)], 0.05, GOLD, n=1)
+    # 가까운 팔 (아래로, 바르솜 다발)
+    line([(-0.02, 1.40), (0.10, 1.16), (0.24, 1.04)], [0.14, 0.12, 0.10], ROBE, n=4)
+    disc((0.27, 1.03), 0.05, SKIN, n=12)
+    for k in range(3 if board else 5):
+        o = (k - 2) * 0.018
+        hair([(0.10 + o, 0.70), (0.44 + o, 1.38)], GOLD, w=0.016, n=1)
+
+
+def _fireball(c, r, ang=200.0):
+    """던진 불덩이: 뒤로 끌리는 불 혀 + 주홍 공 + 금 속."""
+    for d, L in ((-28, 0.9), (0, 1.25), (28, 0.9), (-55, 0.6), (55, 0.6)):
+        _flame(c, ang + d, r * 2.6 * L, r * 0.55)
+    disc(c, r, VERM, n=20)
+    disc(c, r * 0.55, GOLD, ol=None, n=14)
+
+
+def arm_cat():
+    reset()
+    if BOARD:
+        _magus(board=True)
+        _fireball((0.66, 2.26), 0.22, ang=215)
+        return
+    picture(-1.05, -0.18, 1.85, 2.85, 1.35, seed=61, rock_side='R', panel_side='L', tufts=10, hill=0.08)
+    _magus()
+    _fireball((0.64, 2.24), 0.18, ang=215)
+    # 먼저 던진 불덩이 (오른쪽 아래로 날아감) + 떨어진 자리 불
+    _fireball((1.30, 1.30), 0.13, ang=150)
+    for x, L in ((1.30, 0.40), (1.52, 0.30), (1.10, 0.28)):
+        _flame((x, 0.30), 90, L, 0.12)
+
+
+# --------------------------------------------------------------------- 소이포 (바부르나마의 무굴 대포: 놋쇠 포신 · 짐승 머리 포구 · 붉은 수레)
+def _gun(board=False):
+    k = 1.2 if board else 1.0
+    a, b = (-1.00, 0.92), (0.95, 1.10)
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    d = math.hypot(dx, dz); ux, uz = dx / d, dz / d; nx, nz = -uz, ux
+    R0, R1 = 0.17 * k, 0.12 * k
+    # 수레 (밤색 들보 · 금 못) — 포신 뒤
+    poly([(-1.18, 0.62), (0.55, 0.78), (0.55, 0.92), (-1.18, 0.80)], BROWN)
+    if not board:
+        for t in (0.15, 0.4, 0.65, 0.9):
+            disc((-1.18 + 1.73 * t, 0.71 + 0.15 * t), 0.022, GOLD, n=8, w=0.005)
+    # 포신 (놋쇠, 끝으로 가늘게) + 꽁무니 꼭지
+    disc((a[0] - ux * 0.06, a[1] - uz * 0.06), 0.09 * k, BRASS, n=14)
+    body = [(a[0] + nx * R0, a[1] + nz * R0), (b[0] + nx * R1, b[1] + nz * R1),
+            (b[0] - nx * R1, b[1] - nz * R1), (a[0] - nx * R0, a[1] - nz * R0)]
+    poly(body, BRASS if board else P(BRASS, GOLD, 'diaper', 0.07, 0.25, VERM))
+    # 테 (금 고리 · 먹 선)
+    for t in ((0.05, 0.45, 0.85) if board else (0.05, 0.25, 0.45, 0.65, 0.85)):
+        cx, cz = a[0] + dx * t, a[1] + dz * t
+        r = (R0 + (R1 - R0) * t) * 1.18
+        poly([(cx - ux * 0.03 + nx * r, cz - uz * 0.03 + nz * r), (cx + ux * 0.03 + nx * r, cz + uz * 0.03 + nz * r),
+              (cx + ux * 0.03 - nx * r, cz + uz * 0.03 - nz * r), (cx - ux * 0.03 - nx * r, cz - uz * 0.03 - nz * r)],
+             GOLD)
+    # 짐승 머리 포구 (벌린 입, 위턱이 말림)
+    mx, mz = b
+    fill([(mx - ux * 0.02 + nx * R1 * 1.2, mz - uz * 0.02 + nz * R1 * 1.2),
+          (mx + ux * 0.16 + nx * R1 * 1.9, mz + uz * 0.16 + nz * R1 * 1.9),
+          (mx + ux * 0.26 + nx * R1 * 1.5, mz + uz * 0.26 + nz * R1 * 1.5, 1),
+          (mx + ux * 0.14 + nx * R1 * 0.6, mz + uz * 0.14 + nz * R1 * 0.6),
+          (mx + ux * 0.14 - nx * R1 * 0.6, mz + uz * 0.14 - nz * R1 * 0.6),
+          (mx + ux * 0.22 - nx * R1 * 1.3, mz + uz * 0.22 - nz * R1 * 1.3, 1),
+          (mx + ux * 0.06 - nx * R1 * 1.5, mz + uz * 0.06 - nz * R1 * 1.5),
+          (mx - ux * 0.02 - nx * R1 * 1.2, mz - uz * 0.02 - nz * R1 * 1.2)], BRASS, n=3)
+    disc((mx + ux * 0.06 + nx * R1 * 1.05, mz + uz * 0.06 + nz * R1 * 1.05), 0.025 * k, INK, ol=None, n=8)
+    # 바퀴 둘 (주홍 테 · 금 바퀴통)
+    for wc in ((-0.70, 0.40), (0.30, 0.40)):
+        wr = 0.38 * (1.05 if board else 1.0)
+        ring(wc, wr, 0.09 * k, VERM, n=36, ol=INK)
+        for j in range(4 if board else 8):
+            aa = math.pi * j / (4 if board else 8)
+            line([(wc[0] + math.cos(aa) * wr * 0.92, wc[1] + math.sin(aa) * wr * 0.92),
+                  (wc[0] - math.cos(aa) * wr * 0.92, wc[1] - math.sin(aa) * wr * 0.92)], 0.035 * k, BROWN, n=1,
+                 ow=0.006)
+        disc(wc, 0.09 * k, GOLD, n=14)
+    # 포구 불 + 날아가는 불 포탄
+    fb = (mx + ux * 0.26, mz + uz * 0.26)
+    ang = math.degrees(math.atan2(uz, ux))
+    for d_, L in ((0, 0.62), (-26, 0.40), (26, 0.40)):
+        _flame(fb, ang + d_, L * k, 0.16 * k)
+    return fb
+
+
+def arm_t_incendiary():
+    reset()
+    if BOARD:
+        _gun(board=True)
+        return
+    picture(-1.40, -0.20, 2.10, 2.40, 1.45, seed=67, rock_side='R', panel_side='L', tufts=10, hill=0.07)
+    _gun()
+    # 불 포탄 (검은 공 + 뒤로 끌리는 불) · 떨어진 자리에 불바다
+    _flame((1.80, 1.72), 200, 0.42, 0.10)
+    disc((1.80, 1.72), 0.09, INK, n=14)
+    for x, L in ((1.55, 0.36), (1.78, 0.48), (2.00, 0.32)):
+        _flame((x, 0.62), 90, L, 0.13)
+    for x, z in ((1.40, 0.95), (2.05, 1.05)):
+        lobed((x, z), 0.04, 4, 0.5, GOLD, w=0.005)
+
+
+# --------------------------------------------------------------------- 고리 칼날 (무굴 차크람: 날 선 강철 고리 · 금 상감 덩굴, 둘이 돌며 날아감)
+def _ell(c, r, sq, rot, n=40):
+    ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    out = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        x, z = math.cos(a) * r, math.sin(a) * r * sq
+        out.append((c[0] + x * ca - z * sa, c[1] + x * sa + z * ca))
+    return out
+
+
+def _chakram(c, R, sq=0.42, rot=-12.0, board=False):
+    wd = R * (0.38 if board else 0.32)
+    rm = R - wd / 2
+    line(_ell(c, rm, sq, rot), wd, STEEL, n=2, ol=INK, ow=0.010, closed=True)
+    line(_ell(c, R - wd * 0.12, sq, rot), wd * 0.16, '#dfe6ee', n=2, ol=None, closed=True)   # 날 선 바깥 결
+    line(_ell(c, rm - wd * 0.12, sq, rot), wd * (0.10 if board else 0.12), GOLD, n=2, ol=None, closed=True)
+    if not board:
+        pts = _ell(c, rm - wd * 0.12, sq, rot, n=16)
+        for i, p in enumerate(pts):
+            if i % 2 == 0:
+                lobed(p, wd * 0.16, 4, 0.5, VERM, rot=0.3, w=0.004)
+    line(_ell(c, R - wd, sq, rot), wd * 0.10, STEEL_D, n=2, ol=None, closed=True)        # 안쪽 턱
+
+
+def _swish(c, R, sq, rot):
+    """도는 날의 바람 자국: 고리 뒤 (왼쪽) 에 흰 초승달 (금 가는 테)."""
+    ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    pts = []
+    for i in range(13):
+        a = math.radians(105 + 150 * i / 12)
+        r = R * 1.22
+        x, z = math.cos(a) * r, math.sin(a) * r * sq
+        pts.append((c[0] + x * ca - z * sa, c[1] + x * sa + z * ca))
+    for i in range(12, -1, -1):
+        a = math.radians(105 + 150 * i / 12)
+        r = R * (1.02 + 0.10 * math.sin(math.pi * i / 12))
+        x, z = math.cos(a) * r, math.sin(a) * r * sq
+        pts.append((c[0] + x * ca - z * sa, c[1] + x * sa + z * ca))
+    fill([(p[0], p[1], 1) for p in pts], WHITE, n=1, ol=GOLD, w=0.012)
+
+
+def arm_sp_donut():
+    reset()
+    if BOARD:
+        for c, R, sq, rot in (((-0.46, 0.34), 0.60, 0.62, 18), ((0.42, -0.06), 0.72, 0.58, -14)):
+            _swish(c, R, sq, rot)
+            _chakram(c, R, sq=sq, rot=rot, board=True)
+        return
+    picture(-1.45, -0.55, 1.65, 2.10, 0.55, seed=71, rock_side='L', panel_side='R', tufts=8, hill=0.06)
+    # 도는 자국 (금 · 흰 호)
+    for c, R, a0, a1 in (((-0.62, 1.10), 0.85, 120, 230), ((0.45, 0.55), 1.00, 110, 220)):
+        hair(arc(c, R, a0, a1, n=12, sq=0.55), WHITE, w=0.020, n=4)
+        hair(arc(c, R * 1.12, a0 + 10, a1 - 10, n=12, sq=0.55), GOLD, w=0.012, n=4)
+    for c, R, sq, rot in (((-0.62, 1.10), 0.58, 0.62, 20), ((0.45, 0.55), 0.70, 0.56, -14)):
+        _swish(c, R, sq, rot)
+        _chakram(c, R, sq=sq, rot=rot)
+    # 베인 잎 · 꽃 (날아가며 자른 덤불 조각)
+    for x, z, a in ((1.30, 0.95, 30), (1.42, 0.70, -20), (1.20, 0.40, 60)):
+        fill([(x, z), (x + 0.10 * math.cos(math.radians(a) - 0.6), z + 0.10 * math.sin(math.radians(a) - 0.6)),
+              (x + 0.16 * math.cos(math.radians(a)), z + 0.16 * math.sin(math.radians(a)), 1),
+              (x + 0.10 * math.cos(math.radians(a) + 0.6), z + 0.10 * math.sin(math.radians(a) + 0.6))], GREEN, n=2,
+             w=0.006)
+
+
+# --------------------------------------------------------------------- 마인 (샤나메의 디브: 얼룩 살 · 뿔 · 엄니 · 연기에서 솟아 구슬을 치켜듦)
+def _div(board=False):
+    SK = DIV if board else P(DIV, DIV_D, 'dots', 0.09, 0.16)
+    # 연기 (아래에서 말려 올라 허리로): 라벤더 띠 + 흰 말림
+    smoke = [(0.30, -0.40), (0.05, -0.22), (-0.22, -0.30), (-0.30, -0.06), (-0.10, 0.12), (0.20, 0.20),
+             (0.22, 0.44), (0.0, 0.62)]
+    line(smoke, [0.10, 0.16, 0.22, 0.26, 0.30, 0.34, 0.40, 0.46], LAV, n=6, ol=INK, ow=0.010)
+    if not board:
+        hair(spiral((0.30, -0.40), 0.10, 1.0, ccw=False), WHITE, w=0.020, n=1)
+        tchi((-0.55, 0.30), 0.40, 0.8, col=WHITE, olc=LAV)
+    # 치마 (주홍 + 금 띠) · 허리
+    fill([(-0.30, 0.60), (0.30, 0.60), (0.36, 0.86), (-0.34, 0.86)], VERM if board else P(VERM, GOLD, 'dots', 0.05, 0.14))
+    line([(-0.34, 0.86, 1), (0.36, 0.86, 1)], 0.06, GOLD, n=1)
+    # 팔 (둘 다 치켜듦, 금 팔찌, 갈고리 손톱)
+    for sx in (-1, 1):
+        sh, el, ha = (sx * 0.40, 1.48), (sx * 0.66, 1.88), (sx * 0.34, 2.22)
+        line([sh, el, ha], [0.22, 0.17, 0.13], SK, n=4)
+        line([(el[0] - sx * 0.02, el[1] - 0.20), (el[0] + sx * 0.08, el[1] - 0.14)], 0.05, GOLD, n=1)
+        for k in range(3):
+            a = math.radians(90 + sx * (20 + 25 * k))
+            fill([(ha[0] + math.cos(a) * 0.05, ha[1] + math.sin(a) * 0.05),
+                  (ha[0] + math.cos(a) * 0.16, ha[1] + math.sin(a) * 0.16 + 0.02, 1),
+                  (ha[0] + math.cos(a + 0.3) * 0.06, ha[1] + math.sin(a + 0.3) * 0.06)], WHITE, n=2, w=0.006)
+    # 몸통 (넓은 어깨 · 가슴 · 배 근육 선)
+    torso = [(-0.30, 0.86), (0.30, 0.86), (0.36, 1.10), (0.48, 1.42), (0.38, 1.58), (0.0, 1.62), (-0.38, 1.58),
+             (-0.48, 1.42), (-0.36, 1.10)]
+    fill(torso, SK, n=4)
+    if not board:
+        hair([(-0.30, 1.36), (-0.12, 1.26), (0.0, 1.32), (0.12, 1.26), (0.30, 1.36)], DIV_D, w=0.014, n=4)
+        hair([(0.0, 1.26), (0.0, 0.92)], DIV_D, w=0.012, n=1)
+        for z in (1.12, 1.00):
+            hair([(-0.14, z), (0.14, z)], DIV_D, w=0.010, n=1)
+    # 목걸이 (금 사슬 + 주홍 알)
+    line([(-0.22, 1.56), (0.0, 1.46), (0.22, 1.56)], 0.04, GOLD, n=4)
+    disc((0.0, 1.44), 0.04, VERM, n=10, w=0.005)
+    # 머리 (각진 턱 · 매부리코 · 부릅뜬 눈 · 엄니 · 뾰족 귀 · 굽은 뿔 둘 · 흐트러진 털)
+    for sx in (-1, 1):
+        horn = [(sx * 0.12, 1.94), (sx * 0.34, 1.98), (sx * 0.52, 2.10), (sx * 0.60, 2.32)]
+        line(horn, [0.13, 0.10, 0.06, 0.015], '#e8d9b0', n=5)
+        if not board:
+            for t in (0.25, 0.5):
+                p = curve(horn, 5)[int(t * 15)]
+                hair([(p[0] - 0.04, p[1] - 0.01), (p[0] + 0.04, p[1] + 0.01)], INK, w=0.006, n=1)
+        fill([(sx * 0.20, 1.86), (sx * 0.38, 1.94, 1), (sx * 0.22, 1.76)], SK, n=2)
+    head = [(-0.20, 1.60), (-0.22, 1.82), (-0.14, 1.98), (0.0, 2.02), (0.14, 1.98), (0.22, 1.82), (0.20, 1.60),
+            (0.10, 1.52), (-0.10, 1.52)]
+    fill(head, SK, n=4)
+    fill([(-0.20, 1.98), (-0.08, 2.10), (0.06, 2.12), (0.20, 2.00), (0.10, 1.96), (-0.04, 2.02), (-0.14, 1.94)],
+         INK, n=3, ol=None)
+    for sx in (-1, 1):   # 부릅뜬 눈 (흰 + 먹 눈동자) · 치켜뜬 눈썹
+        fill([(sx * 0.03, 1.84), (sx * 0.08, 1.87), (sx * 0.14, 1.85), (sx * 0.09, 1.81)], WHITE, n=2, w=0.006)
+        disc((sx * 0.085, 1.845), 0.018, INK, ol=None, n=8)
+        hair([(sx * 0.02, 1.88), (sx * 0.15, 1.93)], INK, w=0.018, n=1)
+    fill([(0.0, 1.84), (0.04, 1.72), (0.0, 1.70), (-0.04, 1.72)], DIV_D, n=2, w=0.006)
+    fill([(-0.10, 1.62), (0.10, 1.62), (0.07, 1.57), (-0.07, 1.57)], CRIM, n=2, w=0.006)
+    for sx in (-1, 1):
+        fill([(sx * 0.06, 1.62), (sx * 0.10, 1.62), (sx * 0.09, 1.71, 1)], WHITE, n=1, w=0.005)
+
+
+def _orb(c, r, board=False):
+    """마법 구슬: 금 불꽃 후광 + 터키석 구슬 + 흰 소용돌이."""
+    for i in range(8 if board else 12):
+        a = 360 * i / (8 if board else 12) + 10
+        _flame((c[0] + math.cos(math.radians(a)) * r * 0.9, c[1] + math.sin(math.radians(a)) * r * 0.9), a,
+               r * (0.55 if i % 2 else 0.75), r * 0.18, outer=GOLD, inner='#f4e2a0')
+    disc(c, r, TURQ, n=28, w=0.012)
+    disc(c, r * 0.70, '#7fd6cf', ol=None, n=24)
+    hair(spiral(c, r * 0.55, 1.2, n=16), WHITE, w=0.03 if board else 0.02, n=1)
+
+
+def arm_sl_genie():
+    reset()
+    if BOARD:
+        _div(board=True)
+        _orb((0.0, 2.62), 0.34, board=True)
+        return
+    picture(-1.30, -0.62, 1.40, 3.30, 0.62, seed=79, night=True, rock_side='LR', panel_side=None, tufts=6, hill=0.05)
+    _div()
+    _orb((0.0, 2.62), 0.30)
+    # 던질 곳으로 흐르는 빛 (터키석 가는 줄)
+    for d in (0.0, 0.08):
+        hair([(0.30, 2.66 + d), (0.80, 2.80 + d), (1.20, 2.60 + d)], TURQ, w=0.014, n=4)
+
+
+WEAPONS.update({
+    'arm_flametower': (arm_flametower, (0, 0), NAVY),
+    'arm_cat': (arm_cat, (0, 0), NAVY),
+    'arm_t_incendiary': (arm_t_incendiary, (0, 0), NAVY),
+    'arm_sp_donut': (arm_sp_donut, (0, 0), NAVY),
+    'arm_sl_genie': (arm_sl_genie, (0, 0), NAVY),
+})
