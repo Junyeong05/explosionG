@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무기 딜 랭킹</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 신문 그래픽 데스크. 결론이 제목, 숫자 · 그림 · 할 일 순서
+   IDEA: 무기 하나하나를 점으로 찍은 성적표. 갈래 줄마다 점이 중간값 띠 안에 모였나
+   PICTURE: 갈래 15줄 점 그림 (로그 축), 가운데 중간값 선과 ±25% · ±50% 띠
+   COLOUR and TYPE: 밤 데스크 (자두빛 검정 · 흰 · 장밋빛 = 딜 무기 · 저녁빛 = 제어 무기), Inter Tight 300 큰 숫자 + Noto Sans KR
+   LAYOUT: 한 줄 세로. 제목 · 숫자 → 그림 → 읽는 법 → 갈래 표 → 랭킹 표 → 합성 · 피해 없음 → 잰 법 */
+:root{color-scheme:dark;--bg:#1a0f1f;--panel:#241629;--ink:#fff;--mut:#c4b3cf;--line:#3b2944;--soft:rgba(255,255,255,.07);--rose:#ff8fa3;--dusk:#8f7aa8;--hi:#ffd1da}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR','Apple SD Gothic Neo',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:22px}
+h1{font:300 clamp(28px,4.4vw,46px)/1.12 'Inter Tight','Noto Sans KR',sans-serif;margin:0;text-wrap:balance;max-width:24ch}
+h1 b{font-weight:500}
+h2{font:500 clamp(21px,2.4vw,27px)/1.25 'Inter Tight','Noto Sans KR',sans-serif;margin:0;text-wrap:balance}
+p{margin:0}.mut{color:var(--mut)}.lead{color:var(--mut);max-width:68ch}
+.num{font-family:'Inter Tight',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button,.chip{font:500 15px 'Noto Sans KR',sans-serif;background:none;color:var(--mut);border:0;padding:0 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip{border:1px solid var(--line);border-radius:999px}.chip[aria-pressed=true]{border-color:var(--dusk);color:var(--ink);background:rgba(143,122,168,.25)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.figs div{background:var(--bg);padding:14px 16px}
+.figs .v{font:300 clamp(30px,3.6vw,40px)/1.05 'Inter Tight',sans-serif;font-variant-numeric:tabular-nums}
+.figs .k{font-size:14px;color:var(--mut)}
+.fig{position:relative;min-height:560px;background:var(--panel);border-radius:16px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:10px;font-size:14px;line-height:1.4;max-width:240px;display:none;z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.read{display:grid;gap:12px;margin:0;padding:0;list-style:none;max-width:78ch}
+.read li{padding-left:18px;position:relative}.read li::before{content:'';position:absolute;left:0;top:.7em;width:7px;height:7px;border-radius:50%;background:var(--rose)}
+.read b{color:var(--hi);font-weight:500}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:500;color:var(--mut);font-size:13px;cursor:pointer;user-select:none}
+th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+td.nm{white-space:normal;min-width:9em}
+tr.u td.nm::after{content:'제어';font-size:12px;color:var(--dusk);border:1px solid var(--dusk);border-radius:6px;padding:0 5px;margin-left:6px}
+.bar{display:inline-block;height:8px;border-radius:4px;background:var(--rose);vertical-align:middle;margin-right:8px}
+tr.u .bar{background:var(--dusk)}
+.up{color:var(--rose)}.dn{color:#a9d4ff}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+input,select{font:16px 'Noto Sans KR',sans-serif;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px}
+input{flex:1 1 220px}
+details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;color:var(--mut);min-height:44px}
+.cat-x{display:inline-block;height:6px;border-radius:3px;background:var(--mut);vertical-align:middle;margin-left:8px;opacity:.6}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}th,td{padding:6px 6px}.fig{min-height:600px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <p class="mut">무기 딜 랭킹 · 12-05 · 무기 하나씩 혼자, 18초 판, 씨앗 여섯</p>
+  <h1 id="ttl">무기 딜 점검</h1>
+  <p class="lead" id="lead"></p>
+  <div class="ctrl">
+    <span class="seg" role="group" aria-label="레벨"><button data-l="1">Lv1</button><button data-l="3">Lv3</button><button data-l="5">Lv5</button></span>
+    <button class="chip" id="util" aria-pressed="true">제어 무기 포함</button>
+  </div>
+  <div class="figs" id="figs"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>갈래마다 무기를 점으로: 띠 안에 모였나</h2>
+  <div class="legend"><span><i style="background:var(--rose)"></i>딜 무기</span><span><i style="background:var(--dusk)"></i>제어 무기 (멈춤 · 느림 · 매혹 · 밀기가 큼)</span><span>흰 선 = 전체 중간값 · 진한 띠 ±25% · 옅은 띠 ±50%</span><span>가로는 초당 딜 (로그 눈금)</span></div>
+  <div class="fig" id="fig"><svg id="sv" role="img" aria-label="갈래별 무기 초당 딜 점 그림"></svg><div class="tip" id="tip"></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>읽는 법</h2>
+  <ul class="read" id="read"></ul>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>갈래 순위</h2>
+  <p class="lead">갈래 중간값이 전체 중간값의 몇 배인지, 갈래 안에서 가장 센 무기가 가장 약한 무기의 몇 배인지.</p>
+  <div class="scroll"><table id="cats"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>무기 랭킹</h2>
+  <p class="lead">머리를 누르면 그 줄로 정렬. 평균 대비는 %, 중간값 · 갈래 대비는 배율. 흔들림 = 씨앗 여섯 판 사이 차이 (변동계수).</p>
+  <div class="tools"><input id="q" type="search" placeholder="무기 이름 찾기" aria-label="무기 이름 찾기"><select id="cf" aria-label="갈래"></select></div>
+  <p class="mut" id="cnt"></p>
+  <div class="scroll"><table id="rank"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>통계에서 뺀 것</h2>
+  <p class="lead" id="zero"></p>
+  <h2 style="font-size:19px">합성 무기 15 (레시피 합성, 따로)</h2>
+  <div class="scroll"><table id="fus"></table></div>
+  <details><summary>잰 방법</summary><div class="read" style="margin-top:10px">
+    <p>도구 <code>tools/meeting/weapon-audit.ts</code> (balance-sweep 과 같은 판): 공격 무기 하나만 들고 Lv1 · 3 · 5, 18초, 적 14마리 유지 (보통 70% · 장갑 15% · 돌진 15%), 적 체력 12, 손 무기는 0.45초마다 맨 앞 적을 탭, 무기 몫 상한 끔, 씨앗 12 · 31 · 47 · 58 · 71 · 93. 초당 딜 = 그 무기가 낸 피해 합 / 6판 / 18초.</p>
+    <p>제어 무기 = Lv5 판 하나에서 적을 멈추거나 · 느리게 · 매혹한 시간이 적-초 30 이상, 또는 밀어낸 거리가 800px 이상 (공격 무기의 위 10% 언저리). 이 무기들은 딜이 낮아도 판에선 몫을 한다.</p>
+    <p>혼자 든 판이라 실제 판 (무기 여럿 · 합성 · 강화) 몫과는 다르다. 갈래끼리 판 안 몫은 <code>tools/meeting/cat-share.ts</code>. 분석 <code>tools/meeting/dps-rank.py</code>, 정리 <code>docs/design/dps-rank.md</code>.</p>
+  </div></details>
+</div></section>
+
+<script>
+{
+const D = __DATA__;
+const CAT = D.catName;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const f1 = (x) => (x >= 100 ? Math.round(x) : x.toFixed(1));
+const pct = (x) => (x >= 0 ? '+' : '−') + Math.abs(Math.round(x * 100)) + '%';
+const xx = (x) => '×' + x.toFixed(2);
+const S = { L: 5, util: true, cat: 'all', q: '', sort: 'd', dir: -1 };
+try { const v = JSON.parse(localStorage.getItem('dpsrank') || '{}'); if (v.L) S.L = v.L; if (v.util === false) S.util = false; } catch (e) {}
+const med = (a) => { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const qt = (a, p) => { const s = [...a].sort((x, y) => x - y); const k = (s.length - 1) * p, lo = Math.floor(k), hi = Math.ceil(k); return s[lo] + (s[hi] - s[lo]) * (k - lo); };
+const sd = (a) => { const m = a.reduce((s, x) => s + x, 0) / a.length; return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / a.length); };
+
+let M, rows, cats;
+function compute() {
+  const L = S.L, k = 'd' + L;
+  rows = D.w.filter((w) => !w.fusion && w.d5 >= 1 && (S.util || !w.util)).map((w) => ({ ...w, d: w[k] }));
+  const xs = rows.map((r) => r.d), lg = xs.map(Math.log);
+  const mean = xs.reduce((s, x) => s + x, 0) / xs.length, md = med(xs), lm = lg.reduce((s, x) => s + x, 0) / lg.length, ls = sd(lg);
+  M = { n: xs.length, mean, md, cv: sd(xs) / mean, p10: qt(xs, 0.1), p90: qt(xs, 0.9), min: Math.min(...xs), max: Math.max(...xs),
+    in25: xs.filter((x) => x / md >= 0.75 && x / md <= 1.25).length / xs.length, in50: xs.filter((x) => x / md >= 0.5 && x / md <= 1.5).length / xs.length,
+    over2: xs.filter((x) => x > md * 2).length, under: xs.filter((x) => x < md * 0.5).length };
+  cats = {};
+  for (const r of rows) (cats[r.cat] ||= []).push(r);
+  const cm = {};
+  for (const c in cats) cm[c] = med(cats[c].map((r) => r.d));
+  [...rows].sort((a, b) => b.d - a.d).forEach((r, i) => (r.rank = i + 1));
+  for (const r of rows) { r.vm = r.d / mean - 1; r.vx = r.d / md; r.cx = r.d / cm[r.cat]; r.z = (Math.log(r.d) - lm) / ls; }
+  cats = Object.keys(cats).map((c) => { const a = cats[c].map((r) => r.d); return { c, n: a.length, md: cm[c], vx: cm[c] / md, min: Math.min(...a), max: Math.max(...a), cv: sd(a) / (a.reduce((s, x) => s + x, 0) / a.length), list: cats[c] }; }).sort((a, b) => b.md - a.md);
+}
+
+function head() {
+  const top = [...rows].sort((a, b) => b.d - a.d), u = rows.filter((r) => r.vx < 0.5), uu = u.filter((r) => r.util).length;
+  $('ttl').innerHTML = `무기 ${M.n}종 딜: <b>${Math.round(M.in25 * 100)}%</b>가 중간값 ±25% 안, <b>${CAT[cats[0].c]}</b>만 혼자 높다`;
+  $('lead').textContent = `Lv${S.L} 혼자 든 판 기준. 가장 센 무기 ${top[0].name}: 중간값의 ${xx(top[0].vx)}. 가장 약한 무기 ${top.at(-1).name}: ${xx(top.at(-1).vx)}. 중간값 절반 아래 ${u.length}개 중 ${uu}개는 제어 무기라 딜이 낮은 게 맞는 쪽이다.`;
+  const F = [[f1(M.mean), '평균 초당 딜'], [f1(M.md), '중간값'], [Math.round(M.cv * 100) + '%', '편차 (변동계수)'], [Math.round(M.in25 * 100) + '%', '중간값 ±25% 안'], [Math.round(M.in50 * 100) + '%', '중간값 ±50% 안'], [M.over2, '중간값 2배 넘음'], [M.under, '중간값 절반 아래'], [f1(M.p10) + '–' + f1(M.p90), '가운데 80% 폭']];
+  $('figs').innerHTML = F.map(([v, k]) => `<div><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
+  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.l === S.L)));
+  $('util').setAttribute('aria-pressed', String(S.util));
+  $('util').textContent = S.util ? '제어 무기 포함' : '제어 무기 뺌';
+}
+
+function readList() {
+  const top = [...rows].sort((a, b) => b.d - a.d), o2 = top.filter((r) => r.vx > 2), th = o2.filter((r) => r.cat === cats[0].c).length;
+  const low = cats.slice(-4).reverse(), u = rows.filter((r) => r.vx < 0.5), pu = u.filter((r) => !r.util);
+  const wide = [...cats].sort((a, b) => b.max / b.min - a.max / a.min).slice(0, 3);
+  const L1 = D.w.filter((w) => !w.fusion && w.d5 >= 1 && (S.util || !w.util));
+  const g = med(L1.map((w) => w.d5 / w.d1)), sh = med(rows.map((r) => r.cv5));
+  const li = [
+    `<b>대체로 맞춰져 있다.</b> 편차 ${Math.round(M.cv * 100)}%, 무기 ${Math.round(M.in50 * 100)}% 가 중간값 ±50% 안. 튀는 건 위로 ${M.over2}개 · 아래로 ${M.under}개.`,
+    `<b>위로 튀는 건 ${CAT[cats[0].c]}.</b> 중간값 2배 넘는 ${o2.length}개 중 ${th}개가 ${CAT[cats[0].c]} (${o2.map((r) => esc(r.name)).join(' · ')}). ${CAT[cats[0].c]} 갈래 중간값이 전체의 ${xx(cats[0].vx)}, 위 15개 중 ${top.slice(0, 15).filter((r) => r.cat === cats[0].c).length}개.`,
+    `<b>아래쪽 갈래:</b> ${low.map((c) => `${CAT[c.c]} ${xx(c.vx)}`).join(' · ')}. 주문은 피해 없는 8개를 빼고도 대부분 매혹 · 블랙홀 같은 제어 주문이다.`,
+    `<b>약한 무기 대부분은 제어 무기.</b> 중간값 절반 아래 ${u.length}개 중 ${u.length - pu.length}개가 멈춤 · 느림 · 매혹 · 밀기 무기. 딜만 보고 약한 무기는 ${pu.length}개: ${pu.map((r) => `${esc(r.name)} ${xx(r.vx)}`).join(' · ') || '없음'}.`,
+    `<b>갈래 안 차이:</b> 대부분 2~3.5배. 큰 곳은 ${wide.map((c) => `${CAT[c.c]} ${(c.max / c.min).toFixed(1)}배`).join(' · ')}${wide[0].c === 'gun' ? ' (총은 밀기 전용 고압 수포 탓)' : ''}.`,
+    `<b>레벨:</b> Lv1→5 중간값 ${g.toFixed(2)}배. 씨앗 여섯 판 사이 흔들림 중간값 ${Math.round(sh * 100)}% 라 순위는 믿을 만하다 (흔들림은 Lv5 기준).`,
+  ];
+  $('read').innerHTML = li.map((s) => `<li>${s}</li>`).join('');
+}
+
+function catTable() {
+  const mx = Math.max(...cats.map((c) => c.vx));
+  $('cats').innerHTML = `<thead><tr><th>#</th><th>갈래</th><th>무기</th><th>중간값</th><th>전체 대비</th><th>가장 약한–센</th><th>갈래 안 차이</th><th>편차</th></tr></thead><tbody>` +
+    cats.map((c, i) => `<tr><td class="num">${i + 1}</td><td>${CAT[c.c]}</td><td class="num">${c.n}</td><td class="num">${f1(c.md)}</td><td class="num ${c.vx > 1.25 ? 'up' : c.vx < 0.8 ? 'dn' : ''}">${xx(c.vx)}<span class="cat-x" style="width:${Math.round((c.vx / mx) * 60)}px"></span></td><td class="num">${f1(c.min)}–${f1(c.max)}</td><td class="num">${(c.max / c.min).toFixed(1)}배</td><td class="num">${Math.round(c.cv * 100)}%</td></tr>`).join('') + '</tbody>';
+}
+
+const COLS = [['rank', '#'], ['name', '무기'], ['cat', '갈래'], ['d', '초당 딜'], ['vm', '평균 대비'], ['vx', '중간값 대비'], ['cx', '갈래 안'], ['z', 'z'], ['g', 'Lv1→5'], ['cv5', '흔들림']];
+function rankTable() {
+  let r = rows.filter((x) => (S.cat === 'all' || x.cat === S.cat) && (!S.q || x.name.includes(S.q)));
+  const k = S.sort;
+  r.sort((a, b) => (typeof a[k] === 'string' ? a[k].localeCompare(b[k]) : a[k] - b[k]) * S.dir);
+  const mx = Math.max(...rows.map((x) => x.d));
+  $('cnt').textContent = `${r.length}개 표시 · Lv${S.L}`;
+  $('rank').innerHTML = `<thead><tr>${COLS.map(([c, t]) => `<th data-k="${c}">${t}${S.sort === c ? (S.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead><tbody>` +
+    r.map((x) => `<tr class="${x.util ? 'u' : ''}"><td class="num">${x.rank}</td><td class="nm">${esc(x.emoji)} ${esc(x.name)}</td><td>${CAT[x.cat]}</td><td class="num"><span class="bar" style="width:${Math.max(2, Math.round((x.d / mx) * 70))}px"></span>${f1(x.d)}</td><td class="num ${x.vm > 0.5 ? 'up' : x.vm < -0.4 ? 'dn' : ''}">${pct(x.vm)}</td><td class="num ${x.vx > 2 ? 'up' : x.vx < 0.5 ? 'dn' : ''}">${xx(x.vx)}</td><td class="num">${xx(x.cx)}</td><td class="num">${x.z.toFixed(1)}</td><td class="num">×${x.g.toFixed(1)}</td><td class="num">${Math.round(x.cv5 * 100)}%</td></tr>`).join('') + '</tbody>';
+}
+
+function other() {
+  const z = D.w.filter((w) => !w.fusion && w.d5 < 1);
+  $('zero').textContent = `피해를 안 내는 주문 ${z.length}개 (${z.map((w) => w.name).join(' · ')}) 는 통계에서 뺐다. 랭킹 맨 아래 고압 수포 (총) 는 "피해는 쥐꼬리, 대신 밀어낸다" 무기라 제어 무기로 들어가 있다.`;
+  const f = D.w.filter((w) => w.fusion).sort((a, b) => b.d5 - a.d5);
+  $('fus').innerHTML = `<thead><tr><th>#</th><th>합성 무기</th><th>갈래</th><th>Lv1</th><th>Lv5</th><th>기본 무기 중간값 대비 (Lv5)</th></tr></thead><tbody>` +
+    f.map((w, i) => `<tr><td class="num">${i + 1}</td><td class="nm">${esc(w.emoji)} ${esc(w.name)}</td><td>${CAT[w.cat]}</td><td class="num">${f1(w.d1)}</td><td class="num">${f1(w.d5)}</td><td class="num">${xx(w.d5 / D.md5)}</td></tr>`).join('') + '</tbody>';
+}
+
+const sv = $('sv'), tip = $('tip');
+let pts = [];
+function draw() {
+  const W = sv.clientWidth, H = sv.clientHeight, narrow = W < 520;
+  const padL = narrow ? 62 : 104, padR = 18, padT = 20, padB = 34, rh = (H - padT - padB) / cats.length;
+  const lo = Math.log(Math.max(2, M.min * 0.85)), hi = Math.log(M.max * 1.12);
+  const X = (v) => padL + ((Math.log(v) - lo) / (hi - lo)) * (W - padL - padR);
+  let s = '';
+  s += `<rect x="${X(M.md * 0.5)}" y="${padT}" width="${X(M.md * 1.5) - X(M.md * 0.5)}" height="${H - padT - padB}" fill="rgba(255,255,255,.05)"/>`;
+  s += `<rect x="${X(M.md * 0.75)}" y="${padT}" width="${X(M.md * 1.25) - X(M.md * 0.75)}" height="${H - padT - padB}" fill="rgba(255,255,255,.08)"/>`;
+  const ticks = [5, 10, 20, 50, 100, 200, 400, 800].filter((t) => Math.log(t) >= lo && Math.log(t) <= hi).filter((t, i) => !narrow || t !== 5);
+  for (const t of ticks) s += `<line x1="${X(t)}" x2="${X(t)}" y1="${padT}" y2="${H - padB}" stroke="rgba(255,255,255,.08)"/><text x="${X(t)}" y="${H - padB + 20}" fill="#c4b3cf" font-size="12" text-anchor="middle">${t}</text>`;
+  pts = [];
+  cats.forEach((c, i) => {
+    const y = padT + rh * (i + 0.5);
+    if (i % 2) s += `<rect x="0" y="${padT + rh * i}" width="${padL - 6}" height="${rh}" fill="rgba(255,255,255,.03)"/>`;
+    s += `<text x="8" y="${y + 4}" fill="#fff" font-size="${narrow ? 12 : 14}">${CAT[c.c]}</text>`;
+    if (!narrow) s += `<text x="${padL - 10}" y="${y + 4}" fill="${c.vx > 1.25 ? '#ff8fa3' : c.vx < 0.8 ? '#a9d4ff' : '#c4b3cf'}" font-size="12" text-anchor="end">${xx(c.vx)}</text>`;
+    s += `<line x1="${X(c.md)}" x2="${X(c.md)}" y1="${y - rh * 0.38}" y2="${y + rh * 0.38}" stroke="#ffd1da" stroke-width="2"/>`;
+    c.list.forEach((r, j) => {
+      const jy = y + (((j * 37) % 11) / 10 - 0.5) * rh * 0.55, x = X(r.d);
+      pts.push({ x, y: jy, r });
+      s += `<circle cx="${x.toFixed(1)}" cy="${jy.toFixed(1)}" r="${narrow ? 3.4 : 4.6}" fill="${r.util ? '#8f7aa8' : '#ff8fa3'}" fill-opacity=".85" stroke="#1a0f1f" stroke-width="1"/>`;
+    });
+  });
+  s += `<line x1="${X(M.md)}" x2="${X(M.md)}" y1="${padT - 6}" y2="${H - padB}" stroke="#fff" stroke-width="1.5"/><text x="${X(M.md) + 6}" y="${padT + 4}" fill="#fff" font-size="12">중간값 ${f1(M.md)}</text>`;
+  sv.innerHTML = s;
+}
+function near(e) {
+  const b = sv.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top;
+  let best = null, bd = 196;
+  for (const p of pts) { const d = (p.x - mx) ** 2 + (p.y - my) ** 2; if (d < bd) ((bd = d), (best = p)); }
+  if (!best) { tip.style.display = 'none'; return; }
+  const r = best.r;
+  tip.innerHTML = `<b>${esc(r.emoji)} ${esc(r.name)}</b><br>${CAT[r.cat]} · ${r.rank}위 · 초당 ${f1(r.d)}<br>중간값 ${xx(r.vx)} · 갈래 안 ${xx(r.cx)}${r.util ? '<br>제어 무기' : ''}`;
+  tip.style.display = 'block';
+  const tw = tip.offsetWidth;
+  tip.style.left = Math.min(Math.max(4, best.x - tw / 2), b.width - tw - 4) + 'px';
+  tip.style.top = Math.max(4, best.y - tip.offsetHeight - 12) + 'px';
+}
+sv.addEventListener('pointermove', near);
+sv.addEventListener('click', near);
+sv.addEventListener('pointerleave', () => (tip.style.display = 'none'));
+const ro = new ResizeObserver(draw);
+
+function all() {
+  compute(); head(); readList(); catTable(); rankTable(); draw();
+  try { localStorage.setItem('dpsrank', JSON.stringify({ L: S.L, util: S.util })); } catch (e) {}
+}
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { S.L = +b.dataset.l; all(); }));
+$('util').addEventListener('click', () => { S.util = !S.util; all(); });
+$('q').addEventListener('input', (e) => { S.q = e.target.value.trim(); rankTable(); });
+$('cf').innerHTML = '<option value="all">모든 갈래</option>' + Object.keys(CAT).filter((c) => D.w.some((w) => w.cat === c)).map((c) => `<option value="${c}">${CAT[c]}</option>`).join('');
+$('cf').addEventListener('change', (e) => { S.cat = e.target.value; rankTable(); });
+$('rank').addEventListener('click', (e) => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.k; if (S.sort === k) S.dir = -S.dir; else ((S.sort = k), (S.dir = k === 'name' || k === 'cat' || k === 'rank' ? 1 : -1)); rankTable(); });
+all(); other();
+ro.observe(sv);
+}
+</script>
+</body>
+</html>
