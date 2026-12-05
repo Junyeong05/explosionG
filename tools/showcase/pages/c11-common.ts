@@ -1,6 +1,6 @@
 import { ARMS } from '../../../src/data/chaos';
 import type { EnemyKind } from '../../../src/data/enemies';
-import type { ArtPass, EnemySprite, StageArt, ThemeSet } from '../../../src/render/themeSprites';
+import type { ArtPass, EnemySprite, StageArt, ThemeSet, ThemeSprite } from '../../../src/render/themeSprites';
 import { sprites, type Art } from './themes-art';
 import { C11_SHOW, type C11Pic, type C11Img } from './c11-data';
 import { C9_STAGE, type StagePic } from './c9-stage-data';
@@ -35,6 +35,21 @@ const toArt = (which: 'card' | 'board') => (pics: C11Pic[]): Art[] =>
 export const BOARD = sprites('color', toArt('board')(C11_SHOW), 'c11board');
 export const CARD = sprites('color', toArt('card')(C11_SHOW), 'c11card');
 for (const p of C11_SHOW) if (p.style === 'pixel') for (const m of [BOARD, CARD]) { const sp = m.get(p.id); if (sp) sp.pixel = true; }
+
+/**
+ * 판 컷의 나는 것: 그림 속 기수 각 (0 = 오른쪽, π/2 = 아래, themeSprites.ts ThemeSprite.nose). 판 위에서 쏘는 쪽 · 가는 쪽으로 돈다.
+ * 12-05 c12 유저: "전투기들이 다들 오른쪽 아래만 보고 있는데 방향에 맞춰 발사". 새로 구운 비행기 판 컷은 여기 더한다 (카드 컷은 받침째라 안 돌린다)
+ */
+export const CRAFT_NOSE: Record<string, number> = {
+  arm_drone: 0.14, // retrosf 드론 편대: 비스듬한 옆모습, 기수 오른쪽 조금 아래
+  arm_a_galaxy: 0, // retrosf 은하 레이저 모선: 옆모습 (받침)
+  arm_a_bomber: -Math.PI / 2, // deco 폭격기: 위에서 본 모습, 기수 위 (받침)
+};
+export function markCraft(m: Map<string, ThemeSprite>): Map<string, ThemeSprite> {
+  for (const [id, n] of Object.entries(CRAFT_NOSE)) { const sp = m.get(id); if (sp) sp.nose = n; }
+  return m;
+}
+markCraft(BOARD);
 
 function img(p: StagePic | undefined): HTMLImageElement | null {
   if (!p) return null;
@@ -71,8 +86,8 @@ export const SET: ThemeSet = { sprites: BOARD, mount: 1.5, unit: 1.2, stage: STA
 
 /** 무기 id → 그림체 (대표 무기 64) */
 export const STYLE_OF: ReadonlyMap<string, string> = new Map(C11_SHOW.map((p) => [p.id, p.style]));
-/** 12-05 판 다듬기 다 켬 (themeSprites.ts ArtPass) */
-export const PASS: ArtPass = { smooth: true, plinth: true, stick: true, styles: STYLE_OF };
+/** 12-05 판 다듬기 다 켬 (themeSprites.ts ArtPass). swarm: 떼 그림 크기 (12-05 c12 유저: "떼 벌레가 너무 커 보인다") */
+export const PASS: ArtPass = { smooth: true, plinth: true, stick: true, styles: STYLE_OF, swarm: 0.6 };
 /** 그림체 판 + 판 다듬기 (부분만 켜려면 over) */
 export const passSet = (over: Partial<ArtPass> = {}): ThemeSet => ({ ...SET, art: { ...PASS, ...over } });
 /** 그 그림체 대표 무기 id */

@@ -4,7 +4,7 @@ import { mount, type Page, type Scene, type Section } from '../runtime';
 import type { C11Pic } from './c11-data';
 import { C12_SHOW, C12_STYLES } from './c12-data';
 import { C11_SHOW } from './c11-data';
-import { BOARD, CARD, MIX, PASS, SET, SN, STAGE, STYLES, STYLE_OF } from './c11-common';
+import { BOARD, CARD, MIX, PASS, SET, SN, STAGE, STYLES, STYLE_OF, markCraft } from './c11-common';
 import { sprites, type Art } from './themes-art';
 import STYLE_MAP from '../../art-refs/c11_page/style-map.json';
 
@@ -20,7 +20,7 @@ const toArt = (which: 'card' | 'board') => (pics: C11Pic[]): Art[] =>
     const im = p[which]!;
     return { id: p.id, cat: ARMS[p.id].cat, face: 1, w: im.w, h: im.h, src: im.src } as Art;
   });
-const BOARD12 = sprites('color', toArt('board')(C12_SHOW), 'c12board');
+const BOARD12 = markCraft(sprites('color', toArt('board')(C12_SHOW), 'c12board'));
 const CARD12 = sprites('color', toArt('card')(C12_SHOW), 'c12card');
 /** 16 + 9 판 컷 한 벌 (새 그림체가 같은 무기면 덮는다) */
 const merge = (a: Map<string, ThemeSprite>, b: Map<string, ThemeSprite>) => new Map([...a, ...b]);

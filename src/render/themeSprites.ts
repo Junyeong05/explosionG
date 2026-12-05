@@ -13,6 +13,11 @@ export interface ThemeSprite {
   face?: 1 | -1;
   /** 픽셀 그림 (c10 3D → 픽셀): 부드럽게 늘이지 않고 점 그대로 */
   pixel?: boolean;
+  /**
+   * 나는 것 (전투기 · 드론 · 폭격기): 그림 속 기수가 보는 각 (0 = 오른쪽, π/2 = 아래). 있으면 (theme.art 판에서)
+   * 판 위 드론은 쏘는 쪽 · 가는 쪽으로 천천히 돌고, 쏠 때 커지지 않고 기수 반대로 살짝 밀린다. 받침 위면 튀지 않는다
+   */
+  nose?: number;
 }
 
 export interface ThemeSet {
@@ -42,7 +47,24 @@ export interface ArtPass {
   stick: boolean;
   /** 무기 id → 그림체 키 (c11): 그 무기의 연출 (점선 · 조준 원 · 고리 · 불똥) 을 그림체 결로 (fx/artSkin.ts) */
   styles: ReadonlyMap<string, string> | null;
+  /** 떼 (갈래 swarm) 그림 크기 배율 (12-05 c12 유저: "떼 벌레가 너무 커서 떼 느낌이 덜하다"). 없으면 1. 1 보다 작으면 구름도 조금 넓게 */
+  swarm?: number;
 }
+
+/** 그림체 판의 나는 것 · 떼 (12-05 c12 유저: "전투기들이 쏠 때 움찔 · 다들 오른쪽 아래만 본다") */
+export const ART_UNIT = {
+  /** 도는 빠르기 (rad/s) · 쏜 뒤 이만큼 (초) 쏜 쪽을 본다, 그 밖엔 가는 쪽 */
+  turn: 6,
+  hold: 1.2,
+  /** 쏘지 않을 때: 위 (적 쪽) 를 보되 가는 쪽으로 이만큼 기움 (위 1 에 더하는 가는 쪽 단위 벡터 배) */
+  lean: 0.7,
+  /** 쏠 때 기수 반대로 밀림 (px) · 초. 시뮬 반동 (DRONE.recoil 7px) 은 이만큼만 남긴다 */
+  nudge: 2,
+  nudgeSec: 0.12,
+  recoilKeep: 0.15,
+  /** 떼가 작아진 만큼 구름을 넓게 (반지름 배) */
+  swarmSpread: 1.18,
+} as const;
 
 /** 무대 그림: 바닥 한 장 (방어선 · 받침 칸까지 그려 넣은 판 크기) + 적 종류별 그림 */
 export interface StageArt {

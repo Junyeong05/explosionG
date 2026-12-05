@@ -14,7 +14,7 @@ import type { GlowCache } from './fx/effects';
 import { INK, celDisc, chevron, decal, flashStar, plain, stepA, tones } from './fx/toon';
 import { COLORS, LOOK, rgba, shade, toonColor } from './palette';
 import { WeaponColors } from './weaponColors';
-import { drawThemeSprite, type ThemeSet, type ThemeSprite } from './themeSprites';
+import { ART_UNIT, drawThemeSprite, type ThemeSet, type ThemeSprite } from './themeSprites';
 import { ART, skinOf, type ArtSkin } from './fx/artSkin';
 import { drawSkinnedUnit, drawUnitShape, type UnitLook } from './unitLook';
 import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
@@ -386,7 +386,7 @@ export class ChaosDraw {
       if (rot && !th.upright) ctx.rotate(rot);
       ctx.globalAlpha = alpha;
       // flip 은 "왼쪽을 보는 그림을 오른쪽으로" (이모지 기준). 그림이 원래 보는 쪽에 맞춘다
-      drawThemeSprite(ctx, th, size * this.lvK * (this.themeMount ? this.theme!.mount : this.theme!.unit), th.upright && flip !== (th.face === 1));
+      drawThemeSprite(ctx, th, size * this.lvK * (this.themeMount ? this.theme!.mount : this.unitK()), th.upright && flip !== (th.face === 1));
       ctx.restore();
       return;
     }
@@ -482,6 +482,18 @@ export class ChaosDraw {
     if (!this.theme || !id || (this.theme.actors === false && !this.themeMount)) return null;
     const t = this.theme.sprites.get(id);
     return t && ARMS[id]?.emoji === e ? t : null;
+  }
+
+  /** 판 위를 움직이는 그림의 크기 배율: theme.unit, 떼 갈래는 theme.art.swarm 만큼 작게 (12-05 c12) */
+  private unitK(): number {
+    const u = this.theme!.unit;
+    const k = this.theme?.art?.swarm;
+    return k && this.curSrc && ARMS[this.curSrc]?.cat === 'swarm' ? u * k : u;
+  }
+  /** 떼 구름 반지름 배: 그림이 작아진 만큼 조금 넓게 흩어진다 */
+  private swarmSpread(src: string | undefined): number {
+    const k = this.theme?.art?.swarm;
+    return k && k < 1 && src && ARMS[src]?.cat === 'swarm' && this.theme!.sprites.has(src) ? ART_UNIT.swarmSpread : 1;
   }
 
   /** 벽 총 테마 그림: 총구가 오른쪽인 옆모습을 겨누는 쪽으로 돌린다 (왼쪽을 겨누면 위아래 거울) + 반동 */
@@ -1714,9 +1726,10 @@ export class ChaosDraw {
         ctx.fillStyle = rgba('#000000', 0.16 * fade);
         ctx.fill();
         const size = a.p?.size ?? 10;
+        const spread = this.swarmSpread(a.src);
         for (let i = 0; i < a.n; i++) {
           const g = i * 2.399 + this.time * (1.6 + (i % 3) * 0.5) * (i % 2 ? 1 : -1);
-          const rad = a.r * (0.3 + 0.7 * ((i * 0.618) % 1)) * (0.85 + 0.15 * Math.sin(this.time * 4 + i));
+          const rad = a.r * spread * (0.3 + 0.7 * ((i * 0.618) % 1)) * (0.85 + 0.15 * Math.sin(this.time * 4 + i));
           this.icon(a.emoji ?? '🦟', a.x + Math.cos(g) * rad, a.y + Math.sin(g) * rad * 0.8, size, Math.cos(g) > 0, 0, fade);
         }
         break;
@@ -3624,7 +3637,7 @@ export class ChaosDraw {
         ctx.scale(sx, sy);
       }
       ctx.globalAlpha = alpha;
-      drawThemeSprite(ctx, th, size * this.lvK * this.theme!.unit);
+      drawThemeSprite(ctx, th, size * this.lvK * this.unitK());
       ctx.restore();
       return;
     }
@@ -3766,6 +3779,11 @@ export class ChaosDraw {
 
   /** 정령: 겨눈 쪽으로 살짝 기울고, 쏜 순간 커졌다 돌아오며 총구 빛 */
   private drawDrone(a: Actor, s: UnitFx, full: number, _ctx: CanvasRenderingContext2D): void {
+    const th = this.theme?.art ? this.themed(a.p?.emoji ?? '🚁') : null;
+    if (th && th.nose !== undefined) {
+      this.drawCraft(a, s, th, th.nose, full);
+      return;
+    }
     const age = this.simT - s.shot;
     const kick = age >= 0 && age < 0.16 ? 1 - age / 0.16 : 0;
     const size = 20 * (1 + 0.7 * full) * (1 + 0.14 * kick);
@@ -3773,6 +3791,53 @@ export class ChaosDraw {
     if (kick > 0) this.flare(col, a.x + Math.cos(s.aim) * size * 0.55, a.y + Math.sin(s.aim) * size * 0.55, 10 + 12 * kick, kick);
     const tilt = clamp(angDiff(s.aim, -Math.PI / 2), -0.7, 0.7) * 0.4;
     this.sprite(a.p?.emoji ?? '🚁', a.x, a.y, size, tilt, this.smoothOn ? 1 : Math.cos(this.time * 2 + a.n) > 0 ? -1 : 1, 1);
+  }
+
+  /** 나는 것 (theme sprite nose): 기수 방향 · 지난 위치 (시뮬 반동을 뺀 자리) */
+  private crafts = new Map<number, { h: number; t: number; x: number; y: number }>();
+  /**
+   * 그림체 판의 전투기 · 드론 (12-05 c12 유저: "쏠 때 움찔 · 다들 오른쪽 아래만 보고 있는데 방향에 맞춰 발사"):
+   * 기수를 쏜 쪽 (쏜 뒤 ART_UNIT.hold 초) 또는 가는 쪽으로 초당 turn 까지 돌리고, 커졌다 줄기 · 시뮬 반동 대신 기수 반대로 살짝 밀린다
+   */
+  private drawCraft(a: Actor, s: UnitFx, th: ThemeSprite, nose: number, full: number): void {
+    const ctx = this.ctx;
+    const U = ART_UNIT;
+    const now = this.simT;
+    // 드론의 a.vx · a.vy 는 반동으로 밀린 거리 (px, moveDrone): 대부분 빼고 그린다
+    const x0 = a.x - a.vx * (1 - U.recoilKeep);
+    const y0 = a.y - a.vy * (1 - U.recoilKeep);
+    let c = this.crafts.get(a.id);
+    if (!c || now < c.t || now - c.t > 0.5) {
+      c = { h: s.shot > -9 ? s.aim : -Math.PI / 2, t: now, x: x0, y: y0 };
+      this.crafts.set(a.id, c);
+      if (this.crafts.size > 200) for (const [k, o] of this.crafts) if (now - o.t > 1) this.crafts.delete(k);
+    }
+    const dt = Math.max(0, now - c.t);
+    const age = now - s.shot;
+    let want = c.h;
+    if (age >= 0 && age < U.hold) want = s.aim;
+    else if (dt > 0) {
+      // 쏘지 않을 땐 적 쪽 (위) 을 보며 가는 쪽으로 조금 기운다 (도는 길을 따라 빙빙 돌지 않게)
+      const d = Math.hypot(x0 - c.x, y0 - c.y) || 1;
+      const m = Math.min(1, d / (60 * dt)) * U.lean;
+      want = Math.atan2(-1 + ((y0 - c.y) / d) * m, ((x0 - c.x) / d) * m);
+    }
+    c.h += clamp(angDiff(want, c.h), -U.turn * dt, U.turn * dt);
+    c.x = x0;
+    c.y = y0;
+    c.t = now;
+    const kick = age >= 0 && age < U.nudgeSec ? 1 - age / U.nudgeSec : 0;
+    const ux = Math.cos(c.h);
+    const uy = Math.sin(c.h);
+    const x = x0 - ux * U.nudge * kick;
+    const y = y0 - uy * U.nudge * kick;
+    const size = 20 * (1 + 0.7 * full);
+    if (kick > 0) this.flare(this.tone(a.src, a.p?.color ?? '#b4a0ff'), x + ux * size * 0.55, y + uy * size * 0.55, 8 + 10 * kick, kick);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(c.h - nose);
+    drawThemeSprite(ctx, th, size * this.lvK * this.unitK());
+    ctx.restore();
   }
 
   /** 쓸기: 넓은 것은 물결치는 띠 하나 (앞머리 거품 · 물보라, 무기 그림 하나가 탄다), 좁은 공은 구른 자국 */
@@ -4781,6 +4846,12 @@ export class ChaosDraw {
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.save();
+    // 그림체 판의 나는 것 (전투기 · 폭격기): 커졌다 줄지 않고 기수 반대로 살짝만 (12-05 c12)
+    const craft = this.theme?.art ? this.theme.sprites.get(root)?.nose : undefined;
+    if (craft !== undefined) {
+      ctx.translate(-Math.cos(craft) * ART_UNIT.nudge * e, -Math.sin(craft) * ART_UNIT.nudge * e);
+      return true;
+    }
     const s = 1 + K.scale * e;
     ctx.translate(m.x, m.y + K.drop * e);
     ctx.scale(s, s);

@@ -7,6 +7,8 @@
 5. 카드 컷: 콘크리트 벽 조각 (얼룩 · 빗물 자국 · 거푸집 이음 · 폼타이 구멍 · 기공, 아래 · 오른쪽 두께)
    칠도 벽 결을 조금 먹음 (기공에 칠이 안 들어감)
    판 컷 (C11_CUT=board): 벽 없이, 실루엣 바로 바깥에 형광 분사 안개 (벽에서 떼어 낸 스프레이 실루엣)
+6. 두 판 어긋남 (12-05): 형광 판을 실루엣 통째로 한 번 더 뿌리고 검정 판을 오른쪽 아래로 어긋나게 얹은 꼴
+   → 왼쪽 위로 형광 테가 비죽 나옴 (여러 장 스텐실을 손으로 맞춘 티). 검정 + 빨강 그림체 (포스터 · 느와르) 와 갈림
 """
 import math, os
 import numpy as np
@@ -15,7 +17,8 @@ from PIL import Image, ImageDraw, ImageFilter
 BLACK = np.array([18, 18, 18], float) / 255
 GREY = np.array([111, 110, 106], float) / 255
 WHITE = np.array([236, 235, 228], float) / 255
-SPOTS = {'orange': np.array([255, 90, 10], float) / 255, 'yellow': np.array([226, 255, 26], float) / 255}
+SPOTS = {'cyan': np.array([20, 212, 255], float) / 255, 'lime': np.array([184, 255, 20], float) / 255,
+         'magenta': np.array([255, 31, 200], float) / 255}
 WALL = np.array([166, 163, 155], float) / 255
 
 
@@ -69,7 +72,7 @@ def _poly_mask(poly, W, H):
 
 
 def _which_spot(rgb, M):
-    best, bn = 'orange', -1
+    best, bn = 'cyan', -1
     for k, c in SPOTS.items():
         n = int(((np.abs(rgb - c).max(-1) < 0.12) & M).sum())
         if n > bn:
@@ -171,6 +174,25 @@ def post(im):
     q = _quantize(rgb, pal)
     rgb = np.array(pal)[q]
     board = BOARD()
+
+    # 6. 두 판 어긋남: 형광 밑판 (실루엣 통째) 이 왼쪽 위로 비죽 나옴. 밑판에도 다리 틈 (판 컷은 굵게)
+    dx, dy = int(round(-15 * k)), int(round(-12 * k))
+    Mo = np.zeros_like(M)
+    Mo[max(0, dy):H + min(0, dy), max(0, dx):W + min(0, dx)] = M[max(0, -dy):H - max(0, dy), max(0, -dx):W - max(0, dx)]
+    under = Mo & ~M
+    if under.any():
+        gap = np.zeros((H, W), bool)
+        gy = np.nonzero(under.any(1))[0]
+        if len(gy):
+            span = gy.max() - gy.min()
+            bw = max(2, int(round((7 if board else 5) * k)))
+            for f in (0.33, 0.7):
+                y = int(gy.min() + f * span)
+                gap[y:y + bw] = True
+        under &= ~gap
+        rgb[under] = SPOT
+        q = np.where(under, 3, q)
+        M = M | under
 
     # 2. 다리 (카드 컷만: 판 컷 28px 에서는 안 보임)
     if not board:

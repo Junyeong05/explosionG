@@ -3,7 +3,8 @@
 알아보는 점
 - 사진을 문턱으로 끊어 오린 판 2~3 장: 검정 · 칠한 회색 · 흰색 세 단 덩어리 (그라데이션 없음)
   면 경계는 사진을 딴 듯 살짝 울퉁불퉁 (물체 좌표 노이즈로 문턱을 흔듦), 드리운 그림자도 검정 판
-- 그림마다 형광 하나 (주황 · 독한 노랑): set_spot() 으로 정하고 toon(spot=True) · glow 가 씀
+- 그림마다 형광 하나 (청록 · 독한 연두 · 자홍): set_spot() 으로 정하고 toon(spot=True) · glow 가 씀
+  (12-05 유저: 검정 + 빨강 · 주황이 포스터 · 느와르와 비슷해 보임 → 빨강 계열 뺌)
 - 바깥 테 없음. 판끼리 이은 다리 (bridge) · 가장자리 분사 번짐 · 흘러내린 방울 하나 · 콘크리트 벽은
   후처리 (style_stencil_post)
 모델은 samples_stencil.py: 정옆에 가까운 납작한 시점 (스텐실은 사진을 딴 평면 그림).
@@ -16,11 +17,11 @@ from rig import _nodes, _m, hex3, lin4, _MATS
 BLACK = '#121212'
 GREY = '#6f6e6a'      # 칠한 회색 (벽 콘크리트보다 어둡고 차갑게)
 WHITE = '#ecebe4'
-SPOT = {'orange': '#ff5a0a', 'yellow': '#e2ff1a'}
+SPOT = {'cyan': '#14d4ff', 'lime': '#b8ff14', 'magenta': '#ff1fc8'}
 T1, T2 = 0.30, 0.62   # 검정 | 회색 | 흰색 문턱
 L_ST = Vector((-0.72, 0.62, 0.32)).normalized()
 
-_spot = ['orange']
+_spot = ['cyan']
 _light = [None]
 
 

@@ -34,7 +34,7 @@ def light(v):
         _sty().set_light(v)
 
 
-def sp(name, base='#ff5a0a', **kw):
+def sp(name, base='#14d4ff', **kw):
     """형광 판 재질 (키트가 없으면 그냥 툰)."""
     if _st():
         return toon(name, base, spot=True, **kw)
@@ -136,7 +136,7 @@ def star(c, r_out, r_in, n, mat, y=-0.05, depth=0.03, rot=0.0, stretch=(1.0, 1.0
 
 # ===================================================================== 총: 기관단총 (MP5 결, 테이프 감은 탄창)
 def arm_smg():
-    spot('yellow')
+    spot('lime')
     light((-0.6, 0.75, 0.3))
     steel = mt('gsteel', '#707070')
     steel2 = mt('gsteel2', '#4a4a4a')
@@ -216,7 +216,7 @@ def _magp(t, off):
 
 # ===================================================================== 음파: 서브우퍼 (차 트렁크 우퍼 통)
 def arm_s_woofer():
-    spot('yellow')
+    spot('cyan')
     light((-0.75, 0.55, 0.38))
     cab = mt('wcab', '#3c3c3c')
     cab2 = mt('wcab2', '#5a5a5a')
@@ -270,7 +270,7 @@ def arm_s_woofer():
 
 # ===================================================================== 투척: 화염병 (던져 도는 병)
 def arm_th_molotov():
-    spot('orange')
+    spot('cyan')
     light((-0.7, 0.6, 0.4))
     glass = mt('mglass', '#2a2a2a', wobble=0.06)
     label = mt('mlabel', '#d8d8d8', wobble=0.05)
@@ -307,7 +307,7 @@ def arm_th_molotov():
 
 # ===================================================================== 돌격: 고속 바이크 (몸을 숙인 라이더)
 def arm_c_skate():
-    spot('orange')
+    spot('magenta')
     light((-0.65, 0.7, 0.3))
     tire = mt('btire', '#222222', wobble=0.04)
     rim = mt('brim', '#9a9a9a')
