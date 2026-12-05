@@ -49,3 +49,9 @@ C11_CUT=board py -3 -I run.py --blender <blender.exe> --work <나만의 폴더>_
 - 새 9종 (`stencil` · `retrosf` · `palekh` · `natural` · `norse` · `deco` · `persian` · `papercut` · `tapestry`) 도 같은 굽기 명령이다 (`--style <키>`).
 - `pending/` 에는 멈춘 굽기의 반쯤 된 모델이 있다 (`pen_a.py` · `popart_pop5.py` · `ukiyo_uk1.py`). 그 그림체를 맡으면 먼저 읽고, 쓸 만하면 `samples_<키>.py` 로 옮긴다.
 - 노르드 목각: 샘플 넷 중 텍스처가 빠져 분홍 · 빈 면으로 나온 것이 있다 (유저 12-05). 굽기 전에 넷을 64px 로 보고 고친 뒤 다시 굽는다.
+
+## 12-05 끝: 307 전부 (카드 · 판)
+
+- 25종 배정 그대로 무기 307 두 컷이 다 있다. 전체 보기 `py -3 -I tools/art-refs/c11_page/gallery.py` → `docs/design/concept-art/c11/all.html` (틀 `gallery.tpl.html`), 올린 곳 https://claude.ai/artifact/WpkPwcwgUJGDHNrNZVNZVt (유저가 "다시" 누른 무기는 그 페이지 db `redo`).
+- 알아 둘 점: 우키요에 `ground_pat` 는 `asanoha` · `seigaiha` 만. 노르드 `plank()` 룬 낱말은 `RUNES` 에 있는 글자만 (g · j · d 없음). 느와르 post 는 별색을 빛나는 화소에서 찾아서, 별색 화소가 없는 판 컷은 빨간 테가 된다.
+- 노르드 "텍스처 빠짐" 은 철퇴구 쇠 (녹 섞인 분홍 얼룩 · 결 없는 면) 로 보고 `style_norse.py` 쇠 결을 고쳐 다시 구웠다.

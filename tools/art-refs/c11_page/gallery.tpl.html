@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무기 그림 전부</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE 작업 점검표: 무기 307 을 그림체 25 로 한 장씩 훑고 고칠 것만 짚는다
+   IDEA 도감 책: 그림체마다 한 쪽, 무기마다 카드 그림 + 실제 판 크기 그림
+   PICTURE 그림 자체 (카드 컷 크게, 판 컷은 게임 판 색 위 실제 28px 와 두 배)
+   COLOUR 게임 판 남색 바탕 하나, 받침 금색 하나, 고칠 것 표시만 붉게
+   TYPE IBM Plex Sans KR, 제목 · 그림체 이름 · 본문 · 꼬리표 네 크기 */
+:root { color-scheme: dark; --bg: #121419; --board: #1a1d25; --panel: #191c23; --line: #2b2f39; --ink: #ebe7de; --mute: #9b978b; --gold: #e0a84a; --redo: #e0606a; --font: "IBM Plex Sans KR", "Malgun Gothic", system-ui, sans-serif }
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font); overflow-x: clip }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 28px max(16px, 3vw) 140px }
+h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.08; margin: 0 0 10px; text-wrap: balance }
+h2 { font-size: 22px; line-height: 1.2; margin: 0 }
+p { margin: 0 }
+.lead { color: var(--mute); max-width: 70ch }
+.meter { display: flex; gap: 22px; flex-wrap: wrap; margin: 18px 0 4px; font-variant-numeric: tabular-nums }
+.meter b { font-size: 26px; display: block; line-height: 1.1 }
+.meter span { color: var(--mute); font-size: 13px }
+nav { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); margin: 20px calc(-1 * max(16px, 3vw)) 0; padding: 10px max(16px, 3vw); border-bottom: 1px solid var(--line); display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin }
+nav a { flex: none; color: var(--ink); text-decoration: none; font-size: 14px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap }
+nav a:hover, nav a:focus-visible { border-color: var(--gold); outline: none }
+nav a i { font-style: normal; color: var(--mute); margin-left: 4px; font-size: 13px }
+nav a.new { border-color: #4a4232 }
+.tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px }
+button { font: inherit; font-size: 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; min-height: 44px; cursor: pointer }
+button:hover, button:focus-visible { border-color: var(--gold); outline: none }
+button[aria-pressed=true] { border-color: var(--gold); color: var(--gold) }
+#status { color: var(--mute); font-size: 13px }
+section { margin-top: 44px; scroll-margin-top: 70px }
+.head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 8px }
+.head .tag { color: var(--gold); font-size: 13px }
+.head .new { font-size: 13px; color: var(--bg); background: var(--gold); border-radius: 4px; padding: 0 6px }
+.look { color: var(--mute); font-size: 14px; margin: 8px 0 14px; max-width: 80ch }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px }
+.w { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; position: relative }
+.w.redo { border-color: var(--redo); box-shadow: inset 0 0 0 1px var(--redo) }
+.card { aspect-ratio: 1; display: grid; place-items: center; background: #0f1115; border-radius: 6px; cursor: zoom-in; overflow: hidden }
+.card img { width: 100%; height: 100%; object-fit: contain }
+.miss { color: var(--mute); font-size: 13px }
+.board { display: flex; align-items: center; gap: 10px; background: var(--board); border-radius: 6px; padding: 6px 8px; height: 68px }
+.board img { image-rendering: auto }
+.board .x1 { width: 28px; height: 28px; object-fit: contain }
+.board .x2 { width: 56px; height: 56px; object-fit: contain }
+.nm { font-size: 14px; font-weight: 500; line-height: 1.3 }
+.sub { font-size: 13px; color: var(--mute); line-height: 1.3 }
+.w button { min-height: 36px; padding: 6px 10px; font-size: 13px }
+.w.redo button { color: var(--redo); border-color: var(--redo) }
+body.only .w:not(.redo) { display: none }
+dialog { background: #0f1115; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 12px; max-width: min(92vw, 560px) }
+dialog::backdrop { background: rgb(0 0 0 / .7) }
+dialog img { width: 100%; display: block }
+dialog p { margin-top: 8px; font-size: 14px }
+textarea { width: 100%; min-height: 120px; font: 14px/1.5 var(--font); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-top: 10px }
+@media (max-width: 600px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px } .board { gap: 6px; padding: 6px } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>무기 307 · 그림체 25, 전부</h1>
+  <p class="lead">무기마다 정해진 그림체로 두 컷: 위는 카드 그림 (레벨 업 카드 · 도감), 아래 남색 칸은 판 그림을 실제 게임 크기 (28px) 와 두 배로. 이상한 무기는 "다시" 를 눌러 두면 그것만 고쳐요.</p>
+  <div class="meter" id="meter"></div>
+  <div class="tools">
+    <button id="only" aria-pressed="false">"다시" 만 보기</button>
+    <button id="copy">"다시" 목록 복사</button>
+    <span id="status"></span>
+  </div>
+  <textarea id="fallback" hidden readonly aria-label="다시 목록"></textarea>
+  <nav id="nav" aria-label="그림체"></nav>
+  <div id="list"></div>
+</div>
+<dialog id="lb"><img id="lbimg" alt=""><p id="lbcap"></p></dialog>
+<script>
+{
+const DATA = /*DATA*/null;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const byId = {};
+for (const s of DATA.styles) for (const w of s.weapons) byId[w.id] = { ...w, style: s.key, sname: s.name };
+let redo = {};
+try { redo = JSON.parse(localStorage.getItem('c11all.redo') || '{}') || {}; } catch (e) {}
+let db = null;
+const setStatus = (t) => ($('#status').textContent = t);
+
+function meter() {
+  const n = Object.keys(redo).filter((k) => redo[k]).length;
+  $('#meter').innerHTML = [
+    [DATA.total, '무기'], [DATA.styles.length, '그림체'],
+    [DATA.done[0] + ' / ' + DATA.total, '카드 그림'], [DATA.done[1] + ' / ' + DATA.total, '판 그림'], [n, '"다시" 짚음'],
+  ].map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+}
+function tile(w) {
+  const card = w.card ? `<div class="card" data-z="${esc(w.id)}"><img loading="lazy" src="${w.card}" alt="${esc(w.name)}"></div>` : `<div class="card"><span class="miss">카드 그림 아직</span></div>`;
+  const board = w.board ? `<img class="x1" loading="lazy" src="${w.board}" alt=""><img class="x2" loading="lazy" src="${w.board}" alt="${esc(w.name)} 판 그림">` : `<span class="miss">판 그림 아직</span>`;
+  const from = w.from ? `<br>← ${esc(DATA.names[w.from] || w.from)}` : '';
+  return `<div class="w${redo[w.id] ? ' redo' : ''}" id="w-${esc(w.id)}">${card}<div class="board">${board}</div>
+    <div class="nm">${esc(w.name)}</div><div class="sub">${esc(w.cat)}${from}</div>
+    <button data-r="${esc(w.id)}" aria-pressed="${redo[w.id] ? 'true' : 'false'}">${redo[w.id] ? '다시 그릴 것' : '다시'}</button></div>`;
+}
+function render() {
+  $('#nav').innerHTML = DATA.styles.map((s) => `<a href="#${esc(s.key)}" class="${s.new ? 'new' : ''}">${esc(s.name)}<i>${s.weapons.length}</i></a>`).join('');
+  $('#list').innerHTML = DATA.styles.map((s) => `<section id="${esc(s.key)}"><div class="head"><h2>${esc(s.name)}</h2><span class="tag">${esc(s.tag)} · ${s.weapons.length}</span>${s.new ? '<span class="new">새 9종</span>' : ''}</div>
+    <p class="look">${esc(s.look)}</p><div class="grid">${s.weapons.map(tile).join('')}</div></section>`).join('');
+  meter();
+}
+function save(id) {
+  try { localStorage.setItem('c11all.redo', JSON.stringify(redo)); } catch (e) {}
+  if (!db) return;
+  db.doc('redo/' + id).set({ redo: !!redo[id], at: new Date().toISOString() })
+    .then(() => setStatus('저장됨 · Claude 가 읽을 수 있어요'))
+    .catch((e) => setStatus('저장 안 됨 (' + ((e && e.code) || '오류') + '). "다시" 목록 복사로 보내 주세요'));
+}
+document.addEventListener('click', (ev) => {
+  const r = ev.target.closest('[data-r]');
+  if (r) {
+    const id = r.dataset.r; redo[id] = !redo[id];
+    const el = $('#w-' + CSS.escape(id)); el.classList.toggle('redo', redo[id]);
+    r.setAttribute('aria-pressed', String(redo[id])); r.textContent = redo[id] ? '다시 그릴 것' : '다시';
+    meter(); save(id); return;
+  }
+  const z = ev.target.closest('[data-z]');
+  if (z) { const w = byId[z.dataset.z]; $('#lbimg').src = w.card; $('#lbcap').textContent = w.name + ' · ' + w.sname; try { $('#lb').showModal(); } catch (e) {} }
+});
+$('#lb').addEventListener('click', () => $('#lb').close());
+$('#only').onclick = () => { const on = document.body.classList.toggle('only'); $('#only').setAttribute('aria-pressed', String(on)); };
+$('#copy').onclick = () => {
+  const t = Object.keys(redo).filter((k) => redo[k] && byId[k]).map((k) => `${byId[k].name} (${k}, ${byId[k].sname})`).join('\n') || '없음';
+  const fb = () => { const f = $('#fallback'); f.hidden = false; f.value = t; f.focus(); f.select(); };
+  try { navigator.clipboard.writeText(t).then(() => setStatus('복사됨'), fb); } catch (e) { fb(); }
+};
+render();
+(async () => {
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) return;
+  try {
+    const snap = await db.collection('redo').get();
+    for (const d of snap.docs) { const v = d.data(); if (v && byId[d.id]) redo[d.id] = !!v.redo; }
+    render(); setStatus('저장 연결됨 · 누르면 바로 저장돼요');
+  } catch (e) { setStatus('저장을 못 읽었어요. "다시" 목록 복사로 보내 주세요'); }
+})();
+}
+</script>
+</body>
+</html>
