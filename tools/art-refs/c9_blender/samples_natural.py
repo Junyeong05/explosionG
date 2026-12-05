@@ -461,3 +461,533 @@ WEAPONS = {
     'arm_f_flowers': (arm_f_flowers, (7, 0), NAVY),
     'arm_sw_piranha': (arm_sw_piranha, (0, 0), NAVY),
 }
+
+
+# ================================================================== 13차 (25종 옮김): 말벌 · 하이에나 · 벌레잡이통풀 ·
+# 두꺼비 · 고깔해파리 · 등에 · 개미 · 폭탄먼지벌레 · 메뚜기. 떼 무기는 카드에서 표본을 작게 여럿 (유저: 떼 벌레가 너무 큼).
+def wing2d(root, ang, L, W, m, sx=1, y=0.06, veins=(), vm=None, skew=0.55):
+    """XZ 평면 날개 (뿌리 root, 머리 = 0°, 뒤로 갈수록 큰 각)."""
+    root = Vector(root)
+    a = math.radians(ang)
+    d = Vector((sx * math.sin(a), 0.0, math.cos(a)))
+    nrm = Vector((-d.z, 0.0, d.x)) * sx
+
+    def wv(t):
+        return W * (math.sin(math.pi * min(1, t * 1.04)) ** 0.55) * (0.4 + 0.6 * t ** 0.35)
+    N = 12
+    prof = [root + d * (L * i / N) + nrm * wv(i / N) * skew for i in range(N + 1)]
+    prof += [root + d * (L * i / N) - nrm * wv(i / N) * (1 - skew) for i in range(N, -1, -1)]
+    prism([(p.x, p.z) for p in prof], 0.01, m, y=y, bevel=0.0, name='wing')
+    if vm is not None and not BOARD:
+        for f in veins:
+            pts = [(p.x, y - 0.015, p.z) for p in
+                   (root + d * (L * t * 0.94) + nrm * wv(t) * f * (skew if f > 0 else 1 - skew)
+                    for t in [i / 10 for i in range(1, 10)])]
+            ob = tube(pts, 0.0032, vm, n=4, name='vein')
+            ob['noline'] = True
+
+
+def legs_top(C, LEGS, th, mats, r0=0.1, ys=(-0.02, -0.16, -0.12, -0.02, 0.03), k=5, cuts=(0.32, 0.4, 0.66, 0.74)):
+    """위에서 본 다리 쌍 (거미 · 모기와 같은 꼴): LEGS = (방향°, 길이, 굽는 쪽)."""
+    for sx in (-1, 1):
+        for ang, Lg, bend in LEGS:
+            ctrl = []
+            for (t, da), y in zip(((0.0, 0), (0.33, 0), (0.6, 10), (0.85, 18), (1.0, 24)), ys):
+                p = polar(C, ang + bend * da, r0 + Lg * t, y)
+                ctrl.append((sx * p[0], p[1], p[2]))
+            pts = spline(ctrl, k)
+            n = len(pts)
+            radii = [th * (1.0 - 0.6 * i / (n - 1)) for i in range(n)]
+            seg_tube(pts, radii, mats, [int(n * c) for c in cuts], name='leg')
+
+
+def on_surf(c, rx, ry, rz, x, z):
+    """타원체 c 의 카메라 쪽 겉 (x, z 에서의 y)."""
+    u = 1 - ((x - c[0]) / rx) ** 2 - ((z - c[2]) / rz) ** 2
+    return c[1] - ry * math.sqrt(max(u, 0.0))
+
+
+def group(fn, figs):
+    """카드 컷 떼: 같은 표본을 작게 여럿 (위치 · 크기 · 돌림)."""
+    for loc, s, ry, rx in figs:
+        b = _snap(); fn(); place(b, M_of(loc, s, ry=ry, rx=rx))
+
+
+# ------------------------------------------------------------------ 말벌 (Vespa crabro)
+def wasp(B=BOARD):
+    yel = mat('wa_yel', 'gamboge', tone=0.82, soft=True, axis=(0.2, 0.1, 1.0))
+    blk = mat('wa_blk', 'umber', tone=0.32, soft=True, axis=(0.2, 0.1, 1.0))
+    rus = mat('wa_rus', 'rust', tone=0.52, soft=True, stip=0.5, axis=(1, 0.2, 0.4))
+    eye = mat('wa_eye', 'umber', tone=0.22, soft=True)
+    wing = mat('wa_wing', 'ochre', tone=1.0, flat=0.9, rim=0.0, axis=(0.2, 0.1, 1.0), cross=1.0)
+    vein = mat('wa_vein', 'sepia', ink=0.8)
+    legr = mat('wa_legr', 'rust', tone=0.6)
+    legd = mat('wa_legd', 'umber', tone=0.35)
+    for sx in (-1, 1):
+        wing2d((sx * 0.08, 0.07, 0.2), 108, 0.95 if not B else 0.8, 0.2 if not B else 0.26, wing, sx, y=0.08,
+               veins=(-0.3, 0.25), vm=vein)
+        wing2d((sx * 0.07, 0.09, 0.12), 128, 0.62 if not B else 0.5, 0.16 if not B else 0.2, wing, sx, y=0.1,
+               veins=(0.0,), vm=vein)
+    egg((0, 0, 0.17), 0.14, 0.12, 0.17, rus, name='thorax')
+    egg((0, -0.02, 0.4), 0.14, 0.1, 0.09, yel, name='head')
+    for sx in (-1, 1):
+        egg((sx * 0.1, -0.05, 0.41), 0.045, 0.05, 0.08, eye, rings=8, n=12, name='eye')
+        tube(spline([(sx * 0.04, -0.07, 0.47), (sx * 0.07, -0.08, 0.6), (sx * 0.17, -0.06, 0.7),
+                     (sx * 0.24, -0.05, 0.78)], 4), 0.012 * (1.8 if B else 1), legd, n=6, name='ant')
+    egg((0, 0, -0.02), 0.045, 0.045, 0.05, blk, name='petiole')
+    ns = 6 if not B else 4
+    for i in range(ns):
+        t = i / (ns - 1)
+        z = -0.12 - 0.62 * t
+        rr = 0.2 * math.sin(math.pi * (0.22 + 0.7 * t)) + 0.03
+        egg((0, 0.0, z), rr, rr * 0.75, 0.1 if not B else 0.13, yel, name='gas')
+        egg((0, -0.006, z + 0.065), rr * 0.98, rr * 0.75, 0.04, blk, rings=6, name='band')
+    tube([(0, 0, -0.82), (0, -0.01, -0.9)], [0.015, 0.003], blk, n=6, name='sting')
+    legs_top((0, 0, 0.17), ((40, 0.55, -1), (95, 0.55, 1), (140, 0.7, 1)), 0.02 * (2.0 if B else 1), [legd, legr])
+
+
+def arm_bees():
+    caption('Vespa crabro.', 'Pl. XVII.', '1. 2. 3. 4. 5.')
+    if BOARD:
+        wasp()
+    else:
+        group(wasp, (((0.0, 0.0, 0.2), 0.62, 0, 0), ((-1.2, 0.0, 0.85), 0.42, -30, 0), ((1.2, 0.0, 0.9), 0.42, 25, 0),
+                     ((-1.15, 0.0, -0.75), 0.42, -150, 0), ((1.2, 0.0, -0.7), 0.42, 160, 0)))
+
+
+# ------------------------------------------------------------------ 줄무늬 하이에나 (Hyaena striata)
+def hyena(B=BOARD):
+    fur = mat('hy_fur', 'ochre', tone=0.66, soft=True, stip=0.6, axis=(0.1, 0.2, 1.0))
+    furd = mat('hy_furd', 'ochre', tone=0.5, soft=True, axis=(0.1, 0.2, 1.0))
+    mane = mat('hy_mane', 'umber', tone=0.35, axis=(1.0, 0.0, 0.25))
+    strp = mat('hy_strp', 'umber', ink=0.75)
+    nose = mat('hy_nose', 'umber', tone=0.3, soft=True)
+    eye = mat('hy_eye', 'umber', ink=1.0)
+    # 몸: 높은 어깨 · 낮은 엉덩이
+    S = [(-0.78, 0.13, 0.15, 0.66), (-0.6, 0.19, 0.22, 0.7), (-0.3, 0.21, 0.25, 0.76), (0.0, 0.22, 0.28, 0.83),
+         (0.28, 0.21, 0.31, 0.9), (0.45, 0.17, 0.26, 0.98)]
+    loft([((x, 0, zc), ry, rz) for x, ry, rz, zc in S], fur, n=16, axis='X', smooth=True, name='body')
+    loft([((0.4, 0, 1.0), 0.15, 0.2), ((0.6, 0, 1.08), 0.12, 0.15), ((0.74, 0, 1.12), 0.11, 0.13)], fur, n=14,
+         axis='X', smooth=True, name='neck')
+    egg((0.86, 0.0, 1.1), 0.17, 0.13, 0.14, furd, name='head')
+    loft([((0.92, 0, 1.06), 0.09, 0.1), ((1.08, 0, 1.0), 0.065, 0.07), ((1.18, 0, 0.98), 0.05, 0.05)], nose, n=12,
+         axis='X', smooth=True, name='muzzle')
+    egg((0.93, -0.11, 1.15), 0.025, 0.01, 0.018, eye, rings=6, n=8, name='eye')
+    for dy in (-0.05, 0.06):
+        prism([(0.74, 1.18), (0.76, 1.42), (0.86, 1.36), (0.86, 1.2)], 0.05, furd, y=dy, bevel=0.0, name='ear')
+    # 갈기 (목에서 등 가운데까지 곧추선 검은 털)
+    crest = [(0.82, 1.2)]
+    for i in range(14):
+        t = i / 13
+        x = 0.78 - t * 1.25
+        z = 1.22 - t * 0.3 + (0.17 if i % 2 == 0 else 0.08) * (1 - t * 0.6)
+        crest.append((x, z))
+    crest += [(-0.5, 0.9), (0.0, 1.02), (0.4, 1.14), (0.7, 1.18)]
+    prism(crest, 0.05, mane, y=0.0, bevel=0.0, name='mane')
+    prism(crest, 0.02, mane, y=-0.16, bevel=0.0, name='mane_n')
+    # 다리 (먼 쪽 짙게)
+    for dy, mm in ((0.12, furd), (-0.13, fur)):
+        p = spline([(0.36, dy, 0.82), (0.4, dy, 0.42), (0.38, dy, 0.2), (0.42, dy, 0.03)], 4)
+        tube(p, [max(0.04, 0.085 - 0.012 * i) for i in range(len(p))], mm, name='fleg')
+        p = spline([(-0.58, dy, 0.66), (-0.66, dy, 0.38), (-0.74, dy, 0.18), (-0.66, dy, 0.03)], 4)
+        tube(p, [max(0.04, 0.1 - 0.015 * i) for i in range(len(p))], mm, name='hleg')
+        egg((0.46, dy, 0.03), 0.06, 0.05, 0.03, mm, rings=6, n=10, name='paw')
+        egg((-0.62, dy, 0.03), 0.06, 0.05, 0.03, mm, rings=6, n=10, name='paw')
+    # 꼬리 (털 많은 붓)
+    tube(spline([(-0.76, 0, 0.72), (-0.86, 0, 0.6), (-0.92, 0, 0.42), (-0.94, 0, 0.3)], 4),
+         [0.05, 0.07, 0.08, 0.085, 0.08, 0.075, 0.065, 0.05, 0.035, 0.02, 0.01, 0.005, 0.003], mane, name='tail')
+    # 옆구리 줄무늬 (몸 겉에 그린 먹 띠)
+    ns = 6 if not B else 4
+    for k in range(ns):
+        t = k / (ns - 1)
+        x = 0.25 - 0.85 * t
+        zc = 0.83 - 0.15 * t + 0.02
+        rz = 0.25 - 0.08 * t
+        pts = []
+        for j in range(6):
+            u = -0.6 + 1.1 * j / 5
+            pts.append((x - 0.07 * u, -0.215 + 0.06 * u * u, zc + u * rz))
+        ob = tube(pts, 0.018 if not B else 0.035, strp, n=5, name='stripe')
+        ob['noline'] = True
+    if not B:
+        for z in (0.45, 0.33, 0.21):
+            for x in (0.4, -0.7):
+                ob = tube([(x - 0.06, -0.19, z), (x + 0.06, -0.19, z - 0.02)], 0.012, strp, n=4, name='legstripe')
+                ob['noline'] = True
+
+
+def arm_su_pigs():
+    caption('Hyaena striata.', 'Pl. XLII.', '1.')
+    hyena()
+    moss = mat('hy_ground', 'olive', tone=0.55, stip=0.8, soft=True)
+    egg((0.0, 0.05, -0.02), 1.15 if not BOARD else 0.95, 0.35, 0.07, moss, name='ground')
+    if not BOARD:
+        blade = mat('hy_blade', 'olive', tone=0.55, axis=(1, 0, 0.3))
+        rnd = random.Random(4)
+        for k in range(8):
+            x = rnd.uniform(-1.1, 1.0)
+            h = rnd.uniform(0.12, 0.24)
+            slab([(x - 0.02, 0.03), (x + 0.02, 0.03), (x + rnd.uniform(-0.08, 0.08), h)], 0.01, blade, y=-0.3,
+                 name='blade')
+
+
+# ------------------------------------------------------------------ 벌레잡이통풀 (Nepenthes) — 독 함정
+def pitcher(base, s, m_low, m_up, rim, lid, tilt=0.0):
+    before = _snap()
+    R = [(0.0, 0.06), (0.1, 0.17), (0.3, 0.24), (0.5, 0.22), (0.62, 0.16), (0.8, 0.17), (0.95, 0.2), (1.0, 0.205)]
+    loft([((0, 0, z), r, r * 0.92) for z, r in R], m_low, n=20, axis='Z', smooth=True, name='pitcher')
+    loft([((0, 0, 0.97), 0.21, 0.19), ((0, -0.01, 1.03), 0.25, 0.23), ((0, -0.02, 1.07), 0.22, 0.2),
+          ((0, 0, 1.05), 0.18, 0.16)], rim, n=22, axis='Z', smooth=True, name='peristome')
+    # 뚜껑 (뒤로 젖혀 섬)
+    lid_o = egg((0, 0, 0), 0.22, 0.03, 0.17, lid, rings=8, n=16, name='lid')
+    lid_o.data.transform(Matrix.Translation(Vector((0, 0.2, 1.17))) @ Matrix.Rotation(math.radians(-30), 4, 'X'))
+    tube([(0, 0.2, 1.02), (0, 0.22, 1.08)], 0.05, m_up, n=8, name='lid_neck')
+    # 앞 날개 두 줄 (가는 술)
+    for sx in (-1, 1):
+        pts = [(sx * 0.05, -0.2 - 0.03 * math.sin(math.pi * t), 0.15 + 0.75 * t) for t in [i / 8 for i in range(9)]]
+        tube(pts, 0.012, m_up, n=5, name='frill')
+    place(before, M_of(base, s, ry=tilt))
+
+
+def arm_tr_poison():
+    caption('Nepenthes rafflesiana.', 'Pl. LIX.', '1. 2.')
+    B = BOARD
+    low = mat('ne_low', 'olive', tone=0.66, soft=True, stip=0.7, axis=(0.0, 0.25, 1.0),
+              split=(('rust', (0, 0, 1), 0.62),))
+    up = mat('ne_up', 'rust', tone=0.5, soft=True)
+    rim = mat('ne_rim', 'carmine', tone=0.5, soft=True, axis=(1, 0.0, 0.0), cross=1.0)
+    lid = mat('ne_lid', 'olive', tone=0.6, soft=True, axis=(1, 0, 0.3), split=(('rust', (0, -0.3, 1), 1.3),))
+    leafm = mat('ne_leaf', 'olive', tone=0.55, axis=(1, 0, 0.5))
+    tend = mat('ne_tend', 'olive', tone=0.45)
+    pitcher((0.0, 0.0, 0.0), 1.0, low, up, rim, lid)
+    # 덩굴손: 통 밑에서 잎 끝으로
+    tube(spline([(0.0, 0.0, 0.02), (-0.08, 0.0, -0.22), (-0.32, 0.0, -0.32), (-0.55, 0.0, -0.2)], 5),
+         0.022 if not B else 0.04, tend, n=6, name='tendril')
+    if not B:
+        leaf = [(-0.55, -0.2)]
+        for i in range(1, 12):
+            t = i / 11
+            leaf.append((-0.55 - 0.85 * t, -0.2 - 0.1 * math.sin(math.pi * t) + 0.18 * math.sin(math.pi * t) ** 0.7))
+        for i in range(10, 0, -1):
+            t = i / 11
+            leaf.append((-0.55 - 0.85 * t, -0.2 - 0.1 * math.sin(math.pi * t) - 0.12 * math.sin(math.pi * t) ** 0.7))
+        slab(leaf, 0.03, leafm, y=0.05, name='leaf')
+        pitcher((1.0, 0.1, -0.1), 0.5, low, up, rim, lid, tilt=-10)
+        tube(spline([(1.0, 0.1, -0.08), (0.9, 0.1, -0.32), (0.6, 0.1, -0.36)], 5), 0.016, tend, n=6, name='tendril')
+
+
+# ------------------------------------------------------------------ 두꺼비 (Bufo vulgaris) — 독늪
+def toad(B=BOARD):
+    skin = mat('to_skin', 'olive', tone=0.5, soft=True, stip=0.8, axis=(0.3, 0.2, 1.0),
+               split=(('ochre', (0, 0, -1), -0.2),))
+    dark = mat('to_dark', 'umber', tone=0.38, soft=True, stip=0.6)
+    wart = mat('to_wart', 'sepia', tone=0.42, soft=True)
+    iris = mat('to_iris', 'gamboge', tone=0.75, cross=1.0)
+    pup = mat('to_pup', 'umber', ink=1.0)
+    C = (0.0, 0.0, 0.34)
+    egg(C, 0.55, 0.38, 0.3, skin, name='body')
+    egg((0.48, -0.02, 0.42), 0.3, 0.3, 0.2, skin, name='head')
+    egg((0.25, -0.2, 0.6), 0.17, 0.08, 0.07, dark, name='parotoid')
+    egg((0.55, -0.14, 0.58), 0.09, 0.09, 0.08, dark, name='eyelid')
+    egg((0.58, -0.22, 0.56), 0.055, 0.03, 0.045, iris, rings=8, n=12, name='iris')
+    egg((0.6, -0.25, 0.56), 0.035, 0.01, 0.012, pup, rings=6, n=10, name='pupil')
+    ob = tube(spline([(0.78, -0.16, 0.38), (0.6, -0.26, 0.4), (0.38, -0.3, 0.44)], 4), 0.01, pup, n=5, name='mouth')
+    ob['noline'] = True
+    # 앞다리 (팔꿈치 굽혀 버팀)
+    for dy, mm in ((0.18, dark), (-0.27, skin)):
+        p = spline([(0.4, dy, 0.32), (0.45, dy - 0.03, 0.14), (0.58, dy - 0.04, 0.03)], 4)
+        tube(p, [0.08 - 0.004 * i for i in range(len(p))], mm, name='arm')
+        for a in (-30, 0, 30):
+            tube([(0.58, dy - 0.04, 0.03), (0.58 + 0.12 * math.cos(math.radians(a)),
+                                             dy - 0.04 + 0.08 * math.sin(math.radians(a)), 0.01)], 0.022, mm, n=5,
+                 name='toe')
+    # 뒷다리 (접은 넓적다리 + 긴 발)
+    egg((-0.28, -0.3, 0.24), 0.3, 0.1, 0.16, skin, name='thigh')
+    egg((-0.08, -0.34, 0.1), 0.24, 0.08, 0.08, skin, name='shin')
+    egg((0.1, -0.33, 0.02), 0.2, 0.06, 0.03, dark, name='foot')
+    # 사마귀 (가까운 겉)
+    rnd = random.Random(12)
+    nw = 30 if not B else 12
+    for k in range(nw):
+        x = rnd.uniform(-0.42, 0.3)
+        z = rnd.uniform(0.24, 0.58)
+        y = on_surf(C, 0.55, 0.38, 0.3, x, z)
+        if y > -0.05:
+            continue
+        r = rnd.uniform(0.022, 0.04) * (1.5 if B else 1)
+        egg((x, y + 0.01, z), r, r * 0.7, r, wart, rings=5, n=8, name='wart')
+
+
+def arm_f_swamp():
+    caption('Bufo vulgaris.', 'Pl. XXXVII.', '1. 2. 3.')
+    B = BOARD
+    toad()
+    mud = mat('sw_mud', 'umber', tone=0.5, stip=0.8, soft=True)
+    egg((-0.05, 0.05, -0.01), 0.95 if not B else 0.8, 0.4, 0.07, mud, name='mud')
+    if not B:
+        water = mat('sw_water', 'verdigris', tone=0.85, flat=0.6, rim=0.0, axis=(0, 0, 1.0), cross=1.0)
+        reed = mat('sw_reed', 'olive', tone=0.55, axis=(1, 0, 0.2))
+        prism([(-1.5, -0.04), (1.5, -0.04), (1.45, -0.12), (-1.45, -0.12)], 0.02, water, y=-0.45, bevel=0.0,
+              name='water')
+        for x, h, ln in ((-0.85, 1.15, -0.1), (-0.7, 0.9, 0.08), (0.95, 1.0, 0.1), (0.8, 0.75, -0.06)):
+            slab([(x - 0.025, 0.0), (x + 0.025, 0.0), (x + ln + 0.003, h)], 0.01, reed, y=0.2, name='reed')
+        # 그림 2 · 3: 올챙이 · 알 끈
+        tad = mat('sw_tad', 'umber', tone=0.3, soft=True)
+        for k, (x, z, a) in enumerate(((1.15, 0.55, 20), (1.35, 0.3, -15), (1.05, 0.15, 10))):
+            egg((x, -0.3, z), 0.06, 0.04, 0.045, tad, name='tad')
+            tube(spline([(x - 0.05, -0.3, z), (x - 0.13, -0.3, z + 0.03 * math.sin(a)), (x - 0.22, -0.3, z - 0.02)], 4),
+                 [0.03, 0.025, 0.02, 0.015, 0.01, 0.007, 0.005, 0.004, 0.003], tad, n=6, name='tail')
+        beads = mat('sw_bead', 'bone', tone=0.95, cross=1.0)
+        for i in range(14):
+            t = i / 13
+            egg((-1.4 + t * 0.55, -0.3, 0.15 + 0.12 * math.sin(t * 5)), 0.028, 0.02, 0.028, beads, rings=5, n=8,
+                name='spawn')
+
+
+# ------------------------------------------------------------------ 고깔해파리 (Physalia) — 산성 웅덩이
+def arm_f_acid():
+    caption('Physalia physalis.', 'Pl. LXIV.', '1.')
+    B = BOARD
+    flo = mat('ph_float', 'violet', tone=0.85, soft=True, flat=0.35, axis=(1.0, 0.1, 0.2), cross=0.9)
+    sail = mat('ph_sail', 'rose', tone=0.75, axis=(1.0, 0.0, 0.6), cross=1.0, flat=0.4)
+    ten = mat('ph_ten', 'slate', tone=0.55)
+    pol = mat('ph_pol', 'violet', tone=0.6, soft=True)
+    bead = mat('ph_bead', 'umber', tone=0.35)
+    S = [(-0.62, 0.05, 0.06), (-0.5, 0.13, 0.14), (-0.2, 0.18, 0.2), (0.15, 0.2, 0.24), (0.42, 0.18, 0.24),
+         (0.58, 0.12, 0.17), (0.66, 0.05, 0.08)]
+    loft([((x, 0, 0.9 + 0.08 * math.sin(x * 2.4)), ry, rz) for x, ry, rz in S], flo, n=16, axis='X', smooth=True,
+         name='float')
+    crest = [(-0.45, 1.0)]
+    for i in range(9):
+        t = i / 8
+        crest.append((-0.45 + 0.95 * t, 1.12 + 0.16 * math.sin(math.pi * t) + (0.05 if i % 2 else 0.0)))
+    crest += [(0.5, 1.02)]
+    prism(crest, 0.02, sail, y=0.0, bevel=0.0, name='sail')
+    if not B:
+        for k in range(5):
+            x = -0.45 + 0.95 * (k + 0.5) / 5
+            ob = tube([(x, -0.015, 1.03), (x + 0.05, -0.015, 1.18 + 0.1 * math.sin(math.pi * (k + 0.5) / 5))], 0.004,
+                      ten, n=4, name='rib')
+            ob['noline'] = True
+    rnd = random.Random(7)
+    nt = 13 if not B else 5
+    for k in range(nt):
+        x0 = -0.32 + 0.7 * (k + 0.5) / nt
+        L = rnd.uniform(1.3, 2.0) if not B else (0.85 + 0.15 * (k % 2))
+        ph = rnd.uniform(0, 6)
+        T = [i / 11 for i in range(12)]
+        pts = [(x0 + 0.08 * math.sin(ph + t * 7) * t + (-0.15 * t if not B else 0.0), 0.03 * (k % 3 - 1), 0.74 - L * t)
+               for t in T]
+        tube(pts, [0.04 * (1 - t * 0.6) if B else 0.012 * (1 - t * 0.5) for t in T], ten, n=6, name='tent')
+        if not B:
+            for i in range(2, 12, 2):
+                p = pts[i]
+                egg((p[0], p[1] - 0.01, p[2]), 0.02, 0.02, 0.02, bead, rings=4, n=6, name='bead')
+    # 먹이 촉수 (짧은 덩이)
+    for k in range(6 if not B else 3):
+        x = -0.25 + 0.55 * k / (5 if not B else 2)
+        loft([((x, -0.02, 0.76), 0.035, 0.035), ((x + 0.02, -0.02, 0.62), 0.045, 0.045), ((x, -0.02, 0.5), 0.02, 0.02)],
+             pol, n=10, axis='Z', smooth=True, name='polyp')
+
+
+# ------------------------------------------------------------------ 등에 (Tabanus bovinus) — 쇠파리
+def horsefly(B=BOARD):
+    th = mat('tb_th', 'slate', tone=0.5, soft=True, stip=0.5, axis=(1, 0.2, 0.3))
+    ab = mat('tb_ab', 'ochre', tone=0.5, soft=True, axis=(1, 0.1, 0.2))
+    tri = mat('tb_tri', 'bone', tone=0.9, soft=True)
+    eye = mat('tb_eye', 'verdigris', tone=0.6, soft=True, stip=0.7)
+    head = mat('tb_head', 'sepia', tone=0.5, soft=True)
+    wing = mat('tb_wing', 'sepia', tone=1.0, flat=0.85, rim=0.0, axis=(0.2, 0.1, 1.0), cross=1.0)
+    vein = mat('tb_vein', 'umber', ink=0.75)
+    legd = mat('tb_legd', 'umber', tone=0.35)
+    legl = mat('tb_legl', 'ochre', tone=0.6)
+    for sx in (-1, 1):
+        wing2d((sx * 0.1, 0.07, 0.2), 122, 0.82 if not B else 0.72, 0.26 if not B else 0.3, wing, sx, y=0.08,
+               veins=(-0.35, 0.1, 0.45), vm=vein, skew=0.6)
+    egg((0, 0, 0.2), 0.17, 0.14, 0.18, th, name='thorax')
+    if not B:
+        for x in (-0.07, 0.0, 0.07):
+            ob = egg((x, -0.135, 0.2), 0.012, 0.01, 0.14, mat('tb_str', 'umber', tone=0.3), rings=6, n=6, name='str')
+            ob['noline'] = True
+    egg((0, -0.02, 0.43), 0.2, 0.12, 0.1, head, name='head')
+    for sx in (-1, 1):
+        egg((sx * 0.095, -0.06, 0.45), 0.105, 0.08, 0.1, eye, rings=10, n=14, name='eye')
+        tube([(sx * 0.02, -0.1, 0.52), (sx * 0.05, -0.1, 0.62), (sx * 0.07, -0.08, 0.68)],
+             [0.015 * (1.8 if B else 1), 0.01 * (1.8 if B else 1), 0.006], legd, n=5, name='ant')
+    egg((0, 0, -0.28), 0.24, 0.11, 0.38, ab, name='abd')
+    if not B:
+        for i in range(4):
+            z = -0.05 - i * 0.15
+            ob = egg((0, -0.1, z), 0.035, 0.01, 0.04, tri, rings=5, n=6, k=0.5, name='tri')
+            ob['noline'] = True
+            ob = tube([(-0.21 + 0.03 * i, -0.06, z - 0.07), (0.21 - 0.03 * i, -0.06, z - 0.07)], 0.004,
+                      mat('tb_seg', 'umber', tone=0.3), n=4, name='seg')
+            ob['noline'] = True
+    legs_top((0, 0, 0.2), ((38, 0.5, -1), (95, 0.48, 1), (145, 0.6, 1)), 0.022 * (2.0 if B else 1), [legd, legl])
+
+
+def arm_sw_flies():
+    caption('Tabanus bovinus.', 'Pl. IX.', '1. 2. 3. 4.')
+    if BOARD:
+        horsefly()
+    else:
+        group(horsefly, (((-0.62, 0.0, 0.55), 0.55, -20, 0), ((0.68, 0.0, 0.7), 0.5, 18, 0),
+                         ((-0.55, 0.0, -0.75), 0.5, -165, 0), ((0.7, 0.0, -0.6), 0.55, 150, 0)))
+
+
+# ------------------------------------------------------------------ 붉은 숲개미 (Formica rufa) — 옆모습
+def ant(B=BOARD):
+    red = mat('an_red', 'rust', tone=0.55, soft=True, stip=0.5, axis=(0.3, 0.2, 1.0))
+    blk = mat('an_blk', 'umber', tone=0.3, soft=True, axis=(0.2, 0.1, 1.0))
+    eye = mat('an_eye', 'umber', ink=1.0)
+    legm = mat('an_leg', 'rust', tone=0.45)
+    legf = mat('an_legf', 'umber', tone=0.3)
+    egg((-0.55, 0.0, 0.34), 0.32, 0.22, 0.25, blk, name='gaster')
+    if not B:
+        for i in range(3):
+            x = -0.36 - i * 0.14
+            ob = tube([(x, -0.05, 0.12 + 0.02 * i), (x - 0.03, -0.2, 0.34), (x, -0.05, 0.56 - 0.02 * i)], 0.006,
+                      mat('an_seg', 'sepia', tone=0.6), n=4, name='seg')
+            ob['noline'] = True
+    prism([(-0.27, 0.24), (-0.2, 0.46), (-0.14, 0.44), (-0.16, 0.24)], 0.09, red, y=0.0, bevel=0.01, name='node')
+    loft([((-0.18, 0, 0.3), 0.06, 0.06), ((-0.05, 0, 0.38), 0.1, 0.1), ((0.1, 0, 0.44), 0.11, 0.13),
+          ((0.24, 0, 0.47), 0.09, 0.1), ((0.32, 0, 0.45), 0.06, 0.06)], red, n=14, axis='X', smooth=True,
+         name='thorax')
+    egg((0.48, 0.0, 0.5), 0.15, 0.12, 0.14, red, name='head')
+    egg((0.53, -0.1, 0.55), 0.035, 0.02, 0.028, eye, rings=6, n=8, name='eye')
+    for dy in (-0.05, 0.05):
+        tube([(0.6, dy, 0.42), (0.7, dy, 0.38), (0.74, dy, 0.33)], [0.03, 0.02, 0.008], blk, n=5, name='mandible')
+    # 팔꿈치 더듬이: 위로 곧은 자루 -> 앞으로 꺾임
+    for dy, mm in ((0.05, legf), (-0.06, legm)):
+        tube([(0.56, dy, 0.6), (0.62, dy, 0.82), (0.74, dy, 0.86), (0.88, dy, 0.8)],
+             [0.018 * (1.6 if B else 1)] * 3 + [0.01], mm, n=5, name='antenna')
+    # 다리 셋 쌍 (먼 쪽 짙게)
+    for dy, mm, off in ((0.1, legf, 0.04), (-0.11, legm, 0.0)):
+        for x0, kx, fx in ((0.25, 0.42, 0.55), (0.1, 0.05, 0.0), (-0.05, -0.32, -0.55)):
+            x0 += off; kx += off; fx += off
+            pts = spline([(x0, dy, 0.38), (kx, dy, 0.5 if x0 > 0.0 else 0.42), (fx, dy, 0.02)], 4)
+            tube(pts, [0.03 * (1.6 if B else 1) * (1 - 0.5 * i / (len(pts) - 1)) for i in range(len(pts))], mm, n=6,
+                 name='leg')
+
+
+def arm_sw_ants():
+    caption('Formica rufa.', 'Pl. V.', '1-6.')
+    if BOARD:
+        ant()
+    else:
+        group(ant, (((-0.15, 0.0, 0.35), 0.58, 0, 0), ((1.05, 0.0, 0.62), 0.42, 8, 0), ((-1.25, 0.0, 0.62), 0.42, -6, 0),
+                    ((-0.95, 0.0, -0.55), 0.42, 10, 0), ((0.45, 0.0, -0.45), 0.42, -8, 0),
+                    ((1.4, 0.0, -0.25), 0.36, 14, 0)))
+
+
+# ------------------------------------------------------------------ 폭탄먼지벌레 (Brachinus crepitans) — 위에서
+def bombardier(B=BOARD):
+    ely = mat('bo_ely', 'verdigris', tone=0.45, soft=True, axis=(1.0, 0.0, 0.0), cross=0.7, stip=0.3)
+    rus = mat('bo_rus', 'rust', tone=0.6, soft=True, stip=0.4, axis=(1, 0.2, 0.3))
+    eye = mat('bo_eye', 'umber', ink=1.0)
+    legm = mat('bo_leg', 'rust', tone=0.62)
+    legd = mat('bo_legd', 'rust', tone=0.42)
+    egg((0, 0, -0.12), 0.27, 0.15, 0.44, ely, name='elytra')
+    ob = tube([(0, -0.155, 0.3), (0, -0.17, -0.1), (0, -0.12, -0.52)], 0.006, mat('bo_sut', 'umber', tone=0.3), n=4,
+              name='suture')
+    ob['noline'] = True
+    egg((0, -0.02, 0.38), 0.15, 0.1, 0.11, rus, name='pronotum')
+    egg((0, -0.02, 0.56), 0.11, 0.09, 0.1, rus, name='head')
+    for sx in (-1, 1):
+        egg((sx * 0.09, -0.05, 0.6), 0.035, 0.03, 0.035, eye, rings=6, n=8, name='eye')
+        tube([(sx * 0.03, -0.08, 0.66), (sx * 0.06, -0.08, 0.72), (sx * 0.04, -0.06, 0.76)], [0.02, 0.012, 0.006],
+             legd, n=5, name='mandible')
+        tube(spline([(sx * 0.06, -0.06, 0.64), (sx * 0.16, -0.06, 0.82), (sx * 0.3, -0.05, 0.96),
+                     (sx * 0.38, -0.04, 1.08)], 4), 0.014 * (1.8 if B else 1), legm, n=5, name='ant')
+    legs_top((0, 0, 0.3), ((40, 0.5, -1), (100, 0.5, 1), (145, 0.62, 1)), 0.022 * (2.0 if B else 1), [legd, legm],
+             r0=0.12)
+
+
+def arm_sw_ladybug():
+    caption('Brachinus crepitans.', 'Pl. XXVI.', '1. 2.')
+    if BOARD:
+        bombardier()
+    else:
+        group(bombardier, (((-0.55, 0.0, 0.3), 0.68, -12, 0), ((0.72, 0.0, -0.3), 0.55, 20, 0)))
+        # 그림 1 꽁무니에서 뿜는 김 (점각 구름)
+        puff = mat('bo_puff', 'bone', tone=0.9, stip=0.9, soft=True, cross=1.0)
+        dot = mat('bo_dot', 'sepia', ink=0.85)
+        bx, bz = -0.55 + 0.4 * math.sin(math.radians(12)) * 0.68 * 1.4, 0.3 - 0.56 * 0.68 - 0.08
+        for dx, dz, r in ((0.0, -0.06, 0.07), (0.05, -0.18, 0.1), (-0.02, -0.33, 0.12), (0.14, -0.34, 0.08)):
+            egg((bx + dx, -0.25, bz + dz), r, r * 0.6, r, puff, name='puff')
+        rnd = random.Random(2)
+        for k in range(24):
+            ob = egg((bx + rnd.uniform(-0.15, 0.25), -0.4, bz + rnd.uniform(-0.5, 0.0)), 0.009, 0.009, 0.009, dot,
+                     rings=4, n=6, name='mist')
+            ob['noline'] = True
+
+
+# ------------------------------------------------------------------ 사막메뚜기 (Schistocerca gregaria) — 옆모습
+def locust(B=BOARD):
+    body = mat('lo_body', 'olive', tone=0.6, soft=True, stip=0.4, axis=(1.0, 0.1, 0.2))
+    pron = mat('lo_pron', 'olive', tone=0.5, soft=True, stip=0.6)
+    head = mat('lo_head', 'ochre', tone=0.62, soft=True)
+    wing = mat('lo_wing', 'ochre', tone=0.75, flat=0.5, rim=0.0, axis=(1.0, 0.0, 0.5), cross=1.0)
+    spot = mat('lo_spot', 'umber', tone=0.3)
+    fem = mat('lo_fem', 'ochre', tone=0.58, soft=True, axis=(0.3, 0.0, 1.0))
+    tib = mat('lo_tib', 'rose', tone=0.55)
+    legm = mat('lo_leg', 'olive', tone=0.5)
+    eye = mat('lo_eye', 'umber', tone=0.3, soft=True)
+    loft([((-0.95, 0, 0.32), 0.04, 0.04), ((-0.8, 0, 0.32), 0.07, 0.07), ((-0.45, 0, 0.32), 0.09, 0.1),
+          ((-0.15, 0, 0.33), 0.1, 0.12)], body, n=12, axis='X', smooth=True, name='abd')
+    loft([((-0.2, 0, 0.36), 0.11, 0.14), ((0.05, 0, 0.4), 0.13, 0.18), ((0.22, 0, 0.42), 0.12, 0.17)], pron, n=14,
+         axis='X', smooth=True, name='thorax')
+    egg((0.36, 0.0, 0.4), 0.12, 0.11, 0.17, head, name='head')
+    egg((0.4, -0.08, 0.48), 0.045, 0.04, 0.06, eye, rings=8, n=10, name='eye')
+    tube(spline([(0.42, -0.06, 0.55), (0.55, -0.06, 0.66), (0.72, -0.05, 0.72)], 4), 0.012 * (1.8 if B else 1),
+         legm, n=5, name='antenna')
+    # 앞날개 (가죽 날개): 등 위 길게 꼬리 넘어
+    tw = [(0.12, 0.5), (-0.4, 0.5), (-0.9, 0.46), (-1.12, 0.4), (-1.1, 0.34), (-0.9, 0.34), (-0.4, 0.4), (0.1, 0.44)]
+    prism(tw, 0.24, wing, y=0.0, bevel=0.01, name='tegmina')
+    if not B:
+        rnd = random.Random(3)
+        for k in range(14):
+            x = rnd.uniform(-1.0, -0.1); z = rnd.uniform(0.38, 0.47)
+            ob = egg((x, -0.13, z), 0.02, 0.005, 0.014, spot, rings=4, n=6, name='spot')
+            ob['noline'] = True
+    # 뒷다리: 굵은 넓적다리 (뒤로 솟음) + 가는 정강이 아래로
+    for dy in (0.13, -0.14):
+        loft([((0.02, dy, 0.26), 0.06, 0.08), ((-0.2, dy, 0.33), 0.065, 0.12), ((-0.45, dy, 0.43), 0.05, 0.09),
+              ((-0.66, dy, 0.5), 0.03, 0.04)], fem, n=12, axis='X', smooth=True, name='femur')
+        tube([(-0.66, dy, 0.48), (-0.4, dy, 0.3), (-0.1, dy, 0.08)], 0.025 * (1.6 if B else 1), tib, n=6, name='tibia')
+        tube([(-0.1, dy, 0.08), (0.08, dy, 0.02)], 0.02 * (1.6 if B else 1), legm, n=5, name='tarsus')
+        if not B and dy < 0:
+            for i in range(6):
+                t = 0.15 + i * 0.13
+                p = (-0.66 + 0.56 * t, dy - 0.02, 0.48 - 0.4 * t)
+                ob = tube([p, (p[0] - 0.03, p[1], p[2] - 0.05)], 0.006, spot, n=4, name='spine')
+                ob['noline'] = True
+    # 앞 · 가운데 다리
+    for dy, xs in ((0.1, (0.22, 0.04)), (-0.11, (0.25, 0.06))):
+        for x0 in xs:
+            tube(spline([(x0, dy, 0.3), (x0 + 0.08, dy, 0.18), (x0 + 0.03, dy, 0.0)], 3),
+                 0.022 * (1.6 if B else 1), legm, n=5, name='leg')
+
+
+def arm_sw_locusts():
+    caption('Schistocerca gregaria.', 'Pl. XI.', '1-5.')
+    if BOARD:
+        locust()
+    else:
+        group(locust, (((0.0, 0.0, 0.35), 0.55, 0, 0), ((-1.25, 0.0, 0.85), 0.4, -8, 0), ((1.25, 0.0, 0.95), 0.4, 10, 0),
+                       ((-1.1, 0.0, -0.4), 0.4, 6, 0), ((1.15, 0.0, -0.3), 0.4, -12, 0)))
+
+
+WEAPONS_13 = {
+    'arm_bees': (arm_bees, (0, 0), NAVY),
+    'arm_su_pigs': (arm_su_pigs, (0, 0), NAVY),
+    'arm_tr_poison': (arm_tr_poison, (0, 0), NAVY),
+    'arm_f_swamp': (arm_f_swamp, (0, 0), NAVY),
+    'arm_f_acid': (arm_f_acid, (0, 0), NAVY),
+    'arm_sw_flies': (arm_sw_flies, (0, 0), NAVY),
+    'arm_sw_ants': (arm_sw_ants, (0, 0), NAVY),
+    'arm_sw_ladybug': (arm_sw_ladybug, (0, 0), NAVY),
+    'arm_sw_locusts': (arm_sw_locusts, (0, 0), NAVY),
+}
+
+WEAPONS.update(WEAPONS_13)

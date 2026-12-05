@@ -13,13 +13,14 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 WASH = ['none', 'olive', 'ochre', 'verdigris', 'sepia', 'carmine', 'slate', 'rose', 'umber', 'gamboge', 'rust',
-        'bone']
+        'bone', 'violet']
 WASH_RGB = {
     'olive': (143, 152, 88), 'ochre': (206, 160, 82), 'verdigris': (95, 156, 140), 'sepia': (150, 112, 78),
     'carmine': (196, 70, 58), 'slate': (138, 158, 182), 'rose': (215, 156, 134), 'umber': (104, 78, 60),
-    'gamboge': (222, 196, 112), 'rust': (204, 100, 56), 'bone': (247, 242, 228)}
+    'gamboge': (222, 196, 112), 'rust': (204, 100, 56), 'bone': (247, 242, 228),
+    'violet': (140, 120, 190)}
 OPAC = {'olive': 0.7, 'ochre': 0.62, 'verdigris': 0.6, 'sepia': 0.62, 'carmine': 0.78, 'slate': 0.5, 'rose': 0.6,
-        'umber': 0.6, 'gamboge': 0.6, 'rust': 0.72, 'bone': 0.75}
+        'umber': 0.6, 'gamboge': 0.6, 'rust': 0.72, 'bone': 0.75, 'violet': 0.62}
 PAPER = np.array([238, 228, 203], float) / 255
 INK = np.array([46, 32, 22], float) / 255
 FONTS = 'C:/Windows/Fonts/'

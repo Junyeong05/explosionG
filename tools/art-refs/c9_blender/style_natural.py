@@ -22,12 +22,12 @@ BOARD = os.environ.get('C11_CUT') == 'board'
 
 # 수채 물감 (sRGB). 후처리도 같은 표를 쓴다 (style_natural_post.WASH 와 순서 같게)
 WASH = ['none', 'olive', 'ochre', 'verdigris', 'sepia', 'carmine', 'slate', 'rose', 'umber', 'gamboge', 'rust',
-        'bone']
+        'bone', 'violet']
 WI = {k: i for i, k in enumerate(WASH)}
 # 아무 색 -> 가까운 물감 (c9 모델을 이 키트로 구울 때)
 WASH_HEX = {'olive': '#8f9858', 'ochre': '#c99a4b', 'verdigris': '#5f9c8c', 'sepia': '#8b6a4a',
             'carmine': '#c0493a', 'slate': '#8a9bb0', 'rose': '#d79c86', 'umber': '#5e4535',
-            'gamboge': '#dcc477', 'rust': '#c76a3a', 'bone': '#ece3cc'}
+            'gamboge': '#dcc477', 'rust': '#c76a3a', 'bone': '#ece3cc', 'violet': '#8f7fb8'}
 
 # 조각선 굵기: 화면을 가로지르는 선 수 (after_finish 에서 물체 크기로 정함)
 LINES = 44 if BOARD else 92
