@@ -211,6 +211,8 @@ export class ChaosDraw {
   fxScale = 1;
   /** 미리보기 읽힘: 합친 몸만 또렷 (나머지 무기 그림은 FOCUS_DIM 만큼 작게, 막은 없이) */
   focusFused = false;
+  /** 읽힘 2 (리서치 12-06): 합친 몸 밖 무기 그림을 채도 · 밝기 낮게 (막 없이, 메인 · 보조 단계) */
+  tierDim = false;
   private fusedTeam: Set<string> | null = null;
   /**
    * 쿨타임 보이는 법 (12-06 유저: "우측 상단 쿨타임 좋긴 한데 조금 가리는 느낌", 시안 cd-chip).
@@ -826,7 +828,7 @@ export class ChaosDraw {
     const ctx = this.ctx;
     this.lnChaos = c;
     this.lvKs.clear();
-    this.fusedTeam = this.focusFused ? this.fusedOf(w) : null;
+    this.fusedTeam = this.focusFused || this.tierDim ? this.fusedOf(w) : null;
     // 다듬기 2차 (돌격 · 소환수 · 쓸기 · 정령): 움직임 상태와 sim 시각, 발밑 먼지
     this.ufx = this.fxOld ? null : c.unitFx;
     this.simT = w.time;
@@ -1233,7 +1235,9 @@ export class ChaosDraw {
     // 미리보기 읽힘: 그 자리를 가운데로 줄여 그린다
     // 12-06 물체 상한: 몫을 실은 물체는 크게 (√배, 1.7 까지)
     const capS = a.capK && !NO_FX_SCALE.has(a.kind) ? Math.min(1.7, Math.sqrt(a.capK)) : 1;
-    const sk = NO_FX_SCALE.has(a.kind) ? 1 : capS * this.fxScale * (this.fusedTeam && !this.fusedTeam.has(a.src) ? FOCUS_DIM : 1);
+    const dim = !!this.fusedTeam && !this.fusedTeam.has(a.src);
+    const sk = NO_FX_SCALE.has(a.kind) ? 1 : capS * this.fxScale * (this.focusFused && dim ? FOCUS_DIM : 1);
+    if (this.tierDim && dim) ctx.filter = TIER_FILTER;
     if (sk !== 1) {
       ctx.save();
       ctx.translate(a.x, a.y);
@@ -1242,6 +1246,7 @@ export class ChaosDraw {
     }
     if (!this.identBody(a, ctx)) this.actorBody(a, ctx);
     if (sk !== 1) ctx.restore();
+    if (this.tierDim && dim) ctx.filter = 'none';
     this.curSrc = null;
     this.ident2Ring(a, ctx);
     ART.skin = null;
@@ -5391,6 +5396,8 @@ const IDENT_LINK: ReadonlySet<string> = new Set(['faller', 'meteor', 'laser', 'c
 const NO_FX_SCALE: ReadonlySet<string> = new Set(['walker', 'stamp', 'soldier', 'dino', 'cow', 'sheep', 'donkey', 'train', 'beam', 'laser', 'ray', 'tether', 'open', 'post', 'czone', 'fzone', 'mark']);
 /** 미리보기 읽힘: 합친 몸 밖 무기 그림 크기 */
 export const FOCUS_DIM = 0.6;
+/** 읽힘 2: 보조 무기 그림 (채도 · 밝기 낮게, 조금 비침) */
+const TIER_FILTER = 'saturate(0.3) brightness(0.72) opacity(0.75)';
 const LV_KINDS: ReadonlySet<string> = new Set(['bullet', 'thrown', 'tossed', 'shell', 'banana', 'bananaBit', 'fireball', 'walker', 'stamp', 'drone', 'saw', 'swarm', 'soul', 'faller', 'meteor', 'sweep', 'trap', 'post', 'ring']);
 
 /** 다듬은 낙하물 · 벼락을 지난 그림에서 본 모습 (look 0 = 벼락) */

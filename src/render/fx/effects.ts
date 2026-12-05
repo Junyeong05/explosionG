@@ -76,9 +76,12 @@ export class Rings {
     this.list = new CappedList(capacity, () => ({ alive: false, x: 0, y: 0, r0: 0, r1: 0, t: 0, life: 1, color: '#fff', width: 1 }));
   }
 
+  /** 읽힘 2 (12-06 미리보기): 고리 수명 배율 (빨리 옅게) */
+  lifeK = 1;
+
   add(x: number, y: number, r0: number, r1: number, color: string, life: number, width: number): void {
     const r = this.list.spawn();
-    r.x = x; r.y = y; r.r0 = r0; r.r1 = r1; r.t = 0; r.life = life; r.color = color; r.width = width;
+    r.x = x; r.y = y; r.r0 = r0; r.r1 = r1; r.t = 0; r.life = life * this.lifeK; r.color = color; r.width = width;
   }
 
   update(dt: number): void {

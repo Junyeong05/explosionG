@@ -5,7 +5,7 @@
  */
 import { BALANCE, FIXED_DT } from '../../src/data/balance';
 import { ARMS } from '../../src/data/chaos';
-import { Renderer } from '../../src/render/Renderer';
+import { type ReadabMore, Renderer } from '../../src/render/Renderer';
 import type { CdLook } from '../../src/render/chaosDraw';
 import { c11Theme } from '../../src/render/art/c11Theme';
 import { NO_META } from '../../src/sim/stats';
@@ -88,6 +88,8 @@ export interface Scene {
   focusFused?: boolean;
   /** 읽힘: 공격 · 범위 · 고리 선 두께 배율 */
   lineK?: number;
+  /** 읽힘 2 (리서치): 보조 무기 흐리게 · 고리 빨리 옅게 · 숫자는 메인만 (Renderer.setReadab) */
+  readab?: ReadabMore;
   /** 12-06 물체 상한 (RunConfig.actorCap): 무기마다 판에 동시에 떠 있는 물체 수, 넘친 몫은 다음 물체에 */
   actorCap?: number;
   /** 체감 (V): [초, 무기] 그때 그 무기 레벨 업 카드를 고른다 (World.choose 흐름 그대로: 바로 쏘기 · 전 → 후 글) */
@@ -245,7 +247,7 @@ class Stage {
       this.r.theme = c11Theme('full');
     }
     this.r.cdLook = this.scene.cd ?? 'top';
-    this.r.setReadab(this.scene.fxScale ?? 1, !!this.scene.focusFused, this.scene.lineK ?? 1);
+    this.r.setReadab(this.scene.fxScale ?? 1, !!this.scene.focusFused, this.scene.lineK ?? 1, this.scene.readab);
     this.t = 0;
     this.spawnT = 0;
     this.tapT = 1;

@@ -85,11 +85,19 @@ export class Renderer {
   }
   /** 쿨타임 보이는 법 (chaosDraw.ts CdLook, 시안 cd-chip) */
   /** 미리보기 읽힘 (12-06): 무기 그림 · 터짐 크기 배율, 합친 몸만 또렷 (ChaosDraw.fxScale · focusFused), 공격 · 범위 선 두께 배율. 게임은 1 · false · 1 */
-  setReadab(fxScale: number, focusFused: boolean, lineK = 1): void {
+  setReadab(fxScale: number, focusFused: boolean, lineK = 1, o: ReadabMore = {}): void {
     this.chaosFx.fxScale = fxScale;
     this.chaosFx.focusFused = focusFused;
+    this.chaosFx.tierDim = !!o.tierDim;
     this.lineK = lineK;
+    this.rings.lifeK = o.ringLife ?? 1;
+    this.mainNums = !!o.mainNums;
+    this.noAdd = !!o.noAdd;
   }
+  /** 읽힘 2: 터짐 고리 · 불똥 · 번개를 더해 밝히지 않고 덮어 그린다 */
+  private noAdd = false;
+  /** 읽힘 2 (리서치 12-06): 합친 몸 밖 무기는 치명타 아닌 피해 숫자를 안 띄운다 */
+  private mainNums = false;
   /** 공격 · 범위 · 고리 선 두께 배율 (setReadab) */
   private lineK = 1;
   /** 지금 곱하는 선 두께 (그 구간에서만 lineK) */
@@ -99,7 +107,7 @@ export class Renderer {
   private readabEv(e: SimEvent): SimEvent {
     const r = (e as { radius?: number }).radius;
     if (typeof r !== 'number') return e;
-    const k = this.chaosFx.fxScale * (this.chaosFx.dimmed((e as { src?: string }).src) ? FOCUS_DIM : 1);
+    const k = this.chaosFx.fxScale * (this.chaosFx.focusFused && this.chaosFx.dimmed((e as { src?: string }).src) ? FOCUS_DIM : 1);
     return k === 1 ? e : ({ ...e, radius: r * k } as SimEvent);
   }
 
@@ -272,6 +280,7 @@ export class Renderer {
           // 도파민 모드: 낸 무기 갈래 색 (흰색과 반쯤 섞어 읽히게). 합친 무기는 안에 든 무기의 피해가 그 갈래 색으로
           const col = e.src && ARMS[e.src] ? tint(this.chaosFx.srcCol(e.src, CATEGORY_COLOR[ARMS[e.src].cat])) : '';
           // 작은 피해 (장판 · 줄기 · 떼 …) 는 같은 무기 · 거의 같은 자리끼리 모아 NUMS.window 초에 숫자 하나 (무기 다듬기 2차)
+          if (this.mainNums && !e.crit && this.chaosFx.dimmed(e.src)) break;
           if (this.smallHit > 0 && e.src && !e.crit && e.amount < this.smallHit) this.addSmall(e.src, e.x, e.y - 8, e.amount, col);
           else this.numbers.add(e.x, e.y - 8, e.amount, e.crit, col, this.feelNumSize(e.amount, e.src));
           break;
@@ -517,7 +526,8 @@ export class Renderer {
     }
 
     this.ident2Pre(world);
-    ctx.globalCompositeOperation = 'lighter';
+    // 읽힘 2: 더해 밝히기 없이 (겹친 고리 · 불똥이 하얗게 진해지지 않게)
+    ctx.globalCompositeOperation = this.noAdd ? 'source-over' : 'lighter';
     // 셀: 폭발 · 고리 · 파편 · 번개도 셀 색으로 (외곽선은 각자 그린다)
     TOON.mute = this.toon;
     this.lwK = this.lineK;
@@ -2189,6 +2199,18 @@ export class Renderer {
     this.rings.ident2Marks(this.ctx, identMark, M.dash, M.gapShade);
     this.particles.ident2Marks(this.ctx, identMark, M.dash, M.gapShade);
   }
+}
+
+/** 읽힘 2 (리서치 12-06, docs/design/readability-research.md): 보조 무기 흐리게 · 고리 빨리 옅게 · 숫자는 메인만 */
+export interface ReadabMore {
+  /** 합친 몸 밖 무기 그림을 채도 · 밝기 낮게 (ChaosDraw.tierDim) */
+  tierDim?: boolean;
+  /** 터짐 고리 수명 배율 (빨리 옅게) */
+  ringLife?: number;
+  /** 합친 몸 밖 무기는 치명타 아닌 숫자를 안 띄움 */
+  mainNums?: boolean;
+  /** 고리 · 불똥을 더해 밝히지 않고 덮어 그림 (겹쳐도 하얗게 안 진해짐) */
+  noAdd?: boolean;
 }
 
 /** 개선 ident2: 막(#05060c)을 a 만큼 덮은 색 (#rrggbb · rgb(r, g, b) · 빈 값 = 흰 숫자) */
