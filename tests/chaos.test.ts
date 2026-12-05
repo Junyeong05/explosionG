@@ -347,7 +347,8 @@ describe('도파민 모드: 카테고리 무기고', () => {
     const bullets = w.chaos!.actors.filter((a) => a.kind === 'bullet').length;
     stepFor(w, 1 / 60);
     expect(fairy.left).toBe(0);
-    expect(w.chaos!.actors.filter((a) => a.kind === 'bullet').length).toBeGreaterThanOrEqual(bullets + 16);
+    // 개선 spirit: 제 공격을 크게 한 번 (빛 정령 = 부채꼴 셋 + 둘). 사방 열여섯 발은 꼬리표 spirit (tests/fixR6.test.ts)
+    expect(w.chaos!.actors.filter((a) => a.kind === 'bullet').length).toBeGreaterThanOrEqual(bullets + 5);
   });
 
   it('함정은 적이 없어도 깔리고, 밟은 적은 묶인다', () => {

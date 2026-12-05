@@ -1,3 +1,4 @@
+import { ART_PACE } from '../data/fx-artpace';
 import { BALANCE } from '../data/balance';
 import { AUGMENTS, FALLBACK_AUGMENTS } from '../data/augments';
 import {
@@ -15,6 +16,8 @@ import { V3, keepOf } from '../data/combineV3';
 import { CAT4, OFFER5, V5, fuseId, fuseName, kind4, parseFuse, reactName } from '../data/combineV4';
 import { GATE, GRADE_MUL, gated, type FuseRule } from '../data/fuseRules';
 import { HERO } from '../data/fix-hero';
+import { SPIRIT, type SpiritAttack } from '../data/fix-spirit';
+import { MHAND } from '../data/fix-mhand';
 import { DRONE, STAMP, SWEEP, UFX0, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
 import { clamp, dist2 } from '../core/math';
 import { BEAM, SAW, SPELL, SWARM, ZAP, type BeamCharge, type BeamSweep, type Flock, type FlockMember, type SawSeek, type SpellFx } from '../data/fx-lines';
@@ -110,6 +113,8 @@ export const TAG_MINI = 1;
 const TAG_REACHED = 4;
 /** 나르는 돌격: 달린 거리를 잰다 */
 const TAG_TRAIL = 8;
+/** 개선 mhand: 누른 자리로 날아가 그 자리에서 터지는 미사일 (data/fix-mhand.ts) */
+const TAG_POINT = 1024;
 /** 돌격 갈래에서 달리는 것 */
 const MOVERS: ReadonlySet<ActorKind> = new Set(['stamp', 'sweep', 'dino', 'cow', 'train', 'dragon', 'tornado', 'donkey']);
 
@@ -1348,7 +1353,15 @@ export class Chaos {
           const ang = old ? -Math.PI / 2 + (i - 1) * 0.5 : -Math.PI / 2 + w.rng.range(-MISSILE.fan, MISSILE.fan);
           const delay = old ? 0 : i * 0.05 * w.rng.range(MISSILE.gapMin, MISSILE.gapMax) + w.rng.range(0, MISSILE.jitter);
           const a = this.bullet(id, w.field.width / 2 + (i - (n - 1) / 2) * 22, this.LINE + 10, ang, p, (p.dmg ?? 2) * D, 600, delay);
-          if (a) {
+          if (a && !old && !w.isOld('mhand')) {
+            // 개선 mhand: 누른 자리 (첫 발은 한가운데, 나머지는 둘레에 흩어) 로 날아가 그 자리에서 터진다
+            const r = i === 0 ? 0 : MHAND.spread * Math.sqrt(w.rng.range(0.3, 1));
+            const q = w.rng.range(0, Math.PI * 2);
+            a.tx = x + Math.cos(q) * r;
+            a.ty = y + Math.sin(q) * r;
+            a.tag |= TAG_POINT;
+            a.ttl = MHAND.maxFly;
+          } else if (a) {
             a.tx = x;
             a.ty = y;
             if (!old) this.launchMissile(a, 600);
@@ -2389,7 +2402,7 @@ export class Chaos {
 
   /** 드론: 레벨 + 다중 만큼 떠서 돌며 쏜다 */
   private keepDrones(spec: WeaponSpec, max = 99): void {
-    const want = Math.min(max, (this.eff(spec).p.count ?? 1) + this.extra);
+    const want = Math.min(max, (this.eff(spec).p.count ?? 1) + this.extra, this.w.isOld('spirit') ? 99 : SPIRIT.maxDrones);
     let have = 0;
     for (const a of this.actors) if (a.kind === 'drone' && a.src === spec.id) have++;
     // 정령 갈래가 생겨 떠다니는 무기가 여럿: 무기마다 도는 자리를 엇갈리게
@@ -2399,7 +2412,123 @@ export class Chaos {
       if (a) {
         a.n = i + Math.max(0, slot) * 2.3;
         a.src = spec.id;
-        a.dmg = (spec.p.dmg ?? 0.6) * this.D * this.dmgMul(spec);
+        a.dmg = (spec.p.dmg ?? 0.6) * this.D * this.dmgMul(spec) * this.spiritOver(spec);
+      }
+    }
+  }
+
+  /** 개선 spirit 1: 정령 수 상한을 넘는 '+1 마리' 는 그만큼 세기로 (꼬리표 spirit 이면 1) */
+  spiritOver(spec: WeaponSpec): number {
+    if (this.w.isOld('spirit')) return 1;
+    const raw = (this.eff(spec).p.count ?? 1) + this.extra;
+    return raw > SPIRIT.maxDrones ? raw / SPIRIT.maxDrones : 1;
+  }
+
+  /** 개선 spirit 2: 정령 제 공격 (data/fix-spirit.ts). big = 혼 폭발 (크게 한 번) */
+  private spiritAttack(a: Actor, t: Enemy, p: WeaponParams, dmg: number, S: SpiritAttack, big: boolean): void {
+    const w = this.w;
+    const src = a.src;
+    const g = Math.atan2(t.y - a.y, t.x - a.x);
+    const sz = big ? SPIRIT.burstSize : 1;
+    const col = p.color ?? '#b4a0ff';
+    const touch = (e: Enemy) => {
+      if (this.fusion.mode === 4 && this.fusion.has(src)) this.fusion.act4(src, e.x, e.y, e, a);
+      if (this.fusion.active && this.fusion.has(src)) this.fusion.hit(src, e, e.x, e.y, a);
+    };
+    // 범위로 치는 공격은 가까운 적 SPIRIT.touchN 까지 합성 반응 (전: 구슬마다 반응)
+    const touchNear = (x: number, y: number, r: number) => {
+      if (!this.fusion.active || !this.fusion.has(src)) return;
+      const es = w.enemiesNear(x, y, r).filter((e) => !e.dead).sort((p1, p2) => dist2(x, y, p1.x, p1.y) - dist2(x, y, p2.x, p2.y));
+      for (const e of es.slice(0, SPIRIT.touchN)) touch(e);
+    };
+    switch (S.verb) {
+      case 'rapid':
+        this.bullet(src, a.x, a.y, g, p, dmg, a.r, 0);
+        break;
+      case 'fan':
+      case 'burst': {
+        const n = (S.n ?? 3) + (big ? 2 : 0);
+        const sp = S.spread ?? 0.3;
+        for (let i = 0; i < n; i++) {
+          const off = S.verb === 'fan' ? (i - (n - 1) / 2) * sp : w.rng.range(-sp, sp);
+          this.bullet(src, a.x, a.y, g + off, S.verb === 'fan' ? { ...p, tracer: 'arrow' } : p, dmg, a.r, S.verb === 'burst' ? i * 0.09 : 0);
+        }
+        break;
+      }
+      case 'orb':
+        this.bullet(src, a.x, a.y, g, { ...p, pierce: 99, speed: S.speed ?? 190, size: (S.size ?? 8) * sz }, dmg, a.r * 1.3, 0);
+        break;
+      case 'lob': {
+        const r = (S.r ?? 34) * sz * this.areaMul;
+        const ttl = (S.ttl ?? 2) * this.durMul;
+        touchNear(t.x, t.y, r);
+        if (!this.zoneShell(src, { ...p, color: col }, a, t, r, dmg, ttl)) w.addZone({ x: t.x, y: t.y, radius: r, dps: dmg, ttl, chainId: w.newChain(1), source: 'exp' });
+        break;
+      }
+      case 'frost': {
+        w.emit({ type: 'bolt', kind: 'shard', x1: t.x, y1: Math.max(0, t.y - 220), x2: t.x, y2: t.y });
+        touchNear(t.x, t.y, (S.r ?? 42) * sz);
+        this.boom(t.x, t.y, (S.r ?? 42) * sz * this.areaMul, dmg, { ...p, freeze: S.hold ?? 1 });
+        break;
+      }
+      case 'bolt':
+        w.emit({ type: 'bolt', kind: 'lightning', x1: a.x, y1: a.y, x2: t.x, y2: t.y });
+        touch(t);
+        this.hit(t, dmg, p, w.newChain(1));
+        this.chainZap(t, (S.n ?? 3) + (big ? 3 : 0), dmg * 0.7);
+        break;
+      case 'pillar': {
+        const wd = (S.r ?? 14) * sz;
+        const id = w.newChain(1);
+        const col0 = w.enemies.filter((e) => !e.dead && Math.abs(e.x - t.x) <= wd + e.radius && e.y > 0 && e.y < this.LINE + 10);
+        if (this.fusion.active && this.fusion.has(src)) for (const e of [t, ...col0.filter((e) => e !== t)].slice(0, SPIRIT.touchN)) touch(e);
+        for (const e of col0) this.hit(e, dmg, p, id);
+        this.add('laser', t.x, 0, { ttl: 0.35, r: wd, emoji: col, n: -1 });
+        break;
+      }
+      case 'tractor': {
+        w.emit({ type: 'bolt', kind: 'shard', x1: a.x, y1: a.y, x2: t.x, y2: t.y });
+        touch(t);
+        const id = w.newChain(1);
+        for (const e of big ? w.enemiesNear(t.x, t.y, 60) : [t]) {
+          if (e.dead) continue;
+          this.hit(e, dmg, p, id);
+          if (!e.dead) this.push(e, e.x, e.y + 10, S.lift ?? 220);
+        }
+        this.add('ring', t.x, t.y, { ttl: 0.3, r: 22 * sz, emoji: col });
+        break;
+      }
+      case 'snipe':
+        this.add('ring', a.x, a.y, { ttl: 0.25, r: 16, emoji: col });
+        this.bullet(src, a.x, a.y, g, { ...p, pierce: 99, speed: S.speed ?? 2400, tracer: 'line', size: big ? 5 : p.size }, dmg, a.r * 1.8, 0);
+        break;
+      case 'swarm': {
+        const n = (S.n ?? 4) + (big ? 3 : 0);
+        const sp = (S.spread ?? 1.4) / Math.max(1, n - 1);
+        for (let i = 0; i < n; i++) {
+          const b = this.bullet(src, a.x, a.y, g + (i - (n - 1) / 2) * sp, { ...p, homing: 5, speed: 260 }, dmg, a.r * 1.4, i * 0.05);
+          if (b && i === 0) b.target = t;
+        }
+        break;
+      }
+      case 'prison': {
+        const r = (S.r ?? 40) * sz * this.areaMul;
+        w.emit({ type: 'bolt', kind: 'shard', x1: a.x, y1: a.y, x2: t.x, y2: t.y });
+        touchNear(t.x, t.y, r);
+        const id = w.newChain(1);
+        for (const e of w.enemiesNear(t.x, t.y, r)) {
+          if (e.dead) continue;
+          this.hit(e, e === t ? dmg : dmg * 0.5, p, id);
+          if (!e.dead && !e.def.boss && e.ccImmune <= 0) e.held = Math.max(e.held, S.hold ?? 1);
+        }
+        this.add('ring', t.x, t.y, { ttl: 0.5, r, emoji: col });
+        break;
+      }
+      case 'vortex': {
+        const r = (S.r ?? 58) * sz;
+        touchNear(t.x, t.y, r);
+        if (!this.add('vortex', t.x, t.y, { ttl: S.ttl ?? 0.9, r, p: { ...p, boom: r * 0.9 }, dmg })) this.boom(t.x, t.y, r * 0.9 * this.areaMul, dmg, p);
+        break;
       }
     }
   }
@@ -2529,7 +2658,7 @@ export class Chaos {
     a.target = null;
     a.vx *= MISSILE.start;
     a.vy *= MISSILE.start;
-    const speed = shotSpeed(a.p ?? {}, !!this.w.config.shotOld) * (1 + 0.15 * this.lv('arm_velocity'));
+    const speed = shotSpeed(a.p ?? {}, !!this.w.config.shotOld, !this.w.isOld('artpace')) * (1 + 0.15 * this.lv('arm_velocity'));
     a.ttl = Math.min(6, (range / speed) * MISSILE.ttlMul + a.boost + 0.4);
   }
 
@@ -2537,8 +2666,9 @@ export class Chaos {
   bullet(src: string, x: number, y: number, ang: number, p: WeaponParams, dmg: number, range: number, delay: number): Actor | null {
     // 총알 빠르기 (data/fx-shots.ts): 나는 빠르기만 줄인다 (수명은 사거리 / 빠르기라 같은 데까지 간다)
     const old = !!this.w.config.shotOld;
-    const speed = shotSpeed(p, old) * (1 + 0.15 * this.lv('arm_velocity'));
+    const speed = shotSpeed(p, old, !this.w.isOld('artpace')) * (1 + 0.15 * this.lv('arm_velocity'));
     if (!old && SHOTS.dmg[src]) dmg *= SHOTS.dmg[src];
+    if (!old && ART_PACE.dmg[src] && !this.w.isOld('artpace')) dmg *= ART_PACE.dmg[src];
     const a = this.add('bullet', x, y, {
       vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, ttl: p.pullOrb ? range / speed : Math.min(4, range / speed + 0.05),
       p, dmg, hits: true, left: (p.pierce ?? 0) + this.lv('arm_pierce') + (p.bounce ? 0 : 0),
@@ -2974,7 +3104,7 @@ export class Chaos {
         const dx = d.x - a.x;
         const dy = d.y - a.y;
         const dist = Math.hypot(dx, dy) || 1;
-        const sp = 140 + 560 * Math.min(1, a.t / 0.7);
+        const sp = (140 + 560 * Math.min(1, a.t / 0.7)) * (this.w.isOld('artpace') ? 1 : ART_PACE.soul);
         if (dist <= sp * dt + 6) {
           d.left++;
           // 나르는 정령: 혼 둘마다, 그 혼이 빠져나온 (적이 죽은) 자리에서
@@ -3095,6 +3225,10 @@ export class Chaos {
         if (this.lv(a.src) <= 0) return false;
         const mini = (a.tag & TAG_MINI) !== 0;
         const df = mini || w.config.fxOld ? undefined : this.droneFx(a);
+        // 개선 spirit 2 · 3: 정령마다 제 공격 (실린 정령 · 예전 연출 · 꼬리표 spirit 은 그대로)
+        const S = df && !w.isOld('spirit') ? SPIRIT.by[a.src] : undefined;
+        // 합친 정령은 재료 반응이 맞힘마다 붙어서, 쿨을 덜 늘리고 (SPIRIT.fusedCd) 한 번 피해는 그만큼 낮춘다
+        const sCd = S ? (this.fusion.active && this.fusion.has(a.src) ? 1 + (S.cd - 1) * SPIRIT.fusedCd : S.cd) : 1;
         if (mini) {
           // 실린 정령: 열린 자리에 떠서 머문다
           a.x = a.tx + Math.cos(a.t * 2.2) * 14;
@@ -3110,14 +3244,15 @@ export class Chaos {
           // 레벨이 오르면 바로 반영되게 쏠 때마다 다시 계산 (실린 정령은 열릴 때 정한 세기)
           const spec = ARMS[a.src];
           const p = this.eff(spec).p;
-          if (!mini) a.dmg = (p.dmg ?? 0.6) * this.D * this.dmgMul(spec);
+          if (!mini) a.dmg = (p.dmg ?? 0.6) * this.D * this.dmgMul(spec) * this.spiritOver(spec);
           const t = this.pickTarget('front', { x: a.x, y: a.y, wall: 0 }, a.r);
-          a.cd = this.cooldownOf(a.src) * (this.fusion.active ? this.fusion.droneRate(a) : 1);
+          a.cd = this.cooldownOf(a.src) * (this.fusion.active ? this.fusion.droneRate(a) : 1) * sCd;
           // 다듬기 2차: 정령마다 리듬이 조금씩 다르다
           if (df) a.cd *= 1 + w.rng.range(-DRONE.cdJit, DRONE.cdJit);
           if (t) {
             const g = Math.atan2(t.y - a.y, t.x - a.x);
-            this.bullet(a.src, a.x, a.y, g, p, a.dmg, a.r, 0);
+            if (S) this.spiritAttack(a, t, p, (a.dmg * S.dmg * sCd) / S.cd, S, false);
+            else this.bullet(a.src, a.x, a.y, g, p, a.dmg, a.r, 0);
             // 쏠 때 뒤로 밀림 (반동)
             if (df) ((df.aim = g), (df.shot = w.time), (a.vx -= Math.cos(g) * DRONE.recoil), (a.vy -= Math.sin(g) * DRONE.recoil));
           }
@@ -3127,11 +3262,15 @@ export class Chaos {
           a.left = 0;
           const p = this.eff(ARMS[a.src]).p;
           const bp = { ...p, pierce: (p.pierce ?? 0) + 1 };
-          const n = mini ? 8 : 16;
+          // 개선 spirit 3: 합친 정령은 혼탄에 합성 규칙이 붙어 있어 고리를 남기되 SPIRIT.fusedRing 발 (피해는 그만큼 세게)
+          const fusedS = !!S && this.fusion.active && this.fusion.has(a.src);
+          const n = mini ? 8 : fusedS ? SPIRIT.fusedRing : 16;
           const replaced = this.fusion.active && this.fusion.has(a.src) && this.fusion.burst(a.src, a);
-          if (!replaced) {
+          const bt = !replaced && S && !fusedS ? this.pickTarget('front', { x: a.x, y: a.y, wall: 0 }, a.r * 1.2) : null;
+          if (bt && S) this.spiritAttack(a, bt, p, a.dmg * S.dmg * SPIRIT.burstMul, S, true);
+          else if (!replaced && (!S || fusedS)) {
             for (let i = 0; i < n; i++) {
-              const b = this.bullet(a.src, a.x, a.y, (i / n) * Math.PI * 2, bp, a.dmg * 2.5, mini ? 220 : 360, 0);
+              const b = this.bullet(a.src, a.x, a.y, (i / n) * Math.PI * 2, bp, a.dmg * 2.5 * (fusedS ? 16 / n : 1), mini ? 220 : 360, 0);
               if (b) b.tag |= TAG_BURSTB;
             }
           }
@@ -3422,9 +3561,10 @@ export class Chaos {
     const w = this.w;
     const p = a.p ?? {};
     const W = w.field.width;
+    if (a.tag & TAG_POINT) return this.stepPointMissile(a, dt);
     // 미사일: 뻗어 나가며 가속 → boost 뒤 가장 가까운 적을 잡아 점점 세게 꺾는다 (잡은 적이 죽으면 다시 찾는다)
     if (p.homing && a.boost) {
-      const full = shotSpeed(p, !!w.config.shotOld) * (1 + 0.15 * this.lv('arm_velocity'));
+      const full = shotSpeed(p, !!w.config.shotOld, !w.isOld('artpace')) * (1 + 0.15 * this.lv('arm_velocity'));
       const sp0 = Math.hypot(a.vx, a.vy) || 1;
       const want = full * clamp(MISSILE.start + a.t / (a.boost + 0.35), MISSILE.start, MISSILE.top);
       a.vx *= want / sp0;
@@ -3560,6 +3700,49 @@ export class Chaos {
     }
     // 사거리 끝에서 터지는 탄 (유탄·로켓은 빗나가도 터진다)
     if (p.boom && a.t + dt >= a.ttl) this.boom(a.x, a.y, p.boom * this.areaMul, a.dmg, p);
+    return true;
+  }
+
+  /** 개선 mhand: 부채꼴로 잠깐 뻗었다가 누른 자리(tx, ty)로 점점 세게 꺾여 들어가 그 자리에서 터진다. 가는 길의 적은 지나친다 */
+  private stepPointMissile(a: Actor, dt: number): boolean {
+    const w = this.w;
+    const p = a.p ?? {};
+    const dx = a.tx - a.x;
+    const dy = a.ty - a.y;
+    const d = Math.hypot(dx, dy);
+    const sp = Math.hypot(a.vx, a.vy) || 1;
+    if (d <= Math.max(MHAND.arrive, sp * dt) || a.t + dt >= a.ttl) {
+      const x = d <= sp * dt + MHAND.arrive ? a.tx : a.x;
+      const y = d <= sp * dt + MHAND.arrive ? a.ty : a.y;
+      // 합친 몸이면 터진 자리에서 가장 가까운 적에게 반응
+      let near: Enemy | null = null;
+      let bd = Number.POSITIVE_INFINITY;
+      for (const e of w.enemiesNear(x, y, (p.boom ?? 34) * this.areaMul)) {
+        const q = dist2(x, y, e.x, e.y);
+        if (!e.dead && q < bd) ((bd = q), (near = e));
+      }
+      if (near) {
+        if (this.fusion.mode === 4 && this.fusion.has(a.src)) this.fusion.act4(a.src, near.x, near.y, near, a);
+        if (this.fusion.active && this.fusion.has(a.src)) this.fusion.hit(a.src, near, x, y, a);
+      }
+      this.boom(x, y, (p.boom ?? 34) * MHAND.boomMul * this.areaMul, a.dmg, p);
+      return false;
+    }
+    if (a.t > MHAND.boost) {
+      const wantA = Math.atan2(dy, dx);
+      const cur = Math.atan2(a.vy, a.vx);
+      let dA = wantA - cur;
+      while (dA > Math.PI) dA -= Math.PI * 2;
+      while (dA < -Math.PI) dA += Math.PI * 2;
+      const rate = MHAND.turn * (1 + MHAND.grow * (a.t - MHAND.boost));
+      const turn = clamp(dA, -rate * dt, rate * dt);
+      // 가까워질수록 빨라진다 (마지막은 곧장 꽂힌다)
+      const v = sp * (1 + 0.8 * dt);
+      a.vx = Math.cos(cur + turn) * v;
+      a.vy = Math.sin(cur + turn) * v;
+    }
+    a.x += a.vx * dt;
+    a.y += a.vy * dt;
     return true;
   }
 

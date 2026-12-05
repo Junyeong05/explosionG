@@ -8,6 +8,7 @@ import { GAME_SPEEDS, SaveManager } from '../meta/save';
 import { LocalStore } from '../meta/storage';
 import { Renderer } from '../render/Renderer';
 import { c9Theme } from '../render/art/c9Theme';
+import { c11Theme } from '../render/art/c11Theme';
 import { loadLook, saveLook, type LookPrefs } from './lookPrefs';
 import type { Offer, RunConfig } from '../sim/types';
 import { World } from '../sim/World';
@@ -421,7 +422,7 @@ export class App {
     const on = this.look.art;
     r.toon = on;
     r.hpBars = on;
-    r.theme = on ? c9Theme(this.look.enemies) : null;
+    r.theme = !on ? null : this.look.brush === 'c11' ? c11Theme(this.look.enemies) : c9Theme(this.look.enemies);
   }
 
   /** 그림 설정 칩 (타이틀 · 일시정지). refresh = 바꾼 뒤 그 화면을 다시 그린다 */
@@ -434,8 +435,14 @@ export class App {
     };
     return {
       art: this.look.art,
+      brush: this.look.brush,
       enemies: this.look.enemies,
-      onToggleArt: change((p) => (p.art = !p.art)),
+      // 그림체 → 셀 → 예전 → 그림체
+      onToggleArt: change((p) => {
+        if (p.art && p.brush === 'c11') p.brush = 'c9';
+        else if (p.art) p.art = false;
+        else ((p.art = true), (p.brush = 'c11'));
+      }),
       onToggleEnemies: change((p) => (p.enemies = p.enemies === 'full' ? 'mid' : 'full')),
     };
   }

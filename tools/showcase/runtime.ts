@@ -29,6 +29,8 @@ export interface Scene {
   desc: string;
   /** 앞줄 적을 자동으로 탭 (손공격) */
   taps?: boolean;
+  /** 개선 mhand: 이 자리들을 차례로 탭 (화면 폭 · 높이 비율 0~1), every 초마다 (기본 1.2) */
+  tapSpots?: { at: [number, number][]; every?: number };
   /** 몇 초마다 처음부터 (기본 18) */
   seconds?: number;
   /** 적: 화면에 늘 이만큼 살아 있게 (기본 14), 체력 배율 (기본 3). 위쪽 절반에서 바로 나타난다 (빨리 보려고) */
@@ -150,6 +152,7 @@ class Stage {
   private t = 0;
   private spawnT = 0;
   private tapT = 0;
+  private spotI = 0;
   private acc = 0;
   private runs = 0;
   private leaks = 0;
@@ -223,6 +226,7 @@ class Stage {
     this.t = 0;
     this.spawnT = 0;
     this.tapT = 1;
+    this.spotI = 0;
     this.leaks = 0;
     this.clutch = 0;
   }
@@ -294,6 +298,15 @@ class Stage {
           if (sco > bs) ((bs = sco), (best = e));
         }
         if (best) cmds.push({ t: 'press', x: best.x, y: best.y }, { t: 'release', x: best.x, y: best.y });
+      }
+    } else if (sc.tapSpots) {
+      this.tapT -= FIXED_DT;
+      if (this.tapT <= 0) {
+        this.tapT = sc.tapSpots.every ?? 1.2;
+        const [fx, fy] = sc.tapSpots.at[this.spotI++ % sc.tapSpots.at.length];
+        const x = fx * w.field.width;
+        const y = fy * w.field.height;
+        cmds.push({ t: 'press', x, y }, { t: 'release', x, y });
       }
     } else if (sc.taps) {
       this.tapT -= FIXED_DT;

@@ -66,6 +66,8 @@ export interface TitleProps {
 /** 그림 설정 칩 (타이틀 · 일시정지): 새 그림 ↔ 예전 그림, 적 결 전부 (생물) ↔ 중간 (다듬은 도형) */
 export interface LookToggleProps {
   art: boolean;
+  /** 새 그림 무기 결: c11 그림체 · c9 셀 */
+  brush: 'c11' | 'c9';
   enemies: 'mid' | 'full';
   onToggleArt(): void;
   onToggleEnemies(): void;
@@ -73,7 +75,7 @@ export interface LookToggleProps {
 
 export function lookToggles(p: LookToggleProps): HTMLElement {
   return h('div', { class: 'toggles' },
-    h('button', { class: `chip${p.art ? ' on' : ''}`, ariaLabel: '그림 결 바꾸기', onClick: p.onToggleArt, text: `그림: ${p.art ? '새 그림' : '예전'}` }),
+    h('button', { class: `chip${p.art ? ' on' : ''}`, ariaLabel: '그림 결 바꾸기', onClick: p.onToggleArt, text: `그림: ${!p.art ? '예전' : p.brush === 'c11' ? '그림체' : '셀'}` }),
     h('button', {
       class: `chip${p.art ? ' on' : ''}`,
       disabled: !p.art,

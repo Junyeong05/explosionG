@@ -4,6 +4,7 @@
  */
 import { clamp, dist2 } from '../core/math';
 import { DROP, METEOR, RAIN, SKY_FALL, SKY_LOOK } from '../data/fx-sky';
+import { ART_PACE } from '../data/fx-artpace';
 import type { WeaponParams } from '../data/chaos';
 import type { Actor, Chaos } from './chaos';
 import type { Enemy } from './types';
@@ -152,6 +153,11 @@ function etaOf(d: number, v: number, acc: number, vmax: number): number {
   return t1 + (d - d1) / vmax;
 }
 
+/** 12-05 나는 것 빠르기 한 번 더 (fx-artpace.ts): 모양마다 배, 꼬리표 artpace 면 1 */
+function pace(c: Chaos, look: number): number {
+  return c.w.isOld('artpace') ? 1 : ART_PACE.fall[look] ?? 1;
+}
+
 /** 낙하물을 다듬은 움직임으로: 모양 · 맡은 적 · 늦게 출발 */
 function launch(a: Actor, look: number, pk: SkyPick, delay: number, warn: number, k: number, lock = warn): SkyFall {
   const f = SKY_FALL[look] ?? SKY_FALL[SKY_LOOK.tumble];
@@ -254,7 +260,7 @@ export function rainFire(c: Chaos, src: string, p: WeaponParams, n: number, blas
     const sx = pk.x - Math.tan(ang) * (pk.y - sy);
     const fa = c.add('faller', sx, sy, { tx: pk.x, ty: pk.y, ttl: 5, p, emoji: p.emoji ?? '☄️', dmg, r: blast });
     if (!fa) continue;
-    launch(fa, look, pk, delay, RAIN.warn, 1 + rng.range(-RAIN.speedJit, RAIN.speedJit), RAIN.lock);
+    launch(fa, look, pk, delay, RAIN.warn, (1 + rng.range(-RAIN.speedJit, RAIN.speedJit)) * pace(c, look), RAIN.lock);
     if (c.fusion.active && c.fusion.has(src)) c.fusion.shot(src, fa);
   }
 }
@@ -283,14 +289,14 @@ export function dropFire(c: Chaos, src: string, p: WeaponParams, first: Enemy, n
       fa = c.add('faller', x0, y0, o);
       if (fa) {
         const s = launch(fa, SKY_LOOK.swoop, pk, delay, DROP.warn, 1, DROP.lock);
-        s.dur = rng.range(DROP.swoopMin, DROP.swoopMax);
+        s.dur = rng.range(DROP.swoopMin, DROP.swoopMax) * (c.w.isOld('artpace') ? 1 : ART_PACE.swoop);
         s.side = side;
         s.eta = s.dur;
       }
     } else {
       const sx = pk.x + (rng.chance(0.5) ? -1 : 1) * rng.range(DROP.xMin, DROP.xMax);
       fa = c.add('faller', sx, DROP.startY - rng.range(0, DROP.startJit), o);
-      if (fa) launch(fa, SKY_LOOK.slam, pk, delay, DROP.warn, 1, DROP.lock);
+      if (fa) launch(fa, SKY_LOOK.slam, pk, delay, DROP.warn, pace(c, SKY_LOOK.slam), DROP.lock);
     }
     if (fa && c.fusion.active && c.fusion.has(src)) c.fusion.shot(src, fa);
   }
@@ -307,6 +313,6 @@ export function meteorFire(c: Chaos, n: number, range: number): void {
     const ang = tilt + rng.range(-RAIN.tiltJit, RAIN.tiltJit);
     const sy = METEOR.startY - rng.range(0, METEOR.startJit);
     const a = c.add('meteor', pk.x - Math.tan(ang) * (pk.y - sy), sy, { tx: pk.x, ty: pk.y, ttl: 5 });
-    if (a) launch(a, SKY_LOOK.meteor, pk, delay, RAIN.warn, 1 + rng.range(-RAIN.speedJit, RAIN.speedJit), RAIN.lock);
+    if (a) launch(a, SKY_LOOK.meteor, pk, delay, RAIN.warn, (1 + rng.range(-RAIN.speedJit, RAIN.speedJit)) * pace(c, SKY_LOOK.meteor), RAIN.lock);
   }
 }

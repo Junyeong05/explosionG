@@ -1,5 +1,7 @@
 import { TAU } from '../../core/math';
 import { LOOK, mixHex, rgba, shade, toonRGB } from '../palette';
+import { ART, artRGB } from './artSkin';
+import { artChevron, artDecal } from './artMarks';
 
 /**
  * 셀(툰) 연출 결 (12-03 c9 Blender 셀 렌더에 맞춤): 평평한 2~3톤 · 거의 흰 밝은 칸 · 닫힌 남색 외곽선(#0e1019) · 빛은 왼쪽 위.
@@ -35,6 +37,26 @@ export function muteStyle(s: string): string {
     }
     if (muteCache.size > 6000) muteCache.clear();
     muteCache.set(s, v);
+  }
+  return v;
+}
+
+/** 그림체 결 (artSkin.ts): 지금 그림체 물감으로. 어두운 선 색이 없는 그림체면 투명 */
+const artCache = new Map<string, string>();
+export function artStyle(s: string): string {
+  const sk = ART.skin;
+  if (!sk) return s;
+  const key = sk.key + s;
+  let v = artCache.get(key);
+  if (v === undefined) {
+    const c = parseCol(s);
+    if (!c) v = s;
+    else {
+      const m = artRGB(sk, c.r, c.g, c.b);
+      v = m ? `rgba(${m[0]}, ${m[1]}, ${m[2]}, ${c.a})` : 'rgba(0, 0, 0, 0)';
+    }
+    if (artCache.size > 8000) artCache.clear();
+    artCache.set(key, v);
   }
   return v;
 }
@@ -171,6 +193,8 @@ export function decal(
   col: string,
   o: { fill?: number; rim?: number; w?: number; dash?: number[]; dashOff?: number; alpha?: number } = {},
 ): void {
+  // 그림체 무기 (artMarks.ts): 그 결의 바닥 표시
+  if (ART.skin && LOOK.toon) return artDecal(ctx, ART.skin, path, o);
   plain(() => {
     const t = tones(col);
     const al = o.alpha ?? 1;
@@ -203,6 +227,7 @@ export function decal(
 
 /** 갈매기 표시 (범위 가장자리에서 안쪽을 가리킨다): x,y 에서 ang 쪽을 향한 V */
 export function chevron(ctx: CanvasRenderingContext2D, x: number, y: number, ang: number, s: number, col: string, alpha: number): void {
+  if (ART.skin && LOOK.toon) return artChevron(ctx, ART.skin, x, y, ang, s, alpha);
   plain(() => {
     if (alpha <= 0) return;
     const c = Math.cos(ang);
@@ -273,6 +298,11 @@ export function installToonHooks(ctx: CanvasRenderingContext2D): void {
   const fill0 = P.fill as unknown as (this: CanvasRenderingContext2D, a?: Path2D | CanvasFillRule, b?: CanvasFillRule) => void;
   const on = () => LOOK.toon && TOON.ink;
   const muting = () => LOOK.toon && TOON.mute;
+  /** 그림체 결: 셀 갈고리가 켜진 동안 지금 무기에 그림체가 있으면 */
+  const arting = () => LOOK.toon && (TOON.ink || TOON.mute) && ART.skin !== null;
+  /** 칠 · 선 색 바꾸기: 그림체 > 셀 물감 */
+  const recolor = (st: unknown): string | null =>
+    typeof st !== 'string' ? null : arting() ? artStyle(st) : muting() ? muteStyle(st) : null;
   let h = 0;
   let lastKey = NaN;
   const mix = (v: number) => {
@@ -318,18 +348,22 @@ export function installToonHooks(ctx: CanvasRenderingContext2D): void {
   };
   self.stroke = function (path?: Path2D) {
     const ss = ctx.strokeStyle;
-    const mu = muting() && typeof ss === 'string' ? muteStyle(ss) : null;
+    const mu = recolor(ss);
+    const sk = arting() ? ART.skin : null;
+    const lw0 = ctx.lineWidth;
+    // 도면: 가는 선
+    if (sk?.line === 'tech') ctx.lineWidth = Math.min(lw0, 1.8);
     if (on()) {
       const k = key();
       if (k !== lastKey && typeof ss === 'string') {
         lastKey = k;
         const c = parseCol(ss) ?? { r: 255, g: 255, b: 255, a: 1, l: 0.8 };
         // 옅은 줄 (메아리 · 잔광 · 번짐 띠) 은 외곽선 없이 평평한 색만 (판이 덜 덮이게)
-        if (c.l >= DARK && c.a * ctx.globalAlpha >= 0.3) {
+        if (c.l >= DARK && c.a * ctx.globalAlpha >= 0.3 && (!sk || sk.outline)) {
           const w = ctx.lineWidth;
-          const cw = Math.max(w, 1.8);
-          ctx.strokeStyle = rgba(INK, Math.min(1, c.a * 1.05));
-          ctx.lineWidth = cw + 3;
+          const cw = Math.max(w, sk?.line === 'tech' ? 1 : 1.8);
+          ctx.strokeStyle = rgba(sk?.outline ?? INK, Math.min(1, c.a * 1.05));
+          ctx.lineWidth = cw + (sk ? sk.edge : 3);
           if (path) stroke0.call(ctx, path);
           else stroke0.call(ctx);
           ctx.strokeStyle = ss;
@@ -338,13 +372,25 @@ export function installToonHooks(ctx: CanvasRenderingContext2D): void {
       } else if (typeof ss !== 'string') lastKey = k;
     }
     if (mu) ctx.strokeStyle = mu;
+    if (sk?.line === 'brush' && mu) {
+      // 붓: 번진 테 한 겹 (먹이 종이에 번지듯 옅고 넓게)
+      const ga = ctx.globalAlpha;
+      const lw = ctx.lineWidth;
+      ctx.globalAlpha = ga * 0.28;
+      ctx.lineWidth = lw * 1.9 + 1.5;
+      if (path) stroke0.call(ctx, path);
+      else stroke0.call(ctx);
+      ctx.globalAlpha = ga;
+      ctx.lineWidth = lw;
+    }
     if (path) stroke0.call(ctx, path);
     else stroke0.call(ctx);
     if (mu) ctx.strokeStyle = ss;
+    ctx.lineWidth = lw0;
   };
   self.fill = function (a?: Path2D | CanvasFillRule, b?: CanvasFillRule) {
     const fs0 = ctx.fillStyle;
-    const mu = muting() && typeof fs0 === 'string' ? muteStyle(fs0) : null;
+    const mu = recolor(fs0);
     if (mu) ctx.fillStyle = mu;
     fillInk(a, b);
     if (mu) ctx.fillStyle = fs0;
@@ -353,13 +399,15 @@ export function installToonHooks(ctx: CanvasRenderingContext2D): void {
     if (on()) {
       const fs = ctx.fillStyle;
       const c = typeof fs === 'string' ? parseCol(fs) : null;
-      if (c && c.l >= DARK && c.a >= 0.55) {
+      const sk = arting() ? ART.skin : null;
+      if (c && c.l >= DARK && c.a >= 0.55 && (!sk || sk.outline)) {
         const ss = ctx.strokeStyle;
         const lw = ctx.lineWidth;
         const dash = ctx.getLineDash();
         const lj = ctx.lineJoin;
-        ctx.strokeStyle = rgba(INK, c.a);
-        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = rgba(sk?.outline ?? INK, c.a);
+        ctx.lineWidth = sk ? sk.edge : 2.6;
+        if (sk?.line === 'pixel') ctx.lineJoin = 'miter';
         ctx.lineJoin = 'round';
         if (dash.length) P.setLineDash.call(ctx, []);
         if (a instanceof Path2D) stroke0.call(ctx, a);
@@ -376,7 +424,7 @@ export function installToonHooks(ctx: CanvasRenderingContext2D): void {
   };
   self.fillRect = function (x: number, y: number, w: number, hh: number) {
     const fs0 = ctx.fillStyle;
-    const mu = muting() && typeof fs0 === 'string' ? muteStyle(fs0) : null;
+    const mu = recolor(fs0);
     if (mu) ctx.fillStyle = mu;
     fillRectInk(x, y, w, hh);
     if (mu) ctx.fillStyle = fs0;
@@ -385,14 +433,15 @@ export function installToonHooks(ctx: CanvasRenderingContext2D): void {
     if (on() && w > 0 && hh > 0 && w <= 7 && hh <= 7) {
       const fs = ctx.fillStyle;
       const c = typeof fs === 'string' ? parseCol(fs) : null;
-      if (c && c.l >= DARK && c.a * ctx.globalAlpha > 0.05) {
-        // 각진 조각: 조금 키우고 (최소 2.4) 남색 테
+      const sk = arting() ? ART.skin : null;
+      if (c && c.l >= DARK && c.a * ctx.globalAlpha > 0.05 && (!sk || sk.outline)) {
+        // 각진 조각: 조금 키우고 (최소 2.4) 남색 테 (그림체면 그 선 색)
         const s = Math.max(0, 2.4 - Math.min(w, hh)) / 2;
         x -= s;
         y -= s;
         w += 2 * s;
         hh += 2 * s;
-        ctx.fillStyle = rgba(INK, Math.min(1, c.a));
+        ctx.fillStyle = rgba(sk?.outline ?? INK, Math.min(1, c.a));
         P.fillRect.call(ctx, x - 1.3, y - 1.3, w + 2.6, hh + 2.6);
         ctx.fillStyle = fs;
       }
@@ -400,16 +449,33 @@ export function installToonHooks(ctx: CanvasRenderingContext2D): void {
     P.fillRect.call(ctx, x, y, w, hh);
   };
   self.setLineDash = function (seg: number[]) {
-    if (on() && seg.length) {
+    if (arting() && seg.length) {
+      // 그림체 토막 (붓 · 납작 토막 · 도면 일점쇄선 · 픽셀 네모)
+      const k = Math.max(1, seg.reduce((a, b) => a + b, 0) / 8);
+      seg = ART.skin!.dash.map((v) => v * k);
+    } else if (on() && seg.length) {
       seg = seg.map((v) => Math.max(v * 1.6, 5));
     }
     P.setLineDash.call(ctx, seg);
+  };
+  // 번지는 빛 (lighter 로 겹치는 빛 그림): 그림체마다 남기는 만큼만
+  const drawImage0 = P.drawImage as unknown as (this: CanvasRenderingContext2D, ...a: unknown[]) => void;
+  self.drawImage = function (...a: unknown[]) {
+    if (arting() && ctx.globalCompositeOperation === 'lighter' && ART.skin!.glow < 1) {
+      const ga = ctx.globalAlpha;
+      ctx.globalAlpha = ga * ART.skin!.glow;
+      drawImage0.apply(ctx, a);
+      ctx.globalAlpha = ga;
+      return;
+    }
+    drawImage0.apply(ctx, a);
   };
   const stepGrad = (g: CanvasGradient): CanvasGradient => {
     const add = CanvasGradient.prototype.addColorStop;
     let prev: { o: number; c: Rgba } | null = null;
     (g as unknown as { addColorStop: (o: number, c: string) => void }).addColorStop = (o: number, c: string) => {
-      if (muting()) c = muteStyle(c);
+      if (arting()) c = artStyle(c);
+      else if (muting()) c = muteStyle(c);
       const v = parseCol(c);
       if (v && prev) {
         const N = 3;

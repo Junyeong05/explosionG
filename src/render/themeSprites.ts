@@ -11,6 +11,8 @@ export interface ThemeSprite {
   upright: boolean;
   /** 옆모습이 보는 쪽 (1 = 오른쪽, -1 = 왼쪽). 없으면 왼쪽 (이모지처럼) */
   face?: 1 | -1;
+  /** 픽셀 그림 (c10 3D → 픽셀): 부드럽게 늘이지 않고 점 그대로 */
+  pixel?: boolean;
 }
 
 export interface ThemeSet {
@@ -23,6 +25,23 @@ export interface ThemeSet {
   actors?: boolean;
   /** 판 · 적 그림 (12-03 c9 무대 시안, 미리보기 전용). 없으면 지금 격자 · 도형 */
   stage?: StageArt;
+  /** 그림체 무기에 맞춘 판 다듬기 (12-05 c11 유저 피드백). 없으면 지금 그대로 */
+  art?: ArtPass;
+}
+
+/**
+ * 12-05 유저 (c11 실제 판을 보고): "유닛 움직일 때 비틀비틀 · 받침 색 테두리 촌스럽다 · 떨어지는 건 박혀 있어야 ·
+ * 이펙트(공격 경로 점선 · 조준 원)가 그림체와 따로 논다 · 총알이 너무 빠른 때가 있다"
+ */
+export interface ArtPass {
+  /** 걷고 달리는 것: 통통 튀기 · 좌우 흔들림을 빼고 부드럽게 따라간다 + 좌우 돌아보기에 여유 (휙휙 안 뒤집힘) */
+  smooth: boolean;
+  /** 받침: 무기 색 테 대신 어두운 돌 받침 + 레벨은 받침 위 작은 눈금 */
+  plinth: boolean;
+  /** 떨어진 것 (망치 · 닻 · 운석 …) 이 땅에 박혀 잠깐 남았다가 가라앉는다 */
+  stick: boolean;
+  /** 무기 id → 그림체 키 (c11): 그 무기의 연출 (점선 · 조준 원 · 고리 · 불똥) 을 그림체 결로 (fx/artSkin.ts) */
+  styles: ReadonlyMap<string, string> | null;
 }
 
 /** 무대 그림: 바닥 한 장 (방어선 · 받침 칸까지 그려 넣은 판 크기) + 적 종류별 그림 */
@@ -52,5 +71,12 @@ export function drawThemeSprite(ctx: CanvasRenderingContext2D, t: ThemeSprite, s
   const dw = t.w * k;
   const dh = t.h * k;
   if (flipX) ctx.scale(-1, 1);
+  if (t.pixel) {
+    const sm = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(t.img, -dw / 2, -dh / 2, dw, dh);
+    ctx.imageSmoothingEnabled = sm;
+    return;
+  }
   ctx.drawImage(t.img, -dw / 2, -dh / 2, dw, dh);
 }

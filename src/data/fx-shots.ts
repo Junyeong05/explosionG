@@ -1,3 +1,4 @@
+import { ART_PACE } from './fx-artpace';
 /**
  * 총알 빠르기 낮추기 (12-03 유저: "총알 속도가 좀 과하게 빠른 느낌들도 좀 있거든. 나중에 배속을 열어준다 했을때 너무 좀 과해지는
  * 느낌이 날것 같기도 해서. 전에 이속 조정할때 싹 했던거처럼 총알 들 쪽이나 이런것도 속도 조절을 좀 해보고").
@@ -42,15 +43,15 @@ export function shotClass(p: { speed?: number; homing?: number; tracer?: string;
   return sp > SHOTS.floor ? 'bullet' : 'keep';
 }
 
-/** 레벨 · 강화 전 기본 빠르기 → 지금 빠르기 */
-export function shotSpeed(p: { speed?: number; homing?: number; tracer?: string; pullOrb?: boolean; target?: string }, old: boolean): number {
+/** 레벨 · 강화 전 기본 빠르기 → 지금 빠르기. art = 12-05 한 번 더 낮추기 (fx-artpace.ts, 꼬리표 artpace) */
+export function shotSpeed(p: { speed?: number; homing?: number; tracer?: string; pullOrb?: boolean; target?: string }, old: boolean, art = false): number {
   const sp = p.speed ?? 800;
   if (old) return sp;
   switch (shotClass(p)) {
     case 'snipe':
-      return sp * SHOTS.snipe;
+      return sp * SHOTS.snipe * (art ? ART_PACE.snipe : 1);
     case 'bullet':
-      return SHOTS.floor * (sp / SHOTS.floor) ** SHOTS.curve;
+      return SHOTS.floor * (sp / SHOTS.floor) ** SHOTS.curve * (art ? ART_PACE.bullet : 1);
     default:
       return sp;
   }

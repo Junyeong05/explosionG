@@ -13,6 +13,7 @@ import { ExpDraw } from './expDraw';
 import { HpBars } from './hpBars';
 import { ChaosDraw } from './chaosDraw';
 import type { ThemeSet } from './themeSprites';
+import type { UnitLook } from './unitLook';
 import { CHAIN_COLORS, COLORS, PAIR_COLORS, chainColor, rgba, LOOK, mixHex, shade } from './palette';
 import { NUMS, ZONE } from '../data/fx-area';
 import type { Zone } from '../sim/types';
@@ -86,6 +87,13 @@ export class Renderer {
   /** 적 머리 위 체력 바 (hpBars.ts): 맞은 적만 · 깎인 조각이 남았다 줄어든다 */
   hpBars = false;
   private hpBar = new HpBars();
+  /** 걷고 달리는 유닛을 도형 + 쥔 무기로 · 안 튀게 (unitLook.ts). null 이면 지금 그대로 */
+  get units(): UnitLook | null {
+    return this.chaosFx.units;
+  }
+  set units(u: UnitLook | null) {
+    this.chaosFx.units = u;
+  }
   private particleBudget = PARTICLE_BUDGET_PER_FRAME;
   /** 네온 빼기 (palette.ts LOOK.flat). 끄면 예전 네온 */
   flat = true;
