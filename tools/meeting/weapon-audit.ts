@@ -3,7 +3,7 @@
  * balance-sweep 과 같은 판 (18초, 적 14 유지, 적 체력 12, 손 무기는 0.45초마다 맨 앞 탭, 몫 상한 끔) 에서 더 잰다:
  *   피해 (제 이름 · 이름 없는 피해) · 처음 맞힌 시각 · 맞힌 수 · 물체 수 최대 · maxActors 에 닿은 프레임 · 물체 종류별 가장 오래 산 시간 ·
  *   장판 · 지뢰 수 최대 · 멈춤 · 느림 · 매혹 · 밀어냄 · 오류.
- *   MEET_OUT=<폴더> [LVS=1,3,5] [SEEDS=12,31,47,58,71,93] [ONLY=<갈래>] [IDS=a,b] [OLDS=<꼬리표>] npx tsx tools/meeting/weapon-audit.ts <샤드> <샤드 수>
+ *   MEET_OUT=<폴더> [SEC=18] [KEEP=14 (유지할 적 수)] [LVS=1,3,5] [SEEDS=12,31,47,58,71,93] [ONLY=<갈래>] [IDS=a,b] [OLDS=<꼬리표>] npx tsx tools/meeting/weapon-audit.ts <샤드> <샤드 수>
  */
 import { writeFileSync } from 'node:fs';
 import { ARMS, ATTACK_CATEGORIES } from '../../src/data/chaos';
@@ -18,6 +18,7 @@ import { OUT, shardArgs } from './common';
 const FW = BALANCE.field.width;
 const SEC = Number(process.env.SEC ?? 18);
 const CAP = BALANCE.chaos.maxActors;
+const KEEP = Number(process.env.KEEP ?? 14);
 
 type M = {
   dmg: number;
@@ -66,7 +67,7 @@ function sim(id: string, L: number, seed: number, hp: number): M {
     if (spawnT <= 0) {
       let alive = 0;
       for (const e of w.enemies) if (!e.dead) alive++;
-      if (alive < 14) {
+      if (alive < KEEP) {
         spawnT = 1 / 8;
         const r = w.rng.next();
         w.spawnEnemy(r < 0.7 ? 'normal' : r < 0.85 ? 'armored' : 'rusher', w.rng.range(30, FW - 30), w.rng.range(90, BALANCE.field.height * 0.52), hp);
