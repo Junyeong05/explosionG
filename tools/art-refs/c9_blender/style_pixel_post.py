@@ -160,7 +160,17 @@ PALS.update({
     'arm_sw_ants': _p('chitin', 'black', shine=['#2a1206', '#ffb060']),
     'arm_sw_ladybug': _p('red', 'black', 'brass', fire=DUAL['fire']),
     'arm_sl_spark': _p('yellow', 'purple', eye=['#2a1a06', '#ffffff'], fire=['#3a2a06', '#ffeb3c', '#fffbd0']),
+    # 12-05 다시 배정 (픽셀로 온 무기)
+    'arm_g_pulse': _p('white', 'slate', laser=['#062a22', '#14b890', '#3cffd0', '#d8fff4']),
+    'arm_tr_glue': _p('iron', 'imp', glue=['#1e0c04', '#5e300a', '#a0620e', '#dc9a1c', '#ffcc48', '#fff0a8'],
+                      shine=['#2a1a06', '#fff8d8'], eye=['#2a1206', '#ffd23a']),
+    'arm_a_ducks': _p('olive', 'yellow', 'silver', glass=['#081626', '#2a6e96', '#a8e8f6'],
+                      shine=['#0e1a2a', '#eaf4e0']),
 })
+PALS['arm_tr_ice'] = _p('ice', 'steel', 'imp', lamp=['#2a0610', '#ff4a5a'])
+PALS['arm_a_gifts'] = _p('crate', 'steel', 'red', 'white', fire=DUAL['fire'])
+PALS['arm_g_spread'] = _p('red', 'steel', 'brass', 'black', laser=['#2a0620', '#e0408a', '#ff9ad5', '#ffe8f6'])
+PALS['arm_f_acid'] = _p('acid', 'ground', 'cream', shine=['#1a0a2a', '#f0d8ff'])
 ART.update({k: 40 for k in PALS if k not in ART})
 ART.update({'arm_sw_mosquito': 36, 'arm_laser': 46, 'arm_r_hyper': 46, 'arm_r_ion': 44, 'arm_m_lasergrid': 42,
             'arm_c_ambulance': 42, 'arm_c_skate': 42, 'arm_c_sled': 42})
