@@ -37,6 +37,9 @@ import { identMark } from './weaponColors';
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
 const LINE_Y = BALANCE.field.defenseLineY;
+/** 그림체 돌 받침 반지름 · 받침 위 무기 그림 긴 변 (받침 안에 들어가게) */
+const PLINTH_R = 16.5;
+const PLINTH_FIT = 28;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif';
 const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
 const SLOT_SPIN = ['🦖', '🐄', '☄️', '🛸', '🐑', '🍌', '7️⃣', '🍒', '💎'];
@@ -489,6 +492,17 @@ export class ChaosDraw {
     const ctx = this.ctx;
     ctx.save();
     ctx.translate(x, y);
+    if (this.theme?.art?.plinth) {
+      // 그림체 받침 (12-05 유저: "칸을 넘어가 어색 · 각도가 뒤집혀 정신 사납다"): 받침 안에 들어가는 크기로 세운 채,
+      // 겨눈 쪽으로 살짝만 기울고 (뒤집지 않음) 쏠 때 아래로 한 번 눌린다
+      const kick = since < 0.08 ? 1 - since / 0.08 : 0;
+      ctx.rotate(clamp(Math.cos(ang), -1, 1) * 0.22);
+      ctx.translate(0, kick * 2.5);
+      ctx.scale(1 + kick * 0.06, 1 - kick * 0.08);
+      drawThemeSprite(ctx, t, PLINTH_FIT * this.lvK);
+      ctx.restore();
+      return;
+    }
     ctx.rotate(ang);
     if (Math.cos(ang) < 0) ctx.scale(1, -1);
     ctx.translate(since < 0.06 ? -2.5 * (1 - since / 0.06) : 0, 0);
@@ -610,7 +624,7 @@ export class ChaosDraw {
           ctx.stroke();
         });
         this.tint = LOOK.flat && this.srcColors ? this.colors.of(root) : null;
-        this.icon(spec.emoji, m.x, m.y + bob, 19);
+        this.icon(spec.emoji, m.x, m.y + bob, this.theme?.art?.plinth ? PLINTH_FIT / this.theme.mount : 19);
         this.tint = null;
       }
       this.themeMount = false;
@@ -3877,7 +3891,7 @@ export class ChaosDraw {
    */
   private plinthBase(x: number, y: number): void {
     const ctx = this.ctx;
-    const r = 16.5;
+    const r = PLINTH_R;
     plain(() => {
       ctx.beginPath();
       ctx.ellipse(x, y + 5, r + 1.5, r * 0.55, 0, 0, TAU);

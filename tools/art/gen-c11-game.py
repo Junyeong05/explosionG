@@ -17,7 +17,7 @@ CARD = os.path.join(DESIGN, 'docs', 'design', 'concept-art', 'c11')
 OUT = os.path.join(ROOT, 'src', 'render', 'art', 'c11.ts')
 OUT_CARD = os.path.join(ROOT, 'src', 'render', 'art', 'c11cards.ts')
 SIZE = 96    # 판 컷: 판에서 28px 안팎, 폰 화면 3배까지
-CARD_SIZE = 128   # 레벨 업 카드 그림 (화면 64px 의 두 배)
+CARD_SIZE = 152   # 레벨 업 카드 그림 (화면 76px 의 두 배)
 
 
 def pack(path, px, size=SIZE, q=86):
@@ -51,12 +51,12 @@ with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
     f.write('export const C11_STYLE: Record<string, string> = ' + json.dumps(styles, ensure_ascii=False) + ';\n')
     f.write('/** 구운 판 컷 */\n')
     f.write('export const C11_WEAPONS: C11Weapon[] = ' + json.dumps(pics, ensure_ascii=False) + ';\n')
-# 카드 컷 (받침 매체까지 그린 그림): 레벨 업 카드 · 도감
+# 레벨 업 카드 그림: 판 컷을 크게 (12-05 유저 화면: 카드 컷은 그림체 바탕 (유화 붓 자국 등) 이 어두운 카드에서 털뭉치처럼 보여서 대상만)
 cards = []
 for w in smap:
-    p = os.path.join(CARD, w['style'], w['id'] + '.png')
+    p = os.path.join(BOARD, w['style'], w['id'] + '.png')
     if os.path.exists(p):
-        cards.append({'id': w['id'], 'style': w['style'], **pack(p, w['style'] == 'pixel', CARD_SIZE, 76)})
+        cards.append({'id': w['id'], 'style': w['style'], **pack(p, w['style'] == 'pixel', CARD_SIZE, 70)})
 with open(OUT_CARD, 'w', encoding='utf-8', newline='\n') as f:
     f.write('// 만든 파일: py -3 -I tools/art/gen-c11-game.py (손으로 고치지 않는다)\n')
     f.write("import type { C11Weapon } from './c11';\n")

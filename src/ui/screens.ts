@@ -290,7 +290,7 @@ export function augmentPicker(p: PickerProps): HTMLElement {
     locked = true;
     p.onPick(i);
   };
-  return h('div', { class: 'overlay' },
+  return h('div', { class: 'overlay picker' },
     h('div', { class: 'panel' },
       h('h2', { class: 'heading', text: OFFER_TITLE[p.offer.kind] }),
       h('div', { class: 'cards' },
@@ -338,7 +338,10 @@ export function augmentPicker(p: PickerProps): HTMLElement {
             h('div', { class: 'name', text: def.name }),
             gainChip(p, id),
             p.note?.(id) ? h('div', { class: 'fuse-sub', text: p.note(id)! }) : null,
-            h('div', { class: 'desc', text: n > 0 && def.levelDesc ? def.levelDesc(n + 1) : def.desc }),
+            // 그림이 있는 무기 카드: 무엇을 하는 무기인지 늘 적고, 레벨 업이면 이번에 오르는 것을 한 줄 더 (12-05 유저: "설명도 좀 잘 적어 줄 수 있게")
+            pic && n > 0 && def.levelDesc
+              ? h('div', { class: 'desc' }, def.desc, h('span', { class: 'lvup', text: def.levelDesc(n + 1) }))
+              : h('div', { class: 'desc', text: n > 0 && def.levelDesc ? def.levelDesc(n + 1) : def.desc }),
           );
         }),
       ),
