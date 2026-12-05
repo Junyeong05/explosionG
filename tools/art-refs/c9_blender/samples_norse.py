@@ -639,7 +639,7 @@ def _mace(detail=True):
     for a, b in ((1, ph), (-1, ph), (1, -ph), (-1, -ph)):
         dirs += [(0, a, b), (a, b, 0), (b, 0, a)]
     rot = (math.radians(17), math.radians(31))
-    spk = iron('spike', tone='#55585a', chisel=0.5)
+    spk = iron('spike', tone='#5a5651', chisel=0.6)
     for d in dirs:
         v = Vector(d).normalized()
         v.rotate(__import__('mathutils').Euler((rot[0], 0.0, rot[1]), 'XYZ'))
@@ -694,9 +694,414 @@ def arm_sp_soccer():
     _mace(detail=True)
 
 
+
+# ================================================================== 25종 배정 (12-05): 북방 짐승 · 무거운 쇠 여섯
+def _rot(pts, deg, c=(0.0, 0.0)):
+    a = math.radians(deg)
+    ca, sa = math.cos(a), math.sin(a)
+    out = []
+    for p in pts:
+        x, z = p[0] - c[0], p[1] - c[1]
+        q = (c[0] + x * ca - z * sa, c[1] + x * sa + z * ca)
+        out.append((*q, 1) if len(p) > 2 and p[2] else q)
+    return out
+
+
+def _fleece(cx, cz, rx, rz, n=14, amp=0.06, a0=20, a1=340):
+    """양털 둘레: 타원 위를 따라 물결 (끌로 판 굵은 곱슬 가장자리)."""
+    pts = []
+    for i in range(n * 2 + 1):
+        t = math.radians(a0 + (a1 - a0) * i / (n * 2))
+        r = 1.0 + (amp if i % 2 else -amp * 0.3)
+        pts.append((cx + math.cos(t) * rx * r, cz + math.sin(t) * rz * r))
+    return pts
+
+
+# ------------------------------------------------------------------ 숫양 (머리 숙여 들이받는 돌격, 흰 납 칠 + 굵게 말린 뿔)
+def _ram(detail=True):
+    wht = paint(WHITE, cover=0.86)
+    blk = paint(BLACK, cover=0.9)
+    far = paint(BLACK, cover=0.85, tone=WOOD_D)
+    # 먼 다리 (뒤, 어둡게)
+    relief([(0.22, -0.10), (0.40, -0.12), (0.62, -0.46), (0.72, -0.58, 1), (0.54, -0.60, 1), (0.44, -0.44)],
+           far, top=-0.08, d=0.10, n=3, name='farleg')
+    relief([(-0.52, -0.08), (-0.32, -0.12), (-0.50, -0.44), (-0.56, -0.60, 1), (-0.72, -0.58, 1), (-0.66, -0.40)],
+           far, top=-0.08, d=0.10, n=3, name='farleg')
+    # 몸: 곱슬 양털 둘레 (위는 물결, 배는 반듯)
+    body = _fleece(-0.12, 0.12, 0.86, 0.46, n=9, amp=0.07, a0=-30, a1=200)
+    body += [(-0.80, -0.16), (-0.40, -0.26), (0.10, -0.28), (0.52, -0.22)]
+    bd = relief(body, wht, top=-0.13, d=0.15, n=4, name='ram')
+    # 가까운 다리 (앞다리 버팀 · 뒷다리 차냄) + 검은 발굽
+    relief([(0.30, -0.08), (0.56, -0.10), (0.78, -0.40), (0.92, -0.54, 1), (0.74, -0.60, 1), (0.60, -0.42),
+            (0.34, -0.24)], wht, top=-0.16, d=0.10, n=4, name='leg')
+    relief([(-0.66, -0.04), (-0.42, -0.16), (-0.70, -0.36), (-1.02, -0.48, 1), (-1.08, -0.38, 1), (-0.86, -0.28),
+            (-0.88, -0.06)], wht, top=-0.16, d=0.10, n=4, name='leg')
+    relief([(0.90, -0.52), (0.98, -0.56), (0.96, -0.64, 1), (0.72, -0.66, 1), (0.73, -0.58)], blk, top=-0.17,
+           d=0.06, n=1, name='hoof')
+    relief([(-1.02, -0.45), (-1.10, -0.38), (-1.18, -0.46, 1), (-1.08, -0.55, 1)], blk, top=-0.17, d=0.06, n=1,
+           name='hoof')
+    # 머리: 아래로 숙인 긴 쐐기 (코가 앞아래), 검은 칠
+    relief([(0.50, 0.42), (0.74, 0.46), (0.92, 0.30), (1.10, 0.02), (1.18, -0.14, 1), (1.06, -0.20, 1),
+            (0.92, -0.10), (0.70, 0.02), (0.52, 0.12)], paint(BLACK, cover=0.82), top=-0.17, d=0.10, n=5,
+           name='rhead')
+    eye((0.84, 0.18), 0.11, ang=-40, top=-0.20)
+    # 뿔: 굵게 말린 소용돌이 (깎은 나무 그대로 + 검은 마디 줄) — 머리 옆을 감아 앞으로
+    sp = spiral((0.60, 0.30), 0.05, 0.34, 1.25, a0=math.radians(70), cw=True, k=12)[::-1]   # 뿌리 -> 끝
+    k = len(sp)
+    hw = [0.22 * (1 - 0.75 * i / (k - 1)) + 0.02 for i in range(k)]
+    band(sp, hw, paint(YEL, cover=0.35, tone=WOOD_L), base=-0.20, h=0.07, n=3, groove=False, name='horn')
+    if detail:
+        for i in range(2, k - 3, 2):
+            x, z = sp[i]
+            a, b = sp[i - 1], sp[i + 1]
+            dx, dz = b[0] - a[0], b[1] - a[1]
+            L = math.hypot(dx, dz) or 1
+            w = hw[i] * 0.5
+            band([(x - dz / L * w, z + dx / L * w), (x + dz / L * w, z - dx / L * w)], [0.025, 0.025],
+                 paint(BLACK, cover=0.8), base=-0.28, h=0.02, n=1, groove=False)
+    # 양털 소용돌이 (어깨 · 엉덩이, 검은 칠 띠) + 등 띠
+    sw = paint(BLACK, cover=0.75)
+    for c, a0, cw in (((0.18, 0.12), 150, True), ((-0.52, 0.12), 30, False)):
+        sp2 = spiral(c, 0.03, 0.18, 1.6, a0=math.radians(a0), cw=cw)
+        band(sp2, [0.03] + [0.055] * (len(sp2) - 2) + [0.065], sw, base=-0.13, h=0.045, n=3)
+    if detail:
+        band([(0.40, 0.42), (0.0, 0.52), (-0.40, 0.50), (-0.80, 0.30)], [0.0, 0.055, 0.055, 0.0],
+             paint(RED, cover=0.8), base=-0.13, h=0.04, n=8)
+        cut(bd, [[(-0.20, -0.10), (0.30, -0.12)], [(-0.86, 0.06), (-0.70, 0.30)]], wood('rg', tone=WOOD_D),
+            w=0.03, depth=0.03)
+    # 짧은 꼬리
+    band([(-0.94, 0.30), (-1.06, 0.40), (-1.10, 0.30)], [0.08, 0.06, 0.0], wht, base=-0.10, h=0.05, n=4, groove=False)
+
+
+def arm_sheep():
+    if BOARD:
+        _ram(detail=False)
+        return
+    plank(-1.34, 1.36, -0.66, 0.88, 'hrutr:', seed=13)
+    scroll([(-0.30, 0.66), (-0.70, 0.74), (-1.02, 0.66)], (-1.12, 0.44), turns=1.3)
+    scroll([(0.10, -0.40), (-0.15, -0.52), (-0.32, -0.48)], (-0.34, -0.34), turns=1.1, cw=True)
+    scroll([(0.30, 0.78), (0.70, 0.80), (1.06, 0.70)], (1.16, 0.48), turns=1.2, cw=True)
+    _ram(detail=True)
+
+
+# ------------------------------------------------------------------ 늑대 (길게 뻗어 뛰는 늑대, 맨 나무 + 검은 갈기)
+_WOLF_BODY = [(-0.82, 0.24), (-0.50, 0.32), (-0.10, 0.30), (0.30, 0.36), (0.56, 0.46), (0.72, 0.36), (0.66, 0.10),
+              (0.40, -0.02), (0.0, 0.04), (-0.40, 0.00), (-0.74, 0.02), (-0.90, 0.12)]
+_WOLF_HEAD = [(0.46, 0.46), (0.56, 0.66), (0.50, 0.92, 1), (0.70, 0.72), (0.88, 0.68), (1.08, 0.64), (1.32, 0.58, 1),
+              (1.30, 0.52, 1), (1.04, 0.50, 1), (1.24, 0.40, 1), (1.20, 0.35, 1), (0.92, 0.34), (0.66, 0.28)]
+
+
+def _wolf(detail=True):
+    bw = wood('wolf', tone=WOOD_L, chisel=1.3)
+    blk = paint(BLACK, cover=0.88)
+    far = paint(BLACK, cover=0.8, tone=WOOD_D)
+    # 먼 다리
+    relief([(0.36, 0.14), (0.52, 0.14), (0.80, 0.08), (1.00, 0.06, 1), (0.98, -0.02, 1), (0.76, 0.0), (0.44, 0.0)],
+           far, top=-0.08, d=0.10, n=3, name='farleg')
+    relief([(-0.50, 0.12), (-0.34, 0.06), (-0.62, -0.06), (-0.94, -0.16, 1), (-0.98, -0.08, 1), (-0.72, 0.04)],
+           far, top=-0.08, d=0.10, n=3, name='farleg')
+    # 꼬리 (굵게 뻗음)
+    bandshape([(-0.80, 0.18), (-1.06, 0.30), (-1.26, 0.40), (-1.40, 0.38)], [0.16, 0.20, 0.14, 0.02], bw,
+              top=-0.11, d=0.12, n=6, name='tail')
+    # 입 속 (붉은)
+    relief([(0.94, 0.50, 1), (1.28, 0.54, 1), (1.22, 0.38, 1), (0.90, 0.40, 1)], paint(RED, cover=0.95), top=-0.10,
+           d=0.10, n=1, name='mouth')
+    bd = relief(_WOLF_BODY, bw, top=-0.13, d=0.15, n=6, name='wbody')
+    hd = relief(_WOLF_HEAD, bw, top=-0.15, d=0.15, n=5, name='whead')
+    # 갈기: 목 뒤 톱니 (검은 칠)
+    mane = [(0.60, 0.70, 1)]
+    for x, z in [(0.50, 0.62), (0.40, 0.54), (0.28, 0.46), (0.14, 0.40)]:
+        mane += [(x, z + 0.16, 1), (x - 0.04, z + 0.04, 1)]
+    mane += [(0.10, 0.30, 1), (0.46, 0.40, 1)]
+    relief(mane, blk, top=-0.16, d=0.06, n=1, name='mane')
+    # 가까운 다리 (앞으로 쭉 · 뒤로 쭉)
+    relief([(0.40, 0.10), (0.58, 0.12), (0.90, 0.02), (1.10, -0.04, 1), (1.08, -0.12, 1), (0.84, -0.06), (0.46, -0.06)],
+           bw, top=-0.16, d=0.10, n=4, name='leg')
+    relief([(-0.56, 0.10), (-0.38, 0.02), (-0.72, -0.14), (-1.04, -0.26, 1), (-1.08, -0.18, 1), (-0.82, -0.04),
+            (-0.70, 0.08)], bw, top=-0.16, d=0.10, n=4, name='leg')
+    # 이빨 · 눈 · 몸 띠
+    wt = paint(WHITE, cover=0.85)
+    for i in range(3):
+        x = 1.08 + i * 0.06
+        relief([(x - 0.022, 0.515 - i * 0.004, 1), (x + 0.022, 0.51 - i * 0.004, 1), (x, 0.45, 1)], wt, top=-0.13,
+               d=0.06, n=1, name='tooth')
+    eye((0.80, 0.60), 0.11, ang=-10, top=-0.18)
+    sw = paint(BLACK, cover=0.8)
+    sp = spiral((0.36, 0.20), 0.03, 0.14, 1.5, a0=math.radians(150), cw=True)
+    band(sp, [0.03] + [0.05] * (len(sp) - 2) + [0.055], sw, base=-0.13, h=0.04, n=3)
+    band([(0.56, 0.40), (0.10, 0.30), (-0.40, 0.24), (-0.82, 0.16)], [0.0, 0.06, 0.055, 0.0], paint(RED, cover=0.78),
+         base=-0.13, h=0.04, n=8)
+    if detail:
+        sp = spiral((-0.56, 0.14), 0.03, 0.12, 1.4, a0=math.radians(30))
+        band(sp, [0.03] + [0.045] * (len(sp) - 2) + [0.05], sw, base=-0.13, h=0.04, n=3)
+        cut(hd, [[(0.70, 0.44), (0.98, 0.46)], [(0.62, 0.74), (0.60, 0.58)]], wood('rg', tone=WOOD_D),
+            w=0.03, depth=0.03)
+        cut(bd, [[(0.0, 0.14), (-0.40, 0.10)], [(0.10, 0.08), (-0.20, 0.04)]], wood('rg', tone=WOOD_D),
+            w=0.03, depth=0.03)
+
+
+def arm_su_wolf():
+    if BOARD:
+        _wolf(detail=False)
+        return
+    plank(-1.52, 1.40, -0.66, 1.06, 'ulfR:', seed=17)
+    scroll([(0.10, -0.36), (-0.30, -0.50), (-0.70, -0.46)], (-0.86, -0.30), turns=1.2, cw=True)
+    sm = wood('wolf2', tone=WOOD)
+    for dx, dz, s in ((-0.46, 0.72, 0.36), (0.50, 0.80, 0.30)):   # 무리 (뒤 둘)
+        with xf(dx, dz, s):
+            relief(_WOLF_BODY, sm, top=-0.07, d=0.09, n=4, name='sw')
+            relief(_WOLF_HEAD, sm, top=-0.08, d=0.08, n=4, name='swh')
+            relief([(0.40, 0.10), (1.10, -0.04, 1), (1.08, -0.12, 1), (0.46, -0.06)], sm, top=-0.08, d=0.06, n=2,
+                   name='swl')
+            relief([(-0.56, 0.10), (-1.04, -0.26, 1), (-1.08, -0.18, 1), (-0.70, 0.08)], sm, top=-0.08, d=0.06, n=2,
+                   name='swl')
+            bandshape([(-0.80, 0.18), (-1.10, 0.32), (-1.36, 0.38)], [0.14, 0.16, 0.02], sm, top=-0.07, d=0.08, n=4,
+                      name='swt')
+            eye((0.80, 0.62), 0.12, top=-0.10)
+    _wolf(detail=True)
+
+
+# ------------------------------------------------------------------ 바위 비 (쏟아지는 룬돌: 붉은 뱀 띠 두른 그림돌)
+STONE = '#8a8376'
+_STONE = [(-0.44, -0.72, 1), (-0.10, -0.76), (0.40, -0.72, 1), (0.50, -0.30), (0.54, 0.12), (0.46, 0.48),
+          (0.24, 0.70), (-0.06, 0.76), (-0.32, 0.66), (-0.50, 0.40), (-0.54, -0.02), (-0.50, -0.40)]
+
+
+def _runestone(detail=True, ang=-24.0):
+    st = paint(STONE, cover=0.93, chisel=1.6)
+    stone = relief(_rot(_STONE, ang), st, top=-0.15, d=0.17, n=4, bev=0.5, name='stone')
+    # 뱀 띠: 돌 가장자리 안쪽을 따라 아치 (꼬리 왼쪽 아래 -> 위 -> 오른쪽 아래 머리)
+    arch = [(-0.34, -0.62), (-0.40, -0.10), (-0.34, 0.36), (-0.12, 0.58), (0.14, 0.58), (0.34, 0.38), (0.40, -0.06),
+            (0.32, -0.56)]
+    band(_rot(arch, ang), [0.0, 0.13, 0.14, 0.14, 0.14, 0.14, 0.13, 0.12], paint(RED, cover=0.88), base=-0.15,
+         h=0.05, n=6, groove=detail)
+    relief(_rot([(0.22, -0.52), (0.42, -0.52), (0.40, -0.74, 1), (0.28, -0.80, 1), (0.20, -0.66)], ang),
+           paint(RED, cover=0.9), top=-0.21, d=0.06, n=3, name='shead')
+    hx, hz = _rot([(0.32, -0.64)], ang)[0]
+    eye((hx, hz), 0.07, ang=ang - 90, top=-0.23)
+    # 가운데: 세 고리 매듭 (검은 칠 띠)
+    pts = []
+    sc = 0.085 if detail else 0.10
+    for i in range(48):
+        t = 2 * math.pi * i / 48
+        pts.append(((math.sin(t) + 2 * math.sin(2 * t)) * sc, (math.cos(t) - 2 * math.cos(2 * t)) * sc + 0.04))
+    band([(x, z, float(i)) for i, (x, z) in enumerate(_rot(pts, ang))], 0.05 if detail else 0.07,
+         paint(BLACK, cover=0.9), base=-0.15, h=0.03, closed=True, raw=True, groove=False, name='knot')
+    if detail:   # 깨진 자국 (새김 홈)
+        cut(stone, [_rot([(0.40, 0.30), (0.30, 0.22), (0.34, 0.10)], ang)], wood('rg', tone=WOOD_D), w=0.03,
+            depth=0.03)
+    return stone
+
+
+def _rock(pts, tone='#5f5a50'):
+    relief(pts, paint(tone, cover=0.95), top=-0.12, d=0.12, n=1, bev=0.6, name='rock')
+
+
+def arm_a_boulders():
+    if BOARD:
+        _runestone(detail=False)
+        return
+    plank(-1.30, 1.30, -0.98, 1.20, 'stinar:', seed=19, band_h=0.18)
+    # 떨어지는 자국 (판에 판 비스듬한 줄 셋: 돌이 오른쪽 아래로)
+    for x0, z0, L in ((-1.10, 1.06, 0.62), (-0.86, 1.10, 0.50), (-1.12, 0.78, 0.46)):
+        band([(x0, z0), (x0 + L * 0.62, z0 - L * 0.78)], [0.0, 0.05], paint(WOOD_L, cover=0.1), base=0.0, h=0.03,
+             n=2, groove=False)
+    with xf(-0.78, -0.42, 0.42):
+        _rock([(-0.5, -0.4, 1), (0.4, -0.5, 1), (0.6, 0.1, 1), (0.2, 0.55, 1), (-0.45, 0.35, 1)])
+    with xf(0.86, 0.70, 0.30):
+        _rock([(-0.5, -0.3, 1), (0.5, -0.45, 1), (0.55, 0.3, 1), (-0.1, 0.55, 1), (-0.55, 0.2, 1)], tone='#6d675c')
+    with xf(0.86, -0.56, 0.24):
+        _rock([(-0.5, -0.2, 1), (0.3, -0.5, 1), (0.6, 0.2, 1), (-0.2, 0.5, 1)])
+    _runestone(detail=True)
+
+
+# ------------------------------------------------------------------ 매머드 (높은 등 · 말린 코 · 치솟은 엄니, 짙은 녹갈 칠)
+UMBER = '#5e3119'
+_MAM = [(-1.00, -0.24), (-1.06, 0.22), (-0.92, 0.56), (-0.58, 0.74), (-0.12, 0.88), (0.24, 1.00), (0.48, 1.10),
+        (0.70, 1.08), (0.88, 0.94), (0.96, 0.66), (0.94, 0.40), (0.82, 0.10), (0.56, -0.24, 1),
+        (0.40, -0.16), (0.20, -0.34, 1), (0.02, -0.20), (-0.20, -0.36, 1), (-0.40, -0.22), (-0.62, -0.38, 1),
+        (-0.80, -0.22)]
+
+
+def _mammoth(detail=True):
+    um = paint(UMBER, cover=0.9)
+    far = paint(BLACK, cover=0.85, tone=WOOD_D)
+    def _leg(x, m, top, name, wd=1.0):   # 굵은 기둥 다리: 위는 넓고 무릎에서 살짝 좁아졌다 발에서 퍼짐
+        relief([(x - 0.18 * wd, 0.06, 1), (x + 0.18 * wd, 0.06, 1), (x + 0.13 * wd, -0.40), (x + 0.15 * wd, -0.78, 1),
+                (x - 0.16 * wd, -0.78, 1), (x - 0.13 * wd, -0.40)], m, top=top, d=0.10, n=3, name=name)
+    for x in (0.40, -0.66):   # 먼 다리 (기둥)
+        _leg(x, far, -0.08, 'farleg', 0.85)
+    # 먼 엄니
+    band([(0.80, 0.30), (1.00, 0.02), (1.28, -0.10), (1.50, 0.06), (1.54, 0.30)], [0.11, 0.10, 0.08, 0.05, 0.0],
+         paint(WHITE, cover=0.6, tone=WOOD_D), base=-0.08, h=0.05, n=6, groove=False)
+    bd = relief(_MAM, um, top=-0.13, d=0.15, n=5, name='mbody')
+    # 가까운 다리 (굵은 기둥 + 검은 발)
+    for x in (0.56, -0.48):
+        _leg(x, um, -0.16, 'leg')
+        relief([(x - 0.20, -0.70, 1), (x + 0.19, -0.70, 1), (x + 0.18, -0.84, 1), (x - 0.21, -0.84, 1)],
+               paint(BLACK, cover=0.9), top=-0.17, d=0.06, n=1, name='foot')
+    # 코: 굵게 내려와 앞으로 말림
+    bandshape([(0.88, 0.62), (1.04, 0.30), (1.10, -0.10), (1.04, -0.44), (0.90, -0.56), (0.80, -0.48)],
+              [0.30, 0.24, 0.19, 0.15, 0.11, 0.06], um, top=-0.17, d=0.10, n=6, name='trunk')
+    # 가까운 엄니 (흰 납, 치솟음)
+    band([(0.86, 0.26), (1.06, -0.04), (1.36, -0.14), (1.62, 0.04), (1.68, 0.34)], [0.15, 0.13, 0.10, 0.06, 0.0],
+         paint(WHITE, cover=0.85), base=-0.20, h=0.06, n=6, groove=False)
+    # 귀 · 눈
+    relief([(0.50, 0.66), (0.66, 0.76), (0.70, 0.50), (0.56, 0.38)], paint(BLACK, cover=0.8), top=-0.17, d=0.06, n=3,
+           name='ear')
+    eye((0.80, 0.70), 0.11, ang=-20, top=-0.18)
+    # 털: 등에서 배로 흐르는 물결 띠 (검은 칠) + 어깨 소용돌이 (노란 오커)
+    sw = paint(BLACK, cover=0.8)
+    for k, (x0, z0) in enumerate([(-0.80, 0.50), (-0.40, 0.70), (0.0, 0.84), (0.34, 0.96)]):
+        if not detail and k % 2:
+            continue
+        band([(x0, z0), (x0 - 0.04, z0 - 0.30), (x0 + 0.04, z0 - 0.62), (x0 - 0.02, z0 - 0.92)],
+             [0.0, 0.055, 0.05, 0.0], sw, base=-0.13, h=0.04, n=6)
+    sp = spiral((0.30, 0.30), 0.035, 0.20, 1.6, a0=math.radians(160), cw=True)
+    band(sp, [0.03] + [0.06] * (len(sp) - 2) + [0.07], paint(YEL, cover=0.85), base=-0.13, h=0.045, n=3)
+    if detail:
+        cut(bd, [[(-0.95, -0.10), (-0.70, -0.04)], [(0.70, 0.96), (0.86, 0.80)]], wood('rg', tone=WOOD_D),
+            w=0.03, depth=0.03)
+
+
+def arm_c_mammoth():
+    if BOARD:
+        _mammoth(detail=False)
+        return
+    plank(-1.36, 1.86, -0.94, 1.32, 'mamut:', seed=23)
+    scroll([(-0.40, 1.10), (-0.80, 1.16), (-1.10, 1.04)], (-1.16, 0.82), turns=1.3)
+    scroll([(1.20, 0.70), (1.50, 0.86), (1.70, 0.76)], (1.68, 0.54), turns=1.2, cw=True)
+    _mammoth(detail=True)
+
+
+# ------------------------------------------------------------------ 하울링 증폭기 (늑대 머리 걀라르호른 + 불붙은 소리)
+def _horn(detail=True):
+    hc = [(-1.10, -0.50), (-0.80, -0.20), (-0.40, 0.08), (0.04, 0.24), (0.46, 0.26)]
+    hw = [0.10, 0.16, 0.24, 0.34, 0.44]
+    bandshape(hc, hw, paint(YEL, cover=0.82), top=-0.13, d=0.15, n=8, name='horn')
+    # 쇠 띠 (마디)
+    ir = iron('hband', tone='#4d4844', chisel=0.6)
+    cp = curve(hc, 8)
+    for t in ((0.2, 0.55, 0.85) if detail else (0.45, 0.85)):
+        i = int(t * (len(cp) - 1))
+        a, b = cp[max(i - 1, 0)], cp[min(i + 1, len(cp) - 1)]
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dz) or 1
+        ux, uz = dx / L, dz / L
+        w = _wid(hw, cp[i][2]) / 2 + 0.03
+        x, z = cp[i][0], cp[i][1]
+        q = [(x - uz * w - ux * 0.04, z + ux * w - uz * 0.04, 1), (x - uz * w + ux * 0.04, z + ux * w + uz * 0.04, 1),
+             (x + uz * w + ux * 0.04, z - ux * w + uz * 0.04, 1), (x + uz * w - ux * 0.04, z - ux * w - uz * 0.04, 1)]
+        relief(q, ir, top=-0.17, d=0.10, n=1, bev=0.5, name='hb')
+    # 입대 (쇠)
+    relief([(-1.22, -0.60, 1), (-1.06, -0.40, 1), (-0.98, -0.48, 1), (-1.14, -0.68, 1)], ir, top=-0.15, d=0.10, n=1,
+           name='mouthpiece')
+    # 늑대 머리 나팔 끝: 벌린 위턱 · 아래턱 (오른쪽), 붉은 목구멍
+    relief([(0.40, 0.40, 1), (0.90, 0.46, 1), (0.88, 0.08, 1), (0.40, 0.10, 1)], paint(RED, cover=0.95), top=-0.10,
+           d=0.10, n=1, name='throat')
+    blk = paint(BLACK, cover=0.88)
+    relief([(0.36, 0.40), (0.44, 0.62), (0.40, 0.84, 1), (0.58, 0.66), (0.76, 0.62), (1.06, 0.52, 1),
+            (1.04, 0.44, 1), (0.80, 0.42), (0.52, 0.34)], blk, top=-0.17, d=0.10, n=5, name='upjaw')
+    relief([(0.40, 0.12), (0.70, 0.12), (0.98, 0.06, 1), (0.96, -0.02, 1), (0.66, -0.06), (0.42, -0.04)], blk,
+           top=-0.17, d=0.10, n=4, name='lojaw')
+    wt = paint(WHITE, cover=0.85)
+    for i in range(3):
+        x = 0.72 + i * 0.09
+        relief([(x - 0.03, 0.44, 1), (x + 0.03, 0.44, 1), (x, 0.36, 1)], wt, top=-0.15, d=0.05, n=1, name='tooth')
+        relief([(x - 0.03, 0.10, 1), (x + 0.03, 0.10, 1), (x, 0.18, 1)], wt, top=-0.15, d=0.05, n=1, name='tooth')
+    eye((0.62, 0.54), 0.10, ang=-8, top=-0.20)
+    # 몸 덩굴 띠 (붉은) + 소용돌이
+    band([(-0.94, -0.28), (-0.50, -0.06), (-0.10, 0.10), (0.30, 0.20)], [0.0, 0.05, 0.06, 0.0],
+         paint(RED, cover=0.75), base=-0.13, h=0.04, n=8)
+    if detail:
+        sp = spiral((-0.24, 0.12), 0.03, 0.10, 1.4, a0=math.radians(200), cw=True)
+        band(sp, [0.03] + [0.04] * (len(sp) - 2) + [0.045], paint(BLACK, cover=0.8), base=-0.13, h=0.035, n=3)
+    # 불붙은 소리: 벌린 입에서 퍼지는 불꽃 호 (붉은 · 노란 칠 띠, 가운데 날름 혀)
+    fr, fy = paint(RED, cover=0.85), paint(YEL, cover=0.85, tone=WOOD_L)
+    arcs = ((0.36, 0.17, fr), (0.62, 0.15, fy), (0.88, 0.13, fr)) if detail else ((0.34, 0.22, fr), (0.64, 0.20, fy))
+    c = (0.80, 0.27)
+    for r, w, m in arcs:
+        pts = [(c[0] + math.cos(math.radians(a)) * r, c[1] + math.sin(math.radians(a)) * r * 1.1)
+               for a in range(-55, 60, 10)]
+        bandshape(pts, [w * 0.3] + [w] * (len(pts) - 2) + [w * 0.3], m, top=-0.13, d=0.12, n=3, name='flame')
+        relief([(c[0] + r + w * 0.30, c[1] + 0.08), (c[0] + r + w * 1.6, c[1] + 0.02, 1),
+                (c[0] + r + w * 0.30, c[1] - 0.06)], m, top=-0.13, d=0.12, n=2, name='tongue')
+
+
+def arm_s_howl():
+    if BOARD:
+        _horn(detail=False)
+        return
+    plank(-1.40, 1.96, -1.00, 1.24, 'hurn:hialar:', seed=29)
+    scroll([(-0.50, 0.90), (-0.90, 0.96), (-1.18, 0.84)], (-1.20, 0.60), turns=1.3)
+    scroll([(-0.40, -0.70), (0.0, -0.80), (0.30, -0.70)], (0.40, -0.50), turns=1.2, cw=True)
+    _horn(detail=True)
+
+
+# ------------------------------------------------------------------ 철판 투척 (도는 둥근 방패: 붉은 · 흰 바람개비 칠, 쇠 테 · 쇠 배꼽)
+def _shield(detail=True):
+    R = 0.86
+    relief([(math.cos(2 * math.pi * i / 48) * R, math.sin(2 * math.pi * i / 48) * R) for i in range(48)],
+           wood('shield', tone=WOOD, chisel=1.1), top=-0.12, d=0.12, n=2, bev=0.3, name='board')
+    # 바람개비 칠: 여섯 굽은 칸 (돌아가는 결)
+    ns = 6
+    for k in range(ns):
+        a0 = 2 * math.pi * k / ns
+        a1 = a0 + 2 * math.pi / ns * 0.94
+        pts = []
+        for j in range(7):
+            r = 0.20 + (R - 0.13 - 0.20) * j / 6
+            pts.append((math.cos(a0 + 0.55 * j / 6) * r, math.sin(a0 + 0.55 * j / 6) * r, 1 if j in (0, 6) else 0))
+        for j in range(6, -1, -1):
+            r = 0.20 + (R - 0.13 - 0.20) * j / 6
+            pts.append((math.cos(a1 + 0.55 * j / 6) * r, math.sin(a1 + 0.55 * j / 6) * r, 1 if j in (0, 6) else 0))
+        relief(pts, paint(RED if k % 2 == 0 else WHITE, cover=0.86), top=-0.14, d=0.03, n=3, bev=0.0, name='seg')
+    # 쇠 테 (둘레 띠) + 못
+    ir = iron('rim', tone='#4a4541', chisel=0.7)
+    ring = [(math.cos(2 * math.pi * i / 64) * (R - 0.04), math.sin(2 * math.pi * i / 64) * (R - 0.04), float(i))
+            for i in range(64)]
+    band(ring, 0.11, ir, base=-0.12, h=0.035, closed=True, prof=_PROF_R, raw=True, name='rim')
+    if detail:
+        for i in range(12):
+            a = 2 * math.pi * i / 12 + 0.1
+            c = (math.cos(a) * (R - 0.04), math.sin(a) * (R - 0.04))
+            relief([(c[0] + math.cos(2 * math.pi * j / 6) * 0.028, c[1] + math.sin(2 * math.pi * j / 6) * 0.028)
+                    for j in range(6)], ir, top=-0.19, d=0.04, n=1, bev=0.5, name='nail')
+    # 쇠 배꼽 (돔)
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=0.22)
+    for v in bm.verts:
+        v.co.y = min(v.co.y, 0.0) * 0.8
+    bmesh.ops.translate(bm, vec=Vector((_T(0, 0)[0], -0.14, _T(0, 0)[1])), verts=bm.verts)
+    _link(bm, 'boss', iron('boss', tone='#55504a', chisel=0.6), smooth=True, sharp_angle=80, outline=False)
+    ag = nmat('silver', tone=SILVER, metal=True, chisel=0.2)
+    rg = [(math.cos(2 * math.pi * i / 40) * 0.25, math.sin(2 * math.pi * i / 40) * 0.25, float(i)) for i in range(40)]
+    band(rg, 0.045, ag, base=-0.14, h=0.02, closed=True, prof=_PROF_R, raw=True, name='bossring')
+
+
+def arm_th_pan():
+    if BOARD:
+        _shield(detail=False)
+        return
+    plank(-1.36, 1.24, -1.00, 1.16, 'skiltR:', seed=31, band_h=0.18)
+    # 날아가는 자국: 방패 왼쪽 뒤로 휘는 판 홈 셋
+    for r in (0.98, 1.08, 1.18):
+        pts = [(math.cos(math.radians(a)) * r + 0.06, math.sin(math.radians(a)) * r + 0.06) for a in range(110, 215, 15)]
+        band(pts, [0.0] + [0.05] * (len(pts) - 2) + [0.0], paint(WOOD_L, cover=0.1), base=0.0, h=0.03, n=3,
+             groove=False)
+    with xf(0.06, 0.06, 1.0):
+        _shield(detail=True)
+
+
 WEAPONS = {
     'arm_sw_sparrows': (arm_sw_sparrows, (0, 0), NAVY),
     'arm_c_boars': (arm_c_boars, (0, 0), NAVY),
     'arm_dragonling': (arm_dragonling, (0, 0), NAVY),
     'arm_sp_soccer': (arm_sp_soccer, (0, 0), NAVY),
+    'arm_sheep': (arm_sheep, (0, 0), NAVY),
+    'arm_su_wolf': (arm_su_wolf, (0, 0), NAVY),
+    'arm_a_boulders': (arm_a_boulders, (0, 0), NAVY),
+    'arm_c_mammoth': (arm_c_mammoth, (0, 0), NAVY),
+    'arm_s_howl': (arm_s_howl, (0, 0), NAVY),
+    'arm_th_pan': (arm_th_pan, (0, 0), NAVY),
 }

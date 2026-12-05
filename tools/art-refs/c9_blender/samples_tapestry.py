@@ -575,9 +575,241 @@ def arm_c_horses():
     text('HIC : EQVI : CVRRVNT', 0.10, 2.95, 0.20)
 
 
+
+# ===================================================================== 25종 배정 (12-05): 공성 · 사수 다섯
+# 실루엣 · 주색: 석궁 = 청록 개머리 비스듬한 막대 + 짧은 활, 머스킷 = 남 총열 긴 막대 + 큰 세이지 연기,
+# 소이포 = 청록 단지 + 테라코타 불길 (낮고 위로 타오름), 요새포 = 띠 무늬 흙둔덕 위 탑 (높은 계단 꼴),
+# 가시 바닥 = 남 · 테라코타 마름쇠 (뾰족한 별)
+
+# --------------------------------------------------------------------- 석궁
+def _xbow(board=False):
+    """개머리 (-1.0, 0) -> 앞 (0.95, 0), 오른쪽을 겨눔. 활은 바이외 식으로 납작하게 펴서 앞 끝에 세운 호."""
+    k = 1.25 if board else 1.0
+    # 시위 (활 끝 -> 걸쇠)
+    top, bot, nut = (0.62, 0.42 * k), (0.62, -0.42 * k), (0.05, 0.0)
+    for q in (top, bot):
+        stem([q, nut], 'S_OCHRE', w=0.03, n=1)
+    # 개머리 (두 색 띠 + 끝이 넓은 꼬리)
+    stripes((-0.78, 0.0), (0.92, 0.0), 0.15 * k, ['TEAL', 'SAGE'])
+    poly([(-0.78, 0.075 * k), (-1.06, 0.12 * k), (-1.10, -0.16 * k), (-0.78, -0.075 * k)], 'TEAL')
+    # 방아쇠 막대 (아래로 긴 지렛대)
+    line([(-0.20, -0.06), (-0.44, -0.30 * k)], 0.05 * k, 'NAVY', n=1, ol='S_NAVY', ow=0.02)
+    # 활 (테라코타 + 황토 속, 가운데 쇠 묶음)
+    arc = [top, (0.74, 0.26 * k), (0.80, 0.0), (0.74, -0.26 * k), bot]
+    BW = [0.06, 0.11, 0.14, 0.11, 0.06]
+    BW = [v * k for v in BW]
+    line(arc, BW, 'TERRA', n=8, ol='S_NAVY', ow=0.035)
+    line(arc, [v * 0.4 for v in BW], 'OCHRE', n=8)
+    poly([(0.72, -0.08 * k), (0.88, -0.08 * k), (0.88, 0.08 * k), (0.72, 0.08 * k)], 'NAVY', w=0.025)
+    # 발걸이 쇠고리 (앞 끝)
+    ring((1.02, 0.0), 0.09 * k, 0.05 * k, 'S_NAVY')
+    # 살 (얹힌 짧은 화살, 파란 쇠 촉)
+    line([(-0.02, 0.10 * k), (0.96, 0.10 * k)], 0.05 * k, 'OCHRE', n=1, ol='S_NAVY', ow=0.02)
+    poly([(0.96, 0.17 * k), (1.18, 0.10 * k), (0.96, 0.03 * k)], 'BLUE', w=0.025)
+    poly([(-0.02, 0.10 * k), (0.12, 0.10 * k), (0.0, 0.22 * k)], 'TERRA', w=0.02)
+
+
+def arm_crossbow():
+    reset()
+    if BOARD:
+        with xf(0.0, 0.0, 1.0, 24.0):
+            _xbow(board=True)
+        return
+    # 사수: 어깨에 대고 겨눔 (석궁은 병사 앞)
+    with xf(-1.10, 0.0, 1.0):
+        soldier([((0.20, 1.18), (0.42, 1.30)), ((0.14, 1.08), (0.30, 1.30))], tunic='TERRA', legs=('OLIVE', 'BLUE'),
+                helm='NAVY', shield=None)
+    with xf(-0.42, 1.36, 0.62, 6.0):
+        _xbow()
+    # 날아가는 살
+    line([(0.70, 1.62), (1.30, 1.70)], 0.04, 'OCHRE', n=1, ol='S_NAVY', ow=0.02)
+    poly([(1.30, 1.75), (1.44, 1.71), (1.31, 1.65)], 'BLUE', w=0.02)
+    stem([(0.30, 1.58), (0.58, 1.61)], 'S_TEAL', w=0.025, n=1)
+    stem([(0.38, 1.70), (0.60, 1.72)], 'S_TEAL', w=0.025, n=1)
+    text('HIC : BALISTARIVS', -0.10, 2.20, 0.20)
+
+
+# --------------------------------------------------------------------- 머스킷
+def _musket(board=False):
+    """개머리 (-1.15, 0) -> 총구 (1.05, 0)."""
+    k = 1.35 if board else 1.0
+    # 개머리 (황토 + 테라코타 띠, 아래로 꺾인 끝)
+    stripes((-0.60, -0.02), (0.30, 0.0), 0.13 * k, ['OCHRE', 'TERRA'])
+    poly([(-0.60, 0.045 * k), (-1.15, 0.0), (-1.18, -0.24 * k), (-0.60, -0.085 * k)], 'OCHRE')
+    stem([(-0.62, 0.04 * k), (-1.14, -0.01)], 'S_TERRA', w=0.03, n=1)
+    # 총열 (남 + 회청 두 띠, 길게)
+    stripes((-0.30, 0.05 * k), (1.05, 0.05 * k), 0.08 * k, ['NAVY', 'BLUE'])
+    # 화승 · 방아쇠
+    line([(-0.18, 0.08 * k), (-0.10, 0.22 * k), (0.0, 0.20 * k)], 0.04, 'TEAL', n=3, ol='S_NAVY', ow=0.015)
+    line([(-0.24, -0.08 * k), (-0.30, -0.18 * k)], 0.04, 'NAVY', n=1)
+    # 고리 띠 둘
+    for x in (0.20, 0.62):
+        poly([(x - 0.03, 0.10 * k), (x + 0.03, 0.10 * k), (x + 0.03, -0.0), (x - 0.03, -0.0)], 'OCHRE', w=0.02)
+
+
+def arm_musket():
+    reset()
+    if BOARD:
+        with xf(-0.30, -0.10, 1.0, 18.0):
+            _musket(board=True)
+            _flame((1.10, 0.07 * 1.35), 0.0, 0.40, 0.22)
+            _puff((1.70, 0.16), 0.36, col='SAGE', ol='S_TEAL')
+        return
+    with xf(-1.20, 0.0, 1.0):
+        soldier([((0.22, 1.16), (0.44, 1.28)), ((0.12, 1.04), (0.24, 1.26))], tunic='OLIVE', legs=('TERRA', 'OCHRE'),
+                helm='BLUE', shield=None)
+    with xf(-0.82, 1.30, 0.70, 4.0):
+        _musket()
+        _flame((1.10, 0.07), 0.0, 0.40, 0.22)
+    _puff((0.92, 1.56), 0.30, col='SAGE', ol='S_TEAL')
+    _puff((1.30, 1.80), 0.22, col='BLUE', ol='S_NAVY')
+    _puff((1.24, 1.40), 0.16, col='SAGE', ol='S_TEAL')
+    text('HIC : SCLOPETVM', -0.10, 2.30, 0.20)
+
+
+# --------------------------------------------------------------------- 소이포 (불 단지 박격포: 받침 위 넓은 청록 단지 + 솟는 불길 + 날아가는 불덩이)
+def _firepot(board=False):
+    # 받침 (가로 들보 + 다리 둘)
+    stripes((-0.70, 0.10), (0.70, 0.10), 0.18 if board else 0.15, ['OLIVE', 'OCHRE'])
+    for x in (-0.55, 0.55):
+        stripes((x, 0.02), (x * 0.7, 0.42), 0.12, ['TERRA', 'OCHRE'])
+    # 단지 (배불뚝이 + 넓은 아가리), 비스듬히 하늘로
+    with xf(0.0, 0.46, 1.0, -18.0):
+        pot = [(-0.40, 0.0), (-0.50, 0.24), (-0.46, 0.50), (-0.30, 0.66), (-0.36, 0.78, 1), (0.36, 0.78, 1),
+               (0.30, 0.66), (0.46, 0.50), (0.50, 0.24), (0.40, 0.0)]
+        fill(pot, 'TEAL', n=5)
+        for z, col in ((0.18, 'OCHRE'), (0.46, 'TERRA')):
+            hw = 0.50 if z < 0.3 else 0.47
+            line([(-hw, z, 1), (hw, z, 1)], 0.07, col, n=1, ol='S_NAVY', ow=0.02)
+        if not board:
+            stem([(-0.24, 0.30), (-0.10, 0.40), (0.06, 0.30), (0.20, 0.40)], 'S_OCHRE', w=0.025, n=3)
+        # 불길 (위로 갈라진 혀 셋, 크게)
+        _flame((0.0, 0.80), math.radians(90), 0.80 if board else 0.70, 0.44 if board else 0.38)
+
+
+def arm_t_incendiary():
+    reset()
+    if BOARD:
+        _firepot(board=True)
+        return
+    # 불씨를 대는 병사 (왼쪽)
+    with xf(-1.40, 0.0, 0.92):
+        soldier([((0.26, 1.10), (0.46, 1.24)), ((0.24, 1.02), (0.50, 1.10))], tunic='BLUE', legs=('OCHRE', 'TERRA'),
+                helm='NAVY', shield=None)
+    stem([(-0.94, 1.03), (-0.66, 1.12)], 'S_OCHRE', w=0.035, n=1)
+    _flame((-0.66, 1.12), math.radians(60), 0.18, 0.10)
+    _firepot()
+    # 날아가는 불덩이 (오른쪽 위)
+    disc((1.20, 1.80), 0.12, 'NAVY', n=14)
+    _flame((1.10, 1.74), math.radians(200), 0.36, 0.16)
+    text('HIC : IGNIS : IACITVR', -0.10, 2.40, 0.20)
+
+
+# --------------------------------------------------------------------- 요새포 (바이외 성: 띠 무늬 흙둔덕 + 탑 + 탑에서 내민 포)
+def _fort(board=False):
+    # 흙둔덕 (모트): 곡선 띠 여러 색 (바이외 디낭 성 식)
+    W, H = 1.20, 0.78
+    cols = ['OLIVE', 'SAGE', 'OCHRE', 'TERRA', 'BLUE'] if not board else ['OLIVE', 'OCHRE', 'TERRA']
+    n = len(cols)
+    for i, col in enumerate(cols):
+        t0, t1 = i / n, (i + 1) / n
+        z0, z1 = H * t0, H * t1
+        hw0 = W * (1 - 0.62 * t0 ** 1.2)
+        hw1 = W * (1 - 0.62 * t1 ** 1.2)
+        poly([(-hw0, z0), (hw0, z0), (hw1, z1), (-hw1, z1)], col, w=0.035)
+        if not board and i < n - 1:
+            for x in (-0.3, 0.0, 0.3):   # 둔덕 위 엇갈린 땀 (흙 결)
+                stem([(x * hw1 - 0.06, z1 - 0.06, 1), (x * hw1 + 0.06, z1 - 0.02, 1)], 'S_NAVY', w=0.02, n=1)
+    # 탑 (몸 회청 + 남 띠, 위 여장 톱니)
+    tw = 0.40
+    zb, zt = H, H + 0.92
+    poly([(-tw, zb), (tw, zb), (tw * 0.92, zt), (-tw * 0.92, zt)], 'BLUE')
+    for z in (zb + 0.28, zb + 0.58):
+        line([(-tw * 0.98, z, 1), (tw * 0.96, z, 1)], 0.07, 'NAVY', n=1, ol='S_NAVY', ow=0.015)
+    nm = 4
+    mw = 2 * tw * 0.92 / (2 * nm - 1)
+    for j in range(nm):
+        x0 = -tw * 0.92 + j * 2 * mw
+        poly([(x0, zt - 0.02), (x0 + mw, zt - 0.02), (x0 + mw, zt + 0.18), (x0, zt + 0.18)], 'TERRA', w=0.03)
+    # 문 (아치, 천 그대로)
+    fill([(-0.13, zb), (0.13, zb), (0.13, zb + 0.20), (0.0, zb + 0.32), (-0.13, zb + 0.20)], 'NAVY', n=3, w=0.03)
+    # 포 (탑 창에서 오른쪽 위로 내민 굵은 포신 + 테)
+    a, b = (0.10, zb + 0.70), (1.10, zb + 0.98)
+    stripes(a, b, 0.24 if board else 0.20, ['NAVY', 'TEAL'])
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    d = math.hypot(dx, dz); ux, uz = dx / d, dz / d; nx, nz = -uz, ux
+    for t in (0.45, 0.75):
+        cx, cz = a[0] + dx * t, a[1] + dz * t
+        r = 0.13 if board else 0.11
+        poly([(cx - ux * 0.04 + nx * r, cz - uz * 0.04 + nz * r), (cx + ux * 0.04 + nx * r, cz + uz * 0.04 + nz * r),
+              (cx + ux * 0.04 - nx * r, cz + uz * 0.04 - nz * r), (cx - ux * 0.04 - nx * r, cz - uz * 0.04 - nz * r)],
+             'OCHRE', w=0.025)
+    _flame((b[0] + ux * 0.02, b[1] + uz * 0.02), math.atan2(uz, ux), 0.42 if board else 0.36, 0.24 if board else 0.20)
+
+
+def arm_t_fortress():
+    reset()
+    if BOARD:
+        _fort(board=True)
+        return
+    _fort()
+    # 성문 아래 병사 (창을 든 파수꾼, 오른쪽 아래)
+    with xf(-1.35, 0.0, 0.80):
+        soldier([((0.24, 1.06), (0.40, 1.20)), ((0.18, 0.98), (0.34, 1.10))], tunic='OCHRE', legs=('BLUE', 'TERRA'),
+                helm='NAVY', shield='TERRA')
+    stem([(-1.08, 0.40), (-1.06, 1.90)], 'S_NAVY', w=0.035, n=1)
+    poly([(-1.10, 1.88), (-1.02, 1.88), (-1.06, 2.04)], 'BLUE', w=0.02)
+    _puff((1.62, 2.10), 0.20)
+    text('HIC : CASTELLVM', 0.0, 2.55, 0.20)
+
+
+# --------------------------------------------------------------------- 가시 바닥 (마름쇠: 어느 쪽으로 놓여도 한 가시가 위로)
+def _caltrop(c, s, cols=('NAVY', 'BLUE', 'TERRA', 'NAVY'), ol='S_NAVY'):
+    """네 가시: 위 하나 · 양옆 아래 둘 · 앞으로 짧은 하나 (납작한 옆모습)."""
+    x, z = c
+    spikes = [((0.0, 1.0), 0.95, cols[0]), ((-0.86, -0.50), 0.80, cols[1]), ((0.86, -0.50), 0.80, cols[2]),
+              ((0.18, -0.30), 0.42, cols[3])]
+    for (ux, uz), L, col in spikes:
+        nx, nz = -uz, ux
+        w = 0.15
+        poly([(x + nx * w * s, z + nz * w * s), (x + ux * L * s, z + uz * L * s), (x - nx * w * s, z - nz * w * s)], col,
+             ol=ol, w=0.035)
+    disc((x, z), 0.13 * s, 'OCHRE', n=12, w=0.03)
+
+
+def arm_tr_spikes():
+    reset()
+    if BOARD:
+        _caltrop((0.0, 0.0), 1.0)
+        return
+    # 땅 띠 (황토 채움 + 줄기 땀 윗선)
+    poly([(-1.50, -0.20), (1.50, -0.20), (1.50, 0.06), (-1.50, 0.06)], 'OCHRE', ol=None)
+    stem([(-1.50, 0.06, 1), (1.50, 0.06, 1)], 'S_NAVY', w=0.04, n=1)
+    # 깎은 말뚝 (비스듬히 박힌 셋)
+    for x, ang, col in ((-1.12, 62, 'TERRA'), (1.10, 118, 'OLIVE')):
+        a = math.radians(ang)
+        b = (x + math.cos(a) * 1.0, 0.04 + math.sin(a) * 1.0)
+        stripes((x, 0.02), b, 0.13, [col, 'OCHRE'])
+        poly([(b[0] - math.sin(a) * 0.065, b[1] + math.cos(a) * 0.065), (b[0] + math.cos(a) * 0.22, b[1] + math.sin(a) * 0.22),
+              (b[0] + math.sin(a) * 0.065, b[1] - math.cos(a) * 0.065)], 'LINEN', w=0.03)
+    # 마름쇠 셋 (가운데 크게)
+    _caltrop((-0.52, 0.48), 0.48, cols=('BLUE', 'NAVY', 'TEAL', 'NAVY'))
+    _caltrop((0.52, 0.44), 0.44, cols=('NAVY', 'TERRA', 'BLUE', 'NAVY'))
+    _caltrop((0.0, 0.70), 0.70)
+    # 가시에 찔려 넘어지는 적 대신: 위로 튄 핏방울 셋 (테라코타)
+    for x, z in ((-0.12, 1.62), (0.10, 1.74), (0.24, 1.58)):
+        disc((x, z), 0.045, 'TERRA', n=10, w=0.02)
+    text('HIC : TRIBVLI', 0.0, 2.10, 0.22)
+
+
 WEAPONS = {
     'arm_t_catapult': (arm_t_catapult, (0, 0), NAVY),
     'arm_t_ballista': (arm_t_ballista, (0, 0), NAVY),
     'arm_cannon': (arm_cannon, (0, 0), NAVY),
     'arm_c_horses': (arm_c_horses, (0, 0), NAVY),
+    'arm_crossbow': (arm_crossbow, (0, 0), NAVY),
+    'arm_musket': (arm_musket, (0, 0), NAVY),
+    'arm_t_incendiary': (arm_t_incendiary, (0, 0), NAVY),
+    'arm_t_fortress': (arm_t_fortress, (0, 0), NAVY),
+    'arm_tr_spikes': (arm_tr_spikes, (0, 0), NAVY),
 }

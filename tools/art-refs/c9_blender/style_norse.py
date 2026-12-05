@@ -25,7 +25,7 @@ RED = '#9a2f1d'      # 붉은 오커 칠
 BLACK = '#211915'    # 숯 검정 칠
 WHITE = '#d8cbaa'    # 흰 납 칠 (누렇게 바램)
 YEL = '#b8862e'      # 노란 오커 (조금)
-IRON = '#45464a'     # 바랜 무쇠
+IRON = '#46423e'     # 바랜 무쇠 (12-05: 회청 -> 따뜻한 먹쇠)
 RUST = '#6e3b1f'     # 녹
 SILVER = '#cfc8b4'   # 은 상감
 
@@ -115,12 +115,18 @@ def nmat(key, tone=WOOD, paint=None, cover=0.88, metal=False, chisel=1.0, grain=
         rn = N.new('ShaderNodeTexNoise'); L.new(P, rn.inputs['Vector'])
         rn.inputs['Scale'].default_value = 5.0; rn.inputs['Detail'].default_value = 8.0
         rn.inputs['Roughness'].default_value = 0.65
-        rmask = _math(N, L, 'MULTIPLY', _math(N, L, 'SUBTRACT', rn.outputs['Fac'], 0.50), 5.0, clamp=True)
+        # 12-05 고침: 예전엔 녹 (갈색) 을 회청 쇠에 반쯤 섞어 (기울기 5) 넓은 분홍 보랏빛 얼룩이 되고,
+        # 쇠 면은 결이 거의 없어 (낟알 0.80~1.08 · 범프 0.08) '텍스처 빠진 빈 면' 으로 보였다.
+        # -> 녹은 끊긴 덩어리 (기울기 14, 따뜻한 녹), 쇠는 두드린 오목 자국 · 짙은 얼룩 · 닳아 밝은 날
+        rmask = _math(N, L, 'MULTIPLY', _math(N, L, 'SUBTRACT', rn.outputs['Fac'], 0.56), 14.0, clamp=True)
         sp = N.new('ShaderNodeTexNoise'); L.new(P, sp.inputs['Vector'])
-        sp.inputs['Scale'].default_value = 40.0; sp.inputs['Detail'].default_value = 2.0
-        pit = _ramp(N, L, sp.outputs['Fac'], [(0.35, 0.80), (0.65, 1.08)])
+        sp.inputs['Scale'].default_value = 18.0; sp.inputs['Detail'].default_value = 4.0
+        pit = _ramp(N, L, sp.outputs['Fac'], [(0.30, 0.60), (0.70, 1.18)])
         base = _mixc(N, L, 1.0, tone, pit, 'MULTIPLY')
-        base = _mixc(N, L, rmask, base, RUST)
+        lwm = N.new('ShaderNodeLayerWeight'); lwm.inputs['Blend'].default_value = 0.35
+        rim = _ramp(N, L, lwm.outputs['Facing'], [(0.0, 1.15), (0.5, 1.0), (1.0, 0.60)])
+        base = _mixc(N, L, 1.0, base, rim, 'MULTIPLY')
+        base = _mixc(N, L, rmask, base, '#7c4320')
     elif paint:
         # 칠: 얼룩 노이즈로 닳고, 모서리 (비스듬한 면) 는 더 닳음
         ps = N.new('ShaderNodeVectorMath'); ps.operation = 'MULTIPLY'
@@ -142,12 +148,14 @@ def nmat(key, tone=WOOD, paint=None, cover=0.88, metal=False, chisel=1.0, grain=
     # ---- 끌 · 자귀 자국 (보로노이 오목 면) + 결 조금 -> 범프
     vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'F1'; vo.distance = 'EUCLIDEAN'
     vs = N.new('ShaderNodeVectorMath'); vs.operation = 'MULTIPLY'
-    L.new(P, vs.inputs[0]); vs.inputs[1].default_value = (3.2, 9.0, 8.0)   # 결 방향 (X) 으로 길쭉
+    # 나무는 결 방향 (X) 으로 길쭉한 끌 자국, 쇠는 둥근 망치 자국
+    L.new(P, vs.inputs[0]); vs.inputs[1].default_value = (9.0, 9.0, 9.0) if metal else (3.2, 9.0, 8.0)
     L.new(vs.outputs[0], vo.inputs['Vector'])
     vo.inputs['Randomness'].default_value = 0.9
     h = _math(N, L, 'POWER', vo.outputs['Distance'], 0.7)
-    h = _math(N, L, 'ADD', h, _math(N, L, 'MULTIPLY', wv.outputs['Fac'], 0.06 * grain))
-    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = (0.10 if metal else 0.24) * chisel
+    if not metal:
+        h = _math(N, L, 'ADD', h, _math(N, L, 'MULTIPLY', wv.outputs['Fac'], 0.06 * grain))
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = (0.30 if metal else 0.24) * chisel
     bump.inputs['Distance'].default_value = 0.03
     L.new(h, bump.inputs['Height'])
 
@@ -172,12 +180,12 @@ def nmat(key, tone=WOOD, paint=None, cover=0.88, metal=False, chisel=1.0, grain=
         L.new(lit, lv.inputs[i])
     col = _mixc(N, L, 1.0, col, lv.outputs[0], 'MULTIPLY')
     if metal:
-        gl = N.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = 0.6
+        gl = N.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = 0.45
         gl.inputs['Color'].default_value = (1, 1, 1, 1)
         L.new(bump.outputs['Normal'], gl.inputs['Normal'])
         g2 = N.new('ShaderNodeShaderToRGB'); L.new(gl.outputs[0], g2.inputs[0])
         gb = N.new('ShaderNodeRGBToBW'); L.new(g2.outputs['Color'], gb.inputs[0])
-        gv = _math(N, L, 'MULTIPLY', _math(N, L, 'SUBTRACT', gb.outputs[0], 0.35), 0.25, clamp=True)
+        gv = _math(N, L, 'MULTIPLY', _math(N, L, 'SUBTRACT', gb.outputs[0], 0.45), 0.18, clamp=True)
         gv = _math(N, L, 'MULTIPLY', gv, _math(N, L, 'SUBTRACT', 1.0, rmask))
         gc = N.new('ShaderNodeCombineColor')
         for i in range(3):
