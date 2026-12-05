@@ -100,7 +100,7 @@ function tile(w) {
   const board = w.board ? `<img class="x1" loading="lazy" src="${w.board}" alt=""><img class="x2" loading="lazy" src="${w.board}" alt="${esc(w.name)} 판 그림">` : `<span class="miss">판 그림 아직</span>`;
   const from = w.from ? `<br>← ${esc(DATA.names[w.from] || w.from)}` : '';
   return `<div class="w${redo[w.id] ? ' redo' : ''}" id="w-${esc(w.id)}">${card}<div class="board">${board}</div>
-    <div class="nm">${esc(w.name)}</div><div class="sub">${esc(w.cat)}${from}</div>
+    <div class="nm">${esc(w.name)}</div><div class="sub">${esc(w.cat)} · ${esc(w.what)}${from}</div>
     <button data-r="${esc(w.id)}" aria-pressed="${redo[w.id] ? 'true' : 'false'}">${redo[w.id] ? '다시 그릴 것' : '다시'}</button></div>`;
 }
 function render() {

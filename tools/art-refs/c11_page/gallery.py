@@ -36,7 +36,7 @@ for k in order:
     for m in (x for x in MAP if x['style'] == k):
         c = os.path.join(ART, 'c11', k, m['id'] + '.png')
         b = os.path.join(ART, 'c11board', k, m['id'] + '.png')
-        w = {'id': m['id'], 'name': m['name'], 'cat': m.get('catLabel', ''), 'from': m.get('from', '')}
+        w = {'id': m['id'], 'name': m['name'], 'cat': m.get('catLabel', ''), 'from': m.get('from', ''), 'what': m.get('why', '').split('=')[0].strip()}
         if os.path.exists(c):
             w['card'] = pack(c, 176, 82); done[0] += 1
         if os.path.exists(b):
