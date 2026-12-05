@@ -598,3 +598,440 @@ WEAPONS.update({
     'arm_f_jelly': (arm_f_jelly, (10, 0), NAVY),
     'arm_dual': (arm_dual, (0, 0), NAVY),
 })
+
+
+# ===================================================================== c11 5차 (12-05, 전부 굽기): 나머지 픽셀 무기 열
+# 사다리는 style_pixel_post.PALS[id] (R 의 줄 + 강조색). 판 컷은 대상 하나 덩어리, 카드 컷은 움직임 (궤적 · 조각) 더함.
+from style_pixel_post import PALS as _PALS
+
+
+def _pal(wid):
+    return _PALS[wid]
+
+
+def _seg(p0, p1, w, mat, y=-0.3):
+    """앞면 판 위 굵은 직선 (궤적 · 속도선)."""
+    dx, dz = p1[0] - p0[0], p1[1] - p0[1]
+    L = math.hypot(dx, dz) or 1
+    nx, nz = -dz / L * w / 2, dx / L * w / 2
+    prism([(p0[0] + nx, p0[1] + nz), (p1[0] + nx, p1[1] + nz), (p1[0] - nx, p1[1] - nz), (p0[0] - nx, p0[1] - nz)],
+          0.04, mat, y=y, bevel=0, outline=False)
+
+
+def _ring2d(c, r0, r1, mat, n=24, y=0.0, depth=0.12, a0=0.0, a1=360.0):
+    """납작한 고리 (구멍 뚫린 판): 고리 조각 n 개."""
+    for i in range(n):
+        t0 = math.radians(a0 + (a1 - a0) * i / n)
+        t1 = math.radians(a0 + (a1 - a0) * (i + 1) / n)
+        prism([(c[0] + math.cos(t0) * r1, c[1] + math.sin(t0) * r1), (c[0] + math.cos(t1) * r1, c[1] + math.sin(t1) * r1),
+               (c[0] + math.cos(t1) * r0, c[1] + math.sin(t1) * r0), (c[0] + math.cos(t0) * r0, c[1] + math.sin(t0) * r0)],
+              depth, mat, y=y, bevel=0, outline=False)
+
+
+# ------------------------------------------------------------------ 총: 도탄총 (세 번 튕기는 금 공)
+def arm_bouncer():
+    # 짧고 굵은 원통 총열 (청록 쇠) · 놋쇠 총구 테 · 검은 각진 손잡이. 카드: 금 공이 지그재그로 세 번 튕긴 점 궤적
+    P = _pal('arm_bouncer')
+    T, K, B = P['teal'], P['black'], P['brass']
+    body = M('px_bo_body', T, 3)
+    body_d = F('px_bo_bd', T, 2)
+    shine = F('px_bo_sh', T, 4)
+    blk = M('px_bo_k', K, 2)
+    blk_d = F('px_bo_kd', K, 1)
+    brass = M('px_bo_b', B, 3)
+    gold = glow('px_bo_gold', P['gold'][1])
+    core = glow('px_bo_core', P['gold'][2])
+    cyl(0.24, 0.86, (0.34, 0, 0.32), axis='X', mat=body, n=12)                   # 굵은 총열
+    box((0.8, 0.02, 0.05), (0.32, -0.25, 0.44), mat=shine, bevel=0, outline=False)
+    for x in (0.08, 0.5):
+        cyl(0.27, 0.07, (x, 0, 0.32), axis='X', mat=body_d, n=12)                # 띠
+    cyl(0.3, 0.14, (0.8, 0, 0.32), axis='X', mat=brass, n=12)                    # 놋쇠 총구 테
+    prism([(-0.5, 0.58), (-0.06, 0.58), (-0.06, 0.06), (-0.5, 0.1)], 0.3, body_d, bevel=0.02)   # 몸통
+    box((0.5, 0.12, 0.08), (-0.26, 0, 0.62), mat=blk_d, bevel=0)                  # 윗줄
+    prism([(-0.62, 0.52), (-0.5, 0.52), (-0.5, 0.36), (-0.7, 0.62)], 0.12, blk, bevel=0)        # 공이치기
+    prism([(-0.48, 0.12), (-0.14, 0.12), (-0.24, -0.62), (-0.62, -0.62)], 0.24, blk, bevel=0.02)  # 손잡이
+    for k in range(3):
+        box((0.3, 0.02, 0.04), (-0.4 + k * 0.025, -0.13, -0.1 - k * 0.16), mat=blk_d, bevel=0, outline=False)
+    box((0.42, 0.26, 0.08), (-0.43, 0, -0.64), mat=brass, bevel=0.01)
+    torus(0.12, 0.035, (0.0, 0, -0.04), rot=(90, 0, 0), mat=blk_d, sq=1.2, n=12, m=4)
+    if BOARD:
+        _ball((1.12, -0.2, 0.36), 0.15, gold, n=10, rings=5)
+        return
+    # 지그재그 궤적: 총구 -> 튕김 둘 -> 공 (점선, 튕긴 곳마다 놋쇠 불티)
+    path = [(0.98, 0.36), (1.42, 0.92), (1.08, 1.34), (1.5, 1.76)]
+    for a, b in zip(path, path[1:]):
+        n = 3
+        for i in range(n):
+            t0, t1 = (i + 0.1) / n, (i + 0.65) / n
+            _seg((a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0),
+                 (a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1), 0.14, gold)
+    for (x, z), s in zip(path[1:3], (1, -1)):
+        for ang in (0, 50, -50):
+            a = math.radians(ang + (0 if s > 0 else 180))
+            _seg((x + math.cos(a) * 0.12, z + math.sin(a) * 0.12), (x + math.cos(a) * 0.3, z + math.sin(a) * 0.3),
+                 0.09, brass)
+    _ball((1.6, -0.3, 1.86), 0.2, gold, n=10, rings=5)
+    _ball((1.56, -0.5, 1.9), 0.08, core, n=8, rings=4)
+
+
+# ------------------------------------------------------------------ 장판: 거품 발생기 (거품에 가둔 적)
+def arm_bubble():
+    # 놋쇠 띠 두른 쇠 통 + 비스듬한 노즐이 큰 거품을 불어 냄, 거품 안에 버둥대는 붉은 적 · 왼쪽 위 굵은 반짝
+    P = _pal('arm_bubble')
+    S, B, G, E = P['steel'], P['brass'], P['glass'], P['imp']
+    st = M('px_bu_st', S, 3)
+    st_d = F('px_bu_sd', S, 2)
+    brass = M('px_bu_b', B, 3)
+    gl = F('px_bu_g', G, 2)
+    rim = F('px_bu_rim', G, 3)
+    hi = glow('px_bu_hi', G[4])
+    bc = (0.42, 1.02) if not BOARD else (0.0, 0.0)
+    Rb = 0.78
+    cyl(Rb, 0.04, (bc[0], 0.1, bc[1]), axis='Y', mat=gl, n=28)
+    _ring2d(bc, Rb - 0.1, Rb, rim, n=28, y=0.02, depth=0.1)
+    _ring2d(bc, Rb - 0.26, Rb - 0.12, hi, n=6, y=-0.3, depth=0.04, a0=110, a1=165)
+    box((0.12, 0.04, 0.12), (bc[0] - 0.3, -0.3, bc[1] + 0.32), mat=hi, bevel=0, outline=False)
+    _imp(bc[0] + 0.02, bc[1] - 0.12, 1.55, M('px_bu_imp', E, 2), F('px_bu_impd', E, 1), glow('px_bu_eye', P['eye'][1]))
+    if BOARD:
+        # 거품 아래 붙은 짧은 놋쇠 노즐 하나
+        limb((-0.62, 0, -0.78), (-0.36, 0, -0.52), 0.12, 0.09, brass, n=8)
+        cyl(0.14, 0.08, (-0.66, 0, -0.82), rot=(0, 45, 0), mat=st_d, n=10)
+        return
+    # 통 (세로) · 놋쇠 띠 · 눈금 창
+    cyl(0.34, 0.92, (-0.78, 0, -0.18), mat=st, n=14)
+    for z in (-0.6, 0.24):
+        cyl(0.37, 0.09, (-0.78, 0, z), mat=brass, n=14)
+    cyl(0.2, 0.12, (-0.78, 0, 0.36), mat=st_d, n=12)
+    box((0.12, 0.04, 0.3), (-0.9, -0.33, -0.16), mat=glow('px_bu_gauge', P['eye'][1]), bevel=0, outline=False)
+    # 노즐 (통 꼭대기 -> 거품 밑)
+    limb((-0.78, 0, 0.42), (-0.48, 0, 0.62), 0.09, 0.08, brass, n=8)
+    limb((-0.48, 0, 0.62), (-0.12, 0, 0.5), 0.08, 0.13, brass, n=8)
+    # 작은 거품 둘
+    for (x, z, r) in ((-0.32, 1.42, 0.16), (-0.6, 1.08, 0.1)):
+        _ring2d((x, z), r * 0.6, r, rim, n=14, y=0.0, depth=0.06)
+        box((r * 0.4, 0.04, r * 0.4), (x - r * 0.3, -0.1, z + r * 0.3), mat=hi, bevel=0, outline=False)
+
+
+# ------------------------------------------------------------------ 투척: 분열 폭탄 (갈라져 또 터짐)
+def _mortar(s, body, seam, brass, fin):
+    """박격포탄 (앞 +X): 각진 팔각 몸 · 놋쇠 띠 · 꼬리 깃. 원점 = 몸 가운데."""
+    loft([((0.74 * s, 0, 0), 0.05 * s, 0.05 * s), ((0.62 * s, 0, 0), 0.17 * s, 0.17 * s),
+          ((0.4 * s, 0, 0), 0.3 * s, 0.3 * s), ((0.08 * s, 0, 0), 0.33 * s, 0.33 * s),
+          ((-0.24 * s, 0, 0), 0.25 * s, 0.25 * s), ((-0.46 * s, 0, 0), 0.11 * s, 0.11 * s)], body, n=8, axis='X')
+    cyl(0.34 * s, 0.08 * s, (0.2 * s, 0, 0), axis='X', mat=brass, n=8, smooth=False)
+    if seam is not None:
+        for x in (-0.02, 0.44):
+            box((0.025 * s, 0.02, 0.5 * s), (x * s, -0.3 * s, 0), mat=seam, bevel=0, outline=False)
+    cyl(0.07 * s, 0.34 * s, (-0.6 * s, 0, 0), axis='X', mat=fin, n=8)
+    for sz in (1, -1):
+        prism([(-0.5 * s, sz * 0.06 * s), (-0.78 * s, sz * 0.06 * s), (-0.86 * s, sz * 0.32 * s),
+               (-0.62 * s, sz * 0.3 * s)], 0.06 * s, fin, bevel=0)
+    box((0.3 * s, 0.24 * s, 0.05 * s), (-0.7 * s, 0, 0), mat=fin, bevel=0)
+
+
+def arm_banana():
+    # 보라 박격포탄이 코를 아래로, 금 간 몸에서 작은 탄 셋이 불꽃과 함께 갈라져 나옴
+    P = _pal('arm_banana')
+    U, B, Fp = P['purple'], P['brass'], P['fire']
+    body = M('px_ba_body', U, 3)
+    seam = F('px_ba_seam', U, 1)
+    brass = M('px_ba_b', B, 3)
+    fin = M('px_ba_fin', U, 2)
+    fire = glow('px_ba_fire', Fp[2])
+    core = glow('px_ba_core', Fp[3])
+    outer = glow('px_ba_f0', Fp[1])
+    b = _snap()
+    _mortar(1.0, body, seam, brass, fin)
+    _xf_new(b, _R('Y', 35))
+    # 코 쪽 불꽃 (터지는 순간)
+    nose = (0.74 * math.cos(math.radians(-35)), 0.74 * math.sin(math.radians(-35)))
+    star((nose[0] + 0.1, nose[1] - 0.06), 0.34 if not BOARD else 0.26, 0.13, 6, outer, y=0.25)
+    star((nose[0] + 0.08, nose[1] - 0.05), 0.2 if not BOARD else 0.16, 0.08, 5, fire, y=0.2, rot=20)
+    if BOARD:
+        return
+    _ball((nose[0] + 0.06, 0.15, nose[1] - 0.04), 0.07, core, sq=(1, 0.3, 1))
+    # 갈라진 작은 탄 셋 (보라, 꼬리 불티)
+    for (x, z, ang) in ((1.2, -0.3, -10), (0.86, -1.0, -60), (0.12, -1.06, -105)):
+        b = _snap()
+        _mortar(0.42, M('px_ba_s%d' % int(x * 10), U, 3), None, brass, fin)
+        _xf_new(b, Matrix.Translation(Vector((x, -0.2, z))) @ _R('Y', -ang))
+        a = math.radians(ang + 180)
+        _seg((x + math.cos(a) * 0.2, z + math.sin(a) * 0.2), (x + math.cos(a) * 0.5, z + math.sin(a) * 0.5), 0.07,
+             fire, y=-0.1)
+
+
+# ------------------------------------------------------------------ 총: 분열탄 권총 (네 조각)
+def arm_g_candy():
+    # 각진 주황 블래스터: 앞이 위아래 두 갈래 집게 (검은 쇠), 사이에 분홍 탄. 카드: 탄이 X 자 네 조각으로 갈라짐
+    P = _pal('arm_g_candy')
+    O, K, W, L = P['orange'], P['black'], P['white'], P['laser']
+    body = M('px_ca_body', O, 3)
+    body_d = F('px_ca_bd', O, 2)
+    blk = M('px_ca_k', K, 2)
+    blk_d = F('px_ca_kd', K, 1)
+    wht = F('px_ca_w', W, 3)
+    pink = glow('px_ca_pink', L[2])
+    pcore = glow('px_ca_core', L[3])
+    pdark = glow('px_ca_p0', L[1])
+    # 몸통: 위가 길고 앞이 비스듬한 상자
+    prism([(-0.7, 0.6), (0.42, 0.6), (0.56, 0.4), (0.56, 0.1), (-0.06, 0.04), (-0.7, 0.16)], 0.34, body, bevel=0.02)
+    box((0.9, 0.02, 0.06), (-0.12, -0.18, 0.34), mat=wht, bevel=0, outline=False)            # 흰 줄
+    box((0.4, 0.36, 0.12), (-0.34, 0, 0.66), mat=blk, bevel=0.01)                              # 위 조준 틀
+    for k in range(3):
+        box((0.05, 0.36, 0.2), (-0.62 + k * 0.1, 0, 0.36), mat=body_d, bevel=0)               # 냉각 홈
+    # 앞 집게 (두 갈래)
+    for sz in (1, -1):
+        zc = 0.32 + sz * 0.2
+        prism([(0.5, zc - 0.07), (0.94, zc - 0.03 + sz * 0.06), (1.02, zc + sz * 0.16), (0.5, zc + 0.07)], 0.2, blk,
+              bevel=0.01)
+    box((0.1, 0.24, 0.3), (0.52, 0, 0.32), mat=blk_d, bevel=0)
+    # 손잡이 (곧게 아래, 검은 쇠) · 방아쇠
+    prism([(-0.56, 0.14), (-0.22, 0.12), (-0.28, -0.6), (-0.62, -0.6)], 0.26, blk, bevel=0.02)
+    box((0.42, 0.28, 0.08), (-0.45, 0, -0.62), mat=body_d, bevel=0.01)
+    prism([(-0.12, 0.06), (-0.02, 0.06), (-0.08, -0.16), (-0.16, -0.14)], 0.06, blk_d, bevel=0)
+    # 집게 사이 분홍 탄
+    _ball((0.96, -0.2, 0.32), 0.15 if not BOARD else 0.17, pink, n=10, rings=5)
+    _ball((0.94, -0.36, 0.34), 0.06, pcore, n=8, rings=4)
+    if BOARD:
+        return
+    # 앞에서 갈라지는 네 조각 (X 자) + 가운데 터짐
+    c = (1.72, 0.32)
+    star(c, 0.22, 0.08, 4, pdark, y=-0.1, rot=45)
+    _seg((1.12, 0.32), (1.5, 0.32), 0.08, pdark, y=-0.05)
+    for ang in (35, -35, 70, -70):
+        a = math.radians(ang)
+        tip = (c[0] + math.cos(a) * 0.62, c[1] + math.sin(a) * 0.62)
+        _seg((c[0] + math.cos(a) * 0.2, c[1] + math.sin(a) * 0.2), tip, 0.06, pdark, y=-0.08)
+        prism([(tip[0] + math.cos(a) * 0.12, tip[1] + math.sin(a) * 0.12),
+               (tip[0] + math.cos(a + 1.9) * 0.1, tip[1] + math.sin(a + 1.9) * 0.1),
+               (tip[0] - math.cos(a) * 0.06, tip[1] - math.sin(a) * 0.06),
+               (tip[0] + math.cos(a - 1.9) * 0.1, tip[1] + math.sin(a - 1.9) * 0.1)], 0.06, pink, y=-0.2, bevel=0,
+              outline=False)
+
+
+# ------------------------------------------------------------------ 함정: 미끄럼 기름 (쓰러진 드럼통)
+def arm_tr_peel():
+    # 옆으로 쓰러진 붉은 드럼통 (노란 위험 띠 · 쇠 테) 입구에서 검은 기름이 쏟아져 바닥에 번짐, 무지갯빛 기름 빛
+    P = _pal('arm_tr_peel')
+    Rr, S, Oi, Y = P['red'], P['steel'], P['oil'], P['yellow']
+    drum = M('px_pe_drum', Rr, 3)
+    rim = M('px_pe_rim', S, 3)
+    band = F('px_pe_band', Y, 3)
+    lid = F('px_pe_lid', Rr, 1)
+    hole = F('px_pe_hole', Oi, 1)
+    oil = F('px_pe_oil', Oi, 2)
+    oil_hi = F('px_pe_oilh', Oi, 3)
+    sh1 = glow('px_pe_sh1', P['shine'][1])
+    sh2 = glow('px_pe_sh2', P['shine'][2])
+    b = _snap()
+    cyl(0.42, 1.0, (0, 0, 0), axis='X', mat=drum, n=16)
+    for x in (-0.5, 0.0, 0.5):
+        torus(0.43, 0.035, (x, 0, 0), rot=(0, 90, 0), mat=rim, n=16, m=4)
+    cyl(0.435, 0.16, (-0.24, 0, 0), axis='X', mat=band, n=16)
+    cyl(0.4, 0.02, (0.51, 0, 0), axis='X', mat=lid, n=16)
+    cyl(0.1, 0.03, (0.53, 0, 0.18), axis='X', mat=hole, n=8)
+    _xf_new(b, Matrix.Translation(Vector((-0.3, 0, 0.42))) @ _R('Z', -32))
+    # 쏟아지는 기름 (입구 -> 바닥) · 바닥 웅덩이 (납작, 위에서 조금 보임)
+    mx, my = -0.3 + 0.53 * math.cos(math.radians(-32)), 0.53 * math.sin(math.radians(32))
+    limb((mx + 0.02, my - 0.1, 0.56), (mx + 0.3, my - 0.2, 0.02), 0.07, 0.11, oil, n=8)
+    sc = 1.0 if not BOARD else 0.8
+    pts = []
+    for i in range(18):
+        a = 2 * math.pi * i / 18
+        r = 1.0 + 0.16 * math.sin(3 * a + 0.6) + 0.08 * math.sin(5 * a)
+        pts.append((0.5 + math.cos(a) * 1.05 * r * sc, -0.1 + math.sin(a) * 0.62 * r * sc, -0.01))
+    pts += [(p[0], p[1], 0.03) for p in pts]
+    hull(pts, oil, smooth=False)
+    # 기름 빛 (무지갯빛 띠 둘)
+    for (x0, x1, y0, m) in ((0.12, 0.62, -0.42, sh1), (0.7, 1.12, -0.18, sh2), (0.42, 0.7, 0.18, oil_hi)):
+        box((x1 - x0, 0.06, 0.02), ((x0 + x1) / 2, y0, 0.05), mat=m, bevel=0, outline=False)
+
+
+# ------------------------------------------------------------------ 돌격: 돌격 차량 (옆모습 구급차)
+def arm_c_ambulance():
+    # 흰 각진 승합차 옆모습 (오른쪽으로 달림): 붉은 띠 · 붉은 십자 · 파란 경광등 · 큰 검은 바퀴 · 뒤 속도선
+    P = _pal('arm_c_ambulance')
+    W, Rr, K, G = P['white'], P['red'], P['black'], P['glass']
+    body = M('px_am_body', W, 3)
+    body_d = F('px_am_bd', W, 2)
+    red = M('px_am_red', Rr, 3)
+    tire = M('px_am_tire', K, 2)
+    hub = F('px_am_hub', W, 2)
+    glass = F('px_am_glass', G, 2)
+    glass_h = F('px_am_gh', G, 3)
+    blue = glow('px_am_blue', P['lamp'][1])
+    redl = glow('px_am_redl', P['fire'][1])
+    # 몸: 뒤 상자 + 앞 운전석 (비스듬한 앞유리) + 보닛
+    prism([(-1.2, 0.0), (-1.2, 0.92), (0.42, 0.92), (0.72, 0.56), (1.18, 0.46), (1.22, 0.0)], 0.6, body, bevel=0.03)
+    box((2.42, 0.62, 0.12), (0.0, 0, 0.04), mat=body_d, bevel=0)                       # 밑단
+    box((2.4, 0.04, 0.12), (0.0, -0.31, 0.38), mat=red, bevel=0, outline=False)          # 붉은 띠
+    for (w, h) in ((0.34, 0.1), (0.1, 0.34)):
+        box((w, 0.04, h), (-0.5, -0.32, 0.64), mat=red, bevel=0, outline=False)        # 십자
+    prism([(0.44, 0.84), (0.66, 0.58), (0.66, 0.5), (0.3, 0.5), (0.3, 0.84)], 0.04, glass, y=-0.31, bevel=0,
+          outline=False)                                                                   # 옆 창
+    box((0.08, 0.04, 0.16), (0.38, -0.33, 0.72), mat=glass_h, bevel=0, outline=False)
+    box((0.1, 0.04, 0.1), (1.16, -0.31, 0.32), mat=glow('px_am_head', P['lamp'][2]), bevel=0, outline=False)
+    # 경광등 (지붕 앞: 파랑 · 빨강)
+    box((0.2, 0.3, 0.14), (0.08, 0, 1.0), mat=blue, bevel=0.01)
+    box((0.2, 0.3, 0.14), (-0.14, 0, 1.0), mat=redl, bevel=0.01)
+    # 바퀴
+    for x in (-0.72, 0.72):
+        cyl(0.27, 0.3, (x, -0.2, 0.0), axis='Y', mat=tire, n=14)
+        cyl(0.12, 0.04, (x, -0.36, 0.0), axis='Y', mat=hub, n=10)
+    # 뒤 속도선
+    lines = ((0.8, 0.5), (0.5, 0.2)) if BOARD else ((0.7, 0.78), (1.0, 0.5), (0.8, 0.22), (0.5, 0.95))
+    for L, z in lines:
+        _seg((-1.32, z), (-1.32 - L, z), 0.07, body_d, y=0.0)
+
+
+# ------------------------------------------------------------------ 회전체: 쌍날 원반 (둥근 톱 둘)
+def _saw(c, R0, teeth, steel, steel_d, hub, bolt, y=0.0, rot=0.0):
+    pts = []
+    for i in range(teeth):
+        a = rot + 2 * math.pi * i / teeth
+        a2 = rot + 2 * math.pi * (i + 0.72) / teeth
+        pts.append((c[0] + math.cos(a) * R0 * 0.84, c[1] + math.sin(a) * R0 * 0.84))
+        pts.append((c[0] + math.cos(a2) * R0, c[1] + math.sin(a2) * R0))
+    prism(pts, 0.08, steel, y=y, bevel=0)
+    _ring2d(c, R0 * 0.52, R0 * 0.6, steel_d, n=20, y=y - 0.05, depth=0.02)
+    cyl(R0 * 0.3, 0.1, (c[0], y - 0.06, c[1]), axis='Y', mat=hub, n=14)
+    cyl(R0 * 0.1, 0.04, (c[0], y - 0.12, c[1]), axis='Y', mat=bolt, n=8)
+    for k in range(3):
+        a = rot + 2 * math.pi * k / 3 + 0.5
+        box((R0 * 0.08, 0.02, R0 * 0.08), (c[0] + math.cos(a) * R0 * 0.42, y - 0.06, c[1] + math.sin(a) * R0 * 0.42),
+            mat=bolt, bevel=0, outline=False)
+
+
+def arm_sp_yoyo():
+    # 붉은 축의 은빛 둥근 톱 둘이 겹쳐 돎 (이 갈고리 모양 = 도는 쪽). 카드: 도는 자국 호
+    P = _pal('arm_sp_yoyo')
+    S, Rr, K = P['silver'], P['red'], P['black']
+    st = M('px_yo_s', S, 3)
+    st_d = F('px_yo_sd', S, 2)
+    hub = M('px_yo_hub', Rr, 3)
+    bolt = F('px_yo_bolt', K, 1)
+    st2 = M('px_yo_s2', S, 2)
+    _saw((0.42, 0.36), 0.62, 14, st2, F('px_yo_sd2', S, 1), M('px_yo_hub2', Rr, 2), bolt, y=0.2, rot=0.2)
+    _saw((-0.3, -0.3), 0.72, 16, st, st_d, hub, bolt, y=0.0)
+    if BOARD:
+        return
+    sw = F('px_yo_sw', S, 4)
+    _ring2d((-0.3, -0.3), 0.86, 0.92, sw, n=8, y=-0.1, depth=0.02, a0=150, a1=230)
+    _ring2d((0.42, 0.36), 0.74, 0.8, sw, n=8, y=-0.1, depth=0.02, a0=-20, a1=60)
+
+
+# ------------------------------------------------------------------ 회전체: 강철 구 (묵직한 쇠공)
+def arm_sp_basket():
+    # 놋쇠 띠 · 리벳 박은 무쇠 공 + 위 쇠고리 (철거용 쇠공). 카드: 바닥을 찍고 튀어 오름 (금 간 바닥 · 불티 · 튐 자국)
+    P = _pal('arm_sp_basket')
+    I, B, Gd, Fp = P['iron'], P['brass'], P['ground'], P['fire']
+    iron = M('px_bk_iron', I, 3)
+    iron_d = F('px_bk_ird', I, 2)
+    brass = M('px_bk_b', B, 3)
+    zc = 0.0 if BOARD else 0.9
+    _ball((0, 0, zc), 0.62, iron, n=16, rings=8)
+    b = _snap()
+    torus(0.62, 0.05, (0, 0, 0), rot=(90, 0, 0), mat=brass, n=20, m=4)
+    _xf_new(b, Matrix.Translation(Vector((0, 0, zc))) @ _R('X', 72) @ _R('Y', 18))
+    for a in (-60, -25, 10, 45):
+        r = math.radians(a)
+        cyl(0.05, 0.04, (math.cos(r) * 0.5, -0.38, zc + math.sin(r) * 0.12 - 0.1 + 0.002 * a), axis='Y', mat=brass,
+            n=8, smooth=False)
+    torus(0.15, 0.05, (0, 0, zc + 0.72), rot=(0, 0, 0), mat=iron_d, n=12, m=4)
+    torus(0.15, 0.05, (0, 0, zc + 0.72), rot=(90, 0, 0), mat=iron, n=12, m=4)
+    if BOARD:
+        return
+    # 바닥 금 · 패인 곳 · 불티
+    gd = F('px_bk_gd', Gd, 2)
+    gd2 = F('px_bk_gd2', Gd, 1)
+    prism([(-1.0, -0.12), (1.0, -0.12), (0.86, -0.28), (-0.9, -0.28)], 0.3, gd, bevel=0)
+    for a, b2 in (((-0.1, -0.12), (-0.5, -0.24)), ((0.1, -0.12), (0.46, -0.26)), ((0.0, -0.12), (0.08, -0.28))):
+        _seg(a, b2, 0.05, gd2, y=-0.2)
+    fire = glow('px_bk_fire', Fp[2])
+    for ang in (160, 130, 50, 20):
+        a = math.radians(ang)
+        _seg((math.cos(a) * 0.6, -0.1 + math.sin(a) * 0.2), (math.cos(a) * 0.9, -0.05 + math.sin(a) * 0.4), 0.05,
+             fire, y=-0.4)
+
+
+# ------------------------------------------------------------------ 회전체: 고리 칼날 (차크람 둘)
+def _chakram(c, R0, outer, inner, wrap, y=0.0, rot=0.0):
+    """가운데 뚫린 고리 + 바깥 갈고리 날 여섯 + 손잡이 감은 검은 띠 둘."""
+    _ring2d(c, R0 * 0.56, R0 * 0.8, inner, n=24, y=y, depth=0.08)
+    _ring2d(c, R0 * 0.78, R0 * 0.9, outer, n=24, y=y + 0.01, depth=0.06)
+    for i in range(6):
+        a = rot + 2 * math.pi * i / 6
+        p = lambda r, d: (c[0] + math.cos(a + d) * r, c[1] + math.sin(a + d) * r)
+        prism([p(R0 * 0.86, -0.22), p(R0 * 1.3, 0.12), p(R0 * 0.88, 0.2)], 0.06, outer, y=y + 0.01, bevel=0)
+    for k in (0, 3):
+        a = rot + 2 * math.pi * (k + 0.5) / 6
+        _ring2d(c, R0 * 0.52, R0 * 0.84, wrap, n=2, y=y - 0.06, depth=0.02,
+                a0=math.degrees(a) - 9, a1=math.degrees(a) + 9)
+
+
+def arm_sp_donut():
+    # 놋쇠 고리 · 은빛 갈고리 날의 차크람 둘 (가운데가 뚫려 고리로 읽힘), 엇갈려 굴러감. 카드: 굴러간 자국
+    P = _pal('arm_sp_donut')
+    B, S, K = P['brass'], P['silver'], P['black']
+    _chakram((0.0, 0.0), 0.62, M('px_do_s', S, 3), M('px_do_b', B, 3), F('px_do_k', K, 1), y=0.0)
+    _chakram((1.0, 0.62), 0.48, M('px_do_s2', S, 2), M('px_do_b2', B, 2), F('px_do_k2', K, 1), y=0.3, rot=0.4)
+    if BOARD:
+        return
+    tr = F('px_do_tr', B, 4)
+    _ring2d((0.0, 0.0), 0.98, 1.04, tr, n=8, y=-0.1, depth=0.02, a0=160, a1=250)
+    _ring2d((1.0, 0.62), 0.78, 0.84, tr, n=8, y=-0.1, depth=0.02, a0=170, a1=240)
+
+
+# ------------------------------------------------------------------ 투척: 냉각탄 (얼려 붙임)
+def arm_th_cake():
+    # 쇠 통 냉각 수류탄: 흰 뚜껑 · 안전손잡이 · 파랗게 빛나는 세로 창 셋, 몸에 얼음 가시. 카드: 얼음 조각 터짐
+    P = _pal('arm_th_cake')
+    W, S, I = P['white'], P['steel'], P['ice']
+    st = M('px_ck_st', S, 3)
+    st_d = F('px_ck_sd', S, 2)
+    wht = M('px_ck_w', W, 3)
+    ice = M('px_ck_ice', I, 3)
+    ice_h = F('px_ck_ih', I, 4)
+    win = glow('px_ck_win', P['eye'][1])
+    wcore = glow('px_ck_wc', P['eye'][2])
+    b = _snap()
+    cyl(0.36, 0.86, (0, 0, 0), mat=st, n=14)
+    for z in (-0.44, 0.4):
+        cyl(0.39, 0.1, (0, 0, z), mat=st_d, n=14)
+    cyl(0.28, 0.2, (0, 0, 0.56), mat=wht, n=12)                                   # 흰 뚜껑
+    cyl(0.12, 0.12, (0, 0, 0.72), mat=st_d, n=10)
+    prism([(0.04, 0.78), (0.18, 0.8), (0.46, 0.3), (0.38, 0.24)], 0.12, wht, bevel=0)  # 안전손잡이
+    torus(0.1, 0.03, (-0.2, 0, 0.74), rot=(90, 0, 0), mat=st_d, n=10, m=4)          # 핀 고리
+    for x in (-0.18, 0.0, 0.18):
+        box((0.08, 0.04, 0.5), (x, -0.36 + abs(x) * 0.35, 0.0), mat=win, bevel=0, outline=False)
+    box((0.04, 0.04, 0.3), (0.0, -0.4, 0.02), mat=wcore, bevel=0, outline=False)
+    # 얼음 가시 (몸 아래 · 옆에 붙음)
+    for (x, z, ang, L) in ((-0.36, -0.3, 200, 0.34), (0.36, -0.36, -20, 0.3), (-0.1, -0.5, 250, 0.3),
+                           (0.38, 0.1, 10, 0.22)):
+        a = math.radians(ang)
+        prism([(x + math.cos(a + 1.6) * 0.08, z + math.sin(a + 1.6) * 0.08), (x + math.cos(a) * L, z + math.sin(a) * L),
+               (x + math.cos(a - 1.6) * 0.08, z + math.sin(a - 1.6) * 0.08)], 0.14, ice, y=-0.1, bevel=0)
+    _xf_new(b, _R('Y', -20))
+    if BOARD:
+        return
+    # 얼음 조각 터짐 (뒤 오른쪽 아래)
+    for (x, z, ang, L) in ((0.9, -0.6, -30, 0.5), (0.5, -1.0, -80, 0.44), (1.1, -0.1, 10, 0.36),
+                           (-0.2, -1.04, -120, 0.36)):
+        a = math.radians(ang)
+        prism([(x + math.cos(a + 1.7) * 0.1, z + math.sin(a + 1.7) * 0.1), (x + math.cos(a) * L, z + math.sin(a) * L),
+               (x + math.cos(a - 1.7) * 0.1, z + math.sin(a - 1.7) * 0.1), (x - math.cos(a) * 0.1, z - math.sin(a) * 0.1)],
+              0.1, ice_h if L < 0.4 else ice, y=0.2, bevel=0)
+
+
+WEAPONS.update({
+    'arm_bouncer': (arm_bouncer, (0, 0), NAVY),
+    'arm_bubble': (arm_bubble, (0, 0), NAVY),
+    'arm_banana': (arm_banana, (0, 0), NAVY),
+    'arm_g_candy': (arm_g_candy, (0, 0), NAVY),
+    'arm_tr_peel': (arm_tr_peel, (26, 0), NAVY),
+    'arm_c_ambulance': (arm_c_ambulance, (0, 12), NAVY),
+    'arm_sp_yoyo': (arm_sp_yoyo, (0, 0), NAVY),
+    'arm_sp_basket': (arm_sp_basket, (0, 0), NAVY),
+    'arm_sp_donut': (arm_sp_donut, (0, 0), NAVY),
+    'arm_th_cake': (arm_th_cake, (8, 0), NAVY),
+})
