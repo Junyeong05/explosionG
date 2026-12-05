@@ -187,6 +187,14 @@ html, body {
 .card .meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--c); }
 .card .name { margin-top: 4px; font-size: 19px; font-weight: 800; }
 .card .desc { margin-top: 4px; font-size: 14px; line-height: 1.4; color: #c3c8da; }
+/* 무기 그림 (c11 카드 컷): 왼쪽 칸, 합성이면 B 를 귀퉁이에 */
+.card.has-pic { display: grid; grid-template-columns: 68px minmax(0, 1fr); column-gap: 12px; }
+.card.has-pic > :not(.pic) { grid-column: 2; }
+.card .pic { grid-column: 1; grid-row: 1 / span 8; align-self: center; position: relative; width: 68px; height: 68px; }
+.card .pic img { display: block; object-fit: contain; pointer-events: none; user-select: none; }
+.card .pic .main { width: 68px; height: 68px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+.card .pic .sub { position: absolute; right: -6px; bottom: -6px; width: 38px; height: 38px; padding: 2px; border-radius: 6px; background: #0b0d16; border: 1px solid color-mix(in srgb, var(--c) 70%, transparent); }
+.card .pic .px { image-rendering: pixelated; }
 
 /* ─── 영구 강화 ─── */
 .upgrade {

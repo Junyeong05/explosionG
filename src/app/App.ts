@@ -13,15 +13,18 @@ import { loadLook, saveLook, type LookPrefs } from './lookPrefs';
 import type { Offer, RunConfig } from '../sim/types';
 import { World } from '../sim/World';
 import { Overlay, h } from '../ui/dom';
-import { type LookToggleProps, augmentPicker, experimentsScreen, pauseScreen, resultScreen, titleScreen, toggleExperiment, upgradeScreen } from '../ui/screens';
+import { type CardPic, type LookToggleProps, augmentPicker, experimentsScreen, pauseScreen, resultScreen, titleScreen, toggleExperiment, upgradeScreen } from '../ui/screens';
 import { RULE_IDS } from '../sim/types';
 import { getChapter } from '../data/chapters';
 import { GameLoop } from './GameLoop';
 import { allReacts, fuseName, parseFuse, reactName } from '../data/combineV4';
 import { fuseCardText } from '../data/fix-explain';
+import { C11_CARDS } from '../render/art/c11cards';
 
 /** 판이 끝나고 결과 화면을 띄우기까지 (마지막 폭발 연출을 보여주는 시간) */
 const RESULT_DELAY_SEC = 1.1;
+/** 무기 id → 레벨 업 카드 그림 (c11 카드 컷, tools/art/gen-c11-game.py) */
+const CARD_PICS: ReadonlyMap<string, CardPic> = new Map(C11_CARDS.map((a) => [a.id, { src: a.src, pixel: a.style === 'pixel' }]));
 
 function randomSeed(): number {
   // 앱 계층이라 Math.random 사용 OK. sim 안에서는 금지
@@ -186,6 +189,8 @@ export class App {
         fuseHow: (id) => (w.isOld('explain') ? null : fuseCardText(id)),
         // 개선 bodycard: 합친 무기는 레벨 업 카드 한 장
         body: (id) => w.chaos?.bodyCard(id) ?? null,
+        // 무기 그림 (c11 카드 컷): 그림 켜고 붓이 c11 일 때만
+        pics: (id) => this.cardPics(w, id),
         newReact: (id) => {
           const p = parseFuse(id);
           return !!p && !this.saves.data.reacts.includes(reactName(p[1]));
@@ -197,6 +202,15 @@ export class App {
         onReroll: () => this.input.push({ t: 'reroll' }),
       }),
     );
+  }
+
+  /** 레벨 업 카드 그림: 무기 하나 = 그 무기, 합성 = A (큰) + B (귀퉁이), 합친 무기 = 몸 + 오르는 무기 */
+  private cardPics(w: World, id: string): CardPic[] {
+    if (!this.look.art || this.look.brush !== 'c11') return [];
+    const c = w.chaos;
+    const f = parseFuse(id);
+    const ids = f ? [c && c.inBody(f[0]) ? c.rootOf(f[0]) : f[0], f[1]] : c && c.inBody(id) && c.rootOf(id) !== id ? [c.rootOf(id), id] : [id];
+    return ids.map((x) => CARD_PICS.get(x)).filter((x): x is CardPic => !!x);
   }
 
   private cardNote(w: World, id: string): string | null {

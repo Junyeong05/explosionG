@@ -260,8 +260,27 @@ export interface PickerProps {
   fuseHow?: (id: string) => { how: string; desc: string } | null;
   /** 개선 bodycard: 합친 무기 레벨 업 카드 한 장 (이름 = 합친 이름, 한 줄 = 이번에 오르는 안 무기) */
   body?: (id: string) => { name: string; icons: string; line: string } | null;
+  /** 무기 그림 (c11 카드 컷): 앞이 큰 그림, 둘째는 귀퉁이에 작게 (합성 = A 안에 B). 없으면 글만 */
+  pics?: (id: string) => CardPic[];
   onPick(index: number): void;
   onReroll(): void;
+}
+
+export interface CardPic { src: string; pixel: boolean }
+
+/** 카드 왼쪽 그림 칸 (없으면 null) */
+function cardPic(p: PickerProps, id: string): HTMLElement | null {
+  const ps = p.pics?.(id) ?? [];
+  if (!ps.length) return null;
+  return h('div', { class: 'pic' },
+    ...ps.slice(0, 2).map((x, i) => {
+      const img = h('img', { class: (i ? 'sub' : 'main') + (x.pixel ? ' px' : '') });
+      img.src = x.src;
+      img.alt = '';
+      img.draggable = false;
+      return img;
+    }),
+  );
 }
 
 export function augmentPicker(p: PickerProps): HTMLElement {
@@ -282,7 +301,9 @@ export function augmentPicker(p: PickerProps): HTMLElement {
             const fresh = p.newReact?.(id) ?? false;
             const note = p.note?.(id);
             const fx = p.fuseHow?.(id) ?? null;
-            return h('button', { class: 'card fuse', dataset: { rarity: 'fuse' }, onClick: () => pick(i) },
+            const pic = cardPic(p, id);
+            return h('button', { class: pic ? 'card fuse has-pic' : 'card fuse', dataset: { rarity: 'fuse' }, onClick: () => pick(i) },
+              pic,
               h('div', { class: 'meta' }, h('span', { text: fc.tag }), h('span', { class: fresh ? 'new-react' : '', text: fresh ? '새 반응!' : '합성' })),
               h('div', { class: 'name', text: fc.name }),
               gainChip(p, id),
@@ -296,8 +317,11 @@ export function augmentPicker(p: PickerProps): HTMLElement {
           const tags = def.tag ?? def.archetypes.map((a) => ARCHETYPE_LABEL[a]).join(' · ');
           const level = def.fallback ? '' : n === 0 ? 'NEW' : `Lv ${n} → ${n + 1}`;
           const body = p.body?.(id) ?? null;
+          const pic = cardPic(p, id);
+          const cls = pic ? 'card has-pic' : 'card';
           if (body) {
-            return h('button', { class: 'card', dataset: { rarity: def.rarity }, onClick: () => pick(i) },
+            return h('button', { class: cls, dataset: { rarity: def.rarity }, onClick: () => pick(i) },
+              pic,
               h('div', { class: 'meta' }, h('span', { text: `합친 무기 · ${body.icons}` }), h('span', { text: '강화' })),
               h('div', { class: 'name', text: body.name }),
               gainChip(p, id),
@@ -305,7 +329,8 @@ export function augmentPicker(p: PickerProps): HTMLElement {
               h('div', { class: 'desc', text: n > 0 && def.levelDesc ? def.levelDesc(n + 1) : def.desc }),
             );
           }
-          return h('button', { class: 'card', dataset: { rarity: def.rarity }, onClick: () => pick(i) },
+          return h('button', { class: cls, dataset: { rarity: def.rarity }, onClick: () => pick(i) },
+            pic,
             h('div', { class: 'meta' },
               h('span', { text: def.tag ? def.tag : `${def.evolution ? '진화 · ' : ''}${RARITY_LABEL[def.rarity]}${tags ? ` · ${tags}` : ''}` }),
               h('span', { text: level }),
