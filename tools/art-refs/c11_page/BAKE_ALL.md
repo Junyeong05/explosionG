@@ -55,3 +55,10 @@ C11_CUT=board py -3 -I run.py --blender <blender.exe> --work <나만의 폴더>_
 - 25종 배정 그대로 무기 307 두 컷이 다 있다. 전체 보기 `py -3 -I tools/art-refs/c11_page/gallery.py` → `docs/design/concept-art/c11/all.html` (틀 `gallery.tpl.html`), 올린 곳 https://claude.ai/artifact/WpkPwcwgUJGDHNrNZVNZVt (유저가 "다시" 누른 무기는 그 페이지 db `redo`).
 - 알아 둘 점: 우키요에 `ground_pat` 는 `asanoha` · `seigaiha` 만. 노르드 `plank()` 룬 낱말은 `RUNES` 에 있는 글자만 (g · j · d 없음). 느와르 post 는 별색을 빛나는 화소에서 찾아서, 별색 화소가 없는 판 컷은 빨간 테가 된다.
 - 노르드 "텍스처 빠짐" 은 철퇴구 쇠 (녹 섞인 분홍 얼룩 · 결 없는 면) 로 보고 `style_norse.py` 쇠 결을 고쳐 다시 구웠다.
+
+## 12-05 다시 배정 (110 옮김, 유저 "이대로 그려")
+
+- `style-map.json` = `remap/style-map.new.json`. 방법 · 표는 `remap/remap.md`. 무기마다 `why` 가 "무엇을 그리나 = 왜 이 그림체" 이고 `fit` (2 · 3) 이 있다.
+- **그릴 것 = 무기 그 자체** (이름 · 설명 · 공격). 이모지가 다른 걸 가리켜도 이름을 따른다 (중력 폭탄 = 폭탄, 고래 아님). 그림을 보면 실제 공격이 떠올라야 한다 (`remap.md` 의 "기대하는 공격 → 실제 공격").
+- 예전 그림체 폴더의 옛 그림은 지우지 않는다 (보기 페이지는 배정된 그림체 폴더만 읽는다).
+- 픽셀은 12-05 새 방식 (`style_pixel.py` 가 재질 · 빛 · 깊이만, `style_pixel_post.py` 가 점을 찍음). 픽셀로 오는 무기는 `samples_pixel.py` 5차 무기들 (쌍권총 · 분열 폭탄 …) 을 본보기로.
