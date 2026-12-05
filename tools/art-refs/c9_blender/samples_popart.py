@@ -1136,3 +1136,339 @@ WEAPONS.update({
     'arm_f_electric': (arm_f_electric, V_EL, NAVY),
     'arm_th_melon': (arm_th_melon, V_GR, NAVY),
 })
+
+
+# ===================================================================== 6차 (12-05 다시 배정): 팝아트로 온 무기 여섯
+# 그릴 것 = 무기 그 자체. 카드 컷 = 실제 공격이 떠오르는 만화 효과, 판 컷 (BOARD) = 대상 + 몸에 붙은 작은 효과.
+# 주색: 파쇄 기관총 먹+나무 · 공습 청 제트 · 핵 빨강/노랑 구름 · 분열탄 권총 청 · 철판 먹 팬 · 집속 수류탄 빨강 통
+def _capsule(c, ang, L, w, mat, V, push=-0.3, name='bullet'):
+    """화면 위 탄 (끝이 뾰족한 길쭉한 육각): c 가운데, ang 방향(도)."""
+    a = math.radians(ang)
+    ux, uy = math.cos(a), math.sin(a)
+    nx, ny = -uy, ux
+    pts = [(L / 2, 0), (L * 0.2, w / 2), (-L / 2, w / 2), (-L / 2, -w / 2), (L * 0.2, -w / 2)]
+    return fxpoly([(c[0] + ux * x + nx * y, c[1] + uy * x + ny * y) for x, y in pts], (0, 0, 0), V, mat, push=push,
+                  name=name)
+
+
+def _shard(c, ang, L, w, mat, V, push=-0.3, seed=0):
+    """튀는 파편 (날카로운 삼각 조각)."""
+    rnd = random.Random(seed)
+    a = math.radians(ang)
+    ux, uy = math.cos(a), math.sin(a)
+    nx, ny = -uy, ux
+    pts = [(L * 0.6, 0), (-L * 0.4, w * (0.5 + rnd.uniform(0, 0.3))), (-L * 0.25, -w * (0.5 + rnd.uniform(0, 0.3)))]
+    return fxpoly([(c[0] + ux * x + nx * y, c[1] + uy * x + ny * y) for x, y in pts], (0, 0, 0), V, mat, push=push,
+                  name='shard')
+
+
+# ===================================================================== 파쇄 기관총 (먹 몸 · 나무 개머리 · 빨강 드럼 탄창)
+V_PC = (8, 12)
+
+
+def arm_popcorn():
+    M = _mats()
+    blk, metal, red, ywood = M['blk'], M['metal'], M['red'], M['ywood']
+    before = _snap()
+    box((0.95, 0.15, 0.22), (0.0, 0, 0.0), mat=blk, bevel=0.015)                                      # 기관부
+    box((0.5, 0.155, 0.05), (-0.05, 0, 0.13), mat=metal, bevel=0.005)                                # 장전 덮개
+    cyl(0.035, 0.06, (0.05, -0.09, 0.13), axis='Y', mat=metal, n=8)                                  # 장전 손잡이
+    cyl(0.055, 0.95, (0.95, 0, 0.03), axis='X', mat=blk, n=12)                                       # 총열
+    for k in range(7):                                                                                # 냉각 핀
+        cyl(0.085, 0.035, (0.6 + k * 0.08, 0, 0.03), axis='X', mat=metal, n=12)
+    box((0.16, 0.13, 0.15), (1.5, 0, 0.04), mat=blk, bevel=0.01)                                      # 보정기
+    cyl(0.04, 0.02, (1.585, 0, 0.04), axis='X', mat=M['hole'], n=10)
+    box((0.04, 0.04, 0.1), (1.48, 0, 0.16), mat=blk, bevel=0)                                         # 가늠쇠
+    box((0.08, 0.06, 0.08), (-0.36, 0, 0.16), mat=blk, bevel=0)                                       # 가늠자
+    # 드럼 탄창 (빨강, 먹 가운데)
+    cyl(0.3, 0.16, (0.18, 0, -0.32), axis='Y', mat=red, n=24)
+    cyl(0.1, 0.18, (0.18, 0, -0.32), axis='Y', mat=blk, n=12)
+    torus(0.29, 0.025, (0.18, -0.08, -0.32), rot=(90, 0, 0), mat=metal, n=24, m=5)
+    # 개머리 · 권총 손잡이 · 앞 손잡이 (나무)
+    prism([(-0.45, 0.1), (-1.2, 0.02), (-1.24, -0.3), (-1.12, -0.32), (-0.45, -0.08)], 0.12, ywood, bevel=0.02)
+    box((0.06, 0.13, 0.36), (-1.25, 0, -0.14), mat=blk, bevel=0.01)                                  # 개머리 판
+    _grip(-0.3, -0.1, -0.4, -0.5, 0.13, ywood)
+    _grip(0.72, -0.02, 0.76, -0.36, 0.11, ywood, depth=0.11)
+    _guard(-0.14, -0.1, metal)
+    turn_new(before, Matrix.Diagonal(Vector((1.0, 1.25, 1.3, 1.0))))
+    TA = -24 if BOARD else -16
+    turn_new(before, Matrix.Rotation(math.radians(TA), 4, 'Y'))
+    R = Matrix.Rotation(math.radians(TA), 3, 'Y')
+    mz = scr(R @ Vector((1.64, 0, 0.04)), V_PC)
+    o = (0, 0, 0)
+    if BOARD:
+        _flash(V_PC, (mz[0] + 0.14, mz[1]), 0.24, seed=301, white=False)
+        return
+    _flash(V_PC, (mz[0] + 0.3, mz[1]), 0.55, seed=301)
+    # 맞은 자리 폭발 별 -> 먹 파편 넷이 사방으로 (가까이, 총이 크게 보이게)
+    a = math.radians(-TA)
+    _capsule((mz[0] + 0.95 * math.cos(a), mz[1] + 0.95 * math.sin(a)), -TA, 0.34, 0.14, M['fy'], V_PC, push=-0.3)
+    hx, hy = mz[0] + 1.75 * math.cos(a), mz[1] + 1.75 * math.sin(a) + 0.1
+    burst(o, V_PC, 0.75, 0.4, 10, seed=303, push=0.6, cx=hx, cy=hy, layers=('fx_y', 'fx_r', 'fx_w'), k=0.6)
+    for k, ang in enumerate((45, 135, 225, 315)):
+        q = math.radians(ang)
+        _shard((hx + math.cos(q) * 0.98, hy + math.sin(q) * 0.98), ang, 0.46, 0.24, M['fk'], V_PC, push=-0.4,
+               seed=310 + k)
+
+
+# ===================================================================== 공습 (청 델타 제트 · 폭탄 줄줄이)
+V_AS = (14, 16)
+
+
+def _bomb(p, ang, M, s=1.0):
+    """먹 폭탄 (노랑 띠 · 꼬리 날개 넷), 코 = +X, ang 만큼 코를 아래로."""
+    before = _snap()
+    loft([((0.34, 0, 0), 0.015, 0.015), ((0.24, 0, 0), 0.09, 0.09), ((0.0, 0, 0), 0.11, 0.11),
+          ((-0.24, 0, 0), 0.09, 0.09), ((-0.34, 0, 0), 0.04, 0.04)], M['blk'], n=12, smooth=True)
+    loft([((0.1, 0, 0), 0.113, 0.113), ((0.04, 0, 0), 0.113, 0.113)], M['yel'], n=12, smooth=True)
+    for a in (0, 90):
+        box((0.18, 0.012, 0.26), (-0.36, 0, 0), rot=(a, 0, 0), mat=M['blk'], bevel=0)
+    _xf_new(before, loc=p, ry=ang, s=s)
+
+
+def arm_airstrike():
+    M = _mats()
+    blue, blk, metal, yel, red = M['blue'], M['blk'], M['metal'], M['yel'], M['red']
+    before = _snap()
+    # 동체 (청): 뾰족 코 -> 배기구
+    loft([((1.7, 0, 0.0), 0.01, 0.01), ((1.35, 0, 0.0), 0.12, 0.12), ((0.8, 0, 0.02), 0.24, 0.24),
+          ((0.0, 0, 0.04), 0.3, 0.28), ((-0.9, 0, 0.05), 0.26, 0.24), ((-1.4, 0, 0.06), 0.17, 0.17)], blue, n=12,
+         smooth=True)
+    loft([((1.71, 0, 0.0), 0.01, 0.01), ((1.45, 0, 0.0), 0.09, 0.09)], blk, n=12, smooth=True)          # 먹 코끝
+    cyl(0.15, 0.1, (-1.43, 0, 0.06), axis='X', mat=blk, n=12)
+    # 조종석 (먹 + 흰 반짝)
+    loft([((0.95, 0, 0.2), 0.02, 0.02), ((0.75, 0, 0.26), 0.12, 0.12), ((0.4, 0, 0.29), 0.13, 0.13),
+          ((0.1, 0, 0.24), 0.04, 0.04)], toon('cnp', '#111', pal='black', spec=0.95), n=10, smooth=True)
+    # 델타 날개 (청) + 노랑 날개 끝 + 표지 (크림 원 · 빨강 속)
+    for s in (-1, 1):
+        prism([(0.6, 0.0), (-0.75, s * 1.45), (-1.0, s * 1.45), (-0.9, 0.0)], 0.07, blue, plane='XY', y=-0.02,
+              bevel=0.01)
+        prism([(-0.6, s * 1.24), (-0.75, s * 1.45), (-1.0, s * 1.45), (-0.98, s * 1.24)], 0.08, yel, plane='XY',
+              y=-0.02, bevel=0.005)
+        cyl(0.16, 0.085, (-0.5, s * 0.75, -0.02), mat=M['cream'], n=16)
+        cyl(0.08, 0.09, (-0.5, s * 0.75, -0.02), mat=red, n=10)
+    # 수직 꼬리 (청) + 빨강 끝
+    prism([(-0.7, 0.18), (-1.12, 0.78), (-1.38, 0.8), (-1.42, 0.18)], 0.06, blue, bevel=0.01)
+    prism([(-1.04, 0.66), (-1.12, 0.78), (-1.38, 0.8), (-1.39, 0.67)], 0.065, red, bevel=0.005)
+    # 배 밑 폭탄 걸이
+    box((0.9, 0.12, 0.08), (-0.2, 0, -0.27), mat=metal, bevel=0.01)
+    if BOARD:      # 판 컷: 날개 밑에 달린 폭탄 둘 (떨어지는 줄 대신)
+        for s in (-1, 1):
+            box((0.24, 0.04, 0.1), (-0.25, s * 0.55, -0.09), mat=blk, bevel=0)
+            _bomb((-0.25, s * 0.55, -0.26), 0, M, s=0.9)
+    # 날개 윗면이 보이게 기울임 + 조금 내려 감
+    turn_new(before, Matrix.Rotation(math.radians(34), 4, 'X'))
+    _xf_new(before, ry=6, rz=-8)
+    o = (0, 0, 0)
+    if BOARD:
+        return
+    # 떨어지는 폭탄 줄 (뒤로 처지며 코를 숙임) -> 아래에 줄줄이 터지는 별
+    for k in range(3):
+        _bomb((-0.45 - 0.62 * k, -0.2, -0.6 - 0.42 * k), 20 + 16 * k, M, s=1.35)
+    for k in range(3):
+        cx, cy = scr((0.3 - 0.95 * k, 0, -2.05 + 0.12 * k), V_AS)
+        R0 = 0.6 - 0.08 * k
+        fxpoly(star(cx, cy, R0, R0 * 0.5, 10, seed=321 + k), o, V_AS, M['fy'], push=1.6, name='burst')
+        fxpoly(star(cx, cy, R0 * 0.58, R0 * 0.28, 9, seed=331 + k), o, V_AS, M['fr'], push=1.55, name='burst')
+    speedlines(o, V_AS, [(-2.5, 0.75, -1.4, 0.07), (-2.65, 0.4, -1.6, 0.08)], push=1.2)
+
+
+# ===================================================================== 핵 (원자 시대 버섯구름)
+V_NK = (6, 10)
+
+
+def arm_nuke():
+    from rig import rock
+    M = _mats()
+    red, yel, blk = M['red'], M['yel'], M['blk']
+    stem = toon('nstem', '#e0c070', pal='ydots', lift=0.1)
+    dust = toon('ndust', '#c8ccd0', pal='metal')
+    # 바닥 먼지 둔덕 (쇠 점): 넓게 깔린 낮은 언덕 + 모난 흙덩이
+    loft([((0, 0, 0.0), 1.25, 0.95), ((0, 0, 0.16), 0.95, 0.72), ((0, 0, 0.32), 0.45, 0.38), ((0, 0, 0.4), 0.3, 0.28)],
+         dust, n=18, axis='Z', smooth=True)
+    for k in range(7):
+        q = 2 * math.pi * k / 7 + 0.3
+        rock((math.cos(q) * 0.95, math.sin(q) * 0.7, 0.12), (0.5, 0.42, 0.32), dust, seed=400 + k, n=12, flat=0.4)
+    # 기둥 (노랑 점): 아래 퍼지고 가늘게 솟다가 위에서 벌어짐
+    loft([((0, 0, 0.2), 0.42, 0.4), ((0, 0, 0.45), 0.22, 0.21), ((0, 0, 1.1), 0.17, 0.17), ((0, 0, 1.8), 0.22, 0.22),
+          ((0, 0, 2.06), 0.38, 0.36)], stem, n=14, axis='Z', smooth=True)
+    torus(0.34, 0.06, (0, 0, 1.15), mat=red, n=18, m=6)                                                # 응결 고리
+    # 머리: 아래 말리는 고리 (노랑) + 위 빨강 갓 + 갓 위 모난 혹 (빨강) — 둥근 공이 아니라 깎인 덩이
+    torus(0.8, 0.32, (0, 0, 2.14), mat=yel, n=22, m=8)
+    loft([((0, 0, 2.08), 0.95, 0.9), ((0, 0, 2.45), 1.12, 1.07), ((0, 0, 2.85), 0.95, 0.9), ((0, 0, 3.12), 0.52, 0.5),
+          ((0, 0, 3.2), 0.06, 0.06)], red, n=18, axis='Z', smooth=True)
+    for k in range(9):
+        q = 2 * math.pi * k / 9 + 0.15
+        rock((math.cos(q) * 0.78, math.sin(q) * 0.74, 2.75 + 0.07 * (k % 2)), (0.55, 0.5, 0.42), red, seed=410 + k,
+             n=12)
+    for k in range(4):
+        q = 2 * math.pi * k / 4 + 0.6
+        rock((math.cos(q) * 0.32, math.sin(q) * 0.3, 3.08), (0.5, 0.46, 0.36), red, seed=420 + k, n=12)
+    cyl(0.4, 0.05, (0, 0, 2.0), mat=glow('ncore', '#ffd040'), n=16)                                  # 갓 밑 불빛
+    o = (0, 0, 0)
+    if BOARD:
+        return
+    # 뒤: 큰 섬광 별 (노랑 -> 빨강 -> 크림) + 땅 선 + 양옆으로 퍼지는 충격 선
+    cx, cy = scr((0, 0, 2.4), V_NK)
+    burst(o, V_NK, 2.1, 1.25, 14, seed=341, push=2.6, cx=cx, cy=cy, layers=('fx_y', 'fx_r', 'fx_w'), k=0.68)
+    gx, gy = scr((0, 0, 0.0), V_NK)
+    fxpoly([(gx - 2.3, gy - 0.06), (gx + 2.3, gy - 0.06), (gx + 2.3, gy - 0.14), (gx - 2.3, gy - 0.14)], o, V_NK,
+           M['fk'], push=-0.3, name='ground')
+    for s_ in (-1, 1):
+        for k, (y, L, t) in enumerate(((0.12, 0.9, 0.07), (0.32, 0.7, 0.06))):
+            x0 = gx + s_ * 1.3
+            fxpoly([(x0, gy + y + t / 2), (x0, gy + y - t / 2), (x0 + s_ * L, gy + y)], o, V_NK, M['fk'], push=-0.3,
+                   name='surge')
+
+
+# ===================================================================== 분열탄 권총 (청 자동 권총 · 나무 손잡이)
+V_GC = (8, 14)
+
+
+def arm_g_candy():
+    M = _mats()
+    blue, blk, metal, ywood = M['blue'], M['blk'], M['metal'], M['ywood']
+    before = _snap()
+    box((1.15, 0.16, 0.24), (0.15, 0, 0.12), mat=blue, bevel=0.02)                                   # 슬라이드
+    for k in range(6):                                                                               # 톱니 홈
+        o = box((0.018, 0.17, 0.16), (-0.33 + k * 0.045, 0, 0.13), mat=blk, bevel=0); o['noline'] = True
+    box((0.95, 0.15, 0.12), (0.05, 0, -0.06), mat=blue, bevel=0.01)                                  # 몸틀
+    cyl(0.07, 0.02, (0.73, 0, 0.1), axis='X', mat=M['hole'], n=12)                                   # 총구
+    box((0.05, 0.05, 0.06), (0.66, 0, 0.27), mat=blk, bevel=0)                                       # 가늠쇠
+    box((0.07, 0.1, 0.06), (-0.36, 0, 0.27), mat=blk, bevel=0)                                       # 가늠자
+    prism([(-0.5, 0.18), (-0.62, 0.24), (-0.66, 0.16), (-0.52, 0.06)], 0.06, blk, bevel=0.005)      # 공이치기
+    prism([(-0.42, -0.02), (-0.1, -0.02), (-0.22, -0.62), (-0.58, -0.62)], 0.15, blue, bevel=0.03)  # 손잡이 틀
+    prism([(-0.38, -0.08), (-0.14, -0.08), (-0.24, -0.56), (-0.52, -0.56)], 0.17, ywood, bevel=0.02)
+    for (x, z) in ((-0.28, -0.18), (-0.36, -0.48)):
+        cyl(0.025, 0.18, (x, 0, z), axis='Y', mat=metal, n=8)
+    _guard(0.0, -0.1, blue)
+    prism([(-0.04, -0.1), (0.02, -0.1), (0.0, -0.24), (-0.05, -0.22)], 0.04, metal, bevel=0)        # 방아쇠
+    turn_new(before, Matrix.Diagonal(Vector((1.0, 1.3, 1.0, 1.0))))
+    TA = -12
+    turn_new(before, Matrix.Rotation(math.radians(TA), 4, 'Y'))
+    R = Matrix.Rotation(math.radians(TA), 3, 'Y')
+    mz = scr(R @ Vector((0.76, 0, 0.1)), V_GC)
+    o = (0, 0, 0)
+    if BOARD:
+        _flash(V_GC, (mz[0] + 0.12, mz[1]), 0.2, seed=351, white=False)
+        return
+    _flash(V_GC, (mz[0] + 0.16, mz[1]), 0.3, seed=351)
+    # 큰 탄 하나 -> 쪼개지는 별 -> 부채꼴로 퍼지는 작은 탄 넷 (뒤 빨강 점 원판)
+    d = math.radians(-TA)
+    b0 = (mz[0] + 0.62 * math.cos(d), mz[1] + 0.62 * math.sin(d))
+    _capsule(b0, -TA, 0.36, 0.15, M['fy'], V_GC, push=-0.3)
+    sp = (mz[0] + 1.15 * math.cos(d), mz[1] + 1.15 * math.sin(d))
+    fxpoly(star(sp[0], sp[1], 0.3, 0.13, 8, seed=353, jit=0.3), o, V_GC, M['fy'], push=-0.25, name='split')
+    fxpoly(star(sp[0], sp[1], 0.16, 0.07, 6, seed=354, jit=0.2), o, V_GC, M['fr'], push=-0.3, name='split')
+    for k, da in enumerate((-40, -13, 13, 40)):
+        a = -TA + da
+        r = math.radians(a)
+        c = (sp[0] + 0.78 * math.cos(r), sp[1] + 0.78 * math.sin(r))
+        _capsule(c, a, 0.3, 0.13, M['fy'], V_GC, push=-0.3)
+    fxpoly(disc2(sp[0] + 0.35, sp[1], 1.0), o, V_GC, M['frd'], push=2.2, name='disc')
+
+
+# ===================================================================== 철판 투척 (주물 팬 · 땡!)
+V_PN = (18, 10)
+
+
+def arm_th_pan():
+    M = _mats()
+    iron = toon('iron', '#111', pal='black', spec=0.5, lift=-0.4)
+    inner = toon('iinner', '#111', pal='black', spec=0.9, lift=-0.05)
+    metal = M['metal']
+    before = _snap()
+    # 팬: 바닥 -> 벌어진 옆벽 (겉 먹 · 안 먹, 흰 반짝 줄)
+    loft([((0, 0, 0.0), 0.62, 0.62), ((0, 0, 0.05), 0.66, 0.66), ((0, 0, 0.27), 0.8, 0.8), ((0, 0, 0.31), 0.82, 0.82)],
+         iron, n=32, axis='Z', smooth=True, cap=False)
+    cyl(0.62, 0.04, (0, 0, 0.02), mat=iron, n=32)
+    loft([((0, 0, 0.3), 0.77, 0.77), ((0, 0, 0.08), 0.6, 0.6)], inner, n=32, axis='Z', smooth=True)
+    torus(0.805, 0.03, (0, 0, 0.305), mat=iron, n=32, m=5)
+    # 주물 손잡이 (굵게 붙어 가늘어지고 끝에 걸이 구멍, 왼쪽) + 맞은편 보조 손잡이
+    prism([(-0.74, -0.13), (-1.8, -0.08), (-1.88, 0.0), (-1.8, 0.08), (-0.74, 0.13)], 0.1, iron, plane='XY', y=0.25,
+          bevel=0.02)
+    cyl(0.045, 0.12, (-1.74, 0, 0.25), mat=M['hole'], n=12)
+    prism([(0.78, -0.16), (1.02, -0.12), (1.02, 0.12), (0.78, 0.16)], 0.08, iron, plane='XY', y=0.25, bevel=0.015)
+    # 안이 보이게 카메라 쪽으로 숙이고, 날아가듯 조금 기울임
+    turn_new(before, Matrix.Rotation(math.radians(12), 4, 'X'))
+    _xf_new(before, ry=-14, rz=-8)
+    Rt = (Matrix.Rotation(math.radians(-8), 3, 'Z') @ Matrix.Rotation(math.radians(-14), 3, 'Y')
+          @ Matrix.Rotation(math.radians(12), 3, 'X'))
+    rim = scr(Rt @ Vector((0.82, 0, 0.31)), V_PN)
+    hd = scr(Rt @ Vector((-1.88, 0, 0.25)), V_PN)
+    o = (0, 0, 0)
+    if BOARD:
+        fxpoly(star(rim[0] + 0.1, rim[1] + 0.05, 0.34, 0.14, 8, seed=361, jit=0.3), o, V_PN, M['fy'], push=-0.4,
+               name='clang')
+        return
+    # 땡!: 오른쪽 가장자리에 부딪친 큰 별 (노랑 -> 흰) + 먹 느낌표 + 떨림 호, 손잡이 뒤로 속도선
+    cx, cy = rim[0] + 0.62, rim[1] + 0.3
+    fxpoly(star(cx, cy, 0.8, 0.42, 11, seed=363, jit=0.25), o, V_PN, M['fy'], push=-0.5, name='clang')
+    fxpoly(star(cx, cy, 0.52, 0.27, 9, seed=364, jit=0.2), o, V_PN, M['fw'], push=-0.55, name='clang')
+    fxpoly([(cx - 0.08, cy + 0.36), (cx + 0.1, cy + 0.36), (cx + 0.04, cy - 0.06), (cx - 0.03, cy - 0.06)], o, V_PN,
+           M['fk'], push=-0.6, name='bang')
+    fxpoly(disc2(cx + 0.005, cy - 0.2, 0.075, 12), o, V_PN, M['fk'], push=-0.6, name='bang')
+    for i, R in enumerate((1.05, 1.25)):
+        arc(o, V_PN, cx, cy, R * 0.85, 0.045, -35 + 6 * i, 35 - 6 * i, M['fk'], push=0.3)
+    speedlines(o, V_PN, [(hd[0] - 0.45, hd[1] + 0.3, hd[0] + 0.25, 0.06), (hd[0] - 0.55, hd[1] + 0.02, hd[0] + 0.15, 0.07),
+                         (hd[0] - 0.4, hd[1] - 0.25, hd[0] + 0.3, 0.05)], push=0.6)
+
+
+# ===================================================================== 집속 수류탄 (빨강 통 · 아래가 터져 자탄 쏟아짐)
+V_CG = (12, 18)
+
+
+def _bomblet(p, ang, M, s=1.0):
+    """자탄: 노랑 통 + 먹 띠 + 먹 꼬리 리본."""
+    before = _snap()
+    cyl(0.1, 0.22, (0, 0, 0), mat=M['yel'], n=12)
+    cyl(0.103, 0.05, (0, 0, 0.03), mat=M['blk'], n=12)
+    cyl(0.06, 0.05, (0, 0, -0.13), r2=0.1, mat=M['blk'], n=10)
+    prism([(-0.02, 0.11), (0.02, 0.11), (0.08, 0.26), (-0.08, 0.26)], 0.02, M['blk'], bevel=0)
+    _xf_new(before, loc=p, ry=ang, s=s)
+
+
+def arm_th_pinata():
+    M = _mats()
+    red, blk, metal, yel = M['red'], M['blk'], M['metal'], M['yel']
+    before = _snap()
+    cyl(0.34, 0.95, (0, 0, 0.0), mat=red, n=20)                                                      # 통
+    for z in (-0.3, 0.32):
+        cyl(0.35, 0.05, (0, 0, z), mat=blk, n=20)
+    cyl(0.352, 0.14, (0, 0, 0.0), mat=yel, n=20)                                                     # 노랑 띠
+    cyl(0.3, 0.06, (0, 0, 0.5), mat=metal, n=18)                                                     # 위 덮개
+    cyl(0.13, 0.16, (0, 0, 0.6), mat=metal, n=14)                                                    # 신관
+    prism([(0.1, 0.66), (0.22, 0.66), (0.38, 0.35), (0.38, -0.15), (0.32, -0.15), (0.32, 0.33), (0.12, 0.6)], 0.12,
+          blk, y=0.0, bevel=0.01)                                                                     # 안전 손잡이 (먹)
+    torus(0.12, 0.022, (-0.2, -0.04, 0.66), rot=(75, 0, 10), mat=metal, n=16, m=5)                  # 안전핀 고리
+    # 아래 뚜껑이 열림 (벌어진 쇠 판 넷)
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        box((0.22, 0.03, 0.2), (math.cos(a) * 0.3, math.sin(a) * 0.3, -0.56), rot=(0, 0, math.degrees(a) + 90),
+            mat=metal, bevel=0)
+    _xf_new(before, loc=(0, 0, 0.6), ry=28)
+    o = (0, 0, 0)
+    bot = scr(Matrix.Rotation(math.radians(28), 3, 'Y') @ Vector((0, 0, -0.55)) + Vector((0, 0, 0.6)), V_CG)
+    # 쏟아지는 자탄 (판 컷은 셋만 가까이): 노랑 통 · 먹 띠, 크게
+    lets = (((-0.5, -0.15, -0.12), 150), ((-0.12, -0.15, -0.42), 200), ((-0.72, -0.15, 0.25), 115))
+    if not BOARD:
+        lets += (((-0.95, -0.15, -0.35), 140), ((0.32, -0.15, -0.6), 235))
+    for k, (p, a) in enumerate(lets):
+        _bomblet(p, a, M, s=1.15 if BOARD else 1.2)
+    if BOARD:
+        fxpoly(star(bot[0], bot[1], 0.32, 0.14, 9, seed=371, jit=0.3), o, V_CG, M['fy'], push=0.5, name='pop')
+        return
+    burst(o, V_CG, 1.0, 0.52, 12, seed=373, push=1.8, cx=bot[0] - 0.3, cy=bot[1] - 0.25,
+          layers=('fx_y', 'fx_r'), k=0.6)
+    fxpoly(cloud(bot[0] + 0.1, bot[1] + 0.45, 1.55, 1.1, 10, seed=71, depth=0.22), o, V_CG, M['fbd'], push=2.4,
+           name='cloud')
+
+
+WEAPONS.update({
+    'arm_popcorn': (arm_popcorn, V_PC, NAVY),
+    'arm_airstrike': (arm_airstrike, V_AS, NAVY),
+    'arm_nuke': (arm_nuke, V_NK, NAVY),
+    'arm_g_candy': (arm_g_candy, V_GC, NAVY),
+    'arm_th_pan': (arm_th_pan, V_PN, NAVY),
+    'arm_th_pinata': (arm_th_pinata, V_CG, NAVY),
+})
