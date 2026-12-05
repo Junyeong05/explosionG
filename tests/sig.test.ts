@@ -37,7 +37,9 @@ const sigEvents = (id: string, sec: number, olds: string[] = []) => {
 
 describe('개선 sig: 무기마다 맛 하나', () => {
   it('공격 무기 전부 맛이 있고, 같은 틀 · 같은 수치 무리 안에서는 안 겹친다', () => {
-    const attack = WEAPONS.filter((w) => w.cat !== 'passive');
+    // 정령은 제 공격만 (개선 spirit), 맛 없음
+    const attack = WEAPONS.filter((w) => w.cat !== 'passive' && w.cat !== 'spirit');
+    for (const w of WEAPONS.filter((x) => x.cat === 'spirit')) expect(SIG_BY[w.id.slice(4)], w.id).toBeUndefined();
     for (const w of attack) expect(SIG_BY[w.id.slice(4)], w.id).toBeDefined();
     const FLAGS = ['boom', 'pierce', 'bounce', 'homing', 'ignite', 'freeze', 'knock', 'chain', 'popcorn', 'pullOrb', 'melee'] as const;
     const groups = new Map<string, SigVerb[]>();

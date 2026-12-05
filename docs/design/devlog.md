@@ -132,3 +132,4 @@
   - 훅: `World.hitEnemy` (pre 배율 · post 맞힘) · `killEnemy` · `moveEnemies` (멈춤 맛은 제어 저항 게이지가 셈) · `Chaos.bullet / stepBullet` (나는 길). 맛이 낸 피해는 조용한 연쇄 (다시 맛 안 부름)
   - 세기: 맛 값 `VERB.cost` + 무기 맞춤 `SIG_TRIM` 으로 혼자 Lv3 피해 = 맛 끈 판 가운데 ×1.00 (0.73 ~ 1.38, 334 무기 · 씨앗 셋, `weapon-audit.ts` OLDS=sig 비교)
 - 미리보기 `sig` https://claude.ai/artifact/7gDQAS11ssQhqexv5ZDMwE · 테스트 +3 (271) · 플레이 빌드는 아직 (유저 확인 뒤)
+- 12-05 고침 (유저): 정령 13 은 맛 빼고 제 공격만 (합성으로 살릴 것) · 강인함: 웨이브마다 멈춤 · 느림 · 혼란 · 얼음꽃 길이 × 1 / (1 + 0.06 × (웨이브 − 1)) (15 웨이브 ×0.54, `SIG.tough`) · 미리보기에 확인 칸 둘 (원래 동작과 같은 쪽 12 · 같은 갈래 닮은 맛 9짝)

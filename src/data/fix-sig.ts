@@ -77,6 +77,8 @@ export const VERB: Record<SigVerb, VerbDef> = {
 
 /** 수치 (sim/sig.ts) */
 export const SIG = {
+  /** 강인함 (12-05 유저: "웨이브 올라가면 강인함처럼 내성을 올려 주면"): 멈춤 · 느림 · 혼란 · 얼음꽃 길이 × 1 / (1 + perWave × (웨이브 − 1)), min 아래로는 안 줄인다 (웨이브 15 = ×0.54) */
+  tough: { perWave: 0.06, min: 0.45 },
   /** 같은 적 · 같은 무기 맞힘 효과 간격 (장판 · 불처럼 자주 닿는 것이 매 틱 터지지 않게) */
   gap: 0.25,
   mark: { sec: 3, mul: 1.3 },
@@ -122,7 +124,7 @@ export const SIG = {
 } as const;
 
 /**
- * 무기마다 맛 하나 (무기 id 에서 'arm_' 뺀 것 → 맛). 333 공격 무기 전부.
+ * 무기마다 맛 하나 (무기 id 에서 'arm_' 뺀 것 → 맛). 공격 무기 333 가운데 정령 13 을 뺀 320.
  * 고르는 기준: 그 무기 이름 · 모양에서 바로 떠오르는 것, 같은 틀 · 같은 수치 무리 안에서는 겹치지 않게.
  */
 export const SIG_BY: Record<string, SigVerb> = {
@@ -201,9 +203,7 @@ export const SIG_BY: Record<string, SigVerb> = {
   sw_mosquito: 'bleed', sw_flies: 'breed', sw_butterfly: 'confuse', sw_sparrows: 'mark', sw_piranha: 'execute',
   sw_ants: 'crack', sw_spiders: 'tether', sw_ladybug: 'corpse', sw_beetles: 'spread', sw_doves: 'split', sw_snakes: 'poison',
   sw_bats: 'soul', sw_locusts: 'ramp', sw_jelly: 'static',
-  // ── 정령 (13: 개선 spirit 의 제 공격 위에 하나씩) ──
-  drone: 'ramp', sl_fairy: 'split', sl_ghost: 'raise', sl_pumpkin: 'ember', sl_frost: 'shatter', sl_spark: 'static',
-  sl_angel: 'execute', sl_imp: 'fear', sl_alien: 'launch', sl_eye: 'mark', sl_queen: 'soul', sl_crystal: 'stone', sl_genie: 'echo',
+  // ── 정령 13 은 맛 없음 (12-05 유저: "정령은 제 공격만, 합성으로 또 살릴 거 있으니까"). 정령의 맛 = 개선 spirit 의 제 공격 (data/fix-spirit.ts) ──
   // ── 방벽 (6) ──
   wa_thorn: 'bleed', wa_wire: 'static', wa_mines: 'corpse', wa_frost: 'shatter', wa_shield: 'launch', wa_moat: 'spread',
 };

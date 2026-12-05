@@ -184,6 +184,11 @@ export class Sig {
     return out.slice(0, n);
   }
 
+  /** 강인함: 웨이브가 오를수록 멈춤 맛이 짧아진다 (SIG.tough) */
+  tough(): number {
+    return Math.max(SIG.tough.min, 1 / (1 + SIG.tough.perWave * Math.max(0, this.w.wave - 1)));
+  }
+
   private gapOk(e: Enemy, src: string, gap: number = SIG.gap): boolean {
     const k = `${e.id}:${src}`;
     const t = this.w.time;
@@ -286,8 +291,8 @@ export class Sig {
         s.hits++;
         const every = v === 'stun' ? SIG.stun.every : SIG.flat.every;
         if (!boss && s.hits % every === 0) {
-          if (v === 'stun') s.stun = SIG.stun.sec;
-          else s.flat = SIG.flat.sec;
+          if (v === 'stun') s.stun = SIG.stun.sec * this.tough();
+          else s.flat = SIG.flat.sec * this.tough();
           e.pack = null;
           this.emit(v, e.x, e.y, src);
         }
@@ -313,13 +318,13 @@ export class Sig {
       case 'slow':
         if (!boss) {
           if (s.slow <= 0) this.emit('slow', e.x, e.y, src);
-          s.slow = SIG.slow.sec;
+          s.slow = SIG.slow.sec * this.tough();
           e.pack = null;
         }
         break;
       case 'confuse':
         if (!boss && s.back <= 0 && this.w.rng.chance(SIG.confuse.chance)) {
-          s.back = SIG.confuse.sec;
+          s.back = SIG.confuse.sec * this.tough();
           e.pack = null;
           this.emit('confuse', e.x, e.y, src);
         }
@@ -342,7 +347,7 @@ export class Sig {
       }
       case 'tether':
         if (!boss && s.tether <= 0 && s.tetherAgain <= 0) {
-          s.tether = SIG.tether.sec;
+          s.tether = SIG.tether.sec * this.tough();
           s.tetherAgain = SIG.tether.again;
           s.tetherX = e.x;
           s.tetherY = e.y;
@@ -361,7 +366,7 @@ export class Sig {
           s.stoneN++;
           if (s.stoneN >= SIG.stone.hits) {
             s.stoneN = 0;
-            s.stone = SIG.stone.sec;
+            s.stone = SIG.stone.sec * this.tough();
             s.stoneAgain = SIG.stone.again;
             e.pack = null;
             this.emit('stone', e.x, e.y, src);
@@ -441,7 +446,7 @@ export class Sig {
       }
       case 'nova':
         this.emit('nova', e.x, e.y, src);
-        for (const q of this.near(e.x, e.y, SIG.nova.r, e, 8)) if (!q.def.boss) q.frozen = Math.max(q.frozen, SIG.nova.sec);
+        for (const q of this.near(e.x, e.y, SIG.nova.r, e, 8)) if (!q.def.boss) q.frozen = Math.max(q.frozen, SIG.nova.sec * this.tough());
         break;
       case 'ember': {
         this.emit('ember', e.x, e.y, src);
@@ -458,7 +463,7 @@ export class Sig {
         for (const q of this.near(e.x, e.y, SIG.fear.r, e, 8)) {
           if (q.def.boss) continue;
           const s = this.st(q);
-          s.back = Math.max(s.back, SIG.fear.sec);
+          s.back = Math.max(s.back, SIG.fear.sec * this.tough());
           q.pack = null;
         }
         break;

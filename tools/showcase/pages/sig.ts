@@ -36,7 +36,6 @@ const pair = (id: string): Scene[] => [
 
 /** 비슷하던 무리: 같은 틀 · 같은 수치 무리에서 셋씩 */
 const SAME: [string, string[]][] = [
-  ['정령 (같은 구슬 · 화살)', ['arm_sl_ghost', 'arm_sl_crystal', 'arm_sl_imp']],
   ['총 · 그냥 쏘는 것 13', ['arm_pistol', 'arm_minigun', 'arm_musket']],
   ['돌격 · 밟고 지나가는 것 22', ['arm_knight', 'arm_rhino', 'arm_su_tiger']],
   ['떼 · 쫓아가 무는 것 6', ['arm_sw_mosquito', 'arm_sw_sparrows', 'arm_sw_bats']],
@@ -44,8 +43,23 @@ const SAME: [string, string[]][] = [
   ['음파 · 고리 16', ['arm_bell', 'arm_s_drum', 'arm_s_violin']],
 ];
 
-const CAT_ORDER: ArmCategory[] = ['hand', 'gun', 'turret', 'summon', 'magic', 'trap', 'air', 'charge', 'sound', 'spinner', 'field', 'ray', 'throw', 'swarm', 'spirit', 'wall'];
-const attack = WEAPONS.filter((w) => w.cat !== 'passive');
+/** 확인 1: 원래 동작과 같은 쪽 (tools 의 겹침 점검에서 고름) */
+const CHK_OWN = ['arm_flamer', 'arm_teslagun', 'arm_magnet', 'arm_rats', 'arm_popcorn', 'arm_g_burst', 'arm_s_speaker', 'arm_s_trumpet', 'arm_tr_bear', 'arm_sw_spiders', 'arm_sw_jelly', 'arm_blackhole'];
+/** 확인 2: 같은 갈래 닮은 맛 짝 */
+const CHK_LIKE: [string, string][] = [
+  ['arm_musket', 'arm_g_magnum'],
+  ['arm_s_siren', 'arm_s_megaphone'],
+  ['arm_rhino', 'arm_c_horses'],
+  ['arm_c_bumper', 'arm_c_tractor'],
+  ['arm_bell', 'arm_s_orchestra'],
+  ['arm_r_prism', 'arm_r_rainbow'],
+  ['arm_c_sled', 'arm_c_mammoth'],
+  ['arm_t_inferno', 'arm_flametower'],
+  ['arm_tr_glue', 'arm_tr_bear'],
+];
+
+const CAT_ORDER: ArmCategory[] = ['hand', 'gun', 'turret', 'summon', 'magic', 'trap', 'air', 'charge', 'sound', 'spinner', 'field', 'ray', 'throw', 'swarm', 'wall'];
+const attack = WEAPONS.filter((w) => w.cat !== 'passive' && w.cat !== 'spirit');
 const count = new Map<SigVerb, number>();
 for (const w of attack) count.set(V(w.id), (count.get(V(w.id)) ?? 0) + 1);
 const GROUP = { hit: '맞힐 때', kill: '잡을 때', path: '나는 길' } as const;
@@ -60,7 +74,8 @@ const sections: Section[] = [
       '같은 행동 틀 안에서는 맛이 안 겹친다 (총은 44개라 꿰뚫는 것 · 터지는 것 같은 수치 무리 안에서). 예: 밟고 지나가는 돌격 22 = 처형 · 공포 · 흩어 놓기 · 띄우기 · 납작 · 출혈 …',
       '맛마다 적 위에 바로 보이는 표시가 있다: 표적 십자 · 갈라진 금 · 떨어지는 핏방울 · 도는 독 방울 · 머리 위 별 · 붙은 폭탄 · 돌 껍질 · 묶은 줄 · 소용돌이 · 늪 웅덩이 · 납작 눌림 · 통 튐',
       '세기는 그대로: 맛이 더하는 몫만큼 그 무기 피해를 깎았다. 무기 혼자 Lv3 피해 = 맛 끈 판의 가운데 ×1.00 (0.73 ~ 1.38, 334 무기, 씨앗 셋)',
-      '정령: 오늘 넣은 "정령마다 제 공격" 위에 맛 하나씩 더 (유령 = 해골 · 수정 = 석화 · 소악마 = 공포 · 천사 = 처형 …)',
+      '정령 13 은 맛 없이 "정령마다 제 공격" 만 (유저 12-05: 합성으로 또 살릴 거라)',
+      '강인함: 웨이브가 오를수록 멈춤 · 느림 · 혼란 · 얼음꽃이 짧아진다 (웨이브 1 = ×1, 5 = ×0.81, 10 = ×0.65, 15 = ×0.54). 겹쳐 걸어도 뒤 웨이브에선 적이 결국 내려온다',
     ],
     scenes: [],
   },
@@ -77,6 +92,20 @@ const sections: Section[] = [
     compact: true,
     scenes: ids.flatMap(pair),
   })),
+  {
+    id: 'chk-own',
+    title: '확인 1 · 원래 하던 것과 맛이 같은 쪽',
+    lead: '맛을 넣어도 원래 공격과 비슷해 새 맛이 덜 느껴질 수 있는 무기 열둘.',
+    compact: true,
+    scenes: CHK_OWN.map((id) => card(id)),
+  },
+  {
+    id: 'chk-like',
+    title: '확인 2 · 같은 갈래에서 닮은 맛 짝',
+    lead: '왼쪽 · 오른쪽 둘이 같은 갈래이고 맛이 닮았다 (멈춤 · 물러남 · 튀김 · 더 맞기 · 한 번 더 · 조각 · 얼음 · 불 · 붙잡기).',
+    compact: true,
+    scenes: CHK_LIKE.flatMap(([a, b]) => [card(a), card(b)]),
+  },
   {
     id: 'mix',
     title: '여섯을 같이',
