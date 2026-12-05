@@ -224,7 +224,7 @@ def _nb(I, offs):
     return [P[1 + dy:H + 1 + dy, 1 + dx:W + 1 + dx] for dy, dx in offs]
 
 
-def post(im):
+def _post_legacy(im):
     from PIL import Image
     wid = _wid()
     pal = PALS.get(wid, SWARM)
@@ -295,6 +295,285 @@ def post(im):
     ox, oy = (pad if W >= H else 0), (pad if H > W else 0)
     can.paste(img, (ox, oy))
     if pad:
+        c = can.load()
+        if W >= H:
+            c[0, ch // 2] = (23, 18, 28, 9); c[cw - 1, ch // 2] = (23, 18, 28, 9)
+        else:
+            c[cw // 2, 0] = (23, 18, 28, 9); c[cw // 2, ch - 1] = (23, 18, 28, 9)
+    return can
+
+
+# ===================================================================== c11 2차 (12-05): 자료 렌더 -> 손 찍기
+# style_pixel.py 가 R=재질 번호 · G=빛 · B=깊이 로 렌더하고 옆 JSON 에 재질마다 base/shadow/light 색을 적는다.
+# 여기서 고정 격자 위에 사다리 단을 직접 찍는다:
+#   1) 격자: 카드 48 (x5) · 판 30 (x8) 고정 (한 칸 크기가 모든 무기에서 같게). 격자 위상 16 가지 중 칸이 가장 깨끗한 것
+#   2) 칸마다 재질 다수결 (강조색 x3) -> 그 재질 화소의 빛 단 다수결 (그늘 | 바탕 | 밝음 [| 반짝])
+#   3) 다듬기: 실루엣 홈 메움 · 외톨이 칸 · 외톨이 단 (같은 재질 안 이웃에 같은 단이 없으면)
+#   4) 깊이 금: 앞 물체 뒤로 넘어가는 칸은 그 사다리 가장 어두운 안쪽 단 (겹친 두 물체가 갈라져 보이게)
+#   5) 빛 테두리: 위 · 왼쪽이 빈칸 (또는 뒤 물체) 인 칸은 한 단 밝게 (그늘 단은 그대로)
+#   6) sel-out 1px: 맞닿은 칸 사다리의 테 색 (검정 하나가 아님)
+GRID = {'card': 48, 'board': 30}
+FIX = {'card': {'arm_sl_alien': 46}, 'board': {'arm_sl_alien': 24}}   # 칸 그림 (외계인 11칸) 은 칸 배수로
+T1, T2, THL = 0.26, 0.64, 0.86    # 빛 문턱: 그늘 | 바탕 | 밝음 | 반짝 (hl 재질만)
+DTH = 0.14                         # 깊이 금 문턱 (월드 단위, 모델 긴 변 ~2)
+ACC_W = 3.0
+SELOUT_LIT = os.environ.get('PX_SELOUT', '1') == '1'   # 빛 쪽 테 한 단 밝게
+
+
+def _find_local(name, pred=lambda v: True):
+    f = sys._getframe(1)
+    while f is not None:
+        v = f.f_locals.get(name)
+        if v is not None and pred(v):
+            return v
+        f = f.f_back
+    return None
+
+
+def _ramps(pal):
+    keys = list(pal)
+    return keys, [np.array([_hex(h) for h in pal[k]]) for k in keys]
+
+
+def _match(hexc, keys, ramps, prefer=None):
+    """색 -> (사다리, 단). 똑같은 색이 있으면 그것, 없으면 Lab 가장 가까운 (테 단 빼고)."""
+    c = np.array(_hex(hexc))
+    order = ([prefer] if prefer is not None else []) + [r for r in range(len(ramps)) if r != prefer]
+    for r in order:
+        d = np.abs(ramps[r] - c).max(1)
+        if d.min() < 1.5 / 255:
+            return r, int(d.argmin())
+    if prefer is not None:
+        d = ((_lab(ramps[prefer][1:]) - _lab(c)) ** 2).sum(-1)
+        return prefer, int(d.argmin()) + 1
+    best = (1e9, 0, 1)
+    for r, rc in enumerate(ramps):
+        d = ((_lab(rc[1:]) - _lab(c)) ** 2).sum(-1)
+        if d.min() < best[0]:
+            best = (d.min(), r, int(d.argmin()) + 1)
+    return best[1], best[2]
+
+
+def _mat_table(mats, keys, ramps):
+    n = len(mats) + 1
+    R_ = np.zeros(n, int); KS = np.ones(n, int); KB = np.ones(n, int); KL = np.ones(n, int); KH = np.ones(n, int)
+    GL = np.zeros(n, bool); FL = np.zeros(n, bool)
+    for i, m in enumerate(mats, 1):
+        acc = bool(m['glow'])
+        r, kb = _match(m['base'], keys, ramps)
+        if keys[r] in ACCENTS:
+            acc = True
+        _, ks = _match(m['shadow'], keys, ramps, prefer=r)
+        _, kl = _match(m['light'], keys, ramps, prefer=r)
+        top = len(ramps[r]) - 1
+        R_[i], KB[i], KS[i], KL[i] = r, kb, max(1, ks), kl
+        KH[i] = min(top, kl + 1)          # 빛을 바로 받는 좁은 곳 (원통 윗줄) 은 한 단 더
+        GL[i], FL[i] = acc, bool(m['flat'])
+        if m.get('two_tone'):
+            KL[i] = KH[i] = kb
+    return R_, KS, KB, KL, KH, GL, FL
+
+
+def _grid(mid, op, s, oy, ox, nm, wgt):
+    ys, xs = np.nonzero(op)
+    cy = np.floor(ys * s + oy).astype(int)
+    cx = np.floor(xs * s + ox).astype(int)
+    th, tw = cy.max() + 1, cx.max() + 1
+    cell = cy * tw + cx
+    m = mid[ys, xs]
+    cnt = np.bincount(cell * nm + m, weights=wgt[m], minlength=th * tw * nm).reshape(th * tw, nm)
+    raw = np.bincount(cell * nm + m, minlength=th * tw * nm).reshape(th * tw, nm)
+    win = cnt.argmax(1)
+    tot = raw.sum(1)
+    area = 1.0 / (s * s)
+    imp = (tot - raw[np.arange(len(win)), win]).sum() + np.minimum(tot, np.maximum(area - tot, 0)).sum()
+    return dict(th=th, tw=tw, cell=cell, ys=ys, xs=xs, m=m, win=win, tot=tot, area=area, imp=imp)
+
+
+def _nbs(A, offs, fill=-1):
+    H, W = A.shape
+    P = np.pad(A, 1, constant_values=fill)
+    return [P[1 + dy:H + 1 + dy, 1 + dx:W + 1 + dx] for dy, dx in offs]
+
+
+def post(im):
+    wid = _wid()
+    rawp = _find_local('p', lambda v: isinstance(v, str) and v.endswith('.png'))
+    jp = rawp[:-4] + '.json' if rawp else None
+    if not jp or not os.path.exists(jp):
+        return _post_legacy(im)
+    import json
+    meta = json.load(open(jp, encoding='utf-8'))
+    cut = 'board' if os.environ.get('C11_CUT') == 'board' else 'card'
+    art = FIX[cut].get(wid, GRID[cut])
+    scale = 240 // GRID[cut]
+    pal = PALS.get(wid, SWARM)
+    keys, ramps = _ramps(pal)
+    Rm, KS, KB, KL, KH, GL, FL = _mat_table(meta['mats'], keys, ramps)
+    nm = len(Rm)
+    d0, d1 = meta['depth']
+
+    a = np.asarray(im.convert('RGBA'))
+    op = a[..., 3] > 127
+    ys, xs = np.where(op)
+    a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    op = a[..., 3] > 127
+    mid = np.where(op, np.clip(a[..., 0].astype(int), 0, nm - 1), 0)
+    lv = a[..., 1] / 255.0
+    dep = d0 + a[..., 2] / 255.0 * (d1 - d0)
+    h, w = op.shape
+    # 화소마다 단 (빛 문턱)
+    stp = np.where(lv < T1, KS[mid], np.where(lv < T2, KB[mid], np.where(lv < THL, KL[mid], KH[mid])))
+    stp = np.where(FL[mid], KB[mid], stp)
+    wgt = np.where(GL, ACC_W, 1.0)
+    exact = wid in FIX[cut]              # 칸 그림: 칸 배수로 딱 (위상 찾기 없음)
+    s = (art - 2) / max(w, h) * 0.9999 if exact else (art - 3) / max(w, h)
+    best = None
+    phases = (0.0,) if exact else (0.0, 0.25, 0.5, 0.75)
+    for oy in phases:
+        for ox in phases:
+            g = _grid(mid, op, s, oy, ox, nm, wgt)
+            if best is None or g['imp'] < best['imp']:
+                best = g
+    g = best
+    th, tw = g['th'], g['tw']
+    nc = th * tw
+    win = g['win']
+    mask = g['tot'] / g['area'] > ALPHA_CUT
+    # 이긴 재질 화소만으로 단 다수결 · 깊이 평균
+    sel = g['m'] == win[g['cell']]
+    sv = stp[g['ys'], g['xs']][sel]
+    cs = g['cell'][sel]
+    sc_ = np.bincount(cs * 8 + sv, minlength=nc * 8).reshape(nc, 8)
+    S = sc_.argmax(1)
+    dsum = np.bincount(cs, weights=dep[g['ys'], g['xs']][sel], minlength=nc)
+    dn = np.bincount(cs, minlength=nc)
+    D = dsum / np.maximum(dn, 1)
+    H, W = th + 2, tw + 2
+    Mi = np.zeros((H, W), int)
+    St = np.zeros((H, W), int)
+    Dp = np.full((H, W), 1e9)
+    Mi[1:-1, 1:-1] = np.where(mask, win, 0).reshape(th, tw)
+    St[1:-1, 1:-1] = S.reshape(th, tw)
+    Dp[1:-1, 1:-1] = D.reshape(th, tw)
+
+    def nb_major(y, x, offs=N8):
+        vs = [(Mi[y + dy, x + dx], St[y + dy, x + dx], Dp[y + dy, x + dx]) for dy, dx in offs
+              if 0 <= y + dy < H and 0 <= x + dx < W and Mi[y + dy, x + dx] > 0]
+        if not vs:
+            return None
+        ms = [v[0] for v in vs]
+        mm = max(set(ms), key=ms.count)
+        ss = [v[1] for v in vs if v[0] == mm]
+        return mm, max(set(ss), key=ss.count), min(v[2] for v in vs if v[0] == mm)
+
+    # 3) 실루엣 홈 메움 (네 이웃 중 셋 이상이 그림) · 혼자 뜬 칸 지움 (강조색은 둠)
+    for _ in range(2):
+        n4 = sum((q > 0).astype(int) for q in _nbs(Mi, N4, 0))
+        for y, x in zip(*np.where((Mi == 0) & (n4 >= 3))):
+            r = nb_major(y, x, N4)
+            if r:
+                Mi[y, x], St[y, x], Dp[y, x] = r
+    n4 = sum((q > 0).astype(int) for q in _nbs(Mi, N4, 0))
+    Mi[(Mi > 0) & (n4 == 0) & ~GL[Mi]] = 0
+    # 외톨이 재질 칸 (8 이웃에 같은 재질 없음, 강조색 빼고)
+    for _ in range(2):
+        same = sum((q == Mi).astype(int) for q in _nbs(Mi, N8, -5))
+        for y, x in zip(*np.where((Mi > 0) & (same == 0) & ~GL[Mi])):
+            r = nb_major(y, x)
+            if r:
+                Mi[y, x], St[y, x], Dp[y, x] = r
+    # 외톨이 단: 같은 재질 이웃이 셋 이상인데 같은 단이 하나도 없으면 -> 그 이웃들의 다수 단
+    for _ in range(2):
+        nM = np.stack(_nbs(Mi, N8, -5)); nS = np.stack(_nbs(St, N8, -5))
+        sm = nM == Mi[None]
+        ss = sm & (nS == St[None])
+        bad = (Mi > 0) & (sm.sum(0) >= 3) & (ss.sum(0) == 0)
+        for y, x in zip(*np.where(bad)):
+            v = nS[:, y, x][sm[:, y, x]]
+            vals, c = np.unique(v, return_counts=True)
+            St[y, x] = vals[c.argmax()]
+    # 바둑판 단 (45° 빗면에서 생김): 같은 재질 네 이웃 중 셋 이상이 다른 한 단이면 그 단으로 (차례로 고쳐 번지지 않게)
+    for _ in range(2):
+        for y in range(1, H - 1):
+            for x in range(1, W - 1):
+                m = Mi[y, x]
+                if m <= 0:
+                    continue
+                ks = [St[y + dy, x + dx] for dy, dx in N4 if Mi[y + dy, x + dx] == m]
+                if len(ks) >= 3:
+                    vals, c = np.unique(ks, return_counts=True)
+                    if c.max() >= 3 and vals[c.argmax()] != St[y, x]:
+                        St[y, x] = vals[c.argmax()]
+    o = Mi > 0
+    R = Rm[Mi]
+    # 4) 깊이 금: 4 이웃 중 훨씬 앞 (DTH 보다 가까움) 인 칸이 있으면 이 칸은 뒤 -> 가장 어두운 안쪽 단
+    #    비스듬히 보이는 면 (깊이가 고르게 늘어남) 은 금이 아님: 반대쪽 이웃과의 기울기만큼 문턱을 올림
+    def jump(dy, dx):
+        q, qd = _nbs(Mi, ((dy, dx),), 0)[0], _nbs(Dp, ((dy, dx),), 1e9)[0]
+        pm, pd = _nbs(Mi, ((-dy, -dx),), 0)[0], _nbs(Dp, ((-dy, -dx),), 1e9)[0]
+        grad = np.where(pm > 0, np.abs(pd - Dp), 0.0)
+        return (q > 0) & (Dp - qd > DTH + 1.5 * grad), q
+    behind = np.zeros_like(o)
+    for dy, dx in N4:
+        j, q = jump(dy, dx)
+        behind |= o & j & ~GL[q]
+    behind &= ~GL[Mi]
+    St = np.where(behind, np.maximum(1, np.minimum(St - 2, 1)), St)
+    # 5) 빛 테두리: 위 · 왼쪽이 빈칸이거나 뒤 물체면 한 단 밝게 (바탕 단 이상만, 평평한 재질 · 강조색 빼고)
+    up_m = _nbs(Mi, ((-1, 0),), 0)[0]
+    lf_m = _nbs(Mi, ((0, -1),), 0)[0]
+    # 위 · 왼쪽 이웃이 뒤 물체 (그 이웃이 이 칸 때문에 깊이 금을 받은 칸)
+    up_back = (up_m > 0) & _nbs(behind, ((-1, 0),), False)[0]
+    lf_back = (lf_m > 0) & _nbs(behind, ((0, -1),), False)[0]
+    rim = o & ((up_m == 0) | up_back | (lf_m == 0) | lf_back)
+    rim &= ~GL[Mi] & ~FL[Mi] & (St >= KB[Mi]) & ~behind
+    top = np.array([len(r) - 1 for r in ramps])
+    GLR = np.array([keys[i] in ACCENTS for i in range(len(ramps))])
+    St = np.where(rim, np.minimum(St + 1, top[R]), St)
+    # 5b) 그늘 테두리: 아래 · 오른쪽이 빈칸이면 한 단 어둡게 (판판한 옆면도 부피가 보이게)
+    dn_m = _nbs(Mi, ((1, 0),), 0)[0]
+    rt_m = _nbs(Mi, ((0, 1),), 0)[0]
+    shade = o & ((dn_m == 0) | (rt_m == 0)) & ~rim & ~behind & ~GL[Mi] & ~FL[Mi] & (St > KS[Mi])
+    St = np.where(shade, np.maximum(St - 1, KS[Mi]), St)
+    # 6) sel-out: 빈칸 중 네 이웃에 그림 -> 그 사다리 테 (여럿이면 많은 쪽, 같으면 어두운 칸 쪽)
+    OUT = np.full((H, W), -1, int)          # 테 칸의 사다리
+    nM = np.stack(_nbs(Mi, N4, 0)); nS = np.stack(_nbs(St, N4, 99))
+    ring = ~o & (nM > 0).any(0)
+    for y, x in zip(*np.where(ring)):
+        m = nM[:, y, x]; k = nS[:, y, x]
+        keep = m > 0
+        rr = Rm[m[keep]]; kk = k[keep]
+        vals, c = np.unique(rr, return_counts=True)
+        bestr = vals[c == c.max()]
+        OUT[y, x] = bestr[0] if len(bestr) == 1 else rr[kk.argmin()]
+    out = np.zeros((H, W, 4), np.uint8)
+    for y, x in zip(*np.where(o)):
+        out[y, x, :3] = (ramps[R[y, x]][St[y, x]] * 255 + 0.5).astype(np.uint8); out[y, x, 3] = 255
+    # 빛 쪽 (그림의 위 · 왼쪽에 붙은) 테는 사다리 한 단 위 (sel-out: 빛 받는 쪽 테는 덜 검게)
+    dn_o = _nbs(Mi, ((1, 0),), 0)[0] > 0
+    rt_o = _nbs(Mi, ((0, 1),), 0)[0] > 0
+    up_o = _nbs(Mi, ((-1, 0),), 0)[0] > 0
+    lf_o = _nbs(Mi, ((0, -1),), 0)[0] > 0
+    lit_side = (dn_o | rt_o) & ~up_o & ~lf_o
+    for y, x in zip(*np.where(OUT >= 0)):
+        k = 1 if (SELOUT_LIT and lit_side[y, x] and not GLR[OUT[y, x]]) else 0
+        out[y, x, :3] = (ramps[OUT[y, x]][k] * 255 + 0.5).astype(np.uint8); out[y, x, 3] = 255
+    return _place(out, scale)
+
+
+def _place(out, scale):
+    """정수배 NEAREST 로 키우고, 긴 변이 꼭 242 가 되게 양 끝에 알파 9 점 (post.py 가 크기를 안 바꾸게: 흐림 없음)."""
+    from PIL import Image
+    H, W = out.shape[:2]
+    img = Image.fromarray(out, 'RGBA').resize((W * scale, H * scale), Image.NEAREST)
+    L = max(W, H) * scale
+    extra = max(0, 242 - L)
+    p0 = extra // 2
+    cw, ch = W * scale + (extra if W >= H else 0), H * scale + (extra if H > W else 0)
+    can = Image.new('RGBA', (cw, ch), (0, 0, 0, 0))
+    can.paste(img, ((p0 if W >= H else 0), (p0 if H > W else 0)))
+    if extra:
         c = can.load()
         if W >= H:
             c[0, ch // 2] = (23, 18, 28, 9); c[cw - 1, ch // 2] = (23, 18, 28, 9)

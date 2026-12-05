@@ -543,11 +543,8 @@ def arm_f_jelly():
 def _auto_pistol(steel, steel_d, grip, grip_d, brass):
     """자동 권총 (앞 +X): 슬라이드 · 톱니 · 몸통 · 비스듬한 손잡이 · 방아쇠울 · 공이치기. 총구 (0.66, 0.24)."""
     box((1.18, 0.2, 0.22), (0.06, 0, 0.24), mat=steel, bevel=0.02)                   # 슬라이드
-    box((1.2, 0.12, 0.05), (0.06, 0, 0.37), mat=steel_d, bevel=0.005)                 # 위 줄 (가늠자 띠)
-    for k in range(4):
-        box((0.03, 0.22, 0.14), (-0.42 + k * 0.07, 0, 0.24), mat=steel_d, bevel=0)  # 미끄럼 톱니
-    box((0.06, 0.08, 0.06), (0.6, 0, 0.42), mat=steel_d, bevel=0)                   # 가늠쇠
-    box((0.06, 0.16, 0.1), (0.28, -0.02, 0.3), mat=steel_d, bevel=0)                # 탄피 구멍
+    # 12-05 2차: 위 줄 · 미끄럼 톱니 · 탄피 구멍은 48px 에서 줄무늬 잡음이라 뺌 (윗변은 후처리 빛 테두리가 맡음)
+    box((0.06, 0.08, 0.06), (0.6, 0, 0.38), mat=steel_d, bevel=0)                   # 가늠쇠
     box((0.72, 0.17, 0.12), (0.06, 0, 0.07), mat=steel_d, bevel=0.01)                # 몸통
     prism([(-0.5, 0.12), (-0.2, 0.12), (-0.26, -0.2), (-0.36, -0.58), (-0.68, -0.58), (-0.6, -0.2)], 0.2, grip,
           bevel=0.02)                                                                # 손잡이
@@ -565,31 +562,32 @@ def arm_dual():
     G, K, W, B, Fp = DUAL['steel'], DUAL['black'], DUAL['grip'], DUAL['brass'], DUAL['fire']
     sets = [
         (M('px_d_s', G, 4), F('px_d_sd', G, 3), M('px_d_w', W, 3), F('px_d_wd', W, 2)),
-        (M('px_d_k', K, 3), F('px_d_kd', K, 2), M('px_d_w2', W, 2), F('px_d_wd2', W, 1)),
+        (M('px_d_k', K, 3), F('px_d_kd', K, 2), M('px_d_w2', W, 3), F('px_d_wd2', W, 2)),
     ]
     brass = M('px_d_b', B, 3)
     fire = glow('px_d_fire', Fp[2])
     core = glow('px_d_core', Fp[3])
     outer = glow('px_d_fire0', Fp[1])
-    A = 14 if not BOARD else 10
+    # 12-05 2차: 기울기 atan(1/2) (계단이 2:1 로 고르게). 뒤 자루 (검은 쇠) 는 위 오른쪽으로 비껴 겹침
+    A = math.degrees(math.atan(0.5))
     flashes = []
-    # 두 자루를 같은 쪽 (오른쪽) 으로, 뒤 자루는 위 오른쪽으로 비껴 겹침 (두 자루가 한눈에 보이게)
-    for (dx, y, dz), mats in (((0.3, 0.24, 0.42), sets[1]), ((-0.1, -0.14, -0.1), sets[0])):
+    for (dx, y, dz), mats in (((0.5, 0.3, 0.46), sets[1]), ((-0.1, -0.1, -0.06), sets[0])):
         b = _snap()
         _auto_pistol(*mats, brass)
         Mx = Matrix.Translation(Vector((dx, y, dz))) @ _R('Y', -A)
         _xf_new(b, Mx)
-        flashes.append((Mx @ Vector((0.7, 0, 0.24)), y))
-    s = 0.8 if BOARD else 1.0
+        flashes.append((Mx @ Vector((0.7, 0, 0.24)), y, 1))
+    s = 0.85 if BOARD else 1.0
     ca, sa = math.cos(math.radians(A)), math.sin(math.radians(A))
-    for p, y in flashes:
-        ux, uz = ca, sa
-        star((p.x + ux * 0.2 * s, p.z + uz * 0.2 * s), 0.3 * s, 0.11 * s, 5, outer, y=y - 0.3, rot=A)
-        star((p.x + ux * 0.14 * s, p.z + uz * 0.14 * s), 0.19 * s, 0.08 * s, 4, fire, y=y - 0.32, rot=A + 22)
-        _ball((p.x + ux * 0.05, y - 0.35, p.z + uz * 0.05), 0.07 * s, core, sq=(1, 0.3, 1))
+    for p, y, sx in flashes:
+        ux, uz = sx * ca, sa
+        rot = A if sx > 0 else 180 - A
+        star((p.x + ux * 0.2 * s, p.z + uz * 0.2 * s), 0.3 * s, 0.12 * s, 5, outer, y=-0.6, rot=rot)
+        star((p.x + ux * 0.15 * s, p.z + uz * 0.15 * s), 0.18 * s, 0.08 * s, 4, fire, y=-0.62, rot=rot + 22)
+        _ball((p.x + ux * 0.06, -0.65, p.z + uz * 0.06), 0.07 * s, core, sq=(1, 0.3, 1))
     if not BOARD:
-        for x, z, r in ((0.1, 0.62, 30), (-0.12, 0.86, -50), (-0.34, 0.74, 70), (0.36, 0.98, 10)):
-            cyl(0.035, 0.11, (x, -0.45, z), rot=(0, r, 0), mat=brass, n=8)
+        for x, z, r in ((-0.06, 0.86, 30), (0.2, 1.06, -40)):
+            cyl(0.04, 0.12, (x, -0.6, z), rot=(0, r, 0), mat=brass, n=8)
 
 
 WEAPONS.update({
@@ -742,16 +740,16 @@ def arm_banana():
     outer = glow('px_ba_f0', Fp[1])
     b = _snap()
     _mortar(1.0, body, seam, brass, fin)
-    _xf_new(b, _R('Y', 35))
+    _xf_new(b, _R('Y', 45))       # 12-05 2차: 45° (계단 1:1)
     # 코 쪽 불꽃 (터지는 순간)
-    nose = (0.74 * math.cos(math.radians(-35)), 0.74 * math.sin(math.radians(-35)))
+    nose = (0.74 * math.cos(math.radians(-45)), 0.74 * math.sin(math.radians(-45)))
     star((nose[0] + 0.1, nose[1] - 0.06), 0.34 if not BOARD else 0.26, 0.13, 6, outer, y=0.25)
     star((nose[0] + 0.08, nose[1] - 0.05), 0.2 if not BOARD else 0.16, 0.08, 5, fire, y=0.2, rot=20)
     if BOARD:
         return
     _ball((nose[0] + 0.06, 0.15, nose[1] - 0.04), 0.07, core, sq=(1, 0.3, 1))
     # 갈라진 작은 탄 셋 (보라, 꼬리 불티)
-    for (x, z, ang) in ((1.2, -0.3, -10), (0.86, -1.0, -60), (0.12, -1.06, -105)):
+    for (x, z, ang) in ((1.22, -0.36, 0), (0.98, -1.04, -45), (0.3, -1.28, -90)):
         b = _snap()
         _mortar(0.42, M('px_ba_s%d' % int(x * 10), U, 3), None, brass, fin)
         _xf_new(b, Matrix.Translation(Vector((x, -0.2, z))) @ _R('Y', -ang))
@@ -1000,8 +998,8 @@ def arm_th_cake():
         cyl(0.39, 0.1, (0, 0, z), mat=st_d, n=14)
     cyl(0.28, 0.2, (0, 0, 0.56), mat=wht, n=12)                                   # 흰 뚜껑
     cyl(0.12, 0.12, (0, 0, 0.72), mat=st_d, n=10)
-    prism([(0.04, 0.78), (0.18, 0.8), (0.46, 0.3), (0.38, 0.24)], 0.12, wht, bevel=0)  # 안전손잡이
-    torus(0.1, 0.03, (-0.2, 0, 0.74), rot=(90, 0, 0), mat=st_d, n=10, m=4)          # 핀 고리
+    # 12-05 2차: 안전손잡이는 어두운 쇠 (흰 뚜껑과 갈라지게), 핀 고리는 48px 에서 잡음이라 뺌
+    prism([(0.04, 0.8), (0.2, 0.82), (0.48, 0.3), (0.38, 0.24)], 0.12, st_d, bevel=0)  # 안전손잡이
     for x in (-0.18, 0.0, 0.18):
         box((0.08, 0.04, 0.5), (x, -0.36 + abs(x) * 0.35, 0.0), mat=win, bevel=0, outline=False)
     box((0.04, 0.04, 0.3), (0.0, -0.4, 0.02), mat=wcore, bevel=0, outline=False)
@@ -1011,7 +1009,7 @@ def arm_th_cake():
         a = math.radians(ang)
         prism([(x + math.cos(a + 1.6) * 0.08, z + math.sin(a + 1.6) * 0.08), (x + math.cos(a) * L, z + math.sin(a) * L),
                (x + math.cos(a - 1.6) * 0.08, z + math.sin(a - 1.6) * 0.08)], 0.14, ice, y=-0.1, bevel=0)
-    _xf_new(b, _R('Y', -20))
+    _xf_new(b, _R('Y', -math.degrees(math.atan(0.5))))    # 12-05 2차: atan(1/2) 기울기 (계단 2:1)
     if BOARD:
         return
     # 얼음 조각 터짐 (뒤 오른쪽 아래)
