@@ -1,3 +1,5 @@
+import { NORM_HP } from '../data/fix-norm';
+import { UNIT } from '../data/fix-unit';
 import { WALL, WALL_UP } from '../data/wall';
 import { TEMPO, tempoBeat, tempoCap, tempoHp, tempoRate, tempoSize, tempoWalk } from '../data/fix-tempo';
 import { TENSION } from '../data/fix-tension';
@@ -446,6 +448,8 @@ export class World implements SimApi {
     if (this.overchargeOn) s.gaugeMax = Math.max(s.gaugeMax, BALANCE.experiment.overcharge.max);
     // 벽: 목숨 자리가 벽 체력
     if (this.config?.wall && !this.rules?.core && !this.rules?.pile) s.maxLife = this.wallMax();
+    // 개선 unit: 도파민 모드는 피해 · 적 체력을 같은 배율로 작게 (data/fix-unit.ts)
+    if (this.rules?.chaos && !this.isOld('unit')) s.tapDamage *= UNIT.mul;
     return s;
   }
 
@@ -1288,7 +1292,9 @@ export class World implements SimApi {
     const C = BALANCE.chaos;
     const chaosMul = this.rules.chaos
       ? (C.enemyHpMul + C.enemyHpPerWave * (this.wave - 1) + (this.chaos?.fusion.active ? this.chaos.lateHpTerm(this.wave) : 0)) *
-        Math.pow(C.enemyHpGrowth, this.wave - 1)
+        Math.pow(C.enemyHpGrowth, this.wave - 1) *
+        (this.isOld('unit') ? 1 : UNIT.mul) *
+        (this.isOld('norm') ? 1 : NORM_HP)
       : 1;
     const hp = enemyHp(this.wave) * this.chapter.hpMul * def.hpMul * hpMul * pileMul * chaosMul;
     const e: Enemy = {

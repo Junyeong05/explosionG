@@ -1,5 +1,5 @@
 """무기 딜 랭킹 · 편차 (12-05): weapon-audit 결과 (혼자 Lv1 · 3 · 5, 씨앗 여섯, 18초) → 표 페이지 데이터.
-  py -3 -I tools/meeting/dps-rank.py <audit 폴더> <meta.json> <출력 json> [<틀 page.tpl.html> <페이지 html>]
+  [OLD=<고치기 전 result.json>] py -3 -I tools/meeting/dps-rank.py <audit 폴더> <meta.json> <출력 json> [<틀 page.tpl.html> <페이지 html>]
 meta.json = [{id, name, emoji, cat, fusion}] (ARMS 공격 무기). 초당 딜 = 피해 합 / 씨앗 수 / 18초.
 """
 import glob
@@ -9,6 +9,7 @@ import statistics as st
 import sys
 
 SEC = 18
+MIN_D = 0.2  # 피해 없는 무기로 치는 선 (Lv5 초당, 단위 고침 뒤 고압 수포 0.8)
 src, meta_p, out_p = sys.argv[1], sys.argv[2], sys.argv[3]
 meta = {m['id']: m for m in json.load(open(meta_p, encoding='utf-8'))}
 rows = []
@@ -69,8 +70,8 @@ def summary(xs):
 
 ws = list(W.values())
 base = [w for w in ws if not w['fusion']]
-zero = [w for w in base if w.get('d5', 0) < 1]
-live = [w for w in base if w.get('d5', 0) >= 1]
+zero = [w for w in base if w.get('d5', 0) < MIN_D]
+live = [w for w in base if w.get('d5', 0) >= MIN_D]
 out = {'levels': {}, 'cats': {}, 'zero': [w['id'] for w in zero], 'sec': SEC}
 for L in LV:
     xs = [w[f'd{L}'] for w in live if w[f'd{L}'] > 0]
@@ -124,6 +125,11 @@ if len(sys.argv) > 5:
     keep = ('name', 'emoji', 'cat', 'fusion', 'd1', 'd3', 'd5', 'cv5', 'g', 'ctl', 'push', 'util')
     data = {'catName': {c: lab[c] for c in lab if c not in ('wall', 'passive')}, 'md5': out['levels'][5]['median'],
             'w': [{k: w[k] for k in keep if k in w} for w in out['weapons']]}
+    # OLD=<고치기 전 result.json> 이면 같이 넣어 페이지에서 전 / 지금을 바꿔 본다
+    if __import__('os').environ.get('OLD'):
+        od = json.load(open(__import__('os').environ['OLD'], encoding='utf-8'))
+        data['old'] = [{k: w[k] for k in keep if k in w} for w in od['weapons']]
+        data['oldMd5'] = od['levels']['5']['median']
     tpl = open(sys.argv[4], encoding='utf-8').read()
     open(sys.argv[5], 'w', encoding='utf-8').write(tpl.replace('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':'))))
 print('FUS', [(w['name'], w.get('d5')) for w in fus])

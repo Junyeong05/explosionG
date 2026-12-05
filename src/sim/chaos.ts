@@ -1,3 +1,4 @@
+import { GROW, NORM } from '../data/fix-norm';
 import { ART_PACE } from '../data/fx-artpace';
 import { BALANCE } from '../data/balance';
 import { AUGMENTS, FALLBACK_AUGMENTS } from '../data/augments';
@@ -260,6 +261,12 @@ export class Chaos {
   /** 무기 피해 배율: 레벨 업 효과 + 소환술 */
   dmgMul(spec: WeaponSpec): number {
     let m = this.eff(spec).dmg;
+    // 개선 norm: 기본 무기 딜을 가운데 언저리로 모은다 (data/fix-norm.ts, 합성 레시피 무기는 그대로)
+    if (!this.w.isOld('norm')) {
+      m *= NORM[spec.id] ?? 1;
+      const g = GROW[spec.id];
+      if (g) m *= g ** ((Math.min(5, Math.max(1, this.lv(spec.id))) - 3) / 2);
+    }
     if (spec.cat === 'summon') m *= 1 + 0.2 * this.lv('arm_summoner');
     // 합성 v2: 합친 무기는 둘의 힘을 다 받는다
     if (this.fusion?.has(spec.id) && this.fusion.mode !== 4) m *= V2.bonusDmg * (spec.cat === 'passive' ? 1 : V2.bonusA[spec.cat] ?? 1);

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE, FIXED_DT } from '../src/data/balance';
+import { NORM_HP } from '../src/data/fix-norm';
+import { UNIT } from '../src/data/fix-unit';
 import { TEMPO, tempoCap, tempoHp, tempoRate, tempoSize } from '../src/data/fix-tempo';
 import { NO_META } from '../src/sim/stats';
 import { World } from '../src/sim/World';
@@ -41,7 +43,8 @@ describe('개선 tempo: 판 템포', () => {
     };
     const a = run();
     const e1 = (() => { stepFor(a, 0.5); return a.enemies[0]; })();
-    expect(e1.maxHp).toBeCloseTo(BALANCE.wave.hpBase * tempoHp(1), 5);
+    // 개선 unit · norm: 도파민 모드 적 체력 × UNIT.mul × NORM_HP
+    expect(e1.maxHp).toBeCloseTo(BALANCE.wave.hpBase * tempoHp(1) * UNIT.mul * NORM_HP, 5);
     expect(tempoHp(1)).toBeCloseTo(TEMPO.hpAll * TEMPO.hpEarly, 5);
     expect(count(run())).toBeGreaterThan(count(run(['tempo'])) * 2);
     expect(tempoRate(1)).toBeGreaterThan(4);
@@ -78,6 +81,6 @@ describe('개선 tempo: 판 템포', () => {
     const w = new World({ seed: 1, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: false, sandbox: true });
     const e = w.spawnEnemy('normal', 100, 100)!;
     expect(e.speed).toBeCloseTo(30 * BALANCE.enemy.speedMul, 5);
-    expect(e.maxHp).toBeCloseTo(BALANCE.wave.hpBase, 5);
+    expect(e.maxHp).toBeCloseTo(BALANCE.wave.hpBase * UNIT.mul * NORM_HP, 5);
   });
 });

@@ -66,10 +66,34 @@ details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer
   <h1 id="ttl">무기 딜 점검</h1>
   <p class="lead" id="lead"></p>
   <div class="ctrl">
+    <span class="seg" role="group" aria-label="전 / 지금"><button data-v="now">지금</button><button data-v="old">고치기 전</button></span>
     <span class="seg" role="group" aria-label="레벨"><button data-l="1">Lv1</button><button data-l="3">Lv3</button><button data-l="5">Lv5</button></span>
     <button class="chip" id="util" aria-pressed="true">제어 무기 포함</button>
   </div>
   <div class="figs" id="figs"></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="fix"><div class="wrap">
+  <h2>고친 것 (12-05): 숫자는 작게, 무기끼리는 가깝게</h2>
+  <p class="lead">유저: "딜 강한 애 + 딜 강한 애 → 딜 포텐 폭발이 걱정. 기본 무기는 딜이 다 높지 않게, 편차도 크지 않게, 초반엔 한 자리 ~ 두 자릿수 초반". 위 단추로 고치기 전과 바꿔 본다.</p>
+  <div class="scroll"><table class="why">
+    <thead><tr><th>혼자 든 판 초당 딜</th><th></th><th></th><th>고치기 전</th><th>지금</th></tr></thead>
+    <tbody>
+      <tr><td>Lv1 가운데 (가운데 80%)</td><td></td><td></td><td class="num">42.5 (23.5–70.6)</td><td class="num">10.4 (8.1–12.7)</td></tr>
+      <tr><td>Lv1 가장 센</td><td></td><td></td><td class="num">223</td><td class="num">17.3</td></tr>
+      <tr><td>Lv5 가운데 · 가장 센</td><td></td><td></td><td class="num">101.6 · 413</td><td class="num">23.5 · 35.0</td></tr>
+      <tr><td>편차 (변동계수) Lv1 · Lv5</td><td></td><td></td><td class="num">51% · 44%</td><td class="num">19% · 20%</td></tr>
+      <tr><td>Lv5 중간값 ±25% 안 · 2배 넘음</td><td></td><td></td><td class="num">49% · 8개</td><td class="num">84% · 0개</td></tr>
+      <tr><td>봇 엔드리스 48판 웨이브 · 분</td><td></td><td></td><td class="num">21.8 · 6.4</td><td class="num">22.0 · 6.5</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="read">
+    <li><b>피해 단위 ×0.25.</b> 기본 피해 14 → 3.5, 적 체력도 ×0.25 라 난이도는 그대로 (단위만 바꾼 봇 판 20.7 · 20.5 웨이브). 화면 피해 숫자가 넷째로 작아진다.</li>
+    <li><b>무기마다 피해 배율</b> (303개, ×0.19 ~ ×2.0). 딜 무기는 중간값의 0.8~1.25배, 제어 무기 (멈춤 · 느림 · 매혹 · 밀기) 는 0.6~1배로 모은다 (지금 배율^0.35 를 자름). 쌍 수류탄 ×0.19 · 투척 단검 ×0.23 · 도끼 ×0.33 · 표창수 ×0.41 · 카빈 ×0.60, 핵 ×1.95.</li>
+    <li><b>성장 고르기</b> (220개): Lv1→5 성장이 가운데 ×2.24 에서 먼 무기를 ×1.66~3.0 으로 (Lv3 그대로, 레벨마다 피해 × g^((Lv−3)/2)). 쿨 9초 넘는 큰 한 방은 뺌.</li>
+    <li><b>적 체력 ×0.9:</b> 센 무기가 깎여 봇 판이 21.8 → 19.8 웨이브로 어려워진 만큼 되돌림.</li>
+    <li>그대로: 합성 레시피 무기 15 · 피해 없는 주문 8 · 밀기 전용 고압 수포. 합성 (몸 + 재료) 은 기본 무기 배율을 따라가서 센 무기끼리 합쳐도 덜 부푼다.</li>
+  </ul>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -84,7 +108,7 @@ details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer
 </div></section>
 
 <section class="band" style="padding-top:0" id="why"><div class="wrap">
-  <h2>튀는 무기는 왜 튀나: 타겟 수 제한이 아니라 수치</h2>
+  <h2>(고치기 전) 튀는 무기는 왜 튀나: 타겟 수 제한이 아니라 수치</h2>
   <p class="lead">튀는 무기만 판을 바꿔 다시 쟀다. 숫자는 보통 무기 아홉 (네일건 · 미니건 · 천사 · 급강하 편대 · 화염륜 · 성역 · 수송 장갑차 · 우박 · 덫) 가운데 대비 배율, Lv5.</p>
   <ul class="read">
     <li><b>타겟 수 제한은 들어가 있다.</b> 제한이 빠져서 센 거라면 적이 많을수록 더 튀어야 하는데, 적 30마리로 늘리면 쌍 수류탄 ×4.07 → ×3.31, 표창수 ×2.96 → ×2.93 으로 그대로거나 내려가고, 적 6마리면 ×4.97 로 오른다. 한 방 피해가 큰 것.</li>
@@ -145,16 +169,18 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const f1 = (x) => (x >= 100 ? Math.round(x) : x.toFixed(1));
 const pct = (x) => (x >= 0 ? '+' : '−') + Math.abs(Math.round(x * 100)) + '%';
 const xx = (x) => '×' + x.toFixed(2);
-const S = { L: 5, util: true, cat: 'all', q: '', sort: 'd', dir: -1 };
+const S = { v: 'now', L: 5, util: true, cat: 'all', q: '', sort: 'd', dir: -1 };
 try { const v = JSON.parse(localStorage.getItem('dpsrank') || '{}'); if (v.L) S.L = v.L; if (v.util === false) S.util = false; } catch (e) {}
 const med = (a) => { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const qt = (a, p) => { const s = [...a].sort((x, y) => x - y); const k = (s.length - 1) * p, lo = Math.floor(k), hi = Math.ceil(k); return s[lo] + (s[hi] - s[lo]) * (k - lo); };
 const sd = (a) => { const m = a.reduce((s, x) => s + x, 0) / a.length; return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / a.length); };
 
 let M, rows, cats;
+const MIN = 0.2;
+const set = () => (S.v === 'old' && D.old ? D.old : D.w);
 function compute() {
   const L = S.L, k = 'd' + L;
-  rows = D.w.filter((w) => !w.fusion && w.d5 >= 1 && (S.util || !w.util)).map((w) => ({ ...w, d: w[k] }));
+  rows = set().filter((w) => !w.fusion && w.d5 >= MIN && (S.util || !w.util)).map((w) => ({ ...w, d: w[k] }));
   const xs = rows.map((r) => r.d), lg = xs.map(Math.log);
   const mean = xs.reduce((s, x) => s + x, 0) / xs.length, md = med(xs), lm = lg.reduce((s, x) => s + x, 0) / lg.length, ls = sd(lg);
   M = { n: xs.length, mean, md, cv: sd(xs) / mean, p10: qt(xs, 0.1), p90: qt(xs, 0.9), min: Math.min(...xs), max: Math.max(...xs),
@@ -171,11 +197,12 @@ function compute() {
 
 function head() {
   const top = [...rows].sort((a, b) => b.d - a.d), u = rows.filter((r) => r.vx < 0.5), uu = u.filter((r) => r.util).length;
-  $('ttl').innerHTML = `무기 ${M.n}종 딜: <b>${Math.round(M.in25 * 100)}%</b>가 중간값 ±25% 안, <b>${CAT[cats[0].c]}</b>만 혼자 높다`;
+  $('ttl').innerHTML = `${S.v === 'old' ? '고치기 전' : '지금'} 무기 ${M.n}종 딜: <b>${Math.round(M.in25 * 100)}%</b>가 중간값 ±25% 안, ` + (cats[0].vx > 1.4 ? `<b>${CAT[cats[0].c]}</b>만 혼자 높다` : `2배 넘는 무기 <b>${M.over2}</b>개`);
   $('lead').textContent = `Lv${S.L} 혼자 든 판 기준. 가장 센 무기 ${top[0].name}: 중간값의 ${xx(top[0].vx)}. 가장 약한 무기 ${top.at(-1).name}: ${xx(top.at(-1).vx)}. 중간값 절반 아래 ${u.length}개 중 ${uu}개는 제어 무기라 딜이 낮은 게 맞는 쪽이다.`;
   const F = [[f1(M.mean), '평균 초당 딜'], [f1(M.md), '중간값'], [Math.round(M.cv * 100) + '%', '편차 (변동계수)'], [Math.round(M.in25 * 100) + '%', '중간값 ±25% 안'], [Math.round(M.in50 * 100) + '%', '중간값 ±50% 안'], [M.over2, '중간값 2배 넘음'], [M.under, '중간값 절반 아래'], [f1(M.p10) + '–' + f1(M.p90), '가운데 80% 폭']];
   $('figs').innerHTML = F.map(([v, k]) => `<div><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
-  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.l === S.L)));
+  document.querySelectorAll('.seg button[data-l]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.l === S.L)));
+  document.querySelectorAll('.seg button[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.v)));
   $('util').setAttribute('aria-pressed', String(S.util));
   $('util').textContent = S.util ? '제어 무기 포함' : '제어 무기 뺌';
 }
@@ -184,11 +211,11 @@ function readList() {
   const top = [...rows].sort((a, b) => b.d - a.d), o2 = top.filter((r) => r.vx > 2), th = o2.filter((r) => r.cat === cats[0].c).length;
   const low = cats.slice(-4).reverse(), u = rows.filter((r) => r.vx < 0.5), pu = u.filter((r) => !r.util);
   const wide = [...cats].sort((a, b) => b.max / b.min - a.max / a.min).slice(0, 3);
-  const L1 = D.w.filter((w) => !w.fusion && w.d5 >= 1 && (S.util || !w.util));
+  const L1 = set().filter((w) => !w.fusion && w.d5 >= MIN && (S.util || !w.util));
   const g = med(L1.map((w) => w.d5 / w.d1)), sh = med(rows.map((r) => r.cv5));
   const li = [
     `<b>대체로 맞춰져 있다.</b> 편차 ${Math.round(M.cv * 100)}%, 무기 ${Math.round(M.in50 * 100)}% 가 중간값 ±50% 안. 튀는 건 위로 ${M.over2}개 · 아래로 ${M.under}개.`,
-    `<b>위로 튀는 건 ${CAT[cats[0].c]}.</b> 중간값 2배 넘는 ${o2.length}개 중 ${th}개가 ${CAT[cats[0].c]} (${o2.map((r) => esc(r.name)).join(' · ')}). ${CAT[cats[0].c]} 갈래 중간값이 전체의 ${xx(cats[0].vx)}, 위 15개 중 ${top.slice(0, 15).filter((r) => r.cat === cats[0].c).length}개.`,
+    o2.length ? `<b>위로 튀는 건 ${CAT[cats[0].c]}.</b> 중간값 2배 넘는 ${o2.length}개 중 ${th}개가 ${CAT[cats[0].c]} (${o2.map((r) => esc(r.name)).join(' · ')}). ${CAT[cats[0].c]} 갈래 중간값이 전체의 ${xx(cats[0].vx)}, 위 15개 중 ${top.slice(0, 15).filter((r) => r.cat === cats[0].c).length}개.` : `<b>중간값 2배 넘는 무기 없음.</b> 가장 센 ${top.slice(0, 3).map((r) => `${esc(r.name)} ${xx(r.vx)}`).join(' · ')}. 가장 센 갈래 ${CAT[cats[0].c]} ${xx(cats[0].vx)}.`,
     `<b>아래쪽 갈래:</b> ${low.map((c) => `${CAT[c.c]} ${xx(c.vx)}`).join(' · ')}. 주문은 피해 없는 8개를 빼고도 대부분 매혹 · 블랙홀 같은 제어 주문이다.`,
     `<b>약한 무기 대부분은 제어 무기.</b> 중간값 절반 아래 ${u.length}개 중 ${u.length - pu.length}개가 멈춤 · 느림 · 매혹 · 밀기 무기. 딜만 보고 약한 무기는 ${pu.length}개: ${pu.map((r) => `${esc(r.name)} ${xx(r.vx)}`).join(' · ') || '없음'}.`,
     `<b>갈래 안 차이:</b> 대부분 2~3.5배. 큰 곳은 ${wide.map((c) => `${CAT[c.c]} ${(c.max / c.min).toFixed(1)}배`).join(' · ')}${wide[0].c === 'gun' ? ' (총은 밀기 전용 고압 수포 탓)' : ''}.`,
@@ -215,11 +242,12 @@ function rankTable() {
 }
 
 function other() {
-  const z = D.w.filter((w) => !w.fusion && w.d5 < 1);
+  const z = set().filter((w) => !w.fusion && w.d5 < MIN && w.cat === 'magic');
   $('zero').textContent = `피해를 안 내는 주문 ${z.length}개 (${z.map((w) => w.name).join(' · ')}) 는 통계에서 뺐다. 랭킹 맨 아래 고압 수포 (총) 는 "피해는 쥐꼬리, 대신 밀어낸다" 무기라 제어 무기로 들어가 있다.`;
-  const f = D.w.filter((w) => w.fusion).sort((a, b) => b.d5 - a.d5);
+  const f = set().filter((w) => w.fusion).sort((a, b) => b.d5 - a.d5);
+  const md5 = S.v === 'old' ? D.oldMd5 : D.md5;
   $('fus').innerHTML = `<thead><tr><th>#</th><th>합성 무기</th><th>갈래</th><th>Lv1</th><th>Lv5</th><th>기본 무기 중간값 대비 (Lv5)</th></tr></thead><tbody>` +
-    f.map((w, i) => `<tr><td class="num">${i + 1}</td><td class="nm">${esc(w.emoji)} ${esc(w.name)}</td><td>${CAT[w.cat]}</td><td class="num">${f1(w.d1)}</td><td class="num">${f1(w.d5)}</td><td class="num">${xx(w.d5 / D.md5)}</td></tr>`).join('') + '</tbody>';
+    f.map((w, i) => `<tr><td class="num">${i + 1}</td><td class="nm">${esc(w.emoji)} ${esc(w.name)}</td><td>${CAT[w.cat]}</td><td class="num">${f1(w.d1)}</td><td class="num">${f1(w.d5)}</td><td class="num">${xx(w.d5 / md5)}</td></tr>`).join('') + '</tbody>';
 }
 
 const sv = $('sv'), tip = $('tip');
@@ -227,12 +255,12 @@ let pts = [];
 function draw() {
   const W = sv.clientWidth, H = sv.clientHeight, narrow = W < 520;
   const padL = narrow ? 62 : 104, padR = 18, padT = 20, padB = 34, rh = (H - padT - padB) / cats.length;
-  const lo = Math.log(Math.max(2, M.min * 0.85)), hi = Math.log(M.max * 1.12);
+  const lo = Math.log(Math.max(0.5, M.min * 0.85)), hi = Math.log(M.max * 1.12);
   const X = (v) => padL + ((Math.log(v) - lo) / (hi - lo)) * (W - padL - padR);
   let s = '';
   s += `<rect x="${X(M.md * 0.5)}" y="${padT}" width="${X(M.md * 1.5) - X(M.md * 0.5)}" height="${H - padT - padB}" fill="rgba(255,255,255,.05)"/>`;
   s += `<rect x="${X(M.md * 0.75)}" y="${padT}" width="${X(M.md * 1.25) - X(M.md * 0.75)}" height="${H - padT - padB}" fill="rgba(255,255,255,.08)"/>`;
-  const ticks = [5, 10, 20, 50, 100, 200, 400, 800].filter((t) => Math.log(t) >= lo && Math.log(t) <= hi).filter((t, i) => !narrow || t !== 5);
+  const ticks = [1, 2, 5, 10, 20, 50, 100, 200, 400, 800].filter((t) => Math.log(t) >= lo && Math.log(t) <= hi).filter((t, i) => !narrow || t !== 5);
   for (const t of ticks) s += `<line x1="${X(t)}" x2="${X(t)}" y1="${padT}" y2="${H - padB}" stroke="rgba(255,255,255,.08)"/><text x="${X(t)}" y="${H - padB + 20}" fill="#c4b3cf" font-size="12" text-anchor="middle">${t}</text>`;
   pts = [];
   cats.forEach((c, i) => {
@@ -271,7 +299,9 @@ function all() {
   compute(); head(); readList(); catTable(); rankTable(); draw();
   try { localStorage.setItem('dpsrank', JSON.stringify({ L: S.L, util: S.util })); } catch (e) {}
 }
-document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { S.L = +b.dataset.l; all(); }));
+document.querySelectorAll('.seg button[data-l]').forEach((b) => b.addEventListener('click', () => { S.L = +b.dataset.l; all(); }));
+document.querySelectorAll('.seg button[data-v]').forEach((b) => b.addEventListener('click', () => { S.v = b.dataset.v; all(); other(); }));
+if (!D.old) document.querySelector('.seg button[data-v]').parentElement.hidden = true;
 $('util').addEventListener('click', () => { S.util = !S.util; all(); });
 $('q').addEventListener('input', (e) => { S.q = e.target.value.trim(); rankTable(); });
 $('cf').innerHTML = '<option value="all">모든 갈래</option>' + Object.keys(CAT).filter((c) => D.w.some((w) => w.cat === c)).map((c) => `<option value="${c}">${CAT[c]}</option>`).join('');
