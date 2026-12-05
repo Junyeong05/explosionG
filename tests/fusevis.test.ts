@@ -6,7 +6,7 @@ import { World } from '../src/sim/World';
 
 /** 개선 fusevis: 합성 반응은 몸이 닿은 자리에서 터진다 (새로 서서 따로 쏘는 것 없음, src/data/fix-fusevis.ts) */
 function run(a: string, b: string, old: boolean, sec = 10): { born: Actor[]; maxActors: number } {
-  const w = new World({ seed: 12, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: false, olds: old ? ['fusevis', 'norm'] : ['norm'] });
+  const w = new World({ seed: 12, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: false, olds: old ? ['fusevis', 'norm', 'fusej'] : ['norm', 'fusej'] });
   const ch = w.chaos!;
   const skip = () => {
     const x = w as unknown as { offerQueue: unknown[]; offer: unknown; phase: string };

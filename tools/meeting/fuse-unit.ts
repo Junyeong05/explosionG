@@ -16,6 +16,8 @@ import { rng } from './harness';
 const FW = BALANCE.field.width;
 const OLDS = (process.env.OLDS ?? '').split(',').filter(Boolean);
 type Mode = 'sep' | 'full' | 'nov5' | 'plain';
+/** 이번 판 화면 피해 숫자 (한 방) */
+let HITS: number[] = [];
 function sim(a: string, b: string, mode: Mode, seed: number): number {
   const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fuseRule: 'now', olds: OLDS });
   const ch = w.chaos!;
@@ -46,6 +48,7 @@ function sim(a: string, b: string, mode: Mode, seed: number): number {
     }
     skip();
     w.step(FIXED_DT, []);
+    for (const ev of W.events as { type: string; amount?: number }[]) if (ev.type === 'hit' && ev.amount! > 0) HITS.push(ev.amount!);
     W.events.length = 0;
     W.life = w.stats.maxLife;
   }
@@ -67,7 +70,14 @@ const { i: shard, mine } = shardArgs();
 const rows = [];
 for (const [a, b] of mine(pairs)) {
   const r: Record<string, number | string> = { a, b };
-  for (const m of (process.env.MODES ?? 'sep,full,nov5,plain').split(',') as Mode[]) r[m] = Math.round(sim(a, b, m, 12) + sim(a, b, m, 31));
+  for (const m of (process.env.MODES ?? 'sep,full,nov5,plain').split(',') as Mode[]) {
+    HITS = [];
+    r[m] = Math.round(sim(a, b, m, 12) + sim(a, b, m, 31));
+    // 한 방 숫자: 가운데 · 90% · 가장 큰 (같은 단위, 1 = 기본 피해)
+    const hs = HITS.sort((x, y) => x - y);
+    const q = (p: number) => +(hs[Math.min(hs.length - 1, Math.floor(hs.length * p))] ?? 0).toFixed(2);
+    r[`${m}H`] = `${q(0.5)}/${q(0.9)}/${q(0.99)}/${+(hs[hs.length - 1] ?? 0).toFixed(1)}`;
+  }
   rows.push(r);
 }
 const tag = OLDS.length ? `old-${OLDS.join('+')}` : 'now';

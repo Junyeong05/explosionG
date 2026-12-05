@@ -1346,6 +1346,8 @@ export class Fusion {
       let n: number;
       if (E >= 1) {
         n = Math.floor(E);
+        // 개선 fusej 2: 한 번에 쓰는 재료는 한 방 상한 (perMax × 6 발) 에 맞춰서만, 남은 것은 다음 공격으로 (버리지 않음)
+        if (!c.w.isOld('fusej')) n = Math.min(n, Math.max(1, Math.floor((FUSEJ.perMax * 6) / Math.max(1, this.p(ARMS[b]).count ?? 1))));
         this.energy4.set(key, E - n);
       } else if (resOn && this.every(`res:${key}`, V5.resGap)) n = 1;
       else continue;
@@ -1422,8 +1424,12 @@ export class Fusion {
     const shots = n * Math.max(1, Bp.count ?? 1);
     const cnt = clamp(Math.round(shots), 1, 6);
     // 합성 문 샘플 폭·무기 수: 몸 안 재료 중 가장 낮은 레벨(등급)이 B 반응 세기
-    const unit = V4.base * c.gradeMul(A.id);
-    const per = shots / cnt;
+    const unit = V4.base * c.gradeMul(A.id) * (c.w.isOld('fusej') ? 1 : FUSEJ.unitMul);
+    // 개선 fusej 2 (유저: "10 · 20 나오던 게 합성만 하면 160"): 모아 둔 재료 (최대 4번 × 산탄 알 수) 가 숫자 하나에 몰리지 않게,
+    // 한 방에 실리는 재료는 FUSEJ.perMax 번까지 · 극적 반응 · 성질은 FUSEJ.shotCap 번까지 (넘친 몫은 버림)
+    const fj = !c.w.isOld('fusej');
+    const per = fj ? Math.min(FUSEJ.perMax, shots / cnt) : shots / cnt;
+    const sc = fj ? Math.min(FUSEJ.shotCap, shots) : shots;
     const ts = this.pick4(x, y, P.seeks, e, cnt, AREA4.has(B.cat));
     const t0 = ts[0] ?? null;
     const re = (q: Enemy | null) => (this.has4(q, P.seeks) ? (this.drama ? this.dReact : V4.react) : 1);
@@ -1444,16 +1450,16 @@ export class Fusion {
     // 극적 반응: 노리던 상태의 적을 만나면 B 갈래의 큰 한 방 (갈래마다 하나, 모든 짝에 같다)
     if (this.drama && t0 && (re(t0) > 1 || resOn)) {
       if (this.every(`pop4:${A.id}>${B.id}`, V4D.popSec)) c.w.emit({ type: 'react', text: `${this.v5 ? reactName(B.id) : P.drama}!`, color: ST_COLOR[P.seeks], x: t0.x, y: t0.y, src: A.id });
-      this.drama4(A, B, x, y, t0, shots, unit * this.dReact);
+      this.drama4(A, B, x, y, t0, sc, unit * this.dReact);
       if (this.v5) {
-        this.trait5(B, x, y, t0, unit * this.dReact * Math.max(1, shots) * (this.c.w.isOld('fusej') ? 1 : FUSEJ.traitHit));
+        this.trait5(B, x, y, t0, unit * this.dReact * Math.max(1, sc) * (fj ? FUSEJ.traitHit : 1));
         this.charge5(A, B, 1);
       }
       return;
     }
     // v5: 반응이 아니어도 B 무기의 성질은 실린다 (작게) · 공명 게이지는 ⅓ 씩
     if (this.v5) {
-      if (t0 && this.every(`tr5:${A.id}>${B.id}`, V5.traitGap)) this.trait5(B, x, y, t0, unit * Math.max(1, shots) * V5.traitMul);
+      if (t0 && this.every(`tr5:${A.id}>${B.id}`, V5.traitGap)) this.trait5(B, x, y, t0, unit * Math.max(1, sc) * V5.traitMul);
       this.charge5(A, B, V5.plainCharge);
     }
     switch (B.cat) {
