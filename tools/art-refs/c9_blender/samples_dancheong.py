@@ -2712,6 +2712,119 @@ PAINT = {
 }
 
 
+# ===================================================================== 12-05 다시 배정: 파쇄 수류탄 = 비격진천뢰
+# 무쇠 공 (주물 이음 테 · 금 못 · 네모 개구 뚜껑 + 목곡 · 타는 심지) 에 터지기 직전 붉게 갈라진 금.
+# 카드는 던져 날아온 길 (연기 운문 꼬리) + 운문, 판은 공 · 심지 불만. 동글동글한 장난감 꼴이 아니라 무거운 무쇠.
+IRON = dict(dk='#0e1014', base='#252a32', mid='#40464f', li='#727a86', glint='#c4cad2')
+
+
+def draw_bigyeok(pt, X, seed=141, board=False):
+    """비격진천뢰. 국소: 공 가운데 (0, 0), 반지름 170, 위가 -y."""
+    rng = np.random.default_rng(seed)
+    O = lambda pts, n=6: X(spline(pts, n, False))
+    R = 170
+    if not board:     # 날아온 길: 연기 운문 꼬리 (왼쪽 아래 뒤로)
+        cloud(pt, X([(-260, 170)])[0], X.s * 1.25, 'smoke', flip=False, tail=1.0, rot=-14)
+    body = X(circ((0, 0), R, 72))
+    pt.mask(body, 'bg', rough=0.15)
+    pt.fill(body, IRON['base'] if not board else '#3c434e', rough=0.2)
+    # 그늘 (오른쪽 아래 초승) -> 붓으로 문지른 빛 (왼쪽 위 호 획)
+    pt.fill(X(spline([(40, -160), (150, -70), (160, 60), (90, 150), (-20, 172), (60, 120), (110, 20), (90, -90)], 6,
+                     True)), IRON['dk'], clip='bg', rough=2.0, brush=80, alpha=0.9)
+    for k, (r0, a0, a1, w, col, al) in enumerate(((0.80, 150, 250, 22, IRON['mid'], 0.85), (0.62, 160, 240, 16, IRON['mid'], 0.8),
+                                                   (0.74, 175, 235, 7, IRON['li'], 0.9), (0.52, 185, 228, 5, IRON['li'], 0.8),
+                                                   (0.86, 195, 222, 3, IRON['glint'], 0.8))):
+        tt = np.radians(np.linspace(a0, a1, 24))
+        pt.line(X(np.stack([np.cos(tt) * R * r0, np.sin(tt) * R * r0], 1)), X.w(w), col, clip='bg', dry=0.45,
+                alpha=al, prof=lambda m: press(m, 0.1, 0.6, 0.7, 0.1))
+    # 주물 곰보 (작은 어두운 점)
+    for k in range(46 if not board else 14):
+        a, d = rng.uniform(0, 2 * math.pi), R * math.sqrt(rng.uniform(0.04, 0.85))
+        pt.fill(X(circ((math.cos(a) * d, math.sin(a) * d), rng.uniform(3, 6), 8)), IRON['dk'], clip='bg',
+                alpha=0.55, rough=0.3)
+    # 이음 테 (적도: 살짝 위에서 본 타원 아래 반쪽, 두툼하게 돋음) + 금 못
+    t = np.linspace(math.pi * 0.02, math.pi * 0.98, 40)
+    seam = np.stack([np.cos(t) * R * 1.0, np.sin(t) * R * 0.30 + 6], 1)
+    pt.line(X(seam + [0, 6]), X.w(16), IRON['dk'], clip='bg', prof=even)
+    pt.line(X(seam), X.w(12), IRON['mid'], clip='bg', prof=even)
+    pt.line(X(seam - [0, 4]), X.w(3.0), IRON['li'], clip='bg', prof=even, alpha=0.9)
+    for tt in np.linspace(0.16, 0.84, 6 if not board else 4):
+        p = (math.cos(math.pi * tt) * R, math.sin(math.pi * tt) * R * 0.30 + 6)
+        pt.fill(X(circ(p, 9, 12)), GD['dk'], clip='bg')
+        pt.fill(X(circ((p[0] - 2, p[1] - 2), 6, 10)), GD['base'], clip='bg')
+        pt.fill(X(circ((p[0] - 3, p[1] - 3), 2.5, 8)), GD['li'], clip='bg')
+    # 복련 연판문 (뚜껑 둘레에 아래로 엎은 연꽃잎 고리, 돋을새김: 앞쪽 반만 보임)
+    npet = 8 if not board else 6
+    for i in range(npet):
+        tt = math.pi * (0.04 + 0.92 * (i + 0.5) / npet)
+        sx = math.sin(tt)
+        bx, by = math.cos(tt) * R * 0.30, -R * 0.90 + sx * R * 0.08
+        tx, ty = math.cos(tt) * R * 0.56, -R * 0.62 + sx * R * 0.20
+        d = np.array([tx - bx, ty - by]); L = float(np.hypot(*d)); d = d / L
+        nn = np.array([-d[1], d[0]])
+        hw = R * 0.85 / npet * (0.5 + 0.5 * sx)
+        b, t_ = np.array([bx, by]), np.array([tx, ty])
+        Q = lambda f, g: tuple(b + d * L * f + nn * hw * g)
+        pet = X(spline([Q(0.0, -0.8), Q(0.55, -1.0), Q(1.0, 0.0), Q(0.55, 1.0), Q(0.0, 0.8)], 4, True))
+        pt.fill(pet, GD['dk'], rough=0.2, clip='bg')
+        pt.fill(X(spline([Q(0.05, -0.5), Q(0.5, -0.62), Q(0.86, 0.0), Q(0.5, 0.3), Q(0.05, 0.3)], 4, True)), GD['base'],
+                rough=0.3, clip='bg')
+        pt.line(X([Q(0.15, -0.25), Q(0.7, -0.2)]), X.w(2.0), GD['li'], clip='bg', prof=even, alpha=0.9)
+        pt.outline(pet, X.w(0.9), '#efe9d8', seg_len=40, alpha=0.8)
+    # 터지기 직전 갈라진 금 (붉게 달아오름, 아래 오른쪽)
+    cracks = ([(150, 60), (110, 52), (86, 80), (52, 70), (30, 96)],
+              [(120, 110), (96, 120), (90, 150)],
+              [(60, -40), (90, -10), (80, 24), (110, 40)])
+    for cr in (cracks if not board else cracks[:2]):
+        P = X(np.asarray(cr, float))
+        pt.line(P, X.w(9 if not board else 12), '#3a0c06', clip='bg', prof=lambda m: press(m, 0.1, 0.5, 0.9, 0.2))
+        pt.line(P, X.w(5.5 if not board else 8), '#d9542e', clip='bg', prof=lambda m: press(m, 0.1, 0.5, 0.9, 0.2))
+        pt.line(P, X.w(2.2 if not board else 3.4), '#ffd878', clip='bg', prof=lambda m: press(m, 0.1, 0.5, 0.9, 0.2))
+    pt.outline(body, X.w(1.6 if not board else 3.2), '#efe9d8', seg_len=60, alpha=0.85)
+    pt.outline(body, X.w(1.0), INK, seg_len=80, alpha=0.8)
+    # 개구 뚜껑 (네모 쇠판) + 목곡 (나무 심지대) + 타는 심지
+    cap = X([(-40, -R + 14), (40, -R + 14), (32, -R - 16), (-32, -R - 16)])
+    pt.fill(cap, IRON['mid'], rough=0.2)
+    pt.fill(X([(-32, -R + 8), (10, -R + 8), (8, -R - 10), (-26, -R - 10)]), IRON['li'], rough=0.4, alpha=0.8)
+    pt.outline(cap, X.w(1.2), '#efe9d8', seg_len=60, alpha=0.85)
+    plug = X([(-14, -R - 16), (14, -R - 16), (12, -R - 44), (-12, -R - 44)])
+    pt.fill(plug, WOOD['base'], rough=0.3)
+    pt.line(X([(-8, -R - 20), (-8, -R - 40)]), X.w(3), WOOD['li'], prof=even, alpha=0.8)
+    pt.outline(plug, X.w(1.0), '#efe9d8', seg_len=50, alpha=0.8)
+    fuse = O([(0, -R - 44), (16, -R - 76), (8, -R - 104), (30, -R - 132)], 4)
+    pt.line(fuse, X.w(5 if not board else 7), '#3a2414', prof=even)
+    pt.line(fuse, X.w(3 if not board else 4.5), '#c9a46a', prof=even)
+    tip = fuse[-1]
+    flame_tufts(pt, [(tip, tip + _dir(X, (-30, -52)) * X.s, X.w(15), -0.25, -0.35),
+                     (tip, tip + _dir(X, (40, -46)) * X.s, X.w(14), 0.25, 0.35),
+                     (tip, tip + _dir(X, (6, -84)) * X.s, X.w(18), 0.2, 0.3)],
+                ('#f4c86a', '#e3822e', '#9a4a18'), lines=2)
+    if not board:
+        _spark(pt, tip, X.w(70), rng, 8)
+        # 갈라진 틈에서 튀는 쇳조각 셋 (각진 조각 + 흰 테)
+        for (x, y, rr, a0) in ((230, 40, 22, 10), (250, 120, 16, 70), (196, 170, 18, 130)):
+            q = [(x + math.cos(math.radians(a0 + a)) * rr * f, y + math.sin(math.radians(a0 + a)) * rr * f)
+                 for a, f in ((0, 1.0), (100, 0.7), (190, 1.1), (280, 0.6))]
+            pt.fill(X(q), IRON['mid'], rough=0.2)
+            pt.outline(X(q), X.w(1.0), '#efe9d8', seg_len=40, alpha=0.8)
+        _spark(pt, X([(210, 100)])[0], X.w(60), rng, 6, col='#ee8a5c')
+
+
+def paint_bigyeok():
+    if BOARD:
+        return make_board(lambda pt: draw_bigyeok(pt, Xf((500, 600), 1.45), board=True), 1000, 1000, seed=143)
+    w, h = 1000, 900
+
+    def draw(pt):
+        cloud(pt, (190, 150), 1.05, 'red', tail=0.7)
+        cloud(pt, (850, 780), 0.9, 'blue', flip=True, tail=0.6)
+        draw_bigyeok(pt, Xf((560, 520), 1.25))
+    bp = [(26, 28), (976, 34), (970, 872), (32, 866)]
+    return make(draw, w, h, bp, seed=141, flake=0.55)
+
+
+PAINT['arm_th_melon'] = paint_bigyeok
+
 # ===================================================================== Blender 쪽
 def _plane(wid):
     return lambda: paint_plane(wid)

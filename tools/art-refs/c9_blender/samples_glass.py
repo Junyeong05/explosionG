@@ -1308,3 +1308,88 @@ WEAPONS.update({
     'arm_f_holy': (arm_f_holy, (0, 0), NAVY),
     'arm_r_rainbow': (arm_r_rainbow, (0, 0), NAVY),
 })
+
+
+# ===================================================================== 12-05 다시 배정: 운명의 수레바퀴 (로타 포르투나에 장미창)
+# 금 바퀴 · 바큇살 여덟 · 손잡이 못 여덟 (키 바퀴 실루엣) · 위 세 칸 금 유리에 그리자유 'VII' (777) ·
+# 가운데 눈 가린 포르투나 얼굴 · 꼭대기 왕관, 카드는 바퀴 뒤로 터지는 호박 빛살
+def _vii(th, r0, h, w):
+    """칸 (각 th) 안에 바깥쪽이 위인 'VII' 그리자유."""
+    t = (math.sin(th), -math.cos(th))
+    u = (math.cos(th), math.sin(th))
+    P = lambda x, y: (u[0] * y + t[0] * x, u[1] * y + t[1] * x)
+    y0, y1 = r0, r0 + h
+    sw = 0.016
+    gris([P(-w * 0.50, y1), P(-w * 0.28, y0)], sw, 2, taper=False)
+    gris([P(-w * 0.28, y0), P(-w * 0.06, y1)], sw, 2, taper=False)
+    for x in (w * 0.16, w * 0.40):
+        gris([P(x, y0), P(x, y1)], sw, 2, taper=False)
+    for y in (y0, y1):
+        gris([P(w * 0.06, y), P(w * 0.50, y)], sw * 0.7, 2, taper=False)
+
+
+def arm_jackpot():
+    _reset()
+    B = _board()
+    s = 1.0 if B else 0.92
+    if not B:
+        roundel(1.34, band=0.12, border=(VIOLET, GOLD), nb=24, step=0.27)
+        # 바퀴 뒤로 터지는 빛살 (777 이면 터짐)
+        for i in range(16):
+            a = math.radians(11.25 + 22.5 * i)
+            L = 1.18 if i % 2 == 0 else 1.02
+            d = math.radians(4.5)
+            pane([(math.cos(a - d) * 0.80, math.sin(a - d) * 0.80), (math.cos(a) * L, math.sin(a) * L),
+                  (math.cos(a + d) * 0.80, math.sin(a + d) * 0.80)], J(AMBER if i % 2 else PALEG, dv=0.04))
+    R0, R1, R2 = 0.20 * s, 0.80 * s, 0.95 * s
+    # 손잡이 못 여덟 (바큇살 끝을 테 밖으로 이음)
+    for k in range(8):
+        a = math.radians(22.5 + 45 * k)
+        d = (math.cos(a), math.sin(a))
+        pane(ribbon([(d[0] * R2 * 0.96, d[1] * R2 * 0.96), (d[0] * R2 * 1.16, d[1] * R2 * 1.16)],
+                    0.040 if not B else 0.055, 2), J(GOLD, dv=-0.05))
+        pane(circle((d[0] * R2 * 1.20, d[1] * R2 * 1.20), 0.065 if not B else 0.085, 14), J(GOLD, dv=0.05))
+    # 테 (금 조각 여덟)
+    for k in range(8):
+        pane(arcpiece((0, 0), R1, R2, 22.5 + 45 * k, 67.5 + 45 * k, 8), J(GOLD))
+    # 칸 여덟: 위 셋 = 밝은 금 유리 (VII), 나머지 = 보석 유리
+    cols = {2: PALEG, 1: PALEG, 3: PALEG, 0: RUBY, 4: RUBY, 5: COBALT, 6: EMER, 7: COBALT} if not B else \
+        {2: PALEG, 1: RUBY, 3: RUBY, 0: COBALT, 4: COBALT, 5: EMER, 6: VIOLET, 7: EMER}
+    for k in range(8):
+        c0 = 45 * k - 22.5
+        pane(arcpiece((0, 0), R0, R1, c0, c0 + 45, 8), J(cols[k], dv=0.06 if cols[k] == PALEG else 0.0))
+    # 바큇살 (흰 은 유리 띠)
+    for k in range(8):
+        a = math.radians(22.5 + 45 * k)
+        d = (math.cos(a), math.sin(a))
+        pane(ribbon([(d[0] * R0 * 0.9, d[1] * R0 * 0.9), (d[0] * R1 * 1.01, d[1] * R1 * 1.01)],
+                    0.042 if not B else 0.06, 2), J(ARGENT, dv=0.05))
+    if not B:
+        for k in (1, 2, 3):
+            _vii(math.radians(45 * k), 0.40, 0.22, 0.26)
+        for k in (0, 4, 5, 6, 7):         # 나머지 칸: 잎 덩굴 그리자유
+            a = math.radians(45 * k)
+            u = (math.cos(a), math.sin(a))
+            gris([(u[0] * 0.30, u[1] * 0.30), (u[0] * 0.50 + u[1] * 0.06, u[1] * 0.50 - u[0] * 0.06),
+                  (u[0] * 0.66, u[1] * 0.66)], 0.012)
+    # 가운데: 금 고리 + 눈 가린 포르투나 얼굴
+    pane(circle((0, 0), R0 * 1.12, 28), J(GOLD, dv=0.08))
+    pane(circle((0, 0), R0 * 0.82, 24), J(WHITE))
+    fw = 0.012 if not B else 0.02
+    gris([(-R0 * 0.70, R0 * 0.10), (0.0, R0 * 0.18), (R0 * 0.70, R0 * 0.10)], fw * 2.2, 4, taper=False)   # 눈가리개
+    gris([(0.0, R0 * 0.05), (-R0 * 0.08, -R0 * 0.25), (R0 * 0.04, -R0 * 0.30)], fw)
+    gris([(-R0 * 0.22, -R0 * 0.50), (0.0, -R0 * 0.46), (R0 * 0.22, -R0 * 0.50)], fw, taper=False)
+    # 꼭대기 왕관 (테 위에 얹힘)
+    zc = R2 * 1.0
+    crown = [(-0.20, zc - 0.02, 1), (0.20, zc - 0.02, 1), (0.22, zc + 0.20, 1), (0.12, zc + 0.10, 1), (0.0, zc + 0.24, 1),
+             (-0.12, zc + 0.10, 1), (-0.22, zc + 0.20, 1)]
+    pane(shape(crown, 2), J(GOLD, dv=0.12))
+    pane(circle((0.0, zc + 0.05), 0.045, 12), J(RUBY))
+    if not B:
+        for x in (-0.12, 0.12):
+            gdot((x, zc + 0.04), 0.014)
+
+
+WEAPONS.update({
+    'arm_jackpot': (arm_jackpot, (0, 0), NAVY),
+})

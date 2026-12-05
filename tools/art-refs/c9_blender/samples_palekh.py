@@ -1210,3 +1210,185 @@ WEAPONS_13 = {
     'arm_th_snowball': (arm_th_snowball, (0, 0), NAVY),
 }
 WEAPONS.update(WEAPONS_13)
+
+
+
+# ===================================================================== 12-05 다시 배정: 빙벽탑 · 압축 음파기 (가르몬)
+# 빙벽탑 = 눈의 여왕 얼음 궁전 탑 하나: 얼음 결정 뭉치 몸 · 청록 천막 지붕 · 금 양파 돔 + 발밑으로 넓게 번지는 서리 고리
+#          (냉각벽의 넓은 성벽 · 붉은 지붕과 다르게: 가늘고 높은 탑 하나 + 청록)
+# 압축 음파기 = 러시아 가르몬: 진홍 주름 풀무 · 청록 칠 상자 둘 · 진주 단추 + 양옆으로 넓게 꾸준히 퍼지는 금 물결
+def _frost_ring(rx, rz, z, n_cr):
+    """발밑 서리 고리: 얼음빛 타원 + 흰 속 + 금 테 + 바깥으로 돋은 얼음 가시."""
+    fill(ell((0.0, z), rx, rz, 36), ICE_D, n=2)
+    fill(ell((0.0, z + rz * 0.12), rx * 0.82, rz * 0.68, 32), SNOW, n=2)
+    fill(ell((-rx * 0.18, z + rz * 0.30), rx * 0.38, rz * 0.22, 20), '#ffffff', n=2)
+    line(ell((0.0, z), rx, rz, 36) + [ell((0.0, z), rx, rz, 36)[0]], HW * 1.1, GOLD, n=1)
+    for i in range(n_cr):
+        a = math.radians(200 + 140 * i / max(1, n_cr - 1))
+        p = (math.cos(a) * rx, z + math.sin(a) * rz)
+        ang = math.degrees(math.atan2(math.sin(a) * rz * 2.2 + 0.6, math.cos(a) * rx))
+        L = 0.26 + 0.10 * (i % 2)
+        crystal((p[0] + math.cos(math.radians(ang)) * L * 0.40, p[1] + math.sin(math.radians(ang)) * L * 0.40), L, 0.08,
+                ang, w=HW * 0.7)
+
+
+def _ice_spire(cx, z0, hw, h, deg=90.0):
+    """기둥 결정 (육각 기둥 옆모습): 그늘 면 · 얼음 면 · 흰 면 + 뾰족 끝 + 금 모서리선."""
+    with xf(cx, z0, 1.0, deg - 90.0):
+        tip = h + hw * 1.6
+        fill([(-hw, 0.0, 1), (hw, 0.0, 1), (hw, h, 1), (0.0, tip, 1), (-hw, h, 1)], ICE_D, n=1)
+        fill([(-hw * 0.55, 0.0, 1), (hw * 0.25, 0.0, 1), (hw * 0.25, h, 1), (0.0, tip, 1), (-hw * 0.55, h, 1)], ICE, n=1)
+        fill([(-hw * 0.45, h * 0.10, 1), (-hw * 0.10, h * 0.10, 1), (-hw * 0.10, h * 0.95, 1), (-hw * 0.45, h * 0.92, 1)],
+             SNOW, n=1)
+        for x in (-hw * 0.55, hw * 0.25):
+            gold([(x, 0.0), (x, h), (0.0, tip)], HW * 0.7, n=1)
+        gold([(-hw, h), (0.0, tip), (hw, h)], HW * 0.8, n=1)
+
+
+def arm_t_icewall():
+    reset()
+    if not BOARD:
+        hills(-1.8, 1.8, -0.10, 0.8, seed=6)
+        disc((1.25, 2.95), 0.15, GOLD, n=20)
+        disc((1.32, 3.00), 0.13, LAQ, n=20)
+        for c in ((-1.30, 2.70), (-0.85, 3.20), (0.85, 3.30)):
+            flake(c, 0.07, GOLD_L, HW * 0.7)
+    # 발밑 서리 고리 (넓게 얼림)
+    _frost_ring(1.45 if not BOARD else 1.05, 0.26 if not BOARD else 0.22, 0.02, 9 if not BOARD else 5)
+    # 곁 결정 기둥 (탑에 기대어 돋음)
+    for cx, hw, h, d in ((-0.42, 0.10, 0.72, 102), (0.44, 0.09, 0.60, 78), (-0.62, 0.07, 0.40, 112),
+                         (0.62, 0.07, 0.36, 68)):
+        if BOARD and abs(cx) > 0.5:
+            continue
+        _ice_spire(cx, 0.06, hw, h, d)
+    kw = 1.5 if BOARD else 1.0     # 판 컷: 탑을 굵게
+    # 탑 몸 (아래 넓은 결정 단 -> 위 좁은 단)
+    for (hw, za, zb) in ((0.30 * kw, 0.06, 1.30), (0.21 * kw, 1.30, 2.10)):
+        fill([(-hw, za, 1), (hw, za, 1), (hw * 0.92, zb, 1), (-hw * 0.92, zb, 1)], ICE_D, n=1)
+        fill([(-hw * 0.80, za, 1), (hw * 0.40, za, 1), (hw * 0.36, zb, 1), (-hw * 0.74, zb, 1)], ICE, n=1)
+        fill([(-hw * 0.62, za + 0.08, 1), (-hw * 0.20, za + 0.08, 1), (-hw * 0.20, zb - 0.06, 1), (-hw * 0.58, zb - 0.06, 1)],
+             SNOW, n=1)
+        gold([(hw * 0.40, za), (hw * 0.36, zb)], HW * 0.7, n=1)
+        # 단 머리: 청록 띠 + 금 테 + 고드름
+        line([(-hw - 0.05, zb), (hw + 0.05, zb)], 0.07, TEAL, n=1, ol=GOLD, ow=HW)
+        if not BOARD:
+            for i in range(5):
+                x = -hw + (i + 0.5) * 2 * hw / 5
+                poly([(x - 0.025, zb - 0.035), (x + 0.025, zb - 0.035), (x, zb - 0.16)], SNOW)
+    # 좁은 창 (군청 + 금 테) 둘
+    for (z, h) in ((0.50, 0.42), (1.52, 0.34)):
+        fill([(-0.06 * kw, z, 1), (0.06 * kw, z, 1), (0.06 * kw, z + h), (0.0, z + h + 0.08), (-0.06 * kw, z + h)], BLUE_D, n=2, ol=GOLD,
+             w=HW * 0.8)
+    if not BOARD:
+        flake((0.0, 0.92), 0.10, GOLD, HW * 0.7)
+    # 코코시니크 박공 (청록 + 금) + 청록 천막 지붕 (금 결) + 금 양파 돔 + 얼음 별
+    z0 = 2.14
+    for i, gx in enumerate((-0.14 * kw, 0.0, 0.14 * kw)):
+        fill([(gx - 0.08 * kw, z0, 1), (gx + 0.08 * kw, z0, 1), (gx + 0.08 * kw, z0 + 0.06), (gx, z0 + 0.18, 1),
+              (gx - 0.08 * kw, z0 + 0.06)],
+             ICE, n=3, ol=GOLD, w=HW * 0.8)
+    zr, roof, rw = z0 + 0.14, (0.92 if not BOARD else 0.80), 0.26 * kw
+    fill([(-rw, zr, 1), (rw, zr, 1), (0.03, zr + roof, 1), (-0.03, zr + roof, 1)], TEAL_D, n=1)
+    fill([(-rw * 0.78, zr + 0.02, 1), (rw * 0.12, zr + 0.02, 1), (0.0, zr + roof - 0.02, 1), (-0.03, zr + roof - 0.02, 1)],
+         TEAL, n=1)
+    fill([(-rw * 0.62, zr + 0.04, 1), (-rw * 0.40, zr + 0.04, 1), (-0.02, zr + roof - 0.1, 1)], TEAL_L, n=1)
+    for k in range(1, 6 if not BOARD else 3):
+        zz = zr + roof * k / (6 if not BOARD else 3)
+        ww = rw * (1 - k / (6 if not BOARD else 3))
+        gold([(-ww, zz), (ww, zz)], HW * 0.6, n=1)
+    dome, zd = 0.10 * (1.3 if BOARD else 1.0), zr + roof
+    fill([(0.0, zd - 0.02), (dome, zd + dome * 0.7), (dome * 1.1, zd + dome * 1.5), (dome * 0.5, zd + dome * 2.4),
+          (0.0, zd + dome * 3.2, 1), (-dome * 0.5, zd + dome * 2.4), (-dome * 1.1, zd + dome * 1.5), (-dome, zd + dome * 0.7)],
+         GOLD, n=4)
+    fill(ell((-dome * 0.35, zd + dome * 1.6), dome * 0.22, dome * 0.6, 10), GOLD_L, n=2)
+    line([(0.0, zd + dome * 3.1), (0.0, zd + dome * 4.0)], 0.02, GOLD, n=1)
+    st = (0.0, zd + dome * 4.7)
+    for k in range(6):
+        a = 90 + k * 60
+        crystal((st[0] + math.cos(math.radians(a)) * dome * 0.65, st[1] + math.sin(math.radians(a)) * dome * 0.65),
+                dome * 1.3, dome * 0.38, a, w=HW * 0.6)
+    disc(st, dome * 0.24, GOLD_L, n=8)
+
+
+# ------------------------------------------------------------------ 압축 음파기 (가르몬)
+def _gbox(x0, x1, z0, z1, keys):
+    """가르몬 상자: 청록 칠 (그늘 -> 겹칠 -> 빛) + 금 테 + 그린 꽃 [+ 진주 단추 두 줄]."""
+    fill([(x0, z0, 1), (x1, z0, 1), (x1, z1, 1), (x0, z1, 1)], TEAL_D, n=1, ol=GOLD, w=HW * 1.2)
+    fill([(x0 + 0.04, z0 + 0.04, 1), (x1 - 0.10, z0 + 0.04, 1), (x1 - 0.10, z1 - 0.04, 1), (x0 + 0.04, z1 - 0.04, 1)],
+         TEAL, n=1)
+    fill([(x0 + 0.06, z0 + 0.30, 1), (x0 + 0.12, z0 + 0.30, 1), (x0 + 0.12, z1 - 0.08, 1), (x0 + 0.06, z1 - 0.08, 1)],
+         TEAL_L, n=1)
+    cx, cz = (x0 + x1) / 2 - 0.03, (z0 + z1) / 2
+    if not BOARD:
+        # 그린 꽃 (진홍 꽃잎 다섯 + 금 심) + 금 덩굴
+        for k in range(5):
+            a = math.radians(90 + k * 72)
+            fill(ell((cx + math.cos(a) * 0.06, cz + math.sin(a) * 0.06), 0.055, 0.03, 10, deg=math.degrees(a)), CIN, n=2)
+        disc((cx, cz), 0.03, GOLD_L, n=8)
+        vine([(cx, cz - 0.06), (cx - 0.05, cz - 0.20), (cx + 0.02, z0 + 0.10)], HW * 0.6, 0.04, every=1)
+        vine([(cx, cz + 0.06), (cx + 0.05, cz + 0.20), (cx - 0.02, z1 - 0.10)], HW * 0.6, 0.04, every=1)
+    if keys:
+        # 단추판 (상자 바깥 옆) + 진주 단추 두 줄
+        xk = x1 if keys > 0 else x0
+        sgn = 1 if keys > 0 else -1
+        fill([(xk, z0 + 0.02, 1), (xk + sgn * 0.12, z0 + 0.02, 1), (xk + sgn * 0.12, z1 - 0.02, 1), (xk, z1 - 0.02, 1)],
+             RED_D, n=1, ol=GOLD, w=HW)
+        nk = 4 if BOARD else 7
+        for i in range(nk):
+            z = z0 + 0.10 + i * (z1 - z0 - 0.20) / (nk - 1)
+            for j, dx in enumerate((0.035, 0.085)):
+                if BOARD and j:
+                    continue
+                disc((xk + sgn * (dx if not BOARD else 0.06), z + (0.02 if j else 0.0)), 0.022 if not BOARD else 0.035,
+                     SNOW, n=8)
+
+
+def arm_s_accordion():
+    reset()
+    # 넓게 꾸준히 밀려나는 금 물결 (양옆, 고른 간격)
+    nw = 1 if BOARD else 4
+    for sx in (-1, 1):
+        cx = sx * 1.06
+        for i in range(nw):
+            r = 0.30 + i * 0.20
+            col = GOLD_L if i % 2 == 0 else GOLD
+            pts = [(cx + sx * math.cos(math.radians(a)) * r, 0.0 + math.sin(math.radians(a)) * r * 1.25)
+                   for a in range(-55, 56, 10)]
+            line(pts, 0.05 if BOARD else 0.03, col, n=3)
+            if not BOARD and i == 1:
+                for a in (-30, 30):
+                    p = (cx + sx * math.cos(math.radians(a)) * r, math.sin(math.radians(a)) * r * 1.25)
+                    vine([p, (p[0] + sx * 0.10, p[1] + 0.08 * (1 if a > 0 else -1)),
+                          (p[0] + sx * 0.18, p[1] + 0.02 * (1 if a > 0 else -1))], HW * 0.7, 0.04, every=1, hx=GOLD_L)
+    if not BOARD:
+        for c in ((-1.55, 0.95), (1.55, -0.95), (0.0, 1.05)):
+            flake(c, 0.06, GOLD_L, HW * 0.6, arms=8)
+    # 풀무 (부챗살로 벌어진 주름: 진홍 / 짙은 진홍 번갈아 + 금 모서리선 + 금 모서리 쇠)
+    nf = 7 if BOARD else 11
+    xs = [-0.56 + 1.12 * i / nf for i in range(nf + 1)]
+    top = lambda x: 0.44 + 0.10 * (1 - (x / 0.56) ** 2)
+    bot = lambda x: -0.44 - 0.04 * (1 - (x / 0.56) ** 2)
+    for i in range(nf):
+        a, b = xs[i], xs[i + 1]
+        fill([(a, bot(a), 1), (b, bot(b), 1), (b, top(b), 1), (a, top(a), 1)], RED if i % 2 == 0 else RED_D, n=1)
+        if i % 2 == 0:
+            fill([(a + 0.02, bot(a) + 0.10, 1), (a + (b - a) * 0.45, bot(a) + 0.10, 1), (a + (b - a) * 0.45, top(a) - 0.10, 1),
+                  (a + 0.02, top(a) - 0.10, 1)], CIN, n=1)
+    for x in xs:
+        gold([(x, bot(x)), (x, top(x))], HW * 0.8, n=1)
+        for z in (top(x), bot(x)):
+            poly([(x - 0.035, z), (x + 0.035, z), (x, z + (0.05 if z > 0 else -0.05))], GOLD)
+    gold([(x, top(x)) for x in xs], HW, n=3)
+    gold([(x, bot(x)) for x in xs], HW, n=3)
+    # 상자 둘 (왼 = 저음, 오른 = 단추판)
+    _gbox(-0.98, -0.56, -0.50, 0.56, -1)
+    _gbox(0.56, 0.98, -0.50, 0.56, 1)
+    # 손잡이 끈 (금 테 진홍 띠, 오른 상자 위)
+    if not BOARD:
+        line([(0.62, 0.56), (0.77, 0.66), (0.92, 0.56)], 0.04, RED, n=4, ol=GOLD, ow=HW * 0.6)
+
+
+WEAPONS.update({
+    'arm_t_icewall': (arm_t_icewall, (0, 0), NAVY),
+    'arm_s_accordion': (arm_s_accordion, (0, 0), NAVY),
+})
