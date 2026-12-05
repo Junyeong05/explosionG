@@ -114,6 +114,69 @@ function mixHex(a: string, b: string, t: number): string {
 /** 합친 몸이 낸 것 중 안에 든 무기를 태워 보일 것 (움직이는 탄 · 소환수 · 낙하물) */
 /** 박힌 낙하물 (theme.art.stick): 남는 초 · 가라앉는 초 · 닿을 때 눌림 초 · 묻히는 깊이 (그림 크기 몫) */
 const STICK = { hold: 1.6, sink: 0.45, squash: 0.16, bury: 0.24 };
+
+/**
+ * 무거운 쪽이 아래로 (12-05 2차 유저: "망치 같은 건 보통 떨어지면 머리 쪽이 떨어져야 셀 것 같은데").
+ * 그림의 긴 축 (불투명 픽셀 주성분) 을 찾고, 무게 가운데가 쏠린 끝 (망치 머리 · 닻 갈고리) 이 아래를 보게 돌릴 각.
+ * 거의 대칭이거나 길쭉하지 않으면 0 (그대로). 그림마다 한 번만 잰다
+ */
+const heavyCache = new WeakMap<object, number>();
+function heavyDown(t: ThemeSprite): number {
+  const img = t.img as HTMLImageElement;
+  const hit = heavyCache.get(img);
+  if (hit !== undefined) return hit;
+  if (typeof document === 'undefined' || ('complete' in img && (!img.complete || !img.naturalWidth))) return 0;
+  const k = 56 / Math.max(t.w, t.h);
+  const W = Math.max(4, Math.round(t.w * k));
+  const H = Math.max(4, Math.round(t.h * k));
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  let rot = 0;
+  if (g) {
+    g.drawImage(t.img, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data;
+    let n = 0, mx = 0, my = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const a = d[(y * W + x) * 4 + 3] / 255;
+      if (a < 0.3) continue;
+      n += a; mx += x * a; my += y * a;
+    }
+    if (n > 20) {
+      mx /= n; my /= n;
+      let sxx = 0, syy = 0, sxy = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const a = d[(y * W + x) * 4 + 3] / 255;
+        if (a < 0.3) continue;
+        const dx = x - mx, dy = y - my;
+        sxx += dx * dx * a; syy += dy * dy * a; sxy += dx * dy * a;
+      }
+      // 주성분 (긴 축) 방향과 길쭉함
+      const th = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+      const tr = sxx + syy;
+      const det = Math.sqrt(Math.max(0, ((sxx - syy) / 2) ** 2 + sxy * sxy));
+      const l1 = tr / 2 + det, l2 = tr / 2 - det;
+      const ux = Math.cos(th), uy = Math.sin(th);
+      // 축 위 끝 (min · max) 과 무게 가운데: 가운데가 쏠린 쪽이 무거운 끝
+      let lo = Infinity, hi = -Infinity;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (d[(y * W + x) * 4 + 3] < 77) continue;
+        const p = (x - mx) * ux + (y - my) * uy;
+        if (p < lo) lo = p;
+        if (p > hi) hi = p;
+      }
+      const skew = (0 - (lo + hi) / 2) / Math.max(1, hi - lo);
+      if (l1 > l2 * 1.5 && Math.abs(skew) > 0.03) {
+        const hx = skew > 0 ? ux : -ux;
+        const hy = skew > 0 ? uy : -uy;
+        rot = Math.PI / 2 - Math.atan2(hy, hx);
+      }
+    }
+  }
+  heavyCache.set(img, rot);
+  return rot;
+}
 const RIDE_KINDS: ReadonlySet<string> = new Set(['bullet', 'thrown', 'tossed', 'walker', 'stamp', 'saw', 'drone', 'faller', 'swarm', 'soul', 'shell', 'banana', 'fireball', 'rocket', 'arrow', 'ball', 'sweep', 'cow', 'dino', 'sheep', 'soldier', 'plane', 'bomb']);
 /** 미사일 연기 한 줌이 사라지는 시간 (초) */
 const PUFF_LIFE = 0.5;
@@ -3121,6 +3184,19 @@ export class ChaosDraw {
       this.icon(emoji, x, y, size, right, right ? dive : -dive);
       return;
     }
+    if (look === SKY_LOOK.slam && this.theme?.art?.stick) {
+      // 그림체 판: 무거운 쪽 (망치 머리) 부터 곧게 내리꽂힌다
+      const th = this.themed(emoji);
+      if (th) {
+        const r = heavyDown(th) + Math.sin(a.t * 6) * 0.05 * clamp(s.eta / 0.4, 0, 1);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(r);
+        drawThemeSprite(ctx, th, size * this.lvK * this.theme.unit);
+        ctx.restore();
+        return;
+      }
+    }
     const rot =
       look === SKY_LOOK.drizzle ? Math.atan2(uy, ux) - Math.PI / 2
       : look === SKY_LOOK.tumble ? a.t * 5 * (a.id % 2 ? 1 : -1)
@@ -3175,7 +3251,12 @@ export class ChaosDraw {
       // 닿는 순간: 옆으로 눌렸다가 펴진다
       const q = clamp(age / STICK.squash, 0, 1);
       const sq = 1 - (1 - q) * (1 - q);
-      const bury = sz * STICK.bury + k * sz * 0.65;
+      this.curSrc = s.src;
+      const th = this.themed(s.emoji);
+      this.curSrc = null;
+      const head = th ? heavyDown(th) : 0;
+      // 머리부터 박힌 것은 덜 묻는다 (박힌 머리가 보이게)
+      const bury = sz * (head ? STICK.bury * 0.55 : STICK.bury) + k * sz * 0.65;
       ctx.save();
       ctx.beginPath();
       ctx.rect(s.x - sz * 1.5, s.y - sz * 2, sz * 3, sz * 2 + 1.5);
@@ -3184,10 +3265,7 @@ export class ChaosDraw {
       ctx.translate(s.x, s.y + bury);
       ctx.scale(1.3 - 0.3 * sq, 0.62 + 0.38 * sq);
       ctx.translate(0, -sz * 0.5);
-      ctx.rotate(s.tilt);
-      this.curSrc = s.src;
-      const th = this.themed(s.emoji);
-      this.curSrc = null;
+      ctx.rotate(head ? head + s.tilt * 0.35 : s.tilt);
       if (th) drawThemeSprite(ctx, th, sz);
       else ctx.drawImage(this.emoji.get(s.emoji), -sz / 2, -sz / 2, sz, sz);
       ctx.restore();

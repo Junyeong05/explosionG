@@ -27,10 +27,23 @@ export interface ArtSkin {
   dash: readonly number[];
   /** 번지는 빛 그림 알파 배 */
   glow: number;
+  /** 공격 자리 표시 (떨어질 자리 · 깔린 함정 · 포격 자리) 색: 그림체에서 눈에 띄는 물감 하나 */
+  mark: string;
+  /** 표시 칠 결: 해칭 · 망점 · 없음 (artMarks.ts) */
+  tex: 'hatch' | 'dots' | 'wash' | 'none';
 }
 
+/** 12-05 2차 유저: "공격 떨어질 위치에 보이는 게 지금 디자인 다듬는 거에서 잘 안 맞잖아" → 표시 색 · 칠 결을 그림체마다 */
+const MARK: Record<string, [string, ArtSkin['tex']]> = {
+  sumi: ['#e8e2d4', 'wash'], ukiyo: ['#d2492a', 'wash'], dancheong: ['#d84a2e', 'hatch'],
+  pen: ['#ece6da', 'hatch'], noir: ['#c3262e', 'hatch'], greek: ['#df7a3c', 'hatch'], egypt: ['#d9a03e', 'hatch'],
+  codex: ['#cf3d2d', 'hatch'], poster: ['#d82c22', 'dots'], popart: ['#e4352c', 'dots'],
+  glass: ['#d02c40', 'none'], oil: ['#e8aa4c', 'wash'], nouveau: ['#ddb75c', 'wash'], gameicon: ['#ffb547', 'wash'],
+  pixel: ['#ff004d', 'none'], blueprint: ['#e8f4ff', 'none'],
+};
+
 const S = (key: string, line: ArtLine, pal: string[], light: string, outline: string | null, edge: number, dash: number[], glow: number): ArtSkin => ({
-  key, line, pal, light, outline, edge, dash, glow,
+  key, line, pal, light, outline, edge, dash, glow, mark: MARK[key]?.[0] ?? light, tex: MARK[key]?.[1] ?? 'none',
 });
 
 export const ART_SKINS: Record<string, ArtSkin> = {

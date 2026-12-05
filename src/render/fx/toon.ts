@@ -1,6 +1,7 @@
 import { TAU } from '../../core/math';
 import { LOOK, mixHex, rgba, shade, toonRGB } from '../palette';
 import { ART, artRGB } from './artSkin';
+import { artChevron, artDecal } from './artMarks';
 
 /**
  * 셀(툰) 연출 결 (12-03 c9 Blender 셀 렌더에 맞춤): 평평한 2~3톤 · 거의 흰 밝은 칸 · 닫힌 남색 외곽선(#0e1019) · 빛은 왼쪽 위.
@@ -192,6 +193,8 @@ export function decal(
   col: string,
   o: { fill?: number; rim?: number; w?: number; dash?: number[]; dashOff?: number; alpha?: number } = {},
 ): void {
+  // 그림체 무기 (artMarks.ts): 그 결의 바닥 표시
+  if (ART.skin && LOOK.toon) return artDecal(ctx, ART.skin, path, o);
   plain(() => {
     const t = tones(col);
     const al = o.alpha ?? 1;
@@ -224,6 +227,7 @@ export function decal(
 
 /** 갈매기 표시 (범위 가장자리에서 안쪽을 가리킨다): x,y 에서 ang 쪽을 향한 V */
 export function chevron(ctx: CanvasRenderingContext2D, x: number, y: number, ang: number, s: number, col: string, alpha: number): void {
+  if (ART.skin && LOOK.toon) return artChevron(ctx, ART.skin, x, y, ang, s, alpha);
   plain(() => {
     if (alpha <= 0) return;
     const c = Math.cos(ang);
