@@ -4,7 +4,7 @@
 좌표는 weapons.py 와 같다: X = 앞(오른쪽), Z = 위, -Y = 카메라 쪽.
 효과 도형(폭발 별 · 속도선 · 소리 선)은 카메라를 보는 평면으로 물건 뒤에 둔다 (style_popart.facing).
 """
-import math, random
+import math, random, os
 import bpy, bmesh
 from mathutils import Vector, Matrix
 from rig import toon, glow, box, cyl, prism, slab, hull, limb, chunk, torus, loft, rivets, _link, NAVY
@@ -138,6 +138,8 @@ def arm_a_bomber():
     _xf_new(before, ry=-12, rz=-6)
     # 뒤: 속도선 (왼쪽으로) + 오른쪽 아래 폭발 별
     o = (0, 0, 0)
+    if os.environ.get('C11_CUT') == 'board':     # 판 컷: 제트만 (속도선 · 폭발 별 뺌)
+        return
     speedlines(o, V_JET, [(-2.45, 0.42, -1.0, 0.07), (-2.6, 0.12, -1.3, 0.08), (-2.3, -0.2, -1.1, 0.07),
                           (-2.2, 0.7, -1.2, 0.05)], push=1.2)
     burst(o, V_JET, 1.15, 0.66, 11, seed=3, push=2.0, cx=0.35, cy=0.0)
@@ -233,9 +235,10 @@ def arm_su_gorilla():
     for (dx, dz) in ((-0.15, -0.15), (0.07, -0.17), (-0.15, 0.0), (0.07, 0.0)):
         o = cyl(0.03, 0.03, (F[0] + dx, yf - 0.02, F[2] + dz), axis='Y', mat=gyel, n=8)
         o['noline'] = True
-    # 뒤: POW 폭발 별 (주먹 뒤)
+    # 뒤: POW 폭발 별 (주먹 뒤, 판 컷은 뺌)
     cx, cy = scr(F, V_GOR)
-    burst((0, 0, 0), V_GOR, 0.8, 0.46, 11, seed=11, push=2.6, cx=cx + 0.12, cy=cy + 0.05)
+    if os.environ.get('C11_CUT') != 'board':
+        burst((0, 0, 0), V_GOR, 0.8, 0.46, 11, seed=11, push=2.6, cx=cx + 0.12, cy=cy + 0.05)
 
 
 # ===================================================================== 확성기

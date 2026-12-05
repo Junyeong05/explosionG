@@ -87,6 +87,86 @@ ART = {'arm_pistol': 40, 'arm_su_wolf': 40, 'arm_dragon': 40, 'arm_sw_bats': 40,
        'arm_ufo': 42, 'arm_sl_alien': 35, 'arm_f_jelly': 40, 'arm_dual': 42}
 # 판 컷 (C11_CUT=board): 28px 받침에서 그림 한 칸 ≈ 화면 한 칸. 외계인은 칸 하나 = 2px (11칸 x2 + 테 2)
 ART_BOARD = {'arm_ufo': 28, 'arm_sl_alien': 24, 'arm_f_jelly': 26, 'arm_dual': 28}
+
+# c11 5차 (12-05, 전부 굽기): 무기마다 사다리 몇 줄. 같은 사다리를 여러 무기가 나눠 씀
+R = {
+    'steel': GUN['steel'], 'black': DUAL['black'], 'silver': DUAL['steel'], 'brass': GUN['brass'],
+    'wood': GUN['wood'], 'fire': DUAL['fire'],
+    'red': ['#1e0a14', '#5c1424', '#9a2232', '#d43c3c', '#f47a5a'],
+    'ice': ['#0a1a2a', '#1e4a6e', '#3a86b0', '#74c6e6', '#c4f2fa', '#f4feff'],
+    'pink': ['#2a0620', '#a01a78', '#ff5ad0', '#ffd0f4'],
+    'cyan': ['#06202a', '#1aa0c8', '#7ae8ff', '#e4fcff'],
+    'yellow': ['#2a1a06', '#8a5a10', '#d8a020', '#ffe050', '#fff8b0'],
+    'purple': ['#140a22', '#2e1a4a', '#4e2e7a', '#7a4ab0', '#b07ae0', '#e0c0ff'],
+    'orange': ['#2a0e06', '#7a2e10', '#c45a1a', '#f08a2a', '#ffc060'],
+    'white': ['#14121c', '#5a5a70', '#9a9aae', '#d6d6de', '#fafaf4'],
+    'teal': ['#06181a', '#124a4a', '#1e7a72', '#3cb0a0', '#8ae6cc'],
+    'olive': ['#10140a', '#2a3418', '#465a26', '#6e8a36', '#a8c060'],
+    'navy': ['#06080f', '#141a2a', '#26304a', '#3e4c6e', '#6a7ca0'],
+    'slate': ['#0c0a18', '#1e1c34', '#34345a', '#525a86', '#8090b8'],
+    'tan': ['#1a120a', '#5a4428', '#8e7044', '#c0a066', '#e6d6a0'],
+    'crate': ['#1a0e08', '#4a2c14', '#7a4c22', '#ae7836', '#dcae5c'],
+    'oil': ['#05040a', '#14101e', '#241c34', '#3a2e52'],
+    'iron': ['#08080e', '#1a1a26', '#2e2e40', '#4a4a60', '#7a7a90', '#b0b0c0'],
+    'copper': ['#1a0a06', '#5a2a14', '#9a4e24', '#d48040', '#f4c080'],
+    'acid': ['#120620', '#3a1060', '#6a20a0', '#a050e0', '#d8a0ff'],
+    'ground': ['#0c0a0a', '#2a2220', '#463a34', '#6a5a4e'],
+    'cream': WOLF['cream'],
+    'chitin': ['#14060a', '#3a0e12', '#6a1a1a', '#9a2e22', '#c85a3a'],
+    'imp': UFO['imp'],
+}
+_G = {'laser': ['#2a0620', '#ff5ad0', '#ffd0f4'], 'gold': ['#2a1a06', '#ffd36b', '#fff6b0'],
+      'eye': ['#06202a', '#7ae8ff', '#e4fcff'], 'lamp': ['#2a0610', '#ff4a5a'],
+      'shine': ['#0e1a2a', '#eaffff'], 'fire': DUAL['fire']}
+
+
+def _p(*keys, **glows):
+    """사다리 R[키] 들 + 강조색 (이름이 ACCENTS 에 든 것)."""
+    out = {k: R[k] for k in keys}
+    out.update(glows)
+    return out
+
+
+PALS.update({
+    'arm_laser': _p('slate', 'white', laser=['#2a0620', '#a01a78', '#ff5ad0', '#ffd0f4']),
+    'arm_bouncer': _p('teal', 'black', 'brass', gold=_G['gold']),
+    'arm_bubble': _p('steel', 'brass', 'imp', glass=['#0a1a2a', '#2a6e96', '#56b2d6', '#a8e8f6', '#eaffff'],
+                     eye=['#2a0610', '#ffd23a']),
+    'arm_penguin': _p('navy', 'white', 'orange', 'ice', shine=['#0e1a2a', '#ffffff']),
+    'arm_drone': _p('steel', 'orange', 'white', eye=['#06202a', '#7ae8ff', '#e4fcff'], lamp=['#2a0610', '#ff4a5a']),
+    'arm_banana': _p('purple', 'brass', fire=DUAL['fire']),
+    'arm_g_burst': _p('black', 'tan', 'brass', fire=['#3a1006', '#ffc23a', '#fff6b0']),
+    'arm_g_spread': _p('red', 'steel', 'brass', laser=['#2a0620', '#ff9ad5', '#ffe8f6']),
+    'arm_g_candy': _p('orange', 'black', 'white', laser=['#2a0620', '#e0408a', '#ff9ac8', '#ffe8f2']),
+    'arm_m_lasergrid': _p('steel', 'black', laser=['#2a0610', '#c8102a', '#ff4a5a', '#ffd0d4'],
+                          lamp=['#2a1206', '#ffd23a']),
+    'arm_tr_ice': _p('ice', 'steel', lamp=['#2a0610', '#ff4a5a']),
+    'arm_tr_peel': _p('red', 'steel', 'oil', 'yellow', shine=['#0e1a2a', '#7ae0ff', '#e0a0ff']),
+    'arm_a_cluster': _p('olive', 'black', 'yellow', fire=DUAL['fire']),
+    'arm_a_gifts': _p('crate', 'steel', 'red', 'white'),
+    'arm_a_balloons': _p('black', 'red', 'brass', 'tan'),
+    'arm_c_ambulance': _p('white', 'red', 'black', glass=['#081626', '#2a6e96', '#56b2d6', '#a8e8f6'],
+                          lamp=['#06102a', '#3a8aff', '#c0e0ff'], fire=['#2a0610', '#ff4a5a']),
+    'arm_c_skate': _p('yellow', 'black', 'silver', fire=DUAL['fire'], glass=['#081626', '#56b2d6', '#a8e8f6']),
+    'arm_c_sled': _p('red', 'black', 'ice', 'silver', glass=['#081626', '#56b2d6', '#a8e8f6']),
+    'arm_s_woofer': _p('purple', 'black', 'silver', 'brass', shine=['#1a0a2a', '#c8a0ff', '#f0e4ff']),
+    'arm_sp_yoyo': _p('silver', 'red', 'black'),
+    'arm_sp_basket': _p('iron', 'brass', 'ground', fire=['#3a1006', '#ff7a1a', '#ffc23a']),
+    'arm_sp_donut': _p('brass', 'silver', 'black'),
+    'arm_f_acid': _p('acid', 'ground', 'cream', shine=['#1a0a2a', '#f0d8ff']),
+    'arm_r_ion': _p('steel', 'copper', eye=['#06202a', '#1aa0c8', '#7ae8ff', '#e4fcff']),
+    'arm_r_hyper': _p('orange', 'steel', fire=['#3a2a06', '#ffd23a', '#fff7a8', '#ffffff']),
+    'arm_th_cake': _p('white', 'steel', 'ice', eye=['#06202a', '#7ae8ff', '#e4fcff']),
+    'arm_sw_ants': _p('chitin', 'black', shine=['#2a1206', '#ffb060']),
+    'arm_sw_ladybug': _p('red', 'black', 'brass', fire=DUAL['fire']),
+    'arm_sl_spark': _p('yellow', 'purple', eye=['#2a1a06', '#ffffff'], fire=['#3a2a06', '#ffeb3c', '#fffbd0']),
+})
+ART.update({k: 40 for k in PALS if k not in ART})
+ART.update({'arm_sw_mosquito': 36, 'arm_laser': 46, 'arm_r_hyper': 46, 'arm_r_ion': 44, 'arm_m_lasergrid': 42,
+            'arm_c_ambulance': 42, 'arm_c_skate': 42, 'arm_c_sled': 42})
+ART_BOARD.update({k: 27 for k in PALS if k not in ART_BOARD})
+ART_BOARD.update({'arm_sw_mosquito': 26, 'arm_laser': 30, 'arm_r_hyper': 30, 'arm_r_ion': 30, 'arm_c_ambulance': 28,
+                  'arm_c_skate': 28, 'arm_c_sled': 28, 'arm_g_burst': 28, 'arm_g_spread': 28})
 ACCENTS = {'gold', 'glass', 'eye', 'fire', 'lamp', 'lamp2', 'shine', 'laser'}   # 작아도 살리는 색 (눈빛)
 N4 = ((-1, 0), (1, 0), (0, -1), (0, 1))
 N8 = N4 + ((-1, -1), (-1, 1), (1, -1), (1, 1))

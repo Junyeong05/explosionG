@@ -40,6 +40,10 @@ const MARK: Record<string, [string, ArtSkin['tex']]> = {
   codex: ['#cf3d2d', 'hatch'], poster: ['#d82c22', 'dots'], popart: ['#e4352c', 'dots'],
   glass: ['#d02c40', 'none'], oil: ['#e8aa4c', 'wash'], nouveau: ['#ddb75c', 'wash'], gameicon: ['#ffb547', 'wash'],
   pixel: ['#ff004d', 'none'], blueprint: ['#e8f4ff', 'none'],
+  // c12 새 그림체 9종 (12-05)
+  stencil: ['#ff7a1a', 'dots'], retrosf: ['#3fd9e0', 'wash'], palekh: ['#d8a63a', 'none'], natural: ['#c48a3c', 'hatch'],
+  norse: ['#b3392a', 'hatch'], deco: ['#d4af37', 'none'], persian: ['#d4a53a', 'none'], papercut: ['#c8202a', 'none'],
+  tapestry: ['#b5542f', 'hatch'],
 };
 
 const S = (key: string, line: ArtLine, pal: string[], light: string, outline: string | null, edge: number, dash: number[], glow: number): ArtSkin => ({
@@ -69,6 +73,16 @@ export const ART_SKINS: Record<string, ArtSkin> = {
   pixel: S('pixel', 'pixel', ['#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#ff77a8', '#fff1e8'], '#fff1e8', '#000000', 2, [4, 4], 0.15),
   // 도면: 가는 흰 선, 일점쇄선, 외곽선 없음
   blueprint: S('blueprint', 'tech', ['#e8f4ff', '#8fd0ff', '#ff5a4a'], '#e8f4ff', null, 0, [12, 3, 2, 3], 0.1),
+  // c12 새 그림체 9종 (12-05): 스프레이 · 에어브러시 · 칠기 금선 · 도판 · 목각 · 아르데코 · 세밀화 · 전지 · 자수
+  stencil: S('stencil', 'ink', ['#ff7a1a', '#c9c6bd', '#f2ee2a'], '#e6e3da', '#111111', 2.6, [9, 3], 0.1),
+  retrosf: S('retrosf', 'paint', ['#e04bd0', '#3fd9e0', '#c7cbe0', '#6a5cff'], '#eef0ff', null, 0, [10, 4], 0.9),
+  palekh: S('palekh', 'ink', ['#d8a63a', '#b3202a', '#2a8f86', '#f1efe6'], '#f1efe6', '#0b0908', 2, [3, 3], 0.2),
+  natural: S('natural', 'ink', ['#8a8b4a', '#c48a3c', '#5f8f86', '#efe6cf'], '#efe6cf', '#3a2a1c', 1.6, [5, 3], 0.05),
+  norse: S('norse', 'ink', ['#a0522d', '#b08a5a', '#7d8a8f', '#e8dcc2'], '#e8dcc2', '#1c120b', 3, [8, 3, 2, 3], 0.08),
+  deco: S('deco', 'ink', ['#d4af37', '#1e8c8c', '#b3202a', '#efe6d0'], '#efe6d0', '#0d0d0d', 2.4, [10, 2, 2, 2], 0.3),
+  persian: S('persian', 'ink', ['#2b4fa8', '#d4a53a', '#3fb0a5', '#d9542c', '#f4ecd8'], '#f4ecd8', '#1a1a2a', 1.6, [4, 2], 0.15),
+  papercut: S('papercut', 'ink', ['#c8202a', '#d9a43a', '#f3e6d0'], '#f3e6d0', null, 0, [6, 2, 2, 2], 0.05),
+  tapestry: S('tapestry', 'ink', ['#b5542f', '#7d8a3c', '#2f4a7a', '#c9973c', '#efe4cc'], '#efe4cc', '#2a2a3a', 1.8, [4, 2], 0.05),
 };
 
 /** 지금 그리는 연출의 그림체 (chaosDraw 가 무기마다 정하고 끈다). null 이면 셀 그대로 */

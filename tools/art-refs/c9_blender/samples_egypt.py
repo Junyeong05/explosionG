@@ -277,8 +277,8 @@ def arm_r_sunbeam():
         # 빛살: 위는 굵고 땅에 닿으며 뾰족 (손 대신)
         line([(sx, top), (sx + (ex - sx) * 0.8, top + (ez - top) * 0.8), (ex, ez)], [0.08, 0.07, 0.012], '#cf6a2a',
              n=4, ow=0.012)
-    # 아래 양옆 상형문자
-    for k, x in enumerate((-1.24, -1.03, 1.03, 1.24)):
+    # 아래 양옆 상형문자 (판 컷은 뺌)
+    for k, x in enumerate(() if BOARD else (-1.24, -1.03, 1.03, 1.24)):
         glyphs(x, 0.72, 0.10, 0.20, seed=k + 1)
     # 날개 둘
     _wing()
@@ -336,6 +336,9 @@ def _scarab(big=True):
 
 def arm_sw_beetles():
     reset()
+    if BOARD:      # 판 컷: 큰 스카라베 하나 (떼의 한 마리)
+        _scarab()
+        return
     for k, x in enumerate((-0.86, -0.64, 0.64, 0.86)):
         glyphs(x, 1.84, 0.98, 0.21, seed=k + 11)
     with xf(-0.82, 0.16, 0.56, 22):
@@ -400,7 +403,7 @@ def _horse(col, near=True):
 
 def arm_c_horses():
     reset()
-    for k, x in enumerate((0.0, 0.22, 0.44)):
+    for k, x in enumerate(() if BOARD else (0.0, 0.22, 0.44)):
         glyphs(x, 2.62, 1.48 + 0.05 * k, 0.21, seed=k + 21)
     # 먼 말 (어두운 갈색, 뒤 · 조금 앞 위)
     with xf(0.16, 0.08):

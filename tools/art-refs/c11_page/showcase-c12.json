@@ -1,0 +1,766 @@
+{
+ "styles": [
+  {
+   "key": "stencil",
+   "name": "스텐실 그래피티",
+   "fits": "현대 화기 · 거리 · 소음 (기관단총 · 서브우퍼 · 화염병 · 바이크)",
+   "look": "잘라 낸 판에 스프레이 2~3 단, 분사 번짐 · 흘러내린 방울, 형광 하나",
+   "takes": [
+    {
+     "id": "arm_smg",
+     "name": "기관단총",
+     "from": "popart"
+    },
+    {
+     "id": "arm_s_woofer",
+     "name": "서브우퍼",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_th_molotov",
+     "name": "화염병",
+     "from": "noir"
+    },
+    {
+     "id": "arm_c_skate",
+     "name": "고속 바이크",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_minigun",
+     "name": "미니건",
+     "from": "popart"
+    },
+    {
+     "id": "arm_g_autoshot",
+     "name": "자동 산탄총",
+     "from": "popart"
+    },
+    {
+     "id": "arm_glauncher",
+     "name": "유탄발사기",
+     "from": "popart"
+    },
+    {
+     "id": "arm_nailgun",
+     "name": "네일건",
+     "from": "popart"
+    },
+    {
+     "id": "arm_g_burst",
+     "name": "3점사 권총",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_g_spread",
+     "name": "확산총",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_s_speaker",
+     "name": "음파 스피커",
+     "from": "popart"
+    },
+    {
+     "id": "arm_s_megaphone",
+     "name": "확성기",
+     "from": "poster"
+    },
+    {
+     "id": "arm_wa_mines",
+     "name": "지뢰 띠",
+     "from": "popart"
+    }
+   ]
+  },
+  {
+   "key": "retrosf",
+   "name": "70년대 SF 에어브러시",
+   "fits": "레이저 · 플라즈마 · 우주 (이온 광선 · 은하 레이저 · 드론)",
+   "look": "에어브러시 크롬, 매끈한 그러데이션 · 날카로운 반사, 성운 띠",
+   "takes": [
+    {
+     "id": "arm_plasma",
+     "name": "플라즈마건",
+     "from": "popart"
+    },
+    {
+     "id": "arm_a_galaxy",
+     "name": "은하 레이저",
+     "from": "glass"
+    },
+    {
+     "id": "arm_r_hyper",
+     "name": "하이퍼 빔",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_drone",
+     "name": "드론 편대",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_laser",
+     "name": "레이저 소총",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_r_ion",
+     "name": "이온 광선",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_g_pulse",
+     "name": "펄스 소총",
+     "from": "glass"
+    },
+    {
+     "id": "arm_m_supernova",
+     "name": "초신성",
+     "from": "glass"
+    },
+    {
+     "id": "arm_r_cutter",
+     "name": "플라즈마 커터",
+     "from": "popart"
+    },
+    {
+     "id": "arm_sl_spark",
+     "name": "번개 정령",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_m_lasergrid",
+     "name": "레이저 그물",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_freezegun",
+     "name": "냉동총",
+     "from": "popart"
+    }
+   ]
+  },
+  {
+   "key": "palekh",
+   "name": "팔레흐 칠기 세밀화",
+   "fits": "겨울 · 얼음 · 민담 (썰매 · 얼음 폭풍 · 얼음 정령 · 빙벽)",
+   "look": "검은 옻칠 위 머리카락 같은 금선, 길쭉한 인물, 보석 물감",
+   "takes": [
+    {
+     "id": "arm_c_sled",
+     "name": "설상 돌격정",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_icestorm",
+     "name": "얼음 폭풍",
+     "from": "sumi"
+    },
+    {
+     "id": "arm_sl_frost",
+     "name": "얼음 정령",
+     "from": "sumi"
+    },
+    {
+     "id": "arm_wa_frost",
+     "name": "냉각벽",
+     "from": "glass"
+    },
+    {
+     "id": "arm_penguin",
+     "name": "빙판 돌격대",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_th_snowball",
+     "name": "얼음 덩이",
+     "from": "glass"
+    },
+    {
+     "id": "arm_tr_ice",
+     "name": "얼음 함정",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_f_snow",
+     "name": "눈밭",
+     "from": "sumi"
+    },
+    {
+     "id": "arm_g_coldrifle",
+     "name": "냉기 소총",
+     "from": "sumi"
+    },
+    {
+     "id": "arm_t_frostshell",
+     "name": "냉각포",
+     "from": "glass"
+    },
+    {
+     "id": "arm_m_avalanche",
+     "name": "눈사태",
+     "from": "sumi"
+    },
+    {
+     "id": "arm_a_hail",
+     "name": "우박",
+     "from": "sumi"
+    },
+    {
+     "id": "arm_su_fox",
+     "name": "불여우",
+     "from": "ukiyo"
+    }
+   ]
+  },
+  {
+   "key": "natural",
+   "name": "박물학 도판",
+   "fits": "벌레 떼 · 독 · 늪 (거미 · 모기 · 독버섯 · 피라냐)",
+   "look": "동판 평행선 명암 + 옅은 수채, 표본처럼 놓고 학명 쪽지",
+   "takes": [
+    {
+     "id": "arm_sw_spiders",
+     "name": "거미 떼",
+     "from": "pen"
+    },
+    {
+     "id": "arm_sw_mosquito",
+     "name": "모기 떼",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_f_flowers",
+     "name": "독 포자밭",
+     "from": "dancheong"
+    },
+    {
+     "id": "arm_sw_piranha",
+     "name": "피라냐 떼",
+     "from": "ukiyo"
+    },
+    {
+     "id": "arm_sw_ants",
+     "name": "개미 떼",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_sw_flies",
+     "name": "쇠파리 떼",
+     "from": "pen"
+    },
+    {
+     "id": "arm_sw_ladybug",
+     "name": "폭탄 딱정벌레",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_sw_locusts",
+     "name": "메뚜기 떼",
+     "from": "egypt"
+    },
+    {
+     "id": "arm_f_swamp",
+     "name": "독늪",
+     "from": "pen"
+    },
+    {
+     "id": "arm_f_acid",
+     "name": "산성 웅덩이",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_tr_poison",
+     "name": "독 함정",
+     "from": "pen"
+    },
+    {
+     "id": "arm_su_pigs",
+     "name": "폭약 하이에나",
+     "from": "pen"
+    },
+    {
+     "id": "arm_bees",
+     "name": "말벌 떼",
+     "from": "egypt"
+    }
+   ]
+  },
+  {
+   "key": "norse",
+   "name": "노르드 목각",
+   "fits": "북방 짐승 · 무거운 쇠 (까마귀 · 멧돼지 · 와이번 · 철퇴)",
+   "look": "나무에 판 얽힘 짐승 무늬, 끌 자국, 룬 띠, 바랜 칠",
+   "takes": [
+    {
+     "id": "arm_sw_sparrows",
+     "name": "까마귀 떼",
+     "from": "noir"
+    },
+    {
+     "id": "arm_c_boars",
+     "name": "멧돼지",
+     "from": "greek"
+    },
+    {
+     "id": "arm_dragonling",
+     "name": "와이번",
+     "from": "pen"
+    },
+    {
+     "id": "arm_sp_soccer",
+     "name": "철퇴구",
+     "from": "pen"
+    },
+    {
+     "id": "arm_su_wolf",
+     "name": "늑대 무리",
+     "from": "sumi"
+    },
+    {
+     "id": "arm_sheep",
+     "name": "숫양 돌격대",
+     "from": "greek"
+    },
+    {
+     "id": "arm_c_mammoth",
+     "name": "매머드",
+     "from": "oil"
+    },
+    {
+     "id": "arm_a_boulders",
+     "name": "바위 비",
+     "from": "greek"
+    },
+    {
+     "id": "arm_s_howl",
+     "name": "하울링 증폭기",
+     "from": "noir"
+    },
+    {
+     "id": "arm_th_pan",
+     "name": "철판 투척",
+     "from": "pen"
+    }
+   ]
+  },
+  {
+   "key": "deco",
+   "name": "아르데코",
+   "fits": "1920~30 년대 기계 · 재즈 (전동차 · 낙뢰탑 · 나팔 · 폭격기)",
+   "look": "유선형 기하 · 계단 단 · 방사 대칭, 금 · 크롬 띠",
+   "takes": [
+    {
+     "id": "arm_c_tram",
+     "name": "전동차",
+     "from": "poster"
+    },
+    {
+     "id": "arm_bolttower",
+     "name": "낙뢰탑",
+     "from": "pen"
+    },
+    {
+     "id": "arm_s_trumpet",
+     "name": "전투 나팔",
+     "from": "oil"
+    },
+    {
+     "id": "arm_a_bomber",
+     "name": "폭격기",
+     "from": "poster"
+    },
+    {
+     "id": "arm_c_bus",
+     "name": "수송 장갑차",
+     "from": "poster"
+    },
+    {
+     "id": "arm_t_battery",
+     "name": "축전탑",
+     "from": "blueprint"
+    },
+    {
+     "id": "arm_sp_compass",
+     "name": "십자 칼날",
+     "from": "oil"
+    },
+    {
+     "id": "arm_s_orchestra",
+     "name": "음향 포",
+     "from": "glass"
+    },
+    {
+     "id": "arm_s_violin",
+     "name": "고주파 발진기",
+     "from": "pen"
+    },
+    {
+     "id": "arm_airstrike",
+     "name": "공습",
+     "from": "popart"
+    }
+   ]
+  },
+  {
+   "key": "persian",
+   "name": "페르시아 세밀화",
+   "fits": "마법 · 동물 · 매혹 (코끼리 · 피리 · 매혹 · 태양 렌즈)",
+   "look": "평평한 원근, 가는 윤곽, 무늬 가득한 옷, 청금석 · 금박",
+   "takes": [
+    {
+     "id": "arm_elephant",
+     "name": "전투 코끼리",
+     "from": "greek"
+    },
+    {
+     "id": "arm_s_flute",
+     "name": "최면 피리",
+     "from": "sumi"
+    },
+    {
+     "id": "arm_m_charm",
+     "name": "매혹",
+     "from": "greek"
+    },
+    {
+     "id": "arm_r_magnifier",
+     "name": "태양 렌즈",
+     "from": "greek"
+    },
+    {
+     "id": "arm_m_haste",
+     "name": "가속",
+     "from": "greek"
+    },
+    {
+     "id": "arm_sp_disc",
+     "name": "원반",
+     "from": "greek"
+    },
+    {
+     "id": "arm_m_flood",
+     "name": "홍수",
+     "from": "glass"
+    },
+    {
+     "id": "arm_sl_eye",
+     "name": "감시의 눈",
+     "from": "glass"
+    },
+    {
+     "id": "arm_m_cloneX",
+     "name": "대분신",
+     "from": "greek"
+    }
+   ]
+  },
+  {
+   "key": "papercut",
+   "name": "중국 전지",
+   "fits": "폭죽 · 등 · 십이지 짐승 (폭죽 · 풍등 · 쥐 · 소)",
+   "look": "붉은 종이 한 장을 칼로 오린 실루엣, 구름 · 물결 · 비늘 오림",
+   "takes": [
+    {
+     "id": "arm_tr_crackers",
+     "name": "소이 상자",
+     "from": "ukiyo"
+    },
+    {
+     "id": "arm_a_balloons",
+     "name": "부유 기뢰",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_rats",
+     "name": "역병 쥐떼",
+     "from": "pen"
+    },
+    {
+     "id": "arm_cows",
+     "name": "들소 떼",
+     "from": "dancheong"
+    },
+    {
+     "id": "arm_chicken",
+     "name": "폭탄 까마귀",
+     "from": "sumi"
+    },
+    {
+     "id": "arm_popcorn",
+     "name": "파쇄 기관총",
+     "from": "popart"
+    },
+    {
+     "id": "arm_a_gifts",
+     "name": "보급 폭탄",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_a_cluster",
+     "name": "집속탄",
+     "from": "pixel"
+    },
+    {
+     "id": "arm_m_clone",
+     "name": "분신",
+     "from": "ukiyo"
+    }
+   ]
+  },
+  {
+   "key": "tapestry",
+   "name": "바이외 태피스트리",
+   "fits": "중세 공성 · 기병 (투석기 · 노포 · 대포 · 말)",
+   "look": "아마 천에 양모 자수: 채움 땀 · 윤곽 땀, 납작한 옆모습",
+   "takes": [
+    {
+     "id": "arm_t_catapult",
+     "name": "투석기",
+     "from": "greek"
+    },
+    {
+     "id": "arm_t_ballista",
+     "name": "노포",
+     "from": "greek"
+    },
+    {
+     "id": "arm_cannon",
+     "name": "대포",
+     "from": "oil"
+    },
+    {
+     "id": "arm_c_horses",
+     "name": "말 떼",
+     "from": "egypt"
+    },
+    {
+     "id": "arm_t_fortress",
+     "name": "요새포",
+     "from": "greek"
+    },
+    {
+     "id": "arm_musket",
+     "name": "머스킷",
+     "from": "oil"
+    },
+    {
+     "id": "arm_crossbow",
+     "name": "석궁",
+     "from": "oil"
+    },
+    {
+     "id": "arm_t_incendiary",
+     "name": "소이포",
+     "from": "greek"
+    },
+    {
+     "id": "arm_tr_spikes",
+     "name": "가시 바닥",
+     "from": "greek"
+    }
+   ]
+  }
+ ],
+ "show": {
+  "stencil": [
+   {
+    "id": "arm_smg",
+    "name": "기관단총",
+    "catLabel": "총"
+   },
+   {
+    "id": "arm_s_woofer",
+    "name": "서브우퍼",
+    "catLabel": "음파"
+   },
+   {
+    "id": "arm_th_molotov",
+    "name": "화염병",
+    "catLabel": "투척"
+   },
+   {
+    "id": "arm_c_skate",
+    "name": "고속 바이크",
+    "catLabel": "돌격"
+   }
+  ],
+  "retrosf": [
+   {
+    "id": "arm_plasma",
+    "name": "플라즈마건",
+    "catLabel": "총"
+   },
+   {
+    "id": "arm_a_galaxy",
+    "name": "은하 레이저",
+    "catLabel": "공중"
+   },
+   {
+    "id": "arm_r_hyper",
+    "name": "하이퍼 빔",
+    "catLabel": "광선"
+   },
+   {
+    "id": "arm_drone",
+    "name": "드론 편대",
+    "catLabel": "정령"
+   }
+  ],
+  "palekh": [
+   {
+    "id": "arm_c_sled",
+    "name": "설상 돌격정",
+    "catLabel": "돌격"
+   },
+   {
+    "id": "arm_icestorm",
+    "name": "얼음 폭풍",
+    "catLabel": "주문"
+   },
+   {
+    "id": "arm_sl_frost",
+    "name": "얼음 정령",
+    "catLabel": "정령"
+   },
+   {
+    "id": "arm_wa_frost",
+    "name": "냉각벽",
+    "catLabel": "방벽"
+   }
+  ],
+  "natural": [
+   {
+    "id": "arm_sw_spiders",
+    "name": "거미 떼",
+    "catLabel": "떼"
+   },
+   {
+    "id": "arm_sw_mosquito",
+    "name": "모기 떼",
+    "catLabel": "떼"
+   },
+   {
+    "id": "arm_f_flowers",
+    "name": "독 포자밭",
+    "catLabel": "장판"
+   },
+   {
+    "id": "arm_sw_piranha",
+    "name": "피라냐 떼",
+    "catLabel": "떼"
+   }
+  ],
+  "norse": [
+   {
+    "id": "arm_sw_sparrows",
+    "name": "까마귀 떼",
+    "catLabel": "떼"
+   },
+   {
+    "id": "arm_c_boars",
+    "name": "멧돼지",
+    "catLabel": "돌격"
+   },
+   {
+    "id": "arm_dragonling",
+    "name": "와이번",
+    "catLabel": "돌격"
+   },
+   {
+    "id": "arm_sp_soccer",
+    "name": "철퇴구",
+    "catLabel": "회전체"
+   }
+  ],
+  "deco": [
+   {
+    "id": "arm_c_tram",
+    "name": "전동차",
+    "catLabel": "돌격"
+   },
+   {
+    "id": "arm_bolttower",
+    "name": "낙뢰탑",
+    "catLabel": "공중"
+   },
+   {
+    "id": "arm_s_trumpet",
+    "name": "전투 나팔",
+    "catLabel": "음파"
+   },
+   {
+    "id": "arm_a_bomber",
+    "name": "폭격기",
+    "catLabel": "공중"
+   }
+  ],
+  "persian": [
+   {
+    "id": "arm_elephant",
+    "name": "전투 코끼리",
+    "catLabel": "돌격"
+   },
+   {
+    "id": "arm_s_flute",
+    "name": "최면 피리",
+    "catLabel": "음파"
+   },
+   {
+    "id": "arm_m_charm",
+    "name": "매혹",
+    "catLabel": "주문"
+   },
+   {
+    "id": "arm_r_magnifier",
+    "name": "태양 렌즈",
+    "catLabel": "광선"
+   }
+  ],
+  "papercut": [
+   {
+    "id": "arm_tr_crackers",
+    "name": "소이 상자",
+    "catLabel": "함정"
+   },
+   {
+    "id": "arm_a_balloons",
+    "name": "부유 기뢰",
+    "catLabel": "공중"
+   },
+   {
+    "id": "arm_rats",
+    "name": "역병 쥐떼",
+    "catLabel": "소환수"
+   },
+   {
+    "id": "arm_cows",
+    "name": "들소 떼",
+    "catLabel": "돌격"
+   }
+  ],
+  "tapestry": [
+   {
+    "id": "arm_t_catapult",
+    "name": "투석기",
+    "catLabel": "포격"
+   },
+   {
+    "id": "arm_t_ballista",
+    "name": "노포",
+    "catLabel": "총"
+   },
+   {
+    "id": "arm_cannon",
+    "name": "대포",
+    "catLabel": "포격"
+   },
+   {
+    "id": "arm_c_horses",
+    "name": "말 떼",
+    "catLabel": "돌격"
+   }
+  ]
+ }
+}

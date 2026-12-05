@@ -1,0 +1,583 @@
+"""c12 tapestry 샘플: 바이외 태피스트리 식 공성 · 기병 넷 (서로 다른 실루엣).
+
+- arm_t_catapult (포격) : 투석기 — A 자 나무 틀 · 비스듬히 치켜든 던지는 팔 · 추 상자 · 걸개 속 돌 (높고 기운 꼴)
+- arm_t_ballista (총)   : 노포 — 받침 위 긴 몸통 · 앞쪽 큰 활 (세운 호) · 시위 세모 · 큰 화살 (가로로 긴 꼴)
+- arm_cannon    (포격) : 대포 — 테 두른 굵은 포신 · 바퀴 하나 · 포구 불꽃 · 연기 뭉치 (낮고 앞이 터지는 꼴)
+- arm_c_horses  (돌격) : 말 떼 — 목 긴 바이외 말 둘 (앞뒤 다리 색 다름 · 안장 천 · 갈기 술) (짐승 꼴)
+카드 컷에는 노르만 병사 (원뿔 투구 · 코막이 · 천 얼굴) 와 라틴어 글귀 'HIC …' 를 더한다. 판 컷은 대상만.
+
+좌표: X = 앞(오른쪽), Z = 위. 모든 것은 XZ 평면의 납작한 면/띠, 카메라 정옆.
+그리는 순서 = 앞뒤 (나중에 부른 것이 앞). 색은 style_tapestry.WOOL 의 이름 (키 색으로 렌더).
+나무 · 포신은 바이외 배 판자처럼 두 색 띠를 나란히 (stripes).
+"""
+import math, os
+import bpy, bmesh
+from rig import _link, NAVY
+from style_tapestry import flat, K
+
+BOARD = os.environ.get('C11_CUT') == 'board'   # 판 컷: 병사 · 글귀 · 잔 땀은 빼고 덩어리만
+
+OLW = 0.045          # 줄기 땀 굵기 (양모라 굵게)
+_ord = [0]
+_tf = [(0.0, 0.0, 1.0, 0.0, 1.0)]   # (dx, dz, s, ang, sx)
+
+
+def _y():
+    _ord[0] += 1
+    return -0.002 * _ord[0]
+
+
+def reset():
+    _ord[0] = 0
+    _tf[:] = [(0.0, 0.0, 1.0, 0.0, 1.0)]
+
+
+def _T(x, z):
+    dx, dz, s, a, sx = _tf[-1]
+    x *= sx
+    ca, sa = math.cos(a), math.sin(a)
+    return (dx + s * (x * ca - z * sa), dz + s * (x * sa + z * ca))
+
+
+def _S():
+    return _tf[-1][2]
+
+
+class xf:
+    """with xf(dx, dz, s, deg, mirror): 안의 그림을 옮기고 · 키우고 · 돌리고 · 뒤집음."""
+    def __init__(self, dx=0.0, dz=0.0, s=1.0, deg=0.0, mirror=False):
+        self.v = (dx, dz, s, math.radians(deg), -1.0 if mirror else 1.0)
+
+    def __enter__(self):
+        pdx, pdz, ps, pa, psx = _tf[-1]
+        dx, dz, s, a, sx = self.v
+        ox, oz = _T(dx, dz)
+        _tf.append((ox, oz, ps * s, pa + a * psx, psx * sx))
+
+    def __exit__(self, *e):
+        _tf.pop()
+
+
+# ------------------------------------------------------------------ 곡선 · 면 · 띠
+def curve(pts, n=10, closed=False):
+    """Catmull-Rom (Hermite). 점 (x, z[, 1=꺾임]). 반환 [(x, z, u)]."""
+    P = [(p[0], p[1]) for p in pts]
+    cor = [len(p) > 2 and p[2] for p in pts]
+    m = len(P)
+
+    def tan(i):
+        if cor[i]:
+            return (0.0, 0.0)
+        if closed:
+            a, b = P[(i - 1) % m], P[(i + 1) % m]
+        else:
+            a, b = P[max(i - 1, 0)], P[min(i + 1, m - 1)]
+        return ((b[0] - a[0]) * 0.5, (b[1] - a[1]) * 0.5)
+
+    segs = m if closed else m - 1
+    out = []
+    for i in range(segs):
+        j = (i + 1) % m
+        p0, p1, m0, m1 = P[i], P[j], tan(i), tan(j)
+        for k in range(n):
+            t = k / n
+            h00 = 2 * t ** 3 - 3 * t ** 2 + 1; h10 = t ** 3 - 2 * t ** 2 + t
+            h01 = -2 * t ** 3 + 3 * t ** 2; h11 = t ** 3 - t ** 2
+            out.append((h00 * p0[0] + h10 * m0[0] + h01 * p1[0] + h11 * m1[0],
+                        h00 * p0[1] + h10 * m0[1] + h01 * p1[1] + h11 * m1[1], i + t))
+    if not closed:
+        out.append((P[-1][0], P[-1][1], float(m - 1)))
+    return out
+
+
+def _wid(w, u):
+    if isinstance(w, (int, float)):
+        return w
+    i = min(int(u), len(w) - 2)
+    t = u - i
+    return w[i] * (1 - t) + w[i + 1] * t
+
+
+def _face(c, col, y):
+    bm = bmesh.new()
+    vs, last = [], None
+    for x, z in c:
+        if last and abs(last[0] - x) + abs(last[1] - z) < 1e-6:
+            continue
+        vs.append(bm.verts.new((x, y, z))); last = (x, z)
+    if len(vs) > 2 and abs(vs[0].co.x - vs[-1].co.x) + abs(vs[0].co.z - vs[-1].co.z) < 1e-6:
+        bm.verts.remove(vs.pop())
+    try:
+        bm.faces.new(vs)
+    except ValueError:
+        bm.free(); return None
+    return _link(bm, 'fig', flat(K[col]), outline=False)
+
+
+def _band(c, w, col, y, closed):
+    """중심선 c [(x, z, u)] (이미 변환됨) + 굵기 -> 띠 (마이터 이음, 너무 뾰족하면 자름)."""
+    if closed:
+        c = c + [c[0]]
+    k = len(c)
+    if k < 2:
+        return
+    bm = bmesh.new()
+    L, R = [], []
+    for i in range(k):
+        if closed:
+            a, b = c[(i - 1) % (k - 1)], c[(i + 1) % (k - 1)]
+            p = c[i]
+        else:
+            a, p, b = c[max(i - 1, 0)], c[i], c[min(i + 1, k - 1)]
+        ns = []
+        for q0, q1 in ((a, p), (p, b)):
+            dx, dz = q1[0] - q0[0], q1[1] - q0[1]
+            d = math.hypot(dx, dz)
+            if d > 1e-9:
+                ns.append((-dz / d, dx / d))
+        if not ns:
+            ns = [(0.0, 1.0)]
+        nx = sum(n[0] for n in ns); nz = sum(n[1] for n in ns)
+        d = math.hypot(nx, nz) or 1.0
+        nx, nz = nx / d, nz / d
+        cosh = max(0.5, nx * ns[0][0] + nz * ns[0][1])   # 마이터 길이 (최대 2배)
+        hw = _wid(w, p[2]) / 2 / cosh
+        L.append(bm.verts.new((p[0] + nx * hw, y, p[1] + nz * hw)))
+        R.append(bm.verts.new((p[0] - nx * hw, y, p[1] - nz * hw)))
+    for i in range(k - 1):
+        try:
+            bm.faces.new((L[i], L[i + 1], R[i + 1], R[i]))
+        except ValueError:
+            pass
+    return _link(bm, 'band', flat(K[col]), outline=False)
+
+
+def _tc(pts, n, closed):
+    return [(*_T(x, z), u) for x, z, u in curve(pts, n, closed)]
+
+
+def fill(pts, col, n=8, ol='S_NAVY', w=None):
+    """닫힌 윤곽 -> 놓고 누른 채움 + 줄기 땀 윤곽."""
+    w = OLW if w is None else w
+    c = _tc(pts, n, True)
+    _face([(x, z) for x, z, _ in c], col, _y())
+    if ol:
+        _band(c, w * _S(), ol, _y(), True)
+
+
+def poly(pts, col, ol='S_NAVY', w=None):
+    fill([(p[0], p[1], 1) for p in pts], col, n=1, ol=ol, w=w)
+
+
+def line(pts, w, col, n=8, ol=None, ow=None, closed=False):
+    """띠 (굵기 숫자 · 목록). ol 이면 테두리 띠를 먼저 깔아 양옆 줄기 땀."""
+    ow = OLW if ow is None else ow
+    c = _tc(pts, n, closed)
+    s = _S()
+    if ol:
+        ww = [v * s + 2 * ow * s for v in w] if not isinstance(w, (int, float)) else w * s + 2 * ow * s
+        _band(c, ww, ol, _y(), closed)
+    ww = [v * s for v in w] if not isinstance(w, (int, float)) else w * s
+    _band(c, ww, col, _y(), closed)
+
+
+def stem(pts, col='S_NAVY', w=None, n=8, closed=False):
+    """줄기 땀 한 줄 (속 선 · 끈 · 밧줄)."""
+    line(pts, OLW if w is None else w, col, n=n, closed=closed)
+
+
+def disc(c, r, col, ol='S_NAVY', w=None, n=28, sq=1.0):
+    fill([(c[0] + math.cos(2 * math.pi * i / n) * r * sq, c[1] + math.sin(2 * math.pi * i / n) * r)
+          for i in range(n)], col, n=2, ol=ol, w=w)
+
+
+def ring(c, r, wd, col, n=28):
+    line([(c[0] + math.cos(2 * math.pi * i / n) * r, c[1] + math.sin(2 * math.pi * i / n) * r) for i in range(n)],
+         wd, col, n=2, closed=True)
+
+
+def stripes(a, b, w, cols, ol='S_NAVY'):
+    """a -> b 곧은 나무 · 쇠 막대: 길이 방향으로 두 (세) 색 띠를 나란히 + 둘레 줄기 땀 (바이외 배 판자 식)."""
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    d = math.hypot(dx, dz) or 1
+    nx, nz = -dz / d, dx / d
+    k = len(cols)
+    for i, cc in enumerate(cols):
+        o0 = -w / 2 + w * i / k
+        o1 = -w / 2 + w * (i + 1) / k
+        poly([(a[0] + nx * o0, a[1] + nz * o0), (b[0] + nx * o0, b[1] + nz * o0),
+              (b[0] + nx * o1, b[1] + nz * o1), (a[0] + nx * o1, a[1] + nz * o1)], cc, ol=None)
+    if ol:
+        _band(_tc([(a[0] - nx * w / 2, a[1] - nz * w / 2, 1), (b[0] - nx * w / 2, b[1] - nz * w / 2, 1),
+                   (b[0] + nx * w / 2, b[1] + nz * w / 2, 1), (a[0] + nx * w / 2, a[1] + nz * w / 2, 1)], 1, True),
+              OLW * _S(), ol, _y(), True)
+
+
+def text(s, x, z, size, col='S_NAVY'):
+    """라틴어 글귀 (줄기 땀 글자): Blender 글자 곡선 -> 납작한 메시 (XZ 평면, 카메라 쪽을 봄)."""
+    cu = bpy.data.curves.new('txt', 'FONT')
+    cu.body = s
+    cu.size = size * _S()
+    cu.align_x = 'CENTER'
+    cu.space_character = 1.12
+    for fp in (r'C:\Windows\Fonts\georgiab.ttf', r'C:\Windows\Fonts\timesbd.ttf'):
+        if os.path.exists(fp):
+            try:
+                cu.font = bpy.data.fonts.load(fp, check_existing=True)
+                break
+            except Exception:
+                pass
+    ob = bpy.data.objects.new('txt', cu)
+    bpy.context.scene.collection.objects.link(ob)
+    X, Z = _T(x, z)
+    ob.location = (X, _y(), Z)
+    ob.rotation_euler = (math.pi / 2, 0, 0)
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    me.materials.clear()
+    me.materials.append(flat(K[col]))
+    o2 = bpy.data.objects.new('txt_m', me)
+    o2.matrix_world = ob.matrix_world.copy()
+    bpy.context.scene.collection.objects.link(o2)
+    o2['outline'] = False
+    bpy.data.objects.remove(ob)
+    return o2
+
+
+# ===================================================================== 노르만 병사 (카드 컷 곁들이)
+def soldier(arms, tunic='TERRA', legs=('BLUE', 'OCHRE'), helm='BLUE', shield=None):
+    """발 (0, 0), 키 약 1.75, 오른쪽을 봄. arms = [(어깨에서 팔꿈치, 손)] 두 팔 (먼 팔 먼저).
+    원뿔 투구 + 코막이, 얼굴 · 손은 천 그대로 (윤곽만), 다리는 앞뒤 색 다름 + 대님 끈."""
+    far, near = arms
+    # 먼 팔
+    e, h = far
+    line([(0.02, 1.24), e, h], [0.11, 0.10, 0.085], tunic, n=4, ol='S_NAVY', ow=0.03)
+    disc(h, 0.055, 'LINEN', w=0.03, n=12)
+    # 다리 (먼 다리 = 앞으로 내딛음, 가까운 다리 = 뒤로 버팀)
+    for P, col in (([(0.04, 0.70), (0.16, 0.40), (0.24, 0.07)], legs[1]),
+                   ([(-0.04, 0.70), (-0.16, 0.40), (-0.30, 0.08)], legs[0])):
+        line(P, [0.13, 0.11, 0.09], col, n=4, ol='S_NAVY', ow=0.03)
+        x0, z0 = P[1]
+        for k in range(3):          # 대님 끈 (엇갈린 줄)
+            t = 0.25 + k * 0.22
+            ax = P[1][0] + (P[2][0] - P[1][0]) * t
+            az = P[1][1] + (P[2][1] - P[1][1]) * t
+            stem([(ax - 0.055, az - 0.03, 1), (ax + 0.055, az + 0.03, 1)], 'S_NAVY', w=0.022, n=1)
+        fx, fz = P[2]
+        fill([(fx - 0.06, fz + 0.03), (fx + 0.16, fz - 0.03, 1), (fx - 0.05, fz - 0.07, 1)], 'NAVY', n=3, w=0.028)
+    # 웃옷 (무릎까지, 자락이 벌어짐)
+    fill([(-0.14, 1.30), (0.16, 1.30), (0.17, 1.02), (0.30, 0.58, 1), (0.06, 0.62), (-0.28, 0.56, 1),
+          (-0.17, 1.02)], tunic, n=6)
+    stem([(-0.15, 0.93, 1), (0.17, 0.93, 1)], 'S_OCHRE', w=0.05, n=1)   # 띠
+    stem([(0.03, 0.88), (0.04, 0.62)], 'S_NAVY', w=0.026, n=2)            # 자락 가름
+    # 목 · 머리 (천 얼굴, 옆모습) — 투구 아래
+    fill([(-0.05, 1.30), (-0.07, 1.40), (-0.09, 1.52), (0.02, 1.56), (0.12, 1.53), (0.15, 1.47, 1), (0.19, 1.43, 1),
+          (0.14, 1.41), (0.15, 1.37), (0.12, 1.33), (0.05, 1.31), (0.05, 1.28)], 'LINEN', n=4, w=0.032)
+    disc((0.10, 1.47), 0.018, 'NAVY', ol=None, n=8)                      # 눈
+    stem([(0.11, 1.37), (0.04, 1.33)], 'S_TERRA', w=0.02, n=2)             # 수염 자국
+    # 원뿔 투구 + 코막이
+    poly([(-0.12, 1.50), (0.17, 1.50), (0.02, 1.80)], helm, w=0.032)
+    stem([(-0.12, 1.51, 1), (0.17, 1.51, 1)], 'S_OCHRE', w=0.04, n=1)
+    poly([(0.13, 1.52), (0.17, 1.52), (0.17, 1.40), (0.14, 1.40)], helm, w=0.022)
+    if shield:
+        fill([(-0.32, 1.22), (-0.08, 1.26), (-0.06, 1.04), (-0.18, 0.62, 1), (-0.32, 1.02)], shield, n=5)
+    # 가까운 팔
+    e, h = near
+    line([(0.0, 1.22), e, h], [0.12, 0.11, 0.09], tunic, n=4, ol='S_NAVY', ow=0.03)
+    disc(h, 0.06, 'LINEN', w=0.03, n=12)
+
+
+# ===================================================================== 투석기
+def arm_t_catapult():
+    reset()
+    with xf(0.0, 0.0, 1.0):
+        P = (-0.05, 1.42)                       # 굴대
+        tip = (1.08, 2.62)                      # 긴 팔 끝 (던지는 쪽, 치켜듦)
+        tail = (-0.62, 0.92)                    # 짧은 팔 끝 (추)
+        if not BOARD:
+            # 병사: 짧은 팔에 맨 밧줄을 당김 (먼저 그려 틀 뒤)
+            with xf(-1.55, 0.0, 0.95):
+                soldier([((0.30, 1.10), (0.52, 1.24)), ((0.26, 1.02), (0.50, 1.16))], tunic='OLIVE',
+                        legs=('TERRA', 'BLUE'), helm='NAVY', shield=None)
+            stem([(-1.04, 1.13), (-0.80, 1.00), tail], 'S_OCHRE', w=0.035, n=4)
+        # 받침 들보 (발 달린 썰매 틀)
+        stripes((-1.05, 0.16), (0.95, 0.16), 0.20 if BOARD else 0.16, ['OCHRE', 'TERRA'])
+        for x in (-0.95, 0.85):
+            poly([(x - 0.10, 0.06), (x + 0.10, 0.06), (x + 0.06, 0.0), (x - 0.06, 0.0)], 'NAVY', w=0.03)
+        # A 틀 두 다리 + 가로대 + 버팀
+        bw = 0.17 if BOARD else 0.14
+        stripes((-0.72, 0.22), (P[0] - 0.04, P[1] - 0.06), bw, ['OLIVE', 'OCHRE'])
+        stripes((0.62, 0.22), (P[0] + 0.04, P[1] - 0.06), bw, ['TERRA', 'OCHRE'])
+        stripes((-0.48, 0.66), (0.40, 0.66), bw * 0.8, ['SAGE', 'OLIVE'])
+        if not BOARD:
+            stem([(-0.48, 0.66), (0.35, 1.18)], 'S_NAVY', w=0.035, n=1)
+            stem([(0.40, 0.66), (-0.30, 1.18)], 'S_NAVY', w=0.035, n=1)
+        # 추 상자 (짧은 팔 끝에 매달림): 쇠 띠 두른 나무 궤
+        line([tail, (tail[0] - 0.02, tail[1] - 0.14)], 0.05, 'NAVY', n=1, ol='S_NAVY', ow=0.02)
+        bx, bz = tail[0] - 0.02, tail[1] - 0.32
+        poly([(bx - 0.24, bz + 0.18), (bx + 0.24, bz + 0.18), (bx + 0.20, bz - 0.20), (bx - 0.20, bz - 0.20)], 'TERRA')
+        for zz in (bz + 0.06, bz - 0.08):
+            stem([(bx - 0.25, zz, 1), (bx + 0.24, zz, 1)], 'S_NAVY', w=0.045, n=1)
+        # 던지는 팔 (굴대에서 양쪽으로, 끝으로 갈수록 가늘게)
+        dx, dz = tip[0] - tail[0], tip[1] - tail[1]
+        d = math.hypot(dx, dz); nx, nz = -dz / d, dx / d
+        W0, W1 = (0.24, 0.10) if BOARD else (0.20, 0.08)
+        poly([(tail[0] + nx * W0 / 2, tail[1] + nz * W0 / 2), (tip[0] + nx * W1 / 2, tip[1] + nz * W1 / 2),
+              (tip[0] - nx * W1 / 2, tip[1] - nz * W1 / 2), (tail[0] - nx * W0 / 2, tail[1] - nz * W0 / 2)], 'OCHRE')
+        poly([(tail[0] + nx * W0 * 0.05, tail[1] + nz * W0 * 0.05), (tip[0] + nx * W1 * 0.05, tip[1] + nz * W1 * 0.05),
+              (tip[0] - nx * W1 / 2 + nx * 0.012, tip[1] - nz * W1 / 2 + nz * 0.012),
+              (tail[0] - nx * W0 / 2 + nx * 0.012, tail[1] - nz * W0 / 2 + nz * 0.012)], 'TERRA', ol=None)
+        for t in (0.15, 0.62, 0.82):             # 쇠 고리
+            cx, cz = tail[0] + dx * t, tail[1] + dz * t
+            ww = (W0 + (W1 - W0) * t) * 0.62
+            stem([(cx + nx * ww, cz + nz * ww, 1), (cx - nx * ww, cz - nz * ww, 1)], 'S_NAVY', w=0.05, n=1)
+        disc(P, 0.085, 'NAVY', w=0.03, n=14)       # 굴대 못
+        disc(P, 0.03, 'OCHRE', ol=None, n=8)
+        # 걸개 (두 줄) + 날아가는 돌
+        st = (1.30, 2.30)
+        stem([tip, (1.22, 2.50), (st[0] + 0.04, st[1] + 0.13)], 'S_OCHRE', w=0.035, n=4)
+        stem([tip, (1.12, 2.42), (st[0] - 0.13, st[1] + 0.02)], 'S_OCHRE', w=0.035, n=4)
+        disc(st, 0.20 if BOARD else 0.17, 'BLUE', n=18)
+        if not BOARD:
+            stem([(st[0] - 0.08, st[1] - 0.02), (st[0] + 0.02, st[1] + 0.07), (st[0] + 0.09, st[1] - 0.04)],
+                 'S_NAVY', w=0.025, n=4)
+            text('HIC : LAPIDES : IACIVNT', -0.20, 2.95, 0.20)
+
+
+# ===================================================================== 노포
+def arm_t_ballista():
+    reset()
+    a, b = (-1.15, 1.00), (0.95, 1.20)           # 몸통 (조금 치켜듦)
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    d = math.hypot(dx, dz); ux, uz = dx / d, dz / d
+    nx, nz = -uz, ux
+
+    def at(t, o=0.0):
+        return (a[0] + dx * t + nx * o, a[1] + dz * t + nz * o)
+
+    if not BOARD:
+        # 병사: 뒤에서 감개 손잡이를 돌림
+        with xf(-1.60, 0.0, 0.92):
+            soldier([((0.28, 1.04), (0.46, 1.10)), ((0.22, 0.98), (0.44, 1.02))], tunic='BLUE',
+                    legs=('OCHRE', 'TERRA'), helm='NAVY', shield=None)
+    # 받침: 기둥 + 벌린 두 다리 + 발 들보
+    stripes((-0.12, 0.02), (-0.06, 1.02), 0.14, ['OLIVE', 'OCHRE'])
+    stripes((-0.10, 0.62), (-0.70, 0.04), 0.11, ['TERRA', 'OCHRE'])
+    stripes((-0.08, 0.62), (0.52, 0.04), 0.11, ['TERRA', 'OCHRE'])
+    stripes((-0.85, 0.02), (0.68, 0.02), 0.09, ['NAVY'])
+    # 시위 (활 끝 둘에서 뒤 걸쇠로: 큰 세모) — 활보다 먼저 (뒤)
+    bow_c = at(0.80)
+    top = (bow_c[0] - 0.30, bow_c[1] + 0.82)
+    bot = (bow_c[0] - 0.30, bow_c[1] - 0.82)
+    nut = at(0.30)
+    for q in (() if BOARD else (top, bot)):      # 판 컷: 시위 세모가 천으로 메워져 덩어리가 흐려지므로 뺌
+        stem([q, nut], 'S_OCHRE', w=0.032, n=1)
+    # 몸통 (두 색 판자) + 홈
+    stripes(a, b, 0.25 if BOARD else 0.17, ['OCHRE', 'TERRA'])
+    # 감개 (뒤 끝 바퀴)
+    wc = at(0.06, -0.02)
+    disc(wc, 0.17, 'TEAL', n=18)
+    for k in range(4):
+        r = math.radians(45 * k + 20)
+        stem([(wc[0] + math.cos(r) * 0.15, wc[1] + math.sin(r) * 0.15, 1),
+              (wc[0] - math.cos(r) * 0.15, wc[1] - math.sin(r) * 0.15, 1)], 'S_OCHRE', w=0.03, n=1)
+    disc(wc, 0.04, 'NAVY', ol=None, n=8)
+    # 큰 활 (세운 호, 두 색 겹 + 가운데 쇠 띠)
+    arc = [(top[0], top[1]), (bow_c[0] - 0.06, bow_c[1] + 0.52), (bow_c[0] + 0.04, bow_c[1]),
+           (bow_c[0] - 0.06, bow_c[1] - 0.52), (bot[0], bot[1])]
+    BW = [0.11, 0.20, 0.25, 0.20, 0.11] if BOARD else [0.07, 0.13, 0.17, 0.13, 0.07]
+    line(arc, BW, 'TERRA', n=8, ol='S_NAVY', ow=0.04)
+    line(arc, [v * 0.40 for v in BW], 'OCHRE', n=8)
+    poly([(bow_c[0] - 0.10, bow_c[1] - 0.12), (bow_c[0] + 0.12, bow_c[1] - 0.12), (bow_c[0] + 0.12, bow_c[1] + 0.12),
+          (bow_c[0] - 0.10, bow_c[1] + 0.12)], 'NAVY', w=0.03)
+    # 큰 화살 (몸통 위, 앞으로 쭉)
+    s0, s1 = at(0.28, 0.13), at(1.20, 0.13)
+    line([s0, s1], 0.09 if BOARD else 0.06, 'OCHRE', n=1, ol='S_NAVY', ow=0.025)
+    hx, hz = s1
+    poly([(hx - ux * 0.02 + nx * 0.11, hz - uz * 0.02 + nz * 0.11), (hx + ux * 0.30, hz + uz * 0.30),
+          (hx - ux * 0.02 - nx * 0.11, hz - uz * 0.02 - nz * 0.11)], 'BLUE', w=0.03)
+    for k, col in enumerate(('TERRA', 'SAGE')):     # 깃
+        o = 0.05 + 0.10 * k
+        poly([at(0.30 + 0.0, 0.13 + 0.0), at(0.30 + 0.10, 0.13 + 0.0), at(0.30 + 0.02, 0.13 + (0.15 if k == 0 else -0.15))],
+             col, w=0.025)
+    if not BOARD:
+        text('HIC : BALISTA', -0.05, 2.30, 0.22)
+
+
+# ===================================================================== 대포
+def _flame(base, ang, L, w, outer='TERRA', inner='OCHRE'):
+    """바이외 불꽃 (집 태우는 장면 식): 갈라진 혀 셋."""
+    ca, sa = math.cos(ang), math.sin(ang)
+    R = lambda x, z: (base[0] + x * ca - z * sa, base[1] + x * sa + z * ca)
+    for k, (dz, ln, wd) in enumerate(((0.0, 1.0, 1.0), (0.55, 0.70, 0.7), (-0.55, 0.72, 0.7))):
+        zz = dz * w
+        pts = [R(0, zz - w * 0.32 * wd), R(L * ln * 0.45, zz - w * 0.40 * wd + dz * 0.10),
+               (*R(L * ln, zz + dz * 0.18 + 0.06), 1),
+               R(L * ln * 0.45, zz + w * 0.30 * wd + dz * 0.10), R(0, zz + w * 0.32 * wd)]
+        fill(pts, outer, n=5, ol='S_TERRA', w=0.035)
+        pin = [R(0.02, zz - w * 0.14 * wd), (*R(L * ln * 0.62, zz + dz * 0.12 + 0.03), 1), R(0.02, zz + w * 0.14 * wd)]
+        fill(pin, inner, n=4, ol=None)
+
+
+def _puff(c, r, col='SAGE', ol='S_TEAL'):
+    """연기 뭉치: 둥근 혹이 이어진 구름 (부채꼴 가장자리) + 안쪽 말린 땀."""
+    N, b = 72, 6
+    pts = []
+    for i in range(N):
+        a = 2 * math.pi * i / N
+        rr = r * (0.80 + 0.24 * abs(math.sin(b * a / 2 + 0.4)))
+        pts.append((c[0] + math.cos(a) * rr * 1.15, c[1] + math.sin(a) * rr * 0.92))
+    fill(pts, col, n=1, ol=ol, w=0.035)
+    if not BOARD:
+        stem([(c[0] - r * 0.45, c[1] - r * 0.10), (c[0] - r * 0.10, c[1] + r * 0.30), (c[0] + r * 0.28, c[1] + r * 0.08),
+              (c[0] + r * 0.05, c[1] - r * 0.18), (c[0] - r * 0.12, c[1] - r * 0.02)], ol, w=0.028, n=5)
+
+
+def arm_cannon():
+    reset()
+    if not BOARD:
+        # 포수: 뒤에서 불붙인 막대 (화승간) 를 댐
+        with xf(-1.72, 0.0, 0.92):
+            soldier([((0.26, 1.08), (0.44, 1.20)), ((0.24, 1.02), (0.46, 1.12))], tunic='SAGE',
+                    legs=('TERRA', 'NAVY'), helm='BLUE', shield=None)
+        stem([(-1.34, 1.06), (-0.95, 1.06)], 'S_OCHRE', w=0.035, n=1)
+        _flame((-0.95, 1.06), math.radians(70), 0.20, 0.10)
+    # 포가 꼬리 (땅에 닿는 들보)
+    stripes((-1.05, 0.06), (0.30, 0.62), 0.20 if BOARD else 0.17, ['OLIVE', 'OCHRE'])
+    # 포신 (테 두른 굵은 통, 조금 치켜듦)
+    a, b = (-0.92, 0.82), (0.98, 1.16)
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    d = math.hypot(dx, dz); ux, uz = dx / d, dz / d
+    nx, nz = -uz, ux
+    R0, R1 = (0.25, 0.21) if BOARD else (0.22, 0.18)
+    body = [(a[0] + nx * R0, a[1] + nz * R0), (b[0] + nx * R1, b[1] + nz * R1),
+            (b[0] - nx * R1, b[1] - nz * R1), (a[0] - nx * R0, a[1] - nz * R0)]
+    # 뭉툭한 꽁무니
+    fill([(a[0] + nx * R0 * 0.8 - ux * 0.02, a[1] + nz * R0 * 0.8 - uz * 0.02),
+          (a[0] - ux * 0.16, a[1] - uz * 0.16),
+          (a[0] - nx * R0 * 0.8 - ux * 0.02, a[1] - nz * R0 * 0.8 - uz * 0.02)], 'NAVY', n=4)
+    poly(body, 'NAVY')
+    # 테 (쇠 고리, 두 색 엇갈림)
+    nb = 5
+    for k in range(nb):
+        t = 0.08 + k * 0.205
+        cx, cz = a[0] + dx * t, a[1] + dz * t
+        r = (R0 + (R1 - R0) * t) * 1.10
+        hw = 0.055
+        poly([(cx - ux * hw + nx * r, cz - uz * hw + nz * r), (cx + ux * hw + nx * r, cz + uz * hw + nz * r),
+              (cx + ux * hw - nx * r, cz + uz * hw - nz * r), (cx - ux * hw - nx * r, cz - uz * hw - nz * r)],
+             'OCHRE' if k % 2 == 0 else 'TERRA', w=0.03)
+    # 포구 (벌어진 입)
+    mx, mz = b
+    poly([(mx - ux * 0.04 + nx * R1 * 1.25, mz - uz * 0.04 + nz * R1 * 1.25),
+          (mx + ux * 0.10 + nx * R1 * 1.25, mz + uz * 0.10 + nz * R1 * 1.25),
+          (mx + ux * 0.10 - nx * R1 * 1.25, mz + uz * 0.10 - nz * R1 * 1.25),
+          (mx - ux * 0.04 - nx * R1 * 1.25, mz - uz * 0.04 - nz * R1 * 1.25)], 'BLUE', w=0.035)
+    # 바퀴 (큰 살바퀴 하나)
+    wc, wr = (0.02, 0.50), 0.48 if BOARD else 0.46
+    ring(wc, wr, 0.17 if BOARD else 0.14, 'S_NAVY')
+    ring(wc, wr, 0.09 if BOARD else 0.075, 'TERRA')
+    for k in range(4 if BOARD else 6):
+        r = math.radians((180 / (4 if BOARD else 6)) * k + 10)
+        stripes((wc[0] + math.cos(r) * (wr - 0.04), wc[1] + math.sin(r) * (wr - 0.04)),
+                (wc[0] - math.cos(r) * (wr - 0.04), wc[1] - math.sin(r) * (wr - 0.04)), 0.07 if BOARD else 0.055,
+                ['OCHRE'], ol='S_NAVY')
+    disc(wc, 0.11, 'TEAL', w=0.035, n=14)
+    disc(wc, 0.035, 'OCHRE', ol=None, n=8)
+    # 포구 불꽃 · 연기 · 포탄
+    ang = math.atan2(uz, ux)
+    fb = (mx + ux * 0.10, mz + uz * 0.10)
+    _flame(fb, ang, 0.62 if BOARD else 0.55, 0.30 if BOARD else 0.26)
+    if not BOARD:
+        _puff((fb[0] + 0.55, fb[1] + 0.52), 0.22)
+        _puff((fb[0] + 0.18, fb[1] + 0.58), 0.14, col='BLUE', ol='S_NAVY')
+        disc((fb[0] + 0.95, fb[1] + 0.12), 0.11, 'NAVY', n=14)
+        text('HIC : BOMBARDA', -0.10, 2.05, 0.22)
+
+
+# ===================================================================== 말 떼
+def _horse(body, legs_near, legs_far, mane, cloth=None, bridle='S_TERRA', gallop=1.0):
+    """바이외 말 (오른쪽, 날 듯 달림): 굵은 활 목 · 길쭉한 머리 · 깊은 가슴 · 가는 막대 다리 (마디 꺾임)
+    · 앞뒤 다리 색 다름 · 목 위 톱니 갈기 띠. 발굽 바닥이 z=0.3 근처, 길이 약 2.6."""
+    g = gallop
+    LW = [0.20, 0.10, 0.075, 0.065]
+
+    def leg(P, w, col):
+        line(P, w, col, n=3, ol='S_NAVY', ow=0.03)
+        (ax, az), (bx, bz) = P[-2][:2], P[-1][:2]
+        d = math.hypot(bx - ax, bz - az) or 1
+        ux, uz = (bx - ax) / d, (bz - az) / d
+        nx, nz = -uz, ux
+        poly([(bx - ux * 0.02 + nx * 0.06, bz - uz * 0.02 + nz * 0.06), (bx + ux * 0.11 + nx * 0.05, bz + uz * 0.11 + nz * 0.05),
+              (bx + ux * 0.12 - nx * 0.06, bz + uz * 0.12 - nz * 0.06), (bx - ux * 0.01 - nx * 0.06, bz - uz * 0.01 - nz * 0.06)],
+             'NAVY', w=0.025)
+
+    # 먼 다리 (뒤 색): 앞다리는 접어 올림 · 뒷다리는 뒤로 차냄
+    leg([(0.50, 0.96), (0.70, 0.70, 1), (0.96, 0.70 + 0.04 * g, 1), (1.06, 0.88 + 0.04 * g)], LW, legs_far)
+    leg([(-0.58, 0.98), (-0.74, 0.70, 1), (-1.02, 0.52, 1), (-1.22, 0.50)], [0.24, 0.11, 0.075, 0.065], legs_far)
+    # 꼬리 (길게 흘러 끝이 갈라짐)
+    tcol = mane[2:]
+    line([(-0.84, 1.30), (-1.06, 1.26), (-1.22, 1.08), (-1.30, 0.84)], [0.09, 0.13, 0.11, 0.04], tcol, n=6,
+         ol='S_NAVY', ow=0.03)
+    line([(-1.18, 1.02), (-1.36, 0.92), (-1.42, 0.74)], [0.07, 0.05, 0.02], tcol, n=4, ol='S_NAVY', ow=0.025)
+    # 몸통 (깊은 가슴 · 둥근 엉덩이)
+    fill([(0.74, 1.14), (0.62, 1.34), (0.36, 1.40), (0.0, 1.34), (-0.40, 1.38), (-0.72, 1.36), (-0.90, 1.18),
+          (-0.82, 0.96), (-0.56, 0.88), (-0.10, 0.84), (0.30, 0.78), (0.58, 0.84)], body, n=8)
+    # 목 · 머리 (굵은 활 목, 머리는 앞아래로 길쭉)
+    neck = [(0.40, 1.32), (0.56, 1.62), (0.74, 1.90), (0.92, 2.06), (1.04, 2.08), (1.16, 1.98), (1.48, 1.66, 1),
+            (1.50, 1.56, 1), (1.40, 1.52), (1.20, 1.60), (1.04, 1.62), (0.90, 1.44), (0.80, 1.14), (0.70, 0.96)]
+    fill(neck, body, n=6)
+    poly([(0.98, 2.04), (1.00, 2.24), (1.08, 2.06)], body, w=0.03)               # 귀
+    disc((1.14, 1.88), 0.028, 'NAVY', ol=None, n=8)                             # 눈
+    stem([(1.48, 1.58), (1.36, 1.60)], 'S_NAVY', w=0.022, n=1)                  # 입
+    # 갈기: 목 위를 따라 톱니 띠 (다른 색 실)
+    top = curve([(0.44, 1.40), (0.60, 1.68), (0.78, 1.94), (0.96, 2.10)], 6)
+    pts = []
+    for i, (x, z, _u) in enumerate(top):
+        pts.append((x - 0.02, z + 0.01, 1))
+    for i, (x, z, _u) in enumerate(reversed(top)):
+        k = len(top) - 1 - i
+        off = 0.10 if k % 2 == 0 else 0.045
+        pts.append((x - off * 0.75, z + off * 0.55, 1))
+    fill(pts, mane[2:], n=1, w=0.028)
+    # 굴레 · 고삐
+    if not BOARD:
+        stem([(1.26, 1.86), (1.36, 1.70), (1.44, 1.62)], bridle, w=0.03, n=3)
+        stem([(1.06, 1.98), (1.24, 1.86), (1.36, 1.70)], bridle, w=0.03, n=3)
+        stem([(1.36, 1.70), (1.04, 1.52), (0.70, 1.42)], bridle, w=0.03, n=4)
+    # 안장 천 (가두리 술 땀) + 안장
+    if cloth:
+        fill([(-0.32, 1.40), (0.30, 1.42), (0.36, 1.08), (-0.36, 1.06)], cloth, n=3)
+        if not BOARD:
+            for k in range(6):
+                x = -0.30 + k * 0.12
+                stem([(x, 1.06, 1), (x + 0.02, 0.98, 1)], 'S_OCHRE', w=0.028, n=1)
+        line([(-0.24, 1.44), (0.0, 1.53), (0.24, 1.46)], 0.08, 'NAVY', n=4, ol='S_NAVY', ow=0.02)
+    # 가까운 다리 (앞 색): 앞다리 앞으로 쭉 · 뒷다리 뒤로 쭉
+    leg([(0.56, 0.94), (0.74, 0.74, 1), (1.04, 0.64, 1), (1.26, 0.70)], LW, legs_near)
+    leg([(-0.50, 1.00), (-0.62, 0.68, 1), (-0.90, 0.44, 1), (-1.10, 0.34)], [0.26, 0.12, 0.08, 0.07], legs_near)
+    # 배 띠
+    if not BOARD:
+        stem([(0.22, 1.40), (0.26, 0.82)], 'S_OCHRE', w=0.04, n=1)
+
+
+def arm_c_horses():
+    reset()
+    if BOARD:
+        _horse('BLUE', 'OCHRE', 'TERRA', 'S_TERRA', cloth='TERRA')
+        return
+    # 뒤 말 (위 · 오른쪽, 머리가 앞 말 머리 위로): 황토 몸 · 초록 다리
+    with xf(0.42, 0.62, 0.90):
+        _horse('OCHRE', 'SAGE', 'TEAL', 'S_TERRA', cloth='BLUE', bridle='S_NAVY', gallop=0.6)
+    # 앞 말: 회청 몸 · 황토/테라코타 다리 (바이외 식 엉뚱한 다리 색)
+    _horse('BLUE', 'OCHRE', 'TERRA', 'S_NAVY', cloth='TERRA')
+    text('HIC : EQVI : CVRRVNT', 0.10, 2.95, 0.20)
+
+
+WEAPONS = {
+    'arm_t_catapult': (arm_t_catapult, (0, 0), NAVY),
+    'arm_t_ballista': (arm_t_ballista, (0, 0), NAVY),
+    'arm_cannon': (arm_cannon, (0, 0), NAVY),
+    'arm_c_horses': (arm_c_horses, (0, 0), NAVY),
+}

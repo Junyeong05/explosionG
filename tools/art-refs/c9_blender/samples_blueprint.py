@@ -579,3 +579,365 @@ for _k, _f in (('arm_railgun', arm_railgun), ('arm_t_rapid', arm_t_rapid), ('arm
                ('arm_missilepod', arm_missilepod)):
     _v = _BV[_k][1 if BOARD else 0]
     WEAPONS[_k] = (_f, (_v[0], _v[1]), rig.NAVY, _v[2])
+
+
+# ===================================================================== c11 5차 (12-05, 전부 굽기): 남은 청사진 무기
+# 위성 레이저 · 곰덫 (2차 모델) 은 판 컷 시점만 더하고, 새 무기 여섯을 같은 결로 (부품이 나뉜 실제 기계 + 주석).
+def helix(c, R, r, z0, z1, turns, mat, n=6, axis='Z', name='coil'):
+    """코일 스프링 (축 Z: c=(x,y) 둘레 z0..z1 / 축 X: c=(y,z) 둘레 x0..x1)."""
+    steps = int(turns * 16)
+    pts = []
+    for i in range(steps + 1):
+        t = i / steps
+        a = 2 * math.pi * turns * t
+        h = z0 + (z1 - z0) * t
+        if axis == 'Z':
+            pts.append((c[0] + R * math.cos(a), c[1] + R * math.sin(a), h))
+        else:
+            pts.append((h, c[0] + R * math.cos(a), c[1] + R * math.sin(a)))
+    return tube3(pts, r, mat, n=n, name=name)
+
+
+# ------------------------------------------------------------------ 공중: 궤도 폭격 플랫폼
+def arm_orbital():
+    SB.title('ORBITAL STRIKE PLATFORM  OSP-5', 'DWG 21-415')
+    m = _mats()
+    steel, mid, dk, sec, hole, lit = m['steel'], m['mid'], m['dk'], m['sec'], m['hole'], m['lit']
+    skin = toon('oskin', '#dcdcdc')
+    cell = toon('ocell', '#303030', flag='dark')
+    # --- 가운데 몸 (육각 통) + 위 · 아래 테
+    cyl(0.42, 0.5, (0, 0, 0.3), mat=skin, n=6, smooth=False)
+    for z in (0.05, 0.55):
+        cyl(0.46, 0.05, (0, 0, z), mat=mid, n=6, smooth=False)
+    box((0.2, 0.02, 0.26), (0.0, -0.37, 0.3), mat=sec, bevel=0)
+    # --- 받침 고리 (오각 트러스): 몸에서 바퀴살 다섯 -> 바깥 고리
+    Rr = 1.25
+    cyl(Rr + 0.06, 0.08, (0, 0, 0.0), mat=steel, n=5, smooth=False)
+    cyl(Rr - 0.1, 0.1, (0, 0, 0.0), mat=hole, n=5, smooth=False)
+    cyl(0.48, 0.12, (0, 0, 0.0), mat=steel, n=6, smooth=False)
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + math.pi / 2
+        p0 = (0.44 * math.cos(a), 0.44 * math.sin(a), 0.0)
+        p1 = ((Rr - 0.1) * math.cos(a), (Rr - 0.1) * math.sin(a), 0.0)
+        box((Rr - 0.55, 0.08, 0.07), ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 0.0),
+            rot=(0, 0, math.degrees(a)), mat=mid, bevel=0)
+        # 방출기 (아래로 겨눈 짧은 포신: 몸통 + 냉각 테 + 렌즈)
+        c = (Rr * math.cos(a), Rr * math.sin(a))
+        cyl(0.17, 0.16, (c[0], c[1], -0.1), mat=skin, n=12)
+        for z in (-0.06, -0.15):
+            cyl(0.2, 0.03, (c[0], c[1], z), mat=mid, n=12)
+        cyl(0.075, 0.46, (c[0], c[1], -0.4), mat=steel, n=12)
+        for z in (-0.3, -0.5):
+            cyl(0.1, 0.025, (c[0], c[1], z), mat=mid, n=12)
+        cyl(0.075, 0.1, (c[0], c[1], -0.68), r2=0.13, mat=steel, n=12)
+        cyl(0.11, 0.02, (c[0], c[1], -0.74), mat=lit, n=14)
+    # --- 위 큰 접시 (위로) + 받침대 + 수신 봉
+    cyl(0.12, 0.3, (0, 0, 0.72), mat=mid, n=10)
+    cyl(0.08, 0.26, (0, 0, 0.98), r2=0.62, mat=skin, n=28)
+    cyl(0.6, 0.012, (0, 0, 1.11), mat=sec, n=28)
+    limb((0, 0, 1.1), (0, 0, 1.42), 0.018, 0.012, mid, n=6)
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + 0.5
+        limb((0.6 * math.cos(a), 0.6 * math.sin(a), 1.1), (0, 0, 1.42), 0.008, 0.008, mid, n=4)
+    cyl(0.04, 0.06, (0, 0, 1.44), mat=mid, n=8)
+    # --- 태양판 한 쌍 (몸 옆, 짧게)
+    for s in (-1, 1):
+        limb((s * 0.42, 0.0, 0.3), (s * 0.7, 0.0, 0.62), 0.03, 0.03, mid, n=6)
+        box((0.5, 0.03, 0.3), (s * 0.95, 0.0, 0.72), rot=(0, s * 20, 0), mat=skin, bevel=0.004)
+        for gx in range(3):
+            box((0.14, 0.03, 0.24), (s * (0.79 + gx * 0.16), -0.01, 0.72 + s * (-0.06 + gx * 0.06) * 0.95),
+                rot=(0, s * 20, 0), mat=cell, bevel=0)
+    # --- 주석: 광선 다섯 (아래 점선), 치수, 번호
+    if not BOARD:
+        for k in range(5):
+            a = 2 * math.pi * k / 5 + math.pi / 2
+            c = (Rr * math.cos(a), Rr * math.sin(a))
+            SB.field([(c[0], c[1], -0.8 - 0.12 * i) for i in range(5)])
+    SB.centre((0, 0, -0.2), (0, 0, 1.48), ext=0.04)
+    SB.dim((-Rr, 0, 0.0), (Rr, 0, 0.0), 'Ø 2 500', off=-0.05)
+    a4 = math.pi / 2 + 2 * math.pi * 4 / 5
+    SB.callout((Rr * math.cos(a4), Rr * math.sin(a4), -0.6), 1, d=(0.8, 0.8), L=0.06)
+    SB.callout((0.5, -0.1, 1.06), 2, d=(1.0, -0.4), L=0.06)
+    SB.callout((-0.95, -0.02, 0.72), 3, d=(-0.6, -1.0), L=0.06)
+    SB.callout((0.0, -0.4, 0.3), 4, d=(0.3, 1.0), L=0.12)
+    SB.red((Rr * math.cos(a4), Rr * math.sin(a4), -0.74), r=0.05, text='x 5', d=(1.0, 0.4))
+    SB.parts([('1', 'EMITTER x5'), ('2', 'UPLINK DISH'), ('3', 'SOLAR PANEL'), ('4', 'CORE HUB')])
+
+
+# ------------------------------------------------------------------ 포격: 쌍열 대공포
+def arm_t_flak():
+    SB.title('TWIN AA GUN  FK-2  ELEVATION', 'DWG 52-207')
+    m = _mats()
+    steel, mid, dk, sec, hole, lit = m['steel'], m['mid'], m['dk'], m['sec'], m['hole'], m['lit']
+    # --- 십자 받침 (다리 넷 + 잭 발판) + 회전대
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        d = (math.cos(a), math.sin(a))
+        box((1.0, 0.16, 0.12), (d[0] * 0.55, d[1] * 0.55, 0.1), rot=(0, 0, math.degrees(a)), mat=steel, bevel=0.005)
+        cyl(0.04, 0.3, (d[0] * 1.0, d[1] * 1.0, 0.1), mat=mid, n=8)
+        cyl(0.13, 0.04, (d[0] * 1.0, d[1] * 1.0, -0.06), mat=dk, n=12)
+    cyl(0.5, 0.14, (0, 0, 0.22), mat=mid, n=32)
+    bolts((0, 0, 0), 0.44, 10, dk, 0.3)
+    cyl(0.42, 0.1, (0, 0, 0.34), mat=steel, n=32)
+    # --- 받침 몸 (U 자 받침대: 양쪽 귀 판) + 사수 자리
+    box((0.7, 0.7, 0.16), (0, 0, 0.47), mat=steel, bevel=0.01)
+    for s in (-1, 1):
+        prism([(-0.3, 0.52), (0.26, 0.52), (0.16, 1.08), (-0.18, 1.08)], 0.06, steel, y=s * 0.36, bevel=0.005)
+    cyl(0.09, 0.9, (0, 0, 0.92), axis='Y', mat=mid, n=12)                          # 귀축
+    box((0.26, 0.24, 0.05), (-0.5, -0.52, 0.66), mat=sec, bevel=0.005)             # 사수 좌석
+    limb((-0.3, -0.3, 0.52), (-0.48, -0.52, 0.64), 0.025, 0.025, mid, n=6)
+    torus(0.12, 0.014, (-0.08, -0.48, 0.86), rot=(90, 0, 0), mat=mid, n=16, m=5)  # 고각 손잡이 바퀴
+    for k in range(3):
+        a = 2 * math.pi * k / 3
+        limb((-0.08, -0.48, 0.86), (-0.08 + 0.12 * math.cos(a), -0.48, 0.86 + 0.12 * math.sin(a)), 0.008, 0.008,
+             mid, n=4)
+    # --- 포 두 문 (축 X 로 만들고 고각 55 도)
+    g = _snap()
+    box((0.5, 0.54, 0.34), (0.0, 0, 0), mat=steel, bevel=0.01)                     # 포 몸 (요람)
+    box((0.3, 0.12, 0.3), (-0.3, -0.33, 0.0), mat=sec, bevel=0.005)                # 탄창 (단면)
+    for y in (-0.19, 0.19):
+        cyl(0.075, 0.6, (0.5, y, 0), axis='X', mat=mid, n=14)                        # 덮개
+        for k in range(4):
+            box((0.05, 0.02, 0.05), (0.3 + k * 0.12, y - 0.075, 0.0), mat=hole, bevel=0)
+        cyl(0.04, 1.0, (1.28, y, 0), axis='X', mat=steel, n=12)                      # 포신
+        cyl(0.065, 0.18, (1.86, y, 0), axis='X', r2=0.05, mat=steel, n=10)            # 소염기
+        cyl(0.026, 0.01, (1.955, y, 0), axis='X', mat=hole, n=10)
+    box((0.06, 0.5, 0.06), (1.1, 0, 0), mat=mid, bevel=0)                          # 포신 잇는 띠
+    box((0.12, 0.06, 0.18), (0.25, 0, 0.26), mat=mid, bevel=0.005)                 # 고리 조준기
+    torus(0.1, 0.01, (0.32, 0, 0.42), rot=(0, 90, 0), mat=mid, n=16, m=4)
+    SB.centre((-0.3, -0.19, 0), (1.98, -0.19, 0), ext=0.04)
+    SB.dim((0.2, -0.19, 0.12), (1.96, -0.19, 0.12), '1 760', off=0.06)
+    SB.callout((1.86, -0.19, 0.06), 1, d=(0.6, -0.6), L=0.06)
+    SB.callout((-0.3, -0.33, 0.1), 2, d=(-1.0, -0.4), L=0.07)
+    _xf_new(g, _M((0.0, 0, 0.92), ry=-55))
+    P = Vector((0.0, 0, 0.92))
+    Rm = Matrix.Rotation(math.radians(-55), 3, 'Y')
+    if not BOARD:
+        SB.red_angle(P, P + Vector((0.9, 0, 0)), P + Rm @ Vector((0.9, 0, 0)), '55°')
+    SB.callout((-0.5, -0.62, 0.66), 3, d=(-1.0, 0.4), L=0.06)
+    SB.callout((0.7, -0.7, 0.1), 4, d=(1.0, 0.6), L=0.06)
+    SB.parts([('1', 'BARREL 2x20 mm'), ('2', 'MAGAZINE'), ('3', 'LAYER SEAT'), ('4', 'OUTRIGGER x4')])
+
+
+# ------------------------------------------------------------------ 광선: 축전탑
+def arm_t_battery():
+    SB.title('CAPACITOR TOWER  CT-2', 'DWG 63-118')
+    m = _mats()
+    steel, mid, dk, sec, hole, lit = m['steel'], m['mid'], m['dk'], m['sec'], m['hole'], m['lit']
+    por = toon('por', '#d0d0d0')                       # 애자 (자기)
+    # --- 밑판 (팔각) + 볼트 + 단자 상자
+    cyl(0.72, 0.14, (0, 0, 0.07), mat=mid, n=8, smooth=False)
+    bolts((0, 0, 0), 0.62, 8, dk, 0.16)
+    box((0.42, 0.3, 0.36), (0.0, -0.46, 0.32), mat=sec, bevel=0.01)              # 단자 상자 (단면)
+    for x in (-0.1, 0.1):
+        cyl(0.03, 0.08, (x, -0.46, 0.54), mat=dk, n=8)
+    # --- 축전기 통 셋 (쌓음): 띠 · 위 덮개
+    z = 0.14
+    for k, (r, h) in enumerate(((0.46, 0.62), (0.4, 0.56), (0.34, 0.5))):
+        cyl(r, h, (0, 0, z + h / 2), mat=steel, n=24)
+        for f in (0.2, 0.8):
+            cyl(r + 0.02, 0.035, (0, 0, z + h * f), mat=mid, n=24)
+        box((0.12, 0.02, h * 0.5), (r * 0.5, -r * 0.88, z + h / 2), mat=lit if k == 0 else mid, bevel=0)
+        z += h
+        cyl(r + 0.04, 0.05, (0, 0, z + 0.025), mat=dk, n=24)
+        z += 0.05
+    # --- 애자 기둥 (주름 원판) + 꼭대기 고리 (토로이드)
+    for k in range(6):
+        cyl(0.2 - 0.01 * k, 0.04, (0, 0, z + 0.05 + k * 0.09), mat=por, n=18)
+        cyl(0.1, 0.06, (0, 0, z + 0.09 + k * 0.09), mat=mid, n=12)
+    zt = z + 0.66
+    torus(0.32, 0.1, (0, 0, zt), mat=steel, n=28, m=10)
+    cyl(0.22, 0.06, (0, 0, zt), mat=mid, n=20)
+    # --- 전극 팔 둘 (옆으로 비스듬히 뻗어 끝에 구슬)
+    for s in (-1, 1):
+        a0 = (s * 0.3, 0, z - 0.6)
+        a1 = (s * 0.95, 0, z + 0.05)
+        limb(a0, a1, 0.045, 0.03, mid, n=8)
+        cyl(0.1, 0.06, (s * 0.36, 0, z - 0.62), axis='X', mat=dk, n=12)
+        for k in range(3):
+            t = 0.3 + 0.2 * k
+            p = tuple(a0[i] + (a1[i] - a0[i]) * t for i in range(3))
+            cyl(0.085, 0.03, p, rot=(0, -s * 47, 0), axis='X', mat=por, n=14)
+        cyl(0.11, 0.1, a1, mat=steel, n=16)
+        torus(0.11, 0.03, (a1[0], 0, a1[2] + 0.06), mat=mid, n=16, m=6)
+        cyl(0.03, 0.14, (a1[0], 0, a1[2] + 0.12), mat=lit, n=8)
+    # --- 굵은 전선 (단자 상자 -> 밑 통)
+    tube3([(0.12, -0.46, 0.5), (0.25, -0.5, 0.62), (0.38, -0.36, 0.5)], 0.03, dk, n=6)
+    # --- 주석: 방전 궤적 (두 전극 -> 양옆 아래)
+    if not BOARD:
+        for s in (-1, 1):
+            SB.field([(s * (0.95 + 0.12 * i), -0.1, z + 0.2 + (0.14 if i % 2 else 0) - 0.12 * i) for i in range(6)])
+    SB.centre((0, 0, 0.0), (0, 0, zt + 0.15), ext=0.04)
+    SB.dim((-0.95, 0, z + 0.3), (0.95, 0, z + 0.3), '1 900', off=0.04)
+    SB.callout((0.95, 0, z + 0.2), 1, d=(1.0, -0.4), L=0.06)
+    SB.callout((0.46, -0.1, 0.45), 2, d=(1.0, 0.3), L=0.07)
+    SB.callout((0.3, 0, zt + 0.08), 3, d=(1.0, -0.6), L=0.06)
+    SB.callout((-0.2, -0.6, 0.3), 4, d=(-1.0, 0.4), L=0.06)
+    SB.red((0.95, 0, z + 0.2), r=0.06, text='40 kV', d=(-1.0, -0.6))
+    SB.parts([('1', 'ELECTRODE x2'), ('2', 'CAPACITOR x3'), ('3', 'TOROID'), ('4', 'TERMINAL BOX')])
+
+
+# ------------------------------------------------------------------ 포격: 전기포 (코일 감은 포)
+def arm_t_shockshell():
+    SB.title('ARC SHELL MORTAR  AS-3', 'DWG 52-330')
+    m = _mats()
+    steel, mid, dk, sec, hole, lit = m['steel'], m['mid'], m['dk'], m['sec'], m['hole'], m['lit']
+    cu = toon('cu', '#a8a8a8')                         # 구리 코일
+    # --- 받침: 네모 밑판 + 기둥 + 회전 고리
+    box((1.2, 1.0, 0.12), (0, 0, 0.06), mat=mid, bevel=0.01)
+    for x in (-0.5, 0.5):
+        for y in (-0.4, 0.4):
+            cyl(0.035, 0.05, (x, y, 0.14), mat=dk, n=6, smooth=False)
+    box((0.5, 0.5, 0.4), (0, 0, 0.32), mat=steel, taper=(0.8, 0.8), bevel=0.01)
+    cyl(0.4, 0.08, (0, 0, 0.56), mat=mid, n=28)
+    for s in (-1, 1):
+        prism([(-0.28, 0.6), (0.28, 0.6), (0.16, 1.02), (-0.16, 1.02)], 0.06, steel, y=s * 0.3, bevel=0.005)
+    cyl(0.08, 0.72, (0, 0, 0.88), axis='Y', mat=mid, n=12)
+    # --- 축전 상자 (뒤, 단면) + 방열 핀
+    box((0.5, 0.42, 0.38), (-0.62, 0, 0.42), mat=sec, bevel=0.01)
+    for k in range(4):
+        box((0.04, 0.44, 0.3), (-0.82 + k * 0.1, 0, 0.42), mat=mid, bevel=0)
+    # --- 포 (축 X, 고각 38 도): 짧고 굵은 포신 + 코일 감김 + 포구 전극 셋
+    g = _snap()
+    box((0.44, 0.4, 0.4), (-0.12, 0, 0), mat=steel, bevel=0.01)                    # 포미
+    cyl(0.17, 1.4, (0.7, 0, 0), axis='X', mat=steel, n=18)                           # 포신
+    for x in (0.12, 1.3):
+        cyl(0.24, 0.06, (x, 0, 0), axis='X', mat=mid, n=18)
+    helix((0, 0), 0.215, 0.032, 0.2, 1.22, 7, cu, n=6, axis='X')                     # 코일
+    cyl(0.23, 0.12, (1.44, 0, 0), axis='X', mat=steel, n=8, smooth=False)            # 포구 테
+    cyl(0.12, 0.01, (1.505, 0, 0), axis='X', mat=hole, n=14)
+    for k in range(3):                                                               # 전극 셋
+        a = 2 * math.pi * k / 3 + math.pi / 2
+        p0 = (1.48, 0.2 * math.cos(a), 0.2 * math.sin(a))
+        p1 = (1.74, 0.13 * math.cos(a), 0.13 * math.sin(a))
+        limb(p0, p1, 0.028, 0.02, mid, n=6)
+        cyl(0.035, 0.05, p1, axis='X', mat=lit, n=8)
+    SB.centre((-0.34, 0, 0), (1.8, 0, 0), ext=0.04)
+    SB.dim((0.2, 0, 0.3), (1.22, 0, 0.3), '1 020', off=0.05)
+    SB.callout((0.7, 0, 0.24), 1, d=(-0.4, -1.0), L=0.06)
+    SB.callout((1.74, 0.0, 0.13), 2, d=(0.7, -0.6), L=0.06)
+    SB.red((1.74, 0, 0), r=0.07, text='ARC', d=(1.0, 0.5))
+    _xf_new(g, _M((0.0, 0, 0.88), ry=-38))
+    tube3([(-0.4, -0.22, 0.5), (-0.2, -0.3, 0.75), (0.0, -0.26, 0.92), (0.2, -0.24, 1.0)], 0.035, dk, n=6)
+    SB.callout((-0.62, -0.21, 0.36), 3, d=(-1.0, 0.4), L=0.06)
+    SB.callout((0.5, -0.5, 0.06), 4, d=(1.0, 0.5), L=0.06)
+    SB.parts([('1', 'FIELD COIL 7 T'), ('2', 'ARC ELECTRODE x3'), ('3', 'CAPACITOR'), ('4', 'MOUNT')])
+
+
+# ------------------------------------------------------------------ 함정: 발사판 (스프링 판)
+def arm_tr_spring():
+    SB.title('SPRING LAUNCH PLATE  SL-2', 'DWG 33-207')
+    m = _mats()
+    steel, mid, dk, sec, hole, lit = m['steel'], m['mid'], m['dk'], m['sec'], m['hole'], m['lit']
+    coil = toon('coil', '#a8a8a8')
+    # --- 바닥 틀 (네모 틀 + 옆 보) + 볼트
+    box((1.6, 1.0, 0.08), (0, 0, 0.04), mat=mid, bevel=0.005)
+    for y in (-0.46, 0.46):
+        box((1.6, 0.08, 0.16), (0, y, 0.1), mat=steel, bevel=0.005)
+    for x in (-0.82, 0.82):
+        for y in (-0.5, 0.5):
+            cyl(0.04, 0.05, (x, y, 0.2), mat=dk, n=6, smooth=False)
+    # --- 경첩 (왼쪽 끝): 핀 + 귀
+    cyl(0.05, 1.0, (-0.72, 0, 0.22), axis='Y', mat=mid, n=12)
+    for y in (-0.36, 0.0, 0.36):
+        box((0.12, 0.12, 0.14), (-0.72, y, 0.18), mat=steel, bevel=0.005)
+    # --- 윗판 (경첩 축으로 26 도 들림) + 미끄럼 홈 + 발 디딤 자리
+    g = _snap()
+    box((1.5, 0.9, 0.07), (0.75, 0, 0.0), mat=steel, bevel=0.008)
+    for x in (0.3, 0.6, 0.9, 1.2):
+        box((0.05, 0.8, 0.02), (x, 0, 0.045), mat=mid, bevel=0)
+    box((0.42, 0.42, 0.02), (1.05, 0, 0.048), mat=sec, bevel=0)                    # 디딤 자리 (단면)
+    box((0.08, 0.9, 0.1), (1.48, 0, -0.02), mat=mid, bevel=0.005)                  # 앞 끝 테
+    SB.callout((1.05, -0.2, 0.06), 1, d=(0.4, -1.0), L=0.06)
+    _xf_new(g, _M((-0.72, 0, 0.22), ry=-26))
+    # --- 코일 스프링 둘 (바닥 -> 들린 판 밑) + 받침 컵 + 가운데 안내봉
+    for y in (-0.24, 0.24):
+        x = 0.35
+        top = 0.22 + (x + 0.72) * math.tan(math.radians(26)) - 0.04
+        cyl(0.14, 0.05, (x, y, 0.1), mat=dk, n=14)
+        helix((x, y), 0.11, 0.025, 0.12, top, 6, coil, n=6)
+        cyl(0.04, top - 0.12, (x, y, (0.12 + top) / 2), mat=mid, n=8)
+    # --- 걸쇠 (오른쪽 앞) + 풀림 줄
+    box((0.08, 0.16, 0.36), (0.88, -0.36, 0.22), mat=steel, bevel=0.005)
+    prism([(0.84, 0.4), (0.98, 0.4), (0.98, 0.46), (0.88, 0.52)], 0.12, mid, y=-0.36, bevel=0.004)
+    tube3([(0.88, -0.36, 0.06), (1.1, -0.56, 0.04), (1.4, -0.62, 0.04)], 0.012, dk, n=5)
+    SB.centre((-0.8, 0, 0.04), (0.82, 0, 0.04), ext=0.05)
+    SB.dim((-0.8, 0, 0.0), (0.8, 0, 0.0), '1 600', off=-0.05)
+    SB.callout((0.35, 0.24, 0.4), 2, d=(1.0, -0.2), L=0.08)
+    SB.callout((-0.72, -0.5, 0.22), 3, d=(-1.0, 0.3), L=0.06)
+    SB.callout((0.88, -0.44, 0.32), 4, d=(0.6, 0.8), L=0.07)
+    P = Vector((-0.72, 0, 0.22))
+    Rm = Matrix.Rotation(math.radians(-26), 3, 'Y')
+    if not BOARD:
+        SB.red_angle(P, P + Vector((0.8, 0, 0)), P + Rm @ Vector((0.8, 0, 0)), '26°')
+    SB.parts([('1', 'TREAD PLATE'), ('2', 'COIL SPRING x2'), ('3', 'HINGE PIN'), ('4', 'CATCH')])
+
+
+# ------------------------------------------------------------------ 함정: 압착 덫 (나사 프레스)
+def arm_tr_cheese():
+    SB.title('SCREW PRESS TRAP  SP-1', 'DWG 33-312')
+    m = _mats()
+    steel, mid, dk, sec, hole, lit = m['steel'], m['mid'], m['dk'], m['sec'], m['hole'], m['lit']
+    # --- 밑판 + 아래 모루 (톱니 면)
+    box((1.3, 0.8, 0.12), (0, 0, 0.06), mat=mid, bevel=0.008)
+    for x in (-0.56, 0.56):
+        for y in (-0.32, 0.32):
+            cyl(0.035, 0.05, (x, y, 0.14), mat=dk, n=6, smooth=False)
+    box((0.7, 0.56, 0.14), (0, 0, 0.19), mat=steel, bevel=0.008)
+    for k in range(6):
+        prism([(-0.3 + k * 0.12, 0.26), (-0.18 + k * 0.12, 0.26), (-0.24 + k * 0.12, 0.33)], 0.5, steel, bevel=0)
+    # --- 기둥 둘 + 위 가로보
+    for x in (-0.5, 0.5):
+        cyl(0.07, 1.2, (x, 0, 0.72), mat=steel, n=14)
+        cyl(0.1, 0.06, (x, 0, 0.15), mat=dk, n=8, smooth=False)
+    box((1.24, 0.34, 0.24), (0, 0, 1.38), mat=steel, bevel=0.01)
+    box((0.3, 0.02, 0.16), (-0.3, -0.18, 1.38), mat=sec, bevel=0)
+    # --- 누름판 (기둥 따라 내려옴, 아래 톱니)
+    zp = 0.62
+    box((0.84, 0.5, 0.16), (0, 0, zp), mat=steel, bevel=0.008)
+    for x in (-0.5, 0.5):
+        cyl(0.11, 0.2, (x, 0, zp), mat=mid, n=14)                                   # 미끄럼 통
+    for k in range(6):
+        prism([(-0.3 + k * 0.12, zp - 0.08), (-0.18 + k * 0.12, zp - 0.08), (-0.24 + k * 0.12, zp - 0.15)], 0.44,
+              steel, bevel=0)
+    # --- 나사 축 (가로보 -> 누름판) + 나사산
+    cyl(0.05, 0.86, (0, 0, 1.08), mat=mid, n=12)
+    for k in range(9):
+        cyl(0.075, 0.025, (0, 0, 0.74 + k * 0.07), mat=dk, n=12)
+    # --- 위 큰 톱니바퀴 (구동) + 바퀴살 + 작은 톱니 + 손잡이
+    cyl(0.36, 0.08, (0, 0, 1.58), mat=mid, n=32)
+    teeth((0, 0, 1.58), 0.38, 22, (0.06, 0.05, 0.08), mid)
+    cyl(0.1, 0.12, (0, 0, 1.62), mat=dk, n=12)
+    for k in range(4):
+        a = math.pi / 2 * k + 0.3
+        box((0.24, 0.05, 0.03), (0.17 * math.cos(a), 0.17 * math.sin(a), 1.63), rot=(0, 0, math.degrees(a)),
+            mat=steel, bevel=0)
+    cyl(0.17, 0.08, (0.62, -0.2, 1.58), mat=steel, n=16)
+    teeth((0.62, -0.2, 1.58), 0.18, 12, (0.05, 0.04, 0.08), steel)
+    limb((0.62, -0.2, 1.62), (0.62, -0.2, 1.86), 0.03, 0.03, mid, n=8)
+    cyl(0.05, 0.12, (0.62, -0.2, 1.92), mat=dk, n=10)
+    # --- 걸쇠 받침 (옆, 단면)
+    box((0.14, 0.14, 0.4), (-0.74, 0, 0.4), mat=sec, bevel=0.005)
+    SB.centre((0, 0, 0.1), (0, 0, 1.72), ext=0.04)
+    SB.dim((-0.5, 0, 0.3), (0.5, 0, 0.3), '1 000', off=-0.04)
+    SB.callout((0.38, -0.25, 0.62), 1, d=(1.0, 0.3), L=0.07)
+    SB.callout((0.0, -0.05, 1.0), 2, d=(-1.0, -0.2), L=0.08)
+    SB.callout((0.3, -0.2, 1.62), 3, d=(-0.5, -1.0), L=0.06)
+    SB.callout((-0.74, -0.07, 0.4), 4, d=(-1.0, 0.4), L=0.06)
+    SB.red((0, 0, 0.42), r=0.06, text='12 t', d=(1.0, 0.6))
+    SB.parts([('1', 'PRESS PLATE'), ('2', 'LEAD SCREW'), ('3', 'DRIVE GEAR'), ('4', 'CATCH')])
+
+
+_BV5 = {  # 카드 (고도, 방위, 기울임) / 판
+    'arm_orbital': (arm_orbital, (14, 20, 0), (16, 20, 0)),
+    'arm_t_flak': (arm_t_flak, (14, 40, 0), (18, 40, 0)),
+    'arm_t_battery': (arm_t_battery, (8, 20, 0), (12, 20, 0)),
+    'arm_t_shockshell': (arm_t_shockshell, (10, 26, 0), (16, 28, 0)),
+    'arm_tr_spring': (arm_tr_spring, (26, 24, 0), (30, 24, 0)),
+    'arm_tr_cheese': (arm_tr_cheese, (14, 26, 0), (16, 26, 0)),
+    'arm_satellite': (arm_satellite, (12, 24, 0), (14, 24, 0)),
+    'arm_tr_bear': (arm_tr_bear, (48, 14, 0), (56, 14, 0)),
+}
+for _k, (_f, _c, _b) in _BV5.items():
+    _v = _b if BOARD else _c
+    WEAPONS[_k] = (_f, (_v[0], _v[1]), rig.NAVY, _v[2])

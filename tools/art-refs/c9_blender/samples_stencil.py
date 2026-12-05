@@ -1,0 +1,383 @@
+"""c12 stencil 샘플 모델: 기관단총 · 서브우퍼 · 화염병 · 고속 바이크.
+
+형태 규칙 (거리 스텐실): 사진을 딴 듯 정옆에 가까운 시점, 덩어리가 큰 실루엣.
+면은 세 판 (검정 · 회색 · 흰색) 으로 끊기고 형광 하나는 '눈길 가는 한 곳' 에만 (총구 불 · 테이프 · 불 · 속도 줄).
+좌표는 weapons.py 와 같다: X = 앞(오른쪽), Z = 위, -Y = 카메라 쪽.
+판 컷 (C11_CUT=board) 은 잔 것 (탄피 · 가는 개머리 줄 · 바깥 음파 줄 하나 · 속도 줄 일부) 을 덜어 낸다.
+"""
+import math, os
+import bpy, bmesh
+from mathutils import Vector, Matrix
+import rig
+from rig import toon, glow, box, cyl, prism, slab, hull, limb, chunk, torus, loft, _link, NAVY
+from weapons_a import ball
+
+BOARD = os.environ.get('C11_CUT') == 'board'
+
+
+def _sty():
+    return rig.STYLE
+
+
+def _st():
+    s = _sty()
+    return s is not None and getattr(s, '__name__', '') == 'style_stencil'
+
+
+def spot(key):
+    if _st():
+        _sty().set_spot(key)
+
+
+def light(v):
+    if _st():
+        _sty().set_light(v)
+
+
+def sp(name, base='#ff5a0a', **kw):
+    """형광 판 재질 (키트가 없으면 그냥 툰)."""
+    if _st():
+        return toon(name, base, spot=True, **kw)
+    return toon(name, base)
+
+
+def mt(name, base, **kw):
+    if _st():
+        return toon(name, base, **kw)
+    return toon(name, base)
+
+
+def paint(which, fallback='#202020'):
+    if _st():
+        return _sty().paint(which)
+    return toon('p_' + which, fallback)
+
+
+# ------------------------------------------------------------------ 도구
+def tube3(pts, r, mat, n=8, name='tube3', side=(0, 1, 0), **kw):
+    bm = bmesh.new()
+    P = [Vector(p) for p in pts]
+    rings = []
+    for i, p in enumerate(P):
+        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        u = Vector(side).normalized()
+        if abs(u.dot(t)) > 0.95:
+            u = Vector((0, 0, 1))
+        w = t.cross(u).normalized(); u = w.cross(t).normalized()
+        rr = max(r[i] if isinstance(r, (list, tuple)) else r, 0.003)
+        rings.append([bm.verts.new(p + (u * math.cos(2 * math.pi * (k + 0.5) / n)
+                                        + w * math.sin(2 * math.pi * (k + 0.5) / n)) * rr) for k in range(n)])
+    for A, B in zip(rings, rings[1:]):
+        for k in range(n):
+            j = (k + 1) % n
+            bm.faces.new((A[k], A[j], B[j], B[k]))
+    bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.smooth = True
+    return _link(bm, name, mat, **kw)
+
+
+def spline(ctrl, k=5):
+    P = [Vector(p) for p in ctrl]
+    out = []
+    for i in range(len(P) - 1):
+        p0 = P[max(i - 1, 0)]; p1 = P[i]; p2 = P[i + 1]; p3 = P[min(i + 2, len(P) - 1)]
+        for s in range(k):
+            t = s / k
+            t2, t3 = t * t, t * t * t
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
+                              + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+    out.append(P[-1])
+    return out
+
+
+def _snap():
+    return {o.name for o in bpy.context.scene.objects}
+
+
+def _xf_new(before, loc=(0, 0, 0), ry=0.0, rz=0.0, rx=0.0, s=1.0, pivot=(0, 0, 0)):
+    pv = Vector(pivot)
+    M = (Matrix.Translation(Vector(loc)) @ Matrix.Rotation(math.radians(rz), 4, 'Z')
+         @ Matrix.Rotation(math.radians(ry), 4, 'Y') @ Matrix.Rotation(math.radians(rx), 4, 'X')
+         @ Matrix.Diagonal(Vector((s, s, s, 1))) @ Matrix.Translation(-pv))
+    for ob in bpy.context.scene.objects:
+        if ob.type == 'MESH' and ob.name not in before:
+            ob.data.transform(M)
+
+
+def tongue(base, ang, L, w, mat, y=0.0, depth=0.04, curl=0.25):
+    """뾰족하게 휜 불꽃 혀 (XZ, ang 도)."""
+    a = math.radians(ang)
+    bx, bz = base
+    dx, dz = math.cos(a), math.sin(a)
+    nx, nz = -dz, dx
+    c = curl * L
+    pts = [(bx - nx * w / 2, bz - nz * w / 2),
+           (bx + dx * L * 0.45 - nx * w * 0.25 + nx * c * 0.4, bz + dz * L * 0.45 - nz * w * 0.25 + nz * c * 0.4),
+           (bx + dx * L + nx * c, bz + dz * L + nz * c),
+           (bx + dx * L * 0.5 + nx * (w * 0.4 + c * 0.5), bz + dz * L * 0.5 + nz * (w * 0.4 + c * 0.5)),
+           (bx + nx * w / 2, bz + nz * w / 2)]
+    return slab(pts, depth, mat, y=y, inset=0.2)
+
+
+def star(c, r_out, r_in, n, mat, y=-0.05, depth=0.03, rot=0.0, stretch=(1.0, 1.0), jit=None):
+    """뾰족 별 (총구 불): stretch=(앞, 옆)."""
+    pts = []
+    for i in range(2 * n):
+        a = math.radians(rot) + math.pi * i / n
+        r = r_out if i % 2 == 0 else r_in
+        if jit and i % 2 == 0:
+            r *= jit[(i // 2) % len(jit)]
+        x = math.cos(a) * r
+        pts.append((c[0] + x * (stretch[0] if x > 0 else stretch[1]), c[1] + math.sin(a) * r))
+    return prism(pts, depth, mat, y=y, bevel=0)
+
+
+# ===================================================================== 총: 기관단총 (MP5 결, 테이프 감은 탄창)
+def arm_smg():
+    spot('yellow')
+    light((-0.6, 0.75, 0.3))
+    steel = mt('gsteel', '#707070')
+    steel2 = mt('gsteel2', '#4a4a4a')
+    poly = mt('gpoly', '#262626')
+    tape = sp('gtape')
+    hole = paint('black')
+    flash = glow('gflash', None)
+    core = glow('gcore', None, core=True)
+    zc = 0.12
+    # 몸통 관 (둥근 리시버) + 아래 방아쇠 뭉치
+    cyl(0.105, 0.92, (0.0, 0, zc), axis='X', mat=steel, n=16)
+    prism([(-0.36, zc - 0.02), (0.2, zc - 0.02), (0.22, zc - 0.13), (-0.3, zc - 0.15)], 0.19, poly, bevel=0.02)
+    # 뒤 가늠자 드럼 · 앞 가늠쇠 고리
+    cyl(0.055, 0.12, (-0.36, 0, zc + 0.15), axis='Y', mat=steel2, n=12)
+    box((0.08, 0.06, 0.08), (-0.36, 0, zc + 0.1), mat=steel2, bevel=0.01)
+    box((0.06, 0.05, 0.16), (0.98, 0, zc + 0.1), mat=steel2, bevel=0.01)
+    torus(0.06, 0.016, (0.98, 0, zc + 0.2), rot=(90, 0, 0), mat=steel2, n=12, m=5)
+    # 장전 손잡이 관 + 손잡이
+    cyl(0.034, 0.56, (0.72, 0, zc + 0.07), axis='X', mat=steel2, n=10)
+    limb((0.58, -0.02, zc + 0.08), (0.62, -0.12, zc + 0.16), 0.02, 0.018, steel2, n=6)
+    # 총열 덮개 (굵고 앞이 좁음) + 홈 셋
+    prism([(0.44, zc + 0.04), (0.98, zc + 0.02), (0.98, zc - 0.13), (0.92, zc - 0.17), (0.44, zc - 0.15)],
+          0.22, poly, bevel=0.04)
+    for k in range(3):
+        box((0.36, 0.01, 0.018), (0.7, -0.112, zc - 0.03 - 0.04 * k), mat=hole, bevel=0, outline=False)
+    # 총열 · 소염기
+    cyl(0.032, 0.22, (1.08, 0, zc - 0.01), axis='X', mat=steel, n=10)
+    cyl(0.048, 0.06, (1.17, 0, zc - 0.01), axis='X', mat=steel2, n=8, smooth=False)
+    # 탄창 받이 + 바나나 탄창 (아래로 휘며 앞으로)
+    box((0.22, 0.17, 0.08), (0.28, 0, zc - 0.15), mat=steel2, bevel=0.01)
+    # 탄창: 위는 받이 속, 아래 끝은 앞으로 (점은 활 바깥 → 안 순서가 시계 반대가 되도록)
+    def mag_pts(t0, t1, grow=0.0):
+        pts = []
+        n = 10
+        for i in range(n + 1):
+            pts.append(_magp(t0 + (t1 - t0) * i / n, 0.08 + grow))
+        for i in range(n, -1, -1):
+            pts.append(_magp(t0 + (t1 - t0) * i / n, -0.08 - grow))
+        return pts
+    prism(mag_pts(0.0, 1.0), 0.15, steel2, bevel=0.015)
+    # 테이프 (탄창 둘을 묶은 형광 테이프 두 줄)
+    prism(mag_pts(0.42, 0.52, 0.012), 0.17, tape, bevel=0.0)
+    if not BOARD:
+        prism(mag_pts(0.62, 0.68, 0.012), 0.17, tape, bevel=0.0)
+    # 권총 손잡이 (뒤로 기욺) + 방아쇠울
+    prism([(-0.2, zc - 0.12), (0.0, zc - 0.12), (-0.06, zc - 0.58), (-0.28, zc - 0.6), (-0.3, zc - 0.5)],
+          0.2, poly, bevel=0.03)
+    torus(0.075, 0.018, (0.08, 0, zc - 0.21), rot=(90, 0, 0), mat=poly, n=12, m=5, sq=1.35)
+    prism([(0.05, zc - 0.14), (0.09, zc - 0.14), (0.06, zc - 0.25), (0.03, zc - 0.26)], 0.04, steel, bevel=0)
+    # 접이 개머리: 쇠 줄 둘 + 개머리판
+    for dz, w in ((0.08, 0.026), (-0.06, 0.022)):
+        if BOARD and dz < 0:
+            continue
+        cyl(w, 0.56, (-0.72, 0, zc + dz), axis='X', mat=steel, n=8)
+    prism([(-1.0, zc + 0.16), (-0.94, zc + 0.16), (-0.94, zc - 0.13), (-0.98, zc - 0.22), (-1.06, zc - 0.22),
+           (-1.06, zc + 0.1)], 0.2, steel2, bevel=0.015)
+    # 총구 불 (형광 별 + 흰 속)
+    star((1.42, zc - 0.01), 0.3, 0.07, 8, flash, rot=0, stretch=(1.3, 0.6), jit=(1.0, 0.6, 0.8, 0.55, 0.9, 0.6, 0.8, 0.55))
+    star((1.33, zc - 0.01), 0.12, 0.05, 6, core, y=-0.08, rot=10, stretch=(1.2, 0.7))
+    if not BOARD:
+        # 튀는 탄피 둘 (위 뒤로)
+        for (x, z, r) in ((0.05, zc + 0.42, 35), (-0.2, zc + 0.6, -20)):
+            cyl(0.028, 0.1, (x, -0.1, z), rot=(0, r, 0), axis='X', mat=mt('gbrass', '#d8d0b0'), n=8)
+
+
+def _magp(t, off):
+    """탄창 활: t=0 위 (받이 속) → 1 아래 끝, off = 활에서 옆으로 (앞 +)."""
+    R = 1.4
+    zc = 0.12
+    # 활 중심은 탄창 뒤 아래쪽: 위에서 아래로 갈수록 앞으로 휨
+    th0 = math.radians(170)
+    th = th0 + math.radians(26) * t
+    cx = 0.28 - R * math.cos(th0)
+    cz = zc - 0.12 - R * math.sin(th0)
+    return (cx + (R - off) * math.cos(th), cz + (R - off) * math.sin(th))
+
+
+# ===================================================================== 음파: 서브우퍼 (차 트렁크 우퍼 통)
+def arm_s_woofer():
+    spot('yellow')
+    light((-0.75, 0.55, 0.38))
+    cab = mt('wcab', '#3c3c3c')
+    cab2 = mt('wcab2', '#5a5a5a')
+    frame = mt('wframe', '#8a8a8a')
+    surr = mt('wsurr', '#2a2a2a', wobble=0.05)
+    cone = mt('wcone', '#4a4a4a', wobble=0.05)
+    cap = mt('wcap', '#cfcfcf', wobble=0.04)
+    hole = paint('black')
+    wave = glow('wwave', None)
+    W, D, Hh = 1.0, 0.8, 1.0
+    # 통 (모서리 쇠 덧댐)
+    box((W, D, Hh), (0, 0, Hh / 2), mat=cab, bevel=0.05)
+    for sx in (-1, 1):
+        for sz in (0, 1):
+            box((0.12, D + 0.02, 0.12), (sx * (W / 2 - 0.04), 0, sz * Hh + (0.04 if sz == 0 else -0.04)),
+                mat=cab2, bevel=0.015)
+    # 앞판: 테두리 고리 + 볼트 + 서라운드 + 콘 + 더스트 캡
+    cz = Hh * 0.56
+    fy = -D / 2
+    cyl(0.42, 0.04, (0, fy - 0.02, cz), axis='Y', mat=frame, n=28)
+    for i in range(8):
+        a = math.radians(22.5 + 45 * i)
+        cyl(0.022, 0.03, (0.385 * math.cos(a), fy - 0.05, cz + 0.385 * math.sin(a)), axis='Y', mat=hole, n=6,
+            smooth=False)
+    torus(0.31, 0.055, (0, fy - 0.05, cz), rot=(90, 0, 0), mat=surr, n=28, m=8)
+    cyl(0.29, 0.14, (0, fy + 0.04, cz), axis='Y', mat=cone, n=28, r2=0.1)
+    ball((0, fy - 0.02, cz), 0.115, cap, n=16, rings=8)
+    # 포트 (아래 긴 구멍)
+    box((0.62, 0.04, 0.09), (0, fy - 0.005, 0.13), mat=hole, bevel=0.0)
+    # 위 손잡이 홈
+    box((0.34, 0.2, 0.03), (0, -0.05, Hh + 0.005), mat=hole, bevel=0.0)
+    # 음파 (형광 활 셋, 콘에서 오른쪽으로 퍼짐): 카메라 쪽을 보게 Z 로 돌림
+    b0 = _snap()
+    arcs = ((0.66, 0.08), (0.9, 0.075), (1.14, 0.07)) if not BOARD else ((0.7, 0.1), (0.98, 0.1))
+    for r, w in arcs:
+        n = 14
+        a0, a1 = -48, 48
+        outer = [((r + w / 2) * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+                  (r + w / 2) * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+        inner = [((r - w / 2) * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+                  (r - w / 2) * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+        # 끝은 뾰족하게
+        pts = outer + inner[::-1]
+        pts[0] = ((r) * math.cos(math.radians(a0 - 3)), r * math.sin(math.radians(a0 - 3)))
+        pts[n] = ((r) * math.cos(math.radians(a1 + 3)), r * math.sin(math.radians(a1 + 3)))
+        prism(pts, 0.03, wave, bevel=0)
+    _xf_new(b0, loc=(0.36, -0.55, cz))
+    # 통째로 돌려 앞판이 카메라 쪽 왼편을 보게
+    _xf_new(set(), rz=-24)
+
+
+# ===================================================================== 투척: 화염병 (던져 도는 병)
+def arm_th_molotov():
+    spot('orange')
+    light((-0.7, 0.6, 0.4))
+    glass = mt('mglass', '#2a2a2a', wobble=0.06)
+    label = mt('mlabel', '#d8d8d8', wobble=0.05)
+    rag = mt('mrag', '#b0b0b0', wobble=0.12, wscale=6.0)
+    fire = glow('mfire', None)
+    hl = paint('white')
+    b0 = _snap()
+    # 병: 몸 · 어깨 · 긴 목 · 입술
+    secs = [((0, 0, 0.0), 0.2, 0.2), ((0, 0, 0.02), 0.215, 0.215), ((0, 0, 0.62), 0.215, 0.215),
+            ((0, 0, 0.74), 0.19, 0.19), ((0, 0, 0.84), 0.12, 0.12), ((0, 0, 0.92), 0.075, 0.075),
+            ((0, 0, 1.2), 0.07, 0.07), ((0, 0, 1.22), 0.085, 0.085), ((0, 0, 1.27), 0.085, 0.085),
+            ((0, 0, 1.28), 0.07, 0.07)]
+    loft(secs, glass, n=20, axis='Z', smooth=True)
+    # 찢긴 상표 (아래 가장자리 들쭉날쭉)
+    bm_secs = [((0, 0, 0.2), 0.222, 0.222), ((0, 0, 0.5), 0.222, 0.222)]
+    loft(bm_secs, label, n=20, axis='Z', smooth=True, cap=False)
+    # 유리 반사 (흰 세로 줄 하나, 왼쪽)
+    box((0.03, 0.01, 0.44), (-0.1, -0.2, 0.36), mat=hl, bevel=0, outline=False)
+    box((0.02, 0.01, 0.2), (-0.045, -0.06, 1.06), mat=hl, bevel=0, outline=False, rot=(0, 0, 0))
+    # 넝마: 목에 쑤셔 넣고 위로 나와 뒤로 휘날림
+    rp = spline([(0, 0, 1.12), (0, 0, 1.32), (-0.04, 0, 1.45), (-0.14, 0.0, 1.53), (-0.26, 0, 1.55)], 4)
+    tube3(rp, [0.065 - 0.035 * i / (len(rp) - 1) for i in range(len(rp))], rag, n=8)
+    slab([(-0.02, 1.36), (0.08, 1.4), (0.1, 1.3), (0.05, 1.2)], 0.03, rag, y=-0.06, inset=0.2)
+    # 불: 넝마 끝에서 뒤(왼쪽)로 길게 휘날림 (던져 나가는 반대쪽), 끝은 위로 말림
+    fx, fz = -0.24, 1.55
+    for ang, L, w, c in ((200, 1.05, 0.34, -0.3), (182, 0.8, 0.28, -0.25), (222, 0.7, 0.24, -0.2),
+                         (160, 0.5, 0.2, -0.3), (240, 0.42, 0.16, 0.2)):
+        if BOARD and L < 0.45:
+            continue
+        tongue((fx, fz), ang, L, w, fire, y=-0.02, curl=c)
+    # 통째로 기울임 (병 목이 앞 위로: 던져 나가는 중)
+    _xf_new(b0, ry=34)
+
+
+# ===================================================================== 돌격: 고속 바이크 (몸을 숙인 라이더)
+def arm_c_skate():
+    spot('orange')
+    light((-0.65, 0.7, 0.3))
+    tire = mt('btire', '#222222', wobble=0.04)
+    rim = mt('brim', '#9a9a9a')
+    body = mt('bbody', '#d4d4d4')
+    body2 = mt('bbody2', '#3a3a3a')
+    eng = mt('beng', '#555555')
+    chrome = mt('bchrome', '#b8b8b8')
+    jacket = mt('bjacket', '#3c3c3c', wobble=0.1)
+    pants = mt('bpants', '#2e2e2e', wobble=0.1)
+    helm = mt('bhelm', '#e2e2e2')
+    hole = paint('black')
+    orng = sp('bspot')
+    streak = glow('bstreak', None)
+    zc = 0.3
+    # 바퀴 둘 (타이어 고리 + 휠 + 허브 + 앞 디스크)
+    for x in (-0.66, 0.7):
+        torus(0.255, 0.07, (x, 0, zc), rot=(90, 0, 0), mat=tire, n=28, m=8)
+        cyl(0.2, 0.05, (x, 0, zc), axis='Y', mat=rim, n=24)
+        for i in range(3):
+            a = math.radians(90 + 120 * i)
+            box((0.17, 0.06, 0.04), (x + 0.085 * math.cos(a), -0.01, zc + 0.085 * math.sin(a)),
+                rot=(0, -math.degrees(a), 0), mat=hole, bevel=0, outline=False)
+        cyl(0.05, 0.12, (x, 0, zc), axis='Y', mat=chrome, n=10)
+    cyl(0.14, 0.02, (0.7, -0.07, zc), axis='Y', mat=chrome, n=20)
+    # 앞 포크 · 뒤 스윙암
+    for y in (-0.08, 0.08):
+        limb((0.7, y, zc), (0.5, y, zc + 0.6), 0.035, 0.04, chrome, n=8)
+    hull([(-0.66, -0.06, zc + 0.03), (-0.66, 0.06, zc + 0.03), (-0.66, -0.06, zc - 0.04),
+          (-0.05, -0.08, zc + 0.16), (-0.05, 0.08, zc + 0.16), (-0.05, -0.08, zc + 0.04)], eng)
+    # 엔진 덩어리 · 배기관
+    chunk((0.04, 0, zc + 0.16), (0.42, 0.26, 0.3), eng, top=(1.0, 0.9), bot=(0.8, 0.8))
+    ep = spline([(0.16, -0.1, zc + 0.05), (0.0, -0.13, zc - 0.08), (-0.3, -0.14, zc + 0.02), (-0.55, -0.15, zc + 0.3)], 4)
+    tube3(ep, 0.04, chrome, n=8)
+    cyl(0.07, 0.36, (-0.62, -0.15, zc + 0.35), rot=(0, -18, 0), axis='X', mat=chrome, n=12, r2=0.055)
+    # 앞 카울 (뾰족한 코) + 앞 유리 + 헤드라이트 구멍
+    prism([(0.18, zc + 0.5), (0.48, zc + 0.72), (0.74, zc + 0.6), (0.86, zc + 0.44), (0.68, zc + 0.22),
+           (0.4, zc + 0.08), (0.1, zc + 0.06), (0.04, zc + 0.24)], 0.34, body, bevel=0.06)
+    prism([(0.46, zc + 0.72), (0.58, zc + 0.86), (0.74, zc + 0.62)], 0.24, mt('bscreen', '#6a6a6a'), bevel=0.02)
+    prism([(0.72, zc + 0.5), (0.85, zc + 0.44), (0.78, zc + 0.38)], 0.36, hole, bevel=0.0)
+    # 연료통 · 꼬리 (뒤로 치솟음) + 형광 꼬리 줄
+    chunk((0.02, 0, zc + 0.6), (0.4, 0.3, 0.2), body2, top=(0.8, 0.7), shift=(-0.04, 0))
+    prism([(-0.16, zc + 0.56), (-0.72, zc + 0.78), (-0.8, zc + 0.74), (-0.62, zc + 0.56), (-0.16, zc + 0.42)],
+          0.24, body, bevel=0.04)
+    prism([(-0.4, zc + 0.6), (-0.76, zc + 0.75), (-0.78, zc + 0.72), (-0.44, zc + 0.56)], 0.26, orng, bevel=0.0)
+    # 라이더: 몸을 납작 숙임 (헬멧이 앞 유리 뒤)
+    hip = Vector((-0.24, 0, zc + 0.74))
+    sh = Vector((0.26, 0, zc + 0.92))
+    tube3([hip, hip.lerp(sh, 0.5) + Vector((0, 0, 0.06)), sh], [0.16, 0.17, 0.15], jacket, n=12)
+    ball((0.4, 0, zc + 0.98), 0.15, helm, n=16, rings=8)
+    hull([(0.45, -0.13, zc + 0.98), (0.55, -0.1, zc + 0.98), (0.45, -0.13, zc + 0.92), (0.55, -0.1, zc + 0.93),
+          (0.48, -0.02, zc + 1.0), (0.56, -0.02, zc + 0.95)], hole)          # 바이저
+    for y, s in ((-0.17, 1), (0.17, -1)):
+        el = Vector((0.24, y, zc + 0.74))
+        tube3([sh + Vector((0, y * 0.8, -0.02)), el, Vector((0.48, y * 0.9, zc + 0.7))], [0.06, 0.055, 0.045], jacket)
+        kn = Vector((0.14, y * 1.1, zc + 0.6))
+        tube3([hip + Vector((0, y * 0.7, 0)), kn, Vector((-0.16, y * 1.1, zc + 0.3))], [0.09, 0.075, 0.06], pants)
+        box((0.16, 0.07, 0.07), (-0.12, y * 1.1, zc + 0.28), mat=hole, bevel=0.01)
+    # 속도 줄 (형광 스프레이 띠, 뒤로)
+    streaks = ((zc + 0.95, 0.9, 0.05), (zc + 0.55, 1.1, 0.06), (zc + 0.18, 0.75, 0.045))
+    if BOARD:
+        streaks = ()          # 판 컷: 줄을 빼서 바이크를 크게 (형광은 꼬리 줄 · 분사 안개로)
+    for z, L, w in streaks:
+        x0 = -0.92
+        prism([(x0, z + w / 2), (x0 - L, z + w * 0.15), (x0 - L, z - w * 0.15), (x0, z - w / 2)], 0.02, streak,
+              y=0.0, bevel=0)
+
+
+WEAPONS = {
+    'arm_smg': (arm_smg, (4, 10), NAVY, 16 if BOARD else 0),
+    'arm_s_woofer': (arm_s_woofer, (12, 0), NAVY),
+    'arm_th_molotov': (arm_th_molotov, (4, 8), NAVY),
+    'arm_c_skate': (arm_c_skate, (4, 8), NAVY),
+}

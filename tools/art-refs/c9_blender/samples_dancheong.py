@@ -1157,6 +1157,8 @@ def paint_pistol():
 
 def paint_cows():
     """들소 떼: 황소 셋 (검은 소 · 칡소 · 누렁소) 이 엇갈려 겹쳐 오른쪽 위로 돌진 (뒤 -> 앞 순서로 칠함)."""
+    if BOARD:
+        return board_cows()      # 5차: 판 컷 (소만)
     w, h = 1000, 860
     black = dict(base='#4a3a30', dark='#2a1f18', deep='#140e0a', light='#7a6250', pale='#a88e74')
     brindle = dict(base='#8a5a2a', dark='#3e2412', deep='#1e120a', light='#c08a46', pale='#e0b878')
@@ -1972,6 +1974,721 @@ def paint_turtle():
     return make(draw, w, h, bp, seed=51, flake=0.55)
 
 
+# ===================================================================== 5차 (12-05, 전부 굽기): 나머지 무기 여덟 + 들소 떼 판 컷
+# 카드 = make (옻칠 널판 + 운문 · 소품), 판 = make_board (대상만, 크게). 오방색 · 흰 테 · 먹선, 둥글둥글 금지.
+CLOUD['storm'] = ('#8a96b4', '#3c4766', '#161c30')
+CLOUD['gas'] = ('#e6ec9a', '#a8b83a', '#4e5a14')
+CLOUD['smoke'] = ('#d8d2c4', '#8e887c', '#3e3a34')
+BRZ = dict(dk='#2e2410', base='#6e5a2a', mid='#a08a4a', li='#d6c27e', glint='#fff4c8')    # 놋쇠 (총통)
+
+
+def _rot(F):
+    return math.degrees(math.atan2(F.R[1, 0], F.R[0, 0]))
+
+
+def _sub(X, o, rot=0.0, s=1.0):
+    """X 안의 국소 점 o 를 원점으로, rot 도 더 돌린 하위 좌표."""
+    return Xf(X([o])[0], X.s * s, rot + _rot(X), X.fx < 0)
+
+
+def _spark(pt, c, r, rng, n=6, col='#f4c86a'):
+    for k in range(n):
+        a = math.radians(rng.uniform(0, 360))
+        q = np.asarray(c) + np.array([math.cos(a), math.sin(a)]) * r * rng.uniform(0.7, 1.3)
+        pt.fill(circ(q, r * rng.uniform(0.06, 0.1), 8), col)
+
+
+# ===================================================================== 박격포 (완구 · 비격진천뢰)
+def draw_mortar(pt, X, seed=61, board=False):
+    """나무 포가 위에 하늘로 높이 든 놋쇠 완구 (주둥이가 사발처럼 벌어짐), 입에 비격진천뢰. 국소: 바닥 y 120."""
+    rng = np.random.default_rng(seed)
+    S = lambda pts, n=6: X(spline(pts, n, True))
+    # -- 포가: 뒤 다리 · 바닥 틀
+    for x0, x1 in ((-170, -200), (150, 190)):
+        pt.line(X([(x0 * 0.7, 40), (x1, 122)]), X.w(10), WOOD['dk'], prof=even)
+        pt.line(X([(x0 * 0.7, 40), (x1, 122)]), X.w(6.5), mixc(WOOD['base'], '#1a0c08', 0.4), prof=even)
+    bed = X([(-230, 70), (230, 70), (230, 108), (-230, 108)])
+    pt.fill(bed, WOOD['dk'], rough=0.3)
+    pt.fill(X([(-224, 75), (224, 75), (224, 102), (-224, 102)]), WOOD['base'], rough=0.4, brush=0)
+    pt.line(X([(-224, 78), (224, 78)]), X.w(1.6), WOOD['li'], prof=even, alpha=0.8)
+    hwi_band(pt, X, -224, 75, 102)
+    hwi_band(pt, X, 224 - sum(w for _, w in HWI), 75, 102, flip=True)
+    pt.outline(bed, X.w(1.1), '#efe9d8', seg_len=60, alpha=0.7)
+    for x in (-150, 150):        # 바닥 받침 발
+        q = X([(x - 26, 104), (x + 26, 104), (x + 32, 124), (x - 32, 124)])
+        pt.fill(q, WOOD['dk'], rough=0.2)
+        pt.fill(X([(x - 20, 108), (x + 20, 108), (x + 24, 120), (x - 24, 120)]), WOOD['mid'], rough=0.3)
+    # -- 포신 (축 F: 뒤 -> 주둥이), 귀축 (0, -40), 하늘로 52 도
+    F = _sub(X, (0, -40), -52, 1.45)
+    pt.fill(F(np.vstack([arc((-150, 0), 32, 90, 270, 16)])), BRZ['dk'], rough=0.2)      # 꽁무니 둥근 끝
+    tube(pt, F, -150, -60, 0, 32, 38, (BRZ['dk'], BRZ['base'], BRZ['mid'], BRZ['li'], BRZ['glint']))
+    tube(pt, F, -60, 40, 0, 46, 52, (BRZ['dk'], BRZ['base'], BRZ['mid'], BRZ['li'], BRZ['glint']))
+    tube(pt, F, 40, 116, 0, 54, 76, (BRZ['dk'], BRZ['base'], BRZ['mid'], BRZ['li'], BRZ['glint']))
+    for x, r, w in ((-148, 36, 6), (-96, 40, 7), (-60, 50, 8), (-6, 54, 9), (40, 58, 8), (116, 82, 9)):
+        ring(pt, F, x, 0, r, w, BRZ)
+    pt.fill(F(circ((-134, 0), 6, 10)), '#1a1008')       # 심지 구멍
+    # 새긴 글자 띠 (명문: 짧은 먹 획 몇)
+    for k in range(5):
+        x = -40 + k * 14
+        pt.line(F([(x, -22), (x, -6)]), F.w(1.6), BRZ['dk'], prof=even, alpha=0.85)
+        pt.line(F([(x - 4, -14), (x + 4, -14)]), F.w(1.2), BRZ['dk'], prof=even, alpha=0.85)
+    # 주둥이 (사발 입) + 입에 걸친 비격진천뢰
+    mouth = F(arc((122, 0), 80, 0, 360, 40, rx=18))[:-1]
+    pt.fill(mouth, BRZ['li'], rough=0.2)
+    pt.fill(F(arc((124, 0), 68, 0, 360, 36, rx=13))[:-1], '#120c08', rough=0.2)
+    bc = F([(150, -6)])[0]
+    br = F.w(50)
+    pt.fill(circ(bc, br, 40), '#14161a', rough=0.3)
+    pt.fill(circ(bc + _dir(X, (-12, -12)) * X.s, br * 0.7, 32), '#2e3238', rough=0.6, brush=30)
+    pt.fill(circ(bc + _dir(X, (-22, -24)) * X.s, br * 0.28, 20), '#5a6068', rough=0.8, alpha=0.8)
+    for P in (arc((0, 0), 1, -90, 90, 24, rx=0.26), arc((0, 0), 0.26, 0, 180, 24, rx=1)):
+        P = bc + np.asarray(P) * br * 0.99
+        pt.line(P, F.w(3.4), '#6a5a3a', prof=even)
+        pt.line(P, F.w(2), GD['base'], prof=even)
+    pt.outline(circ(bc, br, 40), F.w(1.2), '#efe9d8', seg_len=60, alpha=0.8)
+    tip = bc + _dir(X, (34, -40)) * X.s
+    pt.line(spline([bc + _dir(X, (10, -46)) * X.s, bc + _dir(X, (22, -60)) * X.s, tip], 4), X.w(2.4), '#c9a46a',
+            prof=even)
+    flame_tufts(pt, [(tip, tip + _dir(X, (30, -40)) * X.s, X.w(10), 0.2, 0.3),
+                     (tip, tip + _dir(X, (-10, -44)) * X.s, X.w(8), -0.2, -0.3)],
+                ('#f4c86a', '#e3822e', '#9a4a18'), lines=2)
+    # -- 포가 앞 볼판 (귀축을 잡음): 붉은 판 · 초록 속판 · 운문 · 금 귀축
+    cheek = S([(-96, 100), (86, 100), (52, 20), (20, -56), (-26, -58), (-64, 0)], 4)
+    pt.mask(cheek, 'mo_c', rough=0.2)
+    pt.fill(cheek, WOOD['dk'], rough=0.3)
+    pt.fill(S([(-84, 92), (76, 92), (46, 22), (16, -46), (-22, -48), (-56, 2)], 4), WOOD['base'], rough=0.4,
+            brush=0)
+    pt.fill(S([(-60, 86), (50, 86), (34, 46), (-42, 46)], 3), GRN['base'], rough=0.3, clip='mo_c')
+    pt.line(X([(-56, 50), (38, 50)]), X.w(1.6), GRN['li'], prof=even, alpha=0.8)
+    pt.outline(cheek, X.w(1.3), '#efe9d8', seg_len=60, alpha=0.85)
+    tc = X([(0, -40)])[0]
+    pt.fill(circ(tc, X.w(16), 18), GD['dk'], rough=0.1)
+    pt.fill(circ(tc, X.w(11), 16), GD['base'], rough=0.1)
+    pt.fill(circ(tc - X.w(3), X.w(4), 8), GD['li'])
+    for x in (-80, 70):
+        pt.fill(circ(X([(x, 90)])[0], X.w(5), 10), GD['base'])
+    if not board:
+        _spark(pt, tip, X.w(40), rng, 6)
+
+
+def paint_mortar():
+    if BOARD:
+        return make_board(lambda pt: draw_mortar(pt, Xf((470, 560), 1.5), board=True), 1000, 900, seed=63)
+    w, h = 1000, 860
+
+    def draw(pt):
+        cloud(pt, (170, 140), 0.8, 'green', tail=0.7)
+        cloud(pt, (860, 720), 0.7, 'blue', flip=True, tail=0.6)
+        cloud(pt, (820, 150), 0.6, 'smoke', flip=True, tail=0.8)
+        draw_mortar(pt, Xf((470, 560), 1.32))
+    bp = [(26, 30), (976, 24), (972, 832), (30, 826)]
+    return make(draw, w, h, bp, seed=61, flake=0.55)
+
+
+# ===================================================================== 웜홀 (삼태극 회오리)
+def draw_wormhole(pt, X, seed=71, board=False):
+    """빨아들이는 회오리: 바깥 휘감는 오방색 꼬리 여섯 -> 단청 띠 고리 -> 삼태극 소용돌이 -> 검은 눈. 국소: 가운데 (0, 0)."""
+    rng = np.random.default_rng(seed)
+    R = 170
+    # -- 바깥 꼬리 (운문 꼬리처럼 안으로 말려 들어감)
+    fams = [('#a9bbdf', '#3d5da8', '#1f3270'), ('#f2a36c', '#d4472a', '#8e2a1b'), ('#8fd08a', '#2f9358', '#165034'),
+            ('#f3d58a', '#d9a03c', '#8e5a1a'), ('#a9bbdf', '#3d5da8', '#1f3270'), ('#f2a36c', '#d4472a', '#8e2a1b')]
+    for k in range(6):
+        a0 = k * 60 + 10
+        t = np.linspace(0, 1, 60)
+        ang = np.radians(a0 + 120 * t)
+        r = R * (1.95 - 0.95 * t)
+        path = np.stack([np.cos(ang) * r, np.sin(ang) * r], 1)
+        wd = 6 + 26 * np.sin(np.pi * np.clip(t * 1.1, 0, 1)) ** 0.8
+        poly = X(ribbon_poly(path, wd))
+        li, mid, dk = fams[k]
+        pt.fill(poly, dk, rough=0.4)
+        pt.fill(X(ribbon_poly(path, wd * 0.6)), mid, rough=0.5, brush=0)
+        pt.line(X(path[8:50] + normals(path)[0][8:50] * (wd[8:50, None] * 0.2)), X.w(2.2), li, dry=0.3)
+        pt.outline(poly, X.w(1.4), '#efe9d8', seg_len=60)
+        # 꼬리 끝 말림 (바깥)
+        c = path[0]
+        pt.line(X(spiral(c, 18, 3, math.degrees(ang[0]) + 90, -1.1, 26)), X.w(4), dk,
+                prof=lambda m: press(m, 0.05, 0.5, 0.8, 0.1))
+        pt.line(X(spiral(c, 22, 5, math.degrees(ang[0]) + 95, -1.0, 26)), X.w(1.6), '#efe9d8',
+                prof=lambda m: press(m, 0.05, 0.5, 0.6, 0.1))
+    # -- 단청 띠 고리 (붉은 · 금 · 푸른 칸)
+    pt.fill(X(circ((0, 0), R + 26, 72)), '#1a1410', rough=0.2)
+    n = 24
+    for k in range(n):
+        a0, a1 = 360 * k / n + 1.5, 360 * (k + 1) / n - 1.5
+        q = np.vstack([arc((0, 0), R + 22, a0, a1, 6), arc((0, 0), R + 4, a1, a0, 6)])
+        pt.fill(X(q), ('#d4472a', '#d9a03c', '#3d5da8', '#2f9358')[k % 4], rough=0.2)
+        pt.fill(X(circ(((R + 13) * math.cos(math.radians((a0 + a1) / 2)), (R + 13) * math.sin(math.radians((a0 + a1) / 2))),
+                       3.2, 8)), '#efe9d8')
+    pt.outline(X(circ((0, 0), R + 26, 72)), X.w(1.6), '#efe9d8', seg_len=70)
+    # -- 삼태극 소용돌이 (붉 · 푸 · 노, 안으로 230 도 감김)
+    def bound(a):
+        s = np.linspace(0, 1, 40)
+        return np.stack([np.cos(np.radians(a + 230 * s)) * R * (1 - s), np.sin(np.radians(a + 230 * s)) * R * (1 - s)], 1)
+    cols = [('#d4472a', '#ee8a5c', '#8e2a1b'), ('#3d5da8', '#7d9bd6', '#1f3270'), ('#d9a03c', '#f0cf7a', '#8e5a1a')]
+    for k in range(3):
+        a = k * 120 - 90
+        poly = np.vstack([arc((0, 0), R, a, a + 120, 30), bound(a + 120), bound(a)[::-1]])
+        pt.mask(X(poly), 'wh' + str(k), rough=0.1)
+        pt.fill(X(poly), cols[k][0], rough=0.2)
+        inner = np.vstack([arc((0, 0), R * 0.86, a + 14, a + 106, 24), bound(a + 104)[6:30] * 0.98,
+                           bound(a + 16)[6:30][::-1] * 0.98])
+        pt.fill(X(inner), cols[k][1], rough=1.5, alpha=0.55, clip='wh' + str(k), brush=0)
+        pt.line(X(bound(a + 60)[2:34]), X.w(1.8), cols[k][2], dry=0.3, clip='wh' + str(k), alpha=0.7)
+    for k in range(3):
+        pt.line(X(bound(k * 120 - 90)), X.w(2.4), '#efe9d8', prof=lambda m: press(m, 0.05, 0.4, 1, 0.2))
+    pt.outline(X(circ((0, 0), R, 64)), X.w(1.2), '#efe9d8', seg_len=60)
+    # -- 검은 눈 (구멍) + 금 테
+    pt.fill(X(circ((0, 0), 36, 32)), GD['base'], rough=0.2)
+    pt.fill(X(circ((0, 0), 30, 30)), '#0a0808', rough=0.2)
+    pt.fill(X(circ((-6, -6), 12, 16)), '#2a2238', rough=0.6, alpha=0.8)
+    pt.line(X(spiral((0, 0), 26, 4, 0, -1.2, 40)), X.w(1.2), '#7d9bd6', prof=even, alpha=0.7)
+    # -- 빨려드는 조각 (작은 운문 · 돌 부스러기)
+    if not board:
+        for k in range(7):
+            a = math.radians(rng.uniform(0, 360))
+            rr = rng.uniform(R * 1.7, R * 2.3)
+            c = X([(math.cos(a) * rr, math.sin(a) * rr)])[0]
+            pt.fill(circ(c, X.w(rng.uniform(4, 8)), 8), rng.choice(['#efe9d8', '#d9a03c', '#7d9bd6']))
+
+
+def paint_wormhole():
+    if BOARD:
+        return make_board(lambda pt: draw_wormhole(pt, Xf((500, 500), 1.2), board=True), 1000, 1000, seed=73)
+    w, h = 1000, 1000
+
+    def draw(pt):
+        cloud(pt, (130, 860), 0.7, 'green', tail=0.6)
+        cloud(pt, (880, 130), 0.7, 'red', flip=True, tail=0.6)
+        draw_wormhole(pt, Xf((500, 500), 1.2))
+    bp = [(30, 26), (974, 32), (970, 972), (26, 966)]
+    return make(draw, w, h, bp, seed=71, flake=0.55)
+
+
+# ===================================================================== 점착 지대 (옹기 + 조청)
+ONG = dict(dk='#1e100a', base='#4a2818', mid='#6e3e22', li='#a06a40', glaze='#c89058')
+AMB = dict(dk='#7a3a08', base='#d0841a', mid='#e8a83a', li='#ffd878', glint='#fff6d8')
+
+
+def draw_jar(pt, X, seed=81, board=False):
+    """조청이 넘쳐 흐르는 옹기 (손가락으로 그은 난초 무늬 · 금줄). 국소: 바닥 y 170, 입 y -150."""
+    rng = np.random.default_rng(seed)
+    S = lambda pts, n=6: X(spline(pts, n, True))
+    O = lambda pts, n=6: X(spline(pts, n, False))
+    # -- 바닥 조청 웅덩이 (넓게 퍼짐 = 잡는 자리)
+    pool = S([(-300, 168), (-220, 148), (-60, 150), (120, 146), (280, 152), (330, 172), (250, 196), (60, 204),
+              (-140, 202), (-280, 192)], 5)
+    pt.fill(pool, AMB['dk'], rough=0.6)
+    pt.fill(S([(-270, 168), (-180, 156), (60, 158), (250, 160), (296, 174), (200, 188), (-100, 192), (-250, 186)], 5),
+            AMB['base'], rough=0.8, brush=0)
+    pt.line(O([(-220, 166), (-60, 162), (120, 160), (230, 166)], 5), X.w(2.4), AMB['li'], dry=0.4, alpha=0.9)
+    pt.outline(pool, X.w(1.2), '#efe9d8', seg_len=50, alpha=0.75)
+    # -- 항아리 몸
+    prof = [(-92, -150), (-124, -130), (-176, -80), (-200, -10), (-190, 70), (-160, 130), (-112, 170), (112, 170),
+            (160, 130), (190, 70), (200, -10), (176, -80), (124, -130), (92, -150)]
+    body = S(prof, 6)
+    pt.mask(body, 'jr', rough=0.2)
+    pt.fill(body, ONG['base'], rough=0.3)
+    pt.fill(S([(-196, -40), (-150, -100), (-110, -80), (-140, 40), (-150, 150), (-190, 60)]), ONG['dk'], alpha=0.7,
+            clip='jr', rough=3, brush=90)
+    pt.fill(S([(120, -110), (180, -60), (190, 60), (150, 150), (130, 60), (110, -40)]), ONG['dk'], alpha=0.5, clip='jr',
+            rough=3, brush=90)
+    pt.fill(S([(-90, -110), (-40, -126), (-30, 60), (-60, 150), (-90, 40)]), ONG['mid'], alpha=0.8, clip='jr', rough=3,
+            brush=90)
+    pt.line(O([(-66, -100), (-74, 0), (-70, 120)], 4), X.w(5), ONG['glaze'], clip='jr', dry=0.5, alpha=0.7)
+    # 어깨 띠 + 손가락 무늬 (난초 잎 세 획 · 둥근 파도 띠)
+    pt.line(O([(-178, -70), (-90, -92), (0, -96), (90, -92), (178, -70)], 5), X.w(2.2), ONG['li'], clip='jr',
+            prof=even, alpha=0.9)
+    xs = np.linspace(-170, 170, 90)
+    pt.line(X(np.stack([xs, -80 + 10 * np.sin(xs / 16) + 0.0006 * xs ** 2], 1)), X.w(1.8), ONG['li'], clip='jr',
+            prof=even, alpha=0.85)
+    for (b, m, t) in (((-40, 120), (-80, 20), (-150, -40)), ((-20, 120), (10, 10), (90, -46)),
+                      ((0, 124), (-10, 40), (30, -30)), ((10, 120), (70, 60), (150, 30))):
+        pt.line(O([b, m, t], 6), X.w(4.2), ONG['li'], clip='jr', prof=lambda m: press(m, 0.05, 0.6, 0.5, 0.05),
+                dry=0.3, alpha=0.9)
+    pt.outline(body, X.w(1.2), '#efe9d8', seg_len=60, alpha=0.6)
+    pt.outline(body, X.w(0.8), ONG['dk'], seg_len=60)
+    # 입 (전) + 안 어둠
+    lip = X(arc((0, -150), 18, 0, 360, 40, rx=100))[:-1]
+    pt.fill(lip, ONG['li'], rough=0.2)
+    pt.fill(X(arc((0, -150), 12, 0, 360, 36, rx=84))[:-1], ONG['dk'], rough=0.2)
+    # -- 금줄 (새끼줄 + 붉은 고추 · 숯 · 흰 종이)
+    rope = O([(-140, -116), (-60, -104), (40, -104), (140, -116)], 6)
+    pt.line(rope, X.w(6), '#6e5a2a', prof=even)
+    pt.line(rope, X.w(4), '#c8a860', prof=even)
+    for k in range(14):
+        i = int(len(rope) * (k + 0.5) / 14)
+        pt.line([rope[i] + X.w(1) * np.array([-3, -4]), rope[i] + X.w(1) * np.array([3, 4])], X.w(1.2), '#6e5a2a',
+                prof=even)
+    for x, kind in ((-90, 'pep'), (-40, 'paper'), (10, 'pep'), (60, 'char'), (110, 'pep')):
+        a = rope[int(len(rope) * (x + 150) / 300)]
+        if kind == 'pep':
+            pp = [a, a + _dir(X, (4, 30)) * X.s, a + _dir(X, (-2, 58)) * X.s]
+            pt.line(spline(pp, 4), X.w(7), '#8e1a10', prof=lambda m: press(m, 0.1, 0.8, 0.7, 0.1))
+            pt.line(spline(pp, 4), X.w(4.5), '#d4301e', prof=lambda m: press(m, 0.1, 0.8, 0.7, 0.1))
+            pt.fill(circ(a, X.w(4), 8), '#2f9358')
+        elif kind == 'paper':
+            pt.fill([a + X.w(1) * np.array(v) for v in ((-8, 0), (8, 0), (10, 40), (-6, 40))], '#efe9d8', rough=0.3)
+        else:
+            pt.fill([a + X.w(1) * np.array(v) for v in ((-9, 2), (9, 2), (11, 22), (-8, 24))], '#141210', rough=0.6)
+    # -- 넘쳐 흐르는 조청 (입 위 소복 + 몸을 타고 긴 방울)
+    top = S([(-104, -152), (-70, -180), (-30, -172), (10, -196), (60, -180), (106, -166), (110, -146), (60, -136),
+             (-60, -136)], 5)
+    pt.fill(top, AMB['base'], rough=0.3)
+    pt.fill(S([(-70, -164), (-20, -180), (40, -176), (70, -162), (10, -156)], 4), AMB['li'], rough=0.5, alpha=0.9)
+    for x0, L, wd in ((-98, 200, 10), (-30, 70, 8), (40, 250, 11), (96, 110, 9)):
+        y0 = -146
+        xe = x0 * (1.2 + 0.3 * L / 270)
+        pth = spline([(x0, y0), (x0 * 1.55 + 6, y0 + 50), (xe * 1.2 - 8, y0 + L * 0.6), (xe * 1.24, y0 + L)], 8)
+        pth[:, 0] = np.clip(pth[:, 0], -200, 200)
+        wdp = wd * press(len(pth), 0.05, 0.2, 1.0, 0.6)
+        wdp[-8:] *= np.linspace(1.0, 1.5, 8)
+        drip = X(ribbon_poly(pth, wdp))
+        pt.fill(drip, AMB['dk'], rough=0.3)
+        pt.fill(X(ribbon_poly(pth, wdp * 0.7)), AMB['base'], rough=0.4)
+        pt.line(X(pth[3:-4] + np.array([-wd * 0.25, 0])), X.w(wd * 0.18), AMB['li'], dry=0.3, alpha=0.9)
+        pt.fill(X(circ(pth[-1] + np.array([-wd * 0.3, -wd * 0.2]), wd * 0.32, 10)), AMB['glint'], alpha=0.9)
+        pt.outline(drip, X.w(1.0), '#efe9d8', seg_len=50, alpha=0.7)
+    pt.outline(top, X.w(1.2), '#efe9d8', seg_len=50, alpha=0.8)
+    pt.fill(X(circ((-30, -172), 6, 10)), AMB['glint'])
+    if not board:     # 걸려 든 깃털 · 발자국 (잡힘)
+        for k in range(3):
+            c = X([(-250 + k * 220 + rng.uniform(-20, 20), 178)])[0]
+            pt.line([c, c + _dir(X, (rng.uniform(-30, 30), -40)) * X.s], X.w(3), '#efe9d8',
+                    prof=lambda m: press(m, 0.05, 0.6, 0.6, 0.05), alpha=0.85)
+
+
+def paint_jar():
+    if BOARD:
+        return make_board(lambda pt: draw_jar(pt, Xf((500, 520), 1.4), board=True), 1000, 1000, seed=83)
+    w, h = 1000, 900
+
+    def draw(pt):
+        cloud(pt, (160, 140), 0.75, 'blue', tail=0.7)
+        cloud(pt, (860, 150), 0.6, 'red', flip=True, tail=0.6)
+        draw_jar(pt, Xf((500, 480), 1.45))
+        for c, sd in (((110, 760), 7), ((900, 770), 8)):
+            grass(pt, c, 1.0, sd)
+    bp = [(26, 28), (976, 34), (970, 872), (32, 866)]
+    return make(draw, w, h, bp, seed=81, flake=0.55)
+
+
+# ===================================================================== 뇌운 (먹구름 운문 + 벼락 셋)
+def bolt_poly(pts, w0, w1):
+    P = np.asarray(pts, float)
+    return ribbon_poly(P, np.linspace(w0, w1, len(P)))
+
+
+def draw_thundercloud(pt, X, seed=91, board=False):
+    """먹빛 운문 덩어리에서 벼락 세 줄기가 꺾이며 내리꽂힘. 국소: 구름 가운데 (0, -120), 땅 y 260."""
+    rng = np.random.default_rng(seed)
+    # -- 벼락 (구름 뒤에서 시작)
+    for k, (x0, x1, L) in enumerate(((-170, -230, 380), (10, 40, 420), (180, 250, 360))):
+        pts = [(x0, -110)]
+        n = 6
+        for i in range(1, n + 1):
+            t = i / n
+            pts.append((x0 + (x1 - x0) * t + (34 if i % 2 else -30) * (1 - t * 0.4), -110 + L * t))
+        poly = X(bolt_poly(pts, 30, 6))
+        pt.fill(poly, '#8e2a1b', rough=0.2)
+        pt.fill(X(bolt_poly(pts, 23, 4)), '#d9a03c', rough=0.3)
+        pt.fill(X(bolt_poly(pts, 9, 1.5)), '#fff2b0', rough=0.3)
+        pt.outline(poly, X.w(1.4), '#efe9d8', seg_len=50)
+        # 곁가지
+        i = 3
+        q = [pts[i], (pts[i][0] + (40 if k % 2 else -44), pts[i][1] + 40), (pts[i][0] + (24 if k % 2 else -60), pts[i][1] + 90)]
+        pt.fill(X(bolt_poly(q, 8, 1.5)), '#d9a03c', rough=0.2)
+        pt.outline(X(bolt_poly(q, 8, 1.5)), X.w(1.0), '#efe9d8', seg_len=40)
+        if not board:          # 땅에 닿은 불똥
+            e = X([pts[-1]])[0]
+            flame_tufts(pt, [(e, e + _dir(X, (-30, -26)) * X.s, X.w(8), -0.2, -0.3),
+                             (e, e + _dir(X, (30, -26)) * X.s, X.w(8), 0.2, 0.3)],
+                        ('#f4c86a', '#e3822e', '#9a4a18'), lines=1)
+    # -- 먹구름: 운문 여러 겹 (뒤 큰 것 -> 앞)
+    for c, s, kind, fl in (((-200, -170), 1.9, 'storm', False), ((190, -180), 2.0, 'storm', True),
+                           ((0, -210), 2.3, 'storm', False), ((-120, -100), 1.6, 'blue', True),
+                           ((130, -96), 1.7, 'storm', False), ((10, -110), 1.5, 'storm', True)):
+        cloud(pt, X([c])[0], X.s * s, kind, flip=fl, tail=0.7, rot=_rot(X))
+    # 구름 속 번쩍 (노란 획)
+    for c in ((-60, -170), (90, -150)):
+        q = X([c, (c[0] + 20, c[1] + 16), (c[0] + 6, c[1] + 22), (c[0] + 30, c[1] + 44)])
+        pt.line(q, X.w(3), '#f0cf7a', prof=even, alpha=0.9)
+    if not board:
+        for k in range(10):    # 빗줄기
+            x = rng.uniform(-320, 320)
+            y = rng.uniform(-40, 160)
+            pt.line(X([(x, y), (x - 10, y + 40)]), X.w(1.4), '#a9bbdf', prof=even, alpha=0.6)
+
+
+def paint_thundercloud():
+    if BOARD:
+        return make_board(lambda pt: draw_thundercloud(pt, Xf((500, 400), 1.2), board=True), 1000, 860, seed=93)
+    w, h = 1000, 900
+
+    def draw(pt):
+        draw_thundercloud(pt, Xf((500, 450), 1.05))
+        for c, sd in (((160, 780), 9), ((520, 790), 10), ((860, 780), 11)):
+            grass(pt, c, 1.0, sd)
+    bp = [(26, 28), (976, 34), (970, 872), (32, 866)]
+    return make(draw, w, h, bp, seed=91, flake=0.55)
+
+
+# ===================================================================== 전쟁 북 (장구)
+def draw_janggu(pt, X, seed=101, board=False):
+    """옆으로 누운 장구: 붉은 칠 허리 (오방 띠 · 금 고리), 흰 가죽 두 면, 붉은 · 푸른 조임줄, 위에 궁채 · 열채.
+    국소: 가운데 (0, 0), 면 반지름 140."""
+    rng = np.random.default_rng(seed)
+    S = lambda pts, n=6: X(spline(pts, n, True))
+    O = lambda pts, n=6: X(spline(pts, n, False))
+    R = 140
+    xl, xr = -230, 230
+    # -- 왼 면 (뒤로 보이는 테만)
+    lh = X(arc((xl, 0), R, 0, 360, 48, rx=46))[:-1]
+    pt.fill(lh, '#8e2a1b', rough=0.2)
+    pt.fill(X(arc((xl + 4, 0), R * 0.9, 0, 360, 44, rx=38))[:-1], '#c9bfa8', rough=0.3)
+    pt.outline(lh, X.w(1.2), '#efe9d8', seg_len=60)
+    # -- 몸통 (사발 둘 + 잘록한 허리)
+    top = [(-214, -118), (-150, -100), (-80, -62), (-30, -40), (30, -40), (80, -62), (150, -100), (214, -118)]
+    prof = top + [(x, -y) for x, y in top[::-1]]
+    body = S(prof, 6)
+    pt.mask(body, 'jg', rough=0.2)
+    pt.fill(body, '#9c2a18', rough=0.3)
+    pt.fill(S([(-210, -100), (-140, -84), (-60, -44), (60, -44), (140, -84), (210, -100), (200, -60), (60, -18),
+               (-60, -18), (-200, -60)]), '#e0583a', alpha=0.75, clip='jg', rough=2, brush=0)
+    pt.fill(S([(-210, 100), (-60, 40), (60, 40), (210, 100), (200, 120), (-200, 120)]), '#4a0e08', alpha=0.6,
+            clip='jg', rough=2)
+    pt.line(O([(-200, -88), (-70, -40), (70, -40), (200, -88)], 5), X.w(2), '#f6c0a0', clip='jg', dry=0.4, alpha=0.8)
+    # 허리 금 고리 · 양 끝 오방 띠 (머리초)
+    for x in (-40, 40):
+        pt.fill(X([(x - 8, -60), (x + 8, -60), (x + 8, 60), (x - 8, 60)]), GD['base'], clip='jg', rough=0.2)
+        pt.line(X([(x - 3, -50), (x - 3, 20)]), X.w(2), GD['li'], clip='jg', dry=0.3)
+    for sgn in (-1, 1):
+        x0 = sgn * 196
+        seq = [('#efe9d8', 5), ('#3d5da8', 7), ('#efe9d8', 4), ('#2f9358', 7), ('#efe9d8', 4), ('#d9a03c', 7)]
+        x = x0
+        for col, wd in seq:
+            xa = x if sgn < 0 else x - wd
+            pt.fill(X([(xa, -140), (xa + wd, -140), (xa + wd, 140), (xa, 140)]), col, clip='jg', rough=0.2)
+            x += wd * (1 if sgn < 0 else -1)
+    if not board:
+        lotus(pt, X([(-118, 0)])[0], X.w(30), rot=10)
+        lotus(pt, X([(118, 0)])[0], X.w(30), rot=-10)
+    pt.outline(body, X.w(1.3), '#efe9d8', seg_len=60, alpha=0.85)
+    # -- 조임줄: 왼 테 -> 오른 테 W 꼴 (붉 · 푸 번갈아) + 가죽 조이개
+    ys = np.linspace(-120, 120, 9)
+    for k in range(len(ys) - 1):
+        a = (xl + 20, ys[k] if k % 2 == 0 else ys[k + 1])
+        b = (xr - 26, ys[k + 1] if k % 2 == 0 else ys[k])
+        col = ('#d4472a', '#8e2a1b') if k % 2 == 0 else ('#3d5da8', '#1f3270')
+        pt.line(X([a, b]), X.w(4), col[1], prof=even)
+        pt.line(X([a, b]), X.w(2.6), col[0], prof=even)
+        m = (np.array(a) * 0.3 + np.array(b) * 0.7)
+        pt.fill(X([m + [-10, -7], m + [10, -7], m + [10, 7], m + [-10, 7]]), '#c8a868', rough=0.2)
+        pt.outline(X([m + [-10, -7], m + [10, -7], m + [10, 7], m + [-10, 7]]), X.w(0.8), '#3a2414', seg_len=30)
+    # -- 오른 면 (가죽 앞면, 붉은 테 + 푸른 테 + 가운데 태극 점)
+    rh = X(arc((xr, 0), R, 0, 360, 56, rx=58))[:-1]
+    pt.fill(rh, '#8e2a1b', rough=0.2)
+    pt.fill(X(arc((xr, 0), R * 0.94, 0, 360, 52, rx=53))[:-1], '#3d5da8', rough=0.2)
+    pt.fill(X(arc((xr + 2, 0), R * 0.86, 0, 360, 52, rx=48))[:-1], '#e8dcc0', rough=0.3)
+    pt.fill(X(arc((xr - 6, -16), R * 0.6, 0, 360, 40, rx=30))[:-1], '#fff6e6', rough=1.0, alpha=0.6)
+    tg = X(arc((xr + 4, 0), 30, 0, 360, 30, rx=13))[:-1]
+    pt.fill(tg, '#3d5da8', rough=0.1)
+    pt.fill(X(np.vstack([arc((xr + 4, 0), 30, -90, 90, 16, rx=13), arc((xr + 4, 15), 15, 90, -90, 10, rx=6.5),
+                         arc((xr + 4, -15), 15, 90, 270, 10, rx=6.5)])), '#d4472a', rough=0.1)
+    for k in range(16):          # 테 못 (흰 점)
+        a = math.radians(k * 22.5)
+        pt.fill(X(circ((xr + math.cos(a) * 52, math.sin(a) * R * 0.9), 3, 8)), '#efe9d8')
+    pt.outline(rh, X.w(1.4), '#efe9d8', seg_len=60)
+    # -- 채: 궁채 (둥근 머리) · 열채 (가는 대)
+    st = O([(-60, -250), (60, -200), (170, -120)], 4)
+    pt.line(st, X.w(7), '#3a2414', prof=even)
+    pt.line(st, X.w(4.5), '#c9a46a', prof=even)
+    pt.fill(X(circ((-64, -252), 17, 18)), '#3a2414', rough=0.1)
+    pt.fill(X(circ((-66, -254), 13, 16)), '#d9a03c', rough=0.1)
+    st2 = O([(40, -260), (150, -190), (260, -96)], 4)
+    pt.line(st2, X.w(4), '#2a3a1a', prof=even)
+    pt.line(st2, X.w(2.4), '#9ab86a', prof=even)
+    for f in (0.25, 0.5, 0.75):
+        i = int(len(st2) * f)
+        pt.line([st2[i] + X.w(1) * np.array([-4, -4]), st2[i] + X.w(1) * np.array([4, 4])], X.w(1.6), '#2a3a1a',
+                prof=even)
+    # 술 (궁채 끝)
+    for k in range(5):
+        b = X([(-60, -236)])[0]
+        pt.line([b, b + _dir(X, (-20 + k * 8, 50)) * X.s], X.w(2.4), '#d4472a', prof=lambda m: press(m, 0.1, 0.8, 0.8, 0.1))
+
+
+def paint_janggu():
+    if BOARD:
+        return make_board(lambda pt: draw_janggu(pt, Xf((500, 440), 1.35), board=True), 1000, 800, seed=103)
+    w, h = 1000, 860
+
+    def draw(pt):
+        sound_rings(pt, (500, 500), 1.05)
+        cloud(pt, (140, 760), 0.7, 'green', tail=0.6)
+        cloud(pt, (880, 120), 0.6, 'blue', flip=True, tail=0.6)
+        draw_janggu(pt, Xf((490, 500), 1.28))
+    bp = [(26, 30), (976, 24), (972, 832), (30, 826)]
+    return make(draw, w, h, bp, seed=101, flake=0.55)
+
+
+# ===================================================================== 법륜 (불꽃 두른 금 바퀴)
+def draw_dharma(pt, X, seed=111, board=False, far=False):
+    """여덟 살 금 바퀴: 살 끝 보주 · 남색 속판 · 가운데 연꽃, 둘레에 돌며 타오르는 화염문. 국소: 가운데 (0, 0)."""
+    dim = (lambda h: mixc(h, '#1a0c08', 0.4)) if far else (lambda h: h)
+    R = 150
+    # -- 화염문 (바퀴 둘레, 도는 쪽으로 휨)
+    roots = []
+    for k in range(12):
+        a = math.radians(k * 30 + 8)
+        d = np.array([math.cos(a), math.sin(a)])
+        b = X([d * (R + 4)])[0]
+        t = X([d * (R + 74) + np.array([-d[1], d[0]]) * 40])[0]
+        roots.append((b, t, X.w(26), 0.3, 0.35))
+    fam = ('#f4c86a', '#e3822e', '#9a4a18') if not far else ('#c8904a', '#9a4a20', '#5a2a10')
+    flame_tufts(pt, roots, fam, lines=2)
+    # -- 바퀴: 테 (금) + 속판 (남색)
+    pt.fill(X(circ((0, 0), R + 16, 72)), dim('#3a2410'), rough=0.2)
+    pt.fill(X(circ((0, 0), R + 10, 72)), dim(GD['base']), rough=0.3, brush=0)
+    pt.line(X(arc((0, 0), R + 6, 190, 290, 30)), X.w(3), dim(GD['li']), dry=0.3)
+    pt.fill(X(circ((0, 0), R - 12, 64)), dim('#1f3270'), rough=0.2)
+    pt.fill(X(circ((-14, -14), R - 50, 48)), dim('#3d5da8'), rough=2, alpha=0.5, brush=0)
+    for k in range(32):          # 테 위 구슬 띠
+        a = math.radians(k * 360 / 32)
+        pt.fill(X(circ(((R - 0) * math.cos(a), (R - 0) * math.sin(a)), 3.4, 8)), dim('#efe9d8'))
+    # -- 살 여덟 (금, 가운데 붉은 줄) + 살 끝 보주 (테 밖으로)
+    for k in range(8):
+        a = math.radians(k * 45 + 22.5)
+        d = np.array([math.cos(a), math.sin(a)])
+        n_ = np.array([-d[1], d[0]])
+        sp = X([d * 40 + n_ * 9, d * (R - 8) + n_ * 6, d * (R - 8) - n_ * 6, d * 40 - n_ * 9])
+        pt.fill(sp, dim(GD['dk']), rough=0.2)
+        pt.fill(X([d * 44 + n_ * 6, d * (R - 12) + n_ * 4, d * (R - 12) - n_ * 1, d * 44 - n_ * 2]), dim(GD['li']),
+                rough=0.2)
+        pt.line(X([d * 50, d * (R - 20)]), X.w(1.6), dim('#d4472a'), prof=even)
+        c = d * (R + 26)
+        pt.fill(X(circ(c, 15, 18)), dim(GD['dk']), rough=0.1)
+        pt.fill(X(circ(c, 11, 16)), dim('#d4472a' if k % 2 else '#2f9358'), rough=0.1)
+        pt.fill(X(circ(c - d * 3 - n_ * 3, 4, 8)), '#efe9d8', alpha=0.9)
+        pt.line(X([d * (R + 8), d * (R + 12)]), X.w(6), dim(GD['base']), prof=even)
+    pt.outline(X(circ((0, 0), R + 16, 72)), X.w(1.5), '#efe9d8', seg_len=70)
+    pt.outline(X(circ((0, 0), R - 12, 64)), X.w(1.0), '#efe9d8', seg_len=70, alpha=0.7)
+    # -- 바퀴통: 연꽃 + 삼보 소용돌이
+    pt.fill(X(circ((0, 0), 52, 40)), dim(GD['dk']), rough=0.1)
+    lotus(pt, X([(0, 0)])[0], X.w(48), rot=0)
+    pt.fill(X(circ((0, 0), 14, 20)), dim('#3d5da8'), rough=0.1)
+    pt.line(X(spiral((0, 0), 11, 2, 0, -1.2, 24)), X.w(1.4), '#efe9d8', prof=even)
+
+
+def paint_dharma():
+    if BOARD:
+        return make_board(lambda pt: draw_dharma(pt, Xf((500, 500), 1.6), board=True), 1000, 1000, seed=113)
+    w, h = 1000, 1000
+
+    def draw(pt):
+        cloud(pt, (150, 860), 0.75, 'green', tail=0.6)
+        cloud(pt, (860, 870), 0.7, 'red', flip=True, tail=0.6)
+        draw_dharma(pt, Xf((300, 300), 0.95), far=True)
+        draw_dharma(pt, Xf((560, 560), 1.4))
+    bp = [(30, 26), (974, 32), (970, 972), (26, 966)]
+    return make(draw, w, h, bp, seed=111, flake=0.55)
+
+
+# ===================================================================== 독 포자밭 (민화 모란 · 괴석)
+def petal(c, a, L, W, cup=0.0):
+    d = np.array([math.cos(math.radians(a)), math.sin(math.radians(a))])
+    n = np.array([-d[1], d[0]])
+    c = np.asarray(c, float)
+    return spline([c + n * W * 0.22, c + d * L * 0.5 + n * W * 0.58, c + d * L * 0.94 + n * W * 0.46,
+                   c + d * L * (0.9 + cup) + n * W * 0.12, c + d * L * 1.0, c + d * L * (0.9 + cup) - n * W * 0.12,
+                   c + d * L * 0.94 - n * W * 0.46, c + d * L * 0.5 - n * W * 0.58, c - n * W * 0.22], 5, True)
+
+
+def peony(pt, X, c, r, cols, rng):
+    """옆에서 본 모란: 뒤 꽃잎 부채 -> 앞 잔 꽃잎 -> 노란 꽃술 (흰 테 · 짙은 밑동)."""
+    dk, base, li = cols
+    for a in np.linspace(-200, 20, 8):           # 뒤 꽃잎 (위로 벌어짐)
+        p = X(petal(c, a + rng.uniform(-6, 6), r * rng.uniform(0.88, 1.08), r * 0.58))
+        pt.fill(p, dk, rough=0.6)
+        pt.fill(X(petal(c, a, r * 0.86, r * 0.42)), base, rough=0.8, brush=0)
+        pt.outline(p, X.w(1.2), '#efe9d8', seg_len=40, alpha=0.9)
+    pt.fill(X(circ((c[0], c[1] - r * 0.12), r * 0.26, 16)), '#f0c43a', rough=0.4)   # 꽃술
+    for k in range(14):
+        a = math.radians(rng.uniform(-170, -10))
+        q = np.array(c) + np.array([math.cos(a), math.sin(a) * 0.8]) * r * rng.uniform(0.15, 0.34) - [0, r * 0.12]
+        pt.fill(X(circ(q, r * 0.035, 6)), '#fff2a0')
+    for a in np.linspace(-150, -30, 4):          # 앞 잔 꽃잎 (아래로 감쌈)
+        cc = (c[0], c[1] + r * 0.32)
+        p = X(petal(cc, a + 180 + rng.uniform(-8, 8), r * 0.62, r * 0.6))
+        pt.fill(p, base, rough=0.6)
+        pt.fill(X(petal(cc, a + 180, r * 0.44, r * 0.34)), li, rough=0.8, alpha=0.9)
+        pt.outline(p, X.w(1.2), '#efe9d8', seg_len=40, alpha=0.9)
+    for k in range(5):           # 꽃잎 결 (짙은 붓 획)
+        a = math.radians(-160 + k * 35)
+        b = np.array(c) + np.array([math.cos(a), math.sin(a)]) * r * 0.3
+        pt.line(X([b, b + np.array([math.cos(a), math.sin(a)]) * r * 0.45]), X.w(1.4), dk, alpha=0.7,
+                prof=lambda m: press(m, 0.1, 0.6, 0.6, 0.05))
+
+
+def leaf3(pt, X, b, a, L, cols=('#123a24', '#2f9358', '#78c477')):
+    """모란 잎: 세 갈래."""
+    for da, s in ((0, 1.0), (-38, 0.72), (38, 0.72)):
+        p = X(petal(b, a + da, L * s, L * s * 0.42))
+        pt.fill(p, cols[0], rough=0.4)
+        pt.fill(X(petal(b, a + da, L * s * 0.9, L * s * 0.22)), cols[1], rough=0.5)
+        d = np.array([math.cos(math.radians(a + da)), math.sin(math.radians(a + da))])
+        pt.line(X([np.asarray(b) + d * L * s * 0.1, np.asarray(b) + d * L * s * 0.8]), X.w(1.2), cols[2], prof=even,
+                alpha=0.8)
+        pt.outline(p, X.w(0.9), '#efe9d8', seg_len=40, alpha=0.6)
+
+
+def draw_flowers(pt, X, seed=121, board=False):
+    """괴석 옆에 핀 독 모란 셋 (자홍 · 분홍 · 흰), 꽃가루 포자가 연둣빛 운문으로 피어오름. 국소: 바닥 y 200."""
+    rng = np.random.default_rng(seed)
+    S = lambda pts, n=6: X(spline(pts, n, True))
+    O = lambda pts, n=6: X(spline(pts, n, False))
+    # -- 괴석 (뒤 왼쪽, 구멍 뚫린 푸른 바위)
+    rock = X([(-290, 200), (-316, 120), (-282, 60), (-306, -10), (-276, -84), (-300, -150), (-246, -214),
+              (-214, -170), (-226, -110), (-186, -60), (-200, 10), (-160, 70), (-176, 140), (-140, 200)])
+    pt.mask(rock, 'fl_r', rough=0.3)
+    pt.fill(rock, '#2b3e78', rough=0.6)
+    pt.fill(X([(-296, 110), (-270, 50), (-292, -20), (-262, -90), (-284, -150), (-244, -196), (-236, -120),
+               (-250, -40), (-230, 40), (-250, 150)]), '#5b75b0', rough=2, alpha=0.7, clip='fl_r', brush=60)
+    for path in ([(-300, -150), (-262, -120), (-250, -60)], [(-290, 20), (-250, 0), (-210, 30)],
+                 [(-300, 130), (-260, 110), (-220, 150)], [(-240, -200), (-226, -150)]):
+        pt.line(X(spline(path, 4)), X.w(2.6), '#101830', clip='fl_r', dry=0.3, alpha=0.9)
+    for c, r in (((-252, -100), 12), ((-226, 64), 9)):
+        pt.fill(X(arc(c, r, 0, 360, 14, rx=r * 0.6))[:-1], '#101830', rough=0.6)
+    pt.outline(rock, X.w(1.3), '#efe9d8', seg_len=60, alpha=0.8)
+    # -- 줄기 · 잎
+    heads = [((-40, -120), 104, ('#7a0e3a', '#c8285e', '#f27aa0')), ((150, -30), 92, ('#8e2a6a', '#e070a8', '#ffc4dc')),
+             ((-30, 60), 84, ('#8e7a6a', '#efe9d8', '#ffffff'))]
+    for (c, r, _), base in zip(heads, ((-60, 200), (110, 200), (20, 200))):
+        st = O([base, ((base[0] + c[0]) / 2 + 20, (base[1] + c[1]) / 2), (c[0], c[1] + r * 0.4)], 6)
+        pt.line(st, X.w(5), '#2a3a14', prof=even)
+        pt.line(st, X.w(3), '#5a7a2a', prof=even)
+    for b, a, L in (((-60, 150), -150, 90), ((-30, 120), -30, 84), ((110, 140), -40, 90), ((130, 80), -150, 70),
+                    ((40, 170), -20, 80), ((-100, 40), -160, 70), ((60, 10), -10, 64)):
+        leaf3(pt, X, b, a, L)
+    # -- 꽃 (뒤 -> 앞)
+    for c, r, cols in heads:
+        peony(pt, X, c, r, cols, rng)
+    # -- 꽃가루 포자: 연둣빛 운문 몇 + 작은 점 (꽃 위로 피어오름)
+    if not board:
+        for c, s, fl in (((-170, -250), 0.7, False), ((110, -190), 0.8, True), ((250, -110), 0.55, False)):
+            cloud(pt, X([c])[0], X.s * s, 'gas', flip=fl, tail=0.7)
+    else:
+        cloud(pt, X([(60, -170)])[0], X.s * 0.72, 'gas', flip=True, tail=0.6)
+    for k in range(26):
+        q = X([(rng.uniform(-260, 280), rng.uniform(-280, -40))])[0]
+        pt.fill(circ(q, X.w(rng.uniform(2.5, 5)), 8), rng.choice(['#e6ec9a', '#c8d84a', '#fff2a0']), alpha=0.9)
+    # 바닥 풀
+    for c, sd in (((-200, 205), 12), ((180, 205), 13)):
+        grass(pt, X([c])[0], X.s * 0.8, sd)
+
+
+def paint_flowers():
+    if BOARD:
+        return make_board(lambda pt: draw_flowers(pt, Xf((520, 560), 1.4), board=True), 1000, 1000, seed=123)
+    w, h = 1000, 940
+
+    def draw(pt):
+        cloud(pt, (860, 800), 0.7, 'blue', flip=True, tail=0.6)
+        draw_flowers(pt, Xf((500, 560), 1.3))
+    bp = [(26, 28), (976, 34), (970, 912), (32, 906)]
+    return make(draw, w, h, bp, seed=121, flake=0.55)
+
+
+# ===================================================================== 최루탄 (불붙은 마늘)
+def draw_garlic(pt, X, seed=131, board=False):
+    """통마늘 하나 (쪽마다 자줏빛 줄 · 흰 껍질), 붉은 끈으로 묶은 꼭지가 심지가 되어 탐, 매운 연둣빛 김. 국소: 가운데 (0, 0)."""
+    rng = np.random.default_rng(seed)
+    S = lambda pts, n=6: X(spline(pts, n, True))
+    O = lambda pts, n=6: X(spline(pts, n, False))
+    # -- 뿌리 수염 (아래)
+    for k in range(13):
+        b = X([(-60 + k * 10, 150)])[0]
+        d = _dir(X, (rng.uniform(-30, 30) + (k - 6) * 6, 60))
+        pt.line(spline([b, b + d * X.w(0.5), b + d * X.w(1.0) + _dir(X, (rng.uniform(-14, 14), 0)) * X.s], 4),
+                X.w(2.4), '#8a7a5a', prof=lambda m: press(m, 0.05, 0.7, 0.9, 0.1), dry=0.3)
+    pt.fill(S([(-70, 140), (70, 140), (60, 162), (-60, 162)], 3), '#6e5a3a', rough=0.3)
+    # -- 쪽 다섯 (뒤 -> 앞): 둥근 배 -> 위로 뾰족
+    cloves = [(-120, 0.86, '#d8ccb4'), (120, 0.86, '#d8ccb4'), (-64, 0.98, '#ebe2cc'), (64, 0.98, '#ebe2cc'),
+              (0, 1.04, '#f6f0e2')]
+    for x, s, col in cloves:
+        prof = [(x * 0.2, -190 * s), (x * 0.45 - 40 * s, -120 * s), (x - 90 * s, -10), (x - 80 * s, 100),
+                (x - 30 * s, 150), (x + 30 * s, 150), (x + 80 * s, 100), (x + 90 * s, -10), (x * 0.45 + 40 * s, -120 * s)]
+        cl = S(prof, 6)
+        tg = 'gl' + str(x)
+        pt.mask(cl, tg, rough=0.2)
+        pt.fill(cl, col, rough=0.3)
+        pt.fill(S([(x + 30 * s, -100 * s), (x + 84 * s, -10), (x + 70 * s, 110), (x + 20 * s, 150), (x + 40 * s, 40)], 4),
+                '#a8946e', alpha=0.75, clip=tg, rough=3, brush=90)
+        for k in range(4):       # 자줏빛 줄 (밑에서 위로 빠짐)
+            xx = x + (-50 + k * 30) * s
+            pt.line(O([(xx, 150), (xx * 1.02, 60), (xx * 0.9 + x * 0.1, -60)], 4), X.w(3.0), '#7a2a62', clip=tg,
+                    prof=lambda m: press(m, 0.2, 0.7, 0.4, 0.1), dry=0.5, alpha=0.6)
+        pt.line(O([(x - 40 * s, -60 * s), (x - 52 * s, 40), (x - 40 * s, 120)], 4), X.w(2.4), '#ffffff', clip=tg,
+                dry=0.4, alpha=0.8)
+        pt.outline(cl, X.w(2.0), '#4e3e26', seg_len=50, alpha=0.95)
+        pt.outline(cl, X.w(0.9), '#ffffff', seg_len=60, alpha=0.5)
+    # 바깥 얇은 껍질 (찢긴 조각)
+    for p in ([(-130, 60), (-160, 120), (-110, 150), (-120, 100)], [(140, 30), (170, 100), (130, 140), (140, 80)]):
+        pt.fill(S(p, 3), '#f6f0e2', alpha=0.75, rough=0.5)
+        pt.outline(S(p, 3), X.w(0.9), '#b8a888', seg_len=40)
+    # -- 꼭지 (말린 줄기) + 붉은 끈 + 심지 불
+    neck = S([(-16, -196), (16, -196), (12, -250), (-10, -250)], 3)
+    pt.fill(neck, '#a89268', rough=0.3)
+    pt.line(O([(0, -196), (2, -246)], 2), X.w(1.4), '#6e5a3a', prof=even)
+    for y in (-206, -216):
+        pt.line(X([(-22, y), (22, y + 4)]), X.w(3.6), '#8e1a10', prof=even)
+        pt.line(X([(-22, y), (22, y + 4)]), X.w(2.4), '#d4301e', prof=even)
+    for sgn in (-1, 1):          # 끈 매듭 꼬리
+        pt.line(O([(sgn * 20, -210), (sgn * 46, -196), (sgn * 54, -160)], 4), X.w(3), '#d4301e',
+                prof=lambda m: press(m, 0.1, 0.7, 0.9, 0.2))
+    fuse = O([(0, -250), (14, -276), (6, -300), (20, -322)], 4)
+    pt.line(fuse, X.w(3.4), '#3a2414', prof=even)
+    pt.line(fuse, X.w(2), '#c9a46a', prof=even)
+    tip = fuse[-1]
+    flame_tufts(pt, [(tip, tip + _dir(X, (-30, -48)) * X.s, X.w(13), -0.25, -0.35),
+                     (tip, tip + _dir(X, (36, -44)) * X.s, X.w(12), 0.25, 0.35),
+                     (tip, tip + _dir(X, (4, -78)) * X.s, X.w(16), 0.2, 0.3)],
+                ('#f4c86a', '#e3822e', '#9a4a18'), lines=2)
+    # -- 매운 김 (연둣빛 운문, 아래 · 옆으로 번짐)
+    if not board:
+        cloud(pt, X([(-250, 80)])[0], X.s * 0.9, 'gas', flip=False, tail=0.8)
+        cloud(pt, X([(260, -40)])[0], X.s * 0.8, 'gas', flip=True, tail=0.8)
+        _spark(pt, tip, X.w(60), rng, 7)
+    else:
+        cloud(pt, X([(-190, 120)])[0], X.s * 0.62, 'gas', flip=False, tail=0.6)
+
+
+def paint_garlic():
+    if BOARD:
+        return make_board(lambda pt: draw_garlic(pt, Xf((500, 580), 1.45), board=True), 1000, 1000, seed=133)
+    w, h = 1000, 960
+
+    def draw(pt):
+        cloud(pt, (860, 830), 0.7, 'blue', flip=True, tail=0.6)
+        cloud(pt, (150, 140), 0.6, 'red', tail=0.6)
+        draw_garlic(pt, Xf((500, 560), 1.32))
+    bp = [(26, 28), (976, 34), (970, 932), (32, 926)]
+    return make(draw, w, h, bp, seed=131, flake=0.55)
+
+
+# ===================================================================== 들소 떼 판 컷 (소만, 운문 · 흙먼지 없음)
+def board_cows():
+    black = dict(base='#4a3a30', dark='#2a1f18', deep='#140e0a', light='#7a6250', pale='#a88e74')
+    brindle = dict(base='#8a5a2a', dark='#3e2412', deep='#1e120a', light='#c08a46', pale='#e0b878')
+
+    def draw(pt):
+        draw_bull(pt, Xf((360, 300), 0.62, -18), seed=21, tag='c0', dust=False, pal=black)
+        draw_bull(pt, Xf((700, 330), 0.66, -18), seed=22, tag='c1', dust=False, pal=brindle)
+        draw_bull(pt, Xf((480, 600), 0.8, -18), seed=23, tag='c2', dust=False)
+    return make_board(draw, 1000, 860, seed=19)
+
+
 PAINT = {
     'arm_cows': paint_cows,
     'arm_pistol': paint_pistol,
@@ -1983,6 +2700,15 @@ PAINT = {
     'arm_mlrs': paint_hwacha,
     'arm_bell': paint_bell,
     'arm_su_turtle': paint_turtle,
+    # 5차: 나머지 (전부 굽기)
+    'arm_mortar': paint_mortar,
+    'arm_m_wormhole': paint_wormhole,
+    'arm_tr_glue': paint_jar,
+    'arm_a_thundercloud': paint_thundercloud,
+    'arm_s_janggu': paint_janggu,
+    'arm_sp_wheel': paint_dharma,
+    'arm_f_flowers': paint_flowers,
+    'arm_th_garlic': paint_garlic,
 }
 
 
