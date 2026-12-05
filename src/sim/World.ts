@@ -1,5 +1,6 @@
 import { NORM_HP } from '../data/fix-norm';
 import { UNIT } from '../data/fix-unit';
+import { UNITW } from '../data/fix-unitw';
 import { WALL, WALL_UP } from '../data/wall';
 import { TEMPO, tempoBeat, tempoCap, tempoHp, tempoRate, tempoSize, tempoWalk } from '../data/fix-tempo';
 import { TENSION } from '../data/fix-tension';
@@ -449,8 +450,14 @@ export class World implements SimApi {
     // 벽: 목숨 자리가 벽 체력
     if (this.config?.wall && !this.rules?.core && !this.rules?.pile) s.maxLife = this.wallMax();
     // 개선 unit: 도파민 모드는 피해 · 적 체력을 같은 배율로 작게 (data/fix-unit.ts)
-    if (this.rules?.chaos && !this.isOld('unit')) s.tapDamage *= UNIT.mul;
+    if (this.rules?.chaos) s.tapDamage *= this.unitMul();
     return s;
+  }
+
+  /** 도파민 모드 피해 · 적 체력 단위: unit (×0.25) × unitw (웨이브마다 g 씩, data/fix-unitw.ts). 다른 모드는 1 */
+  unitMul(): number {
+    if (!this.rules?.chaos) return 1;
+    return (this.isOld('unit') ? 1 : UNIT.mul) * (this.isOld('unitw') ? 1 : UNITW.g ** (this.wave - 1));
   }
 
   /** 과충전 규칙에서 상한에 닿으면 폭주하는가 (초신성이 상한을 더 올렸으면 폭주 없음) */
@@ -590,6 +597,8 @@ export class World implements SimApi {
       if (endless || this.wave < ch.waves) {
         this.waveTimer -= W.durationSec;
         this.wave++;
+        // 개선 unitw: 웨이브가 바뀌면 피해 단위도 바뀐다
+        if (this.chaos && !this.isOld('unitw')) this.recomputeStats();
         this.emit({ type: 'wave', wave: this.wave });
       } else if (!this.finalBossSpawned) {
         this.finalBossSpawned = true;
@@ -1181,7 +1190,7 @@ export class World implements SimApi {
     if ((blast || s.chainOnAllKills) && depthOk) {
       const mult = 1 + s.chainMultiplierPerKill * chain.kills;
       const damage = overflow * s.chainCarry + (blast?.charge ?? 0) * s.tapDamage * mult * this.comboMult();
-      if (damage >= BALANCE.chain.minDamage) {
+      if (damage >= BALANCE.chain.minDamage * this.unitMul()) {
         this.spawnExplosion({
           x: e.x,
           y: e.y,
@@ -1293,7 +1302,7 @@ export class World implements SimApi {
     const chaosMul = this.rules.chaos
       ? (C.enemyHpMul + C.enemyHpPerWave * (this.wave - 1) + (this.chaos?.fusion.active ? this.chaos.lateHpTerm(this.wave) : 0)) *
         Math.pow(C.enemyHpGrowth, this.wave - 1) *
-        (this.isOld('unit') ? 1 : UNIT.mul) *
+        this.unitMul() *
         (this.isOld('norm') ? 1 : NORM_HP)
       : 1;
     const hp = enemyHp(this.wave) * this.chapter.hpMul * def.hpMul * hpMul * pileMul * chaosMul;

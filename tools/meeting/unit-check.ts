@@ -22,7 +22,7 @@ for (const s of mine(Array.from({ length: runs }, (_, k) => k + 1))) {
   const cfg = createRunConfig(defaultSave(), 'endless', s);
   const w = new World({ ...cfg, recordEvents: true, rules: { chaos: true }, fuseRule: 'now', olds: OLDS });
   const bot = new Bot({ seed: s, pressDelay: [0.12, 0.28] });
-  const B = BANDS.map(() => ({ hpN: [] as number[], hp: [] as number[], hit: [] as number[], dmg: 0, sec: 0, ttk: [] as number[] }));
+  const B = BANDS.map(() => ({ hpN: [] as number[], hp: [] as number[], hit: [] as number[], dmg: 0, sec: 0, ttk: [] as number[], top: [] as [number, string][] }));
   const born = new Map<number, { t: number; b: number; boss: boolean; e: { dead: boolean; hp: number } }>();
   for (let i = 0; i < 60 * 60 * 30 && w.phase !== 'ended'; i++) {
     w.step(FIXED_DT, bot.think(w, FIXED_DT));
@@ -49,6 +49,13 @@ for (const s of mine(Array.from({ length: runs }, (_, k) => k + 1))) {
       if (ev.type !== 'hit' || !(ev.amount! > 0)) continue;
       B[bi].dmg += ev.amount!;
       if (ev.src) B[bi].hit.push(ev.amount!);
+      // 큰 한 방 출처 (무기 이름 없으면 연쇄 폭발 · 탭 등)
+      const T = B[bi].top;
+      if (T.length < 8 || ev.amount! > T[T.length - 1][0]) {
+        T.push([+ev.amount!.toFixed(1), ev.src ?? `-${(ev as { source?: string }).source ?? ''}`]);
+        T.sort((a, b) => b[0] - a[0]);
+        T.length = Math.min(T.length, 8);
+      }
     }
   }
   rows.push({ seed: s, wave: w.wave, min: +(w.time / 60).toFixed(2), bands: B });

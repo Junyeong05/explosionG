@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ARMS } from '../src/data/chaos';
 import { GROW, NORM } from '../src/data/fix-norm';
 import { UNIT } from '../src/data/fix-unit';
+import { UNITW } from '../src/data/fix-unitw';
 import { NO_META } from '../src/sim/stats';
 import { World } from '../src/sim/World';
 
@@ -19,6 +20,23 @@ describe('개선 unit: 피해 단위', () => {
 
   it('다른 모드는 그대로', () => {
     expect(make([], false).stats.tapDamage).toBeCloseTo(make(['unit'], false).stats.tapDamage, 6);
+  });
+});
+
+describe('개선 unitw: 웨이브마다 단위', () => {
+  it('웨이브 w 에서 피해 단위와 새 적 체력이 g^(w-1) 배 (꼬리표 unitw 면 그대로)', () => {
+    const [a, b] = [make(), make(['unitw'])];
+    for (const w of [a, b]) {
+      w.wave = 9;
+      (w as unknown as { recomputeStats(): void }).recomputeStats();
+    }
+    const k = UNITW.g ** 8;
+    expect(a.stats.tapDamage).toBeCloseTo(b.stats.tapDamage * k, 6);
+    expect(a.spawnEnemy('normal', 100, 100)!.maxHp).toBeCloseTo(b.spawnEnemy('normal', 100, 100)!.maxHp * k, 6);
+  });
+
+  it('웨이브 1 은 그대로', () => {
+    expect(make().stats.tapDamage).toBeCloseTo(make(['unitw']).stats.tapDamage, 6);
   });
 });
 
