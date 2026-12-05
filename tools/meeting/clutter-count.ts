@@ -2,7 +2,7 @@
  * 판 위에 무기마다 몇 개가 떠 있나 (12-06, 유저: "무기 하나가 만드는 투사체가 판에 너무 많아서 맵을 뒤엎는 것 같다").
  * 읽힘 비교 페이지 판 그대로 (무기 10, 합친 몸 둘, 적 24 유지, 체력 ×9) 30초 × 씨앗 넷.
  * 무기 (합친 몸은 몸 하나) 마다: 화면에 동시에 떠 있는 물체 (actor) 평균 · 90% · 터짐 (explosion) 초당 · 피해 몫.
- *   npx tsx tools/meeting/clutter-count.ts
+ *   [CAP=4] npx tsx tools/meeting/clutter-count.ts  (CAP = RunConfig.actorCap)
  */
 import { ARMS } from '../../src/data/chaos';
 import { BALANCE, FIXED_DT } from '../../src/data/balance';
@@ -22,7 +22,7 @@ const dmg = new Map<string, number>();
 const kinds = new Map<string, Map<string, number>>();
 let totals: number[] = [];
 for (const seed of SEEDS) {
-  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true });
+  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, actorCap: process.env.CAP ? +process.env.CAP : undefined });
   const ch = w.chaos!;
   const W = w as unknown as { offerQueue: unknown[]; offer: unknown; phase: string; events: unknown[]; life: number };
   const skip = () => {
@@ -83,6 +83,7 @@ const mean = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length;
 const dsum = [...dmg.values()].reduce((s, x) => s + x, 0);
 const rows = [...on.entries()].map(([id, a]) => ({ id, name: ARMS[id]?.name ?? id, avg: mean(a), p90: q(a, 0.9), boom: (boom.get(id) ?? 0) / (SEC * SEEDS.length), share: (dmg.get(id) ?? 0) / dsum, kinds: [...(kinds.get(id) ?? new Map()).entries()].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k]) => k).join(',') }));
 rows.sort((a, b) => b.avg - a.avg);
+console.log(`피해 합 ${(dsum / (SEC * SEEDS.length)).toFixed(0)}/초`);
 console.log(`판 위 물체 합: 평균 ${mean(totals).toFixed(1)} · 90% ${q(totals, 0.9)} · 가장 많을 때 ${Math.max(...totals)}`);
 console.log('무기 | 동시에 떠 있는 것 평균 / 90% | 터짐 초당 | 피해 몫 | 주로');
 for (const r of rows) console.log(`${r.name} (${r.id}) | ${r.avg.toFixed(1)} / ${r.p90} | ${r.boom.toFixed(1)} | ${(r.share * 100).toFixed(0)}% | ${r.kinds}`);

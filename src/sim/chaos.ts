@@ -56,6 +56,11 @@ export type ActorKind =
   /** 합성 v2: 두 점을 잇는 줄 / 표식 / 장판 위 적을 보는 표시 (안 그림) */
   | 'tether' | 'mark' | 'fzone';
 
+/** 12-06 물체 상한에서 세지 않는 것 (정령 몸 · 혼 · 합성 표시 · 안 그리는 구역) */
+const CAP_FREE: ReadonlySet<ActorKind> = new Set<ActorKind>(['drone', 'soul', 'open', 'post', 'czone', 'fzone', 'tether', 'mark']);
+/** 12-06 물체 상한: 한 물체에 실을 수 있는 몫 (넘치면 버림) */
+const CAP_MAXK = 8;
+
 export interface Actor {
   id: number;
   kind: ActorKind;
@@ -91,6 +96,8 @@ export interface Actor {
   emoji: string | null;
   /** 한 번 맞힐 때 피해 (D 배율까지 곱한 값) */
   dmg: number;
+  /** 12-06 물체 상한 (RunConfig.actorCap): 못 나온 것의 몫을 실은 배율 (그림도 그만큼 크게) */
+  capK?: number;
   /** 남은 관통·튕김·때릴 횟수 */
   left: number;
   /** 사거리·반경 */
@@ -194,6 +201,8 @@ export class Chaos {
   readonly cooldowns = new Map<string, number>();
   /** 총: 겨누는 각도와 마지막으로 쏜 시각 (그리기용) */
   readonly aim = new Map<string, number>();
+  /** 12-06 물체 상한: 몸마다 못 나온 물체 수 (다음에 나오는 물체 하나에 실린다) */
+  private readonly capBank = new Map<string, number>();
   readonly firedAt = new Map<string, number>();
   mounts = new Map<string, Mount>();
   /** 주문 분신: 이 시각까지 그 무기가 두 배로 자주 쓴다 */
@@ -2641,6 +2650,17 @@ export class Chaos {
   ): Actor | null {
     if (kind === 'ring' && o.emoji === AUDIT.charmRing) this.auCharmAt(x, y);
     if (this.actors.length >= BALANCE.chaos.maxActors && kind !== 'drone') return null;
+    // 12-06 물체 상한: 이 몸이 이미 cap 개 띄웠으면 안 만들고 몫만 쌓는다
+    const cap = this.w.config.actorCap;
+    const capRoot = cap && this.curSrc && !CAP_FREE.has(kind) ? this.rootOf(this.curSrc) : null;
+    if (capRoot) {
+      let live = 0;
+      for (const b of this.actors) if (b.src && !CAP_FREE.has(b.kind) && this.rootOf(b.src) === capRoot) live++;
+      if (live >= cap!) {
+        this.capBank.set(capRoot, (this.capBank.get(capRoot) ?? 0) + 1);
+        return null;
+      }
+    }
     const a: Actor = {
       id: this.nextId++, kind, x, y, vx: o.vx ?? 0, vy: o.vy ?? 0, t: 0, ttl: o.ttl,
       tx: o.tx ?? x, ty: o.ty ?? y, n: o.n ?? 0, dir: o.dir ?? 1, m: this.curMul, gated: false,
@@ -2650,6 +2670,16 @@ export class Chaos {
     };
     // 무기 빠르기 (data/fx-pace.ts): 느려진 만큼 덜 맞는 몫을 피해로 되돌린다
     if (!this.w.config.paceOld && PACE.dmg[kind]) a.dmg *= PACE.dmg[kind];
+    if (capRoot) {
+      const bank = this.capBank.get(capRoot) ?? 0;
+      if (bank > 0) {
+        const k = Math.min(CAP_MAXK, 1 + bank);
+        this.capBank.delete(capRoot);
+        if (a.dmg > 0) a.dmg *= k;
+        else a.m *= k;
+        a.capK = k;
+      }
+    }
     // 끌어모으는 소용돌이는 범위를 줄인다 (BALANCE.chaos.pullRadiusMul, 그림도 같이)
     if (kind === 'vortex') a.r *= BALANCE.chaos.pullRadiusMul;
     // 나르는 돌격이면 달린 거리를 잰다

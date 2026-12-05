@@ -88,6 +88,8 @@ export interface Scene {
   focusFused?: boolean;
   /** 읽힘: 공격 · 범위 · 고리 선 두께 배율 */
   lineK?: number;
+  /** 12-06 물체 상한 (RunConfig.actorCap): 무기마다 판에 동시에 떠 있는 물체 수, 넘친 몫은 다음 물체에 */
+  actorCap?: number;
   /** 체감 (V): [초, 무기] 그때 그 무기 레벨 업 카드를 고른다 (World.choose 흐름 그대로: 바로 쏘기 · 전 → 후 글) */
   levelUps?: [number, string][];
   /** 체감 F: 이 초에 합성 카드 [A, B] 를 고른 것처럼 (Chaos.applyFuse: 시연 · 변신 장면 · 조용한 창) */
@@ -210,7 +212,7 @@ class Stage {
     const run = this.scene.run;
     const w = run
       ? new World({ seed: run.seed, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: true, wall: !!this.scene.wall, olds: this.scene.olds ?? [], ...(run.cfg ?? {}) })
-      : new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: this.scene.classic ? {} : { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld, wall: !!this.scene.wall, olds: this.scene.olds ?? [] });
+      : new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: this.scene.classic ? {} : { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld, wall: !!this.scene.wall, olds: this.scene.olds ?? [], actorCap: this.scene.actorCap });
     if (!run || this.scene.weapons.length) skipOffers(w);
     this.bot = run ? new Bot({ seed: run.seed, pressDelay: [0.12, 0.28] }) : null;
     if (run) {

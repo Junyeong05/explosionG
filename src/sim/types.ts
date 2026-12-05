@@ -258,6 +258,11 @@ export interface RunConfig {
   armCap?: number;
   armCapPerBoss?: number;
   /**
+   * 12-06 실험 (유저: "무기 하나가 만드는 투사체가 판에 너무 많아 맵을 뒤엎는다", tools/meeting/clutter-count.ts): 무기 (합친 몸은 몸 하나) 마다
+   * 판에 동시에 떠 있는 물체 상한. 넘치는 것은 안 만들고 그 몫을 다음에 나오는 물체 하나에 실어 세게 · 크게 (Chaos.add, Actor.capK)
+   */
+  actorCap?: number;
+  /**
    * 판의 주인공 실험 (12-04 유저: "합성 하나가 다 잡아먹고 나머지는 묵살되지 않을까", tools/meeting/protagonist.ts).
    * 자리 실험(weaponSlots) 위에서만: heroBody = 합친 몸 하나에 무기 몇까지 (SLOT_BODY 대신),
    * heroSpread = 레벨 업 · 몸에 더하는 합성 카드를 최근 피해 몫이 작은 몸에 더 (큰 몸은 덜)

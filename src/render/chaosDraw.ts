@@ -1231,7 +1231,9 @@ export class ChaosDraw {
     this.curSrc = a.src ?? null;
     ART.skin = this.artOf(a.src);
     // 미리보기 읽힘: 그 자리를 가운데로 줄여 그린다
-    const sk = NO_FX_SCALE.has(a.kind) ? 1 : this.fxScale * (this.fusedTeam && !this.fusedTeam.has(a.src) ? FOCUS_DIM : 1);
+    // 12-06 물체 상한: 몫을 실은 물체는 크게 (√배, 1.7 까지)
+    const capS = a.capK && !NO_FX_SCALE.has(a.kind) ? Math.min(1.7, Math.sqrt(a.capK)) : 1;
+    const sk = NO_FX_SCALE.has(a.kind) ? 1 : capS * this.fxScale * (this.fusedTeam && !this.fusedTeam.has(a.src) ? FOCUS_DIM : 1);
     if (sk !== 1) {
       ctx.save();
       ctx.translate(a.x, a.y);
