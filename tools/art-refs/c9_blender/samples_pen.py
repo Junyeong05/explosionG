@@ -1680,3 +1680,216 @@ WEAPONS.update({
     'arm_th_barrel': (arm_th_barrel, (10, 18), NAVY),
     'arm_wa_thorn': (arm_wa_thorn, (12, 18), NAVY),
 })
+
+
+# ===================================================================== 6차 (12-05 다시 배정): 대분신 · 독늪 · 태양 렌즈
+def _hooded(cloak, dark, eye, blade, s=1.0, rnd=None, ragged=True):
+    """두건 쓴 망토 검객 (원점 = 발 가운데, 오른쪽 = 앞). 칼을 앞으로 낮게 겨눔."""
+    rnd = rnd or random.Random(3)
+    # 다리 (내딛은 자세: 앞 · 뒤로 벌림, 장화)
+    limb((0.06, 0.0, 0.62), (0.34, -0.04, 0.0), 0.07, 0.05, dark, n=6)
+    limb((-0.06, 0.04, 0.62), (-0.32, 0.06, 0.0), 0.07, 0.05, dark, n=6)
+    for x in (0.38, -0.28):
+        chunk((x, 0.0, 0.04), (0.18, 0.09, 0.08), dark, top=(0.8, 1.0))
+    # 망토 (어깨가 넓고 허리에서 좁아졌다가 아래 · 뒤로 퍼짐, 단면 흔들림)
+    loft([((x, 0, z), r, r * 0.7) for x, z, r in ((-0.12, 0.30, 0.34), (-0.06, 0.55, 0.30), (0.0, 0.85, 0.22),
+                                                 (0.02, 1.10, 0.28), (0.03, 1.28, 0.32), (0.04, 1.38, 0.22),
+                                                 (0.04, 1.44, 0.10))], cloak, n=18, axis='Z', smooth=True,
+         jitter=0.03, seed=5)
+    # 어깨 쇠 판 (각진 두 겹)
+    for k in range(2):
+        hull([(0.04 + dx, -0.14 + dy, 1.30 - k * 0.07 + dz) for dx in (-0.16, 0.16) for dy in (-0.12, 0.12)
+              for dz in (0.0, 0.07)], dark)
+    # 너덜너덜한 자락 (아래 · 뒤로 날림)
+    if ragged:
+        for k in range(9):
+            a = math.radians(150 + k * 14)
+            bx = math.cos(a) * 0.36
+            shard((bx - 0.12, -0.1 + 0.02 * k, 0.32 + 0.03 * (k % 2)), math.radians(-120 - k * 4),
+                  rnd.uniform(0.18, 0.34), 0.12, cloak, depth=0.03)
+        for k in range(5):
+            shard((-0.24, 0.0, 1.25 - k * 0.2), math.radians(188 + k * 5), rnd.uniform(0.35, 0.55), 0.16, cloak,
+                  depth=0.03)
+    # 두건 (뾰족한 끝이 뒤로) + 어두운 얼굴 구멍 + 바늘 끝 눈 둘
+    ball((0.02, 0, 1.56), 0.2, cloak, n=14, rings=8)
+    horn((-0.06, 0, 1.68), (-0.34, 0.02, 1.78), 0.11, cloak, bend=(0, 0, 0.06), n=7, segs=5)
+    ball((0.10, -0.08, 1.53), 0.13, dark, n=12, rings=7)
+    for x in (0.12, 0.2):
+        ball((x, -0.2, 1.55), 0.022, eye, n=6, rings=4)
+    # 팔: 앞으로 뻗어 칼 쥠 · 뒤 팔은 망토 안
+    limb((0.12, -0.08, 1.30), (0.42, -0.14, 1.02), 0.08, 0.06, cloak, n=6)
+    ball((0.44, -0.14, 1.0), 0.06, dark, n=8, rings=5)
+    # 칼: 길고 살짝 휜 외날 (아래 앞으로)
+    slab([(0.0, 0.03), (0.86, 0.06), (1.02, 0.0), (0.86, -0.02), (0.0, -0.03)], 0.025, blade, y=-0.15, inset=0.3,
+         loc=(0.44, 0, 1.0), rot=(0, 22, 0))
+    box((0.04, 0.06, 0.16), (0.46, -0.15, 0.99), rot=(0, 22, 0), mat=dark, bevel=0.005)
+
+
+def arm_m_cloneX():
+    cloak = toon('mccloak', '#bdb7aa', kind='cloth', tex=1.3)
+    dark = toon('mcdark', '#4a4642', kind='cloth', tex=0.8)
+    blade = toon('mcblade', '#dcd8cf', kind='metal', tex=0.5, spec=0.6, band=False)
+    ink = toon('mcink', INK, flag='ink', ao=False)
+    eye = glow('mceye', '#ffffff')
+    rnd = random.Random(21)
+    # 그림자 분신: 먹 실루엣 (뒤에 부채꼴로, 바깥일수록 작고 기움). 본체는 맨 앞
+    copies = ((-0.62, 0.45, 0.94, 14), (0.58, 0.45, 0.94, -14))
+    if not BOARD:
+        copies = ((-1.12, 0.9, 0.8, 24), (1.06, 0.9, 0.8, -22)) + copies
+    for (x, y, s, rz) in copies:
+        b0 = _snap()
+        _hooded(ink, ink, eye, ink, rnd=random.Random(int(x * 10) + 40))
+        _xf_new(b0, loc=(x, y, 0.0), rz=rz, s=s)
+    b0 = _snap()
+    _hooded(cloak, dark, eye, blade, rnd=rnd)
+    _xf_new(b0, loc=(0.0, -0.1, 0.0))
+    if not BOARD:
+        # 갈라져 나가는 결: 본체 발밑에서 분신 쪽으로 번지는 먹 획 + 땅
+        for sx in (-1, 1):
+            for j in range(3):
+                _stroke(spline([(0.0, -0.05, 0.1 + j * 0.25), (sx * 0.4, 0.2, 0.2 + j * 0.3),
+                                (sx * 0.9, 0.6, 0.15 + j * 0.35)], 4), 0.014 - j * 0.003, ink)
+        ground(-1.7, 1.7, -0.7, 1.4)
+
+
+def _snag(p0, h, lean, bark, rnd, branches=4, r=0.09):
+    """죽은 나무 (껍질 벗겨진 앙상한 줄기 + 꺾인 가지)."""
+    x, y, z = p0
+    P = spline([(x, y, z - 0.1), (x + lean * 0.3, y, z + h * 0.4), (x + lean * 0.7, y, z + h * 0.75),
+                (x + lean, y, z + h)], 5)
+    tube3(P, [r * (1.0 - 0.8 * i / (len(P) - 1)) for i in range(len(P))], bark, n=7)
+    for k in range(branches):
+        i = int(len(P) * (0.35 + 0.55 * k / max(branches - 1, 1)))
+        i = min(i, len(P) - 2)
+        side = 1 if k % 2 else -1
+        q = P[i]
+        L = h * rnd.uniform(0.22, 0.38) * (1 - 0.3 * k / branches)
+        horn(tuple(q), (q.x + side * L, q.y + rnd.uniform(-0.1, 0.1), q.z + L * 0.6), r * 0.55, bark,
+             bend=(side * 0.05, 0, -0.08), n=5, segs=4)
+
+
+def arm_f_swamp():
+    water = toon('fswater', '#2e2b28', kind='cloth', tex=0.3)
+    scum = toon('fsscum', '#7a756c', kind='leather', tex=1.4)
+    bub = toon('fsbub', '#dcd6c8', kind='bone', tex=0.3, spec=0.6)
+    bark = toon('fsbark', '#8e897f', kind='fur', tex=1.6)
+    mud = toon('fsmud', '#6a655d', kind='leather', tex=1.5)
+    cloud = toon('fscloud', '#a8a397', kind='cloth', soft=True, tex=1.3)
+    cloud2 = toon('fscloud2', '#827d74', kind='cloth', soft=True, tex=1.3)
+    ink = toon('fsink', INK, flag='ink', ao=False)
+    rnd = random.Random(31)
+    RX, RY = (1.3, 0.85) if not BOARD else (1.15, 0.78)
+    # 늪 물 (검은 웅덩이, 가장자리 낮은 진흙 테)
+    loft([((0, 0, -0.03), RX, RY), ((0, 0, 0.0), RX, RY)], water, n=48, axis='Z', smooth=True, jitter=0.04, seed=2)
+    loft([((0, 0, -0.06), RX * 1.12, RY * 1.14), ((0, 0, -0.02), RX * 1.06, RY * 1.07)], mud, n=48, axis='Z',
+         smooth=True, jitter=0.05, seed=4)
+    # 뜬 썩은 거품 막 (물 위 얼룩 판 몇)
+    for k in range(4):
+        x, y = rnd.uniform(-0.8, 0.8), rnd.uniform(-0.4, 0.4)
+        loft([((x, y, 0.0), rnd.uniform(0.12, 0.2), rnd.uniform(0.07, 0.12)),
+              ((x, y, 0.012), rnd.uniform(0.1, 0.16), rnd.uniform(0.05, 0.09))], scum, n=10, axis='Z', jitter=0.03,
+             seed=k)
+    # 거품: 작은 반구 무리 (끓어오름) + 터진 고리
+    for k in range(16 if not BOARD else 9):
+        x, y = rnd.uniform(-0.9, 0.9), rnd.uniform(-0.55, 0.5)
+        if (x / RX) ** 2 + (y / RY) ** 2 > 0.7:
+            continue
+        r = rnd.uniform(0.04, 0.09) * (1.4 if BOARD else 1.0)
+        loft([((x, y, -0.01), r, r), ((x, y, r * 0.5), r * 0.86, r * 0.86), ((x, y, r * 0.85), r * 0.5, r * 0.5),
+              ((x, y, r), 0.01, 0.01)], bub, n=12, axis='Z', smooth=True)
+    for (x, y) in ((-0.15, -0.15), (0.6, -0.35), (-0.5, 0.2)):
+        torus(0.09, 0.012, (x, y, 0.01), mat=bub, n=16, m=4)
+    # 죽은 나무 (물에서 솟은 앙상한 줄기)
+    _snag((-0.75, 0.25, 0.0), 1.7 if not BOARD else 1.55, 0.25, bark, rnd, branches=5, r=0.11)
+    _snag((0.8, 0.15, 0.0), 1.1 if not BOARD else 1.2, 0.42, bark, rnd, branches=3, r=0.08)
+    if not BOARD:
+        _snag((0.15, 0.55, 0.0), 0.7, -0.15, bark, rnd, branches=2, r=0.06)
+        # 반쯤 잠긴 해골 (앞 가장자리)
+        b0 = _snap()
+        skull((toon('fsbone', '#e6e0d2', kind='bone', tex=1.6), ink))
+        _xf_new(b0, loc=(-0.2, -0.5, -0.02), rz=-20, s=0.3)
+    # 독 김은 카드 컷에서 꼬인 먹 가닥으로만 (덩이 구름은 사람처럼 읽혀 뺌)
+    if not BOARD:
+        for x in (-0.55, -0.25, 0.1, 0.4, 0.7):
+            for j in range(2):
+                xx = x + j * 0.06
+                _stroke(spline([(xx, -0.3, 0.05), (xx + 0.1, -0.3, 0.3), (xx - 0.08, -0.3, 0.55), (xx + 0.09, -0.3, 0.8),
+                                (xx - 0.04, -0.3, 1.0)], 3), 0.012 - j * 0.004, ink)
+        ground(-1.6, 1.6, -1.0, 1.0, z=-0.06)
+
+
+def arm_r_magnifier():
+    wood = toon('rmwood', '#9a9184', kind='fur', tex=1.3)
+    brass = toon('rmbrass', '#d0c9b8', kind='metal', tex=0.6, spec=0.6, band=False)
+    iron = toon('rmiron', '#6c6760', kind='metal', tex=1.0)
+    glass = toon('rmglass', '#8f8a82', ao=False, spec=0.9, tex=0.0)
+    ink = toon('rmink', INK, flag='ink', ao=False)
+    light = toon('rmlight', '#ffffff', flag='white', ao=False)
+    flame = toon('rmflame', '#f4f1e9', ao=False)
+    smoke = toon('rmsmoke', '#a8a397', kind='cloth', soft=True, tex=1.3)
+    R = 0.66
+    C = Vector((-0.35, 0.0, 1.55))
+    TILT, TURN = -16, -14      # 렌즈 앞면이 거의 이쪽 (해는 왼쪽 위 앞), 모인 빛은 뒤 오른쪽 아래로
+    # 수레: 나무 판 + 바퀴 넷 + 굴대
+    box((1.5, 0.8, 0.09), (C.x, 0.0, 0.44), mat=wood, bevel=0.015)
+    for x in (-0.55, 0.55):
+        for y in (-0.44, 0.44):
+            _wheel(C.x + x, y, 0.28, 0.27, wood, iron, spokes=10, rr=0.03)
+        cyl(0.025, 0.96, (C.x + x, 0, 0.28), axis='Y', mat=iron, n=8)
+    # 버팀: 판에서 기둥 꼭대기로 모인 세 다리 + 가운데 기둥
+    top = Vector((C.x, 0.0, C.z - R - 0.22))
+    for p in ((-0.6, -0.3, 0.48), (0.6, -0.3, 0.48), (0.0, 0.35, 0.48)):
+        limb((C.x + p[0], p[1], p[2]), tuple(top), 0.04, 0.035, wood, n=6)
+    cyl(0.06, top.z - 0.45, (C.x, 0, (top.z + 0.45) / 2), mat=wood, n=8)
+    # 렌즈 뭉치 (원점에서 만들어 기울이고 들어 올림)
+    b0 = _snap()
+    t = 0.1
+    loft([((0, 0, z), R * math.sqrt(max(1 - (z / t) ** 2, 0.0)) + 0.004, R * math.sqrt(max(1 - (z / t) ** 2, 0.0)) + 0.004)
+          for z in [-t + 2 * t * i / 8 for i in range(9)]], glass, n=48, axis='Z', smooth=True)
+    _xf_rot(b0, rx=90)
+    torus(R, 0.06, (0, 0, 0), rot=(90, 0, 0), mat=brass, n=48, m=6)
+    torus(R + 0.07, 0.025, (0, 0, 0), rot=(90, 0, 0), mat=iron, n=48, m=5)
+    # 유리 반짝 (판화 반사 획: 왼쪽 위 반달 + 점)
+    o_ = _stroke(_arc_pts(0, 0, R * 0.72, 110, 170, n=10, y=-t - 0.02), 0.035, light)
+    o_['noline'] = True
+    ball((-R * 0.3, -t - 0.02, R * 0.45), 0.04, light, n=8, rings=5)['noline'] = True
+    for sx in (-1, 1):
+        cyl(0.05, 0.14, (sx * (R + 0.1), 0, 0), axis='X', mat=iron, n=8)
+    _xf_rot(b0, rx=TILT, rz=TURN)
+    by = _snap()
+    yk = [(-(R + 0.16), 0, 0.0), (-(R + 0.14), 0, -R * 0.6), (-R * 0.5, 0, -R - 0.18), (0, 0, -R - 0.22),
+          (R * 0.5, 0, -R - 0.18), (R + 0.14, 0, -R * 0.6), (R + 0.16, 0, 0.0)]
+    tube3(spline(yk, 4), 0.045, iron, n=7)
+    _xf_rot(by, rz=TURN)
+    # 모인 햇빛: 렌즈 뒤 테두리에서 한 점 (오른쪽 아래 땅) 으로 좁아지는 흰 원뿔 + 탄 자리 불꽃
+    F = Vector((1.2, 0.7, -1.53)) if not BOARD else Vector((1.0, 0.6, -1.53))
+    M = (Matrix.Rotation(math.radians(TURN), 4, 'Z') @ Matrix.Rotation(math.radians(TILT), 4, 'X'))
+    rim_pts = [tuple(M @ Vector((math.cos(a) * R * (0.92 if not BOARD else 0.7), 0.12, math.sin(a) * R * (0.92 if not BOARD else 0.7))))
+               for a in (2 * math.pi * k / 16 for k in range(16))]
+    cone = hull(rim_pts + [tuple(F)], light)
+    if BOARD:
+        cone['noline'] = True
+    for k in range(6):
+        ang = math.radians(70 + (k - 2.5) * 16)
+        shard((F.x + (k - 2.5) * 0.05, F.y - 0.08, F.z), ang, 0.34 + 0.12 * (k % 2), 0.12, flame, depth=0.04)
+    _xf_new(b0, loc=tuple(C))
+    if not BOARD:
+        # 해에서 오는 평행 빛줄 (왼쪽 위에서 렌즈로) + 탄 자리 연기 가닥 + 땅
+        for k in range(5):
+            o = (k - 2) * 0.26
+            a = C + Vector((-0.2 + o * 0.5, -0.3, 0.2 + o * 0.6))
+            _stroke([tuple(a + Vector((-0.9, 0, 0.95))), tuple(a)], 0.011, ink)
+        Fw = C + F
+        for k in range(3):
+            x = Fw.x - 0.08 + k * 0.1
+            _stroke(spline([(x, -0.3, Fw.z + 0.3), (x + 0.1, -0.3, Fw.z + 0.6), (x - 0.06, -0.3, Fw.z + 0.9),
+                            (x + 0.08, -0.3, Fw.z + 1.2)], 3), 0.013, ink)
+        ball((Fw.x + 0.05, -0.1, Fw.z + 1.25), 0.16, smoke, n=10, rings=6)
+        ground(-1.6, 1.6, -0.8, 0.8, z=Fw.z)
+
+
+WEAPONS.update({
+    'arm_m_cloneX': (arm_m_cloneX, (8, 14), NAVY),
+    'arm_f_swamp': (arm_f_swamp, (30, 16), NAVY),
+    'arm_r_magnifier': (arm_r_magnifier, (8, 20), NAVY),
+})

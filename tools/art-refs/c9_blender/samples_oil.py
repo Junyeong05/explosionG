@@ -2095,3 +2095,309 @@ WEAPONS = {
     'arm_sp_compass': (arm_sp_compass, (10, 14), NAVY),
     'arm_wa_moat': (arm_wa_moat, (16, 22), NAVY),
 }
+
+
+# ================================================================ 6차 (12-05 다시 배정): 리볼버 · 산탄총 · 토네이도 · 작살총 · 바위 비 · 화염 정령
+import os as _os
+BOARD = _os.environ.get('C11_CUT') == 'board'   # 판 컷: 움직임 (연기 · 빛 · 흙먼지) 을 덜고 대상만
+
+
+# ---------------------------------------------------------------- 총: 리볼버 (서부 싱글 액션, 상아 손잡이 · 푸른 강철)
+def arm_revolver():
+    blue = toon('rvblue', '#262c3a', light='#8a96b0', shadow='#07080c', spec=1.0, gloss=0.1, metal=1.0, var=0.05,
+                hi='#ffffff')
+    case = toon('rvcase', '#4a4650', light='#b8a8c4', shadow='#121016', spec=0.9, gloss=0.14, metal=0.8, var=0.22,
+                pat='engrave', pat_k=0.35, pat_scale=10, bump=0.3)
+    ivory = toon('rvivory', '#e2d4b0', light='#fff8e4', shadow='#6a5638', spec=0.5, gloss=0.25, var=0.1, pat='veins',
+                 pat_k=0.2, bump=0.15)
+    brass = toon('rvbrass', '#a87a2e', light='#f4d27a', shadow='#3e2410', spec=0.9, gloss=0.18, metal=0.55)
+    bore = toon('rvbore', '#060505', rim=0.0)
+    flash = glow('rvflash', '#ff9a2a', core='#fff4c0')
+    # 총열 (길고 둥근) + 가늠쇠 + 탄피 배출 막대 집 (총열 아래)
+    cyl(0.058, 0.92, (0.62, 0, 0.0), axis='X', mat=blue, n=20)
+    cyl(0.03, 0.02, (1.085, 0, 0.0), axis='X', mat=bore, n=12)
+    box((0.05, 0.016, 0.05), (1.03, 0, 0.07), mat=blue, bevel=0.004)
+    cyl(0.032, 0.5, (0.42, 0, -0.085), axis='X', mat=blue, n=12)
+    ball((0.68, 0, -0.085), 0.036, blue, n=10, rings=6)
+    box((0.06, 0.07, 0.07), (0.2, 0, -0.05), mat=blue, bevel=0.01)
+    # 몸통 (색 얼룩 경화 강철): 실린더 창을 둘러싼 틀 + 뒤로 내려가는 손잡이 목
+    prism([(-0.34, 0.1), (0.17, 0.1), (0.17, -0.12), (0.06, -0.16), (-0.22, -0.16), (-0.36, -0.06)], 0.13, case,
+          bevel=0.02)
+    # 실린더 (여섯 홈) + 축 핀
+    cyl(0.135, 0.3, (0.0, 0, -0.015), axis='X', mat=blue, n=28, bevel=0.012)
+    for k in range(6):
+        a = 2 * math.pi * k / 6 + math.pi / 6
+        cyl(0.03, 0.22, (0.0, math.cos(a) * 0.132, -0.015 + math.sin(a) * 0.132), axis='X', mat=bore, n=8)
+    cyl(0.022, 0.08, (0.19, 0, -0.015), axis='X', mat=blue, n=8)
+    # 공이치기 (뒤로 젖힌 넓은 박차)
+    tube(bez((-0.3, 0, 0.06), (-0.38, 0, 0.2), (-0.5, 0, 0.24), 6), [0.035, 0.034, 0.032, 0.03, 0.03, 0.034, 0.04],
+         case, n=8, sq=(1.0, 0.6), name='hammer')
+    # 방아쇠울 (놋) + 방아쇠
+    tube(bez((0.04, 0, -0.15), (-0.02, 0, -0.34), (-0.24, 0, -0.18), 10), [0.022] * 11, brass, n=8, name='guard')
+    tube(bez((-0.06, 0, -0.15), (-0.1, 0, -0.22), (-0.07, 0, -0.27), 5), [0.024, 0.021, 0.018, 0.015, 0.012, 0.01],
+         blue, n=6)
+    # 손잡이 (쟁기 손잡이 꼴, 상아) + 등쇠
+    gp = bez((-0.26, 0, -0.1), (-0.36, 0, -0.38), (-0.6, 0, -0.62), 12)
+    tube(gp, [0.1 + 0.035 * (i / 12) for i in range(13)], ivory, n=16, sq=(1.0, 0.72), name='grip', sharp=40)
+    tube(bez((-0.36, 0, 0.0), (-0.48, 0, -0.32), (-0.72, 0, -0.6), 8), [0.024] * 9, blue, n=6)
+    ball((-0.64, 0, -0.68), 0.07, blue, n=10, rings=6, sq=(1.2, 0.85, 0.7))
+    for p in ((-0.32, -0.1, -0.24), (-0.48, -0.12, -0.46)):
+        cyl(0.018, 0.02, p, axis='Y', mat=brass, n=10)
+    if not BOARD:
+        # 한 발: 총구 불 + 앞으로 길게 뻗는 금빛 탄 자국
+        _hullp(flash, [(1.1, 0, 0)] + [(1.24, 0.06 * math.cos(a), 0.06 * math.sin(a))
+                                       for a in (2 * math.pi * k / 6 for k in range(6))] + [(1.34, 0, 0.0)])
+        tube([(1.36, 0, 0.0), (2.2, 0, 0.0)], [0.006, 0.03], flash, n=8, into=True)
+        ball((2.24, 0, 0.0), 0.035, brass, n=10, rings=6, sq=(1.6, 1, 1))
+    flush()
+
+
+# ---------------------------------------------------------------- 총: 사냥용 산탄총 (나란한 두 총열 · 공이치기 둘, 넓게 퍼지는 산탄)
+def arm_shotgun():
+    walnut = toon('sgwal', '#5a2e16', light='#a8683a', shadow='#160804', pat='wood', pat_axis='x', pat_k=0.55,
+                  bump=0.35, spec=0.45, gloss=0.25)
+    steel = toon('sgsteel', '#30343c', light='#a8b0bc', shadow='#0a0b0e', spec=1.0, gloss=0.1, metal=1.0, var=0.05)
+    silver = toon('sgsil', '#8a8c90', light='#f0f0f2', shadow='#24262a', spec=1.0, gloss=0.12, metal=0.9,
+                  pat='engrave', pat_k=0.6, pat_scale=16, bump=0.45, hi='#ffffff')
+    bore = toon('sgbore', '#060505', rim=0.0)
+    flash = glow('sgflash', '#ff8a2a', core='#fff2b8')
+    shot = toon('sgshot', '#3a3a3e', light='#c8ccd4', shadow='#0a0a0c', spec=1.0, gloss=0.1, metal=1.0)
+    smoke = toon('sgsmoke', '#a8a49c', light='#f0ece2', shadow='#4a4640', var=0.12, glowy=0.6, rim=1.6, core=0.3,
+                 soft=0.12)
+    # 개머리 (영국식 곧은 손목)
+    prism([(-1.12, -0.04), (-0.62, -0.01), (-0.24, 0.02), (-0.2, -0.1), (-0.36, -0.12), (-0.7, -0.2), (-1.12, -0.36)],
+          0.11, walnut, bevel=0.022)
+    # 기관부 (은 새김, 둥근 몸) + 공이치기 둘 (양옆으로 벌어진 박차)
+    _hullp(silver, [(x, y, z) for x in (-0.26, 0.06) for y in (-0.07, 0.07) for z in (-0.1, 0.06)]
+           + [(-0.3, sy * 0.05, z) for sy in (-1, 1) for z in (-0.06, 0.03)])
+    for sy in (-1, 1):
+        tube(bez((-0.16, sy * 0.06, 0.04), (-0.26, sy * 0.075, 0.16), (-0.32, sy * 0.09, 0.15), 6), [0.026] * 7,
+             silver, n=6, sq=(1.0, 0.6))
+    # 두 총열 (나란히) + 가운데 띠 + 총구
+    for sy in (-1, 1):
+        cyl(0.044, 1.18, (0.65, sy * 0.044, 0.0), axis='X', mat=steel, n=16)
+        cyl(0.03, 0.02, (1.245, sy * 0.044, 0.0), axis='X', mat=bore, n=12)
+    box((1.1, 0.03, 0.02), (0.62, 0, 0.05), mat=steel, bevel=0.004)
+    ball((1.2, 0, 0.065), 0.012, silver, n=8, rings=4)
+    # 앞 나무 + 방아쇠울 + 방아쇠 둘
+    prism([(0.06, -0.04), (0.46, -0.04), (0.5, -0.08), (0.06, -0.11)], 0.1, walnut, bevel=0.015)
+    tube(bez((0.02, 0, -0.1), (-0.06, 0, -0.26), (-0.28, 0, -0.12), 8), [0.018] * 9, silver, n=6, name='guard')
+    for x in (-0.06, -0.13):
+        tube(bez((x, 0, -0.1), (x - 0.03, 0, -0.16), (x + 0.0, 0, -0.2), 4), [0.016, 0.014, 0.012, 0.01, 0.008], steel,
+             n=5)
+    rnd = random.Random(5)
+    f_out = glow('sgfo', '#d0381a', core='#ff8a30')
+    f_in = glow('sgfi', '#ffa83a', core='#fff2c0')
+    # 총구 불꽃: 앞으로 넓게 부채꼴로 터지는 불 혀 (가까이 쓸어버리는 산탄)
+    nf = 7 if BOARD else 11
+    for k in range(nf):
+        a = math.radians(-30 + 60 * k / (nf - 1))
+        L = (0.55 if BOARD else 0.7) * (1.0 - 0.35 * abs(k - (nf - 1) / 2) / ((nf - 1) / 2)) * rnd.uniform(0.85, 1.1)
+        _flame((f_out, f_in), (1.26, 0, 0.0), (math.cos(a), 0, math.sin(a)), L, 0.09, rnd, sway=0.12)
+    ball((1.3, 0, 0.0), 0.09, f_in, n=10, rings=6)
+    # 산탄 알: 불 앞으로 흩어짐 (판 컷은 몇 알만 크게)
+    ns = 7 if BOARD else 13
+    for k in range(ns):
+        a = math.radians(-28 + 56 * k / (ns - 1) + rnd.uniform(-3, 3))
+        d = rnd.uniform(0.85, 1.05) if BOARD else rnd.uniform(0.85, 1.25)
+        p = V(1.26 + math.cos(a) * d, rnd.uniform(-0.08, 0.08), math.sin(a) * d)
+        ball(tuple(p), 0.045 if BOARD else 0.036, shot, n=8, rings=5)
+        if not BOARD:
+            tube([tuple(p - V(math.cos(a), 0, math.sin(a)) * 0.25), tuple(p)], [0.002, 0.014], f_in, n=5, into=True)
+    flush()
+
+
+# ---------------------------------------------------------------- 이벤트: 토네이도 (커리 '캔자스 위의 토네이도' 식 평원 회오리)
+def arm_tornado():
+    rnd = random.Random(19)
+    funnel = toon('tnfun', '#3a3832', light='#8a8270', shadow='#0e0d0b', var=0.2, pat='cloth', pat_k=0.4,
+                  glowy=0.1, soft=0.1)
+    band = toon('tnband', '#5e5444', light='#a89a7c', shadow='#1e1a14', var=0.15, soft=0.1)
+    cloud = toon('tncloud', '#33373c', light='#5e666e', shadow='#1a1c1f', var=0.25, soft=0.4, glowy=0.5, rim=0.3)
+    cloud2 = toon('tncloud2', '#3c4045', light='#6a7076', shadow='#1c1e21', var=0.25, soft=0.4, glowy=0.5, rim=0.3)
+    dust = toon('tndust', '#6a5034', light='#a8865a', shadow='#3a2a18', var=0.25, soft=0.4, glowy=0.5, rim=0.3)
+    plank = toon('tnplank', '#7a5a38', light='#d0a874', shadow='#241608', pat='wood', pat_axis='x', pat_k=0.4)
+    H = 2.4
+
+    def cx(z):
+        return 0.25 * math.sin(z * 1.2 + 0.5) - 0.1
+
+    def rad(z):
+        return 0.09 + 0.62 * (z / H) ** 1.5
+    # 깔때기: 위가 넓고 아래로 가늘어지며 휘는 몸 (단면 흔들림) + 겉에 한 겹 더 (흐린 가장자리)
+    secs = [((cx(z), 0, z), rad(z), rad(z) * 0.92) for z in [0.05 + (H - 0.05) * i / 22 for i in range(23)]]
+    loft(secs, funnel, n=24, axis='Z', smooth=True, jitter=0.04, seed=3)
+    # 감아 도는 흙 · 비 가닥 (나선, 여럿): 깔때기를 돌며 위로 = 빨아들여 돌림
+    for j, ph in enumerate((0.0, 2.1, 4.2)):
+        pts = []; rr = []
+        for i in range(48):
+            t = i / 47
+            z = 0.12 + t * (H - 0.3)
+            a = ph + t * 6.0
+            r = rad(z) * 1.01
+            pts.append((cx(z) + math.cos(a) * r, math.sin(a) * r, z))
+            rr.append(0.008 + 0.016 * math.sin(math.pi * t))
+        tube(pts, rr, band, n=6, into=True)
+    # 구름 덮개: 부푼 덩이가 세 켜로 쌓인 먹구름 (아래 켜가 넓고 어두움)
+    for layer, (dz, n_c, r0, span) in enumerate(((0.1, 12, 0.36, 2.0), (0.4, 8, 0.32, 1.5), (0.62, 4, 0.26, 0.8))):
+        if BOARD and layer == 2:
+            continue
+        for k in range(n_c):
+            x = -span + 2 * span * k / (n_c - 1) + rnd.uniform(-0.08, 0.08)
+            z = H + dz + 0.06 * math.cos(x * 1.3) + rnd.uniform(-0.05, 0.05)
+            r = r0 * (1.0 - 0.15 * abs(x) / span) + rnd.uniform(-0.03, 0.04)
+            ball((x, rnd.uniform(0.0, 0.3) + 0.12 * layer, z), r, cloud if (k + layer) % 2 else cloud2, n=16, rings=9,
+                 sq=(1.35, 1.0, 0.7), into=True)
+    # 땅 흙먼지: 깔때기 밑에서 둥글게 일어나 소용돌이로 빨려 드는 작은 덩이 여럿
+    nd = 12 if BOARD else 22
+    for k in range(nd):
+        a = 2 * math.pi * k / nd + rnd.uniform(-0.2, 0.2)
+        d = rnd.uniform(0.15, 0.7)
+        z = 0.05 + rnd.uniform(0, 0.25) + 0.25 * max(0.0, 0.4 - d)
+        ball((cx(0.1) + math.cos(a) * d, math.sin(a) * d * 0.6, z), rnd.uniform(0.09, 0.2) * (1.2 - d * 0.5), dust,
+             n=10, rings=6, sq=(1.3, 1.0, 0.8), into=True)
+    # 빨려 올라가는 판자 · 바퀴 조각
+    for (z, a, s) in ((0.8, 0.6, 1.0), (1.4, 3.0, 0.8), (1.9, 5.0, 0.9)) if not BOARD else ((1.25, 0.4, 1.3),):
+        r = rad(z) + 0.28
+        p = (cx(z) + math.cos(a) * r, -abs(math.sin(a)) * r * 0.6, z)
+        box((0.32 * s, 0.03, 0.07 * s), p, rot=(rnd.uniform(-40, 40), rnd.uniform(-50, 50), rnd.uniform(-30, 30)),
+            mat=plank, bevel=0.005)
+    if not BOARD:
+        _wheel((-0.95, -0.2, 0.95), 0.16, plank, plank, plank, spokes=8, w=0.03)
+    flush()
+
+
+# ---------------------------------------------------------------- 총: 작살총 (19세기 포경 어깨 작살총, 미늘 작살 · 밧줄)
+def arm_g_harpoon():
+    iron = toon('hpiron', '#2e3036', light='#8a909c', shadow='#08090c', spec=0.9, gloss=0.16, metal=0.85, var=0.12)
+    brass = toon('hpbrass', '#9a742c', light='#f0cc78', shadow='#3a2410', spec=0.9, gloss=0.2, metal=0.55)
+    oak = toon('hpoak', '#6a4626', light='#c08a54', shadow='#1c0e06', pat='wood', pat_axis='x', pat_k=0.55, bump=0.3)
+    head = toon('hphead', '#4a505a', light='#dfe4ec', shadow='#121418', spec=1.0, gloss=0.08, metal=1.0, hi='#ffffff')
+    rope = toon('hprope', '#b49a66', light='#f0dcae', shadow='#4a3a20', var=0.1, deco=('spiral', '#6a5432', 22.0))
+    # 짧은 개머리 (어깨 받침) + 손잡이
+    prism([(-0.95, -0.02), (-0.4, 0.04), (-0.22, 0.04), (-0.22, -0.1), (-0.42, -0.12), (-0.62, -0.2), (-0.95, -0.32)],
+          0.12, oak, bevel=0.02)
+    # 굵고 짧은 총열 (쇠) + 놋 띠 + 아가리
+    cyl(0.095, 0.78, (0.17, 0, 0.0), axis='X', mat=iron, n=20, bevel=0.01)
+    cyl(0.11, 0.08, (0.54, 0, 0.0), axis='X', mat=iron, n=20, bevel=0.01)
+    for x in (-0.12, 0.2, 0.46):
+        torus(0.1, 0.016, (x, 0, 0), rot=(0, 90, 0), mat=brass, n=20, m=5)
+    # 받침 갈래 (회전 걸이: 배 난간에 꽂는 Y 자 쇠) + 기둥
+    tube([(0.12, 0, -0.1), (0.12, 0, -0.2), (0.12, 0, -0.62)], [0.03, 0.035, 0.035], iron, n=8)
+    for sy in (-1, 1):
+        tube(bez((0.12, 0, -0.2), (0.12, sy * 0.12, -0.12), (0.12, sy * 0.12, 0.0), 5), [0.022] * 6, iron, n=6)
+    # 공이치기 · 방아쇠 · 방아쇠울
+    tube(bez((-0.24, 0, 0.06), (-0.3, 0, 0.16), (-0.22, 0, 0.18), 5), [0.024] * 6, iron, n=6, sq=(1.0, 0.6))
+    tube(bez((-0.1, 0, -0.09), (-0.16, 0, -0.24), (-0.34, 0, -0.12), 8), [0.016] * 9, brass, n=6)
+    # 작살: 아가리에서 길게 나온 쇠 자루 + 미늘 셋 달린 넓은 촉 + 자루 고리
+    tube([(0.5, 0, 0.0), (1.85, 0, 0.0)], [0.026, 0.024], iron, n=8)
+    _hullp(head, [(1.8, 0.0, 0.0), (2.32, 0.0, 0.0), (1.9, 0.0, 0.24), (1.9, 0.0, -0.24), (1.82, 0.05, 0.0),
+                  (1.82, -0.05, 0.0)])
+    for sz in (-1, 1):                                       # 뒤로 꺾인 미늘
+        _hullp(head, [(1.9, 0.0, sz * 0.23), (1.62, 0.0, sz * 0.36), (1.84, 0.03, sz * 0.08), (1.84, -0.03, sz * 0.08)])
+    torus(0.05, 0.014, (0.7, 0, 0.0), rot=(0, 90, 0), mat=iron, n=14, m=5)
+    # 밧줄: 자루 고리에서 늘어져 아래로 사려 감김 (판 컷은 짧게)
+    if BOARD:
+        tube(bez((0.7, -0.02, -0.05), (0.6, -0.05, -0.45), (0.2, -0.06, -0.5), 10), [0.026] * 11, rope, n=8)
+    else:
+        tube(bez((0.7, -0.02, -0.05), (0.75, -0.06, -0.55), (0.45, -0.08, -0.72), 12), [0.026] * 13, rope, n=8)
+        for k in range(4):
+            torus(0.26 - k * 0.012, 0.026, (0.3, -0.05, -0.76 + k * 0.045), rot=(8, 0, 0), mat=rope, n=24, m=6)
+    flush()
+
+
+# ---------------------------------------------------------------- 공중: 바위 비 (무너지는 하늘에서 쏟아지는 화강암 덩이)
+def arm_a_boulders():
+    rnd = random.Random(23)
+    gran = toon('bdgran', '#6a6660', light='#c8c0b0', shadow='#1a1816', pat='plates', pat_k=0.55, bump=0.55, var=0.2,
+                rim=1.4)
+    gran2 = toon('bdgran2', '#5a5048', light='#b4a48c', shadow='#16120e', pat='plates', pat_k=0.5, bump=0.5, var=0.2,
+                 rim=1.4)
+    moss = toon('bdmoss', '#4a5a30', light='#9aaa64', shadow='#141a0c', var=0.2)
+    dust = toon('bddust', '#5e554a', light='#8a806e', shadow='#3a342c', var=0.25, glowy=0.6, soft=0.4, rim=0.3)
+    rocks = [((0.3, 0.0, 0.25), 0.5, gran), ((-0.55, 0.15, 0.95), 0.34, gran2), ((0.75, 0.1, 1.15), 0.26, gran2),
+             ((-0.6, 0.05, -0.2), 0.24, gran), ((0.05, 0.2, 1.55), 0.18, gran), ((-1.0, 0.2, 1.6), 0.14, gran2)]
+    if BOARD:
+        rocks = [((0.1, 0.0, 0.0), 0.5, gran), ((-0.45, 0.15, 0.48), 0.32, gran2), ((0.5, 0.1, 0.52), 0.26, gran2)]
+    for c, r, m in rocks:
+        C = V(*c)
+        _rock(c, r, m, rnd, n=24, sq=(1.15, 1.0, 0.9))
+        _rock(tuple(C + V(r * 0.3, -r * 0.2, r * 0.25)), r * 0.55, m, rnd, n=14)
+        if r > 0.25:
+            ball(tuple(C + V(-r * 0.25, -r * 0.55, r * 0.5)), r * 0.28, moss, n=8, rings=5, sq=(1.4, 0.4, 0.8),
+                 into=True)
+    if not BOARD:
+        # 튀는 돌 부스러기 + 바닥에 닿아 이는 흙먼지
+        for k in range(8):
+            _rock((rnd.uniform(-1.1, 1.1), rnd.uniform(-0.2, 0.2), rnd.uniform(-0.6, 1.4)), rnd.uniform(0.03, 0.06),
+                  gran2, rnd, n=8)
+        for k in range(5):
+            ball((-0.5 + rnd.uniform(-0.35, 0.35), 0.1, -0.55 + rnd.uniform(0, 0.12)), rnd.uniform(0.12, 0.2), dust, n=10,
+                 rings=6, sq=(1.4, 1, 0.7), into=True)
+    flush()
+
+
+# ---------------------------------------------------------------- 정령: 화염 정령 (흑요석 몸에 불이 타오르는 원소 정령, 불씨를 쏨)
+def arm_sl_pumpkin():
+    rnd = random.Random(29)
+    rock = toon('fsrock', '#241c1a', light='#6a4a3a', shadow='#080404', pat='plates', pat_k=0.5, bump=0.5, var=0.15,
+                rim=1.8, spec=0.5, gloss=0.2)
+    hot = glow('fshot', '#ff5a14', core='#ffd27a')
+    f_out = glow('fsfo', '#d0381a', core='#ff8a30')
+    f_in = glow('fsfi', '#ffa83a', core='#fff2c0')
+    eye = glow('fseye', '#fff0a0', core='#ffffff')
+    # 몸: 불기둥 (아래는 가는 불꼬리, 가슴에서 넓어져 어깨 · 머리 위로 치솟음) — 다리 없이 떠 있음
+    for k in range(26 if not BOARD else 18):
+        t = k / (25 if not BOARD else 17)
+        z = 0.15 + 1.45 * t
+        w = 0.06 + 0.3 * math.sin(math.pi * min(1.0, t * 1.25)) ** 0.8
+        a = rnd.uniform(0, 2 * math.pi)
+        base = (math.cos(a) * w * 0.6, math.sin(a) * w * 0.4, z)
+        d = (math.cos(a) * 0.35 + rnd.uniform(-0.15, 0.15), 0, 1.0)
+        _flame((f_out, f_in), base, d, rnd.uniform(0.35, 0.6) * (0.6 + 0.6 * t), 0.06 + w * 0.35, rnd, sway=0.25)
+    for k in range(7):                                     # 아래 불꼬리 (가늘게 휘어 내려감)
+        o = (k - 3) * 0.04
+        _flame((f_out, f_in), (o, 0.0, 0.55), (o * 2 - 0.25, 0, -1.0), rnd.uniform(0.4, 0.6), 0.07, rnd, sway=0.35)
+    # 흑요석 조각: 가슴 판 · 어깨 판 (불 속에 떠 있는 갑옷) + 각진 두개 가면 (눈 구멍에서 빛)
+    _hullp(rock, [(-0.18, -0.14, 1.0), (0.18, -0.14, 1.0), (-0.24, -0.08, 1.3), (0.24, -0.08, 1.3), (0.0, -0.24, 1.18),
+                  (0.0, -0.02, 0.86), (-0.12, 0.05, 1.2), (0.12, 0.05, 1.2)])
+    for sx in (-1, 1):
+        _hullp(rock, [(sx * 0.3, -0.05, 1.36), (sx * 0.5, -0.02, 1.44), (sx * 0.46, 0.06, 1.3), (sx * 0.36, -0.12, 1.3),
+                      (sx * 0.46, -0.04, 1.56)])
+    _hullp(rock, [(-0.13, -0.1, 1.58), (0.13, -0.1, 1.58), (0.0, -0.2, 1.6), (-0.11, 0.0, 1.8), (0.11, 0.0, 1.8),
+                  (0.0, -0.14, 1.76), (-0.04, -0.06, 1.94), (0.04, -0.06, 1.94), (0.0, -0.18, 1.5)])
+    for sx in (-1, 1):
+        ball((sx * 0.055, -0.175, 1.7), 0.03, eye, n=8, rings=5, sq=(1.6, 0.6, 0.6))
+    for k in range(5):                                      # 갑옷 판 틈 (녹은 빛)
+        p0 = V(rnd.uniform(-0.12, 0.12), -0.21, rnd.uniform(1.0, 1.25))
+        pts = [tuple(p0)]
+        for j in range(3):
+            p0 = p0 + V(rnd.uniform(-0.06, 0.06), 0.0, rnd.uniform(-0.06, 0.06)); pts.append(tuple(p0))
+        tube(pts, [0.014, 0.01, 0.007, 0.003], hot, n=5, into=True)
+    # 머리 불 (두개 뒤에서 높이 치솟는 불꽃 갈기)
+    for k in range(9):
+        a = math.radians(70 + k * 5)
+        _flame((f_out, f_in), (math.cos(a) * 0.1, 0.05, 1.82), (math.cos(a) * 0.5 - 0.15, 0, 1.0),
+               rnd.uniform(0.5, 0.8), 0.08, rnd, sway=0.22)
+    # 팔: 흑요석 팔뚝 + 불로 된 위팔, 오른손은 앞으로 내밀어 불씨를 던짐
+    tube([(0.44, 0, 1.38), (0.66, -0.06, 1.18), (0.86, -0.1, 1.24)], [0.07, 0.065, 0.055], rock, n=8, soft=2)
+    tube([(-0.44, 0, 1.38), (-0.6, 0.0, 1.12), (-0.62, 0.0, 0.9)], [0.07, 0.065, 0.055], rock, n=8, soft=2)
+    for (p0, d) in (((0.86, -0.1, 1.24), (0.4, 0, 1.0)), ((-0.62, 0.0, 0.9), (-0.3, 0, 1.0))):
+        for k in range(4):
+            _flame((f_out, f_in), p0, (d[0] + rnd.uniform(-0.3, 0.3), 0, d[2]), 0.3, 0.06, rnd)
+    ball((0.9, -0.1, 1.26), 0.09, hot, n=12, rings=7)
+    if not BOARD:
+        for (p0, r) in (((1.35, -0.05, 1.34), 0.075), ((1.78, -0.05, 1.44), 0.06)):
+            ball(p0, r, hot, n=10, rings=6)
+            _flame((f_out, f_in), p0, (-1.0, 0, -0.2), r * 6, r * 0.9, rnd, sway=0.1)
+    flush()
+
+
+WEAPONS.update({
+    'arm_revolver': (arm_revolver, (14, 18), NAVY, 14),
+    'arm_shotgun': (arm_shotgun, (22, 18), NAVY, 22),
+    'arm_tornado': (arm_tornado, (6, 14), NAVY),
+    'arm_g_harpoon': (arm_g_harpoon, (12, 18), NAVY, 18),
+    'arm_a_boulders': (arm_a_boulders, (8, 14), NAVY),
+    'arm_sl_pumpkin': (arm_sl_pumpkin, (8, 16), NAVY),
+})
