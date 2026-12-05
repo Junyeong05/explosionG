@@ -11,7 +11,7 @@ import { Bolts, DamageNumbers, GlowCache, Particles, Puffs, Rings, Shake } from 
 import { TOON, decal, installToonHooks, stepA } from './fx/toon';
 import { ExpDraw } from './expDraw';
 import { HpBars } from './hpBars';
-import { ChaosDraw } from './chaosDraw';
+import { type CdLook, ChaosDraw } from './chaosDraw';
 import { SigFx } from './fx/sigFx';
 import type { ThemeSet } from './themeSprites';
 import type { UnitLook } from './unitLook';
@@ -79,6 +79,13 @@ export class Renderer {
   }
   set srcColors(on: boolean) {
     this.chaosFx.srcColors = on;
+  }
+  /** 쿨타임 보이는 법 (chaosDraw.ts CdLook, 시안 cd-chip) */
+  get cdLook(): CdLook {
+    return this.chaosFx.cdLook;
+  }
+  set cdLook(v: CdLook) {
+    this.chaosFx.cdLook = v;
   }
   /** 무기 테마 그림 (12-01 시안 미리보기, themeSprites.ts). null 이면 지금 그림 */
   get theme(): ThemeSet | null {

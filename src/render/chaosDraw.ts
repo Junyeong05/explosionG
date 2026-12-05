@@ -39,6 +39,7 @@ const FH = BALANCE.field.height;
 const LINE_Y = BALANCE.field.defenseLineY;
 /** 그림체 돌 받침 반지름 · 받침 위 무기 그림 긴 변 (받침 안에 들어가게) */
 const PLINTH_R = 16.5;
+export type CdLook = 'top' | 'dim' | 'rim' | 'pie' | 'bar' | 'none';
 const PLINTH_FIT = 28;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif';
 const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
@@ -204,6 +205,12 @@ export class ChaosDraw {
   /** 무기마다 고유 색 (켜면 그 무기 · 그 몸이 낸 것 모두 그 색 톤, weaponColors.ts). 끄면 예전처럼 갈래 색 */
   readonly colors = new WeaponColors();
   srcColors = false;
+  /**
+   * 쿨타임 보이는 법 (12-06 유저: "우측 상단 쿨타임 좋긴 한데 조금 가리는 느낌", 시안 cd-chip).
+   * top = 오른쪽 위 칩 (지금) · dim = 칩 작게 · 흐리게 (적이 오면 더) · rim = 받침 테두리 띠 · pie = 받침 위 그늘이 걷힘 · bar = 받침 아래 막대 · none = 표시 없이 쏠 때 받침이 번쩍
+   * 받침 쪽 (rim · pie · bar · none) 은 받침 있는 무기를 위 칩에서 뺀다 (손공격 · 받침 없는 것만 위에)
+   */
+  cdLook: CdLook = 'top';
 
   constructor(
     private readonly ctx: CanvasRenderingContext2D,
@@ -663,6 +670,7 @@ export class ChaosDraw {
       }
       if (!w.config.fxOld && root === id) this.lvRing(w, id, m.x, m.y, glowCol);
       else this.pips(m.x, m.y + 12, L);
+      if (root === id && this.cdLook !== 'top' && this.cdLook !== 'dim') this.mountCd(w, id, m.x, m.y);
       if (ik) ctx.restore();
       if (fz === 2) ctx.restore();
     }
@@ -2093,11 +2101,29 @@ export class ChaosDraw {
     // 가진 무기: 오른쪽 위부터 줄바꿈하며 아이콘 + 레벨 + 쿨다운 (강화는 그 아래 작게)
     const perRow = 9;
     let k = 0;
-    const weapons = c.owned().filter((id) => ARMS[id].cat !== 'passive' && !(c.fusion.mode === 4 && c.fusion.isKid(id)));
+    const onMount = this.cdLook !== 'top' && this.cdLook !== 'dim';
+    const mounted = onMount ? new Set(c.allMounts().map((x) => x.id)) : null;
+    const weapons = c.owned().filter((id) => ARMS[id].cat !== 'passive' && !(c.fusion.mode === 4 && c.fusion.isKid(id)) && !mounted?.has(id));
+    // dim: 칩을 작게 (지름 14 → 간격 15), 늘 반쯤 흐리게, 그 자리에 적이 있으면 더 흐리게
+    const dim = this.cdLook === 'dim';
+    const step = dim ? 15 : 20;
+    if (dim) {
+      const rows = Math.ceil(weapons.length / perRow);
+      const x0 = FW - 16 - Math.min(weapons.length, perRow) * step;
+      const crowd = w.enemies.some((e) => e.x > x0 && e.y < 64 + rows * 17 + 12);
+      ctx.save();
+      ctx.globalAlpha = crowd ? 0.28 : 0.6;
+    }
     for (const id of weapons) {
       const info = ARMS[id];
-      const ix = FW - 16 - (k % perRow) * 20;
-      const iy = 64 + Math.floor(k / perRow) * 22;
+      const ix = FW - 16 - (k % perRow) * step;
+      const iy = 64 + Math.floor(k / perRow) * (dim ? 17 : 22);
+      if (dim) {
+        ctx.save();
+        ctx.translate(ix, iy);
+        ctx.scale(0.72, 0.72);
+        ctx.translate(-ix, -iy);
+      }
       const L = w.augments.stacks(id);
       const cd = c.cooldowns.get(id) ?? 0;
       const ready = 1 - clamp(cd / Math.max(0.01, c.cooldownOf(id)), 0, 1);
@@ -2159,10 +2185,12 @@ export class ChaosDraw {
           ctx.fill();
         });
       }
+      if (dim) ctx.restore();
       k++;
     }
+    if (dim) ctx.restore();
     const passives = c.owned('passive');
-    const py = 64 + Math.ceil(Math.max(1, weapons.length) / perRow) * 22;
+    const py = weapons.length === 0 && onMount ? 64 : 64 + Math.ceil(Math.max(1, weapons.length) / perRow) * (dim ? 17 : 22);
     passives.forEach((id, i) => {
       const px = FW - 14 - (i % 12) * 15;
       const yy = py + Math.floor(i / 12) * 14;
@@ -3934,6 +3962,58 @@ export class ChaosDraw {
         ctx.arc(px, py, 1.25, 0, TAU);
         ctx.fillStyle = top ? '#f0c35a' : '#d9ceb4';
         ctx.fill();
+      }
+    });
+  }
+
+  /** 받침 쪽 쿨타임 (cdLook rim · pie · bar · none). 다 차면 표시가 빠지고, 쏜 순간 받침이 한 번 번쩍 */
+  private mountCd(w: World, id: string, x: number, y: number): void {
+    const c = w.chaos!;
+    const ctx = this.ctx;
+    const cd = c.cooldowns.get(id) ?? 0;
+    const full = Math.max(0.01, c.cooldownOf(id));
+    const ready = 1 - clamp(cd / full, 0, 1);
+    const since = w.time - (c.firedAt.get(id) ?? -9);
+    const R = PLINTH_R;
+    // 짧은 쿨 (0.6초 아래) 은 깜빡임만 되니 채움 표시 없이 번쩍만
+    const quick = full < 0.6;
+    plain(() => {
+      if (since < 0.18) {
+        const f = 1 - since / 0.18;
+        ctx.beginPath();
+        ctx.arc(x, y, R + 1.5, 0, TAU);
+        ctx.strokeStyle = `rgba(255, 236, 196, ${0.75 * f})`;
+        ctx.lineWidth = 2 + 2 * f;
+        ctx.stroke();
+      }
+      if (this.cdLook === 'none' || quick || ready >= 1) return;
+      if (this.cdLook === 'rim') {
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(x, y, R + 2.2, 0, TAU);
+        ctx.strokeStyle = 'rgba(10, 9, 8, 0.75)';
+        ctx.lineWidth = 3.4;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x, y, R + 2.2, -Math.PI / 2, -Math.PI / 2 + TAU * ready);
+        ctx.strokeStyle = '#d9ceb4';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else if (this.cdLook === 'pie') {
+        // 남은 쿨만큼 받침 위에 어두운 부채꼴 (시계 방향으로 걷힌다)
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.arc(x, y, R, -Math.PI / 2 + TAU * ready, -Math.PI / 2 + TAU);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(8, 8, 12, 0.55)';
+        ctx.fill();
+      } else if (this.cdLook === 'bar') {
+        const bw = 24;
+        const by = y + R + 5;
+        ctx.fillStyle = 'rgba(10, 9, 8, 0.8)';
+        ctx.fillRect(x - bw / 2 - 1, by - 1, bw + 2, 4);
+        ctx.fillStyle = '#d9ceb4';
+        ctx.fillRect(x - bw / 2, by, bw * ready, 2);
       }
     });
   }

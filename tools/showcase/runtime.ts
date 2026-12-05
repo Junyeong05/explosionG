@@ -6,6 +6,8 @@
 import { BALANCE, FIXED_DT } from '../../src/data/balance';
 import { ARMS } from '../../src/data/chaos';
 import { Renderer } from '../../src/render/Renderer';
+import type { CdLook } from '../../src/render/chaosDraw';
+import { c11Theme } from '../../src/render/art/c11Theme';
 import { NO_META } from '../../src/sim/stats';
 import type { Command, RunConfig } from '../../src/sim/types';
 import { World } from '../../src/sim/World';
@@ -74,6 +76,10 @@ export interface Scene {
   olds?: string[];
   /** 12-01 벽: 목숨 대신 벽 체력, 닿은 적은 벽에 붙어 친다 (RunConfig.wall). 체력이 30% 아래로 내려가야 다시 채운다 (깎이는 게 보이게) */
   wall?: boolean;
+  /** 게임 그림 (c11 그림체 무기 · 돌 받침 · c9 무대, App 기본과 같음) */
+  art?: boolean;
+  /** 쿨타임 보이는 법 (Renderer.cdLook, 시안 cd-chip) */
+  cd?: CdLook;
   /** 체감 (V): [초, 무기] 그때 그 무기 레벨 업 카드를 고른다 (World.choose 흐름 그대로: 바로 쏘기 · 전 → 후 글) */
   levelUps?: [number, string][];
   /** 체감 F: 이 초에 합성 카드 [A, B] 를 고른 것처럼 (Chaos.applyFuse: 시연 · 변신 장면 · 조용한 창) */
@@ -223,6 +229,12 @@ class Stage {
     this.r.reset();
     this.r.srcColors = !!this.scene.colors;
     this.r.flat = !this.scene.neon;
+    if (this.scene.art) {
+      this.r.toon = true;
+      this.r.hpBars = true;
+      this.r.theme = c11Theme('full');
+    }
+    this.r.cdLook = this.scene.cd ?? 'top';
     this.t = 0;
     this.spawnT = 0;
     this.tapT = 1;
