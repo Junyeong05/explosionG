@@ -12,6 +12,7 @@ import { TOON, decal, installToonHooks, stepA } from './fx/toon';
 import { ExpDraw } from './expDraw';
 import { HpBars } from './hpBars';
 import { ChaosDraw } from './chaosDraw';
+import { SigFx } from './fx/sigFx';
 import type { ThemeSet } from './themeSprites';
 import type { UnitLook } from './unitLook';
 import { CHAIN_COLORS, COLORS, PAIR_COLORS, chainColor, rgba, LOOK, mixHex, shade } from './palette';
@@ -70,6 +71,8 @@ export class Renderer {
   private readonly shake = new Shake();
   private readonly expFx: ExpDraw;
   private readonly chaosFx: ChaosDraw;
+  /** 개선 sig: 무기 맛 표시 (fx/sigFx.ts) */
+  private readonly sigFx: SigFx;
   /** 무기마다 고유 색 (src/render/weaponColors.ts). 끄면 갈래 색 */
   get srcColors(): boolean {
     return this.chaosFx.srcColors;
@@ -153,6 +156,7 @@ export class Renderer {
     this.ctx = ctx;
     this.expFx = new ExpDraw(ctx, this.glow);
     this.chaosFx = new ChaosDraw(ctx, this.glow);
+    this.sigFx = new SigFx(ctx, (src, fb) => this.chaosFx.srcCol(src, fb));
     this.resize();
   }
 
@@ -187,6 +191,7 @@ export class Renderer {
     this.bolts.clear();
     this.expFx.reset();
     this.chaosFx.reset();
+    this.sigFx.reset();
     this.shake.trauma = 0;
     this.edge = this.leakFlash = this.whiteFlash = this.levelFlash = this.refundFlash = this.multPop = 0;
     this.banner = null;
@@ -210,6 +215,7 @@ export class Renderer {
       this.tensionNote(e);
       this.expFx.consume(e);
       this.chaosFx.consume(e);
+      this.sigFx.consume(e);
       switch (e.type) {
         case 'explosion':
           this.onExplosion(e);
@@ -377,6 +383,7 @@ export class Renderer {
     this.bolts.update(dt);
     this.expFx.update(dt);
     this.chaosFx.update(dt);
+    this.sigFx.update(dt);
     this.shake.update(dt);
     this.edge = Math.max(0, this.edge - dt * 1.6);
     this.leakFlash = Math.max(0, this.leakFlash - dt * 2.5);
@@ -446,6 +453,7 @@ export class Renderer {
         this.expFx.decorate(e, world);
       }
       TOON.ink = TOON.mute = this.toon;
+      this.sigFx.draw(world);
       this.chaosFx.drawActors(world);
       this.drawCharging(world);
       this.tensionDrawMarks();
@@ -789,6 +797,7 @@ export class Renderer {
     const lunge = e.atWall ? Math.max(0, (e.wallT - (every - 0.15)) / 0.15) * 4 : 0;
     ctx.translate(e.x, e.y + lunge);
     this.punchEnemy(e);
+    if (e.sig) this.sigFx.pose(e);
     const st = this.theme?.stage;
     const sp = st?.enemies?.get(d.boss ? 'boss' : d.id);
     if (st && sp && imgReady(sp.img)) {

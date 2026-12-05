@@ -723,7 +723,7 @@ export class World implements SimApi {
           // 매혹도 풀린다 (11-13 v5 잠금 검사: 돌려세운 적이 저항 중에도 거슬러 올라가 잠금 21)
           e.charm = 0;
         } else {
-          const stop = e.held > 0 || e.frozen > 0 || e.charm > 0 || Math.abs(e.kx) + Math.abs(e.ky) > 40;
+          const stop = e.held > 0 || e.frozen > 0 || e.charm > 0 || Math.abs(e.kx) + Math.abs(e.ky) > 40 || (!!e.sig && this.chaos!.sig.stops(e));
           const slowed = e.poly > 0 || e.infest > 0;
           e.cc = stop ? e.cc + dt : slowed ? e.cc + dt * 0.5 : Math.max(0, e.cc - dt * C2.ccDecay);
           if (e.cc >= C2.ccMax && !e.def.boss) {
@@ -739,6 +739,9 @@ export class World implements SimApi {
       }
       // 얼리고 깨기: 언 적은 멈춘다
       if (e.frozen > 0 || e.held > 0) continue;
+      // 개선 sig: 기절 · 납작 · 돌 · 튕김 · 묶임은 멈춤, 늪은 느리게, 혼란 · 공포는 거슬러 오름
+      const sm = e.sig && this.chaos ? this.chaos.sig.move(e, dt) : 1;
+      if (sm === 0) continue;
       // 벽 (RunConfig.wall): 벽에 붙은 적은 내려가지 않고 친다. 위로 세게 밀리거나 매혹되면 떨어진다
       if (wallOn && e.atWall) {
         if (e.ky < -WALL.unstick || e.charm > 0) e.atWall = false;
@@ -764,7 +767,7 @@ export class World implements SimApi {
         const C = BALANCE.chaos;
         // 저항 중엔 감속도 안 통한다
         const slow = e.ccImmune > 0 ? 1 : (e.infest > 0 ? C.infestSlow : 1) * (e.poly > 0 ? C.polySlow : 1);
-        const dir = e.charm > 0 ? -1 : 1;
+        const dir = (e.charm > 0 ? -1 : 1) * sm;
         e.x += e.dx * e.speed * slow * dt + wind * dt;
         e.y += ccResist ? this.lifted(e, e.dy * e.speed * slow * dt * dir) : e.dy * e.speed * slow * dt * dir;
       }
@@ -1076,6 +1079,8 @@ export class World implements SimApi {
     if (e.charm > 0) return;
     if (e.infest > 0) dmg *= BALANCE.chaos.infestDamageMul;
     if (e.poly > 0) dmg *= BALANCE.chaos.polyDamageMul;
+    // 개선 sig: 표적 · 금 · 돌 (누가 쳐도) · 맛 값 · 달아오름 · 여섯째 · 처형 (그 무기만)
+    if (this.chaos) dmg = this.chaos.sig.pre(e, this.chainSrc.get(chainId), dmg, chainId);
     // 개선 tcap: 한 방에 맞는 적 수 상한 (data/fix-tcap.ts). 넘친 적은 덜 맞는다
     if (this.chaos && !this.isOld('tcap')) {
       const src = this.chainSrc.get(chainId);
@@ -1095,7 +1100,10 @@ export class World implements SimApi {
     e.def.boss?.onDamaged?.(this, e);
     // 체력을 넘긴 만큼이 넘친 피해 → 연쇄로 이월
     if (e.hp <= 0) this.killEnemy(e, chainId, -e.hp, depth);
-    else this.exp.afterHit(e, ex, chainTag);
+    else {
+      this.exp.afterHit(e, ex, chainTag);
+      if (this.chaos) this.chaos.sig.post(e, src, dmg, chainId);
+    }
   }
 
   /** 실험 규칙의 지속 피해 (불 등). 증강 훅과 달리 바로 피해를 준다 (exp.ts 의 스텝 갱신에서만 부름) */
@@ -1118,6 +1126,7 @@ export class World implements SimApi {
     chain.kills++;
     if (chain.kills > this.maxChain) this.maxChain = chain.kills;
     this.emit({ type: 'kill', x: e.x, y: e.y, kind: e.def.id, chainKills: chain.kills, boss: !!e.def.boss });
+    if (this.chaos) this.chaos.sig.kill(e, this.chainSrc.get(chainId), chainId);
 
     if (this.rules.combo) {
       this.combo.kills++;

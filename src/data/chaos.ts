@@ -194,6 +194,8 @@ export interface WeaponParams {
   spark?: boolean;
   /** 맞으면 작은 탄 네 발로 튀김 */
   popcorn?: boolean;
+  /** 개선 sig: 맛이 띄운 탄 (다시 맛을 부르지 않는다, sim/sig.ts) */
+  sigq?: boolean;
   /** 느리게 날며 주변을 빨아들이는 구슬 */
   pullOrb?: boolean;
   /** 소환수: 0 이면 닿자마자 자폭, n 이면 n 번 때리고 사라짐 (boom 이 있으면 마지막에 자폭) */

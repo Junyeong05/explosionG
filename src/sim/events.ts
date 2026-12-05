@@ -1,5 +1,6 @@
 import type { DamageSource, OfferKind, RunResult } from './types';
 import type { Rarity } from '../data/augments';
+import type { SigFxKind } from './sig';
 
 /**
  * sim → 연출(렌더·사운드·진동·슬로모션) 단방향 이벤트.
@@ -71,6 +72,8 @@ export type SimEvent =
   | { type: 'offer'; kind: OfferKind }
   | { type: 'augment'; id: string; rarity: Rarity }
   | { type: 'bolt'; kind: 'lightning' | 'shard'; x1: number; y1: number; x2: number; y2: number }
+  /** 개선 sig: 무기 맛이 터진 자리 (verb = 맛 · 그 밖 그림 이름, x2 y2 = 두 번째 자리, n = 단계) */
+  | { type: 'sig'; verb: SigFxKind; x: number; y: number; x2: number; y2: number; n: number; src: string }
   | { type: 'runEnd'; result: RunResult };
 
 export type SimEventType = SimEvent['type'];

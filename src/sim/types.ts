@@ -1,6 +1,7 @@
 import type { FuseRule } from '../data/fuseRules';
 import type { EnemyDef } from '../data/enemies';
 import type { MetaModifiers } from './stats';
+import type { SigMark } from './sig';
 
 /**
  * 피해 출처. 장갑은 "직접(탭)"이 아닌 피해를 절반만 받는다.
@@ -81,6 +82,8 @@ export interface Enemy {
   /** 벽 (RunConfig.wall): 벽에 붙어 치는 중 · 다음 한 방까지 */
   atWall: boolean;
   wallT: number;
+  /** 개선 sig: 무기 맛이 남긴 상태 (sim/sig.ts, 없으면 아직 아무 맛도 안 받음) */
+  sig?: SigMark;
 }
 
 /** 무리: 구성원이 가장 느린 구성원 속도에 맞춰 대열을 유지하며 내려온다 (World.moveEnemies) */

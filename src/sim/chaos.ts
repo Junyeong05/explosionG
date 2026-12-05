@@ -26,6 +26,7 @@ import { COLUMN, STORM, STRIKE } from '../data/fx-sky';
 import { SKY, dropFire, meteorFire, rainFire, skyMove } from './sky';
 import type { Shot } from './exp';
 import { FeelG } from './feelG';
+import { Sig } from './sig';
 import type { Enemy, OfferKind } from './types';
 import type { World } from './World';
 import { FIXED_DT } from '../data/balance';
@@ -1448,6 +1449,8 @@ export class Chaos {
   update(dt: number): void {
     const C = BALANCE.chaos;
     const w = this.w;
+    // 개선 sig: 출혈 · 독 · 시한폭탄 · 메아리 · 대전
+    this.sig.update(dt);
     // 벽 보강 · 벽 수리 (벽 강화): 최대 체력 맞추기 · 초당 회복
     if (w.wallOn) w.refreshWallMax();
     if (w.wallOn && w.life > 0) {
@@ -2680,6 +2683,7 @@ export class Chaos {
       a.r = range;
       a.emoji = p.tracer === 'emoji' ? p.emoji ?? null : null;
       if (p.bounce) this.lvfixBounceTtl(a, p, range, speed);
+      this.sig.shot(a);
     }
     return a;
   }
@@ -3562,6 +3566,8 @@ export class Chaos {
     const p = a.p ?? {};
     const W = w.field.width;
     if (a.tag & TAG_POINT) return this.stepPointMissile(a, dt);
+    // 개선 sig: 나는 길 (물결 · 휘어짐 · 가속 · 갈라짐 · 되돌아옴 · 파고드는 중)
+    if (this.sig.step(a, dt)) return true;
     // 미사일: 뻗어 나가며 가속 → boost 뒤 가장 가까운 적을 잡아 점점 세게 꺾는다 (잡은 적이 죽으면 다시 찾는다)
     if (p.homing && a.boost) {
       const full = shotSpeed(p, !!w.config.shotOld, !w.isOld('artpace')) * (1 + 0.15 * this.lv('arm_velocity'));
@@ -3685,6 +3691,7 @@ export class Chaos {
       if (p.knock) this.push(e, a.x - a.vx, a.y - a.vy, p.knock);
       this.hit(e, a.dmg, p, w.newChain(1));
       if (p.chain) this.chainZap(e, p.chain, a.dmg * 0.6);
+      if (this.sig.drillHit(a, e)) return true;
       if (p.popcorn) {
         for (let i = 0; i < 4; i++) {
           const ang = (i / 4) * Math.PI * 2 + w.rng.range(0, 1);
@@ -3888,6 +3895,7 @@ export class Chaos {
   /** 직접 피해 + 무기 효과(얼림·불·폭약) + 강화(치명타·폭약) */
   hit(e: Enemy, dmg: number, p: WeaponParams, chainId: number): void {
     const rng = this.w.rng;
+    if (p.sigq) this.sig.quietChain(chainId);
     if (this.lv('arm_crit') > 0 && rng.chance(0.06 * this.lv('arm_crit'))) dmg *= 2.5;
     // 약점 공략: 불타거나 언 적에게 더
     const weak = this.lv('arm_explosive');
@@ -4848,6 +4856,8 @@ export class Chaos {
 
   // ─── 체감 (G · 성장): 몫 상한 + 넘침 나눔 · 새 무기 따라잡기 · 카드 값 (sim/feelG.ts, data/feel-g.ts) ───
   readonly feelG = new FeelG(this);
+  /** 개선 sig: 무기마다 맛 하나 (data/fix-sig.ts) */
+  readonly sig = new Sig(this);
 
   // ─── 개선 lvfix ───
   // 레벨 업 카드가 적힌 대로 먹게 (data/fix-lvfix.ts, docs/design/balance-sweep.md 레벨 업 카드 점검). 꼬리표 'lvfix' 면 전 모습
