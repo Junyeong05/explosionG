@@ -42,3 +42,10 @@ C11_CUT=board py -3 -I run.py --blender <blender.exe> --work <나만의 폴더>_
 - git commit · push 를 하지 않는다 (조정하는 세션이 한다).
 - 다른 그림체 파일을 고치지 않는다. 공통 파일 (`rig.py` · `render_all.py` · `post.py`) 도 고치지 않는다. 꼭 필요하면 보고에 적는다.
 - 내려받은 그림을 저장소에 넣지 않는다. 유료 API 를 쓰지 않는다.
+
+## 12-05 25종으로 다시 (유저: "신규 9종까지 25개에 분배했으니 실제로 그려 봐")
+
+- `style-map.json` 에 c12 의 옮김 98 을 넣었다. 옮긴 무기는 `from` 에 예전 그림체가 남아 있다. 이 무기들의 `why` 는 예전 그림체 기준이니, 새 그림체로 무엇을 그릴지는 `NEW_STYLES.md` 의 "받는 무기 무리" · "매체 · 결" 을 따른다.
+- 새 9종 (`stencil` · `retrosf` · `palekh` · `natural` · `norse` · `deco` · `persian` · `papercut` · `tapestry`) 도 같은 굽기 명령이다 (`--style <키>`).
+- `pending/` 에는 멈춘 굽기의 반쯤 된 모델이 있다 (`pen_a.py` · `popart_pop5.py` · `ukiyo_uk1.py`). 그 그림체를 맡으면 먼저 읽고, 쓸 만하면 `samples_<키>.py` 로 옮긴다.
+- 노르드 목각: 샘플 넷 중 텍스처가 빠져 분홍 · 빈 면으로 나온 것이 있다 (유저 12-05). 굽기 전에 넷을 64px 로 보고 고친 뒤 다시 굽는다.

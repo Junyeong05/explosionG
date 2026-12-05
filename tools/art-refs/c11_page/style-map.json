@@ -37,9 +37,10 @@
   "emoji": "💨",
   "cat": "gun",
   "catLabel": "총",
-  "style": "popart",
+  "style": "stencil",
   "why": "탄을 쏟아붓는 기관단총 = 60년대 전쟁 코믹 컷 (총구 불꽃 별 · 튀는 탄피 · 망점)",
-  "alt": "poster"
+  "alt": "poster",
+  "from": "popart"
  },
  {
   "id": "arm_rifle",
@@ -97,9 +98,10 @@
   "emoji": "🌀",
   "cat": "gun",
   "catLabel": "총",
-  "style": "popart",
+  "style": "stencil",
   "why": "회전 총열 미니건 = 코믹 BRRRT 속도선 · 총구 폭발 별이 연사를 그대로 보여 줌",
-  "alt": "poster"
+  "alt": "poster",
+  "from": "popart"
  },
  {
   "id": "arm_gatling",
@@ -117,9 +119,10 @@
   "emoji": "🥚",
   "cat": "gun",
   "catLabel": "총",
-  "style": "popart",
+  "style": "stencil",
   "why": "퍽 터지는 유탄 = 코믹 폭발 별 + 망점 연기, 굵은 원통 총이 또렷",
-  "alt": "pixel"
+  "alt": "pixel",
+  "from": "popart"
  },
  {
   "id": "arm_rocket",
@@ -160,9 +163,10 @@
   "emoji": "🔴",
   "cat": "ray",
   "catLabel": "광선",
-  "style": "pixel",
+  "style": "retrosf",
   "why": "두 마리 뚫는 레이저 소총 = 아케이드 레이저",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "pixel"
  },
  {
   "id": "arm_railgun",
@@ -181,9 +185,10 @@
   "emoji": "🟣",
   "cat": "gun",
   "catLabel": "총",
-  "style": "popart",
+  "style": "retrosf",
   "why": "작게 터지는 에너지탄 = 50년대 SF 코믹 광선총 (지느러미 · 고리), 망점 빛",
-  "alt": "pixel"
+  "alt": "pixel",
+  "from": "popart"
  },
  {
   "id": "arm_crossbow",
@@ -191,9 +196,10 @@
   "emoji": "🏹",
   "cat": "gun",
   "catLabel": "총",
-  "style": "oil",
+  "style": "tapestry",
   "why": "세 마리 꿰는 중세 석궁 = 성 · 기사 시대 판타지 유화의 나무 · 쇠",
-  "alt": "blueprint"
+  "alt": "blueprint",
+  "from": "oil"
  },
  {
   "id": "arm_nailgun",
@@ -201,9 +207,10 @@
   "emoji": "📌",
   "cat": "gun",
   "catLabel": "총",
-  "style": "popart",
+  "style": "stencil",
   "why": "못을 빠르게 박는 공구총 = 코믹 공구 광고 컷, 튀는 못 + 망점",
-  "alt": "pixel"
+  "alt": "pixel",
+  "from": "popart"
  },
  {
   "id": "arm_musket",
@@ -211,9 +218,10 @@
   "emoji": "🎩",
   "cat": "gun",
   "catLabel": "총",
-  "style": "oil",
+  "style": "tapestry",
   "why": "18세기 머스킷 + 연기 펑 = 유화 전쟁화의 화약 연기 빛",
-  "alt": "pen"
+  "alt": "pen",
+  "from": "oil"
  },
  {
   "id": "arm_water",
@@ -231,9 +239,10 @@
   "emoji": "🧊",
   "cat": "gun",
   "catLabel": "총",
-  "style": "popart",
+  "style": "retrosf",
   "why": "맞은 적을 얼리는 냉동총 = 50년대 SF 코믹 냉동 광선총",
-  "alt": "pixel"
+  "alt": "pixel",
+  "from": "popart"
  },
  {
   "id": "arm_dart",
@@ -272,9 +281,10 @@
   "emoji": "🍿",
   "cat": "gun",
   "catLabel": "총",
-  "style": "popart",
+  "style": "papercut",
   "why": "맞으면 파편 넷으로 튀는 탄 = 코믹 파편 별 넷",
-  "alt": "pixel"
+  "alt": "pixel",
+  "from": "popart"
  },
  {
   "id": "arm_orbgun",
@@ -303,9 +313,10 @@
   "emoji": "🏰",
   "cat": "turret",
   "catLabel": "포격",
-  "style": "oil",
+  "style": "tapestry",
   "why": "성벽 대포 (🏰) = 서양 공성 유화, 청동 포신 빛",
-  "alt": "poster"
+  "alt": "poster",
+  "from": "oil"
  },
  {
   "id": "arm_mortar",
@@ -397,9 +408,10 @@
   "emoji": "🌩️",
   "cat": "air",
   "catLabel": "공중",
-  "style": "pen",
+  "style": "deco",
   "why": "피뢰침 탑 + 벼락 = 펜 해칭 쇠탑, 흰 벼락선",
-  "alt": "blueprint"
+  "alt": "blueprint",
+  "from": "pen"
  },
  {
   "id": "arm_bubble",
@@ -438,9 +450,10 @@
   "emoji": "🐑",
   "cat": "summon",
   "catLabel": "소환수",
-  "style": "greek",
+  "style": "norse",
   "why": "박치기 숫양 = 오디세우스 숫양 도기",
-  "alt": "dancheong"
+  "alt": "dancheong",
+  "from": "greek"
  },
  {
   "id": "arm_chicken",
@@ -448,9 +461,10 @@
   "emoji": "🐔",
   "cat": "summon",
   "catLabel": "소환수",
-  "style": "sumi",
+  "style": "papercut",
   "why": "까마귀 = 수묵 화조 먹새",
-  "alt": "pen"
+  "alt": "pen",
+  "from": "sumi"
  },
  {
   "id": "arm_granny",
@@ -468,9 +482,10 @@
   "emoji": "🐀",
   "cat": "summon",
   "catLabel": "소환수",
-  "style": "pen",
+  "style": "papercut",
   "why": "흩어져 무는 역병 쥐 = 역병 판화 해칭",
-  "alt": "noir"
+  "alt": "noir",
+  "from": "pen"
  },
  {
   "id": "arm_bees",
@@ -478,9 +493,10 @@
   "emoji": "🐝",
   "cat": "summon",
   "catLabel": "소환수",
-  "style": "egypt",
+  "style": "natural",
   "why": "흩어져 쏘는 벌 = 하이집트 왕의 상징 꿀벌 상형문자, 벽화 벌 줄",
-  "alt": "pixel"
+  "alt": "pixel",
+  "from": "egypt"
  },
  {
   "id": "arm_dog",
@@ -541,9 +557,10 @@
   "emoji": "🐄",
   "cat": "charge",
   "catLabel": "돌격",
-  "style": "dancheong",
+  "style": "papercut",
   "why": "위로 들이받는 황소 = 민화 소 (유저 예시)",
-  "alt": "greek"
+  "alt": "greek",
+  "from": "dancheong"
  },
  {
   "id": "arm_rhino",
@@ -562,9 +579,10 @@
   "emoji": "🐘",
   "cat": "charge",
   "catLabel": "돌격",
-  "style": "greek",
+  "style": "persian",
   "why": "다 깔아뭉개는 전투 코끼리 = 한니발 · 고대 지중해 전쟁",
-  "alt": "oil"
+  "alt": "oil",
+  "from": "greek"
  },
  {
   "id": "arm_penguin",
@@ -572,9 +590,10 @@
   "emoji": "🐧",
   "cat": "charge",
   "catLabel": "돌격",
-  "style": "pixel",
+  "style": "palekh",
   "why": "배로 미끄러지며 얼리는 펭귄 = 아케이드",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "pixel"
  },
  {
   "id": "arm_cat",
@@ -647,9 +666,10 @@
   "emoji": "🚁",
   "cat": "spirit",
   "catLabel": "정령",
-  "style": "pixel",
+  "style": "retrosf",
   "why": "떠서 돌며 쏘는 드론 = 픽셀 슈팅 옵션 기체",
-  "alt": "blueprint"
+  "alt": "blueprint",
+  "from": "pixel"
  },
  {
   "id": "arm_dragonling",
@@ -657,9 +677,10 @@
   "emoji": "🐲",
   "cat": "charge",
   "catLabel": "돌격",
-  "style": "pen",
+  "style": "norse",
   "why": "불 뿜으며 나는 와이번 = \"용은 펜\" (유저 예시), 가시 날개 해칭",
-  "alt": "oil"
+  "alt": "oil",
+  "from": "pen"
  },
  {
   "id": "arm_eagle",
@@ -688,9 +709,10 @@
   "emoji": "✈️",
   "cat": "air",
   "catLabel": "공중",
-  "style": "popart",
+  "style": "deco",
   "why": "줄줄이 폭탄 떨구는 전투기 = 60년대 전쟁 코믹 제트기 (c11 팝아트 샘플)",
-  "alt": "poster"
+  "alt": "poster",
+  "from": "popart"
  },
  {
   "id": "arm_banana",
@@ -853,9 +875,10 @@
   "emoji": "🌨️",
   "cat": "magic",
   "catLabel": "주문",
-  "style": "sumi",
+  "style": "palekh",
   "why": "사거리 전부 얼리는 눈보라 = 수묵 설경 흰 여백",
-  "alt": "glass"
+  "alt": "glass",
+  "from": "sumi"
  },
  {
   "id": "arm_hammer",
@@ -934,9 +957,10 @@
   "emoji": "🔰",
   "cat": "gun",
   "catLabel": "총",
-  "style": "pixel",
+  "style": "stencil",
   "why": "세 발씩 끊어 쏘는 권총 = 아케이드 3점사 탄",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "pixel"
  },
  {
   "id": "arm_g_lmg",
@@ -974,9 +998,10 @@
   "emoji": "🔩",
   "cat": "gun",
   "catLabel": "총",
-  "style": "popart",
+  "style": "stencil",
   "why": "산탄 연속 = 코믹 총구 불꽃 별이 연달아",
-  "alt": "noir"
+  "alt": "noir",
+  "from": "popart"
  },
  {
   "id": "arm_g_dmr",
@@ -1014,9 +1039,10 @@
   "emoji": "🌬️",
   "cat": "gun",
   "catLabel": "총",
-  "style": "sumi",
+  "style": "palekh",
   "why": "찬 바람 (🌬️) = 마른 붓 바람결, 수묵 총도 c11 에서 됨",
-  "alt": "glass"
+  "alt": "glass",
+  "from": "sumi"
  },
  {
   "id": "arm_g_pulse",
@@ -1024,9 +1050,10 @@
   "emoji": "💠",
   "cat": "ray",
   "catLabel": "광선",
-  "style": "glass",
+  "style": "retrosf",
   "why": "세 마리 꿰는 빛 (💠) = 장미창 보석 무늬",
-  "alt": "gameicon"
+  "alt": "gameicon",
+  "from": "glass"
  },
  {
   "id": "arm_g_arc",
@@ -1044,9 +1071,10 @@
   "emoji": "✳️",
   "cat": "gun",
   "catLabel": "총",
-  "style": "pixel",
+  "style": "stencil",
   "why": "부채꼴 탄막 = 아케이드 슈팅 확산총",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "pixel"
  },
  {
   "id": "arm_g_ricochet",
@@ -1094,9 +1122,10 @@
   "emoji": "🔋",
   "cat": "ray",
   "catLabel": "광선",
-  "style": "blueprint",
+  "style": "deco",
   "why": "두 마리를 자주 지지는 축전탑 = 축전기 · 전극 · 배선 도면",
-  "alt": "pixel"
+  "alt": "pixel",
+  "from": "blueprint"
  },
  {
   "id": "arm_t_inferno",
@@ -1126,9 +1155,10 @@
   "emoji": "⚔️",
   "cat": "gun",
   "catLabel": "총",
-  "style": "greek",
+  "style": "tapestry",
   "why": "큰 화살로 넷 꿰는 노포 = 그리스 · 로마 공성 무기 옆모습",
-  "alt": "blueprint"
+  "alt": "blueprint",
+  "from": "greek"
  },
  {
   "id": "arm_t_torii",
@@ -1157,9 +1187,10 @@
   "emoji": "🪵",
   "cat": "turret",
   "catLabel": "포격",
-  "style": "greek",
+  "style": "tapestry",
   "why": "바위 날리는 투석기 = 고대 공성, 흑회식 옆모습",
-  "alt": "blueprint"
+  "alt": "blueprint",
+  "from": "greek"
  },
  {
   "id": "arm_t_blacktower",
@@ -1177,9 +1208,10 @@
   "emoji": "🔥",
   "cat": "turret",
   "catLabel": "포격",
-  "style": "greek",
+  "style": "tapestry",
   "why": "불 붙는 포탄 = 비잔틴 \"그리스의 불\" 불 항아리",
-  "alt": "poster"
+  "alt": "poster",
+  "from": "greek"
  },
  {
   "id": "arm_t_frostshell",
@@ -1187,9 +1219,10 @@
   "emoji": "❄️",
   "cat": "turret",
   "catLabel": "포격",
-  "style": "glass",
+  "style": "palekh",
   "why": "얼음 결정 포탄 = 빛 비치는 차가운 유리 조각",
-  "alt": "gameicon"
+  "alt": "gameicon",
+  "from": "glass"
  },
  {
   "id": "arm_t_cluster",
@@ -1217,9 +1250,10 @@
   "emoji": "🏛️",
   "cat": "turret",
   "catLabel": "포격",
-  "style": "greek",
+  "style": "tapestry",
   "why": "신전 기둥 요새 (🏛️) = 그리스 고전 신전",
-  "alt": "oil"
+  "alt": "oil",
+  "from": "greek"
  },
  {
   "id": "arm_t_rapid",
@@ -1238,9 +1272,10 @@
   "emoji": "🐺",
   "cat": "summon",
   "catLabel": "소환수",
-  "style": "sumi",
+  "style": "norse",
   "why": "먹 털 질주 = c11 수묵 늑대가 좋았음",
-  "alt": "pen"
+  "alt": "pen",
+  "from": "sumi"
  },
  {
   "id": "arm_su_fox",
@@ -1248,9 +1283,10 @@
   "emoji": "🦊",
   "cat": "summon",
   "catLabel": "소환수",
-  "style": "ukiyo",
+  "style": "palekh",
   "why": "여우불 붙이는 여우 = 히로시게 \"오지 여우불\" 판화",
-  "alt": "dancheong"
+  "alt": "dancheong",
+  "from": "ukiyo"
  },
  {
   "id": "arm_su_gorilla",
@@ -1342,9 +1378,10 @@
   "emoji": "🐖",
   "cat": "summon",
   "catLabel": "소환수",
-  "style": "pen",
+  "style": "natural",
   "why": "돌진해 터지는 하이에나 = 펜 다크 짐승",
-  "alt": "noir"
+  "alt": "noir",
+  "from": "pen"
  },
  {
   "id": "arm_su_kangaroo",
@@ -1372,9 +1409,10 @@
   "emoji": "🏔️",
   "cat": "charge",
   "catLabel": "돌격",
-  "style": "sumi",
+  "style": "palekh",
   "why": "쓸어 올리며 얼리는 설산 = 수묵 산수 흰 여백",
-  "alt": "ukiyo"
+  "alt": "ukiyo",
+  "from": "sumi"
  },
  {
   "id": "arm_m_zeus",
@@ -1454,9 +1492,10 @@
   "emoji": "🪞",
   "cat": "magic",
   "catLabel": "주문",
-  "style": "ukiyo",
+  "style": "papercut",
   "why": "분신술 = 닌자 판화",
-  "alt": "sumi"
+  "alt": "sumi",
+  "from": "ukiyo"
  },
  {
   "id": "arm_m_cloneX",
@@ -1464,9 +1503,10 @@
   "emoji": "🎭",
   "cat": "magic",
   "catLabel": "주문",
-  "style": "greek",
+  "style": "persian",
   "why": "비극 · 희극 가면 = 그리스 연극",
-  "alt": "ukiyo"
+  "alt": "ukiyo",
+  "from": "greek"
  },
  {
   "id": "arm_m_charm",
@@ -1474,9 +1514,10 @@
   "emoji": "💘",
   "cat": "magic",
   "catLabel": "주문",
-  "style": "greek",
+  "style": "persian",
   "why": "앞줄 셋이 우리 편 = 에로스의 화살, 날개 소년 옆모습",
-  "alt": "nouveau"
+  "alt": "nouveau",
+  "from": "greek"
  },
  {
   "id": "arm_m_charmX",
@@ -1495,9 +1536,10 @@
   "emoji": "⏩",
   "cat": "magic",
   "catLabel": "주문",
-  "style": "greek",
+  "style": "persian",
   "why": "모든 무기 가속 = 헤르메스 날개 신",
-  "alt": "gameicon"
+  "alt": "gameicon",
+  "from": "greek"
  },
  {
   "id": "arm_m_frogs",
@@ -1525,9 +1567,10 @@
   "emoji": "🌅",
   "cat": "air",
   "catLabel": "공중",
-  "style": "glass",
+  "style": "retrosf",
   "why": "사거리 전부 태우는 초신성 = 장미창 햇살",
-  "alt": "gameicon"
+  "alt": "gameicon",
+  "from": "glass"
  },
  {
   "id": "arm_m_wormhole",
@@ -1555,9 +1598,10 @@
   "emoji": "🔳",
   "cat": "air",
   "catLabel": "공중",
-  "style": "pixel",
+  "style": "retrosf",
   "why": "레이저 기둥 일곱 줄 = 디지털 격자",
-  "alt": "blueprint"
+  "alt": "blueprint",
+  "from": "pixel"
  },
  {
   "id": "arm_m_flood",
@@ -1565,9 +1609,10 @@
   "emoji": "🚿",
   "cat": "charge",
   "catLabel": "돌격",
-  "style": "glass",
+  "style": "persian",
   "why": "쓸어 밀어내는 대홍수 = 성당 창 노아 장면",
-  "alt": "ukiyo"
+  "alt": "ukiyo",
+  "from": "glass"
  },
  {
   "id": "arm_tr_mines",
@@ -1595,9 +1640,10 @@
   "emoji": "📍",
   "cat": "trap",
   "catLabel": "함정",
-  "style": "greek",
+  "style": "tapestry",
   "why": "네 번 밟혀도 남는 창끝 가시 = 고대 함정",
-  "alt": "pen"
+  "alt": "pen",
+  "from": "greek"
  },
  {
   "id": "arm_tr_glue",
@@ -1625,9 +1671,10 @@
   "emoji": "🧊",
   "cat": "trap",
   "catLabel": "함정",
-  "style": "pixel",
+  "style": "palekh",
   "why": "밟으면 어는 얼음 함정 = 픽셀 얼음 블록",
-  "alt": "glass"
+  "alt": "glass",
+  "from": "pixel"
  },
  {
   "id": "arm_tr_spring",
@@ -1696,9 +1743,10 @@
   "emoji": "🎆",
   "cat": "trap",
   "catLabel": "함정",
-  "style": "ukiyo",
+  "style": "papercut",
   "why": "터지며 불꽃 붙는 상자 = 에도 하나비",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "ukiyo"
  },
  {
   "id": "arm_tr_poison",
@@ -1706,9 +1754,10 @@
   "emoji": "🧪",
   "cat": "trap",
   "catLabel": "함정",
-  "style": "pen",
+  "style": "natural",
   "why": "두 번 독 뿜는 연금술 독병 = 펜 다크 해칭 유리병",
-  "alt": "noir"
+  "alt": "noir",
+  "from": "pen"
  },
  {
   "id": "arm_tr_nuke",
@@ -1746,9 +1795,10 @@
   "emoji": "🛫",
   "cat": "air",
   "catLabel": "공중",
-  "style": "poster",
+  "style": "deco",
   "why": "폭탄 여덟 뿌리는 폭격기 = 빨간 원 위 대각선 폭격기 (c11 포스터 샘플)",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "poster"
  },
  {
   "id": "arm_a_para",
@@ -1798,9 +1848,10 @@
   "emoji": "🌨️",
   "cat": "air",
   "catLabel": "공중",
-  "style": "sumi",
+  "style": "palekh",
   "why": "자잘하게 쏟아지며 얼리는 우박 = 수묵 흰 여백",
-  "alt": "glass"
+  "alt": "glass",
+  "from": "sumi"
  },
  {
   "id": "arm_a_thundercloud",
@@ -1818,9 +1869,10 @@
   "emoji": "🌌",
   "cat": "air",
   "catLabel": "공중",
-  "style": "glass",
+  "style": "retrosf",
   "why": "레이저 기둥 네 줄 은하 = 별 유리 조각",
-  "alt": "pixel"
+  "alt": "pixel",
+  "from": "glass"
  },
  {
   "id": "arm_a_boulders",
@@ -1828,9 +1880,10 @@
   "emoji": "🗻",
   "cat": "air",
   "catLabel": "공중",
-  "style": "greek",
+  "style": "norse",
   "why": "바위 던지는 거인 키클롭스 = 흑회식",
-  "alt": "sumi"
+  "alt": "sumi",
+  "from": "greek"
  },
  {
   "id": "arm_a_chili",
@@ -1848,9 +1901,10 @@
   "emoji": "🎊",
   "cat": "air",
   "catLabel": "공중",
-  "style": "pixel",
+  "style": "papercut",
   "why": "작은 폭탄 열여덟 = 픽셀 떼",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "pixel"
  },
  {
   "id": "arm_a_gifts",
@@ -1858,9 +1912,10 @@
   "emoji": "🎁",
   "cat": "air",
   "catLabel": "공중",
-  "style": "pixel",
+  "style": "papercut",
   "why": "떨어져 쾅 하는 보급 상자 = 게임 아이템 상자, 픽셀이 바로 읽힘",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "pixel"
  },
  {
   "id": "arm_a_ducks",
@@ -1898,9 +1953,10 @@
   "emoji": "🎈",
   "cat": "air",
   "catLabel": "공중",
-  "style": "pixel",
+  "style": "papercut",
   "why": "떠내려와 펑 하는 풍선 기뢰 = 아케이드",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "pixel"
  },
  {
   "id": "arm_a_boltrain",
@@ -1949,9 +2005,10 @@
   "emoji": "🚌",
   "cat": "charge",
   "catLabel": "돌격",
-  "style": "poster",
+  "style": "deco",
   "why": "크게 가로지르는 수송 장갑차 = 포스터 대각선 진격 차량, 큰 덩어리가 빨간 쐐기 위에",
-  "alt": "pixel"
+  "alt": "pixel",
+  "from": "poster"
  },
  {
   "id": "arm_c_firetruck",
@@ -1999,9 +2056,10 @@
   "emoji": "🐎",
   "cat": "charge",
   "catLabel": "돌격",
-  "style": "egypt",
+  "style": "tapestry",
   "why": "위로 달리는 말 다섯 = 이집트 전차 벽화 (c11 이집트 샘플)",
-  "alt": "greek"
+  "alt": "greek",
+  "from": "egypt"
  },
  {
   "id": "arm_c_boars",
@@ -2009,9 +2067,10 @@
   "emoji": "🐗",
   "cat": "charge",
   "catLabel": "돌격",
-  "style": "greek",
+  "style": "norse",
   "why": "들이받는 멧돼지 = 칼리돈 멧돼지 사냥 도기",
-  "alt": "pen"
+  "alt": "pen",
+  "from": "greek"
  },
  {
   "id": "arm_c_skate",
@@ -2019,9 +2078,10 @@
   "emoji": "🛹",
   "cat": "charge",
   "catLabel": "돌격",
-  "style": "pixel",
+  "style": "stencil",
   "why": "자주 빠르게 지나가는 바이크 = 아케이드",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "pixel"
  },
  {
   "id": "arm_c_sled",
@@ -2029,9 +2089,10 @@
   "emoji": "🛷",
   "cat": "charge",
   "catLabel": "돌격",
-  "style": "pixel",
+  "style": "palekh",
   "why": "미끄러지며 얼리는 설상정 = 픽셀 얼음 탈것",
-  "alt": "poster"
+  "alt": "poster",
+  "from": "pixel"
  },
  {
   "id": "arm_c_rocketcart",
@@ -2049,9 +2110,10 @@
   "emoji": "🦣",
   "cat": "charge",
   "catLabel": "돌격",
-  "style": "oil",
+  "style": "norse",
   "why": "아주 무거운 매머드 = 빙하기 유화 털 · 빛",
-  "alt": "pen"
+  "alt": "pen",
+  "from": "oil"
  },
  {
   "id": "arm_c_surf",
@@ -2069,9 +2131,10 @@
   "emoji": "🚃",
   "cat": "charge",
   "catLabel": "돌격",
-  "style": "poster",
+  "style": "deco",
   "why": "세 칸 줄지은 전동차 = 구성주의 포스터의 전차 · 철도, 대각선 질주",
-  "alt": "pixel"
+  "alt": "pixel",
+  "from": "poster"
  },
  {
   "id": "arm_s_speaker",
@@ -2079,9 +2142,10 @@
   "emoji": "🔊",
   "cat": "sound",
   "catLabel": "음파",
-  "style": "popart",
+  "style": "stencil",
   "why": "쿵쿵 밀어내는 스피커 = 코믹 동심원 음파 + 망점",
-  "alt": "pixel"
+  "alt": "pixel",
+  "from": "popart"
  },
  {
   "id": "arm_s_drum",
@@ -2109,9 +2173,10 @@
   "emoji": "🎺",
   "cat": "sound",
   "catLabel": "음파",
-  "style": "oil",
+  "style": "deco",
   "why": "세게 불어 날리는 기사단 나팔 = 유화 놋쇠 빛",
-  "alt": "greek"
+  "alt": "greek",
+  "from": "oil"
  },
  {
   "id": "arm_s_megaphone",
@@ -2119,9 +2184,10 @@
   "emoji": "📢",
   "cat": "sound",
   "catLabel": "음파",
-  "style": "poster",
+  "style": "stencil",
   "why": "넓게 외쳐 얼리는 확성기 = 선전 포스터 대표 소재 (c11 포스터 샘플)",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "poster"
  },
  {
   "id": "arm_s_sax",
@@ -2140,9 +2206,10 @@
   "emoji": "🎻",
   "cat": "sound",
   "catLabel": "음파",
-  "style": "pen",
+  "style": "deco",
   "why": "좁고 아주 잦은 고주파 = 악마의 바이올린, 펜 다크",
-  "alt": "noir"
+  "alt": "noir",
+  "from": "pen"
  },
  {
   "id": "arm_s_janggu",
@@ -2160,9 +2227,10 @@
   "emoji": "🎼",
   "cat": "sound",
   "catLabel": "음파",
-  "style": "glass",
+  "style": "deco",
   "why": "크게 한 번 음향 포 = 성가 악보 필사본 유리",
-  "alt": "nouveau"
+  "alt": "nouveau",
+  "from": "glass"
  },
  {
   "id": "arm_s_siren",
@@ -2181,9 +2249,10 @@
   "emoji": "📻",
   "cat": "sound",
   "catLabel": "음파",
-  "style": "pixel",
+  "style": "stencil",
   "why": "낮게 울려 미는 서브우퍼 = 레트로 라디오",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "pixel"
  },
  {
   "id": "arm_s_howl",
@@ -2191,9 +2260,10 @@
   "emoji": "🎙️",
   "cat": "sound",
   "catLabel": "음파",
-  "style": "noir",
+  "style": "norse",
   "why": "귀가 타는 하울링 = 옛 마이크 + 검은 그늘, 비명 같은 붉은 선 한 색",
-  "alt": "pen"
+  "alt": "pen",
+  "from": "noir"
  },
  {
   "id": "arm_s_flute",
@@ -2201,9 +2271,10 @@
   "emoji": "🪈",
   "cat": "sound",
   "catLabel": "음파",
-  "style": "sumi",
+  "style": "persian",
   "why": "가늘게 홀리는 피리 = 피리 부는 선비, 수묵 인물",
-  "alt": "nouveau"
+  "alt": "nouveau",
+  "from": "sumi"
  },
  {
   "id": "arm_s_accordion",
@@ -2231,9 +2302,10 @@
   "emoji": "💿",
   "cat": "spinner",
   "catLabel": "회전체",
-  "style": "greek",
+  "style": "persian",
   "why": "오래 튕기는 원반 = 원반 던지기, 그리스 대표",
-  "alt": "egypt"
+  "alt": "egypt",
+  "from": "greek"
  },
  {
   "id": "arm_sp_yoyo",
@@ -2283,9 +2355,10 @@
   "emoji": "⚽",
   "cat": "spinner",
   "catLabel": "회전체",
-  "style": "pen",
+  "style": "norse",
   "why": "튕기며 걷어차는 가시 철퇴구 = 중세 무기 해칭",
-  "alt": "oil"
+  "alt": "oil",
+  "from": "pen"
  },
  {
   "id": "arm_sp_basket",
@@ -2334,9 +2407,10 @@
   "emoji": "🧭",
   "cat": "spinner",
   "catLabel": "회전체",
-  "style": "oil",
+  "style": "deco",
   "why": "날카롭게 도는 황동 나침반 칼날 = 유화 금속 빛",
-  "alt": "blueprint"
+  "alt": "blueprint",
+  "from": "oil"
  },
  {
   "id": "arm_sp_wheel",
@@ -2375,9 +2449,10 @@
   "emoji": "🟩",
   "cat": "field",
   "catLabel": "장판",
-  "style": "pen",
+  "style": "natural",
   "why": "넓고 오래 가는 독늪 = 펜 다크 늪",
-  "alt": "noir"
+  "alt": "noir",
+  "from": "pen"
  },
  {
   "id": "arm_f_ice",
@@ -2445,9 +2520,10 @@
   "emoji": "🌸",
   "cat": "field",
   "catLabel": "장판",
-  "style": "dancheong",
+  "style": "natural",
   "why": "꽃가루로 녹이는 꽃밭 = 민화 모란 · 연꽃",
-  "alt": "nouveau"
+  "alt": "nouveau",
+  "from": "dancheong"
  },
  {
   "id": "arm_f_firering",
@@ -2465,9 +2541,10 @@
   "emoji": "🟪",
   "cat": "field",
   "catLabel": "장판",
-  "style": "pixel",
+  "style": "natural",
   "why": "좁고 독한 산성 웅덩이 = 픽셀 액체",
-  "alt": "pen"
+  "alt": "pen",
+  "from": "pixel"
  },
  {
   "id": "arm_f_snow",
@@ -2475,9 +2552,10 @@
   "emoji": "⛄",
   "cat": "field",
   "catLabel": "장판",
-  "style": "sumi",
+  "style": "palekh",
   "why": "자주 얼리는 눈밭 = 수묵 여백",
-  "alt": "pixel"
+  "alt": "pixel",
+  "from": "sumi"
  },
  {
   "id": "arm_f_jelly",
@@ -2538,9 +2616,10 @@
   "emoji": "🔍",
   "cat": "ray",
   "catLabel": "광선",
-  "style": "greek",
+  "style": "persian",
   "why": "햇빛 모아 태우는 렌즈 = 아르키메데스 거울 일화",
-  "alt": "glass"
+  "alt": "glass",
+  "from": "greek"
  },
  {
   "id": "arm_r_freeze",
@@ -2581,9 +2660,10 @@
   "emoji": "🧬",
   "cat": "ray",
   "catLabel": "광선",
-  "style": "pixel",
+  "style": "retrosf",
   "why": "맞은 적에서 번개 튀는 이온 광선 = 디지털 결",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "pixel"
  },
  {
   "id": "arm_r_rainbow",
@@ -2641,9 +2721,10 @@
   "emoji": "🔆",
   "cat": "ray",
   "catLabel": "광선",
-  "style": "pixel",
+  "style": "retrosf",
   "why": "아주 굵은 빔 = 아케이드 필살기",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "pixel"
  },
  {
   "id": "arm_r_cutter",
@@ -2651,9 +2732,10 @@
   "emoji": "✂️",
   "cat": "ray",
   "catLabel": "광선",
-  "style": "popart",
+  "style": "retrosf",
   "why": "짧게 자르며 태우는 플라즈마 커터 = 코믹 불똥 별 + 망점",
-  "alt": "blueprint"
+  "alt": "blueprint",
+  "from": "popart"
  },
  {
   "id": "arm_th_curling",
@@ -2681,9 +2763,10 @@
   "emoji": "🍳",
   "cat": "throw",
   "catLabel": "투척",
-  "style": "pen",
+  "style": "norse",
   "why": "땡! 철판 = 펜 해칭 쇠",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "pen"
  },
  {
   "id": "arm_th_axe",
@@ -2702,9 +2785,10 @@
   "emoji": "🍾",
   "cat": "throw",
   "catLabel": "투척",
-  "style": "noir",
+  "style": "stencil",
   "why": "깨지며 불붙는 화염병 = 검은 병 실루엣 + 불 주황 한 색",
-  "alt": "poster"
+  "alt": "poster",
+  "from": "noir"
  },
  {
   "id": "arm_th_snowball",
@@ -2712,9 +2796,10 @@
   "emoji": "☃️",
   "cat": "throw",
   "catLabel": "투척",
-  "style": "glass",
+  "style": "palekh",
   "why": "맞으면 어는 얼음 덩이 = 차가운 유리",
-  "alt": "pixel"
+  "alt": "pixel",
+  "from": "glass"
  },
  {
   "id": "arm_th_pot",
@@ -2812,9 +2897,10 @@
   "emoji": "🦟",
   "cat": "swarm",
   "catLabel": "떼",
-  "style": "pixel",
+  "style": "natural",
   "why": "셋씩 쫓아 무는 모기 = 픽셀 벌레",
-  "alt": "pen"
+  "alt": "pen",
+  "from": "pixel"
  },
  {
   "id": "arm_sw_flies",
@@ -2822,9 +2908,10 @@
   "emoji": "🪰",
   "cat": "swarm",
   "catLabel": "떼",
-  "style": "pen",
+  "style": "natural",
   "why": "넷씩 몰리는 쇠파리 = 역병 · 바알세불 해칭",
-  "alt": "egypt"
+  "alt": "egypt",
+  "from": "pen"
  },
  {
   "id": "arm_sw_butterfly",
@@ -2842,9 +2929,10 @@
   "emoji": "🐦",
   "cat": "swarm",
   "catLabel": "떼",
-  "style": "noir",
+  "style": "norse",
   "why": "셋씩 쫓는 까마귀 = 검은 흉조 실루엣 + 붉은 눈 한 점",
-  "alt": "pen"
+  "alt": "pen",
+  "from": "noir"
  },
  {
   "id": "arm_sw_piranha",
@@ -2852,9 +2940,10 @@
   "emoji": "🐟",
   "cat": "swarm",
   "catLabel": "떼",
-  "style": "ukiyo",
+  "style": "natural",
   "why": "물어뜯으러 몰리는 물고기 떼 = 판화 어보",
-  "alt": "pixel"
+  "alt": "pixel",
+  "from": "ukiyo"
  },
  {
   "id": "arm_sw_ants",
@@ -2862,9 +2951,10 @@
   "emoji": "🐜",
   "cat": "swarm",
   "catLabel": "떼",
-  "style": "pixel",
+  "style": "natural",
   "why": "여덟 마리 기어가 무는 개미 = 픽셀 떼",
-  "alt": "pen"
+  "alt": "pen",
+  "from": "pixel"
  },
  {
   "id": "arm_sw_spiders",
@@ -2872,9 +2962,10 @@
   "emoji": "🕷️",
   "cat": "swarm",
   "catLabel": "떼",
-  "style": "pen",
+  "style": "natural",
   "why": "거미줄로 묶는 거미 = 펜 호러 해칭 거미줄",
-  "alt": "noir"
+  "alt": "noir",
+  "from": "pen"
  },
  {
   "id": "arm_sw_ladybug",
@@ -2882,9 +2973,10 @@
   "emoji": "🐞",
   "cat": "swarm",
   "catLabel": "떼",
-  "style": "pixel",
+  "style": "natural",
   "why": "쫓아가 톡 터지는 벌레 = 픽셀",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "pixel"
  },
  {
   "id": "arm_sw_beetles",
@@ -2933,9 +3025,10 @@
   "emoji": "🦗",
   "cat": "swarm",
   "catLabel": "떼",
-  "style": "egypt",
+  "style": "natural",
   "why": "열 마리가 뒤덮는 메뚜기 = 메뚜기 재앙, 벽화 메뚜기 줄",
-  "alt": "sumi"
+  "alt": "sumi",
+  "from": "egypt"
  },
  {
   "id": "arm_sw_jelly",
@@ -2984,9 +3077,10 @@
   "emoji": "💙",
   "cat": "spirit",
   "catLabel": "정령",
-  "style": "sumi",
+  "style": "palekh",
   "why": "얼음 조각 쏘는 정령 = 설녀(유키온나) 수묵",
-  "alt": "nouveau"
+  "alt": "nouveau",
+  "from": "sumi"
  },
  {
   "id": "arm_sl_spark",
@@ -2994,9 +3088,10 @@
   "emoji": "💛",
   "cat": "spirit",
   "catLabel": "정령",
-  "style": "pixel",
+  "style": "retrosf",
   "why": "옮겨 가는 번개 정령 = 픽셀 스파크",
-  "alt": "popart"
+  "alt": "popart",
+  "from": "pixel"
  },
  {
   "id": "arm_sl_angel",
@@ -3037,9 +3132,10 @@
   "emoji": "🧿",
   "cat": "spirit",
   "catLabel": "정령",
-  "style": "glass",
+  "style": "persian",
   "why": "단단한 적을 꿰는 나자르 눈 부적 = 원래 파란 유리",
-  "alt": "egypt"
+  "alt": "egypt",
+  "from": "glass"
  },
  {
   "id": "arm_sl_queen",
@@ -3098,9 +3194,10 @@
   "emoji": "💣",
   "cat": "wall",
   "catLabel": "방벽",
-  "style": "popart",
+  "style": "stencil",
   "why": "벽 앞 셋이 터지는 지뢰 띠 = 코믹 폭발 별 세 개",
-  "alt": "poster"
+  "alt": "poster",
+  "from": "popart"
  },
  {
   "id": "arm_wa_frost",
@@ -3108,9 +3205,10 @@
   "emoji": "🧊",
   "cat": "wall",
   "catLabel": "방벽",
-  "style": "glass",
+  "style": "palekh",
   "why": "벽 앞을 얼리는 얼음벽 = 유리",
-  "alt": "sumi"
+  "alt": "sumi",
+  "from": "glass"
  },
  {
   "id": "arm_wa_shield",
