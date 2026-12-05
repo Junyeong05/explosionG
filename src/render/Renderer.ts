@@ -93,11 +93,27 @@ export class Renderer {
     this.rings.lifeK = o.ringLife ?? 1;
     this.mainNums = !!o.mainNums;
     this.noAdd = !!o.noAdd;
+    this.chaosFx.outline = o.outline ?? 0;
   }
   /** 읽힘 2: 터짐 고리 · 불똥 · 번개를 더해 밝히지 않고 덮어 그린다 */
   private noAdd = false;
   /** 읽힘 2 (리서치 12-06): 합친 몸 밖 무기는 치명타 아닌 피해 숫자를 안 띄운다 */
   private mainNums = false;
+  /** 읽힘: 이 캔버스의 선 두께에 lwK 를 곱한다 (판 · 무기마다 모아 그리는 장) */
+  private lwHook(ctx: CanvasRenderingContext2D): void {
+    const lw = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'lineWidth');
+    if (!lw?.get || !lw.set) return;
+    const self = this;
+    Object.defineProperty(ctx, 'lineWidth', {
+      configurable: true,
+      get(this: CanvasRenderingContext2D) {
+        return lw.get!.call(this) / self.lwK;
+      },
+      set(this: CanvasRenderingContext2D, v: number) {
+        lw.set!.call(this, v * self.lwK);
+      },
+    });
+  }
   /** 공격 · 범위 · 고리 선 두께 배율 (setReadab) */
   private lineK = 1;
   /** 지금 곱하는 선 두께 (그 구간에서만 lineK) */
@@ -191,22 +207,11 @@ export class Renderer {
     // 셀 연출 갈고리 (LOOK.toon && TOON.ink 일 때만 하는 일이 있다, fx/toon.ts)
     installToonHooks(ctx);
     // 읽힘 (12-06): 공격 · 범위 · 고리를 그리는 동안만 선 두께에 lwK 를 곱한다 (적 · 숫자 · HUD 는 그대로)
-    const lw = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'lineWidth');
-    if (lw?.get && lw.set) {
-      const self = this;
-      Object.defineProperty(ctx, 'lineWidth', {
-        configurable: true,
-        get(this: CanvasRenderingContext2D) {
-          return lw.get!.call(this) / self.lwK;
-        },
-        set(this: CanvasRenderingContext2D, v: number) {
-          lw.set!.call(this, v * self.lwK);
-        },
-      });
-    }
+    this.lwHook(ctx);
     this.ctx = ctx;
     this.expFx = new ExpDraw(ctx, this.glow);
     this.chaosFx = new ChaosDraw(ctx, this.glow);
+    this.chaosFx.prepLayer = (c) => this.lwHook(c);
     this.sigFx = new SigFx(ctx, (src, fb) => this.chaosFx.srcCol(src, fb));
     this.napalmFx = new NapalmFx(ctx, () => FW);
     this.resize();
@@ -2211,6 +2216,8 @@ export interface ReadabMore {
   mainNums?: boolean;
   /** 고리 · 불똥을 더해 밝히지 않고 덮어 그림 (겹쳐도 하얗게 안 진해짐) */
   noAdd?: boolean;
+  /** 읽힘 3: 판 위 무기 물체에 그 무기 색 테두리 (px) */
+  outline?: number;
 }
 
 /** 개선 ident2: 막(#05060c)을 a 만큼 덮은 색 (#rrggbb · rgb(r, g, b) · 빈 값 = 흰 숫자) */

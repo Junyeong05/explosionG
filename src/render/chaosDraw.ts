@@ -13,7 +13,7 @@ import { fuseName, reactName } from '../data/combineV4';
 import type { SimEvent } from '../sim/events';
 import type { World } from '../sim/World';
 import type { GlowCache } from './fx/effects';
-import { INK, celDisc, chevron, decal, flashStar, plain, stepA, tones } from './fx/toon';
+import { INK, celDisc, chevron, decal, flashStar, installToonHooks, plain, stepA, tones } from './fx/toon';
 import { COLORS, LOOK, rgba, shade, toonColor } from './palette';
 import { WeaponColors } from './weaponColors';
 import { drawThemeSprite, type ThemeSet, type ThemeSprite } from './themeSprites';
@@ -213,6 +213,8 @@ export class ChaosDraw {
   focusFused = false;
   /** 읽힘 2 (리서치 12-06): 합친 몸 밖 무기 그림을 채도 · 밝기 낮게 (막 없이, 메인 · 보조 단계) */
   tierDim = false;
+  /** 읽힘 3 (12-06 유저: "무기 간 구분이 안 돼서 그런가, 나가 있는 무기들에 테두리를 두껍지 않게"): 판 위 무기 물체에 그 무기 색 테두리 (px, 0 = 없음) */
+  outline = 0;
   private fusedTeam: Set<string> | null = null;
   /**
    * 쿨타임 보이는 법 (12-06 유저: "우측 상단 쿨타임 좋긴 한데 조금 가리는 느낌", 시안 cd-chip).
@@ -222,7 +224,8 @@ export class ChaosDraw {
   cdLook: CdLook = 'top';
 
   constructor(
-    private readonly ctx: CanvasRenderingContext2D,
+    /** 읽힘 3: 테두리 · 보조 흐리게는 무기마다 따로 모아 그리느라 잠깐 바꾼다 (flushBatch) */
+    private ctx: CanvasRenderingContext2D,
     private readonly glow: GlowCache,
   ) {}
 
@@ -911,6 +914,7 @@ export class ChaosDraw {
       ctx.globalCompositeOperation = 'source-over';
       for (const a of c.actors) if (a.t >= 0 && team.has(a.src)) this.actor(a, ctx);
     } else for (const a of c.actors) if (a.t >= 0) this.actor(a, ctx);
+    this.flushBatch();
     // 합친 몸이 낸 탄 · 소환수에 안에 든 무기를 태운다 (11-28 유저 "합성하면 확실하게 체감돼야 하는데 뭐가 달라졌는지 모르겠다")
     if (c.fusion.v5 && c.fusion.kids.size > 0 && !w.config.fxOld) {
       for (const a of c.actors) {
@@ -1117,6 +1121,90 @@ export class ChaosDraw {
     return out;
   }
 
+  // ─── 읽힘 3: 무기마다 한 장에 모아 그린 뒤 무기 색 테두리 (실루엣을 여덟 방향으로 밀어 깐다) · 보조 흐리게 ───
+  private readonly batch = new Map<string, Actor[]>();
+  private batching = false;
+  private layer: { a: HTMLCanvasElement; ax: CanvasRenderingContext2D; s: HTMLCanvasElement; sx: CanvasRenderingContext2D } | null = null;
+  /** Renderer 가 준다: 모아 그리는 장에도 같은 선 두께 갈고리 */
+  prepLayer: ((ctx: CanvasRenderingContext2D) => void) | null = null;
+
+  private flushBatch(): void {
+    if (!this.batch.size) return;
+    const main = this.ctx;
+    const cw = main.canvas.width;
+    const chh = main.canvas.height;
+    if (!this.layer || this.layer.a.width !== cw || this.layer.a.height !== chh) {
+      const mk = () => {
+        const c = document.createElement('canvas');
+        c.width = cw;
+        c.height = chh;
+        return [c, c.getContext('2d')!] as const;
+      };
+      const [a, ax] = mk();
+      const [s, sx] = mk();
+      installToonHooks(ax);
+      this.prepLayer?.(ax);
+      this.layer = { a, ax, s, sx };
+    }
+    const { a: A, ax: L, s: S, sx: SX } = this.layer;
+    const t = main.getTransform();
+    const k = Math.hypot(t.a, t.b);
+    const M = 70;
+    for (const [root, list] of this.batch) {
+      let x0 = Infinity;
+      let y0 = Infinity;
+      let x1 = -Infinity;
+      let y1 = -Infinity;
+      for (const a of list) {
+        x0 = Math.min(x0, a.x, a.tx);
+        y0 = Math.min(y0, a.y, a.ty);
+        x1 = Math.max(x1, a.x, a.tx);
+        y1 = Math.max(y1, a.y, a.ty);
+      }
+      const dx = Math.max(0, Math.floor(t.a * (x0 - M) + t.e));
+      const dy = Math.max(0, Math.floor(t.d * (y0 - M) + t.f));
+      const w = Math.min(cw, Math.ceil(t.a * (x1 + M) + t.e)) - dx;
+      const h = Math.min(chh, Math.ceil(t.d * (y1 + M) + t.f)) - dy;
+      if (w <= 0 || h <= 0) continue;
+      L.setTransform(1, 0, 0, 1, 0, 0);
+      L.clearRect(dx, dy, w, h);
+      L.setTransform(t);
+      L.globalAlpha = 1;
+      L.globalCompositeOperation = 'source-over';
+      this.ctx = L;
+      this.batching = true;
+      for (const a of list) this.actor(a, L);
+      this.batching = false;
+      this.ctx = main;
+      const dim = !!this.fusedTeam && !this.fusedTeam.has(root);
+      main.save();
+      main.setTransform(1, 0, 0, 1, 0, 0);
+      main.globalAlpha = 1;
+      main.globalCompositeOperation = 'source-over';
+      const col = this.outline > 0 ? (this.colors.of(root) ?? (ARMS[root] ? CATEGORY_COLOR[ARMS[root].cat] : null)) : null;
+      if (col) {
+        SX.setTransform(1, 0, 0, 1, 0, 0);
+        SX.globalCompositeOperation = 'source-over';
+        SX.clearRect(dx, dy, w, h);
+        SX.drawImage(A, dx, dy, w, h, dx, dy, w, h);
+        SX.globalCompositeOperation = 'source-in';
+        SX.fillStyle = dim && this.tierDim ? mixHex(col, '#5a5f6a', 0.6) : col;
+        SX.fillRect(dx, dy, w, h);
+        // 옅은 빛 번짐 (떼 · 빛 원판) 이 여덟 겹으로 쌓여 덩어리가 되지 않게: 알파를 네제곱 (단단한 곳만 테두리)
+        SX.globalCompositeOperation = 'destination-in';
+        SX.drawImage(S, dx, dy, w, h, dx, dy, w, h);
+        SX.drawImage(S, dx, dy, w, h, dx, dy, w, h);
+        SX.globalCompositeOperation = 'source-over';
+        const px = Math.max(1, Math.round(this.outline * k));
+        for (const [ox, oy] of OUTLINE_DIRS) main.drawImage(S, dx, dy, w, h, dx + ox * px, dy + oy * px, w, h);
+      }
+      if (this.tierDim && dim) main.filter = TIER_FILTER;
+      main.drawImage(A, dx, dy, w, h, dx, dy, w, h);
+      main.restore();
+    }
+    this.batch.clear();
+  }
+
   /** 미리보기 읽힘: 이 무기가 합친 몸 밖이라 흐리게 그리나 */
   dimmed(src: string | undefined): boolean {
     return !!this.fusedTeam && !!src && !this.fusedTeam.has(src);
@@ -1227,6 +1315,14 @@ export class ChaosDraw {
   }
 
   private actor(a: Actor, ctx: CanvasRenderingContext2D): void {
+    // 읽힘 3: 테두리 · 보조 흐리게는 무기(몸)마다 모아 두었다가 한 장씩 (flushBatch)
+    if (!this.batching && (this.outline > 0 || this.tierDim) && a.src && !NO_OUTLINE.has(a.kind)) {
+      const root = this.lnChaos?.rootOf(a.src) ?? a.src;
+      const list = this.batch.get(root);
+      if (list) list.push(a);
+      else this.batch.set(root, [a]);
+      return;
+    }
     // 네온 뺀 판 + 고유 색: 그 무기가 낸 그림은 그 무기 색으로 칠한다 (색감 또렷하게)
     this.tint = LOOK.flat && this.srcColors ? this.colors.of(a.src) : null;
     this.lvK = this.lvScale(a);
@@ -1237,7 +1333,6 @@ export class ChaosDraw {
     const capS = a.capK && !NO_FX_SCALE.has(a.kind) ? Math.min(1.7, Math.sqrt(a.capK)) : 1;
     const dim = !!this.fusedTeam && !this.fusedTeam.has(a.src);
     const sk = NO_FX_SCALE.has(a.kind) ? 1 : capS * this.fxScale * (this.focusFused && dim ? FOCUS_DIM : 1);
-    if (this.tierDim && dim) ctx.filter = TIER_FILTER;
     if (sk !== 1) {
       ctx.save();
       ctx.translate(a.x, a.y);
@@ -1246,7 +1341,6 @@ export class ChaosDraw {
     }
     if (!this.identBody(a, ctx)) this.actorBody(a, ctx);
     if (sk !== 1) ctx.restore();
-    if (this.tierDim && dim) ctx.filter = 'none';
     this.curSrc = null;
     this.ident2Ring(a, ctx);
     ART.skin = null;
@@ -5287,11 +5381,14 @@ export class ChaosDraw {
     ctx.fill('evenodd');
     this.ident2Foes?.(w);
     const mine: Actor[] = [];
+    const bt = this.batching;
+    this.batching = true; // 막 위에 다시 그리는 건 모으지 않고 바로
     for (const a of c.actors) {
       if (a.t < 0 || !f.team.has(a.src)) continue;
       this.actor(a, ctx);
       if (IDENT2_TAG.has(a.kind) && a.y < LINE_Y) mine.push(a);
     }
+    this.batching = bt;
     // 작은 것 (탄 · 던진 것 · 소환수 …) 은 둘레에 몸 색 고리: 작은 탄 하나도 "이게 그거" 로 보이게 (새로 나온 것부터 tag.max 개)
     const T = F.tag;
     mine.sort((x, y) => y.id - x.id);
@@ -5396,6 +5493,10 @@ const IDENT_LINK: ReadonlySet<string> = new Set(['faller', 'meteor', 'laser', 'c
 const NO_FX_SCALE: ReadonlySet<string> = new Set(['walker', 'stamp', 'soldier', 'dino', 'cow', 'sheep', 'donkey', 'train', 'beam', 'laser', 'ray', 'tether', 'open', 'post', 'czone', 'fzone', 'mark']);
 /** 미리보기 읽힘: 합친 몸 밖 무기 그림 크기 */
 export const FOCUS_DIM = 0.6;
+/** 읽힘 3: 테두리를 안 그리는 것 (줄 · 안 그리는 구역 · 표시 · 넓게 칠한 범위: 테두리가 덩어리로 번진다) */
+const NO_OUTLINE: ReadonlySet<string> = new Set(['beam', 'laser', 'ray', 'tether', 'open', 'post', 'czone', 'fzone', 'mark', 'chill', 'frost', 'vortex', 'storm', 'ring', 'bubble']);
+/** 읽힘 3: 테두리 실루엣을 미는 여덟 방향 (대각은 0.7) */
+const OUTLINE_DIRS: readonly [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]];
 /** 읽힘 2: 보조 무기 그림 (채도 · 밝기 낮게, 조금 비침) */
 const TIER_FILTER = 'saturate(0.3) brightness(0.72) opacity(0.75)';
 const LV_KINDS: ReadonlySet<string> = new Set(['bullet', 'thrown', 'tossed', 'shell', 'banana', 'bananaBit', 'fireball', 'walker', 'stamp', 'drone', 'saw', 'swarm', 'soul', 'faller', 'meteor', 'sweep', 'trap', 'post', 'ring']);
