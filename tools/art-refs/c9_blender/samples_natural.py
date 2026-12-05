@@ -553,82 +553,7 @@ def arm_bees():
     else:
         group(wasp, (((0.0, 0.0, 0.2), 0.62, 0, 0), ((-1.2, 0.0, 0.85), 0.42, -30, 0), ((1.2, 0.0, 0.9), 0.42, 25, 0),
                      ((-1.15, 0.0, -0.75), 0.42, -150, 0), ((1.2, 0.0, -0.7), 0.42, 160, 0)))
-
-
-# ------------------------------------------------------------------ 줄무늬 하이에나 (Hyaena striata)
-def hyena(B=BOARD):
-    fur = mat('hy_fur', 'ochre', tone=0.66, soft=True, stip=0.6, axis=(0.1, 0.2, 1.0))
-    furd = mat('hy_furd', 'ochre', tone=0.5, soft=True, axis=(0.1, 0.2, 1.0))
-    mane = mat('hy_mane', 'umber', tone=0.35, axis=(1.0, 0.0, 0.25))
-    strp = mat('hy_strp', 'umber', ink=0.75)
-    nose = mat('hy_nose', 'umber', tone=0.3, soft=True)
-    eye = mat('hy_eye', 'umber', ink=1.0)
-    # 몸: 높은 어깨 · 낮은 엉덩이
-    S = [(-0.78, 0.13, 0.15, 0.66), (-0.6, 0.19, 0.22, 0.7), (-0.3, 0.21, 0.25, 0.76), (0.0, 0.22, 0.28, 0.83),
-         (0.28, 0.21, 0.31, 0.9), (0.45, 0.17, 0.26, 0.98)]
-    loft([((x, 0, zc), ry, rz) for x, ry, rz, zc in S], fur, n=16, axis='X', smooth=True, name='body')
-    loft([((0.4, 0, 1.0), 0.15, 0.2), ((0.6, 0, 1.08), 0.12, 0.15), ((0.74, 0, 1.12), 0.11, 0.13)], fur, n=14,
-         axis='X', smooth=True, name='neck')
-    egg((0.86, 0.0, 1.1), 0.17, 0.13, 0.14, furd, name='head')
-    loft([((0.92, 0, 1.06), 0.09, 0.1), ((1.08, 0, 1.0), 0.065, 0.07), ((1.18, 0, 0.98), 0.05, 0.05)], nose, n=12,
-         axis='X', smooth=True, name='muzzle')
-    egg((0.93, -0.11, 1.15), 0.025, 0.01, 0.018, eye, rings=6, n=8, name='eye')
-    for dy in (-0.05, 0.06):
-        prism([(0.74, 1.18), (0.76, 1.42), (0.86, 1.36), (0.86, 1.2)], 0.05, furd, y=dy, bevel=0.0, name='ear')
-    # 갈기 (목에서 등 가운데까지 곧추선 검은 털)
-    crest = [(0.82, 1.2)]
-    for i in range(14):
-        t = i / 13
-        x = 0.78 - t * 1.25
-        z = 1.22 - t * 0.3 + (0.17 if i % 2 == 0 else 0.08) * (1 - t * 0.6)
-        crest.append((x, z))
-    crest += [(-0.5, 0.9), (0.0, 1.02), (0.4, 1.14), (0.7, 1.18)]
-    prism(crest, 0.05, mane, y=0.0, bevel=0.0, name='mane')
-    prism(crest, 0.02, mane, y=-0.16, bevel=0.0, name='mane_n')
-    # 다리 (먼 쪽 짙게)
-    for dy, mm in ((0.12, furd), (-0.13, fur)):
-        p = spline([(0.36, dy, 0.82), (0.4, dy, 0.42), (0.38, dy, 0.2), (0.42, dy, 0.03)], 4)
-        tube(p, [max(0.04, 0.085 - 0.012 * i) for i in range(len(p))], mm, name='fleg')
-        p = spline([(-0.58, dy, 0.66), (-0.66, dy, 0.38), (-0.74, dy, 0.18), (-0.66, dy, 0.03)], 4)
-        tube(p, [max(0.04, 0.1 - 0.015 * i) for i in range(len(p))], mm, name='hleg')
-        egg((0.46, dy, 0.03), 0.06, 0.05, 0.03, mm, rings=6, n=10, name='paw')
-        egg((-0.62, dy, 0.03), 0.06, 0.05, 0.03, mm, rings=6, n=10, name='paw')
-    # 꼬리 (털 많은 붓)
-    tube(spline([(-0.76, 0, 0.72), (-0.86, 0, 0.6), (-0.92, 0, 0.42), (-0.94, 0, 0.3)], 4),
-         [0.05, 0.07, 0.08, 0.085, 0.08, 0.075, 0.065, 0.05, 0.035, 0.02, 0.01, 0.005, 0.003], mane, name='tail')
-    # 옆구리 줄무늬 (몸 겉에 그린 먹 띠)
-    ns = 6 if not B else 4
-    for k in range(ns):
-        t = k / (ns - 1)
-        x = 0.25 - 0.85 * t
-        zc = 0.83 - 0.15 * t + 0.02
-        rz = 0.25 - 0.08 * t
-        pts = []
-        for j in range(6):
-            u = -0.6 + 1.1 * j / 5
-            pts.append((x - 0.07 * u, -0.215 + 0.06 * u * u, zc + u * rz))
-        ob = tube(pts, 0.018 if not B else 0.035, strp, n=5, name='stripe')
-        ob['noline'] = True
-    if not B:
-        for z in (0.45, 0.33, 0.21):
-            for x in (0.4, -0.7):
-                ob = tube([(x - 0.06, -0.19, z), (x + 0.06, -0.19, z - 0.02)], 0.012, strp, n=4, name='legstripe')
-                ob['noline'] = True
-
-
-def arm_su_pigs():
-    caption('Hyaena striata.', 'Pl. XLII.', '1.')
-    hyena()
-    moss = mat('hy_ground', 'olive', tone=0.55, stip=0.8, soft=True)
-    egg((0.0, 0.05, -0.02), 1.15 if not BOARD else 0.95, 0.35, 0.07, moss, name='ground')
-    if not BOARD:
-        blade = mat('hy_blade', 'olive', tone=0.55, axis=(1, 0, 0.3))
-        rnd = random.Random(4)
-        for k in range(8):
-            x = rnd.uniform(-1.1, 1.0)
-            h = rnd.uniform(0.12, 0.24)
-            slab([(x - 0.02, 0.03), (x + 0.02, 0.03), (x + rnd.uniform(-0.08, 0.08), h)], 0.01, blade, y=-0.3,
-                 name='blade')
+# (하이에나 · 폭약 하이에나는 아래 15차 해부 다시 그림으로 옮김)
 
 
 # ------------------------------------------------------------------ 벌레잡이통풀 (Nepenthes) — 독 함정
@@ -980,7 +905,6 @@ def arm_sw_locusts():
 
 WEAPONS_13 = {
     'arm_bees': (arm_bees, (0, 0), NAVY),
-    'arm_su_pigs': (arm_su_pigs, (0, 0), NAVY),
     'arm_tr_poison': (arm_tr_poison, (0, 0), NAVY),
     'arm_f_swamp': (arm_f_swamp, (0, 0), NAVY),
     'arm_f_acid': (arm_f_acid, (0, 0), NAVY),
@@ -1013,260 +937,773 @@ def ground_strip(name, w, B=BOARD, wash='olive', z=-0.02, x=0.0):
     egg((x, 0.05, z), w, 0.35, 0.07 if not B else 0.06, g, name='ground')
 
 
-# ------------------------------------------------------------------ 티라노사우루스 (Tyrannosaurus rex) — 성큼 걷는 옆모습
+# ================================================================== 15차 (유저 "다시"): 공룡 · 빙판 돌격대 · 상어 · 매머드 · 폭약 하이에나.
+# 예전 것은 공 · 상자 · 소시지를 이은 장난감이었다. 이번에는 도판 (Gould · Wolf · Hawkins · Knight · Bloch) 처럼
+# 옆 윤곽을 실제 비율로 점을 많이 찍어 그리고 (ribbon: 위 · 아래 가장자리 두 줄), 그 사이를 타원 단면으로 부풀린다.
+# 다리는 가운데 줄 + 앞 · 뒤 너비 (limb) 로: 허벅지 · 무릎 · 정강이 · 발목 · 발. 가까운 다리는 밝게, 먼 다리는 짙게.
+def _ilist(vals, nc, k):
+    """조절점마다 값 -> spline(ctrl, k) 의 점마다 값 (구간마다 곧게)."""
+    if not isinstance(vals, (list, tuple)):
+        return [vals] * ((nc - 1) * k + 1)
+    out = []
+    for i in range(nc - 1):
+        for s in range(k):
+            t = s / k
+            out.append(vals[i] * (1 - t) + vals[i + 1] * t)
+    out.append(vals[-1])
+    return out
+
+
+def _sp(c, k):
+    return [Vector(p) for p in c] if k == 1 else spline(c, k)
+
+
+def ribbon(A, B, wid, m, k=5, n=18, y=0.0, ex=2.0, name='rib', secs=None, **kw):
+    """옆모습 띠 -> 부피. A · B = (x, z) 가장자리 두 줄 (같은 수), 짝마다 A-B 를 지름으로 한 단면,
+    가로 (Y) 반지름 wid (숫자 또는 조절점마다). ex > 2 면 단면이 조금 각진 (근육 덩어리) 타원.
+    secs 에 리스트를 주면 단면 (cx, cz, ux, uz, w, y) 를 담음 (겉에 무늬 붙일 때)."""
+    PA = _sp([(a[0], 0.0, a[1]) for a in A], k)
+    PB = _sp([(b[0], 0.0, b[1]) for b in B], k)
+    W = _ilist(wid, len(A), k)
+    Y = _ilist(y, len(A), k)
+    bm = bmesh.new()
+    rings = []
+    for i in range(len(PA)):
+        a, b = PA[i], PB[i]
+        c = (a + b) / 2
+        u = (a - b) / 2
+        if secs is not None:
+            secs.append((c.x, c.z, u.x, u.z, W[i], Y[i]))
+        ring = []
+        for j in range(n):
+            th = 2 * math.pi * j / n
+            co, si = math.cos(th), math.sin(th)
+            co = math.copysign(abs(co) ** (2 / ex), co)
+            si = math.copysign(abs(si) ** (2 / ex), si)
+            ring.append(bm.verts.new((c.x + u.x * co, Y[i] + max(W[i], 0.002) * si, c.z + u.z * co)))
+        rings.append(ring)
+    for R0, R1 in zip(rings, rings[1:]):
+        for j in range(n):
+            q = (j + 1) % n
+            bm.faces.new((R0[j], R0[q], R1[q], R1[j]))
+    bm.faces.new(rings[0][::-1])
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _link(bm, name, m, smooth=True, sharp_angle=89, **kw)
+
+
+def limb(C, wf, wb, lat, m, y=0.0, k=5, n=14, ex=2.2, name='limb', **kw):
+    """가운데 줄 C (x, z) + 진행 방향 왼쪽 너비 wf · 오른쪽 너비 wb (아래로 가는 다리면 wf = 앞 (+X), wb = 뒤).
+    lat = 가로 반지름. 관절마다 너비가 달라 허벅지 · 무릎 · 정강이 · 발목이 생김."""
+    P = _sp([(c[0], 0.0, c[1]) for c in C], k)
+    WF = _ilist(wf, len(C), k)
+    WB = _ilist(wb, len(C), k)
+    A, B = [], []
+    for i in range(len(P)):
+        t = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]
+        t = Vector((t.x, t.z)).normalized()
+        nn = Vector((-t.y, t.x))
+        A.append((P[i].x + nn.x * WF[i], P[i].z + nn.y * WF[i]))
+        B.append((P[i].x - nn.x * WB[i], P[i].z - nn.y * WB[i]))
+    return ribbon(A, B, _ilist(lat, len(C), k), m, k=1, n=n, y=_ilist(y, len(C), k), ex=ex, name=name, **kw)
+
+
+def surf(secs, x, z, ex=2.0, lift=0.004):
+    """ribbon 단면표에서 (x, z) 의 카메라 쪽 겉 y (무늬 · 털을 겉에 붙임)."""
+    best = min(range(len(secs)), key=lambda i: abs(secs[i][0] - x) + 0.3 * abs(secs[i][1] - z))
+    cx, cz, ux, uz, w, y0 = secs[best]
+    r = max(math.hypot(ux, uz), 1e-4)
+    s = min(abs(z - cz) / r, 0.995)
+    return y0 - w * (1 - s ** ex) ** (1 / ex) - lift
+
+
+def top_of(secs, x):
+    j = min(range(len(secs)), key=lambda q: abs(secs[q][0] - x))
+    return secs[j][1] + math.hypot(secs[j][2], secs[j][3])
+
+
+def bot_of(secs, x):
+    j = min(range(len(secs)), key=lambda q: abs(secs[q][0] - x))
+    return secs[j][1] - math.hypot(secs[j][2], secs[j][3])
+
+
+def strand(pts, r0, m, r1=0.0, n=6, name='hair', line=True, k=4):
+    """끝으로 가늘어지는 털 · 끈 한 가닥."""
+    P = spline(pts, k)
+    rr = [r0 + (r1 - r0) * i / (len(P) - 1) for i in range(len(P))]
+    ob = tube(P, rr, m, n=n, name=name)
+    if not line:
+        ob['noline'] = True
+    return ob
+
+
+def spot(c, rx, rz, m, ang=0.0, name='spot'):
+    """겉에 붙인 납작한 먹 무늬 (윤곽선 없음)."""
+    ob = egg(c, rx, 0.006, rz, m, rings=6, n=10, name=name)
+    if ang:
+        ob.data.transform(Matrix.Translation(Vector(c)) @ Matrix.Rotation(math.radians(ang), 4, 'Y')
+                          @ Matrix.Translation(-Vector(c)))
+    ob['noline'] = True
+    return ob
+
+
+def claw(p, d, L, r, m, name='claw', curl=0.3):
+    """발톱: p 에서 d (x, z) 방향으로 아래로 휜 원뿔."""
+    dx, dz = d
+    nrm = math.hypot(dx, dz)
+    dx, dz = dx / nrm, dz / nrm
+    q1 = (p[0] + dx * L * 0.55, p[1], p[2] + dz * L * 0.55)
+    q2 = (p[0] + dx * L, p[1], p[2] + dz * L - L * curl)
+    return tube([p, q1, q2], [r, r * 0.6, 0.002], m, n=6, name=name)
+
+
+# ------------------------------------------------------------------ 점박이 하이에나 (Crocuta crocuta) — 폭약 짐을 지고 내달림
+def hyena(B=BOARD):
+    fur = mat('hy_fur', 'ochre', tone=0.78, soft=True, stip=0.55, axis=(1.0, 0.0, 0.28))
+    furf = mat('hy_furf', 'ochre', tone=0.5, soft=True, stip=0.4, axis=(1.0, 0.0, 0.2))
+    muz = mat('hy_muz', 'umber', tone=0.42, soft=True, axis=(0.3, 0.0, 1.0))
+    dark = mat('hy_dark', 'umber', tone=0.25, soft=True, axis=(1.0, 0.0, 0.3))
+    spm = mat('hy_spot', 'umber', ink=0.62)
+    eye = mat('hy_eye', 'umber', ink=1.0)
+    clw = mat('hy_claw', 'umber', tone=0.3)
+    mouth = mat('hy_mouth', 'umber', tone=0.15)
+    tooth = mat('hy_tooth', 'bone', tone=0.95, cross=1.0)
+    # 몸: 높은 어깨 -> 낮은 엉덩이로 비스듬히 떨어지는 등 (점박이 하이에나의 첫 인상)
+    X = [-0.86, -0.79, -0.7, -0.56, -0.36, -0.14, 0.08, 0.26, 0.4, 0.48]
+    T = [0.70, 0.755, 0.785, 0.81, 0.845, 0.9, 0.97, 1.01, 0.99, 0.94]
+    Bt = [0.64, 0.56, 0.5, 0.47, 0.475, 0.46, 0.44, 0.45, 0.52, 0.62]
+    Wd = [0.04, 0.12, 0.15, 0.16, 0.165, 0.18, 0.19, 0.18, 0.16, 0.13]
+    body = []
+    ribbon(list(zip(X, T)), list(zip(X, Bt)), Wd, fur, name='body', secs=body)
+    # 굵은 목 (머리를 낮게 앞으로)
+    neck = []
+    limb([(0.3, 0.8), (0.46, 0.81), (0.58, 0.8), (0.64, 0.8)], [0.18, 0.15, 0.13, 0.11], [0.27, 0.18, 0.12, 0.1],
+         [0.15, 0.14, 0.12, 0.11], fur, name='neck', secs=neck)
+    # 머리: 높은 정수리 (시상릉) · 짧고 뭉툭한 주둥이, 입은 조금 벌림
+    HX = [0.55, 0.61, 0.67, 0.73, 0.78, 0.83, 0.875, 0.915, 0.945]
+    HT = [0.91, 0.955, 0.965, 0.945, 0.905, 0.865, 0.84, 0.82, 0.795]
+    HB = [0.70, 0.69, 0.69, 0.70, 0.71, 0.715, 0.72, 0.725, 0.74]
+    HW = [0.12, 0.135, 0.14, 0.125, 0.1, 0.085, 0.075, 0.065, 0.04]
+    head = []
+    hm = mat('hy_head', 'ochre', tone=0.66, soft=True, stip=0.55, axis=(1.0, 0.0, 0.5),
+             split=[('umber', (1.0, 0.0, 0.25), 1.03)])
+    ribbon(list(zip(HX, HT)), list(zip(HX, HB)), HW, hm, name='head', secs=head)
+    # 아래턱 (깊고 센 턱, 조금 벌림)
+    JX = [0.56, 0.62, 0.7, 0.78, 0.85, 0.9, 0.93]
+    ribbon(list(zip(JX, [0.74, 0.725, 0.715, 0.712, 0.715, 0.718, 0.72])),
+           list(zip(JX, [0.7, 0.655, 0.64, 0.648, 0.662, 0.676, 0.69])),
+           [0.06, 0.1, 0.09, 0.075, 0.06, 0.048, 0.03], hm, k=4, name='jaw')
+    # 입술 선 (입꼬리에서 앞으로, 살짝 벌어진 앞니 자리)
+    if not B:
+        strand([(0.74, surf(head, 0.74, 0.712) - 0.004, 0.712), (0.84, surf(head, 0.84, 0.716) - 0.006, 0.716),
+                (0.925, surf(head, 0.925, 0.728) - 0.004, 0.726)], 0.006, mouth, r1=0.004, name='lip', line=False)
+    if not B:
+        for x0, z0, dz in ((0.9, 0.73, -0.026), (0.87, 0.727, -0.018)):
+            prism([(x0 - 0.009, z0), (x0 + 0.009, z0), (x0, z0 + dz)], 0.02, tooth, y=surf(head, x0, z0) + 0.02,
+                  bevel=0.0, name='fang')
+        egg((0.945, surf(head, 0.94, 0.79) + 0.012, 0.785), 0.02, 0.014, 0.016, eye, rings=6, n=8, name='nose')
+    # 눈 (아몬드) + 눈두덩
+    ey = surf(head, 0.755, 0.87)
+    egg((0.76, ey, 0.87), 0.02 if not B else 0.026, 0.01, 0.012 if not B else 0.017, eye, rings=6, n=8, name='eye')
+    if not B:
+        strand([(0.73, ey - 0.002, 0.888), (0.76, ey - 0.006, 0.896), (0.785, ey - 0.002, 0.887)], 0.007, muz,
+               r1=0.003, name='brow')
+    # 둥근 귀 (가까운 것 · 먼 것)
+    for dy, mm in ((0.07, furf), (-0.06, fur)):
+        ribbon([(0.65, 0.93), (0.655, 0.985), (0.64, 1.035), (0.618, 1.06)],
+               [(0.595, 0.92), (0.58, 0.975), (0.587, 1.03), (0.618, 1.06)], [0.022, 0.024, 0.02, 0.006], mm,
+               k=4, n=12, y=dy, name='ear')
+    # 다리: 앞다리 길고 곧게, 뒷다리 짧고 구부정 (뒤꿈치 낮음). (가운데 줄, 앞 너비, 뒤 너비)
+    FN = ([(0.2, 0.88), (0.33, 0.7), (0.3, 0.5), (0.43, 0.3), (0.52, 0.17), (0.58, 0.115), (0.65, 0.1)],
+          [0.1, 0.085, 0.06, 0.038, 0.03, 0.028, 0.02], [0.1, 0.095, 0.085, 0.036, 0.03, 0.03, 0.022])
+    FF = ([(0.18, 0.88), (0.3, 0.7), (0.24, 0.5), (0.23, 0.3), (0.235, 0.12), (0.26, 0.05), (0.33, 0.03)],
+          [0.1, 0.085, 0.06, 0.04, 0.032, 0.03, 0.022], [0.1, 0.095, 0.085, 0.038, 0.032, 0.032, 0.024])
+    HN = ([(-0.56, 0.7), (-0.62, 0.6), (-0.5, 0.42), (-0.62, 0.32), (-0.76, 0.22), (-0.86, 0.1), (-0.9, 0.06),
+           (-0.97, 0.035)],
+          [0.12, 0.15, 0.08, 0.06, 0.034, 0.032, 0.03, 0.022], [0.12, 0.15, 0.08, 0.075, 0.048, 0.034, 0.032, 0.024])
+    HF = ([(-0.56, 0.7), (-0.6, 0.6), (-0.4, 0.45), (-0.44, 0.34), (-0.5, 0.24), (-0.42, 0.12), (-0.36, 0.09),
+           (-0.3, 0.085)],
+          [0.12, 0.15, 0.08, 0.06, 0.034, 0.032, 0.03, 0.022], [0.12, 0.15, 0.08, 0.075, 0.048, 0.034, 0.032, 0.024])
+    LK = 1.3 if B else 1.0
+    for (C, wf, wb), dy, mm in ((FF, 0.12, furf), (HF, 0.12, furf), (FN, -0.12, fur), (HN, -0.12, fur)):
+        limb(C, [w * LK for w in wf], [w * LK for w in wb], [0.07, 0.075, 0.06, 0.05, 0.04, 0.036, 0.036, 0.03][:len(C)], mm, y=dy, name='leg')
+        if not B:
+            tip = C[-1]
+            d = (C[-1][0] - C[-2][0], C[-1][1] - C[-2][1])
+            egg(((tip[0] + C[-2][0]) / 2, dy, (tip[1] + C[-2][1]) / 2 - 0.006), 0.05, 0.04, 0.026, mm, rings=6,
+                n=10, name='paw')
+            for oy in (-0.025, 0.0, 0.022):
+                claw((tip[0] + 0.01, dy + oy, tip[1] - 0.008), d, 0.035, 0.008, clw)
+    # 꼬리: 짧고 끝이 검은 털 붓, 달릴 때 뒤로 늘어짐
+    limb([(-0.8, 0.72), (-0.9, 0.66), (-0.98, 0.57), (-1.04, 0.47), (-1.07, 0.4)], [0.025, 0.03, 0.04, 0.045, 0.01],
+         [0.025, 0.03, 0.04, 0.045, 0.01], [0.025, 0.03, 0.04, 0.04, 0.01], dark, k=4, name='tail')
+    # 갈기: 목 · 어깨 위로 짧게 곧추선 털 (뒤로 비스듬히)
+    nm = 44 if not B else 10
+    rm = random.Random(3)
+    for i in range(nm):
+        t = i / (nm - 1)
+        x = 0.62 - t * 0.9
+        top = top_of(body, x) if x < 0.3 else top_of(neck, x)
+        h = rm.uniform(0.035, 0.06) * (1 - t * 0.55) * (1.5 if B else 1.0)
+        strand([(x, 0.0, top - 0.015), (x - h * 0.5, 0.0, top + h * 0.55), (x - h * 1.0, 0.0, top + h * 0.7)],
+               0.008 if not B else 0.026, dark, name='mane')
+    # 점박이 무늬 (몸 · 목): 고르지 않은 크기
+    rnd = random.Random(11)
+    nsp = 70 if not B else 12
+    for i in range(nsp):
+        x = rnd.uniform(-0.74, 0.32)
+        j = min(range(len(body)), key=lambda q: abs(body[q][0] - x))
+        cz, r = body[j][1], math.hypot(body[j][2], body[j][3])
+        z = cz + r * rnd.uniform(-0.6, 0.75)
+        s = rnd.uniform(0.012, 0.024) * (2.2 if B else 1.0)
+        spot((x, surf(body, x, z), z), s, s * rnd.uniform(0.7, 1.0), spm, ang=rnd.uniform(0, 180))
+    if not B:
+        for i in range(10):
+            x = rnd.uniform(0.38, 0.6)
+            z = rnd.uniform(0.72, 0.88)
+            s = rnd.uniform(0.015, 0.024)
+            spot((x, surf(neck, x, z) - 0.01, z), s, s * 0.8, spm)
+    # 짐: 등에 묶은 폭약 다발 (붉은 막대 · 노끈) + 가슴띠 · 불붙은 심지
+    canvas = mat('hy_pack', 'sepia', tone=0.6, soft=True, axis=(1.0, 0.0, 0.1))
+    stick = mat('hy_stick', 'carmine', tone=0.66, soft=True, axis=(1.0, 0.0, 0.0))
+    cord = mat('hy_cord', 'umber', tone=0.3)
+    fuse = mat('hy_fuse', 'umber', tone=0.25)
+    spark = mat('hy_spark', 'gamboge', tone=1.0, cross=1.0)
+    back = top_of(body, -0.06)
+    ribbon([(-0.3, 0.875), (-0.06, 0.93), (0.18, 0.995)], [(-0.3, 0.76), (-0.06, 0.79), (0.18, 0.86)],
+           [0.185, 0.2, 0.2], canvas, k=4, ex=2.6, name='pad')
+    # 막대 다발: 곧추 세운 붉은 종이 막대 (앞줄 셋 · 뒷줄 둘), 노끈 두 번 감음
+    bx, bz, rs_, hs = -0.04, back - 0.01, (0.036 if not B else 0.05), (0.24 if not B else 0.26)
+    sticks = ([(-0.07, -0.04), (0.0, -0.05), (0.07, -0.04), (-0.035, 0.03), (0.035, 0.03)] if not B
+              else [(-0.055, -0.03), (0.0, -0.04), (0.055, -0.03)])
+    for ox, oy in sticks:
+        x0 = bx + ox * (1.0 if not B else 1.25)
+        tube([(x0 - 0.012, oy, bz), (x0, oy, bz + hs * 0.5), (x0 + 0.012, oy, bz + hs)], rs_, stick, n=12,
+             name='stick')
+        if not B:
+            ob = egg((x0 + 0.012, oy - 0.004, bz + hs), rs_ * 0.85, rs_ * 0.85, 0.006, cord, rings=4, n=10,
+                     name='stickend')
+    for zc in ((bz + 0.07, bz + 0.17) if not B else (bz + 0.12,)):
+        pts = [(bx + 0.125 * math.cos(a) * (1.0 if not B else 1.15), 0.075 * math.sin(a) - 0.005, zc)
+               for a in [math.pi * (0.5 + q / 8) for q in range(9)]]
+        strand(pts, 0.01 if not B else 0.02, cord, r1=0.01 if not B else 0.02, name='cord')
+    for xg in ((0.12,) if B else (0.12, -0.28)):
+        j = min(range(len(body)), key=lambda q: abs(body[q][0] - xg))
+        cx, cz, ux, uz, w, _y = body[j]
+        rz = math.hypot(ux, uz)
+        pts = [(xg + 0.02 * math.cos(a), -(w + 0.008) * math.sin(a), cz + (rz + 0.008) * math.cos(a))
+               for a in [math.pi * q / 10 for q in range(11)]]
+        strand(pts, 0.012 if not B else 0.022, cord, r1=0.012 if not B else 0.022, name='girth')
+    f0 = (bx + 0.01, -0.02, bz + hs)
+    fpts = [f0, (bx + 0.04, -0.03, bz + hs + 0.08), (bx + 0.1, -0.04, bz + hs + 0.11), (bx + 0.15, -0.05, bz + hs + 0.09)]
+    strand(fpts, 0.008 if not B else 0.016, fuse, r1=0.006 if not B else 0.014, name='fuse')
+    sx, sy, sz = fpts[-1]
+    ns = 8 if not B else 6
+    for a in range(ns):
+        ang = math.radians(a * (360 / ns) + 10)
+        L = (0.07 if a % 2 == 0 else 0.04) * (1.5 if B else 1.0)
+        prism([(sx + math.cos(ang + 0.25) * 0.012, sz + math.sin(ang + 0.25) * 0.012),
+               (sx + math.cos(ang) * L, sz + math.sin(ang) * L),
+               (sx + math.cos(ang - 0.25) * 0.012, sz + math.sin(ang - 0.25) * 0.012)], 0.01, spark, y=sy - 0.02,
+              bevel=0.0, name='spark')
+    if not B:
+        rs = random.Random(5)
+        for q in range(6):
+            a = rs.uniform(-1.2, 1.9)
+            d = rs.uniform(0.09, 0.16)
+            egg((sx + math.cos(a) * d, sy - 0.02, sz + math.sin(a) * d), 0.008, 0.008, 0.008, spark, rings=4, n=6,
+                name='ember')
+
+
+def arm_su_pigs():
+    caption('Crocuta crocuta.', 'Pl. XLII.', '1.')
+    hyena()
+    ground_strip('hy_ground', 1.2 if not BOARD else 1.0, wash='olive', x=-0.15)
+    if not BOARD:
+        blade = mat('hy_blade', 'olive', tone=0.55, axis=(1, 0, 0.3))
+        rnd = random.Random(4)
+        for k in range(9):
+            x = rnd.uniform(-1.25, 1.0)
+            h = rnd.uniform(0.08, 0.18)
+            slab([(x - 0.015, 0.02), (x + 0.015, 0.02), (x + rnd.uniform(-0.06, 0.06), h)], 0.01, blade, y=-0.3,
+                 name='blade')
+
+
+WEAPONS.update({'arm_su_pigs': (arm_su_pigs, (0, 0), NAVY)})
+
+
+# ------------------------------------------------------------------ 티라노사우루스 (Tyrannosaurus rex) — 성큼 걷는 복원도
+# 엉덩이 높이 1.0 (= 약 3.2 m). 몸은 수평으로 눕고 꼬리가 뒤로 곧게 뻗어 무게를 받친다. 가까운 다리는 앞으로 디디고
+# 먼 다리는 뒤로 차고 나감 (발끝만 땅에). 머리는 깊고 길며 입을 벌림.
 def rex(B=BOARD):
-    skin = mat('dn_skin', 'olive', tone=0.56, soft=True, stip=0.55, axis=(0.15, 0.2, 1.0),
-               split=[('ochre', (0.25, 0.0, -1.0), -0.72)])
-    skind = mat('dn_skind', 'olive', tone=0.42, soft=True, axis=(0.15, 0.2, 1.0))
-    jaw = mat('dn_jaw', 'ochre', tone=0.62, soft=True, stip=0.5, axis=(1.0, 0.1, 0.3))
-    claw = mat('dn_claw', 'umber', tone=0.3)
+    skin = mat('dn_skin', 'olive', tone=0.66, soft=True, stip=0.55, axis=(1.0, 0.0, 0.22),
+               split=[('ochre', (0.0, 0.0, -1.0), -0.8)])
+    skinf = mat('dn_skinf', 'olive', tone=0.45, soft=True, stip=0.4, axis=(1.0, 0.0, 0.15))
+    legm = mat('dn_leg', 'olive', tone=0.62, soft=True, stip=0.5, axis=(1.0, 0.0, 0.05))
+    headm = mat('dn_head', 'olive', tone=0.64, soft=True, stip=0.5, axis=(1.0, 0.0, 0.6),
+                split=[('ochre', (0.0, 0.0, -1.0), -1.2)])
+    jawm = mat('dn_jaw', 'ochre', tone=0.62, soft=True, stip=0.5, axis=(1.0, 0.0, 0.6))
+    clw = mat('dn_claw', 'umber', tone=0.3)
     tooth = mat('dn_tooth', 'bone', tone=0.95, cross=1.0)
-    mouth = mat('dn_mouth', 'carmine', tone=0.35)
+    mouth = mat('dn_mouth', 'carmine', tone=0.15)
     eye = mat('dn_eye', 'umber', ink=1.0)
-    # 몸 (꼬리 끝 -> 목): 사선으로 기운 몸, 꼬리는 뒤로 곧게 뻗어 균형
-    S = [(-1.62, 0.02, 0.03, 0.66), (-1.35, 0.05, 0.07, 0.72), (-1.0, 0.09, 0.12, 0.8), (-0.65, 0.15, 0.19, 0.88),
-         (-0.35, 0.21, 0.27, 0.95), (-0.08, 0.25, 0.32, 0.98), (0.2, 0.24, 0.31, 1.03), (0.42, 0.19, 0.25, 1.12),
-         (0.58, 0.14, 0.18, 1.24), (0.7, 0.13, 0.16, 1.33)]
-    loft([((x, 0, zc), ry, rz) for x, ry, rz, zc in S], skin, n=16, axis='X', smooth=True, name='body')
-    # 머리: 길고 깊은 주둥이 (위턱) + 살짝 벌린 아래턱
-    loft([((0.64, 0, 1.4), 0.14, 0.17), ((0.8, 0, 1.44), 0.15, 0.19), ((0.98, 0, 1.43), 0.13, 0.16),
-          ((1.16, 0, 1.38), 0.1, 0.12), ((1.3, 0, 1.34), 0.075, 0.08), ((1.36, 0, 1.33), 0.05, 0.05)],
-         skin, n=14, axis='X', smooth=True, name='skull')
-    loft([((0.7, 0, 1.28), 0.12, 0.09), ((0.9, 0, 1.22), 0.11, 0.07), ((1.1, 0, 1.16), 0.08, 0.05),
-          ((1.24, 0, 1.13), 0.05, 0.035)], jaw, n=12, axis='X', smooth=True, name='jaw')
-    # 입 안 (어두운 틈)
-    prism([(0.76, 1.3), (1.3, 1.27), (1.22, 1.17), (0.78, 1.24)], 0.16, mouth, y=0.0, bevel=0.0, name='mouth')
+    fold = mat('dn_fold', 'umber', ink=0.7)
+    # 몸통 + 꼬리 (꼬리 끝 -> 가슴): 위 = 등줄기, 아래 = 꼬리 밑 · 배
+    X = [-2.1, -1.8, -1.45, -1.1, -0.75, -0.4, -0.1, 0.2, 0.5, 0.8, 1.02, 1.16]
+    T = [0.82, 0.86, 0.915, 0.98, 1.05, 1.13, 1.19, 1.215, 1.2, 1.165, 1.14, 1.15]
+    if B:   # 판 컷: 꼬리를 줄이고 조금 들어 실루엣을 짧고 굵게
+        X = [x if x > -0.4 else -0.4 + (x + 0.4) * 0.7 for x in X]
+        T = [t + (0.06 * (-0.4 - x) if x < -0.4 else 0.0) for x, t in zip(X, T)]
+    Bt = [0.805, 0.81, 0.82, 0.83, 0.83, 0.8, 0.76, 0.68, 0.64, 0.65, 0.72, 0.84]
+    if B:
+        Bt = [b + (T[i] - [0.82, 0.86, 0.915, 0.98, 1.05, 1.13][i] if i < 6 else 0.0) for i, b in enumerate(Bt)]
+    Wd = [0.008, 0.03, 0.05, 0.075, 0.1, 0.14, 0.18, 0.22, 0.24, 0.22, 0.18, 0.15]
+    body = []
+    ribbon(list(zip(X, T)), list(zip(X, Bt)), Wd, skin, name='body', secs=body)
+    # 짧고 굵은 S 목
+    limb([(1.04, 0.98), (1.2, 1.05), (1.33, 1.16), (1.43, 1.24)], [0.17, 0.15, 0.13, 0.12], [0.2, 0.17, 0.14, 0.12],
+         [0.15, 0.14, 0.13, 0.13], skin, name='neck')
+    # 머리뼈 (위턱까지): 뒤가 높고 깊은 머리, 눈 위 혹, 주둥이 끝으로 낮아짐
+    hb = _snap()
+    HX = [1.36, 1.44, 1.53, 1.62, 1.72, 1.82, 1.91, 1.99, 2.04, 2.07]
+    HT = [1.4, 1.46, 1.47, 1.445, 1.41, 1.385, 1.36, 1.33, 1.295, 1.268]
+    HB = [1.12, 1.115, 1.12, 1.13, 1.145, 1.16, 1.18, 1.2, 1.218, 1.24]
+    HW = [0.15, 0.17, 0.16, 0.13, 0.11, 0.095, 0.08, 0.065, 0.045, 0.02]
+    head = []
+    ribbon(list(zip(HX, HT)), list(zip(HX, HB)), HW, headm, name='skull', secs=head)
+    prism([(1.42, 1.14), (2.02, 1.21), (1.98, 0.96), (1.46, 1.1)], 0.12, mouth, y=0.0, bevel=0.0, name='mouth')
+    if not B:
+        # 이빨: 위 아홉 (뒤로 휜 바나나 이빨, 가운데가 가장 큼)
+        for k in range(9):
+            x = 1.56 + k * 0.05
+            z = 1.14 + (x - 1.36) / 0.64 * 0.07
+            Lt = 0.055 * math.sin(math.pi * (0.25 + 0.6 * k / 8)) + 0.02
+            yy = surf(head, x, z + 0.02) + 0.022
+            prism([(x - 0.014, z + 0.01), (x + 0.016, z + 0.01), (x - 0.006, z - Lt)], 0.016, tooth, y=yy,
+                  bevel=0.0, name='tooth')
+        # 콧구멍 · 뺨 주름
+        egg((1.99, surf(head, 1.99, 1.29) + 0.006, 1.29), 0.022, 0.01, 0.012, eye, rings=6, n=8, name='nostril')
+        strand([(1.43, surf(head, 1.43, 1.22), 1.22), (1.47, surf(head, 1.47, 1.26) - 0.002, 1.27),
+                (1.5, surf(head, 1.5, 1.33), 1.34)], 0.007, fold, r1=0.003, name='fold', line=False)
+    # 눈 위 뿔 혹 (눈썹뼈) · 눈
+    for bx_, bz_, r_ in ((1.585, 1.455, 0.04), (1.69, 1.415, 0.022)):
+        egg((bx_, surf(head, bx_, bz_ - 0.03) + 0.025, bz_ - 0.012), r_, 0.035, r_ * 0.45, headm, rings=6, n=10,
+            name='horn')
+    ey = surf(head, 1.6, 1.37)
+    egg((1.6, ey, 1.375), 0.022 if not B else 0.03, 0.01, 0.016 if not B else 0.022, eye, rings=6, n=8, name='eye')
+    # 아래턱: 뒤가 깊고 앞이 얕음, 경첩에서 크게 벌림 (덮치는 순간)
+    jb = _snap()
+    JX = [1.38, 1.48, 1.6, 1.73, 1.86, 1.96, 2.0]
+    JT = [1.15, 1.13, 1.105, 1.08, 1.055, 1.035, 1.025]
+    JB = [1.0, 0.975, 0.97, 0.98, 0.995, 1.005, 1.012]
+    ribbon(list(zip(JX, JT)), list(zip(JX, JB)), [0.15, 0.14, 0.12, 0.1, 0.08, 0.06, 0.04], jawm, name='jaw')
     if not B:
         for k in range(7):
-            x = 0.84 + k * 0.065
-            zt = 1.285 - k * 0.006
-            prism([(x - 0.018, zt), (x + 0.018, zt), (x + 0.004, zt - 0.06)], 0.02, tooth, y=-0.1, bevel=0.0,
-                  name='tooth')
-            if k < 6:
-                zb = 1.2 - k * 0.012
-                prism([(x + 0.01, zb), (x + 0.04, zb), (x + 0.03, zb + 0.045)], 0.02, tooth, y=-0.085, bevel=0.0,
-                      name='tooth')
-        # 눈 위 뿔 볏 · 콧구멍
-        egg((0.79, -0.06, 1.58), 0.06, 0.05, 0.03, skind, rings=6, n=10, name='brow')
-        egg((1.27, -0.07, 1.39), 0.02, 0.01, 0.012, eye, rings=6, n=8, name='nostril')
-    egg((0.79, -0.135, 1.5), 0.03 if not B else 0.04, 0.012, 0.024 if not B else 0.03, eye, rings=6, n=8, name='eye')
-    # 작은 앞다리 (두 손가락)
-    for dy, mm in ((0.1, skind), (-0.15, skin)):
-        p = spline([(0.4, dy, 1.0), (0.48, dy, 0.88), (0.56, dy, 0.86)], 4)
-        tube(p, 0.035 if not B else 0.05, mm, name='arm')
-        if not B:
-            tube([(0.56, dy, 0.86), (0.6, dy, 0.82)], [0.014, 0.004], claw, n=5, name='finger')
-    # 뒷다리: 가까운 다리는 앞으로 디딤, 먼 다리는 뒤로 차고 나감
-    LEG = {-1: ((-0.12, 0.88), (0.12, 0.5), (-0.02, 0.18), (0.06, 0.03)),
-           1: ((-0.26, 0.86), (-0.38, 0.48), (-0.68, 0.3), (-0.6, 0.05))}
-    rad = [0.2, 0.19, 0.17, 0.14, 0.11, 0.09, 0.08, 0.07, 0.06, 0.055, 0.05, 0.045, 0.04]
-    for side, dy, mm in ((1, 0.2, skind), (-1, -0.22, skin)):
-        hip, knee, ank, foot = LEG[side]
-        p = spline([(hip[0], dy, hip[1]), ((hip[0] + knee[0]) / 2 + 0.06, dy, (hip[1] + knee[1]) / 2),
-                    (knee[0], dy, knee[1]), (ank[0], dy, ank[1]), (foot[0], dy, foot[1])], 4)
-        tube(p, [rad[min(i, len(rad) - 1)] * (1.15 if B else 1.0) for i in range(len(p))], mm, n=10, name='leg')
-        # 발가락 셋 (앞으로)
-        for k, dz in enumerate((-0.04, 0.0, 0.04)):
-            fx, fz = foot
-            toe = [(fx, dy + dz, fz + 0.02), (fx + 0.13, dy + dz * 2.2, fz), (fx + 0.2, dy + dz * 2.6, fz - 0.015)]
-            tube(toe, [0.04, 0.03, 0.012], claw if k == 1 else mm, n=6, name='toe')
+            x = 1.6 + k * 0.05
+            z = 1.105 - (x - 1.6) / 0.37 * 0.075
+            Lt = 0.04 * math.sin(math.pi * (0.3 + 0.5 * k / 6)) + 0.015
+            prism([(x - 0.012, z - 0.008), (x + 0.012, z - 0.008), (x - 0.004, z + Lt)], 0.016, tooth,
+                  y=-0.1 + k * 0.007, bevel=0.0, name='tooth')
+    place(jb, Matrix.Translation(Vector((1.42, 0, 1.13))) @ Matrix.Rotation(math.radians(9), 4, 'Y')
+          @ Matrix.Translation(Vector((-1.42, 0, -1.13))))
+    # 머리 전체를 조금 크게 (티라노는 머리가 몸에 비해 크다)
+    place(hb, Matrix.Translation(Vector((1.4, 0, 1.2))) @ Matrix.Diagonal(Vector((1.13, 1.13, 1.13, 1)))
+          @ Matrix.Translation(Vector((-1.4, 0, -1.2))))
     if not B:
-        # 등줄기 작은 돌기 줄
-        for k in range(10):
-            x = 0.5 - k * 0.2
-            j = min(range(len(S)), key=lambda i: abs(S[i][0] - x))
-            egg((x, 0.0, S[j][3] + S[j][2] * 0.96), 0.035, 0.03, 0.03, skind, rings=6, n=8, name='scute')
+        # 목 주름
+        for xs in (1.12, 1.18, 1.24):
+            strand([(xs, -0.15, 1.0), (xs + 0.03, -0.155, 1.07), (xs + 0.05, -0.15, 1.13)], 0.006, fold, r1=0.002,
+                   name='fold', line=False)
+    # 짧은 팔 (두 손가락)
+    for dy, mm in ((0.14, skinf), (-0.16, legm)):
+        limb([(1.0, 0.8), (1.03, 0.7), (1.1, 0.66), (1.15, 0.64)], [0.035, 0.03, 0.022, 0.016],
+             [0.04, 0.03, 0.022, 0.016], 0.03, mm, y=dy, k=4, n=10, name='arm')
+        if not B:
+            for oy in (-0.012, 0.012):
+                claw((1.15, dy + oy, 0.64), (1.0, -0.4), 0.05, 0.008, clw)
+    # 뒷다리: (가운데 줄, 앞 너비, 뒤 너비). 허벅지 큰 북채 · 무릎 · 긴 정강이 · 발목 · 발허리 · 발가락 셋
+    NEAR = ([(-0.03, 1.17), (0.0, 1.1), (0.03, 0.96), (0.26, 0.62), (0.22, 0.46), (0.14, 0.27), (0.18, 0.14), (0.23, 0.06)],
+            [0.03, 0.12, 0.22, 0.12, 0.09, 0.06, 0.05, 0.055], [0.03, 0.14, 0.27, 0.12, 0.13, 0.065, 0.05, 0.055])
+    FAR = ([(-0.03, 1.17), (0.0, 1.1), (0.02, 0.96), (0.14, 0.62), (0.02, 0.48), (-0.24, 0.33), (-0.33, 0.2), (-0.38, 0.1)],
+           [0.03, 0.12, 0.22, 0.12, 0.09, 0.06, 0.05, 0.052], [0.03, 0.14, 0.27, 0.12, 0.13, 0.065, 0.05, 0.052])
+    LK = 1.2 if B else 1.0
+    for (C, wf, wb), dy, mm, toes in ((FAR, 0.18, skinf, 'off'), (NEAR, -0.2, legm, 'flat')):
+        limb(C, [w * LK for w in wf], [w * LK for w in wb], [0.04, 0.1, 0.15, 0.1, 0.09, 0.065, 0.06, 0.06], mm,
+             y=dy, name='leg', n=16)
+        fx, fz = C[-1]
+        for oy, Lt in ((-0.045, 0.16), (0.0, 0.2), (0.045, 0.15)):
+            if toes == 'flat':
+                P = [(fx - 0.02, fz + 0.01), (fx + Lt * 0.5, 0.035), (fx + Lt, 0.025)]
+                cd = (1.0, -0.2)
+            else:
+                P = [(fx - 0.02, fz + 0.01), (fx + Lt * 0.35, fz - 0.05), (fx + Lt * 0.55, 0.02)]
+                cd = (0.5, -1.0)
+            limb(P, [0.04, 0.03, 0.02], [0.04, 0.03, 0.02], [0.04, 0.032, 0.02], mm, y=dy + oy, k=4, n=10,
+                 name='toe')
+            if not B:
+                claw((P[-1][0], dy + oy - 0.005, P[-1][1]), cd, 0.06, 0.016, clw, curl=0.4)
+        # 며느리발톱 (발허리 뒤)
+        if not B:
+            hx, hz = C[-2]
+            claw((hx - 0.04, dy, hz), (-0.6, -1.0), 0.04, 0.01, clw)
+    if not B:
+        # 허벅지 · 옆구리 주름
+        for xs, zs in ((0.42, 0.7), (0.5, 0.66), (-0.3, 0.9)):
+            strand([(xs, surf(body, xs, zs), zs), (xs + 0.04, surf(body, xs + 0.04, zs + 0.1), zs + 0.1),
+                    (xs + 0.06, surf(body, xs + 0.06, zs + 0.2), zs + 0.2)], 0.006, fold, r1=0.002,
+                   name='fold', line=False)
 
 
 def arm_dino():
     caption('Tyrannosaurus rex.', 'Pl. LXXII.', '1.')
     rex()
-    ground_strip('dn_ground', 1.5 if not BOARD else 1.05, wash='ochre', x=-0.25)
+    ground_strip('dn_ground', 1.75 if not BOARD else 1.2, wash='ochre', x=-0.1)
 
 
-# ------------------------------------------------------------------ 황제펭귄 (Aptenodytes forsteri) — 배로 미끄러짐
-def penguin_slide(B=BOARD):
-    white = mat('pg_white', 'bone', tone=0.95, soft=True, flat=0.6, axis=(1.0, 0.1, 0.25))
-    black = mat('pg_black', 'umber', tone=-0.45, soft=True, axis=(1.0, 0.15, 0.3), cross=0.28)
-    gold = mat('pg_gold', 'gamboge', tone=0.85, soft=True)
-    bill = mat('pg_bill', 'umber', tone=0.3)
-    billp = mat('pg_billp', 'rose', tone=0.75)
-    eye = mat('pg_eye', 'umber', ink=1.0)
-    S = [(-0.72, 0.04, 0.04, 0.16), (-0.55, 0.12, 0.1, 0.18), (-0.3, 0.21, 0.17, 0.2), (0.0, 0.25, 0.2, 0.22),
-         (0.28, 0.23, 0.19, 0.24), (0.46, 0.17, 0.15, 0.28), (0.58, 0.13, 0.13, 0.34)]
-    secs = [((x, 0, zc), ry, rz) for x, ry, rz, zc in S]
-    loft(secs, white, n=16, axis='X', smooth=True, name='body')
-    cloak = loft([(c, ry * 1.03, rz * 1.03) for c, ry, rz in secs], black, n=16, axis='X', smooth=True, name='cloak')
-    keep_above(cloak, (0, 0, 0.23), (-0.22, 0, 1.0))
-    # 머리 (검게) + 목 옆 노란 귀 무늬
-    egg((0.7, 0, 0.42), 0.15, 0.115, 0.12, black, name='head')
-    egg((0.6, -0.085, 0.33), 0.09, 0.05, 0.06, gold, name='ear')
-    egg((0.66, 0.0, 0.32), 0.1, 0.1, 0.07, white, name='throat')
-    # 부리: 길고 아래로 살짝 굽음, 아래 부리에 분홍 띠
-    tube(spline([(0.8, 0, 0.43), (0.94, 0, 0.42), (1.06, 0, 0.38)], 3), [0.04, 0.03, 0.022, 0.016, 0.01, 0.006, 0.003],
-         bill, n=8, name='bill')
+WEAPONS.update({'arm_dino': (arm_dino, (0, 0), NAVY)})
+
+
+# ------------------------------------------------------------------ 털매머드 (Elephas primigenius) — 나이트 (Knight) 식 복원도, 무겁게 걷는 옆모습
+# 어깨 높이 1.0. 높은 정수리 혹 + 어깨 혹, 엉덩이로 가파르게 떨어지는 등, 기둥 다리 (팔꿈치 · 무릎 · 발목이 보임),
+# 옆구리 · 배 · 목 아래로 늘어진 긴 털 (끝이 들쭉날쭉한 털 다발), 앞으로 휘어 안으로 말린 상아.
+def mammoth(B=BOARD):
+    hide = mat('mm_hide', 'rust', tone=0.6, soft=True, stip=0.5, axis=(1.0, 0.0, 0.12))
+    hidef = mat('mm_hidef', 'rust', tone=0.42, soft=True, stip=0.4, axis=(1.0, 0.0, 0.1))
+    hair = mat('mm_hair', 'rust', tone=0.5, soft=True, axis=(1.0, 0.0, 0.06), cross=0.8)
+    hair2 = mat('mm_hair2', 'sepia', tone=0.46, soft=True, axis=(1.0, 0.0, 0.06), cross=0.8)
+    hairf = mat('mm_hairf', 'umber', tone=0.3, soft=True, axis=(1.0, 0.0, 0.06), cross=0.8)
+    tusk = mat('mm_tusk', 'bone', tone=0.9, soft=True, axis=(0.3, 0.0, 1.0), cross=1.0)
+    trunkm = mat('mm_trunk', 'rust', tone=0.56, soft=True, axis=(0.15, 0.0, 1.0))
+    nail = mat('mm_nail', 'bone', tone=0.8)
+    eye = mat('mm_eye', 'umber', ink=1.0)
+    # 몸통 (엉덩이 -> 가슴)
+    X = [-0.84, -0.78, -0.68, -0.52, -0.3, -0.06, 0.14, 0.3, 0.42, 0.5]
+    T = [0.6, 0.7, 0.77, 0.82, 0.87, 0.94, 1.01, 1.04, 1.0, 0.93]
+    Bt = [0.5, 0.42, 0.38, 0.36, 0.35, 0.35, 0.37, 0.41, 0.48, 0.56]
+    Wd = [0.1, 0.22, 0.28, 0.32, 0.35, 0.36, 0.35, 0.32, 0.27, 0.22]
+    body = []
+    ribbon(list(zip(X, T)), list(zip(X, Bt)), Wd, hide, name='body', secs=body, ex=2.3)
+    # 머리: 높은 돔, 목 자리가 오목, 이마는 가파르게 내려옴
+    HX = [0.4, 0.47, 0.54, 0.6, 0.66, 0.71, 0.75, 0.78, 0.8]
+    HT = [0.96, 1.08, 1.15, 1.15, 1.1, 1.02, 0.94, 0.86, 0.8]
+    HB = [0.56, 0.54, 0.55, 0.57, 0.6, 0.63, 0.66, 0.69, 0.72]
+    HW = [0.2, 0.22, 0.21, 0.2, 0.18, 0.16, 0.14, 0.11, 0.06]
+    head = []
+    ribbon(list(zip(HX, HT)), list(zip(HX, HB)), HW, hide, name='head', secs=head)
+    # 코: 이마에서 내려와 땅 가까이서 앞으로 말림
+    limb([(0.73, 0.94), (0.76, 0.84), (0.8, 0.66), (0.81, 0.46), (0.8, 0.3), (0.77, 0.17), (0.72, 0.1), (0.67, 0.11), (0.65, 0.15)],
+         [0.04, 0.1, 0.075, 0.065, 0.055, 0.048, 0.04, 0.032, 0.025],
+         [0.04, 0.1, 0.075, 0.065, 0.055, 0.048, 0.04, 0.032, 0.025],
+         [0.05, 0.1, 0.075, 0.065, 0.055, 0.048, 0.04, 0.032, 0.025], trunkm, k=5, n=14, name='trunk')
     if not B:
-        tube([(0.84, -0.02, 0.405), (0.98, -0.015, 0.385)], [0.016, 0.01], billp, n=6, name='mandible')
-    egg((0.74, -0.1, 0.45), 0.018 if not B else 0.026, 0.01, 0.015 if not B else 0.022, eye, rings=6, n=8, name='eye')
-    # 날개 (지느러미): 몸 옆에서 뒤 · 위로 뻗어 균형
-    for dy in (-0.27, 0.27):
-        prism([(0.22, 0.3), (0.12, 0.36), (-0.32, 0.56), (-0.4, 0.55), (-0.3, 0.46), (0.14, 0.26)],
-              0.03, black, y=dy, bevel=0.0, name='flipper')
-    # 발: 뒤로 끌림
-    for dy in (-0.08, 0.08):
-        tube([(-0.6, dy, 0.1), (-0.78, dy, 0.06), (-0.86, dy, 0.05)], [0.035, 0.03, 0.02], bill, n=6, name='foot')
-    # 앞가슴에 튀는 얼음 조각
-    ice = mat('pg_ice', 'verdigris', tone=0.88, axis=(0.3, 0.1, 1.0), cross=1.0)
+        # 코 주름 (가로 고리)
+        for k in range(9):
+            t = k / 8
+            z = 0.74 - t * 0.5
+            x = 0.79 + 0.02 * math.sin(t * 2.5)
+            strand([(x - 0.06, -0.04, z + 0.01), (x, -0.075, z), (x + 0.06, -0.04, z + 0.01)], 0.004, eye, r1=0.004,
+                   name='ring', line=False)
+    # 상아: 입가에서 아래 · 앞으로 나와 위로 크게 휘고 끝이 안으로 말림 (가까운 것 · 먼 것)
+    for dy, sc, mm in ((-0.14, 1.0, tusk), (0.14, 0.94, tusk)):
+        q = [(0.72, dy, 0.66), (0.8, dy * 1.2, 0.52), (0.95, dy * 1.5, 0.42), (1.12, dy * 1.6, 0.44),
+             (1.24, dy * 1.4, 0.56), (1.27, dy * 0.9, 0.71), (1.2, dy * 0.3, 0.8)]
+        q = [(0.72 + (p[0] - 0.72) * sc, p[1], 0.66 + (p[2] - 0.66) * sc) for p in q]
+        P = spline(q, 5)
+        tube(P, [0.055 * (1 - 0.82 * i / (len(P) - 1)) + 0.006 for i in range(len(P))], mm, n=12, name='tusk')
+    # 눈 · 작은 귀 (털 속)
+    ey = surf(head, 0.69, 0.87)
+    egg((0.69, ey, 0.87), 0.022 if not B else 0.026, 0.01, 0.015 if not B else 0.018, eye, rings=6, n=8, name='eye')
+    if not B:
+        strand([(0.66, ey - 0.003, 0.89), (0.69, ey - 0.008, 0.9), (0.72, ey - 0.003, 0.888)], 0.006, eye, r1=0.003,
+               name='lid', line=False)
+    # 다리: 굵은 기둥, 앞다리는 곧고 (팔꿈치 뒤로), 뒷다리는 무릎이 배 높이에서 앞으로.
+    FN = ([(0.24, 0.85), (0.23, 0.6), (0.2, 0.42), (0.26, 0.22), (0.3, 0.1), (0.31, 0.04)],
+          [0.13, 0.12, 0.1, 0.085, 0.09, 0.1], [0.14, 0.13, 0.14, 0.085, 0.09, 0.1])
+    FF = ([(0.2, 0.85), (0.18, 0.6), (0.13, 0.42), (0.09, 0.22), (0.07, 0.1), (0.07, 0.04)],
+          [0.13, 0.12, 0.1, 0.085, 0.09, 0.1], [0.14, 0.13, 0.14, 0.085, 0.09, 0.1])
+    HN = ([(-0.56, 0.78), (-0.55, 0.56), (-0.5, 0.38), (-0.58, 0.2), (-0.63, 0.1), (-0.63, 0.04)],
+          [0.15, 0.16, 0.12, 0.085, 0.09, 0.1], [0.15, 0.16, 0.11, 0.1, 0.095, 0.1])
+    HF = ([(-0.52, 0.78), (-0.46, 0.56), (-0.36, 0.38), (-0.4, 0.2), (-0.4, 0.1), (-0.39, 0.04)],
+          [0.15, 0.16, 0.12, 0.085, 0.09, 0.1], [0.15, 0.16, 0.11, 0.1, 0.095, 0.1])
+    for (C, wf, wb), dy, mm in ((FF, 0.2, hidef), (HF, 0.2, hidef), (FN, -0.2, hide), (HN, -0.2, hide)):
+        limb(C, wf, wb, [0.12, 0.12, 0.11, 0.095, 0.1, 0.1], mm, y=dy, name='leg', n=16)
+        fx, fz = C[-1]
+        egg((fx, dy, 0.03), 0.105, 0.1, 0.035, mm, rings=6, n=14, name='sole')
+        if not B and dy < 0:
+            for k, ox in enumerate((-0.04, 0.02, 0.07)):
+                egg((fx + ox, dy - 0.075 + abs(ox) * 0.35, 0.035), 0.022, 0.012, 0.018, nail, rings=5, n=8,
+                    name='nail')
+    # 짧은 꼬리 + 끝 털
+    limb([(-0.82, 0.66), (-0.88, 0.58), (-0.9, 0.48), (-0.9, 0.4)], [0.02, 0.018, 0.016, 0.03],
+         [0.02, 0.018, 0.016, 0.03], 0.02, hairf, k=4, name='tail')
+    # 긴 털: 옆구리 · 배 · 어깨 · 목 아래에서 늘어진 털 다발. 걸을 때 살짝 뒤로 쏠림.
+    rnd = random.Random(21)
+
+    def lock(x0, z0, L, w, y, mm, sway=0.06):
+        ctrl = [(x0, z0), (x0 - sway * 0.3, z0 - L * 0.35), (x0 - sway * 0.7 + rnd.uniform(-0.01, 0.01), z0 - L * 0.7),
+                (x0 - sway, z0 - L)]
+        limb(ctrl, [w, w * 0.8, w * 0.5, 0.004], [w, w * 0.8, w * 0.5, 0.004],
+             [w * 0.55, w * 0.45, w * 0.3, 0.004], mm, y=y, k=4, n=8, ex=2.0, name='lock')
+
+    # 겹겹이 (위 줄은 짧게, 아래 줄은 무릎까지): 몸 전체가 털로 덮여 아래 가장자리가 들쭉날쭉
+    if not B:
+        rows = ((0.86, 26, 0.1, 0.16, 0.03), (0.66, 28, 0.14, 0.2, 0.032), (0.46, 30, 0.16, 0.24, 0.034),
+                (0.26, 32, 0.2, 0.3, 0.034))   # (붙는 높이 비율, 수, 늘어진 길이 최소 · 최대, 너비)
+    else:
+        rows = ((0.7, 10, 0.14, 0.2, 0.06), (0.4, 12, 0.2, 0.3, 0.065))
+    for r, (frac, cnt, L0, L1, w) in enumerate(rows):
+        for i in range(cnt):
+            x = -0.76 + 1.24 * (i + rnd.uniform(-0.35, 0.35)) / cnt
+            bot = bot_of(body, x)
+            topz = top_of(body, x)
+            z0 = bot + (topz - bot) * frac
+            L = rnd.uniform(L0, L1) + (0.12 if frac < 0.3 else 0.0)
+            y = surf(body, x, z0, ex=2.3) + 0.015 - 0.004 * r
+            lock(x, z0, L, w * rnd.uniform(0.8, 1.2), y, hair if (i + r) % 3 else hair2, sway=rnd.uniform(0.03, 0.08))
+    # 목 아래 · 가슴 털 (턱 밑에서 무릎까지 늘어진 수염 같은 털)
+    nb = 10 if not B else 4
+    for i in range(nb):
+        x = 0.36 + 0.3 * i / (nb - 1)
+        z0 = 0.66 - 0.05 * i / (nb - 1)
+        L = rnd.uniform(0.26, 0.36) if not B else 0.3
+        lock(x, z0, L, 0.035 if not B else 0.06, -0.17 + 0.05 * i / nb, hair if i % 2 else hair2, sway=0.05)
+    # 다리 윗부분 털 (가까운 다리 앞 · 뒤)
+    if not B:
+        for C, xs in ((FN, (0.16, 0.24, 0.31)), (HN, (-0.66, -0.58, -0.48))):
+            for x in xs:
+                lock(x, 0.5, rnd.uniform(0.18, 0.24), 0.03, -0.31, hair2, sway=0.04)
+    # 먼 쪽 털 (배 아래 그늘 속으로 비침)
+    for i in range(14 if not B else 5):
+        x = -0.7 + 1.1 * i / (13 if not B else 4)
+        lock(x, bot_of(body, x) + 0.1, rnd.uniform(0.2, 0.28), 0.035 if not B else 0.06, 0.15, hairf, sway=0.05)
+    # 정수리 · 어깨 혹 위 거친 털 (짧게 곧추섬)
+    nt = 40 if not B else 0
+    for i in range(nt):
+        t = i / (nt - 1)
+        if t < 0.3:
+            x = 0.66 - t / 0.3 * 0.24
+            top = top_of(head, x)
+        else:
+            x = 0.42 - (t - 0.3) / 0.7 * 1.0
+            top = top_of(body, x)
+        h = rnd.uniform(0.035, 0.06)
+        strand([(x, -0.02, top - 0.025), (x - h * 0.8, -0.02, top + h * 0.25), (x - h * 1.5, -0.02, top + h * 0.05)],
+               0.008, hair, name='crest')
+
+
+def arm_c_mammoth():
+    caption('Elephas primigenius.', 'Pl. LXXX.', '1.')
+    mammoth()
+    ground_strip('mm_ground', 1.35 if not BOARD else 1.15, wash='sepia', x=0.15)
+
+
+WEAPONS.update({'arm_c_mammoth': (arm_c_mammoth, (0, 0), NAVY)})
+
+
+# ------------------------------------------------------------------ 황제펭귄 (Aptenodytes forsteri) — 배로 미끄러지는 (터보건) 옆모습
+# 몸길이 약 1.2. 배를 얼음에 대고 누워 머리를 앞으로 쳐들고, 지느러미 날개는 뒤 · 옆으로 펴고, 발로 얼음을 밀어냄.
+# 몸은 앞 1/3 이 가장 두툼한 방추형, 꼬리 깃은 짧고 뻣뻣. 등은 짙은 청회색, 머리 · 턱은 검정, 귀 무늬 노랑.
+def penguin_slide(B=BOARD):
+    white = mat('pg_white', 'bone', tone=0.97, soft=True, flat=0.7, axis=(1.0, 0.0, 0.35))
+    back = mat('pg_back', 'slate', tone=-0.1, soft=True, axis=(1.0, 0.0, 0.3), cross=0.45)
+    black = mat('pg_black', 'umber', tone=-0.35, soft=True, axis=(1.0, 0.0, 0.5), cross=0.3)
+    gold = mat('pg_gold', 'gamboge', tone=0.85, soft=True, axis=(0.4, 0.0, 1.0))
+    bill = mat('pg_bill', 'umber', tone=0.2, soft=True, axis=(0.2, 0.0, 1.0))
+    billp = mat('pg_billp', 'rust', tone=0.8, soft=True)
+    foot = mat('pg_foot', 'umber', tone=0.15, soft=True, axis=(0.2, 0.0, 1.0))
+    eye = mat('pg_eye', 'umber', ink=1.0)
+    # 몸 (꼬리 -> 목)
+    X = [-0.64, -0.56, -0.44, -0.28, -0.08, 0.12, 0.28, 0.4, 0.48]
+    T = [0.13, 0.17, 0.235, 0.305, 0.35, 0.36, 0.34, 0.305, 0.3]
+    Bt = [0.11, 0.085, 0.045, 0.016, 0.005, 0.006, 0.028, 0.07, 0.125]
+    Wd = [0.012, 0.05, 0.12, 0.19, 0.23, 0.235, 0.21, 0.165, 0.13]
+    sec = []
+    ribbon(list(zip(X, T)), list(zip(X, Bt)), Wd, white, name='body', secs=sec)
+    cloak = ribbon([(x, t + 0.006) for x, t in zip(X, T)], [(x, b - 0.006) for x, b in zip(X, Bt)],
+                   [w + 0.008 for w in Wd], back, name='cloak')
+    keep_above(cloak, (0.0, 0.0, 0.2), (-0.14, 0.0, 1.0))
+    # 머리 (검정): 목을 앞으로 뻗고 머리를 조금 쳐듦
+    HX = [0.42, 0.49, 0.56, 0.62, 0.67, 0.7]
+    HT = [0.32, 0.37, 0.395, 0.395, 0.375, 0.345]
+    HB = [0.14, 0.175, 0.22, 0.255, 0.28, 0.3]
+    HW = [0.13, 0.12, 0.11, 0.095, 0.075, 0.045]
+    head = []
+    ribbon(list(zip(HX, HT)), list(zip(HX, HB)), HW, black, name='head', secs=head)
+    # 목 옆 귀 무늬 (노랑, 눈 뒤에서 목 아래로 번짐) + 목 앞 흰 턱받이
+    egg((0.54, surf(head, 0.54, 0.26) - 0.004, 0.25), 0.065, 0.02, 0.035, gold, name='ear')
+    if not B:
+        egg((0.47, surf(head, 0.47, 0.2) - 0.002, 0.19), 0.05, 0.02, 0.03, gold, name='ear2')
+    # 부리: 길고 살짝 아래로 굽음, 아래 부리 옆에 주황 띠
+    limb([(0.68, 0.33), (0.76, 0.316), (0.84, 0.293), (0.9, 0.266)], [0.028, 0.022, 0.014, 0.004],
+         [0.022, 0.018, 0.012, 0.004], [0.03, 0.022, 0.014, 0.004], bill, k=4, n=10, name='bill')
+    if not B:
+        limb([(0.69, 0.311), (0.77, 0.298), (0.84, 0.28)], [0.008, 0.007, 0.004], [0.008, 0.006, 0.003],
+             0.012, billp, y=-0.018, k=4, n=8, name='mandible')
+    ey = surf(head, 0.61, 0.345)
+    egg((0.61, ey, 0.345), 0.016 if not B else 0.024, 0.008, 0.012 if not B else 0.018, eye, rings=6, n=8,
+        name='eye')
+    # 지느러미 날개: 어깨에서 뒤 · 위로 펴서 균형 (넓은 뿌리, 가는 끝, 앞 가장자리 두툼)
+    limb([(0.24, 0.27), (0.1, 0.32), (-0.04, 0.36), (-0.16, 0.38), (-0.24, 0.385)],
+         [0.035, 0.04, 0.035, 0.025, 0.006], [0.03, 0.035, 0.03, 0.02, 0.006],
+         [0.018, 0.016, 0.014, 0.01, 0.004], black, y=0.24, k=4, n=10, name='flipper')
+    limb([(0.26, 0.2), (0.14, 0.15), (0.0, 0.1), (-0.12, 0.06), (-0.2, 0.035)],
+         [0.04, 0.045, 0.04, 0.028, 0.008], [0.03, 0.035, 0.03, 0.02, 0.006],
+         [0.018, 0.016, 0.014, 0.01, 0.004], back, y=-0.27, k=4, n=10, name='flipper')
+    # 꼬리 깃 (뻣뻣한 쐐기)
+    limb([(-0.6, 0.12), (-0.68, 0.11), (-0.74, 0.105)], [0.02, 0.014, 0.003], [0.015, 0.01, 0.003],
+         [0.03, 0.02, 0.005], black, k=3, n=8, name='tail')
+    # 발: 뒤로 뻗어 얼음을 밂 (가까운 발 · 먼 발), 발가락 셋 + 발톱
+    for dy, mm in ((0.07, foot), (-0.08, foot)):
+        limb([(-0.46, 0.06), (-0.56, 0.035), (-0.63, 0.022)], [0.025, 0.02, 0.016], [0.025, 0.02, 0.016],
+             0.025, mm, y=dy, k=4, n=10, name='leg')
+        for oy, L in ((-0.022, 0.07), (0.0, 0.085), (0.022, 0.065)):
+            limb([(-0.62, 0.022), (-0.62 - L * 0.6, 0.016), (-0.62 - L, 0.012)], [0.012, 0.01, 0.004],
+                 [0.01, 0.008, 0.003], [0.014, 0.01, 0.004], mm, y=dy + oy, k=3, n=8, name='toe')
+    # 앞가슴에 튀는 얼음 가루
+    ice = mat('pg_ice', 'verdigris', tone=0.9, axis=(0.3, 0.0, 1.0), cross=1.0)
     rnd = random.Random(7)
-    for k in range(5 if not B else 2):
-        x = 0.62 + rnd.uniform(0.0, 0.35)
-        z = 0.03 + rnd.uniform(0.0, 0.12)
-        s = rnd.uniform(0.03, 0.06) * (1.4 if B else 1.0)
-        prism([(x, z), (x + s, z + s * 0.4), (x + s * 0.5, z + s * 1.2)], 0.02, ice, y=-0.2, bevel=0.0, name='shard')
+    for k in range(7 if not B else 3):
+        x = 0.42 + rnd.uniform(0.0, 0.3)
+        z = 0.02 + rnd.uniform(0.0, 0.12)
+        s = rnd.uniform(0.02, 0.045) * (1.5 if B else 1.0)
+        prism([(x, z), (x + s, z + s * 0.4), (x + s * 0.4, z + s * 1.1)], 0.015, ice, y=-0.24, bevel=0.0,
+              name='shard')
 
 
-def floe(w, x=0.0, z=-0.02):
-    ice = mat('pg_floe', 'slate', tone=0.82, axis=(1.0, 0.1, 0.12), cross=1.0)
-    prism([(x - w, z), (x - w * 0.92, z - 0.08), (x + w * 0.85, z - 0.09), (x + w, z - 0.01), (x + w * 0.6, z + 0.02),
-           (x - w * 0.4, z + 0.02)], 0.5, ice, y=0.05, bevel=0.0, name='floe')
+def floe(w, x=0.0, z=-0.02, trail=True):
+    ice = mat('pg_floe', 'slate', tone=0.82, axis=(1.0, 0.0, 0.12), cross=1.0)
+    prism([(x - w, z), (x - w * 0.94, z - 0.07), (x + w * 0.88, z - 0.08), (x + w, z - 0.01), (x + w * 0.6, z + 0.015),
+           (x - w * 0.4, z + 0.015)], 0.5, ice, y=0.05, bevel=0.0, name='floe')
+    if trail and not BOARD:
+        # 미끄러진 자국 (얼음 위 가는 홈 줄)
+        groove = mat('pg_groove', 'slate', ink=0.55)
+        for k, dz in enumerate((0.0, 0.006)):
+            ob = tube([(x - w * 0.9, -0.22, z + 0.016 + dz), (x + w * 0.1, -0.22, z + 0.016 + dz)], 0.0035, groove,
+                      n=4, name='groove')
+            ob['noline'] = True
 
 
 def arm_penguin():
     caption('Aptenodytes forsteri.', 'Pl. LXVI.', '1. 2. 3.')
     if BOARD:
-        penguin_slide()
-        floe(0.95)
+        # 판 컷: 가슴을 조금 들어 (지느러미로 밀며) 실루엣을 덜 납작하게
+        b = _snap(); penguin_slide()
+        place(b, Matrix.Translation(Vector((-0.6, 0, 0.05))) @ Matrix.Rotation(math.radians(-9), 4, 'Y')
+              @ Matrix.Translation(Vector((0.6, 0, -0.05))))
+        floe(0.8, x=-0.05, trail=False)
     else:
-        group(penguin_slide, (((0.0, 0.0, 0.42), 0.95, 0, 0), ((-0.74, 0.0, -0.4), 0.68, 0, 0),
-                              ((0.74, 0.0, -0.4), 0.68, 0, 0)))
-        floe(1.45, x=0.0, z=-0.42)
+        group(penguin_slide, (((0.05, 0.0, 0.52), 1.0, 0, 0), ((-0.62, 0.0, -0.3), 0.62, 0, 0),
+                              ((0.62, 0.0, -0.3), 0.62, 0, 0)))
+        floe(0.9, x=-0.05, z=0.5)
+        floe(0.6, x=-0.66, z=-0.32)
+        floe(0.6, x=0.66, z=-0.32)
 
 
-# ------------------------------------------------------------------ 백상아리 (Carcharodon carcharias) — 옆모습
+WEAPONS.update({'arm_penguin': (arm_penguin, (0, 0), NAVY)})
+
+
+# ------------------------------------------------------------------ 백상아리 (Carcharodon carcharias) — 블로흐 (Bloch) 식 어류 도판, 옆모습
+# 몸길이 2.0 (주둥이 +1.0 · 꼬리 끝 -1.15). 원뿔 주둥이 · 가장 굵은 곳은 첫 등지느러미 아래 · 가는 꼬리자루 + 옆 용골,
+# 거의 대칭인 초승달 꼬리, 큰 낫 모양 가슴지느러미, 아가미 틈 다섯, 검은 눈, 입을 벌려 위 · 아래 이빨.
+# 등은 회청, 배는 흰색 (경계가 들쭉날쭉).
 def shark(B=BOARD):
-    skin = mat('sk_skin', 'slate', tone=0.5, soft=True, axis=(0.15, 0.1, 1.0), stip=0.25,
-               split=[('bone', (0.0, 0.0, -1.0), 0.02)])
-    fin = mat('sk_fin', 'slate', tone=0.4, axis=(0.3, 0.1, 1.0))
-    gill = mat('sk_gill', 'umber', ink=0.75)
-    mouth = mat('sk_mouth', 'carmine', tone=0.35)
+    skin = mat('sk_skin', 'slate', tone=0.6, soft=True, stip=0.3, axis=(1.0, 0.0, 0.18))
+    belly = mat('sk_belly', 'bone', tone=0.97, soft=True, flat=0.55, axis=(1.0, 0.0, 0.18))
+    fin = mat('sk_fin', 'slate', tone=0.48, soft=True, axis=(1.0, 0.0, 0.5))
+    finf = mat('sk_finf', 'slate', tone=0.32, soft=True, axis=(1.0, 0.0, 0.5))
+    jawm = mat('sk_jaw', 'bone', tone=0.85, soft=True, axis=(1.0, 0.0, 0.3))
+    gill = mat('sk_gill', 'umber', ink=0.8)
+    mouth = mat('sk_mouth', 'umber', tone=0.12)
+    gum = mat('sk_gum', 'rose', tone=0.6, soft=True)
     tooth = mat('sk_tooth', 'bone', tone=0.98, cross=1.0)
     eye = mat('sk_eye', 'umber', ink=1.0)
-    # 몸: 방추형, 뾰족한 원뿔 주둥이, 꼬리자루 가늘게
-    S = [(-1.25, 0.025, 0.035, 0.1), (-1.05, 0.05, 0.07, 0.07), (-0.8, 0.1, 0.14, 0.04), (-0.45, 0.17, 0.24, 0.02),
-         (-0.1, 0.21, 0.29, 0.0), (0.25, 0.2, 0.27, 0.0), (0.55, 0.15, 0.2, 0.02), (0.78, 0.09, 0.12, 0.04),
-         (0.92, 0.04, 0.05, 0.05), (0.97, 0.01, 0.01, 0.05)]
-    loft([((x, 0, zc), ry, rz) for x, ry, rz, zc in S], skin, n=16, axis='X', smooth=True, name='body')
-    # 입: 주둥이 아래 초승 틈 (살짝 벌림)
-    prism([(0.42, -0.14), (0.62, -0.1), (0.76, -0.05), (0.7, -0.12), (0.5, -0.2)], 0.24, mouth, y=0.0,
-          bevel=0.0, name='mouth')
+    # 몸 (꼬리자루 -> 주둥이): 위 = 등, 아래 = 배 · 위턱
+    X = [-0.86, -0.76, -0.62, -0.45, -0.25, -0.02, 0.2, 0.4, 0.56, 0.7, 0.82, 0.92, 0.98, 1.01]
+    T = [0.06, 0.07, 0.1, 0.155, 0.22, 0.27, 0.285, 0.27, 0.235, 0.19, 0.14, 0.095, 0.06, 0.035]
+    Bt = [0.0, -0.01, -0.035, -0.08, -0.14, -0.18, -0.19, -0.17, -0.14, -0.115, -0.08, -0.045, -0.01, 0.015]
+    Wd = [0.035, 0.045, 0.065, 0.1, 0.14, 0.18, 0.19, 0.18, 0.15, 0.12, 0.09, 0.06, 0.035, 0.01]
+    body = []
+    ribbon(list(zip(X, T)), list(zip(X, Bt)), Wd, belly, name='body', secs=body)
+    # 짙은 등 (흰 배와 날카롭게 갈림: 입꼬리에서 꼬리자루로 조금씩 올라감)
+    cloak = ribbon([(x, t + 0.005) for x, t in zip(X, T)], [(x, b - 0.005) for x, b in zip(X, Bt)],
+                   [w + 0.006 for w in Wd], skin, name='cloak')
+    keep_above(cloak, (0.55, 0.0, -0.085), (0.09, 0.0, 1.0))
+    # 꼬리자루 옆 용골 (납작한 이랑)
+    limb([(-0.6, 0.035), (-0.74, 0.035), (-0.86, 0.035)], [0.012, 0.016, 0.01], [0.012, 0.016, 0.01],
+         [0.075, 0.06, 0.045], fin, k=3, n=10, name='keel')
+    # 아래턱 (벌림): 경첩 (0.52, -0.13) 에서 앞으로, 조금 내려옴
+    JX = [0.5, 0.6, 0.7, 0.79, 0.85, 0.88]
+    JT = [-0.12, -0.135, -0.15, -0.165, -0.175, -0.18]
+    JB = [-0.19, -0.2, -0.21, -0.215, -0.212, -0.205]
+    ribbon(list(zip(JX, JT)), list(zip(JX, JB)), [0.13, 0.115, 0.095, 0.07, 0.05, 0.03], jawm, name='jaw')
+    prism([(0.52, -0.115), (0.86, -0.05), (0.88, -0.17), (0.56, -0.13)], 0.14, mouth, y=0.0, bevel=0.0, name='mouth')
     if not B:
+        # 위턱 잇몸 (앞으로 내민 분홍 턱) + 세모 이빨 (위 넓게 · 아래 가늘게)
+        limb([(0.6, -0.1), (0.72, -0.078), (0.84, -0.05)], [0.012, 0.012, 0.008], [0.014, 0.014, 0.01],
+             [0.1, 0.08, 0.05], gum, k=3, n=10, name='gum')
+        for k in range(7):
+            x = 0.62 + k * 0.035
+            z = -0.112 + (x - 0.6) * 0.27
+            Lt = 0.04 - k * 0.002
+            prism([(x - 0.015, z), (x + 0.015, z), (x + 0.002, z - Lt)], 0.012, tooth,
+                  y=surf(body, x, z) + 0.03, bevel=0.0, name='tooth')
         for k in range(6):
-            x = 0.48 + k * 0.045
-            z = -0.135 + k * 0.014
-            prism([(x - 0.014, z), (x + 0.014, z), (x + 0.0, z - 0.045)], 0.02, tooth, y=-0.1, bevel=0.0,
-                  name='tooth')
+            x = 0.6 + k * 0.042
+            z = -0.135 - (x - 0.5) / 0.38 * 0.045
+            prism([(x - 0.01, z), (x + 0.01, z), (x + 0.002, z + 0.034)], 0.012, tooth, y=-0.1 + k * 0.01,
+                  bevel=0.0, name='tooth')
+        # 아가미 틈 다섯 (뒤로 갈수록 짧게, 살짝 휨)
         for k in range(5):
-            x = 0.2 - k * 0.06
-            ob = tube([(x + 0.02, -0.235, 0.1), (x - 0.01, -0.25, 0.0), (x, -0.235, -0.1)], 0.008, gill, n=4,
-                      name='gill')
-            ob['noline'] = True
-        # 옆줄 (lateral line)
-        ob = tube(spline([(0.55, -0.16, 0.11), (0.1, -0.215, 0.06), (-0.4, -0.18, 0.05), (-0.9, -0.08, 0.06)], 3),
-                  0.004, gill, n=4, name='lat')
-        ob['noline'] = True
+            x = 0.42 - k * 0.055
+            z0, z1 = 0.12 - k * 0.006, -0.12 + k * 0.01
+            pts = [(x + 0.012, surf(body, x + 0.012, z0), z0), (x - 0.008, surf(body, x - 0.008, (z0 + z1) / 2),
+                   (z0 + z1) / 2), (x + 0.004, surf(body, x + 0.004, z1), z1)]
+            strand(pts, 0.007, gill, r1=0.004, name='gill', line=False)
+        # 옆줄 · 콧구멍
+        lat = [(x, surf(body, x, z) - 0.002, z) for x, z in ((0.55, 0.13), (0.3, 0.1), (0.0, 0.075), (-0.3, 0.06),
+                                                              (-0.6, 0.045))]
+        strand(lat, 0.0035, gill, r1=0.0025, name='lat', line=False)
+        egg((0.93, surf(body, 0.93, 0.01), 0.005), 0.016, 0.008, 0.006, eye, rings=5, n=8, name='naris')
     else:
         for k in range(3):
-            x = 0.18 - k * 0.09
-            ob = tube([(x + 0.02, -0.23, 0.08), (x, -0.23, -0.08)], 0.016, gill, n=4, name='gill')
-            ob['noline'] = True
-    egg((0.66, -0.11, 0.09), 0.025 if not B else 0.035, 0.01, 0.022 if not B else 0.03, eye, rings=6, n=8, name='eye')
-    # 지느러미
-    prism([(0.05, 0.22), (-0.12, 0.62), (-0.2, 0.64), (-0.2, 0.55), (-0.32, 0.2)], 0.05, fin, y=0.0, bevel=0.0,
-          name='dorsal')
-    prism([(0.2, -0.12), (0.05, -0.2), (-0.32, -0.56), (-0.24, -0.58), (-0.06, -0.38), (0.06, -0.24)], 0.04, fin,
-          y=-0.18, bevel=0.0, name='pectoral')
-    prism([(-0.55, -0.12), (-0.7, -0.28), (-0.74, -0.24), (-0.72, -0.1)], 0.03, fin, y=-0.05, bevel=0.0, name='pelvic')
-    prism([(-0.72, 0.15), (-0.8, 0.26), (-0.85, 0.12)], 0.03, fin, y=0.0, bevel=0.0, name='dorsal2')
-    prism([(-0.85, -0.05), (-0.92, -0.15), (-0.96, -0.04)], 0.03, fin, y=0.0, bevel=0.0, name='anal')
-    # 꼬리: 위 잎이 긴 초승달
-    prism([(-1.18, 0.08), (-1.48, 0.6), (-1.56, 0.62), (-1.42, 0.2), (-1.36, 0.06), (-1.46, -0.3), (-1.4, -0.32),
-           (-1.18, 0.05)], 0.04, fin, y=0.0, bevel=0.0, name='tail')
+            x = 0.4 - k * 0.08
+            strand([(x, surf(body, x, 0.1), 0.1), (x - 0.01, surf(body, x - 0.01, -0.1), -0.1)], 0.014, gill,
+                   r1=0.012, name='gill', line=False)
+    ey = surf(body, 0.8, 0.06)
+    egg((0.8, ey, 0.06), 0.022 if not B else 0.03, 0.01, 0.02 if not B else 0.028, eye, rings=6, n=10, name='eye')
+    # 지느러미: A = 앞 가장자리, B = 뒷 가장자리 (뿌리 -> 끝)
+    # 첫 등지느러미: 곧은 앞 가장자리, 오목한 뒷 가장자리, 아래 뒤 끝이 떨어짐
+    ribbon([(0.22, 0.26), (0.14, 0.38), (0.06, 0.5), (-0.02, 0.62), (-0.07, 0.7)],
+           [(-0.14, 0.23), (-0.12, 0.3), (-0.1, 0.42), (-0.085, 0.56), (-0.07, 0.7)],
+           [0.035, 0.025, 0.016, 0.009, 0.003], fin, k=4, n=12, name='dorsal')
+    # 가슴지느러미 (가까운 것 · 먼 것): 낫 모양, 아래 · 뒤로
+    for dy, mm, sc in ((0.17, finf, 0.9), (-0.17, fin, 1.0)):
+        A = [(0.38, -0.12), (0.32, -0.24), (0.22, -0.36), (0.08, -0.46), (-0.04, -0.52)]
+        Bb = [(0.22, -0.1), (0.18, -0.18), (0.1, -0.28), (0.02, -0.4), (-0.04, -0.52)]
+        A = [(0.3 + (p[0] - 0.3) * sc, -0.11 + (p[1] + 0.11) * sc) for p in A]
+        Bb = [(0.3 + (p[0] - 0.3) * sc, -0.11 + (p[1] + 0.11) * sc) for p in Bb]
+        ribbon(A, Bb, [0.03, 0.022, 0.015, 0.009, 0.003], mm, y=dy, k=4, n=12, name='pectoral')
+    # 배지느러미 · 둘째 등지느러미 · 뒷지느러미 (작게)
+    ribbon([(-0.4, -0.11), (-0.45, -0.17), (-0.52, -0.22)], [(-0.5, -0.07), (-0.52, -0.14), (-0.52, -0.22)],
+           [0.02, 0.012, 0.003], fin, y=-0.06, k=3, n=10, name='pelvic')
+    ribbon([(-0.6, 0.1), (-0.63, 0.15), (-0.67, 0.18)], [(-0.68, 0.075), (-0.68, 0.12), (-0.67, 0.18)],
+           [0.012, 0.008, 0.002], fin, k=3, n=8, name='dorsal2')
+    ribbon([(-0.62, -0.03), (-0.65, -0.08), (-0.69, -0.11)], [(-0.7, -0.01), (-0.7, -0.06), (-0.69, -0.11)],
+           [0.012, 0.008, 0.002], fin, k=3, n=8, name='anal')
+    # 꼬리: 초승달 (위 잎이 조금 김), 가운데 오목
+    ribbon([(-0.82, 0.07), (-0.92, 0.19), (-1.02, 0.33), (-1.1, 0.47), (-1.14, 0.54)],
+           [(-0.9, 0.02), (-0.97, 0.11), (-1.04, 0.24), (-1.1, 0.4), (-1.14, 0.54)],
+           [0.035, 0.026, 0.017, 0.01, 0.003], fin, k=4, n=12, name='caudal')
+    ribbon([(-0.82, 0.0), (-0.9, -0.1), (-0.98, -0.22), (-1.05, -0.33), (-1.08, -0.39)],
+           [(-0.9, 0.03), (-0.96, -0.05), (-1.01, -0.15), (-1.05, -0.28), (-1.08, -0.39)],
+           [0.035, 0.026, 0.017, 0.01, 0.003], fin, k=4, n=12, name='caudal')
 
 
 def arm_su_shark():
     caption('Carcharodon carcharias.', 'Pl. XXXIV.', '1. 2.')
     shark()
     if not BOARD:
-        b = _snap(); shark(); place(b, M_of((-0.2, 0.0, -1.05), 0.55, ry=6), local=True)
+        b = _snap(); shark(); place(b, M_of((-0.15, 0.0, -1.05), 0.55, ry=8), local=True)
 
 
-# ------------------------------------------------------------------ 매머드 (Elephas primigenius) — 복원도, 아주 무겁게
-def mammoth(B=BOARD):
-    hide = mat('mm_hide', 'rust', tone=0.48, soft=True, stip=0.55, axis=(1.0, 0.1, 0.18))
-    hided = mat('mm_hided', 'rust', tone=0.36, soft=True, axis=(1.0, 0.1, 0.18))
-    hair = mat('mm_hair', 'umber', tone=0.34, axis=(1.0, 0.0, 0.08), cross=0.85)
-    tusk = mat('mm_tusk', 'bone', tone=0.86, soft=True, axis=(0.2, 0.1, 1.0), cross=1.0)
-    eye = mat('mm_eye', 'umber', ink=1.0)
-    # 몸: 높은 어깨 혹 · 뒤로 떨어지는 등
-    S = [(-0.95, 0.28, 0.3, 1.0), (-0.75, 0.42, 0.46, 1.03), (-0.4, 0.48, 0.55, 1.1), (0.0, 0.5, 0.6, 1.18),
-         (0.35, 0.47, 0.6, 1.26), (0.6, 0.38, 0.52, 1.32)]
-    loft([((x, 0, zc), ry, rz) for x, ry, rz, zc in S], hide, n=18, axis='X', smooth=True, name='body')
-    # 어깨 혹 + 높은 정수리 혹
-    egg((0.4, 0.0, 1.78), 0.32, 0.34, 0.2, hide, name='hump')
-    egg((0.92, 0.0, 1.5), 0.3, 0.28, 0.38, hide, k=0.3, name='head')
-    egg((0.84, 0.0, 1.88), 0.16, 0.18, 0.12, hided, name='dome')
-    # 코: 길게 늘어져 끝이 말림
-    p = spline([(1.12, 0, 1.36), (1.22, 0, 1.0), (1.24, 0, 0.62), (1.18, 0, 0.38), (1.06, 0, 0.32), (1.02, 0, 0.42)], 4)
-    tube(p, [max(0.035, 0.13 - 0.0055 * i) for i in range(len(p))], hided, n=10, name='trunk')
-    # 상아: 앞 아래로 나와 위 · 안으로 휨 (가까운 것 + 먼 것)
-    for dy, sc in ((-0.16, 1.0), (0.16, 0.92)):
-        q = spline([(1.08, dy, 1.18), (1.32, dy * 1.4, 0.85), (1.62, dy * 1.7, 0.82), (1.82, dy * 1.5, 1.05),
-                    (1.76, dy * 1.1, 1.35)], 4)
-        tube(q, [0.085 * sc * (1 - 0.8 * i / (len(q) - 1)) + 0.012 for i in range(len(q))], tusk, n=10, name='tusk')
-    egg((0.98, -0.25, 1.5), 0.03 if not B else 0.04, 0.012, 0.022 if not B else 0.03, eye, rings=6, n=8, name='eye')
-    egg((0.72, -0.26, 1.5), 0.1, 0.03, 0.12, hided, name='ear')
-    # 다리: 굵은 기둥 (가까운 쪽 앞 디딤, 먼 쪽 짙게)
-    for dy, mm, fx, hx in ((0.25, hided, 0.3, -0.5), (-0.26, hide, 0.52, -0.7)):
-        for x0, x1 in ((fx, fx + 0.04), (hx, hx - 0.03)):
-            p = spline([(x0, dy, 1.0), (x0 + 0.02, dy, 0.55), (x1, dy, 0.08)], 3)
-            tube(p, [0.2, 0.19, 0.17, 0.16, 0.15, 0.15, 0.16], mm, n=12, name='leg')
-            egg((x1, dy, 0.04), 0.17, 0.15, 0.05, mm, rings=6, n=12, name='foot')
-    # 털 치마: 배 아래 · 어깨에서 늘어진 긴 털 (아래 가장자리 들쭉날쭉)
-    for dy, w in ((0.0, 0.8),):
-        pts = [(0.72, 0.95)]
-        n = 15 if not B else 8
-        for i in range(n + 1):
-            t = i / n
-            x = 0.72 - t * 1.6
-            z = 0.58 + 0.12 * t - (0.0 if i % 2 == 0 else 0.11) + 0.08 * math.sin(t * 9)
-            pts.append((x, z))
-        pts.append((-0.85, 0.85))
-        prism(pts, w, hair, y=dy, bevel=0.0, name='skirt')
-    # 등 털 갈기 (혹 위 거친 털)
-    nc = 12 if not B else 7
-    crest = [(1.0, 1.9)]
-    for i in range(nc):
-        t = i / (nc - 1)
-        x = 0.95 - t * 1.85
-        z = 1.95 - 0.75 * t ** 1.3 + (0.07 if i % 2 == 0 else -0.02)
-        crest.append((x, z))
-    crest += [(-0.85, 1.15), (0.0, 1.55), (0.6, 1.8)]
-    prism(crest, 0.12, hair, y=0.0, bevel=0.0, name='crest')
-    # 짧은 꼬리 (털 붓)
-    tube(spline([(-0.92, 0, 1.15), (-1.02, 0, 0.98), (-1.04, 0, 0.82)], 3), [0.05, 0.05, 0.045, 0.05, 0.06, 0.05, 0.02],
-         hair, n=8, name='tail')
-
-
-def arm_c_mammoth():
-    caption('Elephas primigenius.', 'Pl. LXXX.', '1.')
-    mammoth()
-    ground_strip('mm_ground', 1.55 if not BOARD else 1.2, wash='sepia', x=0.25)
-
-
-WEAPONS_14 = {
-    'arm_dino': (arm_dino, (0, 0), NAVY),
-    'arm_penguin': (arm_penguin, (0, 0), NAVY),
-    'arm_su_shark': (arm_su_shark, (0, 0), NAVY),
-    'arm_c_mammoth': (arm_c_mammoth, (0, 0), NAVY),
-}
-WEAPONS.update(WEAPONS_14)
+WEAPONS.update({'arm_su_shark': (arm_su_shark, (0, 0), NAVY)})
