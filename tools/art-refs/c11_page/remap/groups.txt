@@ -1,0 +1,32 @@
+handgun 2: arm_pistol arm_revolver arm_dual arm_g_magnum arm_g_burst arm_g_ricochet arm_g_candy arm_bouncer arm_g_flare
+shotgun 1: arm_shotgun arm_double arm_g_slug arm_g_autoshot
+longgun 2: arm_rifle arm_sniper arm_amr arm_g_lmg arm_g_carbine arm_g_dmr arm_musket
+ray_rifle 1: arm_laser arm_g_pulse arm_g_coldrifle arm_railgun
+ray_pistol 1: arm_plasma arm_freezegun arm_g_arc arm_teslagun
+fieldgun 1: arm_cannon arm_t_fortress arm_t_incendiary arm_t_frostshell arm_t_howitzer arm_mortar arm_t_catapult
+turret 2: arm_t_cluster arm_t_shockshell arm_t_rapid arm_t_flak
+mage 1: arm_wizard arm_cat
+genie 1: arm_sl_genie arm_sl_pumpkin
+grenade 1: arm_th_melon arm_th_volley arm_th_pinata arm_th_cake
+nuke 1: arm_nuke arm_tr_nuke arm_tr_mines arm_wa_mines
+icetower 1: arm_frost arm_t_icewall
+firetower 1: arm_flametower arm_t_inferno
+electower 1: arm_tesla arm_bolttower
+plane 1: arm_airstrike arm_a_bomber arm_santa arm_a_ducks
+armored 1: arm_c_bumper arm_c_bus arm_c_firetruck
+crow 1: arm_chicken arm_sw_sparrows
+canine 1: arm_dog arm_su_wolf
+rock 1: arm_m_rockfall arm_a_boulders arm_th_curling arm_donkey
+snowfall 1: arm_icestorm arm_a_hail
+snowground 1: arm_f_snow arm_f_ice
+wave 1: arm_tsunami arm_c_surf arm_m_flood
+drum 1: arm_s_drum arm_s_janggu
+sun 1: arm_a_sunray arm_r_sunbeam arm_sp_goldcd
+eye 1: arm_r_eyes arm_sl_eye
+disc 1: arm_sp_disc arm_sp_yoyo arm_sp_frisbee arm_sp_donut
+ball 1: arm_bowling arm_sp_basket arm_sp_soccer
+crate 1: arm_tr_tnt arm_a_gifts
+fireball 1: arm_meteor arm_m_hellrain arm_pizza
+swamp 1: arm_f_swamp arm_f_tar arm_f_acid
+thrower 1: arm_monkey arm_ninja arm_m_cloneX arm_m_clone
+crossbow 1: arm_crossbow arm_t_ballista
