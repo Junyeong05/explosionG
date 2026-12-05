@@ -437,8 +437,8 @@ export class App {
     r.toon = on;
     r.hpBars = on;
     r.theme = !on ? null : this.look.brush === 'c11' ? c11Theme(this.look.enemies) : c9Theme(this.look.enemies);
-    // 쿨타임 (12-06 유저, 시안 cd-chip 에서 C): 그림체 받침이면 오른쪽 위 칩 대신 받침 위 그늘이 시계 방향으로 걷힌다
-    r.cdLook = on && this.look.brush === 'c11' ? 'pie' : 'top';
+    // 쿨타임 (12-06 유저, 시안 cd-chip 에서 B): 그림체 받침이면 오른쪽 위 칩 대신 받침 둘레 띠가 차오른다
+    r.cdLook = on && this.look.brush === 'c11' ? 'rim' : 'top';
   }
 
   /** 그림 설정 칩 (타이틀 · 일시정지). refresh = 바꾼 뒤 그 화면을 다시 그린다 */
