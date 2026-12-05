@@ -901,6 +901,7 @@ export class Chaos {
   /** 자리 실험: 지금 자리 수 (없으면 무한) */
   slotCap(): number {
     const c = this.w.config;
+    if (c.armCap) return c.armCap + Math.floor(Math.max(0, this.w.wave - 1) / 5) * (c.armCapPerBoss ?? 0);
     if (!c.weaponSlots) return Number.POSITIVE_INFINITY;
     return c.weaponSlots + Math.floor(Math.max(0, this.w.wave - 1) / 5) * (c.slotsPerBoss ?? 0);
   }

@@ -252,6 +252,12 @@ export interface RunConfig {
   /** 자리 실험: 보스(5웨이브)마다 늘어나는 자리 수 */
   slotsPerBoss?: number;
   /**
+   * 12-05 실험 (유저: "합성 없이 무기만 여러 개 골라도 초반부터 밸류가 높다, 무기 갯수 제한?"): 지금 규칙 그대로 공격 무기 몸 수 상한.
+   * 꽉 차면 새 무기 카드 대신 레벨 업 · 합성 카드 (합치면 하나 빔). weaponSlots 와 달리 합성 규칙 · 한 몸 크기는 그대로. 보스마다 armCapPerBoss 씩 늘어남
+   */
+  armCap?: number;
+  armCapPerBoss?: number;
+  /**
    * 판의 주인공 실험 (12-04 유저: "합성 하나가 다 잡아먹고 나머지는 묵살되지 않을까", tools/meeting/protagonist.ts).
    * 자리 실험(weaponSlots) 위에서만: heroBody = 합친 몸 하나에 무기 몇까지 (SLOT_BODY 대신),
    * heroSpread = 레벨 업 · 몸에 더하는 합성 카드를 최근 피해 몫이 작은 몸에 더 (큰 몸은 덜)
