@@ -1,4 +1,6 @@
 import { PACE } from '../data/fx-pace';
+import { ULOOK, UNIT_SIZE } from '../data/unit-look';
+import { NAPALM_ID, NapalmFx } from './fx/napalmFx';
 import { FEEL_G } from '../data/feel-g';
 import { BALANCE } from '../data/balance';
 import { ARMS, CATEGORY_COLOR, chaosEvent, hasRange, type ChaosEventId, type GunLook } from '../data/chaos';
@@ -812,6 +814,7 @@ export class ChaosDraw {
   /** 적 위: 난입 물체 */
   drawActors(w: World): void {
     this.fxOld = !!w.config.fxOld;
+    this.ulookOld = w.isOld('ulook');
     this.zapTick = w.config.paceOld ? ZAP.tick : PACE.zapTick;
     const c = w.chaos;
     if (!c) return;
@@ -1497,7 +1500,7 @@ export class ChaosDraw {
           ctx.stroke();
         }
         if (this.ufx?.has(a.id)) this.drawWalker(a, this.ufx.get(a.id)!, ctx);
-        else this.icon(a.emoji ?? '💂', a.x, a.y + Math.abs(Math.sin(a.t * 12)) * -4, a.p?.size ?? 20, a.dir > 0);
+        else this.icon(a.emoji ?? '💂', a.x, a.y + Math.abs(Math.sin(a.t * 12)) * -4, this.uSize(a, a.p?.size ?? 20), a.dir > 0);
         break;
       case 'tether': {
         // 합성: 두 점을 잇는 줄 (줄기·사슬·철조망)
@@ -1540,7 +1543,7 @@ export class ChaosDraw {
       }
       case 'stamp':
         if (this.ufx?.has(a.id)) this.drawStamp(a, this.ufx.get(a.id)!, ctx);
-        else this.icon(a.emoji ?? '🦖', a.x, a.y + Math.abs(Math.sin(a.t * 14)) * -3, a.p?.size ? a.p.size + 8 : 30, a.dir > 0, a.vy < 0 ? 0 : 0);
+        else this.icon(a.emoji ?? '🦖', a.x, a.y + Math.abs(Math.sin(a.t * 14)) * -3, this.uSize(a, a.p?.size ? a.p.size + 8 : 30), a.dir > 0, a.vy < 0 ? 0 : 0);
         break;
       case 'saw':
         if (!this.fxOld) this.lnSawTrail(a);
@@ -2247,6 +2250,12 @@ export class ChaosDraw {
 
   /** 전 모습(RunConfig.fxOld)인가 · 지금 그리는 판 (drawActors 맨 위에서) */
   private fxOld = false;
+  /** 개선 ulook 끔 (고치기 전): 돌아볼 때 납작해졌다 펴짐 · 유닛 크기 그대로 */
+  private ulookOld = false;
+  /** 개선 ulook: 소환수 · 돌격 유닛 그림 크기 (data/unit-look.ts, 판정은 그대로) */
+  private uSize(a: Actor, base: number): number {
+    return this.ulookOld ? base : base * (UNIT_SIZE[a.src] ?? 1);
+  }
   /** 번개 방전 간격 (판과 같게: data/fx-pace.ts) */
   private zapTick: number = ZAP.tick;
   private lnChaos: Chaos | null = null;
@@ -3209,6 +3218,11 @@ export class ChaosDraw {
       ctx.globalCompositeOperation = 'source-over';
       ctx.lineCap = 'butt';
     }
+    // 개선 ulook: 네이팜은 고추 대신 굴러떨어지는 기름통
+    if (a.src === NAPALM_ID && !this.ulookOld) {
+      NapalmFx.canister(ctx, x, y, a.t * 6 * (a.id % 2 ? 1 : -1), Math.max(22, size));
+      return;
+    }
     if (meteor) {
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.7;
@@ -3648,17 +3662,29 @@ export class ChaosDraw {
           // 그림체 판 다듬기: 위아래로 갈 땐 보던 쪽 그대로, 좌우로 확실히 (0.45) 갈 때만 돌아보고, 돌아볼 땐 0.12초에 납작해졌다 펴짐
           let f = this.faces.get(this.faceId);
           if (!f || this.simT < f.t || this.simT - f.t > 0.5) {
-            f = { s: turn ? -1 : 1, turn, t: this.simT };
+            f = { s: this.ulookOld ? (turn ? -1 : 1) : -9, turn, t: this.simT };
             this.faces.set(this.faceId, f);
             if (this.faces.size > 400) for (const [k, o] of this.faces) if (this.simT - o.t > 1) this.faces.delete(k);
           }
-          if (Math.abs(d) > 0.45) f.turn = Math.sign(d) !== (th.face ?? -1);
-          turn = f.turn;
-          const dt = Math.max(0, this.simT - f.t);
-          f.t = this.simT;
-          const want = turn ? -1 : 1;
-          f.s = want > f.s ? Math.min(want, f.s + dt / 0.06) : Math.max(want, f.s - dt / 0.06);
-          fs = Math.abs(f.s) < 0.15 ? 0.15 * Math.sign(f.s || want) : f.s;
+          if (this.ulookOld) {
+            if (Math.abs(d) > 0.45) f.turn = Math.sign(d) !== (th.face ?? -1);
+            turn = f.turn;
+            const dt = Math.max(0, this.simT - f.t);
+            f.t = this.simT;
+            const want = turn ? -1 : 1;
+            f.s = want > f.s ? Math.min(want, f.s + dt / 0.06) : Math.max(want, f.s - dt / 0.06);
+            fs = Math.abs(f.s) < 0.15 ? 0.15 * Math.sign(f.s || want) : f.s;
+          } else {
+            // 개선 ulook: 납작해지지 않고 한 번에 돌아본다. 좌우로 확실히 갈 때만, 돌아본 뒤 ULOOK.hold 초는 그대로 (f.s = 돌아본 때)
+            const want = Math.sign(d) !== (th.face ?? -1);
+            if (Math.abs(d) > ULOOK.turnAt && want !== f.turn && this.simT - f.s >= ULOOK.hold) {
+              f.turn = want;
+              f.s = this.simT;
+            }
+            f.t = this.simT;
+            turn = f.turn;
+            fs = turn ? -1 : 1;
+          }
         }
         ctx.scale(Math.abs(sx) * fs, sy);
       } else {
@@ -3690,7 +3716,7 @@ export class ChaosDraw {
 
   /** 돌격: 발 구르며 먼지 → 달리는 쪽으로 머리를 두고 늘어남, 밟는 순간 납작 + 섬광, 뒤로 먼지 꼬리 */
   private drawStamp(a: Actor, s: UnitFx, _ctx: CanvasRenderingContext2D): void {
-    const size = a.p?.size ? a.p.size + 8 : 30;
+    const size = this.uSize(a, a.p?.size ? a.p.size + 8 : 30);
     const ux = Math.cos(s.head);
     const uy = Math.sin(s.head);
     const col = mixHex('#b9ad92', this.srcCol(a.src, '#b9ad92'), 0.3);
@@ -3745,7 +3771,7 @@ export class ChaosDraw {
 
   /** 소환수: 가는 쪽으로 머리, 통통 걷고, 튀어나가거나 돌진할 땐 늘어나며 먼지. 근접은 들이받는 모션, 자폭은 부풀며 깜빡 */
   private drawWalker(a: Actor, s: UnitFx, ctx: CanvasRenderingContext2D): void {
-    const size = a.p?.size ?? 20;
+    const size = this.uSize(a, a.p?.size ?? 20);
     const ux = Math.cos(s.head);
     const uy = Math.sin(s.head);
     const v = Math.hypot(a.vx, a.vy);

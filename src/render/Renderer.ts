@@ -13,6 +13,7 @@ import { ExpDraw } from './expDraw';
 import { HpBars } from './hpBars';
 import { type CdLook, ChaosDraw } from './chaosDraw';
 import { SigFx } from './fx/sigFx';
+import { NapalmFx } from './fx/napalmFx';
 import type { ThemeSet } from './themeSprites';
 import type { UnitLook } from './unitLook';
 import { CHAIN_COLORS, COLORS, PAIR_COLORS, chainColor, rgba, LOOK, mixHex, shade } from './palette';
@@ -73,6 +74,8 @@ export class Renderer {
   private readonly chaosFx: ChaosDraw;
   /** 개선 sig: 무기 맛 표시 (fx/sigFx.ts) */
   private readonly sigFx: SigFx;
+  /** 개선 ulook: 네이팜 폭격기 · 불 웅덩이 (fx/napalmFx.ts) */
+  private readonly napalmFx: NapalmFx;
   /** 무기마다 고유 색 (src/render/weaponColors.ts). 끄면 갈래 색 */
   get srcColors(): boolean {
     return this.chaosFx.srcColors;
@@ -164,6 +167,7 @@ export class Renderer {
     this.expFx = new ExpDraw(ctx, this.glow);
     this.chaosFx = new ChaosDraw(ctx, this.glow);
     this.sigFx = new SigFx(ctx, (src, fb) => this.chaosFx.srcCol(src, fb));
+    this.napalmFx = new NapalmFx(ctx, () => FW);
     this.resize();
   }
 
@@ -199,6 +203,7 @@ export class Renderer {
     this.expFx.reset();
     this.chaosFx.reset();
     this.sigFx.reset();
+    this.napalmFx.reset();
     this.shake.trauma = 0;
     this.edge = this.leakFlash = this.whiteFlash = this.levelFlash = this.refundFlash = this.multPop = 0;
     this.banner = null;
@@ -223,6 +228,7 @@ export class Renderer {
       this.expFx.consume(e);
       this.chaosFx.consume(e);
       this.sigFx.consume(e);
+      this.napalmFx.consume(e);
       switch (e.type) {
         case 'explosion':
           this.onExplosion(e);
@@ -391,6 +397,7 @@ export class Renderer {
     this.expFx.update(dt);
     this.chaosFx.update(dt);
     this.sigFx.update(dt);
+    this.napalmFx.update(dt);
     this.shake.update(dt);
     this.edge = Math.max(0, this.edge - dt * 1.6);
     this.leakFlash = Math.max(0, this.leakFlash - dt * 2.5);
@@ -453,6 +460,8 @@ export class Renderer {
       this.chaosFx.drawUnder(world);
       this.chaosFx.drawSpill(world);
       if (world.rules.pairs) this.drawPairLinks(world);
+      this.napalmFx.frame(world);
+      this.napalmFx.drawGround();
       TOON.ink = TOON.mute = false;
       for (const e of world.enemies) {
         if (e.dead) continue;
@@ -462,6 +471,7 @@ export class Renderer {
       TOON.ink = TOON.mute = this.toon;
       this.sigFx.draw(world);
       this.chaosFx.drawActors(world);
+      this.napalmFx.drawTop();
       this.drawCharging(world);
       this.tensionDrawMarks();
       TOON.ink = TOON.mute = false;
