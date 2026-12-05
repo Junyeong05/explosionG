@@ -84,8 +84,10 @@ export interface Scene {
   timeScale?: number;
   /** 읽힘: 무기 그림 · 터짐 크기 배율 (Renderer.setReadab) */
   fxScale?: number;
-  /** 읽힘: 합친 몸만 또렷 (나머지 무기는 작게 · 옅은 막 아래) */
+  /** 읽힘: 합친 몸만 또렷 (나머지 무기는 작게, 막 없이) */
   focusFused?: boolean;
+  /** 읽힘: 공격 · 범위 · 고리 선 두께 배율 */
+  lineK?: number;
   /** 체감 (V): [초, 무기] 그때 그 무기 레벨 업 카드를 고른다 (World.choose 흐름 그대로: 바로 쏘기 · 전 → 후 글) */
   levelUps?: [number, string][];
   /** 체감 F: 이 초에 합성 카드 [A, B] 를 고른 것처럼 (Chaos.applyFuse: 시연 · 변신 장면 · 조용한 창) */
@@ -241,7 +243,7 @@ class Stage {
       this.r.theme = c11Theme('full');
     }
     this.r.cdLook = this.scene.cd ?? 'top';
-    this.r.setReadab(this.scene.fxScale ?? 1, !!this.scene.focusFused);
+    this.r.setReadab(this.scene.fxScale ?? 1, !!this.scene.focusFused, this.scene.lineK ?? 1);
     this.t = 0;
     this.spawnT = 0;
     this.tapT = 1;

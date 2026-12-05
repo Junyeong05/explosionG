@@ -209,7 +209,7 @@ export class ChaosDraw {
   srcColors = false;
   /** 미리보기 읽힘 (12-06 유저: "뭐가 뭔지 안 들어온다"): 무기 그림 크기 배율 (1 = 그대로). 유닛 · 줄 (빔 · 레이저) 은 빼고 */
   fxScale = 1;
-  /** 미리보기 읽힘: 합친 몸만 또렷 (나머지 무기 그림은 FOCUS_DIM 만큼 작게 · 옅은 막 아래) */
+  /** 미리보기 읽힘: 합친 몸만 또렷 (나머지 무기 그림은 FOCUS_DIM 만큼 작게, 막은 없이) */
   focusFused = false;
   private fusedTeam: Set<string> | null = null;
   /**
@@ -895,8 +895,9 @@ export class ChaosDraw {
     const team = sel ?? up ?? this.fusedTeam;
     if (team) {
       for (const a of c.actors) if (a.t >= 0 && !team.has(a.src)) this.actor(a, ctx);
-      // 눌러 고른 무기는 진하게, 레벨 업을 고른 순간은 옅게 (흐름을 덜 끊게), 미리보기 합친 몸만 또렷은 늘 옅게
-      ctx.fillStyle = sel ? 'rgba(5, 6, 12, 0.72)' : up ? `rgba(5, 6, 12, ${0.4 * clamp((this.upFocus!.until - this.time) / 0.4, 0, 1)})` : `rgba(5, 6, 12, ${FOCUS_VEIL})`;
+      // 눌러 고른 무기는 진하게, 레벨 업을 고른 순간은 옅게 (흐름을 덜 끊게)
+      // 미리보기 합친 몸만 또렷은 막 없이 (12-06 유저: "어둡게 덮는 건 별로"): 나머지를 작게만
+      ctx.fillStyle = sel ? 'rgba(5, 6, 12, 0.72)' : up ? `rgba(5, 6, 12, ${0.4 * clamp((this.upFocus!.until - this.time) / 0.4, 0, 1)})` : 'rgba(0, 0, 0, 0)';
       ctx.fillRect(0, 0, FW, LINE_Y);
       ctx.globalCompositeOperation = 'lighter';
       if (!this.feelFlat) for (const a of c.actors) {
@@ -5386,9 +5387,8 @@ const IDENT_LINK: ReadonlySet<string> = new Set(['faller', 'meteor', 'laser', 'c
 /** 체감 (V): 레벨 = 크기에 드는 물체 (data/feel-v.ts lvSize) */
 /** 미리보기 읽힘: 줄여 그리지 않는 것 (유닛은 몸 크기 그대로, 빔 · 레이저 · 줄은 끝점이 있어서) */
 const NO_FX_SCALE: ReadonlySet<string> = new Set(['walker', 'stamp', 'soldier', 'dino', 'cow', 'sheep', 'donkey', 'train', 'beam', 'laser', 'ray', 'tether', 'open', 'post', 'czone', 'fzone', 'mark']);
-/** 미리보기 읽힘: 합친 몸 밖 무기 그림 크기 · 그 위 막 */
+/** 미리보기 읽힘: 합친 몸 밖 무기 그림 크기 */
 export const FOCUS_DIM = 0.6;
-const FOCUS_VEIL = 0.42;
 const LV_KINDS: ReadonlySet<string> = new Set(['bullet', 'thrown', 'tossed', 'shell', 'banana', 'bananaBit', 'fireball', 'walker', 'stamp', 'drone', 'saw', 'swarm', 'soul', 'faller', 'meteor', 'sweep', 'trap', 'post', 'ring']);
 
 /** 다듬은 낙하물 · 벼락을 지난 그림에서 본 모습 (look 0 = 벼락) */

@@ -84,11 +84,16 @@ export class Renderer {
     this.chaosFx.srcColors = on;
   }
   /** 쿨타임 보이는 법 (chaosDraw.ts CdLook, 시안 cd-chip) */
-  /** 미리보기 읽힘 (12-06): 무기 그림 · 터짐 크기 배율, 합친 몸만 또렷 (ChaosDraw.fxScale · focusFused). 게임은 1 · false */
-  setReadab(fxScale: number, focusFused: boolean): void {
+  /** 미리보기 읽힘 (12-06): 무기 그림 · 터짐 크기 배율, 합친 몸만 또렷 (ChaosDraw.fxScale · focusFused), 공격 · 범위 선 두께 배율. 게임은 1 · false · 1 */
+  setReadab(fxScale: number, focusFused: boolean, lineK = 1): void {
     this.chaosFx.fxScale = fxScale;
     this.chaosFx.focusFused = focusFused;
+    this.lineK = lineK;
   }
+  /** 공격 · 범위 · 고리 선 두께 배율 (setReadab) */
+  private lineK = 1;
+  /** 지금 곱하는 선 두께 (그 구간에서만 lineK) */
+  private lwK = 1;
 
   /** 미리보기 읽힘: 터짐 반경을 줄인 이벤트 (그대로면 같은 것) */
   private readabEv(e: SimEvent): SimEvent {
@@ -177,6 +182,20 @@ export class Renderer {
     }
     // 셀 연출 갈고리 (LOOK.toon && TOON.ink 일 때만 하는 일이 있다, fx/toon.ts)
     installToonHooks(ctx);
+    // 읽힘 (12-06): 공격 · 범위 · 고리를 그리는 동안만 선 두께에 lwK 를 곱한다 (적 · 숫자 · HUD 는 그대로)
+    const lw = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'lineWidth');
+    if (lw?.get && lw.set) {
+      const self = this;
+      Object.defineProperty(ctx, 'lineWidth', {
+        configurable: true,
+        get(this: CanvasRenderingContext2D) {
+          return lw.get!.call(this) / self.lwK;
+        },
+        set(this: CanvasRenderingContext2D, v: number) {
+          lw.set!.call(this, v * self.lwK);
+        },
+      });
+    }
     this.ctx = ctx;
     this.expFx = new ExpDraw(ctx, this.glow);
     this.chaosFx = new ChaosDraw(ctx, this.glow);
@@ -469,6 +488,7 @@ export class Renderer {
       if (world.rules.brink) this.drawBrinkZone();
       // 셀 연출: 공격 · 범위를 그리는 동안만 남색 외곽선 갈고리 (적 · HUD · 글자는 그대로)
       TOON.ink = TOON.mute = this.toon;
+      this.lwK = this.lineK;
       this.drawZones(world);
       this.drawMines(world);
       this.expFx.drawUnder(world);
@@ -478,18 +498,21 @@ export class Renderer {
       this.napalmFx.frame(world);
       this.napalmFx.drawGround();
       TOON.ink = TOON.mute = false;
+      this.lwK = 1;
       for (const e of world.enemies) {
         if (e.dead) continue;
         this.drawEnemy(e, world.time);
         this.expFx.decorate(e, world);
       }
       TOON.ink = TOON.mute = this.toon;
+      this.lwK = this.lineK;
       this.sigFx.draw(world);
       this.chaosFx.drawActors(world);
       this.napalmFx.drawTop();
       this.drawCharging(world);
       this.tensionDrawMarks();
       TOON.ink = TOON.mute = false;
+      this.lwK = 1;
       if (this.hpBars) this.hpBar.draw(ctx, world, this.theme?.stage?.scale ?? 1);
     }
 
@@ -497,10 +520,12 @@ export class Renderer {
     ctx.globalCompositeOperation = 'lighter';
     // 셀: 폭발 · 고리 · 파편 · 번개도 셀 색으로 (외곽선은 각자 그린다)
     TOON.mute = this.toon;
+    this.lwK = this.lineK;
     this.rings.draw(ctx, this.glow);
     if (this.toon) this.puffs.draw(ctx);
     this.particles.draw(ctx);
     this.bolts.draw(ctx);
+    this.lwK = 1;
     TOON.mute = false;
     ctx.globalCompositeOperation = 'source-over';
     this.punchDrawUnder();
