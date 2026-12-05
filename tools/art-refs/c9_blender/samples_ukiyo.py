@@ -1155,7 +1155,6 @@ def arm_t_inferno():
          outline=False)
 
 
-
 from rig import torus  # noqa: E402,F401
 
 WEAPONS = {
@@ -1169,8 +1168,6 @@ WEAPONS = {
     'arm_sp_star': (arm_sp_star, (0, 0), NAVY),
     'arm_t_inferno': (arm_t_inferno, (0, 0), NAVY),
 }
-
-
 
 
 # ===================================================================== 5차 (12-05 전부 굽기): 우키요에 배정 무기 20
@@ -1336,77 +1333,6 @@ def arm_flametower():
         strip(pts, [0.03 * (1 - i / 9) + 0.006 for i in range(9)], steam, -0.05)
 
 
-# ----------------------------------------------------------------- 닌자 (표창수 · 분신이 함께 씀)
-def _ninja(cloth, cloth2, skin, scarf, pose='throw', y=0.0, ox=0.0, oz=0.0, s=1.0, outline=True, ink=None):
-    sm = U.sumi('nj_eye')
-    T = lambda pts: _tf(pts, ox, oz, s)
-    kw = dict(outline=outline, ink=ink)
-    if pose == 'throw':
-        blob(T([(-0.42, 0.62), (-0.38, 0.66), (0.18, -0.02), (0.14, -0.06)]), sm, y=y + 0.08, **kw)
-        limb(T([(-0.06, -0.04), (-0.32, -0.3), (-0.6, -0.54), (-0.7, -0.58)]), [0.18 * s, 0.13 * s, 0.08 * s, 0.07 * s],
-             cloth2, y=y + 0.05, **kw)
-        limb(T([(-0.04, 0.3), (-0.26, 0.18), (-0.44, 0.26)]), [0.1 * s, 0.08 * s, 0.07 * s], cloth2, y=y + 0.04, **kw)
-        blob(T(closed([(0.02, 0.42), (0.2, 0.36), (0.24, 0.12), (0.14, -0.08), (-0.12, -0.08), (-0.18, 0.12),
-                       (-0.1, 0.36)], 5)), cloth, y=y, **kw)
-        limb(T([(0.08, -0.04), (0.34, -0.2), (0.36, -0.56), (0.48, -0.62)]), [0.18 * s, 0.14 * s, 0.09 * s, 0.08 * s],
-             cloth, y=y - 0.03, **kw)
-        limb(T([(0.12, 0.3), (0.36, 0.33), (0.6, 0.4)]), [0.1 * s, 0.085 * s, 0.07 * s], cloth, y=y - 0.04, **kw)
-        cx, cz = T([(0.64, 0.41)])[0]
-        disc(cx, cz, 0.045 * s, skin, y=y - 0.05, n=12, **kw)
-        hx, hz = 0.18, 0.54
-    else:
-        for sx in (-1, 1):
-            limb(T([(sx * 0.12, -0.2), (sx * 0.17, -0.55), (sx * 0.2, -0.8)]), [0.15 * s, 0.11 * s, 0.09 * s],
-                 cloth2 if sx < 0 else cloth, y=y + 0.03, **kw)
-        blob(T(closed([(-0.17, 0.42), (0.17, 0.42), (0.22, 0.0), (0.27, -0.26), (-0.27, -0.26), (-0.22, 0.0)], 4)),
-             cloth, y=y, **kw)
-        for sx in (-1, 1):
-            limb(T([(sx * 0.18, 0.36), (sx * 0.25, 0.16), (sx * 0.04, 0.17)]), [0.1 * s, 0.085 * s, 0.07 * s],
-                 cloth2, y=y - 0.03, **kw)
-        blob(T([(-0.045, 0.14), (0.045, 0.14), (0.04, 0.24), (0.02, 0.34), (-0.02, 0.34), (-0.04, 0.24)]), skin,
-             y=y - 0.05, **kw)
-        hx, hz = 0.0, 0.58
-    cx, cz = T([(hx, hz)])[0]
-    disc(cx, cz, 0.14 * s, cloth, y=y - 0.01, n=24, **kw)
-    d = 1 if pose == 'throw' else 0
-    blob(T([(hx - 0.1 + 0.08 * d, hz - 0.01), (hx + 0.13 + 0.02 * d, hz + 0.01), (hx + 0.12 + 0.02 * d, hz + 0.06),
-            (hx - 0.1 + 0.08 * d, hz + 0.05)]), skin, y=y - 0.03, outline=False)
-    for ex in ((0.07, 0.12) if d else (-0.05, 0.05)):
-        cx, cz = T([(hx + ex, hz + 0.03)])[0]
-        disc(cx, cz, 0.014 * s, sm, y=y - 0.04, n=8, outline=False)
-    stroke(T([(hx - 0.08 + 0.1 * d, hz + 0.1), (hx + 0.12, hz + 0.075)]), 0.02 * s, 0.006 * s, sm, y=y - 0.04)
-    if scarf is not None:
-        sd = -1 if pose == 'throw' else 1
-        limb(T([(hx - 0.02, hz - 0.12), (hx + sd * 0.3, hz - 0.05), (hx + sd * 0.55, hz - 0.16),
-                (hx + sd * 0.82, hz - 0.02)]), [0.07 * s, 0.08 * s, 0.06 * s, 0.015 * s], scarf, y=y + 0.06, **kw)
-
-
-def arm_ninja():
-    _ink(0.015)
-    b = _board()
-    _card('手裏剣', [('#2c3646', 0.0, 0.7, 0.95, 0.1)], aspect=1.15, seed=107, moon=(0.25, 0.28, 0.16, '#eddcab'),
-          halo=('#c7d6da', 0.85))
-    cloth = toon('nj_cloth', U.AI, boka=('z', 0.4, -0.3, '#1f2c40', 0.6))
-    cloth2 = toon('nj_cloth2', '#223047')
-    skin = toon('nj_skin', '#e3c59c')
-    scarf = toon('nj_scarf', U.BENI, pat='shima', pat_col='#7a2528', pat_map='xz', pat_scale=(18, 1))
-    _ninja(cloth, cloth2, skin, scarf, 'throw', y=0.0, ox=-0.2, oz=0.0)
-    lit = toon('nj_lit', '#b8bec2', boka=('x', 0.3, 0.95, '#e1e1d8', 0.6))
-    shd = toon('nj_shd', '#4b5462')
-    trail = toon('nj_trail', '#cfdcdf' if b else U.SORA)
-    for (x, z, a) in ((0.72, 0.68, 15), (0.84, 0.4, 40), (0.72, 0.12, 70)):
-        _star4(x, z, 0.1, (lit, shd), y=-0.1, ang=a)
-        dx, dz = x - 0.46, z - 0.4
-        L = math.hypot(dx, dz)
-        ux, uz = dx / L, dz / L
-        pts = [(0.46 + ux * L * (0.25 + 0.55 * i / 8), 0.4 + uz * L * (0.25 + 0.55 * i / 8)) for i in range(9)]
-        strip(pts, [0.004 + 0.014 * i / 8 for i in range(9)], trail, -0.06)
-    if b:
-        return
-    blob([(-1.0, -0.86), (1.0, -0.86), (1.0, -0.66), (0.4, -0.64), (-0.3, -0.68), (-1.0, -0.64)],
-         toon('nj_roof', '#55606a', pat='stripe', pat_col='#3c4650', pat_map='xz', pat_scale=(10, 1.0)), y=0.2)
-
-
 # ----------------------------------------------------------------- 번개 폭풍: 먹구름 + 벼락 셋 + 소나기 사선
 def arm_storm():
     _ink(0.016)
@@ -1477,53 +1403,824 @@ def arm_volcano():
         disc(x, -0.72 + rnd.uniform(-0.02, 0.04), rnd.uniform(0.07, 0.1), tree, y=-0.2, n=14, sx=0.8, ink=INK_W * 0.6)
 
 
-# ----------------------------------------------------------------- 지진: 나마즈에 (큰 메기 + 가나메이시 돌)
-def arm_quake():
-    _ink(0.016)
-    b = _board()
-    _card('鯰', [('#5f747e', 0.0, 0.3, 0.8, 0.0)], aspect=1.3, seed=127, halo=('#d6d0b5', 0.85))
-    body = toon('q_body', '#4e5946', boka=('z', 0.2, -0.05, '#323a2e', 0.7), pat='kanoko', pat_col='#3a4434',
-                pat_map='xz', pat_scale=(5, 5), pat_amt=0.4)
-    belly = toon('q_belly', '#c9bc94', boka=('z', -0.25, -0.1, '#a99a72', 0.6))
-    fin = toon('q_fin', '#3a4434')
-    eye = toon('q_eye', U.KIHADA)
-    mouth = toon('q_mouth', '#9c3a2c')
-    stone = toon('q_stone', '#8b8274', boka=('z', 0.5, 0.32, '#55504a', 0.8))
-    rope = toon('q_rope', '#d6c08c', pat='rope', pat_col='#9a7a4a', pat_map='uv', pat_scale=(26, 1))
-    shide = toon('q_shide', U.GOFUN)
-    shake = toon('q_shake', '#e9dfc4' if b else U.AI)
+# ===================================================================== 12-05 다시 (유저 "다시" 여섯): 무사 그림 · 나마즈에 대신 진짜 지진 · 신경 · 와다이코 · 갑옷 게 · 마키비시
+# 구니요시 · 호쿠사이 판화처럼: 대각선 큰 동작, 먹선 굵기 흔들림, 납작한 색판 + 무늬판, 제목 칸.
+def _circ(cx, cz, r, n=40, sx=1.0, a0=0.0, a1=360.0, closed_=False):
+    k = n if closed_ else n + 1
+    return [(cx + math.cos(math.radians(a0 + (a1 - a0) * i / n)) * r * sx,
+             cz + math.sin(math.radians(a0 + (a1 - a0) * i / n)) * r) for i in range(k)]
+
+
+# ----------------------------------------------------------------- 표창수: 구니요시 무사 그림 — 지붕 마루에서 크게 내딛고 방금 표창을 놓은 순간
+def _ninja_fig(M, ox=0.0, oz=0.0, board=False):
     sm = U.sumi()
-    blob(closed([(-0.82, 0.04), (-1.04, 0.22), (-1.1, 0.0), (-1.04, -0.2)], 4), fin, y=0.03)
-    bd = closed([(0.78, 0.0), (0.72, 0.18), (0.5, 0.3), (0.1, 0.32), (-0.3, 0.22), (-0.65, 0.1), (-0.88, 0.05),
-                 (-0.88, -0.06), (-0.6, -0.12), (-0.2, -0.22), (0.3, -0.24), (0.66, -0.16)], 8)
-    blob(bd, body, y=0.0)
-    blob(closed([(0.66, -0.12), (0.3, -0.2), (-0.2, -0.18), (-0.6, -0.09), (-0.2, -0.08), (0.3, -0.06),
-                 (0.6, -0.04)], 6), belly, y=-0.03, outline=False)
-    blob(closed([(-0.1, 0.3), (-0.02, 0.44), (0.1, 0.32)], 4), fin, y=0.02)
-    blob(closed([(-0.62, 0.08), (-0.5, 0.2), (-0.36, 0.24), (-0.4, 0.14)], 4), fin, y=0.02)
-    blob(closed([(0.2, -0.22), (0.1, -0.36), (0.32, -0.24)], 4), fin, y=-0.02)
-    blob(closed([(0.79, 0.02), (0.6, -0.03), (0.52, -0.06), (0.62, -0.1), (0.76, -0.06)], 4), mouth, y=-0.04)
-    disc(0.56, 0.14, 0.045, eye, y=-0.05, n=16, ink=INK_W * 0.7)
-    disc(0.57, 0.14, 0.022, sm, y=-0.06, n=10, outline=False)
-    stroke([(0.46, 0.2), (0.56, 0.21), (0.64, 0.18)], 0.02, 0.006, sm, y=-0.06)
-    for x0, z0, a, L, c in ((0.74, 0.04, 60, 0.6, 1.1), (0.72, -0.06, -40, 0.62, -1.0), (0.6, 0.0, 120, 0.3, -0.6),
-                            (0.62, -0.08, -110, 0.28, 0.6)):
-        curl(x0, z0, a, L, 0.028, sm, y=-0.07, curl=c, bend=0.6, n=16, pw=1.1, outline=False)
-    blob(closed([(0.2, 0.3), (0.16, 0.5), (0.26, 0.64), (0.44, 0.66), (0.54, 0.52), (0.5, 0.32)], 5), stone, y=-0.02)
-    tube(spline([(0.16, -0.1, 0.46), (0.34, -0.1, 0.43), (0.54, -0.1, 0.46)], 5), 0.025, rope, n=8, name='rope')
-    for x in (0.26, 0.42):
-        blob([(x - 0.03, 0.43), (x + 0.03, 0.43), (x + 0.0, 0.36), (x + 0.04, 0.33), (x - 0.0, 0.28), (x - 0.04, 0.3),
-              (x - 0.01, 0.35)], shide, y=-0.12, ink=INK_W * 0.5, corner=40)
-    for r, a0 in ((0.62, 40), (0.74, 44), (0.62, 220), (0.74, 224)) if not b else ((0.62, 40), (0.62, 220)):
-        pts = [(math.cos(math.radians(a0 + 100 * i / 14)) * r * 1.4, math.sin(math.radians(a0 + 100 * i / 14)) * r * 0.7)
-               for i in range(15)]
-        strip(pts, [0.016 * math.sin(math.pi * i / 14) + 0.003 for i in range(15)], shake, -0.08)
+    T = lambda pts: _tf(pts, ox, oz, 1.0)
+    P = lambda x, z: T([(x, z)])[0]
+    rnd = random.Random(41)
+    iw = INK_W
+    # ---- 먼 쪽: 띠 꼬리 · 두건 꼬리 (바람에 뒤로)
+    for pts, ws, mat, yy in (([(-0.26, 0.07), (-0.42, 0.15), (-0.6, 0.09), (-0.78, 0.17), (-0.96, 0.12)],
+                              [0.075, 0.085, 0.075, 0.06, 0.012], M['obi'], 0.16),
+                             ([(-0.26, 0.04), (-0.4, -0.03), (-0.56, 0.02), (-0.7, -0.04)],
+                              [0.065, 0.07, 0.055, 0.012], M['obi2'], 0.165),
+                             ([(0.12, 0.72), (-0.0, 0.8), (-0.16, 0.8), (-0.3, 0.86)],
+                              [0.05, 0.055, 0.045, 0.01], M['hood'], 0.15),
+                             ([(0.12, 0.7), (-0.02, 0.72), (-0.16, 0.68), (-0.26, 0.72)],
+                              [0.045, 0.045, 0.035, 0.008], M['hood'], 0.155)):
+        limb(T(pts), ws, mat, y=yy, per=6, ink=iw * 0.8)
+    # ---- 칼 (등에 비스듬히: 칼집 끝은 엉덩이 뒤, 자루는 어깨 위)
+    _, sp = limb(T([(-0.5, -0.02), (-0.22, 0.38), (-0.02, 0.7)]), [0.05, 0.06, 0.062], M['saya'], y=0.12, per=3)
+    blob(T([(-0.53, -0.06), (-0.47, 0.0), (-0.52, 0.02), (-0.56, -0.03)]), M['iron'], y=0.115, ink=iw * 0.6)
+    disc(*P(-0.02, 0.71), 0.055, M['iron'], y=0.11, n=16, sx=1.0)
+    _, hp = limb(T([(0.0, 0.73), (0.06, 0.86), (0.1, 0.94)]), [0.05, 0.048, 0.046], M['tsuka'], y=0.105, per=3)
+    for t in (0.2, 0.45, 0.7):
+        x, z = 0.0 + 0.1 * t, 0.73 + 0.21 * t
+        stroke(T([(x - 0.025, z + 0.01), (x + 0.025, z - 0.01)]), 0.01, 0.01, sm, y=0.09)
+    # ---- 뒷다리 (쭉 뻗어 발끝으로 마루를 참): 통 넓은 바지 + 각반 + 짚신
+    _, th = limb(T([(-0.1, 0.06), (-0.3, -0.05), (-0.5, -0.17)]), [0.27, 0.24, 0.18], M['pants2'], y=0.08, per=5)
+    blob(T([(-0.42, -0.06), (-0.58, -0.1), (-0.6, -0.22), (-0.55, -0.2), (-0.53, -0.28), (-0.47, -0.24),
+            (-0.43, -0.27), (-0.4, -0.18)]), M['pants2'], y=0.075, corner=50)
+    stroke(T([(-0.47, -0.12), (-0.55, -0.2), (-0.52, -0.27)]), 0.012, 0.004, sm, y=0.05)
+    _, sh = limb(T([(-0.54, -0.24), (-0.67, -0.34), (-0.8, -0.44)]), [0.12, 0.1, 0.075], M['wrap2'], y=0.085, per=4)
+    for t in (0.2, 0.4, 0.6, 0.8):
+        x, z = -0.5 - 0.3 * t, -0.2 - 0.24 * t
+        stroke(T([(x - 0.03, z - 0.045), (x + 0.035, z + 0.035)]), 0.012, 0.006, sm, y=0.06)
+    blob(T(closed([(-0.76, -0.4), (-0.84, -0.47), (-0.97, -0.55), (-0.95, -0.58), (-0.82, -0.56), (-0.74, -0.47)], 4)),
+         M['tabi'], y=0.075)
+    stroke(T([(-0.79, -0.44), (-0.86, -0.53)]), 0.012, 0.006, sm, y=0.06)
+    for pts in (((-0.12, 0.02), (-0.26, -0.08), (-0.4, -0.14)), ((-0.2, 0.12), (-0.34, 0.02), (-0.46, -0.1)),
+                ((-0.44, -0.26), (-0.5, -0.2), (-0.47, -0.12))):
+        stroke(T(list(pts)), 0.016, 0.004, sm, y=0.06)
+    # ---- 뒤팔 (팔꿈치 뒤로, 주먹에 표창 둘을 부채처럼)
+    limb(T([(0.04, 0.48), (-0.12, 0.44), (-0.27, 0.4)]), [0.13, 0.11, 0.095], M['cloth2'], y=0.07, per=4)
+    limb(T([(-0.27, 0.4), (-0.36, 0.52), (-0.43, 0.64)]), [0.09, 0.08, 0.07], M['tekko'], y=0.065, per=4)
+    for (x, z, a) in ((-0.54, 0.78, 20), (-0.42, 0.82, 55)):
+        _star4(*P(x, z), 0.075, (M['lit'], M['shd']), y=0.07, ang=a, ink=iw * 0.6)
+    disc(*P(-0.45, 0.68), 0.05, M['skin'], y=0.06, n=14)
+    stroke(T([(-0.48, 0.7), (-0.42, 0.72)]), 0.008, 0.004, sm, y=0.05)
+    # ---- 몸통 (앞으로 숙이고 비틂) · 저고리 자락 (뒤로 날림)
+    blob(T(closed([(-0.2, 0.1), (-0.38, 0.16), (-0.5, 0.08), (-0.44, 0.02), (-0.3, -0.02), (-0.16, -0.02)], 4)),
+         M['cloth2'], y=0.03)
+    torso = closed([(-0.24, 0.08), (-0.18, 0.3), (-0.06, 0.48), (0.06, 0.56), (0.2, 0.52), (0.27, 0.38), (0.22, 0.2),
+                    (0.16, 0.06), (0.04, -0.03), (-0.16, -0.02)], 6)
+    blob(T(torso), M['cloth'], y=0.0)
+    # 깃 (안에 입은 붉은 가노코)
+    blob(T([(0.05, 0.55), (0.15, 0.5), (0.2, 0.38), (0.12, 0.44)]), M['under'], y=-0.01, ink=iw * 0.6)
+    stroke(T([(0.02, 0.54), (0.12, 0.4), (0.16, 0.24)]), 0.02, 0.008, sm, y=-0.02)
+    for pts in (((0.2, 0.36), (0.1, 0.26), (0.04, 0.12)), ((-0.1, 0.4), (-0.12, 0.26), (-0.18, 0.14)),
+                ((0.14, 0.2), (0.06, 0.14), (0.0, 0.06))):
+        stroke(T(list(pts)), 0.016, 0.004, sm, y=-0.02)
+    # 띠 (주홍 줄무늬) + 매듭
+    blob(T([(-0.25, 0.12), (0.17, 0.12), (0.14, 0.03), (-0.24, 0.02)]), M['obi'], y=-0.02, ink=iw * 0.8)
+    blob(T(closed([(-0.28, 0.1), (-0.2, 0.14), (-0.17, 0.06), (-0.25, 0.02)], 3)), M['obi2'], y=-0.03, ink=iw * 0.6)
+    # ---- 앞다리 (무릎 굽혀 크게 내딛음)
+    _, th2 = limb(T([(-0.04, 0.03), (0.18, -0.03), (0.37, -0.09)]), [0.28, 0.25, 0.19], M['pants'], y=-0.04, per=5)
+    limb(T([(0.4, -0.2), (0.35, -0.35), (0.29, -0.5)]), [0.125, 0.105, 0.08], M['wrap'], y=-0.045, per=4)
+    blob(T([(0.27, -0.0), (0.45, -0.04), (0.49, -0.2), (0.44, -0.17), (0.41, -0.25), (0.36, -0.2), (0.31, -0.24),
+            (0.29, -0.14)]), M['pants'], y=-0.05, corner=50)
+    stroke(T([(0.44, -0.08), (0.47, -0.17), (0.42, -0.23)]), 0.012, 0.004, sm, y=-0.08)
+    for t in (0.15, 0.38, 0.6, 0.82):
+        z = -0.24 - 0.26 * t
+        x = 0.38 - 0.09 * t
+        stroke(T([(x - 0.06, z - 0.03), (x + 0.055, z + 0.03)]), 0.012, 0.006, sm, y=-0.07)
+    blob(T(closed([(0.24, -0.47), (0.36, -0.48), (0.5, -0.53), (0.53, -0.57), (0.23, -0.57)], 4)), M['tabi'],
+         y=-0.045)
+    stroke(T([(0.42, -0.53), (0.44, -0.57)]), 0.01, 0.006, sm, y=-0.07)
+    blob(T([(0.22, -0.56), (0.55, -0.56), (0.55, -0.59), (0.22, -0.59)]), M['straw'], y=-0.05, ink=iw * 0.5)
+    for pts in (((0.0, -0.03), (0.14, -0.1), (0.28, -0.16)), ((0.04, 0.08), (0.18, 0.02), (0.3, -0.06)),
+                ((0.3, -0.18), (0.26, -0.12), (0.3, -0.05))):
+        stroke(T(list(pts)), 0.017, 0.004, sm, y=-0.07)
+    # ---- 앞팔 (쭉 뻗어 손을 펼침: 방금 놓음)
+    limb(T([(0.16, 0.47), (0.3, 0.5), (0.45, 0.53)]), [0.14, 0.12, 0.1], M['cloth'], y=-0.08, per=4)
+    stroke(T([(0.38, 0.49), (0.44, 0.53), (0.4, 0.57)]), 0.014, 0.004, sm, y=-0.1)
+    limb(T([(0.45, 0.53), (0.57, 0.565), (0.68, 0.6)]), [0.095, 0.08, 0.068], M['tekko'], y=-0.085, per=4)
+    hx, hz = 0.72, 0.61
+    blob(T(closed([(0.67, 0.58), (0.74, 0.57), (0.78, 0.61), (0.74, 0.65), (0.67, 0.64)], 3)), M['skin'], y=-0.09)
+    for (a, L) in ((48, 0.08), (22, 0.1), (2, 0.1), (-18, 0.085), (-55, 0.06)):
+        x1, z1 = hx + 0.03 + math.cos(math.radians(a)) * L, hz + math.sin(math.radians(a)) * L
+        limb(T([(hx + 0.03, hz), (x1, z1)]), [0.026, 0.018], M['skin'], y=-0.088, per=2, ink=iw * 0.55)
+    # ---- 머리 (두건: 눈만 드러남, 앞으로 숙임)
+    hc = (0.25, 0.65)
+    H = lambda pts: T(_tf(pts, hc[0], hc[1], 1.0, -12))
+    blob(H(closed([(-0.12, 0.02), (-0.09, 0.11), (0.0, 0.14), (0.09, 0.11), (0.13, 0.03), (0.14, -0.04),
+                   (0.12, -0.1), (0.04, -0.14), (-0.06, -0.13), (-0.12, -0.06)], 5)), M['hood'], y=-0.05)
+    blob(H([(0.0, 0.05), (0.14, 0.045), (0.152, -0.035), (0.01, -0.025)]), M['skin'], y=-0.06, outline=False)
+    blob(H(closed([(0.04, 0.004), (0.085, 0.026), (0.13, 0.012), (0.09, -0.012)], 3)), M['eyew'], y=-0.065,
+         outline=False)
+    disc(*H([(0.1, 0.006)])[0], 0.015, sm, y=-0.07, n=10, outline=False)
+    stroke(H([(0.02, 0.062), (0.08, 0.052), (0.15, 0.022)]), 0.03, 0.01, sm, y=-0.07)
+    stroke(H([(0.035, 0.004), (0.085, 0.03), (0.135, 0.012)]), 0.012, 0.004, sm, y=-0.072)
+    stroke(H([(0.05, -0.014), (0.13, -0.016)]), 0.007, 0.003, sm, y=-0.07)
+    stroke(H([(0.148, 0.02), (0.158, -0.02)]), 0.01, 0.004, sm, y=-0.07)
+    for pts in (((-0.06, 0.08), (-0.02, 0.0), (-0.06, -0.08)), ((0.0, -0.06), (0.06, -0.1), (0.1, -0.08))):
+        stroke(H(list(pts)), 0.012, 0.003, sm, y=-0.07)
+    # 두건 매듭 (뒤통수)
+    blob(H(closed([(-0.14, 0.04), (-0.1, 0.08), (-0.08, 0.02), (-0.12, -0.0)], 3)), M['hood'], y=-0.055, ink=iw * 0.6)
+
+
+def arm_ninja():
+    _ink(0.013)
+    b = _board()
+    _card('手裏剣', [('#232c3d', 0.0, 0.75, 0.95, 0.12)], aspect=1.25, seed=107, moon=(0.22, 0.24, 0.13, '#efdcaa'),
+          halo=('#c7d6da', 0.85), pos='tr', sign='bl')
+    M = dict(cloth=toon('nj_cloth', U.AI, boka=('z', 0.55, 0.0, '#24364f', 0.55), pat='asanoha', pat_col='#3a5478',
+                        pat_map='xz', pat_scale=(9, 5.2), pat_amt=0.55),
+             cloth2=toon('nj_cloth2', '#2c3d5a', pat='asanoha', pat_col='#34486a', pat_map='xz', pat_scale=(9, 5.2),
+                         pat_amt=0.5),
+             pants=toon('nj_pants', '#4a5a74', boka=('z', 0.05, -0.15, '#34425a', 0.6), pat='shima', pat_col='#3b4a62',
+                        pat_map='xz', pat_scale=(14, 1), pat_rot=35, pat_amt=0.45),
+             pants2=toon('nj_pants2', '#394860', pat='shima', pat_col='#30405a', pat_map='xz', pat_scale=(14, 1),
+                         pat_rot=35, pat_amt=0.4),
+             wrap=toon('nj_wrap', '#d9d0bb', boka=('x', 0.4, 0.25, '#b3ab9b', 0.5)),
+             wrap2=toon('nj_wrap2', '#b3ab9b'),
+             tekko=toon('nj_tekko', '#3c3f4a', pat='kikko', pat_col='#6e6a62', pat_map='xz', pat_scale=(10, 10),
+                        pat_amt=0.7),
+             tabi=toon('nj_tabi', '#40444e'), straw=toon('nj_straw', '#c9a86a'),
+             skin=toon('nj_skin', '#e6c49a'), eyew=toon('nj_eyew', '#f2ead6'),
+             hood=toon('nj_hood', '#3b3f52', boka=('z', 0.8, 0.6, '#2f3446', 0.4)),
+             under=toon('nj_under', U.BENI, pat='kanoko', pat_col='#f0dcc8', pat_map='xz', pat_scale=(26, 26)),
+             obi=toon('nj_obi', U.SHU, pat='shima', pat_col='#8e3324', pat_map='xz', pat_scale=(30, 1), pat_rot=80),
+             obi2=toon('nj_obi2', '#9a3a2a'),
+             saya=toon('nj_saya', '#64302a', boka=('z', 0.2, 0.6, '#7c3c30', 0.5)),
+             tsuka=toon('nj_tsuka', '#cfc4a8', pat='kanoko', pat_col='#3a3530', pat_map='xz', pat_scale=(30, 30)),
+             iron=toon('nj_iron', '#5b5f66'),
+             lit=toon('nj_lit', '#c2c7c9', boka=('x', 0.3, 0.95, '#ece9df', 0.6)), shd=toon('nj_shd', '#4e5663'))
+    ox = -0.28
+    _ninja_fig(M, ox=ox, board=b)
+    # 날아가는 표창 셋 + 바람 줄 (먹 · 옅은 쪽)
+    trail = toon('nj_trail', '#d7e2e4' if b else '#9fb3bd')
+    hx, hz = 0.72 + ox + 0.06, 0.62
+    stars = ((0.74, 0.84, 15, 0.14), (0.86, 0.52, 40, 0.15)) if b else         ((0.78, 0.9, 15, 0.1), (0.98, 0.62, 40, 0.11), (0.8, 0.34, 70, 0.095))
+    for (x, z, a, r) in stars:
+        _star4(x, z, r, (M['lit'], M['shd']), y=-0.12, ang=a, ink=INK_W * 0.7)
+        dx, dz = x - hx, z - hz
+        L = math.hypot(dx, dz); ux, uz = dx / L, dz / L
+        for k, off in enumerate((0.0,) if b else (-0.03, 0.0, 0.03)):
+            nx, nz = -uz * off, ux * off
+            s0, s1 = (0.3, 0.72) if b else (0.18 + 0.1 * abs(k - 1), 0.78)
+            pts = [(hx + nx + ux * L * (s0 + (s1 - s0) * i / 8), hz + nz + uz * L * (s0 + (s1 - s0) * i / 8))
+                   for i in range(9)]
+            strip(pts, [0.003 + (0.012 if (k == 1 or b) else 0.007) * i / 8 for i in range(9)], trail, -0.06)
     if b:
         return
-    blob([(-1.1, -0.95), (1.1, -0.95), (1.1, -0.5), (-1.1, -0.5)],
-         toon('q_ground', '#a28a5e', boka=('z', -0.5, -0.95, '#6f5a3a', 0.6)), y=0.2)
-    for pts in (((-0.6, -0.5), (-0.55, -0.66), (-0.62, -0.8)), ((0.3, -0.5), (0.36, -0.7), (0.3, -0.9))):
-        stroke(list(pts), 0.02, 0.004, sm, y=0.1)
+    # 지붕 마루 (기와 마루 + 끝 기와) + 기와 비탈 (줄) + 달 앞 구름
+    tile = toon('nj_tile', '#5d6670', boka=('z', -0.62, -0.95, '#3f4852', 0.7))
+    ridge = toon('nj_ridge', '#4b545e')
+    blob([(-1.35, -0.585), (1.2, -0.585), (1.2, -0.68), (-1.35, -0.68)], ridge, y=0.2)
+    blob(closed([(1.05, -0.58), (1.1, -0.48), (1.2, -0.46), (1.24, -0.58)], 3), ridge, y=0.19)
+    blob([(-1.35, -0.68), (1.2, -0.68), (1.2, -1.0), (-1.35, -1.0)], tile, y=0.25)
+    for i in range(23):
+        x = -1.32 + 2.5 * i / 22
+        stroke([(x, -0.69), (x - 0.06, -1.0)], 0.012, 0.01, U.sumi(), y=0.22)
+    for i in range(24):
+        disc(-1.3 + 2.48 * i / 23, -0.69, 0.024, ridge, y=0.21, n=10, ink=INK_W * 0.5)
+    cl = toon('nj_cloud', '#59647a', boka=('z', 0.55, 0.75, '#3a4458', 0.7))
+    kumo([(-1.05, 0.62, 0.08), (-0.9, 0.66, 0.11), (-0.72, 0.63, 0.09), (-0.58, 0.6, 0.06)], cl, y=0.3, flat=0.4)
+
+
+# ----------------------------------------------------------------- 지진: 안세이 대지진 판화 — 땅이 갈라져 들리고 집이 기울어 무너짐, 흙먼지
+def _house(bx, bz, w, h, ang, M, y, tiles=True, lean_roof=0.0):
+    """에도 마치야 한 채: 아래 판벽 · 위 회벽 · 격자창 · 기와 지붕 (밑변 가운데 (bx, bz) 기준으로 ang 만큼 기욺)."""
+    sm = U.sumi()
+    T = lambda pts: _tf(pts, bx, bz, 1.0, ang)
+    hw, wh = w / 2, h * 0.6
+    blob(T([(-hw, 0.0), (hw, 0.0), (hw, wh * 0.42), (-hw, wh * 0.42)]), M['wood'], y=y)
+    blob(T([(-hw, wh * 0.42), (hw, wh * 0.42), (hw, wh), (-hw, wh)]), M['wall'], y=y)
+    for x in (-hw + 0.012, -hw * 0.05, hw - 0.012):
+        stroke(T([(x, 0.0), (x, wh)]), 0.016, 0.014, sm, y=y - 0.03)
+    stroke(T([(-hw, wh * 0.42), (hw, wh * 0.42)]), 0.012, 0.012, sm, y=y - 0.03)
+    for i in range(5):
+        x = -hw + 0.04 + (w - 0.08) * i / 4
+        stroke(T([(x, 0.02), (x, wh * 0.4)]), 0.006, 0.006, sm, y=y - 0.03)
+    blob(T([(hw * 0.1, wh * 0.52), (hw * 0.82, wh * 0.52), (hw * 0.82, wh * 0.88), (hw * 0.1, wh * 0.88)]), M['lat'],
+         y=y - 0.01, ink=INK_W * 0.6)
+    for i in range(6):
+        x = hw * 0.1 + hw * 0.72 * (i + 0.5) / 6
+        stroke(T([(x, wh * 0.53), (x, wh * 0.87)]), 0.007, 0.007, sm, y=y - 0.035)
+    # 지붕 (처마 넓게) · 마루 · 기와 줄
+    r0, r1 = wh, h
+    roof = [(-hw - 0.08, r0), (hw + 0.08, r0), (hw - 0.03 + lean_roof, r1), (-hw + 0.03 + lean_roof, r1)]
+    blob(T(roof), M['roof'], y=y - 0.02)
+    blob(T([(-hw + 0.0 + lean_roof, r1 - 0.01), (hw + lean_roof, r1 - 0.01), (hw - 0.01 + lean_roof, r1 + 0.035),
+            (-hw + 0.01 + lean_roof, r1 + 0.035)]), M['ridge'], y=y - 0.03, ink=INK_W * 0.7)
+    blob(T(closed([(hw + lean_roof - 0.01, r1 - 0.005), (hw + lean_roof + 0.04, r1 + 0.06),
+                   (hw + lean_roof + 0.06, r1 + 0.0)], 3)), M['ridge'], y=y - 0.035, ink=INK_W * 0.6)
+    if tiles:
+        n = max(5, int(w / 0.06))
+        for i in range(n + 1):
+            t = i / n
+            a = (-hw - 0.08 + (w + 0.16) * t, r0)
+            b_ = (-hw + 0.03 + lean_roof + (w - 0.06) * t, r1)
+            stroke(T([a, b_]), 0.009, 0.007, sm, y=y - 0.035)
+        stroke(T([(-hw - 0.08, r0 + 0.012), (hw + 0.08, r0 + 0.012)]), 0.016, 0.016, sm, y=y - 0.036)
+
+
+def _dust(lobes, mat, y, streak=None, rnd=None, ink=None):
+    """흙먼지: 크기 제각각 덩이의 윗선 (소용돌이 없이) + 위로 흩어지는 옅은 결."""
+    kumo(lobes, mat, y=y, swirl=False, ink=ink or INK_W * 0.55, flat=0.35)
+    if streak is not None:
+        rnd = rnd or random.Random(3)
+        for cx, cz, r in lobes[::2]:
+            x0, z0 = cx + rnd.uniform(-r, r) * 0.5, cz + r * 0.6
+            stroke([(x0, z0), (x0 + rnd.uniform(-0.04, 0.04), z0 + r * 0.6), (x0 + rnd.uniform(-0.08, 0.08), z0 + r * 1.1)],
+                   0.012, 0.002, streak, y=y - 0.03)
+
+
+def arm_quake():
+    _ink(0.014)
+    b = _board()
+    _card('地震', [('#3f3a3c', 0.0, 0.55, 0.92, 0.3), ('#b4583a', 0.3, 0.6, 0.0, 0.6)], aspect=1.3, seed=127,
+          halo=('#d9c9a4', 0.85), pos='tl', sign='br', margin=(0.0, 0.07, 0.0, 0.0))
+    if not _board():
+        rig.STYLE.CFG.pop('aspect', None)
+    rnd = random.Random(127)
+    sm = U.sumi()
+    M = dict(wood=toon('q_wood', '#6b4a32', boka=('z', 0.0, 0.2, '#57402e', 0.4)),
+             wall=toon('q_wall', '#e6dcc4', boka=('x', -0.3, 0.3, '#cfc3a6', 0.5)),
+             lat=toon('q_lat', '#7f4e32'),
+             roof=toon('q_roof', '#6a737c', boka=('z', 0.6, 0.2, '#4b535c', 0.5)),
+             ridge=toon('q_ridge', '#4b535c'))
+    earth = toon('q_earth', '#b08850', boka=('z', -0.2, -0.85, '#6e4f30', 0.8), pat='stripe', pat_col='#8e6a3e',
+                 pat_map='xz', pat_scale=(1.0, 7.0), pat_amt=0.5)
+    earth2 = toon('q_earth2', '#a07a48', boka=('z', -0.4, -0.85, '#5e4329', 0.8), pat='stripe', pat_col='#7e5a34',
+                  pat_map='xz', pat_scale=(1.0, 7.0), pat_amt=0.5)
+    grass = toon('q_grass', U.KUSA)
+    wall_in = toon('q_crackwall', U.TAISHA, boka=('z', -0.1, -0.4, '#4f2f22', 0.8))
+    dust = toon('q_dust', '#c9b48c', boka=('z', -0.2, 0.5, '#e4d8bc', 0.7))
+    dust2 = toon('q_dust2', '#a99572', boka=('z', -0.5, -0.1, '#c9b48c', 0.6))
+    if b:
+        # 판 컷: 둘로 쪼개져 V 로 벌어진 땅덩이 + 기우는 집 하나 + 갈라진 틈에서 오르는 먼지
+        L_ = [(-0.86, -0.08), (-0.06, 0.16), (-0.02, -0.02), (-0.1, -0.16), (-0.03, -0.3), (-0.12, -0.46),
+              (-0.06, -0.58), (-0.82, -0.58)]
+        R_ = [(0.14, -0.1), (0.86, -0.2), (0.84, -0.58), (0.06, -0.58), (0.13, -0.44), (0.06, -0.32), (0.15, -0.22)]
+        blob([(-0.12, 0.14), (0.18, -0.08), (0.16, -0.6), (-0.12, -0.6)], sm, y=0.1, outline=False)
+        blob(L_, earth, y=0.0, corner=40)
+        blob(R_, earth2, y=0.0, corner=40)
+        blob([(-0.06, 0.16), (0.04, 0.04), (0.02, -0.14), (-0.02, -0.02)], wall_in, y=-0.01, outline=False)
+        blob([(-0.86, -0.08), (-0.06, 0.16), (-0.07, 0.1), (-0.86, -0.14)], grass, y=-0.02, outline=False)
+        blob([(0.14, -0.1), (0.86, -0.2), (0.86, -0.25), (0.14, -0.15)], grass, y=-0.02, outline=False)
+        _house(-0.5, 0.03, 0.52, 0.58, -24, M, y=-0.05, tiles=False)
+        _dust([(0.0, 0.14, 0.08), (0.1, 0.22, 0.11), (0.2, 0.18, 0.07)], dust, -0.12)
+        for pts in (((-0.09, -0.2), (-0.3, -0.24), (-0.4, -0.18), (-0.56, -0.22)),
+                    ((0.12, -0.38), (0.32, -0.36), (0.42, -0.44), (0.6, -0.42))):
+            stroke(list(pts), 0.03, 0.008, sm, y=-0.06)
+        return
+    # ---- 먼 거리: 지붕들 (옅은 먹) + 불길과 연기 (안세이 대지진의 불)
+    far = toon('q_far', '#8a7e74')
+    far_pts = [(-1.3, -0.14)]
+    x = -1.3
+    while x < 1.3:
+        w_ = rnd.uniform(0.18, 0.32); hh = rnd.uniform(0.05, 0.12)
+        far_pts += [(x + 0.02, -0.14 + hh), (x + w_ * 0.5, -0.14 + hh + 0.05), (x + w_ - 0.02, -0.14 + hh)]
+        x += w_
+    far_pts += [(1.3, -0.14), (1.3, -0.5), (-1.3, -0.5)]
+    blob(far_pts, far, y=0.5, ink=INK_W * 0.5)
+    smoke = toon('q_smoke', '#5e5452', boka=('z', 0.3, 0.95, '#3f3836', 0.7))
+    kumo([(0.7, 0.06, 0.12), (0.84, 0.2, 0.16), (0.98, 0.36, 0.17), (1.12, 0.5, 0.14), (1.24, 0.62, 0.1)], smoke,
+         y=0.48, swirl=False, flat=0.3)
+    fo, fi = toon('q_fire', U.SHU), toon('q_fire_i', U.KIHADA)
+    for x0, s_ in ((0.74, 0.22), (0.92, 0.3), (1.12, 0.24)):
+        flame(x0, -0.1, s_, (fo, fi), y=0.46)
+    # ---- 땅: 왼쪽 판이 크게 들리고 오른쪽 판이 꺼짐, 그 사이 갈라진 틈
+    top_l = [(-1.3, -0.36), (-0.06, 0.04)]
+    crack_l = [(-0.06, 0.04), (-0.02, -0.22), (-0.11, -0.4), (-0.03, -0.55), (-0.12, -0.72), (-0.06, -0.86),
+               (-0.1, -1.02)]
+    crack_r = [(0.16, -0.5), (0.22, -0.6), (0.1, -0.7), (0.17, -0.82), (0.08, -1.02)]
+    crack_l[-1] = (-0.1, -1.06); crack_r[-1] = (0.08, -1.06)
+    blob([(-0.14, 0.06), (0.26, -0.44), (0.26, -1.06), (-0.14, -1.06)], sm, y=0.15, outline=False)
+    blob(top_l + crack_l[1:] + [(-1.3, -1.06)], earth, y=0.0, corner=40)
+    blob([(0.16, -0.5), (1.3, -0.44), (1.3, -1.06)] + crack_r[::-1][:-1], earth2, y=0.0, corner=40)
+    # 틈 안쪽 벽 (들린 판의 단면 · 꺼진 판의 단면)
+    blob([(-0.06, 0.04), (0.06, -0.08), (0.04, -0.36), (-0.02, -0.22)], wall_in, y=-0.01, ink=INK_W * 0.5)
+    blob([(0.16, -0.5), (0.26, -0.5), (0.26, -0.64), (0.22, -0.6)], wall_in, y=-0.01, outline=False)
+    # 풀 가장자리 (찢긴 풀뿌리)
+    blob([(-1.3, -0.36), (-0.06, 0.04), (-0.08, -0.02), (-1.3, -0.42)], grass, y=-0.02, outline=False)
+    blob([(0.16, -0.5), (1.3, -0.44), (1.3, -0.49), (0.16, -0.55)], grass, y=-0.02, outline=False)
+    for i in range(6):
+        x0, z0 = -0.07 + 0.01 * i, 0.02 - 0.06 * i
+        stroke([(x0, z0), (x0 + 0.05, z0 - 0.02), (x0 + 0.08, z0 - 0.06)], 0.008, 0.002, sm, y=-0.03)
+    # 잔 금 (가지 친 균열)
+    for pts in (((-0.12, -0.42), (-0.3, -0.36), (-0.42, -0.46), (-0.6, -0.4)),
+                ((-0.3, -0.36), (-0.36, -0.24), (-0.5, -0.2)),
+                ((-0.08, -0.7), (-0.32, -0.74), (-0.44, -0.66)),
+                ((0.16, -0.66), (0.36, -0.64), (0.48, -0.72), (0.66, -0.68)),
+                ((0.36, -0.64), (0.42, -0.56)),
+                ((0.12, -0.88), (0.34, -0.92), (0.5, -0.86))):
+        stroke(list(pts), 0.024, 0.004, sm, y=-0.03)
+    # ---- 집: 들린 판 위에서 틈 쪽으로 기욺 · 꺼진 판 위 집은 틈으로 쓰러짐 · 그 뒤 집도 기욺
+    _house(0.9, -0.44, 0.42, 0.5, 9, M, y=0.06)
+    _house(-0.7, -0.24, 0.58, 0.62, -22, M, y=-0.05)
+    _house(0.46, -0.48, 0.5, 0.54, 27, M, y=-0.07, lean_roof=-0.06)
+    # ---- 날리는 기와 · 흙덩이
+    for i in range(10):
+        x = rnd.uniform(0.1, 0.7); z = rnd.uniform(0.1, 0.44)
+        a = rnd.uniform(0, 180)
+        blob(_tf([(-0.03, -0.012), (0.03, -0.012), (0.03, 0.012), (-0.03, 0.012)], x, z, 1, a), M['ridge'], y=-0.12,
+             ink=INK_W * 0.5)
+    for i in range(8):
+        x = rnd.uniform(-0.25, 0.3); z = rnd.uniform(0.0, 0.3)
+        blob(_tf(closed([(-0.03, 0.0), (0.0, 0.025), (0.035, 0.0), (0.0, -0.025)], 2), x, z, 1, rnd.uniform(0, 90)),
+             earth2, y=-0.12, ink=INK_W * 0.5)
+    # ---- 흙먼지 (틈에서 · 집 밑에서 솟음)
+    # 흙먼지: 크기 제각각 덩이 (소용돌이 없음) + 끝이 말리는 판화 연기 띠 몇 가닥
+    streak = toon('q_streak', '#8a7a62')
+    _dust([(-0.2, -0.04, 0.06), (-0.1, 0.06, 0.1), (0.02, 0.12, 0.08), (0.1, 0.04, 0.11), (0.22, -0.04, 0.07),
+           (0.3, -0.12, 0.05)], dust, -0.14, streak, rnd)
+    _dust([(-1.24, -0.42, 0.05), (-1.12, -0.38, 0.08), (-0.98, -0.34, 0.06), (-0.86, -0.32, 0.05)], dust2, -0.13)
+    _dust([(0.22, -0.52, 0.05), (0.32, -0.48, 0.07), (0.44, -0.5, 0.05), (0.56, -0.52, 0.06), (0.68, -0.5, 0.04)],
+          dust2, -0.13)
+
+
+# ----------------------------------------------------------------- 거울 반사: 신경 (청동 거울 뒷면 무늬) 이 비쭈기 가지에 걸려 반사광을 쏨
+def _shinkyo(M, cx, cz, R, sx, y, board=False):
+    sm = U.sumi()
+    E = lambda r, a: (cx + math.cos(math.radians(a)) * r * sx, cz + math.sin(math.radians(a)) * r)
+    # 두께 (오른쪽 초승달) · 바깥 테
+    disc(cx + R * 0.1, cz, R, M['edge'], y=y + 0.03, n=56, sx=sx)
+    disc(cx, cz, R, M['rim'], y=y, n=56, sx=sx)
+    # 톱니 띠 (거치문)
+    disc(cx, cz, R * 0.86, M['band'], y=y - 0.01, n=56, sx=sx, outline=False)
+    K = 18 if board else 30
+    for i in range(K):
+        a0, a1 = 360 * i / K, 360 * (i + 1) / K
+        blob([E(R * 0.86, a0), E(R * 0.86, a1), E(R * 0.74, (a0 + a1) / 2)], M['rim'], y=y - 0.015, outline=False)
+    _ring(cx, cz, R * 0.86, 0.014, sm, y - 0.03, n=56, sx=sx)
+    # 안 띠 (녹청) + 젖꼭지 돌기 여덟 + 사이 구름 소용돌이
+    disc(cx, cz, R * 0.72, M['patina'], y=y - 0.02, n=56, sx=sx)
+    if not board:
+        for i in range(8):
+            a = 22.5 + 45 * i
+            x, z = E(R * 0.56, a)
+            disc(x, z, R * 0.055, M['boss'], y=y - 0.03, n=12, sx=sx, ink=INK_W * 0.5)
+            a2 = a + 22.5
+            x2, z2 = E(R * 0.56, a2)
+            pts = [(x2 + math.cos(math.radians(150 - k * 30)) * R * 0.06 * (1 - k * 0.08) * sx,
+                    z2 + math.sin(math.radians(150 - k * 30)) * R * 0.06 * (1 - k * 0.08)) for k in range(10)]
+            stroke(pts, 0.01, 0.003, sm, y=y - 0.035, per=2)
+        _ring(cx, cz, R * 0.42, 0.012, sm, y - 0.035, n=48, sx=sx)
+    # 가운데 꼭지 (뉴) + 빛
+    disc(cx, cz, R * 0.17, M['knob'], y=y - 0.04, n=24, sx=sx)
+    disc(cx - R * 0.05 * sx, cz + R * 0.05, R * 0.06, M['knob_hi'], y=y - 0.05, n=12, sx=sx, outline=False)
+    # 테 빛 (왼쪽 위 호)
+    _ring(cx, cz, R * 0.94, 0.02, M['rim_hi'], y - 0.02, n=24, sx=sx, a0=100, a1=170)
+
+
+def arm_r_mirror():
+    _ink(0.014)
+    b = _board()
+    _card('神鏡', [('#262b38', 0.0, 0.8, 0.96, 0.2)], aspect=1.2, seed=173, pos='tr', sign='bl',
+          halo=('#f0dfa0', 0.9))
+    M = dict(edge=toon('mr_edge', '#d9b65e', boka=('x', -0.3, 0.1, '#a8823e', 0.6)),
+             rim=toon('mr_rim', '#8a6a36', boka=('z', 0.5, -0.5, '#5e4626', 0.7)),
+             band=toon('mr_band', '#c49a48'),
+             patina=toon('mr_patina', '#5d8574', boka=('z', -0.4, 0.4, '#7aa08c', 0.5), pat='karakusa',
+                         pat_col='#46695b', pat_map='xz', pat_scale=(5, 5), pat_amt=0.7),
+             boss=toon('mr_boss', '#c9a24c'), knob=toon('mr_knob', '#b48a42', boka=('z', 0.0, -0.2, '#7a5a2e', 0.6)),
+             knob_hi=toon('mr_knob_hi', '#f2e3b0'), rim_hi=toon('mr_rim_hi', '#e7cf8a'))
+    beam = toon('mr_beam', '#efd98a', boka=('x', 0.3, 1.2, '#f7ecc4', 0.6))
+    beam2 = toon('mr_beam2', '#f7eecb')
+    core = toon('mr_core', '#fdf8e6')
+    cord = toon('mr_cord', U.MURASAKI, pat='rope', pat_col='#4c3c56', pat_map='uv', pat_scale=(30, 1))
+    cx, cz, R, sx = (-0.12, 0.0, 0.6, 0.62) if b else (-0.3, -0.02, 0.58, 0.62)
+    # ---- 반사광 (거울 앞면 = 오른쪽에서 퍼져 나감): 넓은 빛 기둥 + 줄 + 가운데 심
+    ex = cx + R * sx + R * 0.1
+    Lx = 0.95 if b else 1.32
+    if b:
+        blob([(ex - 0.06, cz + 0.28), (Lx, cz + 0.42), (Lx + 0.06, cz + 0.08), (Lx, cz - 0.24), (ex - 0.06, cz - 0.16)],
+             beam, y=0.06, ink=INK_W * 0.9, corner=30)
+        blob([(ex - 0.04, cz + 0.1), (Lx, cz + 0.12), (Lx + 0.04, cz + 0.07), (Lx, cz + 0.02), (ex - 0.04, cz + 0.02)],
+             core, y=0.05, outline=False)
+    else:
+        top0, bot0 = cz + 0.36, cz - 0.3
+        top1, bot1 = 0.98, -0.5
+        blob([(ex - 0.06, top0), (Lx, top1), (Lx, bot1), (ex - 0.06, bot0)], beam, y=0.06, ink=INK_W * 0.9, corner=30)
+        for k in range(1, 6):
+            t = k / 6
+            z0 = bot0 + (top0 - bot0) * t; z1 = bot1 + (top1 - bot1) * t
+            if k % 2:
+                strip([(ex - 0.04, z0), (Lx, z1)], [0.02, 0.09], beam2, 0.05)
+        for (x, z, r) in ((0.62, 0.42, 0.06), (0.95, 0.1, 0.05), (1.12, 0.62, 0.07), (0.8, -0.18, 0.045)):
+            blob([(x + math.cos(math.radians(i * 45 + 8)) * (r if i % 2 == 0 else r * 0.22),
+                   z + math.sin(math.radians(i * 45 + 8)) * (r if i % 2 == 0 else r * 0.22)) for i in range(8)],
+                 core, y=0.03, ink=INK_W * 0.35, corner=30)
+        blob([(ex - 0.04, cz + 0.1), (Lx, 0.36), (Lx, 0.2), (ex - 0.04, cz + 0.02)], core, y=0.045, outline=False)
+        # 뿜어나오는 자리 빛살 (짧은 가시)
+        for k in range(9):
+            a = math.radians(-70 + 140 * k / 8)
+            x0, z0 = ex - 0.02, cz + 0.05
+            L_ = 0.16 if k % 2 else 0.26
+            blob([(x0 + math.cos(a + 0.12) * 0.05, z0 + math.sin(a + 0.12) * 0.05),
+                  (x0 + math.cos(a) * L_, z0 + math.sin(a) * L_),
+                  (x0 + math.cos(a - 0.12) * 0.05, z0 + math.sin(a - 0.12) * 0.05)], core, y=0.03,
+                 ink=INK_W * 0.4, corner=30)
+    # ---- 거울 뒷면
+    _shinkyo(M, cx, cz, R, sx, 0.0, board=b)
+    # 끈 (꼭지에서 위로, 술은 아래로)
+    if b:
+        limb([(cx, cz), (cx - 0.02, cz - R * 0.6), (cx - 0.04, cz - R - 0.12)], [0.03, 0.03, 0.03], cord, y=-0.06,
+             per=3, ink=INK_W * 0.6)
+        blob(closed([(cx - 0.1, cz - R - 0.1), (cx + 0.02, cz - R - 0.1), (cx + 0.04, cz - R - 0.34),
+                     (cx - 0.12, cz - R - 0.34)], 2), cord, y=-0.065, ink=INK_W * 0.6)
+        return
+    limb([(cx, cz), (cx + 0.02, cz + R * 0.5), (cx + 0.0, cz + R + 0.3)], [0.028, 0.028, 0.028], cord, y=-0.06, per=3,
+         ink=INK_W * 0.6)
+    limb([(cx, cz), (cx - 0.03, cz - R * 0.6), (cx - 0.06, cz - R - 0.08)], [0.028, 0.028, 0.026], cord, y=-0.06,
+         per=3, ink=INK_W * 0.6)
+    blob(closed([(cx - 0.12, cz - R - 0.06), (cx + 0.0, cz - R - 0.06), (cx + 0.03, cz - R - 0.34),
+                 (cx - 0.15, cz - R - 0.34)], 2),
+         toon('mr_tassel', '#7a5f88', pat='shima', pat_col='#4c3c56', pat_map='xz', pat_scale=(40, 1), pat_rot=90),
+         y=-0.065)
+    disc(cx - 0.06, cz - R - 0.06, 0.04, cord, y=-0.07, n=12)
+    # 비쭈기 가지 (위로 가로) + 잎 + 시데
+    twig = toon('mr_twig', '#5e3d24')
+    leaf = toon('mr_leaf', '#3f5a48', boka=('z', 0.6, 0.8, '#5b7d70', 0.6))
+    gz = cz + R + 0.3
+    _, tw = limb([(-1.25, gz - 0.06), (-0.7, gz + 0.02), (-0.1, gz + 0.0), (0.4, gz + 0.08)], [0.05, 0.04, 0.035, 0.02],
+                 twig, y=0.02, per=4)
+    rnd = random.Random(173)
+    for i in range(13):
+        t = i / 12
+        x = -1.2 + 1.55 * t
+        z = gz + 0.02 * math.sin(t * 3) + (0.03 if i % 2 else -0.03)
+        a = (60 if i % 2 else -60) + rnd.uniform(-15, 15)
+        blob(_tf(closed([(0, 0), (0.09, 0.035), (0.19, 0.0), (0.09, -0.035)], 3), x, z, 1, a), leaf, y=0.0,
+             ink=INK_W * 0.55)
+    shide = toon('mr_shide', U.GOFUN)
+    for x in (-0.88, 0.22):
+        stroke([(x, gz), (x, gz - 0.08)], 0.008, 0.008, U.sumi(), y=-0.01)
+        blob([(x - 0.06, gz - 0.07), (x + 0.04, gz - 0.07), (x + 0.0, gz - 0.2), (x + 0.07, gz - 0.24),
+              (x + 0.01, gz - 0.4), (x - 0.06, gz - 0.36), (x - 0.02, gz - 0.24), (x - 0.08, gz - 0.2)], shide,
+             y=-0.02, ink=INK_W * 0.5, corner=40)
+
+
+# ----------------------------------------------------------------- 공명 북: 와다이코를 북채로 내려치는 순간 — 걷어붙인 팔 · 세 도모에 · 울려 퍼지는 테
+def mitsudomoe(cx, cz, r, mat, y, sx=1.0, rot=90.0):
+    """세 도모에: 머리 (둥근) 가 꼬리 (가늘게 휘어 바깥으로) 를 끌며 반시계로 도는 가문."""
+    for k in range(3):
+        th0 = rot + 120 * k
+        hr = r * 0.24
+        rho0 = r * 0.5
+        cen, ws = [], []
+        n = 18
+        for i in range(n + 1):
+            t = i / n
+            th = math.radians(th0 - 125 * t)
+            rho = rho0 + (r * 0.92 - rho0) * t ** 1.3
+            cen.append((math.cos(th) * rho, math.sin(th) * rho))
+            ws.append(2 * hr * (1 - t) ** 0.9 + 0.004)
+        poly = ribbon(cen, ws)
+        poly = [(cx + x * sx, cz + z) for x, z in poly]
+        blob(poly, mat, y=y, outline=False)
+        disc(cx + cen[0][0] * sx, cz + cen[0][1], hr, mat, y=y - 0.001, n=20, sx=sx, outline=False)
+
+
+def _drum(M, cx, cz, R, sx, y, board=False):
+    sm = U.sumi()
+    E = lambda c, r, a, s=sx: (c[0] + math.cos(math.radians(a)) * r * s, c[1] + math.sin(math.radians(a)) * r)
+    bx = cx + R * 0.95
+    back = (bx, cz)
+    # 통: 앞 가죽 (왼쪽) -> 배 불룩 -> 뒤 가죽 (오른쪽, 조금 작게)
+    top = [(cx + (bx - cx) * t, cz + R * (1.0 + 0.14 * math.sin(math.pi * t)) - 0.04 * t) for t in [i / 14 for i in range(15)]]
+    bot = [(x, 2 * cz - z) for x, z in top]
+    arc = [E(back, R * 0.96, a, sx * 0.9) for a in range(90, -91, -12)]
+    blob(top + arc + bot[::-1], M['shell'], y=y + 0.03)
+    # 통 무늬: 금 도모에 문장 (보이는 배 쪽) + 쇠고리 + 통 결
+    xr = cx + R * sx
+    if not board:
+        for t in (0.25, 0.75):
+            x = xr + (bx + R * 0.86 * sx * 0.9 - xr) * t
+            pts = [(x + 0.04 * math.sin(math.pi * u), cz - R * 1.05 + 2.1 * R * u) for u in [i / 10 for i in range(11)]]
+            stroke(pts, 0.01, 0.01, sm, y=y + 0.0)
+        mx = (xr + bx + R * 0.86 * sx * 0.9) / 2
+        disc(mx, cz + 0.12, 0.12, M['gold'], y=y + 0.0, n=20, sx=0.62)
+        mitsudomoe(mx, cz + 0.12, 0.1, sm, y - 0.005, sx=0.62)
+        _ring(mx, cz - R * 0.55, 0.07, 0.02, M['iron'], y - 0.0, n=20, sx=0.62)
+        blob(_ell(mx, cz - R * 0.47, 0.03, 0.045), M['iron'], y=y - 0.002, ink=INK_W * 0.5)
+    # 앞 가죽 테 (가죽 끈 테) · 징 두 줄 · 가죽
+    disc(cx, cz, R, M['rim'], y=y, n=48, sx=sx)
+    for r_, n_ in ((0.95, 26), (0.885, 24)):
+        for i in range(n_):
+            a = 360 * i / n_ + (0 if r_ > 0.9 else 7)
+            x, z = E((cx, cz), R * r_, a)
+            disc(x, z, 0.022 if not board else 0.03, M['tack'], y=y - 0.01, n=8, outline=False)
+        if board:
+            break
+    disc(cx, cz, R * 0.82, M['head'], y=y - 0.02, n=48, sx=sx)
+    mitsudomoe(cx, cz, R * 0.62, M['tom'], y - 0.03, sx=sx)
+
+
+def arm_s_drum():
+    _ink(0.014)
+    b = _board()
+    _card('太鼓', [('#262b3b', 0.0, 0.75, 0.95, 0.15)], aspect=1.1, seed=157, pos='tr', sign='br',
+          halo=('#efc68a', 0.88), margin=(0.0, 0.06, 0.06, 0.05))
+    M = dict(shell=toon('dr_shell', U.SHU, boka=('z', 0.5, 0.8, '#8e3a25', 0.7), boka2=('z', -0.35, -0.62, '#8e3a25', 0.7)),
+             rim=toon('dr_rim', '#4a3328'), tack=toon('dr_tack', U.KIHADA), head=toon('dr_head', '#e8d9b4',
+                                                                                         boka=('x', -0.25, -0.6, '#c9b48a', 0.7)),
+             tom=U.sumi('dr_tom'), gold=toon('dr_gold', '#d8b25c'), iron=toon('dr_iron', '#5b5f66'))
+    stick = toon('dr_stick', '#d6b47a', boka=('x', -0.6, -1.0, '#a8824a', 0.6))
+    ring = toon('dr_ring', '#ead58c' if b else U.KIHADA, pat=None if b else 'seigaiha', pat_col='#c9a24c',
+                pat_map='xz', pat_scale=(9, 18), pat_amt=0.5)
+    ring2 = toon('dr_ring2', '#ead58c' if b else U.TAN, pat=None if b else 'seigaiha', pat_col='#a85a30',
+                 pat_map='xz', pat_scale=(9, 18), pat_amt=0.5)
+    flash = toon('dr_flash', '#fbf3d8')
+    cx, cz, R, sx = (-0.12, 0.0, 0.62, 0.66)
+    # ---- 울림: 가죽에서 퍼지는 굵은 테 (끊긴 호), 바깥으로 갈수록 가늘게
+    rs = ((0.9, 0.07, ring), (1.12, 0.06, ring2), (1.34, 0.05, ring)) if not b else ((0.88, 0.075, ring),
+                                                                                 (1.1, 0.06, ring))
+    for k, (r_, w_, m_) in enumerate(rs):
+        segs = ((100, 168), (176, 252), (48, 90), (262, 300)) if not b else ((105, 170), (178, 250))
+        for a0, a1 in segs:
+            pts = _circ(cx, cz, R * r_, n=16, sx=0.74, a0=a0 + 3 * k, a1=a1 - 3 * k)
+            blob(ribbon(pts, [w_] * 17), m_, y=0.12, ink=INK_W * 0.6, corner=70)
+            strip(pts[1:-1], [0.008] * 15, U.sumi(), 0.1)
+    # ---- 받침 (판 컷은 없음)
+    if not b:
+        stand = toon('dr_stand', '#5e3d24')
+        for p in (((cx - 0.3, -0.98), (cx + 0.4, -0.48)), ((cx + 0.8, -0.98), (cx + 0.1, -0.48))):
+            limb(list(p), [0.07, 0.06], stand, y=0.08, per=2)
+        blob([(cx - 0.36, -0.98), (cx + 0.86, -0.98), (cx + 0.86, -0.92), (cx - 0.36, -0.92)], stand, y=0.07)
+    _drum(M, cx, cz, R, sx, 0.0, board=b)
+    tip = (cx - 0.1, cz - 0.3)
+    if b:
+        limb([(-0.9, -0.52), tip], [0.075, 0.055], stick, y=-0.08, per=2)
+        disc(tip[0] - 0.01, tip[1], 0.045, stick, y=-0.085, n=12)
+        return
+    # ---- 북채 둘: 하나는 가죽 가운데를 때림 (북채 끝은 화면 밖 손), 하나는 높이 치켜든 채 휘두름 자국
+    limb([(-1.3, -0.62), tip], [0.08, 0.055], stick, y=-0.08, per=2)
+    disc(tip[0] - 0.01, tip[1], 0.045, stick, y=-0.085, n=12)
+    up_tip = (-0.62, 0.96)
+    limb([(-1.3, 0.3), up_tip], [0.08, 0.055], stick, y=-0.08, per=2)
+    disc(up_tip[0] + 0.01, up_tip[1] + 0.01, 0.045, stick, y=-0.085, n=12)
+    mo = toon('dr_motion', '#9aa0aa')
+    for k in range(3):
+        pts = _circ(-1.3, 0.3, 0.86 - k * 0.1, n=12, a0=52 - k * 2, a1=10 + k * 4)
+        strip(pts, [0.005 + 0.012 * math.sin(math.pi * i / 12) for i in range(13)], mo, -0.07)
+    # 맞은 자리: 작은 흰 번쩍 + 짧은 먹 빛살 (도모에 위)
+    st = []
+    for i in range(16):
+        a = math.radians(i * 22.5 + 11)
+        r_ = 0.13 if i % 2 == 0 else 0.05
+        st.append((tip[0] + math.cos(a) * r_ * sx, tip[1] + math.sin(a) * r_))
+    blob(st, flash, y=-0.04, ink=INK_W * 0.5, corner=40)
+    for i in range(8):
+        a = math.radians(i * 45 + 22)
+        stroke([(tip[0] + math.cos(a) * 0.17 * sx, tip[1] + math.sin(a) * 0.17),
+                (tip[0] + math.cos(a) * 0.25 * sx, tip[1] + math.sin(a) * 0.25)], 0.014, 0.003, U.sumi(), y=-0.05)
+
+
+# ----------------------------------------------------------------- 강철 게: 쇠 갑옷 두른 큰 게 — 한쪽 집게를 높이 치켜들고 옆걸음 (단노우라 파도)
+_CLAW_PALM = [(-0.2, -0.06), (-0.16, 0.07), (-0.02, 0.12), (0.14, 0.125), (0.25, 0.08), (0.29, 0.0), (0.25, -0.1),
+              (0.08, -0.14), (-0.1, -0.13)]
+_CLAW_FIX = [(0.2, -0.12), (0.27, 0.0), (0.36, 0.02), (0.46, 0.06), (0.55, 0.13), (0.53, 0.03), (0.45, -0.07),
+             (0.32, -0.13)]
+_CLAW_DAC = [(0.18, 0.06), (0.24, 0.16), (0.36, 0.19), (0.48, 0.17), (0.57, 0.1), (0.5, 0.09), (0.39, 0.08),
+             (0.28, 0.04)]
+
+
+def _claw(M, at, ang, s, y, mirror=False, open_=22, board=False):
+    """큰 집게: 부푼 손바닥 + 굵은 고정 손가락 + 벌어진 움직이는 손가락 (안쪽 톱니, 끝은 주홍)."""
+    sx = -1 if mirror else 1
+    T = lambda pts: _tf(pts, at[0], at[1], s, ang, sx)
+    hinge = (0.22, 0.08)
+    a = math.radians(open_)
+    dac = [(hinge[0] + (x - hinge[0]) * math.cos(a) - (z - hinge[1]) * math.sin(a),
+            hinge[1] + (x - hinge[0]) * math.sin(a) + (z - hinge[1]) * math.cos(a)) for x, z in _CLAW_DAC]
+    blob(T(dac), M['claw2'], y=y + 0.006, corner=45)
+    blob(T(_CLAW_FIX), M['claw2'], y=y + 0.003, corner=45)
+    blob(T(closed(_CLAW_PALM, 4)), M['claw'], y=y)
+    # 손가락 끝 주홍 (끝 삼각)
+    for poly in (dac, _CLAW_FIX):
+        i = max(range(len(poly)), key=lambda k: poly[k][0])
+        tip = poly[i]
+        blob(T([(tip[0] - 0.08, tip[1] + 0.03), tip, (tip[0] - 0.08, tip[1] - 0.04)]), M['tip'], y=y - 0.004,
+             outline=False)
+    if board:
+        return
+    # 안쪽 톱니 (희게)
+    for poly, rng_, up in ((_CLAW_FIX, (1, 4), 1), (dac, (5, 7), -1)):
+        for k in range(rng_[0], rng_[1]):
+            p, q = poly[k], poly[k + 1] if k + 1 < len(poly) else poly[0]
+            m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+            blob(T([p, (m[0], m[1] + 0.035 * up), q]), M['tooth'], y=y - 0.006, ink=INK_W * 0.4, corner=30)
+    # 손바닥 결: 등 쪽 밝은 줄 + 먹 골 + 위 모서리 가시 (주홍)
+    stroke(T([(-0.16, 0.05), (0.0, 0.095), (0.2, 0.08)]), 0.022, 0.006, M['hi'], y=y - 0.008)
+    stroke(T([(-0.14, -0.04), (0.04, -0.02), (0.24, -0.04)]), 0.014, 0.004, U.sumi(), y=y - 0.01)
+    for x in (-0.1, 0.0, 0.1):
+        blob(T([(x - 0.025, 0.11), (x + 0.01, 0.17), (x + 0.03, 0.115)]), M['tip'], y=y + 0.002, ink=INK_W * 0.35,
+             corner=30)
+
+
+def _crab2(M, board=False):
+    sm = U.sumi()
+    iw = INK_W
+    # ---- 걷는 다리 넷씩: 넓적다리는 위로 · 바깥으로, 아랫마디는 꺾여 땅을 짚음
+    for sx in (-1, 1):
+        for k in range(4):
+            base = (sx * (0.36 - 0.02 * k), 0.1 - 0.1 * k)
+            a1 = math.radians(34 - 24 * k)
+            knee = (base[0] + sx * math.cos(a1) * 0.34, base[1] + math.sin(a1) * 0.34)
+            a2 = a1 - math.radians(78)
+            mid = (knee[0] + sx * math.cos(a2) * 0.26, knee[1] + math.sin(a2) * 0.26)
+            a3 = a2 - math.radians(22)
+            tip = (mid[0] + sx * math.cos(a3) * 0.17, mid[1] + math.sin(a3) * 0.17)
+            mat = M['leg'] if k % 2 else M['leg2']
+            yy = 0.06 + 0.012 * k
+            _, p1 = limb([base, knee], [0.085, 0.07], mat, y=yy, per=2, ink=iw * 0.9)
+            limb([knee, mid], [0.065, 0.05], mat, y=yy - 0.004, per=2, ink=iw * 0.9)
+            limb([mid, tip], [0.045, 0.008], M['claw2'], y=yy - 0.008, per=2, ink=iw * 0.8)
+            disc(knee[0], knee[1], 0.04, mat, y=yy - 0.006, n=10, ink=iw * 0.5)
+            # 넓적다리 위 가시 (주홍)
+            n_sp = 2 if board else 4
+            for j in range(n_sp):
+                t = 0.25 + 0.6 * j / max(1, n_sp - 1)
+                px, pz = base[0] + (knee[0] - base[0]) * t, base[1] + (knee[1] - base[1]) * t
+                ux, uz = (knee[0] - base[0]) / 0.34, (knee[1] - base[1]) / 0.34
+                nx, nz = -uz * sx, ux * sx
+                if nz < 0:
+                    nx, nz = -nx, -nz
+                blob([(px - ux * 0.02 + nx * 0.03, pz - uz * 0.02 + nz * 0.03),
+                      (px + ux * 0.02 + nx * 0.08, pz + uz * 0.02 + nz * 0.08),
+                      (px + ux * 0.02 + nx * 0.03, pz + uz * 0.02 + nz * 0.03)], M['tip'], y=yy + 0.004,
+                     ink=iw * 0.4, corner=30)
+    # ---- 집게 팔: 오른쪽은 높이 치켜들어 벌림, 왼쪽은 앞으로 낮게 겨눔
+    for base, elbow, wrist in (((0.34, 0.18), (0.56, 0.34), (0.62, 0.52)), ((-0.34, 0.16), (-0.56, 0.1),
+                                                                            (-0.68, 0.22))):
+        limb([base, elbow], [0.13, 0.115], M['leg2'], y=0.03, per=2, ink=iw)
+        limb([elbow, wrist], [0.115, 0.1], M['shell'], y=0.025, per=2, ink=iw)
+        disc(elbow[0], elbow[1], 0.065, M['leg2'], y=0.02, n=12, ink=iw * 0.6)
+        if not board:
+            for t in (0.3, 0.6):
+                px, pz = base[0] + (elbow[0] - base[0]) * t, base[1] + (elbow[1] - base[1]) * t
+                blob([(px - 0.025, pz + 0.05), (px, pz + 0.11), (px + 0.025, pz + 0.05)], M['tip'], y=0.035,
+                     ink=iw * 0.4, corner=30)
+    _claw(M, (0.7, 0.66), 66, 1.0, 0.0, open_=24, board=board)
+    _claw(M, (-0.8, 0.28), -22, 0.92, 0.0, mirror=True, open_=18, board=board)
+    # ---- 등딱지 (앞 가장자리 톱니 · 옆 큰 가시): 갑옷 미늘처럼 가로 띠 + 금 못
+    half = [(0.0, 0.3), (0.06, 0.34), (0.1, 0.3), (0.16, 0.35), (0.2, 0.3), (0.27, 0.36), (0.3, 0.29), (0.37, 0.33),
+            (0.39, 0.25), (0.54, 0.27), (0.43, 0.17), (0.44, 0.06), (0.38, -0.08), (0.26, -0.19), (0.12, -0.24),
+            (0.0, -0.25)]
+    cara = half + [(-x, z) for x, z in half[::-1][1:-1]]
+    blob(cara, M['shell'], y=-0.02, corner=40)
+    for k, (z0, sag, w) in enumerate(((0.16, 0.05, 0.38), (0.04, 0.06, 0.4), (-0.08, 0.06, 0.34))):
+        pts = [(-w + 2 * w * i / 10, z0 - sag * math.sin(math.pi * i / 10)) for i in range(11)]
+        stroke(pts, 0.018, 0.018, sm, y=-0.05)
+        stroke([(x, z + 0.025) for x, z in pts[1:-1]], 0.012, 0.012, M['hi'], y=-0.05)
+        if not board:
+            for i in range(1, 10, 2):
+                x, z = pts[i]
+                disc(x, z - 0.035, 0.016, M['gold'], y=-0.055, n=8, ink=iw * 0.35)
+    stroke([(0.0, 0.28), (0.0, 0.18)], 0.02, 0.012, sm, y=-0.05)
+    for sx in (-1, 1):
+        limb([(sx * 0.07, 0.3), (sx * 0.1, 0.4)], [0.035, 0.03], M['leg2'], y=-0.01, per=2, ink=iw * 0.6)
+        disc(sx * 0.1, 0.42, 0.028, sm, y=-0.02, n=10, outline=False)
+
+
+def arm_su_crab():
+    _ink(0.014)
+    b = _board()
+    _card('平家蟹', [('#55687a', 0.0, 0.35, 0.85, 0.0)], aspect=1.2, seed=149, pos='tl', sign='br',
+          halo=('#d6d0b5', 0.85), ground_pat=('seigaiha', '#a9bac0', 0.09, 0.22), margin=(0.0, 0.07, 0.0, 0.0))
+    if not _board():
+        rig.STYLE.CFG.pop('aspect', None)
+    M = dict(shell=toon('cr_shell', '#56687e', boka=('z', 0.32, 0.0, '#3a4759', 0.6), pat='kikko', pat_col='#4c5d72',
+                        pat_map='xz', pat_scale=(5, 5), pat_amt=0.35),
+             claw=toon('cr_claw', '#5e7088', boka=('z', 0.95, 0.4, '#8b9db0', 0.55)),
+             claw2=toon('cr_claw2', '#4a5a6e'),
+             leg=toon('cr_leg', '#66788e'), leg2=toon('cr_leg2', '#47566a'),
+             tip=toon('cr_tip', U.SHU), hi=toon('cr_hi', '#9fb0c0'), gold=toon('cr_gold', U.KIHADA),
+             tooth=toon('cr_tooth', '#e6dcc4'))
+    if b:
+        _crab2(M, board=True)
+        return
+    _crab2(M)
+    # ---- 단노우라 바다: 게가 밀물 속에 서 있음 (다리 끝이 물에 잠김), 물마루 손톱 물보라 + 떠도는 헤이케 깃발
+    sea = toon('cr_sea', '#3f6585', boka=('z', -0.5, -1.0, '#2e4566', 0.7))
+    foam = toon('cr_foam', '#ece4d0')
+    top = []
+    for i in range(41):
+        x = -1.3 + 2.6 * i / 40
+        top.append((x, -0.5 + 0.035 * math.sin(i * 0.9) + 0.02 * math.sin(i * 2.3)))
+    blob(top + [(1.3, -1.06), (-1.3, -1.06)], sea, y=-0.15, corner=80)
+    for k in range(5):
+        z = -0.6 - 0.085 * k
+        pts = [(-1.28 + 2.56 * i / 30, z + 0.018 * math.sin(i * 1.1 + k * 1.7)) for i in range(31)]
+        strip(pts, [0.01 + 0.006 * math.sin(i * 0.7 + k) for i in range(31)], foam, -0.17)
+    for k in range(9):
+        x0 = -1.2 + 2.4 * k / 8
+        curl(x0, -0.5 + 0.03 * math.sin(k * 2.0), 30 if k % 2 else 150, 0.09, 0.035, foam, y=-0.18,
+             curl=-1.5 if k % 2 else 1.5, bend=0.4, n=10, ink=INK_W * 0.45)
+    flag = toon('cr_flag', U.SHU)
+    blob([(-0.62, -0.74), (-0.3, -0.7), (-0.26, -0.86), (-0.44, -0.82), (-0.58, -0.9)], flag, y=-0.19,
+         ink=INK_W * 0.6)
+    stroke([(-0.66, -0.66), (-0.24, -0.62)], 0.014, 0.01, U.sumi(), y=-0.2)
+
+
+# ----------------------------------------------------------------- 마름쇠: 무쇠 마키비시 — 주머니에서 쏟아져 흩날리고, 앞에 큰 놈 하나가 가시를 세움
+_TETRA = [(0.0, 0.0, 1.0), (0.9428, 0.0, -0.3333), (-0.4714, 0.8165, -0.3333), (-0.4714, -0.8165, -0.3333)]
+
+
+def _makibishi(cx, cz, s, M, y, yaw=90.0, pitch=25.0, board=False, rust=True, shadow=None, w=0.2):
+    """무쇠 마키비시: 정사면체 네 가시 (셋은 땅을 짚고 하나는 위로). 3D 방향을 돌려 화면에 투영, 먼 가시부터.
+    가시마다 밝은 면 · 그늘 면 + 날 빛 · 녹. 가운데는 두드려 뭉친 마디 + 끈 구멍."""
+    sm = U.sumi()
+    cy, sy_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    cp, sp = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
+    tips = []
+    for (x, yy, z) in _TETRA:
+        x, yy = x * cy - yy * sy_, x * sy_ + yy * cy
+        yy, z = yy * cp - z * sp, yy * sp + z * cp
+        tips.append((x, yy, z))
+    if shadow is not None:
+        gz = cz + min(t[2] for t in tips) * s
+        blob(_ell(cx + 0.06 * s, gz - 0.02 * s, 1.0 * s, 0.16 * s), shadow, y=y + 0.05, outline=False)
+    order = sorted(range(4), key=lambda i: -tips[i][1])
+    light = (-0.6, 0.8)
+    for n_, i in enumerate(order):
+        x, dep, z = tips[i]
+        L = math.hypot(x, z)
+        tx, tz = cx + x * s, cz + z * s
+        ww = w * s * (1.0 + 0.35 * max(0.0, -dep))                  # 이쪽으로 온 가시는 조금 굵게
+        yy = y - 0.012 * n_
+        if L < 0.3:
+            disc(tx, tz, ww * 0.9, M['mid'], y=yy, n=14, ink=INK_W * 0.6)
+            disc(tx - ww * 0.25, tz + ww * 0.25, ww * 0.35, M['hi'], y=yy - 0.005, n=10, outline=False)
+            continue
+        ux, uz = x / L, z / L
+        nx, nz = -uz, ux
+        lit_side = (nx * light[0] + nz * light[1]) > 0
+        A, B = (M['lit'], M['shd']) if lit_side else (M['shd'], M['lit'])
+        # 살짝 휜 원뿔 (두드린 쇠): 밑동 넓게 -> 끝 뾰족
+        c1 = (cx + x * s * 0.45 + nx * ww * 0.55, cz + z * s * 0.45 + nz * ww * 0.55)
+        c2 = (cx + x * s * 0.45 - nx * ww * 0.55, cz + z * s * 0.45 - nz * ww * 0.55)
+        blob([(cx, cz), (cx + nx * ww, cz + nz * ww), c1, (tx, tz)], A, y=yy, corner=35)
+        blob([(cx, cz), (tx, tz), c2, (cx - nx * ww, cz - nz * ww)], B, y=yy, corner=35)
+        strip([(cx + ux * 0.12 * s, cz + uz * 0.12 * s), (cx + x * s * 0.5, cz + z * s * 0.5),
+               (tx - ux * 0.05 * s, tz - uz * 0.05 * s)], [0.02 * s, 0.014 * s, 0.003], M['hi'], yy - 0.006)
+        if rust and not board:
+            rx, rz = cx + x * s * 0.6, cz + z * s * 0.6
+            blob(_tf(closed([(-0.06, 0.0), (0.0, 0.03), (0.06, 0.0), (0.0, -0.03)], 2), rx, rz, s,
+                     math.degrees(math.atan2(uz, ux))), M['rust'], y=yy - 0.004, outline=False)
+    # 가운데: 두드려 뭉친 마디 (울퉁불퉁 네모꼴, 구멍 없음)
+    knot = [(cx + math.cos(math.radians(a)) * 0.17 * s * (1.0 + 0.18 * ((i * 7) % 3 - 1)),
+             cz + math.sin(math.radians(a)) * 0.15 * s * (1.0 + 0.18 * ((i * 5) % 3 - 1))) for i, a in
+            enumerate(range(15, 375, 45))]
+    blob(knot, M['mid'], y=y - 0.06, ink=INK_W * 0.6, corner=60)
+    blob([(cx - 0.12 * s, cz + 0.02 * s), (cx - 0.04 * s, cz + 0.12 * s), (cx + 0.02 * s, cz + 0.06 * s)], M['hi'],
+         y=y - 0.065, outline=False)
+
+
+def arm_tr_lego():
+    _ink(0.014)
+    b = _board()
+    _card('撒菱', [('#38302c', 0.0, 0.45, 0.92, 0.2), ('#b05a3a', 0.3, 0.55, 0.0, 0.5)], aspect=1.2, seed=151,
+          pos='tr', sign='bl', halo=('#d8c9a6', 0.85), margin=(0.0, 0.07, 0.0, 0.0))
+    if not _board():
+        rig.STYLE.CFG.pop('aspect', None)
+    M = dict(lit=toon('ca_lit', '#7d716a', boka=('z', 0.2, 0.9, '#a39588', 0.6)), shd=toon('ca_shd', '#4d4542'),
+             mid=toon('ca_mid', '#5f5550'), hi=toon('ca_hi', '#c9bca8'), rust=toon('ca_rust', '#8e4a2a'))
+    if b:
+        M['lit'] = toon('ca_lit_b', '#a39a90', boka=('z', 0.2, 0.9, '#cdc4b6', 0.6))
+        M['shd'] = toon('ca_shd_b', '#5e5550')
+        M['mid'] = toon('ca_mid_b', '#746a63')
+        _makibishi(-0.5, -0.3, 0.42, M, 0.06, yaw=60, pitch=22, board=True, w=0.22)
+        _makibishi(0.1, 0.0, 0.86, M, 0.0, yaw=96, pitch=24, board=True, w=0.22)
+        return
+    rnd = random.Random(151)
+    shadow = toon('ca_shadow', '#56442f')
+    # ---- 땅 (낮은 눈높이: 멀리 갈수록 작게) + 자갈 + 억새 덤불
+    ground = toon('ca_ground', '#6e5842', boka=('z', -0.1, -0.95, '#43362a', 0.85))
+    blob([(-1.3, -0.08), (-0.5, -0.04), (0.3, -0.1), (1.3, -0.05), (1.3, -1.06), (-1.3, -1.06)], ground, y=0.3,
+         ink=INK_W * 0.7)
+    peb = toon('ca_peb', '#8a7a66')
+    for i in range(30):
+        z = rnd.uniform(-0.98, -0.12)
+        k = 0.4 + 0.6 * (-z)
+        disc(rnd.uniform(-1.25, 1.25), z, rnd.uniform(0.01, 0.022) * k * 1.6, peb if i % 3 else U.sumi(), y=0.25, n=8,
+             sx=1.6, outline=False)
+    grass = toon('ca_grass', '#8a8f5a', boka=('z', -0.5, 0.0, '#b9a160', 0.8))
+    for gx, gz, n_, sc in ((-1.0, -1.04, 7, 0.9), (0.98, -1.04, 6, 0.8)):
+        for j in range(n_):
+            ang = 66 + 48 * j / max(1, n_ - 1) + rnd.uniform(-6, 6)
+            c_ = (0.6 if ang > 90 else -0.6) * rnd.uniform(0.5, 1.0)
+            curl(gx + rnd.uniform(-0.05, 0.05) * sc, gz, ang, rnd.uniform(0.4, 0.6) * sc, 0.035 * sc, grass,
+                 y=(-0.3 if gz < -0.5 else 0.2) - 0.002 * j, curl=c_, bend=0.3, n=14, pw=1.2, ink=0.008)
+    # ---- 흩날리는 마키비시 (포물선) + 바람 줄
+    mo = toon('ca_motion', '#a8a49a')
+    path = [(-1.04, 0.5), (-0.74, 0.6), (-0.44, 0.6), (-0.16, 0.5), (0.06, 0.32), (0.22, 0.12)]
+    for k, (x, z) in enumerate(path):
+        s_ = 0.09 + 0.016 * k
+        _makibishi(x + rnd.uniform(-0.03, 0.03), z + rnd.uniform(-0.03, 0.03), s_, M, -0.04 - 0.01 * k,
+                   yaw=rnd.uniform(0, 120), pitch=rnd.uniform(-50, 70), rust=False)
+    for off in (-0.07, 0.0, 0.07):
+        pts = spline_xz([(-1.3, 0.38 + off), (-1.0, 0.56 + off), (-0.6, 0.66 + off), (-0.24, 0.58 + off)])
+        strip(pts, [0.003 + 0.008 * math.sin(math.pi * i / (len(pts) - 1)) for i in range(len(pts))], mo, 0.1)
+    # ---- 땅에 박힌 것들 (멀수록 작게) + 앞에 큰 놈
+    for (x, z, s_, yw) in ((-0.74, -0.24, 0.1, 10), (-0.28, -0.18, 0.09, 80), (0.58, -0.2, 0.1, 50),
+                           (0.94, -0.42, 0.14, 100), (-0.96, -0.56, 0.16, 30), (-0.46, -0.5, 0.15, 60),
+                           (0.08, -0.4, 0.13, 35)):
+        _makibishi(x, z, s_, M, 0.0, yaw=yw + 50, pitch=24, shadow=shadow)
+    _makibishi(0.36, -0.52, 0.5, M, -0.12, yaw=96, pitch=24, shadow=shadow, w=0.22)
 
 
 WEAPONS.update({
@@ -1744,186 +2441,6 @@ def _strip_auto(pts, w0, w1, mat, y):
     strip(pts, [w0 + (w1 - w0) * i / (n - 1) for i in range(n)], mat, y)
 
 
-# ----------------------------------------------------------------- 강철 게: 헤이케 게 (등딱지에 성난 무사 얼굴)
-def _crab(mats, board=False):
-    shell, shell2, claw_t, face, leg = mats
-    sm = U.sumi()
-    # 다리 넷씩 (각진 마디, 뒤로 벌림)
-    for sx in (-1, 1):
-        for k in range(4):
-            z0 = 0.02 - k * 0.1
-            p = [(sx * 0.36, z0), (sx * (0.62 + 0.04 * k), z0 + 0.14 - 0.03 * k), (sx * (0.8 + 0.06 * k), z0 - 0.12 - 0.06 * k),
-                 (sx * (0.84 + 0.08 * k), z0 - 0.3 - 0.06 * k)]
-            limb(p, [0.09, 0.075, 0.055, 0.02], leg if k % 2 else shell2, y=0.04, per=2)
-    # 집게 팔 (앞으로 치켜듦) + 큰 집게
-    for sx in (-1, 1):
-        limb([(sx * 0.3, 0.16), (sx * 0.52, 0.36), (sx * 0.5, 0.56)], [0.12, 0.1, 0.1], shell2, y=0.02, per=3)
-        blob(closed([(sx * 0.42, 0.52), (sx * 0.62, 0.56), (sx * 0.66, 0.76), (sx * 0.58, 0.98), (sx * 0.52, 0.8),
-                     (sx * 0.46, 0.78), (sx * 0.4, 0.94), (sx * 0.36, 0.72)], 3), shell, y=0.0)
-        blob([(sx * 0.58, 0.98), (sx * 0.52, 0.8), (sx * 0.56, 0.84)], claw_t, y=-0.01, outline=False)
-        blob([(sx * 0.4, 0.94), (sx * 0.46, 0.78), (sx * 0.42, 0.8)], claw_t, y=-0.01, outline=False)
-    # 등딱지 (앞이 넓은 방패 꼴, 앞 가장자리 톱니)
-    cara = [(-0.44, 0.22), (-0.34, 0.3), (-0.22, 0.26), (-0.12, 0.32), (0.0, 0.28), (0.12, 0.32), (0.22, 0.26),
-            (0.34, 0.3), (0.44, 0.22), (0.42, 0.0), (0.3, -0.2), (0.12, -0.3), (-0.12, -0.3), (-0.3, -0.2), (-0.42, 0.0)]
-    blob(cara, shell, y=-0.02, corner=50)
-    # 눈자루
-    for sx in (-1, 1):
-        limb([(sx * 0.1, 0.28), (sx * 0.12, 0.4)], [0.03, 0.025], shell2, y=-0.01, per=2)
-        disc(sx * 0.12, 0.42, 0.028, sm, y=-0.02, n=10, outline=False)
-    fw = 1.4 if board else 1.0
-    hi = toon('cr_hi', '#8a949e')
-    # 등딱지 골 (헤이케 게의 성난 무사 탈): 파인 골 (짙은 쇠) + 골 위 밝은 턱 (도드라진 결)
-    for sx in (-1, 1):
-        blob([(sx * 0.05, 0.1), (sx * 0.2, 0.15), (sx * 0.3, 0.2), (sx * 0.22, 0.11), (sx * 0.1, 0.06)], face, y=-0.05,
-             outline=False)
-        stroke([(sx * 0.06, 0.15), (sx * 0.2, 0.2), (sx * 0.3, 0.24)], 0.014, 0.004, hi, y=-0.05)
-        blob(closed([(sx * 0.08, 0.02), (sx * 0.18, 0.05), (sx * 0.24, 0.0), (sx * 0.14, -0.03)], 3), face, y=-0.05,
-             outline=False)
-        stroke([(sx * 0.24, -0.02), (sx * 0.3, -0.12), (sx * 0.26, -0.2)], 0.02 * fw, 0.004, face, y=-0.05)
-        stroke([(sx * 0.06, -0.06), (sx * 0.14, -0.1)], 0.014 * fw, 0.004, face, y=-0.05)
-    stroke([(0.0, 0.1), (0.0, -0.02), (-0.03, -0.06)], 0.024 * fw, 0.01, face, y=-0.05)
-    stroke([(0.02, 0.1), (0.02, -0.01)], 0.008, 0.003, hi, y=-0.05)
-    stroke([(-0.2, -0.2), (-0.08, -0.14), (0.0, -0.15), (0.08, -0.14), (0.2, -0.2)], 0.026 * fw, 0.01, face, y=-0.05)
-    stroke([(-0.16, -0.24), (0.0, -0.2), (0.16, -0.24)], 0.01, 0.004, hi, y=-0.05)
-
-
-def arm_su_crab():
-    _ink(0.015)
-    b = _board()
-    _card('平家蟹', [('#5f747e', 0.0, 0.3, 0.85, 0.0)], aspect=1.2, seed=149, pos='tl', sign='br',
-          halo=('#d6d0b5', 0.85), ground_pat=('seigaiha', '#9fb2b8', 0.12, 0.3))
-    mats = (toon('cr_shell', '#59636e', boka=('z', 0.3, -0.3, '#363d47', 0.7), pat='kikko', pat_col='#4a535e',
-                 pat_map='xz', pat_scale=(4, 4), pat_amt=0.35),
-            toon('cr_shell2', '#424a55'), toon('cr_tip', U.SHU), toon('cr_face', '#262b33'),
-            toon('cr_leg', '#6e7782'))
-    if b:
-        _crab(mats, board=True)
-        return
-    rnd = random.Random(149)
-    _crab(mats)
-    # 모래톱 + 밀려온 붉은 헤이케 깃발 조각 + 물결
-    sand = toon('cr_sand', '#cdb88a', boka=('z', -0.5, -0.8, '#a28a5e', 0.6))
-    blob([(-1.1, -0.95), (1.1, -0.95), (1.1, -0.5), (0.4, -0.46), (-0.4, -0.52), (-1.1, -0.48)], sand, y=0.3)
-    flag = toon('cr_flag', U.SHU)
-    blob([(-0.92, -0.62), (-0.66, -0.58), (-0.62, -0.76), (-0.78, -0.72), (-0.9, -0.8)], flag, y=0.1, ink=INK_W * 0.6)
-    stroke([(-0.95, -0.56), (-0.6, -0.5)], 0.014, 0.01, U.sumi(), y=0.08)
-    wave = toon('cr_wave', U.BERO)
-    foam = toon('cr_foam', '#ece4d0')
-    for x0 in (0.4, 0.75):
-        cen = curl_line(x0, -0.62, 80, 0.32, 0.16, bend=0.4, curl=-1.2, n=24, pw=1.1)
-        blob(_band(cen), wave, y=0.2)
-        e = cen[-1][0]
-        curl(e.x, e.y, 30, 0.12, 0.05, foam, y=0.18, curl=-1.4, bend=0.4, n=10, ink=INK_W * 0.45)
-
-
-# ----------------------------------------------------------------- 마름쇠: 닌자 마키비시 (녹슨 쇠 네 가시)
-def _caltrop(cx, cz, s, mats, y, ang=0.0, board=False):
-    lit, shd, rust = mats
-    T = lambda pts: _tf(pts, cx, cz, s, ang)
-    # 가시 넷: 위 하나 · 아래 셋 (밝은 면 · 어두운 면 두 쪽)
-    spikes = [((0.02, 0.92), 0.2), ((-0.78, -0.42), 0.22), ((0.8, -0.36), 0.22), ((0.06, -0.62), 0.22)]
-    order = (3, 1, 2, 0)
-    for i in order:
-        (tx, tz), w = spikes[i]
-        L = math.hypot(tx, tz)
-        nx, nz = -tz / L * w, tx / L * w
-        blob(T([(0, 0), (nx, nz), (tx, tz)]), lit, y=y - 0.01 * order.index(i), corner=40)
-        blob(T([(0, 0), (tx, tz), (-nx, -nz)]), shd, y=y - 0.01 * order.index(i), corner=40)
-        # 녹 (끝 쪽 붉은 갈색 얼룩)
-        if not board:
-            blob(T([(tx * 0.55 + nx * 0.4, tz * 0.55 + nz * 0.4), (tx * 0.8, tz * 0.8),
-                    (tx * 0.55 - nx * 0.2, tz * 0.55 - nz * 0.2)]), rust, y=y - 0.01 * order.index(i) - 0.005,
-                 outline=False)
-    disc(*T([(0, 0)])[0], 0.07 * s, U.sumi('ca_knot'), y=y - 0.05, n=12, outline=False)
-
-
-def arm_tr_lego():
-    _ink(0.016)
-    b = _board()
-    _card('撒菱', [('#3d3a36', 0.0, 0.25, 0.8, 0.0)], aspect=1.2, seed=151, pos='tr', sign='bl',
-          halo=('#d8c9a6', 0.85))
-    mats = (toon('ca_lit', '#a3927f', boka=('z', 0.4, 0.9, '#c4b49c', 0.6)), toon('ca_shd', '#3f3530'),
-            toon('ca_rust', '#9a4f2c'))
-    if b:
-        _caltrop(0.0, 0.0, 1.0, mats, 0.0, board=True)
-        return
-    # 툇마루 판자 (나뭇결, 비스듬히)
-    floor = toon('ca_floor', '#a0703f', pat='grain', pat_col='#7d5530', pat_map='xz', pat_scale=(1.0, 6.0),
-                 pat_amt=0.6, boka=('z', -0.3, -0.9, '#6e4a2a', 0.6))
-    blob([(-1.15, -0.95), (1.15, -0.95), (1.15, 0.2), (-1.15, 0.2)], floor, y=0.4, outline=False)
-    for k in range(6):
-        z = 0.2 - k * 0.2
-        stroke([(-1.15, z), (1.15, z - 0.04)], 0.012, 0.012, U.sumi(), y=0.3)
-    # 쏟아진 쪽빛 주머니 (흰 무늬) + 끈
-    bag = toon('ca_bag', U.AI, pat='kanoko', pat_col='#e8e0c8', pat_map='xz', pat_scale=(8, 8), pat_amt=0.8)
-    blob(closed([(-0.95, -0.1), (-0.7, 0.12), (-0.48, 0.06), (-0.4, -0.12), (-0.6, -0.26), (-0.86, -0.26)], 4), bag,
-         y=0.0)
-    stroke([(-0.7, 0.1), (-0.6, 0.24), (-0.46, 0.26)], 0.02, 0.012, toon('ca_cord', U.BENI), y=-0.02)
-    for (x, z, s_, a) in ((-0.3, -0.18, 0.22, 10), (0.12, -0.52, 0.2, -20), (0.62, -0.08, 0.18, 40),
-                          (0.78, -0.6, 0.16, 70), (-0.5, -0.62, 0.17, -50)):
-        _caltrop(x, z, s_, mats, -0.05, ang=a)
-    _caltrop(0.3, -0.02, 0.5, mats, -0.1)
-
-
-# ----------------------------------------------------------------- 공명 북: 와다이코 (세 도모에 가죽 · 붉은 통 · 북채 · 울림)
-def _taiko(mats, ox=0.0, oz=0.0, s=1.0, y=0.0, board=False):
-    body, head, rim, tack, tom, band = mats
-    T = lambda pts: _tf(pts, ox, oz, s)
-    # 통 (앞 가죽 왼쪽, 뒤로 볼록한 통이 오른쪽으로)
-    top = [(-0.2 + 0.64 * t, 0.6 + 0.1 * math.sin(math.pi * t)) for t in [i / 16 for i in range(17)]]
-    bot = [(x, -z + 0.12) for x, z in top]
-    blob(T(top + [(0.48, 0.0)] + bot[::-1]), body, y=y)
-    # 통 띠 (가운데 고리 쇠)
-    blob(T([(0.12, 0.62), (0.18, 0.62), (0.18, -0.5), (0.12, -0.5)]), band, y=y - 0.01, outline=False)
-    disc(*T([(0.15, 0.06)])[0], 0.06 * s, tack, y=y - 0.02, n=12, ink=INK_W * 0.5)
-    # 앞 가죽 테 (검은 가죽 테) + 징 (놋쇠 못 줄)
-    disc(*T([(-0.2, 0.06)])[0], 0.6 * s, rim, y=y - 0.03, n=40, sx=0.42)
-    for i in range(18):
-        a = 2 * math.pi * i / 18
-        x, z = T([(-0.2 + math.cos(a) * 0.55 * 0.42, 0.06 + math.sin(a) * 0.55)])[0]
-        disc(x, z, 0.022 * s, tack, y=y - 0.04, n=8, outline=False)
-    disc(*T([(-0.2, 0.06)])[0], 0.5 * s, head, y=y - 0.05, n=40, sx=0.42)
-    # 세 도모에 (가죽 가운데, 납작하게)
-    b0 = {o.name for o in bpy.context.scene.objects}
-    cx, cz = T([(-0.2, 0.06)])[0]
-    tomoe(0.0, 0.0, 0.3 * s, tom, y=y - 0.06)
-    for ob in bpy.context.scene.objects:
-        if ob.type == 'MESH' and ob.name not in b0:
-            for v in ob.data.vertices:
-                v.co.x = cx + v.co.x * 0.42
-                v.co.z = cz + v.co.z
-
-
-def arm_s_drum():
-    _ink(0.016)
-    b = _board()
-    _card('太鼓', [('#262b3b', 0.0, 0.7, 0.95, 0.15)], aspect=1.0, seed=157, pos='tr', sign='bl',
-          halo=('#efc68a', 0.88))
-    mats = (toon('dr_body', U.SHU, boka=('z', 0.55, 0.75, '#8e3a25', 0.6), boka2=('z', -0.3, -0.5, '#8e3a25', 0.6)),
-            toon('dr_head', '#e6d6b0', boka=('x', -0.1, -0.35, '#c9b48a', 0.6)), U.sumi('dr_rim'),
-            toon('dr_tack', U.KIHADA), U.sumi('dr_tom'), toon('dr_band', '#3a2a22'))
-    ring = toon('dr_ring', '#e9d48a' if b else U.KIHADA)
-    if b:
-        _taiko(mats, 0.0, 0.0, 1.0, board=True)
-        # 북채 하나 (가죽에 닿음)
-        limb([(-0.72, 0.7), (-0.32, 0.2)], [0.05, 0.04], toon('dr_stick', '#c9a46a'), y=-0.1, per=2)
-        for r in (0.72, 0.88):
-            _ring(-0.2, 0.06, r, 0.03, ring, -0.12, n=16, sx=0.5, a0=130, a1=230)
-        return
-    # 받침 (X 다리 나무대)
-    stand = toon('dr_stand', '#5e3d24')
-    for p in (((-0.4, -0.9), (0.4, -0.3)), ((0.5, -0.9), (-0.3, -0.3))):
-        limb(list(p), [0.07, 0.06], stand, y=0.1, per=2)
-    _taiko(mats, 0.0, 0.1, 1.0)
-    # 북채 둘 (내려치는 순간)
-    stick = toon('dr_stick', '#c9a46a')
-    limb([(-0.95, 0.9), (-0.36, 0.3)], [0.055, 0.04], stick, y=-0.12, per=2)
-    limb([(-0.9, -0.5), (-0.34, -0.06)], [0.055, 0.04], stick, y=-0.12, per=2)
-    # 울림: 가죽에서 왼쪽으로 퍼지는 호 셋 + 날리는 종이 (시데)
-    for k, r in enumerate((0.72, 0.9, 1.08)):
-        _ring(-0.2, 0.16, r, 0.03 - k * 0.006, ring, -0.14, n=20, sx=0.55, a0=125, a1=235)
-
-
 # ----------------------------------------------------------------- 화염륜: 와뉴도 (불타는 소달구지 바퀴 + 가운데 성난 얼굴)
 def _wheel(mats, board=False):
     wood, wood2, iron, skin, fo, fi = mats
@@ -2053,64 +2570,6 @@ def arm_f_whirlpool():
         disc(x, z, 0.06, pine, y=0.0, n=12, sx=1.6, ink=INK_W * 0.5)
 
 
-# ----------------------------------------------------------------- 거울 반사: 청동 신경 (받침 위 둥근 거울 + 날카로운 반사광)
-def _mirror(mats, board=False):
-    bronze, patina, face, beam, beam_i, wood = mats
-    sm = U.sumi()
-    # 반사광 (오른쪽으로 날카로운 쐐기 + 가시 빛)
-    L = 1.15 if not board else 0.95
-    blob([(0.12, 0.1), (L, 0.2), (L + 0.08, 0.12), (L, 0.04), (0.12, 0.02)], beam, y=0.05, ink=INK_W * 0.6, corner=40)
-    blob([(0.16, 0.08), (L, 0.13), (0.16, 0.05)], beam_i, y=0.04, outline=False)
-    # 거울 (조금 비스듬: 가로 좁은 타원) — 청동 테 · 녹 무늬 띠 · 맑은 면
-    disc(0.0, 0.1, 0.56, bronze, y=0.0, n=40, sx=0.86)
-    disc(0.0, 0.1, 0.48, patina, y=-0.01, n=40, sx=0.86, outline=False)
-    for i in range(16):
-        a = 2 * math.pi * i / 16
-        disc(math.cos(a) * 0.52 * 0.86, 0.1 + math.sin(a) * 0.52, 0.02, bronze, y=-0.015, n=6, outline=False)
-    disc(0.0, 0.1, 0.42, face, y=-0.02, n=40, sx=0.86)
-    # 거울 면 빛 (사선 흰 줄 둘)
-    for dx, w in ((-0.14, 0.05), (0.0, 0.025)):
-        stroke([(dx - 0.12, 0.38), (dx + 0.14, -0.18)], w, w * 0.6, toon('mr_glint', '#f6f3e6'), y=-0.03)
-    # 반짝 (네 갈래 별)
-    st = []
-    for i in range(8):
-        a = math.radians(i * 45 + 10)
-        r = 0.2 if i % 2 == 0 else 0.04
-        st.append((0.18 + math.cos(a) * r, 0.24 + math.sin(a) * r))
-    blob(st, beam_i, y=-0.06, ink=INK_W * 0.4, corner=40)
-    # 받침 (구름 다리 나무대: 거울 아래를 물고 있음)
-    blob([(-0.22, -0.5), (0.22, -0.5), (0.18, -0.38), (-0.18, -0.38)], wood, y=-0.04)
-    blob(closed([(-0.42, -0.62), (-0.3, -0.52), (0.3, -0.52), (0.42, -0.62), (0.3, -0.7), (-0.3, -0.7)], 3), wood,
-         y=-0.03)
-
-
-def arm_r_mirror():
-    _ink(0.015)
-    b = _board()
-    _card('神鏡', [('#3a3f4d', 0.0, 0.35, 0.9, 0.0)], aspect=1.15, seed=173, pos='tl', sign='br',
-          halo=('#e9dca8', 0.88))
-    mats = (toon('mr_bronze', U.OCHRE, boka=('z', 0.4, -0.3, '#7a5a2e', 0.6)), toon('mr_patina', U.AOTAKE),
-            toon('mr_face', '#cfd3c8', boka=('z', 0.5, -0.3, '#9aa39a', 0.6)),
-            toon('mr_beam', '#efd98a'), toon('mr_beam_i', '#fbf5df'), toon('mr_wood', U.SHU))
-    _mirror(mats, board=b)
-    if b:
-        return
-    # 제단: 시데 (번개 꼴 흰 종이) 둘 + 비쭈기 가지
-    shide = toon('mr_shide', U.GOFUN)
-    for sx in (-1,):
-        x = sx * 0.66
-        stroke([(x, 0.7), (x, 0.4)], 0.008, 0.008, U.sumi(), y=0.02)
-        blob([(x - 0.05, 0.6), (x + 0.05, 0.6), (x + 0.02, 0.48), (x + 0.07, 0.44), (x + 0.0, 0.3), (x - 0.06, 0.34),
-              (x - 0.02, 0.46)], shide, y=0.0, ink=INK_W * 0.5, corner=40)
-    leaf = toon('mr_leaf', U.AOTAKE)
-    stroke([(-0.95, -0.6), (-0.7, -0.3), (-0.6, 0.0)], 0.02, 0.01, toon('mr_twig', '#5e3d24'), y=0.05)
-    for (x, z, a) in ((-0.84, -0.44, 30), (-0.68, -0.2, 140), (-0.66, -0.06, 50), (-0.74, -0.34, 160)):
-        blob(_tf(closed([(0, 0), (0.08, 0.04), (0.16, 0.0), (0.08, -0.04)], 3), x, z, 1, a), leaf, y=0.04,
-             ink=INK_W * 0.5)
-    altar = toon('mr_altar', '#b9a47a', pat='grain', pat_col='#9a845a', pat_map='xz', pat_scale=(1.0, 6.0))
-    blob([(-1.1, -0.95), (1.1, -0.95), (1.1, -0.7), (-1.1, -0.7)], altar, y=0.2)
-
-
 # ----------------------------------------------------------------- 유령: 에도 유령화 (흰 수의 · 늘어진 손 · 긴 머리 · 발 없음 + 혼불)
 def _yurei(mats, board=False):
     robe, robe2, hair, skin, band, fire_o, fire_i = mats
@@ -2197,7 +2656,6 @@ WEAPONS.update({
     'arm_r_mirror': (arm_r_mirror, (0, 0), NAVY),
     'arm_sl_ghost': (arm_sl_ghost, (0, 0), NAVY),
 })
-
 
 
 # ===================================================================== 12-05 다시 배정 (옮겨 온 무기 둘)
