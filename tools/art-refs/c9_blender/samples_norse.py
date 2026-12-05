@@ -1093,6 +1093,321 @@ def arm_th_pan():
         _shield(detail=True)
 
 
+# ================================================================== 12-05 다시 배정: 망치 · 뿔나팔 · 도끼 · 뱀 떼
+def _knot3(c, sc, w, mat, base, h=0.03, ang=0.0, under=False):
+    """세 고리 매듭 (트리케트라) 띠."""
+    pts = []
+    for i in range(54):
+        t = 2 * math.pi * i / 54
+        pts.append((c[0] + (math.sin(t) + 2 * math.sin(2 * t)) * sc, c[1] + (math.cos(t) - 2 * math.cos(2 * t)) * sc))
+    pts = _rot(pts, ang, c)
+    und = []
+    if under:
+        for i in range(54):
+            if -math.sin(3 * 2 * math.pi * i / 54) < -0.45:
+                und.append((i - 0.5, i + 0.5))
+    band([(x, z, float(i)) for i, (x, z) in enumerate(pts)], w, mat, base=base, h=h, closed=True, raw=True,
+         groove=False, under=und, name='knot3')
+
+
+def _streaks(lines, w=0.05):
+    """판에 판 얕은 결 줄 (움직임 · 충격 자국), 카드 컷만."""
+    if BOARD:
+        return
+    for pts in lines:
+        band(pts, [0.0] + [w] * (len(pts) - 2) + [0.0], paint(WOOD_L, cover=0.1), base=0.0, h=0.03, n=3,
+             groove=False)
+
+
+# ------------------------------------------------------------------ 거대 망치 (묠니르 목각: 머리 아래로 내리찍음)
+_MJ_ANG = -32.0          # 기울기: 오른쪽 치는 면이 아래로 내리찍음
+_MJ_C = (0.0, -0.41)     # 머리 가운데 (돌리는 축)
+# 머리: 짧고 두꺼운 네모 덩이, 양끝 치는 면이 살짝 벌어짐
+_MJ_HEAD = [(-0.46, -0.20, 1), (0.46, -0.20, 1), (0.60, -0.12, 1), (0.60, -0.70, 1), (0.46, -0.62, 1),
+            (-0.46, -0.62, 1), (-0.60, -0.70, 1), (-0.60, -0.12, 1)]
+
+
+def _mjR(pts):
+    return _rot(pts, _MJ_ANG, _MJ_C)
+
+
+def _hammer(detail=True):
+    R = _mjR
+    hw = wood('mjol', tone=WOOD_L, chisel=1.5, grain=1.2)
+    blk = paint(BLACK, cover=0.88)
+    # 자루: 머리보다 훨씬 긴, 붉게 칠한 가죽 감개 + 쇠고리 끝
+    hd = bandshape(R([(0.0, -0.22), (0.0, 0.40), (0.0, 0.96)]), [0.22, 0.20, 0.19], paint(RED, cover=0.86),
+                   top=-0.11, d=0.13, n=4, name='haft')
+    if detail:
+        cut(hd, [R([(-0.11, -0.08 + k * 0.14, 1), (0.11, 0.02 + k * 0.14, 1)]) for k in range(7)],
+            paint(BLACK, cover=0.95, edge_wear=0), w=0.03, depth=0.03, n=1, taper=False)
+    ring = []
+    for i, (x, z) in enumerate(R([(math.cos(2 * math.pi * i / 36) * 0.13, math.sin(2 * math.pi * i / 36) * 0.13 + 1.10)
+                                  for i in range(36)])):
+        ring.append((x, z, float(i)))
+    band(ring, 0.08, iron('mring', tone='#4d4844', chisel=0.6), base=-0.11, h=0.05, closed=True, prof=_PROF_R,
+         raw=True, name='ring')
+    relief(R([(-0.14, 0.92, 1), (0.14, 0.92, 1), (0.13, 1.00, 1), (-0.13, 1.00, 1)]), iron('mcap', tone='#4d4844'),
+           top=-0.15, d=0.08, n=1, bev=0.5, name='cap')
+    # 머리
+    head = relief(R(_MJ_HEAD), hw, top=-0.15, d=0.19, n=1, bev=0.35, name='mhead')
+    # 양끝 치는 면: 검은 칠 띠 (평평한 면이 보이게)
+    for sx in (1, -1):
+        relief(R([(sx * 0.60, -0.12, 1), (sx * 0.60, -0.70, 1), (sx * 0.50, -0.645, 1), (sx * 0.50, -0.175, 1)]),
+               blk, top=-0.16, d=0.04, n=1, bev=0.3, name='face')
+    # 안쪽 테 · 가운데 매듭 · 양 볼 소용돌이 (붉은)
+    band(R([(-0.42, -0.26, 1), (0.42, -0.26, 1), (0.42, -0.56, 1), (-0.42, -0.56, 1)]), 0.04 if detail else 0.06,
+         blk, base=-0.15, h=0.035, n=1, closed=True, groove=False)
+    _knot3(_MJ_C, 0.050 if detail else 0.062, 0.04 if detail else 0.055, blk, -0.15, h=0.03, ang=_MJ_ANG,
+           under=detail)
+    red = paint(RED, cover=0.8)
+    for sx in (1, -1):
+        sp = spiral((sx * 0.28, -0.41), 0.02, 0.085, 1.4, a0=math.radians(90 + 60 * sx), cw=sx > 0)
+        band(R(sp), [0.025] + [0.04] * (len(sp) - 2) + [0.045], red, base=-0.15, h=0.035, n=3)
+    if detail:   # 목 홈
+        cut(head, [R([(-0.14, -0.24), (0.14, -0.24)])], wood('rg', tone=WOOD_D), w=0.03, depth=0.03)
+
+
+def arm_hammer():
+    if BOARD:
+        _hammer(detail=False)
+        return
+    plank(-1.22, 1.34, -1.20, 1.24, 'miulnir:', seed=37)
+    # 휘두른 결: 머리 뒤로 따라오는 호 (자루 끝을 축으로)
+    pv = _mjR([(0.0, 1.10)])[0]
+    for r in (1.30, 1.48, 1.66):
+        pts = [(pv[0] + math.cos(math.radians(a)) * r, pv[1] + math.sin(math.radians(a)) * r) for a in range(170, 206, 6)]
+        _streaks([pts], w=0.055)
+    # 쿵: 내리찍은 면 아래로 퍼지는 충격 줄 + 땅 금
+    px, pz = 0.50, -1.02
+    _streaks([[(px + math.cos(math.radians(a)) * 0.16, pz + math.sin(math.radians(a)) * 0.10),
+               (px + math.cos(math.radians(a)) * 0.42, pz + math.sin(math.radians(a)) * 0.30),
+               (px + math.cos(math.radians(a)) * 0.66, pz + math.sin(math.radians(a)) * 0.48)]
+              for a in (-8, 20, 160, 188)], w=0.06)
+    _streaks([[(-0.30, -1.06), (0.10, -1.09), (0.50, -1.10), (0.90, -1.09), (1.20, -1.06)]], w=0.05)
+    scroll([(-0.60, -0.70), (-0.90, -0.80)], (-1.04, -0.60), turns=1.2, cw=True)
+    _hammer(detail=True)
+
+
+# ------------------------------------------------------------------ 전투 나팔 (걀라르호른: 붉은 칠 뿔, 용머리 나팔 끝, 바람 결)
+_GJ = [(-1.05, 0.70), (-0.98, 0.20), (-0.70, -0.20), (-0.20, -0.40), (0.35, -0.34), (0.80, -0.16)]
+_GJ_W = [0.11, 0.16, 0.24, 0.33, 0.42, 0.52]
+_GJ_S = 1.35   # 용머리 크기
+
+
+def _gjallar(detail=True):
+    red = paint(RED, cover=0.88)
+    horn = bandshape(_GJ, _GJ_W, red, top=-0.13, d=0.15, n=8, name='ghorn')
+    cp = curve(_GJ, 8)
+    ir = iron('gband', tone='#4d4844', chisel=0.6)
+    blk = paint(BLACK, cover=0.9)
+
+    def frame(t):
+        i = int(t * (len(cp) - 1))
+        a, b = cp[max(i - 1, 0)], cp[min(i + 1, len(cp) - 1)]
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        ln = math.hypot(dx, dz) or 1
+        return cp[i][0], cp[i][1], dx / ln, dz / ln, _wid(_GJ_W, cp[i][2]) / 2
+    # 비틀린 홈 (뿔을 감아 도는 새김, 검은 칠)
+    if detail:
+        st = []
+        for k in range(7):
+            t0 = 0.10 + k * 0.11
+            x0, z0, ux, uz, w0 = frame(t0)
+            x1, z1, _, _, w1 = frame(min(t0 + 0.08, 0.86))
+            st.append([(x0 - uz * w0 * 0.8, z0 + ux * w0 * 0.8, 1), (x1 + uz * w1 * 0.5, z1 - ux * w1 * 0.5, 1)])
+        cut(horn, st, blk, w=0.035, depth=0.03, n=1)
+    # 검은 칠 마디 띠 둘
+    for t in (0.30, 0.68):
+        x, z, ux, uz, w = frame(t)
+        w += 0.02
+        band([(x - uz * w, z + ux * w), (x + uz * w, z - ux * w)], [0.07, 0.07], blk, base=-0.13, h=0.035, n=1,
+             groove=False)
+    # 입대 (쇠)
+    relief([(-1.08, 0.60, 1), (-0.94, 0.58, 1), (-0.92, 0.76, 1), (-1.06, 0.78, 1)], ir, top=-0.15, d=0.10, n=1,
+           bev=0.5, name='gmouth')
+    # 나팔 끝 = 벌린 용머리 (맨 나무, 위아래 턱이 소리 쪽으로)
+    ex, ez, ux, uz, _ = frame(1.0)
+    th = math.degrees(math.atan2(uz, ux))
+
+    def W(pts):
+        out = []
+        for p in _rot([(q[0] * _GJ_S, q[1] * _GJ_S, *q[2:]) for q in pts], th):
+            q = (p[0] + ex, p[1] + ez)
+            out.append((*q, 1) if len(p) > 2 else q)
+        return out
+    hw = paint(BLACK, cover=0.86)
+    relief(W([(-0.04, 0.20, 1), (0.34, 0.24, 1), (0.34, -0.20, 1), (-0.04, -0.20, 1)]), paint(RED, cover=0.95, edge_wear=0), top=-0.10, d=0.10,
+           n=1, name='gthroat')
+    up = relief(W([(-0.10, 0.20), (0.06, 0.30), (0.26, 0.31), (0.46, 0.40), (0.58, 0.36, 1), (0.50, 0.22, 1),
+                   (0.30, 0.17), (0.08, 0.10), (-0.10, 0.06)]), hw, top=-0.16, d=0.12, n=5, name='gup')
+    relief(W([(-0.10, -0.06), (0.10, -0.10), (0.32, -0.16), (0.48, -0.30, 1), (0.40, -0.36, 1), (0.20, -0.30),
+              (0.04, -0.27), (-0.10, -0.22)]), hw, top=-0.16, d=0.12, n=5, name='glo')
+    # 쇠 테 (뿔과 머리 사이)
+    band(W([(-0.10, 0.27), (-0.10, -0.27)]), [0.08, 0.08], ir, base=-0.13, h=0.05, n=1, groove=False, prof=_PROF_R)
+    wt = paint(WHITE, cover=0.85)
+    for i in range(3):
+        x = 0.16 + i * 0.10
+        relief(W([(x - 0.03, 0.16 - i * 0.01, 1), (x + 0.03, 0.15 - i * 0.012, 1), (x + 0.01, 0.07, 1)]), wt,
+               top=-0.13, d=0.05, n=1, name='tooth')
+    eye(W([(0.14, 0.22)])[0], 0.13, ang=th - 6, top=-0.19)
+    # 볏: 머리 뒤로 말린 검은 덩굴
+    band(W([(0.02, 0.28), (-0.12, 0.44), (-0.30, 0.46), (-0.34, 0.34), (-0.24, 0.32)]),
+         [0.08, 0.07, 0.05, 0.03, 0.0], paint(RED, cover=0.8), base=-0.12, h=0.05, n=5, groove=False)
+    if detail:
+        cut(up, [W([(0.24, 0.27), (0.46, 0.34)])], wood('rg', tone=WOOD_D), w=0.025, depth=0.025)
+    return ex, ez, th
+
+
+def arm_s_trumpet():
+    if BOARD:
+        _gjallar(detail=False)
+        return
+    plank(-1.36, 2.24, -0.86, 1.06, 'luthr:', seed=41)
+    scroll([(-0.40, 0.88), (-0.10, 0.94), (0.20, 0.88)], (0.30, 0.68), turns=1.2, cw=True)
+    ex, ez, th = _gjallar(detail=True)
+    # 세게 부는 소리: 용 입 앞으로 퍼지는 바람 결 (판에 판 굵은 호 셋)
+    cx, cz = ex + math.cos(math.radians(th)) * 0.48, ez + math.sin(math.radians(th)) * 0.48
+    for r, sp in ((0.30, 46), (0.55, 42), (0.80, 38)):
+        pts = [(cx + math.cos(math.radians(th + a)) * r, cz + math.sin(math.radians(th + a)) * r)
+               for a in range(-sp, sp + 1, 7)]
+        band(pts, [0.0] + [0.095] * (len(pts) - 2) + [0.0], paint(WOOD_L, cover=0.12), base=0.0, h=0.05, n=3,
+             groove=False)
+
+
+# ------------------------------------------------------------------ 도끼 (맘멘 양식: 은 상감 덩굴 넓은 날, 던져 도는 기울기)
+_AXE_ANG = -38.0
+_AXE_HEAD = [(-0.22, 0.80, 1), (0.10, 0.82), (0.36, 0.84), (0.62, 0.98, 1), (0.72, 0.78), (0.76, 0.48), (0.70, 0.18),
+             (0.56, -0.08, 1), (0.42, 0.08), (0.30, 0.30), (0.12, 0.42), (-0.22, 0.44, 1), (-0.28, 0.62)]
+
+
+def _axe(detail=True):
+    def R(pts):
+        return _rot(pts, _AXE_ANG)
+    # 자루 (나무) + 붉은 칠 띠 + 검은 끝 혹
+    haft = bandshape(R([(0.0, -1.08), (0.0, -0.20), (0.0, 0.70), (0.0, 0.92)]), [0.15, 0.14, 0.13, 0.13],
+                     wood('axhaft', tone=WOOD, chisel=1.0), top=-0.11, d=0.12, n=3, name='axhaft')
+    relief(R([(-0.10, -1.20, 1), (0.10, -1.20, 1), (0.11, -1.02, 1), (-0.11, -1.02, 1)]), paint(BLACK, cover=0.9),
+           top=-0.13, d=0.10, n=1, bev=0.5, name='knob')
+    red = paint(RED, cover=0.85)
+    for z in ((-0.62, -0.30) if detail else (-0.50,)):
+        relief(R([(-0.085, z, 1), (0.085, z, 1), (0.085, z + 0.09, 1), (-0.085, z + 0.09, 1)]), red, top=-0.13,
+               d=0.06, n=1, bev=0.3, name='hband')
+    if detail:
+        cut(haft, [R([(-0.03, -0.90), (0.03, -0.72)]), R([(0.03, 0.05), (-0.03, 0.30)])], wood('rg', tone=WOOD_D),
+            w=0.025, depth=0.025)
+    # 쇠 날 (넓은 수염 날) + 밝게 간 날 끝
+    ax = iron('axe', tone='#4f4b46', chisel=0.7)
+    head = relief(R(_AXE_HEAD), ax, top=-0.16, d=0.16, n=6, bev=0.35, name='axhead')
+    band(R([(0.60, 0.94), (0.69, 0.76), (0.72, 0.48), (0.66, 0.20), (0.54, -0.02)]), [0.0, 0.08, 0.09, 0.08, 0.0],
+         iron('axedge', tone='#8f8a80', chisel=0.3), base=-0.16, h=0.02, n=6, groove=False, prof=_PROF_R)
+    # 은 상감 (맘멘: 굵은 덩굴 소용돌이 + 줄기)
+    ag = nmat('silver', tone=SILVER, metal=True, chisel=0.2)
+    sp = spiral((0.40, 0.52), 0.03, 0.15 if detail else 0.16, 1.5, a0=math.radians(250), cw=False)
+    band(R(sp), [0.025] + [(0.04 if detail else 0.06)] * (len(sp) - 2) + [0.045], ag, base=-0.16, h=0.016, n=3,
+         prof=_PROF_R)
+    if detail:
+        band(R([(-0.12, 0.74), (0.12, 0.72), (0.30, 0.70), (0.44, 0.74), (0.50, 0.84)]), [0.0, 0.04, 0.04, 0.035, 0.0],
+             ag, base=-0.16, h=0.016, n=6, prof=_PROF_R)
+        band(R([(0.10, 0.50), (0.22, 0.40), (0.36, 0.28), (0.50, 0.08)]), [0.0, 0.035, 0.035, 0.0], ag, base=-0.16,
+             h=0.016, n=6, prof=_PROF_R)
+        band(R([(-0.10, 0.52), (-0.10, 0.72)]), [0.035, 0.035], ag, base=-0.16, h=0.016, n=1, prof=_PROF_R)
+    # 자루 끝 (쐐기, 머리 위로)
+    relief(R([(-0.07, 0.80, 1), (0.07, 0.80, 1), (0.06, 0.90, 1), (-0.06, 0.90, 1)]), wood('axhaft', tone=WOOD),
+           top=-0.17, d=0.04, n=1, bev=0.3, name='wedge')
+    return head
+
+
+def arm_th_axe():
+    if BOARD:
+        _axe(detail=False)
+        return
+    plank(-1.30, 1.30, -1.08, 1.10, 'uks:', seed=43)
+    # 도는 결: 날 뒤로 따라오는 호 셋 (돌며 날아감)
+    for r in (0.92, 1.02, 1.12):
+        pts = [(math.cos(math.radians(a)) * r, math.sin(math.radians(a)) * r) for a in range(62, 150, 11)]
+        band(pts, [0.0] + [0.05] * (len(pts) - 2) + [0.0], paint(WOOD_L, cover=0.1), base=0.0, h=0.03, n=3,
+             groove=False)
+    scroll([(0.30, -0.60), (0.70, -0.70), (1.00, -0.60)], (1.06, -0.36), turns=1.3)
+    scroll([(-0.60, 0.70), (-0.90, 0.76)], (-1.06, 0.58), turns=1.2, cw=True)
+    _axe(detail=True)
+
+
+# ------------------------------------------------------------------ 뱀 떼 (우르네스: 넷이 얽힌 뱀 매듭, 검은 · 흰 칠)
+_SNAKE = [(-0.05, -0.12), (0.30, -0.32), (0.62, -0.12), (0.64, 0.28), (0.36, 0.52), (0.02, 0.58), (-0.30, 0.80)]
+
+
+def _xseg(p1, p2, q1, q2):
+    d = (p2[0] - p1[0]) * (q2[1] - q1[1]) - (p2[1] - p1[1]) * (q2[0] - q1[0])
+    if abs(d) < 1e-9:
+        return None
+    t = ((q1[0] - p1[0]) * (q2[1] - q1[1]) - (q1[1] - p1[1]) * (q2[0] - q1[0])) / d
+    s = ((q1[0] - p1[0]) * (p2[1] - p1[1]) - (q1[1] - p1[1]) * (p2[0] - p1[0])) / d
+    return (t, s) if 0 <= t <= 1 and 0 <= s <= 1 else None
+
+
+def _snakes(detail=True):
+    lines = []
+    for k in range(4):
+        jit = [(0.03 * math.sin(k * 2.1 + i), 0.03 * math.cos(k * 1.7 + i * 1.3)) for i in range(len(_SNAKE))]
+        pts = [(x + j[0], z + j[1]) for (x, z), j in zip(_SNAKE, jit)]
+        lines.append(_rot(pts, 90 * k + 8))
+    cvs = [curve(p, 8) for p in lines]
+    # 건넘: 뱀마다 건너는 차례대로 위 · 아래를 번갈아
+    xs = [[] for _ in cvs]
+    for i in range(4):
+        for j in range(i + 1, 4):
+            A, B = cvs[i], cvs[j]
+            for a in range(len(A) - 1):
+                for b in range(len(B) - 1):
+                    r = _xseg(A[a], A[a + 1], B[b], B[b + 1])
+                    if r:
+                        xs[i].append(A[a][2] + (A[a + 1][2] - A[a][2]) * r[0])
+                        xs[j].append(B[b][2] + (B[b + 1][2] - B[b][2]) * r[1])
+    under = []
+    for i in range(4):
+        us = sorted(xs[i])
+        under.append([(u - 0.22, u + 0.22) for n_, u in enumerate(us) if (n_ + i) % 2 == 1])
+    cols = [paint(BLACK, cover=0.9), paint(WHITE, cover=0.85), paint(BLACK, cover=0.9), paint(WHITE, cover=0.85)]
+    wmax = 0.15 if detail else 0.25
+    for k, pts in enumerate(lines):
+        n = len(pts)
+        ww = [0.0] + [wmax * (0.45 + 0.55 * min(1.0, i / 3)) for i in range(1, n)]
+        band(pts, ww, cols[k], base=-0.13, h=0.06, n=8, under=under[k], groove=detail, name='snake')
+        # 머리: 끝점에서 나아가는 쪽으로 (벌린 턱 · 아몬드 눈 · 갈라진 혀)
+        (ax_, az_), (bx_, bz_) = pts[-2], pts[-1]
+        th = math.degrees(math.atan2(bz_ - az_, bx_ - ax_))
+
+        def W(q, th=th, bx_=bx_, bz_=bz_):
+            out = []
+            for p in _rot(q, th):
+                r_ = (p[0] + bx_, p[1] + bz_)
+                out.append((*r_, 1) if len(p) > 2 else r_)
+            return out
+        hl = 1.0 if detail else 1.4
+        hp = [(-0.06, 0.08 * hl), (0.08, 0.10 * hl), (0.22, 0.08 * hl), (0.32, 0.04 * hl, 1), (0.20, 0.012, 1),
+              (0.30, -0.04 * hl, 1), (0.18, -0.07 * hl), (0.04, -0.09 * hl), (-0.06, -0.08 * hl)]
+        relief(W(hp), cols[k], top=-0.19, d=0.08, n=4, bev=0.4, name='shead')
+        eye(W([(0.08, 0.035)])[0], 0.085, ang=th - 4, top=-0.21,
+            pupil=RED if detail else BLACK, mat_white=paint(WHITE if k % 2 == 0 else YEL, cover=0.8))
+        if detail:
+            band(W([(0.26, 0.0), (0.40, 0.01), (0.46, 0.05)]), [0.03, 0.025, 0.0], paint(RED, cover=0.95), base=-0.16,
+                 h=0.02, n=3, groove=False)
+            band(W([(0.38, 0.0), (0.46, -0.04)]), [0.02, 0.0], paint(RED, cover=0.95), base=-0.16, h=0.02, n=2,
+                 groove=False)
+
+
+def arm_sw_snakes():
+    if BOARD:
+        _snakes(detail=False)
+        return
+    plank(-1.20, 1.20, -1.00, 1.14, 'ormR:', seed=47)
+    for sx, sz in ((1, 1), (-1, -1)):
+        scroll([(sx * 0.62, sz * 0.92), (sx * 0.92, sz * 0.86)], (sx * 1.02, sz * 0.66), turns=1.2, cw=sx > 0)
+    with xf(0.0, 0.05, 1.08):
+        _snakes(detail=True)
+
+
 WEAPONS = {
     'arm_sw_sparrows': (arm_sw_sparrows, (0, 0), NAVY),
     'arm_c_boars': (arm_c_boars, (0, 0), NAVY),
@@ -1104,4 +1419,8 @@ WEAPONS = {
     'arm_c_mammoth': (arm_c_mammoth, (0, 0), NAVY),
     'arm_s_howl': (arm_s_howl, (0, 0), NAVY),
     'arm_th_pan': (arm_th_pan, (0, 0), NAVY),
+    'arm_hammer': (arm_hammer, (0, 0), NAVY),
+    'arm_s_trumpet': (arm_s_trumpet, (0, 0), NAVY),
+    'arm_th_axe': (arm_th_axe, (0, 0), NAVY),
+    'arm_sw_snakes': (arm_sw_snakes, (0, 0), NAVY),
 }
