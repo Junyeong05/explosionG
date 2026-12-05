@@ -136,7 +136,7 @@ details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2>갈래 순위</h2>
-  <p class="lead">갈래 중간값이 전체 중간값의 몇 배인지, 갈래 안에서 가장 센 무기가 가장 약한 무기의 몇 배인지.</p>
+  <p class="lead">갈래 중간값이 전체 중간값의 몇 배인지, 갈래 안에서 가장 센 무기가 가장 약한 무기의 몇 배인지. 갈래 안 차이는 밀기 전용 (제어 무기 중 딜이 중간값의 10% 아래, 고압 수포) 을 빼고 잰다.</p>
   <div class="scroll"><table id="cats"></table></div>
 </div></section>
 
@@ -192,7 +192,8 @@ function compute() {
   for (const c in cats) cm[c] = med(cats[c].map((r) => r.d));
   [...rows].sort((a, b) => b.d - a.d).forEach((r, i) => (r.rank = i + 1));
   for (const r of rows) { r.vm = r.d / mean - 1; r.vx = r.d / md; r.cx = r.d / cm[r.cat]; r.z = (Math.log(r.d) - lm) / ls; }
-  cats = Object.keys(cats).map((c) => { const a = cats[c].map((r) => r.d); return { c, n: a.length, md: cm[c], vx: cm[c] / md, min: Math.min(...a), max: Math.max(...a), cv: sd(a) / (a.reduce((s, x) => s + x, 0) / a.length), list: cats[c] }; }).sort((a, b) => b.md - a.md);
+  const pushOnly = (r) => r.util && r.vx < 0.1;
+  cats = Object.keys(cats).map((c) => { const a = cats[c].map((r) => r.d), core = cats[c].filter((r) => !pushOnly(r)).map((r) => r.d); return { c, n: a.length, md: cm[c], vx: cm[c] / md, min: Math.min(...core), max: Math.max(...core), skip: cats[c].filter(pushOnly).map((r) => r.name), cv: sd(a) / (a.reduce((s, x) => s + x, 0) / a.length), list: cats[c] }; }).sort((a, b) => b.md - a.md);
 }
 
 function head() {
@@ -218,7 +219,7 @@ function readList() {
     o2.length ? `<b>위로 튀는 건 ${CAT[cats[0].c]}.</b> 중간값 2배 넘는 ${o2.length}개 중 ${th}개가 ${CAT[cats[0].c]} (${o2.map((r) => esc(r.name)).join(' · ')}). ${CAT[cats[0].c]} 갈래 중간값이 전체의 ${xx(cats[0].vx)}, 위 15개 중 ${top.slice(0, 15).filter((r) => r.cat === cats[0].c).length}개.` : `<b>중간값 2배 넘는 무기 없음.</b> 가장 센 ${top.slice(0, 3).map((r) => `${esc(r.name)} ${xx(r.vx)}`).join(' · ')}. 가장 센 갈래 ${CAT[cats[0].c]} ${xx(cats[0].vx)}.`,
     `<b>아래쪽 갈래:</b> ${low.map((c) => `${CAT[c.c]} ${xx(c.vx)}`).join(' · ')}. 주문은 피해 없는 8개를 빼고도 대부분 매혹 · 블랙홀 같은 제어 주문이다.`,
     `<b>약한 무기 대부분은 제어 무기.</b> 중간값 절반 아래 ${u.length}개 중 ${u.length - pu.length}개가 멈춤 · 느림 · 매혹 · 밀기 무기. 딜만 보고 약한 무기는 ${pu.length}개: ${pu.map((r) => `${esc(r.name)} ${xx(r.vx)}`).join(' · ') || '없음'}.`,
-    `<b>갈래 안 차이:</b> 대부분 2~3.5배. 큰 곳은 ${wide.map((c) => `${CAT[c.c]} ${(c.max / c.min).toFixed(1)}배`).join(' · ')}${wide[0].c === 'gun' ? ' (총은 밀기 전용 고압 수포 탓)' : ''}.`,
+    `<b>갈래 안 차이:</b> 가운데 ${med(cats.map((c) => c.max / c.min)).toFixed(1)}배. 큰 곳은 ${wide.map((c) => `${CAT[c.c]} ${(c.max / c.min).toFixed(1)}배`).join(' · ')} (밀기 전용 ${cats.flatMap((c) => c.skip).map(esc).join(' · ') || '없음'} 뺌).`,
     `<b>레벨:</b> Lv1→5 중간값 ${g.toFixed(2)}배. 씨앗 여섯 판 사이 흔들림 중간값 ${Math.round(sh * 100)}% 라 순위는 믿을 만하다 (흔들림은 Lv5 기준).`,
   ];
   $('read').innerHTML = li.map((s) => `<li>${s}</li>`).join('');
@@ -227,7 +228,7 @@ function readList() {
 function catTable() {
   const mx = Math.max(...cats.map((c) => c.vx));
   $('cats').innerHTML = `<thead><tr><th>#</th><th>갈래</th><th>무기</th><th>중간값</th><th>전체 대비</th><th>가장 약한–센</th><th>갈래 안 차이</th><th>편차</th></tr></thead><tbody>` +
-    cats.map((c, i) => `<tr><td class="num">${i + 1}</td><td>${CAT[c.c]}</td><td class="num">${c.n}</td><td class="num">${f1(c.md)}</td><td class="num ${c.vx > 1.25 ? 'up' : c.vx < 0.8 ? 'dn' : ''}">${xx(c.vx)}<span class="cat-x" style="width:${Math.round((c.vx / mx) * 60)}px"></span></td><td class="num">${f1(c.min)}–${f1(c.max)}</td><td class="num">${(c.max / c.min).toFixed(1)}배</td><td class="num">${Math.round(c.cv * 100)}%</td></tr>`).join('') + '</tbody>';
+    cats.map((c, i) => `<tr><td class="num">${i + 1}</td><td>${CAT[c.c]}</td><td class="num">${c.n}</td><td class="num">${f1(c.md)}</td><td class="num ${c.vx > 1.25 ? 'up' : c.vx < 0.8 ? 'dn' : ''}">${xx(c.vx)}<span class="cat-x" style="width:${Math.round((c.vx / mx) * 60)}px"></span></td><td class="num">${f1(c.min)}–${f1(c.max)}</td><td class="num" title="${c.skip.length ? esc(c.skip.join(", ")) + " 뺌" : ""}">${(c.max / c.min).toFixed(1)}배${c.skip.length ? " *" : ""}</td><td class="num">${Math.round(c.cv * 100)}%</td></tr>`).join('') + '</tbody>';
 }
 
 const COLS = [['rank', '#'], ['name', '무기'], ['cat', '갈래'], ['d', '초당 딜'], ['vm', '평균 대비'], ['vx', '중간값 대비'], ['cx', '갈래 안'], ['z', 'z'], ['g', 'Lv1→5'], ['cv5', '흔들림']];
