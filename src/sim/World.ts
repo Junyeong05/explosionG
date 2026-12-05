@@ -1,6 +1,7 @@
 import { NORM_HP } from '../data/fix-norm';
 import { UNIT } from '../data/fix-unit';
 import { UNITW } from '../data/fix-unitw';
+import { earlyHp } from '../data/fix-early';
 import { WALL, WALL_UP } from '../data/wall';
 import { TEMPO, tempoBeat, tempoCap, tempoHp, tempoRate, tempoSize, tempoWalk } from '../data/fix-tempo';
 import { TENSION } from '../data/fix-tension';
@@ -1303,7 +1304,8 @@ export class World implements SimApi {
       ? (C.enemyHpMul + C.enemyHpPerWave * (this.wave - 1) + (this.chaos?.fusion.active ? this.chaos.lateHpTerm(this.wave) : 0)) *
         Math.pow(C.enemyHpGrowth, this.wave - 1) *
         this.unitMul() *
-        (this.isOld('norm') ? 1 : NORM_HP)
+        (this.isOld('norm') ? 1 : NORM_HP) *
+        (this.isOld('early') ? 1 : earlyHp(this.wave))
       : 1;
     const hp = enemyHp(this.wave) * this.chapter.hpMul * def.hpMul * hpMul * pileMul * chaosMul;
     const e: Enemy = {

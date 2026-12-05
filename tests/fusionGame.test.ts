@@ -1,3 +1,4 @@
+import { FUSEJ } from '../src/data/fix-fusej';
 import { describe, expect, it } from 'vitest';
 import { BALANCE, FIXED_DT } from '../src/data/balance';
 import { OFFER5, allReacts, fuseCard, fuseId, parseFuse, reactName } from '../src/data/combineV4';
@@ -64,7 +65,8 @@ describe('게임 안 합성 (도파민 모드)', () => {
     const ea = a.spawnEnemy('normal', 100, 100, 1)!;
     const eb = b.spawnEnemy('normal', 100, 100, 1)!;
     const plain = C.enemyHpMul + C.enemyHpPerWave * 19;
-    const late = plain + C.enemyHpLatePerWave * (20 - C.enemyHpLateFrom);
+    // 개선 fusej: 합성 뒤 웨이브당 상승은 FUSEJ.latePerWave, 개선 early 는 둘 다 같은 배율이라 비율엔 안 보임
+    const late = plain + FUSEJ.latePerWave * (20 - C.enemyHpLateFrom);
     // 개선 tempo: 웨이브가 도는 판 (합성 시험판) 은 체력 × tempoHp (미리보기 sandbox 판 a 는 그대로)
     expect(eb.maxHp / ea.maxHp).toBeCloseTo((late / plain) * tempoHp(20), 2);
   });
@@ -111,8 +113,9 @@ describe('게임 안 합성 (도파민 모드)', () => {
     expect(c.fuseCandidates().some(([a]) => c.rootOf(a) === c.rootOf('arm_cannon'))).toBe(false);
     const [a, b] = c.fusion.order5('arm_tr_mines', 'arm_laser');
     expect(c.applyFuse(fuseId(a, b))).toBe(true);
-    expect(c.lv('arm_tr_mines')).toBe(4);
-    expect(c.lv('arm_laser')).toBe(4);
+    // 개선 fusej: 따라잡기는 무기마다 최대 FUSEJ.catchMax 레벨 (2 → 3, 전엔 끝까지 4)
+    expect(c.lv('arm_tr_mines')).toBe(2 + FUSEJ.catchMax);
+    expect(c.lv('arm_laser')).toBe(2 + FUSEJ.catchMax);
   });
 
   it('판 끝: 무기별 피해 (합친 무기는 한 몸) · 이번 판 반응, 피해 숫자에 낸 무기', () => {

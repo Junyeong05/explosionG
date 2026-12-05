@@ -120,7 +120,8 @@ describe('개선 floor: 기본 무기 · 합성의 바닥', () => {
       }
       return c.fusion.stat4.get('arm_orbgun>arm_f_whirlpool')?.fires ?? 0;
     };
-    expect(fires([])).toBeGreaterThan(fires(['floor']) + 1);
+    // 개선 fusej (몸 빨리 돌리기 상한) 는 둘 다 끄고 floor 만 견줌
+    expect(fires(['fusej'])).toBeGreaterThan(fires(['floor', 'fusej']) + 1);
   });
 
   it('화면 쓸기 재료는 반응도 제 쓸기 (화면 폭 물결), 좁은 쓸기 · 다른 돌격은 아님', () => {

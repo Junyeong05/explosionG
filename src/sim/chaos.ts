@@ -15,6 +15,8 @@ import { V2 } from '../data/combineV2';
 import { Fusion, TAG_BURSTB, TAG_HOP, TAG_HOPTOSS, TAG_ORBIT, TAG_RAMP, TAG_RICO } from './fusion';
 import { V3, keepOf } from '../data/combineV3';
 import { CAT4, OFFER5, V5, fuseId, fuseName, kind4, parseFuse, reactName } from '../data/combineV4';
+import { FUSEJ } from '../data/fix-fusej';
+import { RAMP } from '../data/fix-early';
 import { GATE, GRADE_MUL, gated, type FuseRule } from '../data/fuseRules';
 import { HERO } from '../data/fix-hero';
 import { SPIRIT, type SpiritAttack } from '../data/fix-spirit';
@@ -267,6 +269,8 @@ export class Chaos {
       const g = GROW[spec.id];
       if (g) m *= g ** ((Math.min(5, Math.max(1, this.lv(spec.id))) - 3) / 2);
     }
+    // 개선 early: 새 무기는 약하게 시작 (Lv1 · 2), 키워야 제 몫 (data/fix-early.ts)
+    if (!this.w.isOld('early')) m *= RAMP[Math.min(5, Math.max(1, this.lv(spec.id)))] ?? 1;
     if (spec.cat === 'summon') m *= 1 + 0.2 * this.lv('arm_summoner');
     // 합성 v2: 합친 무기는 둘의 힘을 다 받는다
     if (this.fusion?.has(spec.id) && this.fusion.mode !== 4) m *= V2.bonusDmg * (spec.cat === 'passive' ? 1 : V2.bonusA[spec.cat] ?? 1);
@@ -289,7 +293,7 @@ export class Chaos {
     if (this.hasteUntil > t && spec.cat !== 'magic') cd *= 0.6;
     if (this.fusion?.has(id) && this.fusion.mode !== 4) cd *= V2.bonusCd;
     // 합성 v5 공명: 합친 무기가 잠깐 빨라진다
-    if (this.fusion?.resonating(id)) cd *= V5.resCd;
+    if (this.fusion?.resonating(id)) cd *= this.w.isOld('fusej') ? V5.resCd : FUSEJ.resCd;
     return cd;
   }
 
@@ -1086,7 +1090,8 @@ export class Chaos {
       for (const r of this.fusion.kids.keys()) if (!this.parent.has(r)) bodies++;
       return GATE.taxPerBody * bodies * late;
     }
-    return C.enemyHpLatePerWave * late + C.enemyHpPerFusion * this.parent.size;
+    // 개선 fusej: 합성이 덜 뛰는 만큼 합성 뒤 웨이브당 체력 상승도 낮춘다 (data/fix-fusej.ts)
+    return (this.w.isOld('fusej') ? C.enemyHpLatePerWave : FUSEJ.latePerWave) * late + C.enemyHpPerFusion * this.parent.size;
   }
   /** 레벨 업 카드 아래 한 줄 (합성 문 샘플) */
   cardNote5(id: string): string | null {
@@ -1223,7 +1228,9 @@ export class Chaos {
       if (ro !== r && this.bodyMembers(ro).length > 1) top = Math.max(top, this.lv(o));
     }
     const to = Math.min(MAX_LEVEL, top - HERO.catchOff);
-    for (const m of this.bodyMembers(r)) for (let k = this.lv(m); k < to; k++) this.w.augments.acquire(m, this.w);
+    // 개선 fusej: 무기마다 최대 FUSEJ.catchMax 레벨
+    const most = this.w.isOld('fusej') ? MAX_LEVEL : FUSEJ.catchMax;
+    for (const m of this.bodyMembers(r)) for (let k = this.lv(m), n = 0; k < to && n < most; k++, n++) this.w.augments.acquire(m, this.w);
   }
 
   /** 지금 고를 수 있는 융합 (재료 둘이 다 FUSE_LEVEL 이상, 아직 안 가짐) */

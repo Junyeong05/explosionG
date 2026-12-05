@@ -5,6 +5,7 @@ import { V2, rulesV2 } from '../data/combineV2';
 import { V3, keepOf, rulesV3 } from '../data/combineV3';
 import { CEIL } from '../data/combineCeil';
 import { CAT4, ST_COLOR, V4, V4D, V5, fuseName, reactName, rulesV4, traitOf, type St } from '../data/combineV4';
+import { FUSEJ } from '../data/fix-fusej';
 import { FEEL_F } from '../data/feel-f';
 import { RULEFIX } from '../data/fix-rulefix';
 import { FUSEVIS } from '../data/fix-fusevis';
@@ -133,6 +134,11 @@ export class Fusion {
   private sharing = false;
 
   constructor(readonly c: Chaos) {}
+
+  /** 극적 반응 배율 (개선 fusej: 3 → FUSEJ.react, data/fix-fusej.ts) */
+  get dReact(): number {
+    return this.c.w.isOld('fusej') ? V4D.react : FUSEJ.react;
+  }
 
   /** 2 = v2 (짝 규칙 210, A 는 그대로 + B 를 얹음), 3 = v3 융합 (A 가 작용하는 순간 A 대신 B 가 된다) */
   mode: 2 | 3 | 4 = 2;
@@ -1420,7 +1426,7 @@ export class Fusion {
     const per = shots / cnt;
     const ts = this.pick4(x, y, P.seeks, e, cnt, AREA4.has(B.cat));
     const t0 = ts[0] ?? null;
-    const re = (q: Enemy | null) => (this.has4(q, P.seeks) ? (this.drama ? V4D.react : V4.react) : 1);
+    const re = (q: Enemy | null) => (this.has4(q, P.seeks) ? (this.drama ? this.dReact : V4.react) : 1);
     // 인과가 보이게: A 의 자리에서 B 가 노린 적으로 짧은 선, 반응이면 노린 상태 색 고리
     if (t0 && Math.hypot(t0.x - x, t0.y - y) > 18) this.tether(x, y, t0.x, t0.y, 0.25, CATEGORY_COLOR[A.cat as keyof typeof CATEGORY_COLOR] ?? '#ffffff', 0, null, t0, 1);
     for (const q of ts) if (re(q) > 1) this.ring(q.x, q.y, 18, ST_COLOR[P.seeks], 0.45);
@@ -1438,9 +1444,9 @@ export class Fusion {
     // 극적 반응: 노리던 상태의 적을 만나면 B 갈래의 큰 한 방 (갈래마다 하나, 모든 짝에 같다)
     if (this.drama && t0 && (re(t0) > 1 || resOn)) {
       if (this.every(`pop4:${A.id}>${B.id}`, V4D.popSec)) c.w.emit({ type: 'react', text: `${this.v5 ? reactName(B.id) : P.drama}!`, color: ST_COLOR[P.seeks], x: t0.x, y: t0.y, src: A.id });
-      this.drama4(A, B, x, y, t0, shots, unit * V4D.react);
+      this.drama4(A, B, x, y, t0, shots, unit * this.dReact);
       if (this.v5) {
-        this.trait5(B, x, y, t0, unit * V4D.react * Math.max(1, shots));
+        this.trait5(B, x, y, t0, unit * this.dReact * Math.max(1, shots) * (this.c.w.isOld('fusej') ? 1 : FUSEJ.traitHit));
         this.charge5(A, B, 1);
       }
       return;
@@ -1786,6 +1792,8 @@ export class Fusion {
     const P = CAT4[B.cat as keyof typeof CAT4];
     const Bp = this.p(B);
     const seekers = (r: number, k: number, s: St = P.seeks) => this.near(q.x, q.y, r, 30).filter((o) => this.has4(o, s)).slice(0, k);
+    // 개선 fusej: 극적 반응 한 방 세기 (갈래마다 여럿을 넓게 쳐서 짝에 따라 ×6~10 이 나왔다)
+    if (!c.w.isOld('fusej')) m *= FUSEJ.drama;
     const pow = m * Math.max(1, shots);
     switch (B.cat) {
       case 'wall': {
@@ -1801,7 +1809,7 @@ export class Fusion {
       }
       case 'hand': {
         const mk = this.mark(q.x, q.y, 12, this.col(A), 30);
-        this.held3.push({ x: q.x, y: q.y, s: shots * 3.2 * V4D.react, B, m: mk });
+        this.held3.push({ x: q.x, y: q.y, s: shots * 3.2 * this.dReact, B, m: mk });
         break;
       }
       case 'gun': {
@@ -2031,13 +2039,14 @@ export class Fusion {
         const key = `${a}>${b}`;
         const cd = Math.max(0.1, c.cooldownOf(b));
         const cap = Math.max(V4.storeMin, V4.storeSec / cd);
-        const gain = this.drama ? V4D.gain : V4.gain;
+        const gain = this.drama ? (this.c.w.isOld('fusej') ? V4D.gain : FUSEJ.gain) : V4.gain;
         const E = Math.min(cap, (this.energy4.get(key) ?? 0) + (dt * gain) / cd);
         this.energy4.set(key, E);
         // v5 한 몸: 가득 찼으면 B 를 따로 쏘지 않고 합친 무기(뿌리)를 더 빨리 돌린다 → A 의 순간이 늘어 B 가 거기서 나간다
         // 방어선 가까이 적이 있으면 아래 넘침대로 B 가 지킨다 (11-13 측정: 그것까지 없애면 놓침 204 → 279)
         if (this.v5 && E >= cap && ARMS[this.root(a)]?.cat !== 'hand' && !this.nearLine4()) {
-          if (this.every(`ov5:${key}`, cd / gain)) {
+          // 개선 fusej: 느린 몸이 빠른 재료 빠르기로 도는 걸 막는다 (몸 쿨 × FUSEJ.overA 보다 자주는 안 돌림)
+          if (this.every(`ov5:${key}`, this.c.w.isOld('fusej') ? cd / gain : Math.max(cd / gain, c.cooldownOf(this.root(a)) * FUSEJ.overA))) {
             const r = this.root(a);
             const left = c.cooldowns.get(r);
             if (left !== undefined && left > 0.05) {
