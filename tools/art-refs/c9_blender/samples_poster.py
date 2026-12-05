@@ -817,18 +817,18 @@ def arm_granny():
           ((0.12, 0, 1.97), 0.1, 0.1), ((0.12, 0, 2.0), 0.02, 0.02)], ochre, n=16, axis='Z', smooth=True)
     cyl(0.055, 0.05, (0.31, 0, 1.86), axis='X', mat=flat('lamp', 'cream'), n=12, smooth=False)
     # 든 팔 (가까운 쪽, 위로) + 다이너마이트 묶음
-    limb((0.14, -0.32, 1.44), (0.34, -0.36, 1.78), 0.1, 0.085, shirt, n=8, smooth=True)
-    limb((0.34, -0.36, 1.78), (0.46, -0.3, 2.14), 0.085, 0.07, shirt, n=8, smooth=True)
-    chunk((0.47, -0.3, 2.2), (0.15, 0.15, 0.15), blk)
+    limb((0.14, -0.32, 1.44), (0.48, -0.36, 1.72), 0.1, 0.085, shirt, n=8, smooth=True)
+    limb((0.48, -0.36, 1.72), (0.66, -0.3, 2.1), 0.085, 0.07, shirt, n=8, smooth=True)
+    chunk((0.68, -0.3, 2.16), (0.15, 0.15, 0.15), blk)
     before = snap()
     for i, (dy, dz) in enumerate(((-0.07, 0.0), (0.07, 0.0), (0.0, 0.11), (-0.14, 0.11), (0.14, 0.11))):
         cyl(0.065, 0.58, (0.0, dy, dz), axis='X', mat=red, n=10)
     for x in (-0.15, 0.15):
         loft([((x - 0.03, 0, 0.05), 0.23, 0.13), ((x + 0.03, 0, 0.05), 0.23, 0.13)], blk, n=12, smooth=True)
     tube(bez((-0.29, 0, 0.11), (-0.42, 0, 0.3), (-0.3, 0, 0.42), 6), [0.016] * 7, blk, n=6, name='fuse')
-    _move(before, loc=(0.48, -0.3, 2.32), rot=(0, 18, 0))
-    star((0.2, -0.38, 2.82), (0, 1, 0), 0.16, 0.06, 6, flat('spark', 'ochre'), depth=0.01)
-    star((0.2, -0.4, 2.82), (0, 1, 0), 0.08, 0.035, 6, flat('spark2', 'cream'), rot0=20, depth=0.01)
+    _move(before, loc=(0.7, -0.3, 2.3), rot=(0, 18, 0))
+    star((0.42, -0.38, 2.8), (0, 1, 0), 0.16, 0.06, 6, flat('spark', 'ochre'), depth=0.01)
+    star((0.42, -0.4, 2.8), (0, 1, 0), 0.08, 0.035, 6, flat('spark2', 'cream'), rot0=20, depth=0.01)
     # 먼 팔: 앞으로 주먹
     limb((0.1, 0.3, 1.44), (0.34, 0.32, 1.2), 0.1, 0.085, shirt, n=8, smooth=True)
     limb((0.34, 0.32, 1.2), (0.6, 0.3, 1.26), 0.085, 0.07, shirt, n=8, smooth=True)
@@ -1204,19 +1204,20 @@ def arm_wa_wire():
     limb((-1.1, 0, 0.48), (1.1, 0, 0.48), 0.05, 0.05, m['wood'], n=6)
     # 가시철사 고리 (나선)
     pts = []
+    turns, rw = (5, 0.034) if BOARD else (9, 0.016)
     for i in range(121):
         t = i / 120
-        a = t * 2 * math.pi * 9
+        a = t * 2 * math.pi * turns
         pts.append((-1.1 + 2.2 * t, math.cos(a) * 0.36, 0.48 + math.sin(a) * 0.36))
-    tube(pts, [0.016] * len(pts), m['iron'], n=5, name='wire', smooth=False)
-    for i in range(18):
+    tube(pts, [rw] * len(pts), m['iron'], n=5, name='wire', smooth=False)
+    for i in range(0 if BOARD else 18):
         t = (i + 0.5) / 18
         p = pts[int(t * 120)]
         box((0.12, 0.012, 0.012), p, rot=(0, 45 + 90 * (i % 2), 0), mat=m['iron'], bevel=0)
     # 번개: 빨강 지그재그 + 크림 속
     zig = [(-0.75, 1.45), (-0.3, 0.95), (-0.42, 0.92), (0.2, 0.35), (0.05, 0.32), (0.7, -0.25),
            (0.25, 0.42), (0.4, 0.44), (-0.1, 0.98), (0.02, 1.0), (-0.45, 1.45)]
-    s = 0.8 if BOARD else 1.0
+    s = 1.15 if BOARD else 1.0
     zz = [(x * s, 0.48 + (z - 0.48) * s) for x, z in zig]
     prism(zz, 0.02, flat('bolt', 'red'), y=-0.6, bevel=0)
     inner = [(x * 0.55 * s + 0.0, 0.48 + (z - 0.6) * 0.6 * s) for x, z in zig]
@@ -1231,4 +1232,20 @@ WEAPONS = {
     'arm_a_para': (arm_a_para, (-6, 20), NAVY),
     'arm_r_flashlight': (arm_r_flashlight, (-10, 28), NAVY),
     'arm_train': (arm_train, (-8, 52), NAVY),
+    # 5차 (12-05)
+    'arm_rifle': (arm_rifle, (-6, 18), NAVY, T_RIFLE),
+    'arm_amr': (arm_amr, (-8, 22), NAVY, T_AMR),
+    'arm_g_lmg': (arm_g_lmg, (-6, 22), NAVY, T_LMG),
+    'arm_soldier': (arm_soldier, (-12, 30), NAVY),
+    'arm_granny': (arm_granny, (-12, 28), NAVY),
+    'arm_nuke': (arm_nuke, (-6, 20), NAVY),
+    'arm_pizza': (arm_pizza, (-6, 20), NAVY),
+    'arm_a_chili': (arm_a_chili, (-6, 20), NAVY),
+    'arm_tr_mines': (arm_tr_mines, (24, 22), NAVY),
+    'arm_tr_claymore': (arm_tr_claymore, (8, 30), NAVY),
+    'arm_tr_nuke': (arm_tr_nuke, (14, 25), NAVY),
+    'arm_c_bumper': (arm_c_bumper, (-6, 35), NAVY),
+    'arm_c_roller': (arm_c_roller, (-6, 35), NAVY),
+    'arm_th_volley': (arm_th_volley, (-4, 20), NAVY),
+    'arm_wa_wire': (arm_wa_wire, (4, 20), NAVY),
 }
