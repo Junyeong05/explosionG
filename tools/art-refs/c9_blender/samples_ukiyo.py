@@ -2197,3 +2197,159 @@ WEAPONS.update({
     'arm_r_mirror': (arm_r_mirror, (0, 0), NAVY),
     'arm_sl_ghost': (arm_sl_ghost, (0, 0), NAVY),
 })
+
+
+
+# ===================================================================== 12-05 다시 배정 (옮겨 온 무기 둘)
+# ----------------------------------------------------------------- 쌍날 원반: 둥근 원반 수리검 (히라 슈리켄) 한 쌍, 검게 그을린 쇠 + 바람개비 날
+def _hira(cx, cz, R, mats, y, rot=0.0, K=8, board=False):
+    lit, shd, body, brass, edge = mats
+    sm = U.sumi()
+    blk = U.sumi('hy_black')
+    rin = 0.44 * R
+    # 날: 바람개비처럼 한쪽으로 휜 이빨 (밝은 면 · 어두운 면 두 쪽)
+    for k in range(K):
+        a = rot + 360.0 * k / K
+        b0 = _tf([(rin, 0)], cx, cz, 1, a - 180.0 / K)[0]
+        b1 = _tf([(rin, 0)], cx, cz, 1, a + 180.0 / K)[0]
+        bm = _tf([(rin * 0.98, 0)], cx, cz, 1, a)[0]
+        tip = _tf([(R, 0)], cx, cz, 1, a + 0.8 * 180.0 / K)[0]
+        blob([b0, tip, bm], lit, y=y, ink=INK_W * 0.8, corner=40)
+        blob([bm, tip, b1], shd, y=y, ink=INK_W * 0.8, corner=40)
+    # 몸 (원판) + 판 칼 자국 홈 고리 + 놋쇠 테 + 구멍
+    disc(cx, cz, rin * 1.02, body, y=y - 0.01, n=40, ink=INK_W * 0.9)
+    ring = [(cx + math.cos(2 * math.pi * i / 40) * rin * 0.74, cz + math.sin(2 * math.pi * i / 40) * rin * 0.74)
+            for i in range(41)]
+    stroke(ring, 0.012 * R, 0.012 * R, sm, y=y - 0.02, per=2)
+    disc(cx, cz, rin * 0.4, brass, y=y - 0.03, n=32, ink=INK_W * 0.8)
+    disc(cx, cz, rin * 0.17, blk, y=y - 0.04, n=20, outline=False)
+    if not board:
+        # 날 끝 빛 (가는 흰 줄, 몇 이빨만)
+        for k in range(0, K, 2):
+            a = rot + 360.0 * k / K
+            p0 = _tf([(rin * 1.05, 0)], cx, cz, 1, a)[0]
+            p1 = _tf([(R * 0.85, 0)], cx, cz, 1, a + 0.6 * 180.0 / K)[0]
+            stroke([p0, p1], 0.012 * R, 0.004 * R, edge, y=y - 0.02)
+        # 쇠 무늬 (두드린 자국 점)
+        rnd = random.Random(int(cx * 100) + 7)
+        for _ in range(7):
+            aa = rnd.uniform(0, 2 * math.pi); dd = rnd.uniform(0.5, 0.9) * rin
+            disc(cx + math.cos(aa) * dd, cz + math.sin(aa) * dd, 0.012 * R, sm, y=y - 0.02, n=6, outline=False)
+
+
+def arm_sp_yoyo():
+    _ink(0.016)
+    b = _board()
+    _card('平手裏剣', [('#223049', 0.0, 1.0, 0.85, 0.55), ('#3f6585', 0.6, 1.0, 0.0, 0.5)], aspect=1.0, seed=211,
+          pos='tr', sign='bl', halo=('#c9d3d6', 0.85), ground_pat=('seigaiha', '#7f98aa', 0.1, 0.32))
+    mats = (toon('hy_lit', '#8e96a0', boka=('x', 0.3, 0.95, '#b9bdb8', 0.6)), toon('hy_shd', '#2c3240'),
+            toon('hy_body', '#454c5a', boka=('z', 0.6, -0.6, '#2a2f3a', 0.7)),
+            toon('hy_brass', U.KIHADA, boka=('z', 0.1, -0.2, U.OCHRE, 0.8)), toon('hy_edge', '#eeeadb'))
+    b0 = {o.name for o in bpy.context.scene.objects}
+    # 둘: 앞 큰 원반 (왼쪽 위) · 뒤 작은 원반 (오른쪽 아래), 서로 반대로 돎
+    _hira(-0.34, 0.24, 0.78, mats, 0.0, rot=8, board=b)
+    _hira(0.52, -0.36, 0.6, mats, 0.2, rot=-14, board=b)
+    if not b:
+        # 도는 결: 원반마다 날 끝을 따르는 판 칼 자국 호 둘
+        arc = toon('hy_arc', U.GOFUN)
+        for (cx, cz, R, a0s) in ((-0.34, 0.24, 0.78, (100, 280)), (0.52, -0.36, 0.6, (20, 200))):
+            for a0 in a0s:
+                pts = [(cx + math.cos(math.radians(a0 + 55 * i / 14)) * R * 1.16,
+                        cz + math.sin(math.radians(a0 + 55 * i / 14)) * R * 1.16) for i in range(15)]
+                ws = [0.03 * (1 - i / 14) ** 0.8 + 0.002 for i in range(15)]
+                strip(pts, ws, arc, -0.05)
+    _xform(b0, rx=0.0, ry=-10, s=1.0)
+    for ob in bpy.context.scene.objects:
+        if ob.type == 'MESH' and ob.name not in b0:
+            for v in ob.data.vertices:
+                v.co.z *= 0.9
+
+
+# ----------------------------------------------------------------- 쌍 수류탄: 호로쿠비야 둘 (흙 단지 + 새끼줄 망 + 타는 심지), 내리꽂힘
+def _place(before, loc=(0, 0, 0), ry=0.0, s=1.0):
+    M = (Matrix.Translation(V(loc)) @ Matrix.Rotation(math.radians(ry), 4, 'Y') @ Matrix.Diagonal(V((s, s, s, 1))))
+    for ob in bpy.context.scene.objects:
+        if ob.type == 'MESH' and ob.name not in before:
+            ob.data.transform(M)
+    return M
+
+
+def _horoku(loc, s, ry, mats, board=False, fuse_dir=(-0.3, 0.3)):
+    clay, wood, rope, fuse = mats
+    b0 = {o.name for o in bpy.context.scene.objects}
+    R = 0.42
+    secs = []
+    for i in range(17):
+        a = -math.pi / 2 + math.pi * i / 16
+        r = math.cos(a) * R * (1.0 - 0.1 * max(0, math.sin(a)))
+        secs.append(((0, 0, math.sin(a) * R * 0.9), max(r, 0.004), max(r, 0.004)))
+    loft(secs, clay, n=32, axis='Z', smooth=True, name='pot')
+    zt = R * 0.9
+    cyl(0.13, 0.07, (0, 0, zt), mat=clay, n=24)
+    cyl(0.15, 0.03, (0, 0, zt + 0.045), mat=clay, n=24)
+    cyl(0.09, 0.12, (0, 0, zt + 0.11), mat=wood, n=16, r2=0.08)
+
+    def sph(lon, lat, rr=R + 0.018):
+        return (math.sin(lon) * math.cos(lat) * rr, -math.cos(lon) * math.cos(lat) * rr, math.sin(lat) * rr * 0.9)
+    step = 30 if not board else 45
+    for sg in (1, -1):
+        for l0 in range(-150, 151, step):
+            pts = [sph(math.radians(l0 + sg * l), math.radians(l)) for l in range(-66, 67, 4)]
+            pts = [p for p in pts if p[1] < 0.08]
+            if len(pts) > 3:
+                tube(pts, 0.016 if not board else 0.022, rope, n=8, name='net')
+    for lat in (-66, 64):
+        tube([sph(math.radians(lo), math.radians(lat)) for lo in range(-180, 181, 10)], 0.022, rope, n=8, name='ring')
+    # 심지 (뒤 위로 끌림)
+    fz = zt + 0.17
+    dx, dz = fuse_dir
+    path = spline([(0.0, -0.02, fz), (dx * 0.3, -0.03, fz + 0.1), (dx * 0.7, -0.03, fz + dz * 0.5),
+                   (dx, -0.03, fz + dz)], 8)
+    tube(path, lambda t: 0.024 * (1 - t) + 0.016, fuse, n=8, name='fuse')
+    M = _place(b0, loc, ry, s)
+    e = M @ V((path[-1].x, path[-1].y, path[-1].z))
+    return e
+
+
+def arm_th_volley():
+    _ink(0.015)
+    b = _board()
+    _card('焙烙二連', [('#2b2a3a', 0.0, 1.0, 0.8, 0.3), ('#b5523a', 0.55, 1.0, 0.0, 0.7)], aspect=1.0, seed=223,
+          pos='tl', sign='br', halo=('#e7c78a', 0.85), ground_pat=('asanoha', '#9a8a78', 0.11, 0.3))
+    clay = toon('hv_clay', '#a2704a', boka=('z', 0.0, 0.36, '#4a3328', 0.92), edge=0.6, edge_col='#5e3b28')
+    clay2 = toon('hv_clay2', '#9a6844', boka=('z', 0.0, 0.36, '#46301f', 0.92), edge=0.6, edge_col='#583625')
+    wood = toon('hv_plug', '#b88a52', pat='grain', pat_col='#8a6236', pat_map='xz', pat_scale=(4, 8))
+    rope = toon('hv_rope', '#cdb172', pat='rope', pat_col='#8f7440', pat_map='uv', pat_scale=(16, 1))
+    fuse = toon('hv_fuse', '#7d5d3c', pat='rope', pat_col='#4f3a26', pat_map='uv', pat_scale=(30, 1))
+    fo = toon('hv_fo', U.SHU, boka=('z', 0.75, 1.25, U.TAN, 0.8))
+    fi = toon('hv_fi', U.KIHADA)
+    spark = toon('hv_spark', U.TAN)
+    # 둘: 오른쪽 아래로 내리꽂힘 (앞 큰 것 · 뒤 위 작은 것), 심지 불은 왼쪽 위로 끌림
+    pots = ((-0.3, 0.0, -0.32, 1.0, -28, clay), (0.55, 0.25, 0.42, 0.8, -24, clay2))
+    ends = []
+    for (x, y, z, s, ry, cm) in pots:
+        ends.append(_horoku((x, y, z), s, ry, (cm, wood, rope, fuse), board=b, fuse_dir=(-0.32, 0.26)))
+    for k, e in enumerate(ends):
+        flame(e.x, e.z, 0.34 if k == 0 else 0.28, (fo, fi), y=-0.6, ang=128, seed=3 + k)
+    if b:
+        return
+    rnd = random.Random(29)
+    for e in ends:
+        for _ in range(7):
+            a = math.radians(rnd.uniform(90, 220)); dd = rnd.uniform(0.25, 0.45)
+            disc(e.x + math.cos(a) * dd, e.z + 0.08 + math.sin(a) * dd * 0.85, rnd.uniform(0.01, 0.02), spark,
+                 y=-0.65, n=10, outline=rnd.random() < 0.5)
+    # 내리꽂는 결: 단지 뒤 (왼쪽 위) 로 끌리는 판 칼 자국 줄
+    sw = toon('hv_speed', U.GOFUN)
+    for (x, z, L) in ((-0.55, 0.05, 0.7), (-0.35, -0.2, 0.8), (0.3, 0.7, 0.6), (0.45, 0.55, 0.7), (-0.05, -0.45, 0.6)):
+        a = math.radians(148)
+        pts = [(x + math.cos(a) * L * i / 6, z + math.sin(a) * L * i / 6) for i in range(7)]
+        strip(pts, [0.018 * (1 - i / 6) + 0.003 for i in range(7)], sw, 0.5)
+
+
+from mathutils import Matrix  # noqa: E402
+
+WEAPONS.update({
+    'arm_sp_yoyo': (arm_sp_yoyo, (0, 0), NAVY),
+    'arm_th_volley': (arm_th_volley, (0, 0), NAVY),
+})
