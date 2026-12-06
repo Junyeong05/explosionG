@@ -34,7 +34,11 @@ import { LVFIX } from '../data/fix-lvfix';
 import { IDENT } from '../data/fix-ident';
 // 개선 ident2
 import { IDENT2 } from '../data/fix-ident2';
+
 import { identMark } from './weaponColors';
+
+/** 게임 기본 무기 테두리 두께 (px, 12-06 유저 1px). 미리보기 readab.outline 으로 바꿀 수 있다 (0 = 예전) */
+export const OUTLINE_PX = 1;
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;
@@ -213,8 +217,8 @@ export class ChaosDraw {
   focusFused = false;
   /** 읽힘 2 (리서치 12-06): 합친 몸 밖 무기 그림을 채도 · 밝기 낮게 (막 없이, 메인 · 보조 단계) */
   tierDim = false;
-  /** 읽힘 3 (12-06 유저: "무기 간 구분이 안 돼서 그런가, 나가 있는 무기들에 테두리를 두껍지 않게"): 판 위 무기 물체에 그 무기 색 테두리 (px, 0 = 없음) */
-  outline = 0;
+  /** 읽힘 3 (12-06 유저: "무기 간 구분이 안 돼서 그런가, 나가 있는 무기들에 테두리를 두껍지 않게"): 판 위 무기 물체에 그 무기 색 테두리 (px, 0 = 없음). 12-06 유저 "1px 정도로 넣어 봐" → 게임 기본 OUTLINE_PX */
+  outline = OUTLINE_PX;
   private fusedTeam: Set<string> | null = null;
   /**
    * 쿨타임 보이는 법 (12-06 유저: "우측 상단 쿨타임 좋긴 한데 조금 가리는 느낌", 시안 cd-chip).

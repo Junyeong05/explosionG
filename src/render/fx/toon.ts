@@ -64,6 +64,8 @@ export function artStyle(s: string): string {
 /** 여러 톤을 손으로 겹쳐 그리는 곳: 그동안 갈고리를 끈다 (안쪽 톤에 외곽선이 또 깔리지 않게) */
 /** 읽힘 4 (12-06 유저 "공격 위치 표기하는 원 테두리 얇게"): 공격 자리 표시 (decal · chevron) 를 그리는 동안 켜짐. Renderer 선 두께 갈고리가 markK 를 곱한다 */
 export const MARK = { on: false };
+/** 게임 기본 표시 원 선 두께 배율 (12-06 유저가 시안 mark 에서 ×0.5 고름). 미리보기 readab.markK 로 바꿀 수 있다 (1 = 예전) */
+export const MARK_K = 0.5;
 function marking(fn: () => void): void {
   const was = MARK.on;
   MARK.on = true;

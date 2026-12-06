@@ -8,10 +8,10 @@ import type { SimEvent } from '../sim/events';
 import type { Enemy } from '../sim/types';
 import type { World } from '../sim/World';
 import { Bolts, DamageNumbers, GlowCache, Particles, Puffs, Rings, Shake } from './fx/effects';
-import { MARK, TOON, decal, installToonHooks, stepA } from './fx/toon';
+import { MARK, MARK_K, TOON, decal, installToonHooks, stepA } from './fx/toon';
 import { ExpDraw } from './expDraw';
 import { HpBars } from './hpBars';
-import { type CdLook, ChaosDraw, FOCUS_DIM } from './chaosDraw';
+import { type CdLook, ChaosDraw, FOCUS_DIM, OUTLINE_PX } from './chaosDraw';
 import { SigFx } from './fx/sigFx';
 import { NapalmFx } from './fx/napalmFx';
 import type { ThemeSet } from './themeSprites';
@@ -93,8 +93,8 @@ export class Renderer {
     this.rings.lifeK = o.ringLife ?? 1;
     this.mainNums = !!o.mainNums;
     this.noAdd = !!o.noAdd;
-    this.chaosFx.outline = o.outline ?? 0;
-    this.markK = o.markK ?? 1;
+    this.chaosFx.outline = o.outline ?? OUTLINE_PX;
+    this.markK = o.markK ?? MARK_K;
   }
   /** 읽힘 2: 터짐 고리 · 불똥 · 번개를 더해 밝히지 않고 덮어 그린다 */
   private noAdd = false;
@@ -118,7 +118,7 @@ export class Renderer {
   /** 공격 · 범위 · 고리 선 두께 배율 (setReadab) */
   private lineK = 1;
   /** 읽힘 4: 공격 자리 표시 원 (decal · chevron) 선 두께 배율 */
-  private markK = 1;
+  private markK = MARK_K;
   /** 지금 곱하는 선 두께 (그 구간에서만 lineK) */
   private lwK = 1;
 
