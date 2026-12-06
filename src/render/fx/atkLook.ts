@@ -1,4 +1,5 @@
-import { ATK_LOOK, WALL, type AtkShape, type SweepWall } from '../../data/atk-look';
+import { ATK_ART, ATK_LOOK, WALL, type AtkShape, type SweepWall } from '../../data/atk-look';
+import { atkImg, drawAtkWall } from './atkArt';
 import { keyColor } from '../art/fuseArt';
 import { mixHex, rgba } from '../palette';
 import type { ThemeSprite } from '../themeSprites';
@@ -10,6 +11,7 @@ import { raw } from './weaponFx';
  */
 
 const CACHE = new Map<string, ThemeSprite>();
+const ART_SPR = new Map<string, ThemeSprite>();
 
 function ready(img: CanvasImageSource): boolean {
   return !(img instanceof HTMLImageElement) || (img.complete && img.naturalWidth > 0);
@@ -30,6 +32,16 @@ function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContex
 export function atkSprite(id: string, base: ThemeSprite): ThemeSprite | null {
   const look = ATK_LOOK[id];
   if (!look) return null;
+  // 그림체로 구운 공격 몸이 있으면 그것 (원반 · 독침 · 지옥불 · 뱀)
+  const art = ATK_ART[id] ? atkImg(ATK_ART[id]) : null;
+  if (art && 'shape' in look) {
+    let s = ART_SPR.get(id);
+    if (!s) {
+      s = { img: art.img, w: art.w, h: art.h, upright: look.shape !== 'disc', face: 1 };
+      ART_SPR.set(id, s);
+    }
+    return s;
+  }
   const got = CACHE.get(id);
   if (got) return got;
   if (!ready(base.img)) return null;
@@ -259,7 +271,9 @@ const SHAPES: Record<AtkShape, (x: CanvasRenderingContext2D, col: string) => voi
  * 넓은 쓸기 벽: 화면 폭 전체를 덮는 물 · 눈 · 흙더미. front(x) = 앞머리 y (sim 판정과 같은 출렁임), 위로 쓸어 올라간다.
  * t = 나온 지 몇 초, col = 쓸기 띠 색 (물)
  */
-export function drawSweepWall(ctx: CanvasRenderingContext2D, kind: SweepWall, W: number, front: (x: number) => number, t: number, col: string): void {
+export function drawSweepWall(ctx: CanvasRenderingContext2D, kind: SweepWall, W: number, front: (x: number) => number, t: number, col: string, id?: string): void {
+  // 그림체로 구운 벽 조각이 있으면 그것을 잇는다 (fx/atkArt.ts)
+  if (id && ATK_ART[id] && drawAtkWall(ctx, ATK_ART[id], W, front, t)) return;
   raw(() => {
     ctx.save();
     ctx.globalCompositeOperation = 'source-over';

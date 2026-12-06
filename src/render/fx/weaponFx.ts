@@ -2,6 +2,7 @@ import type { PatchFx, ZoneFx } from '../../data/fx-artfx';
 import { WHEEL } from '../../data/fx-artfx';
 import { rgba } from '../palette';
 import { TOON } from './toon';
+import { drawAtkPatch, drawAtkZone } from './atkArt';
 
 /**
  * 무기별 연출 (12-06, data/fx-artfx.ts, 꼬리표 artfx): 그림과 공격 모양을 맞춘다. 그림만.
@@ -40,6 +41,7 @@ export interface FxZone {
 
 /** 불고리: 속은 비우고 (아주 옅게), 테두리 띠 + 위로 날름거리는 불꽃 */
 export function drawFireRing(ctx: CanvasRenderingContext2D, z: FxZone): void {
+  if (drawAtkZone(ctx, 'firering', z)) return;
   raw(() => drawFireRing0(ctx, z));
 }
 function drawFireRing0(ctx: CanvasRenderingContext2D, z: FxZone): void {
@@ -92,6 +94,7 @@ function flame(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
 
 /** 장판 위에 얹는 것 (불고리 말고): 전기장 · 성역 · 독 포자밭 */
 export function drawZoneOverlay(ctx: CanvasRenderingContext2D, kind: ZoneFx, z: FxZone): void {
+  if (drawAtkZone(ctx, kind, z)) return;
   raw(() => drawZoneOverlay0(ctx, kind, z));
 }
 function drawZoneOverlay0(ctx: CanvasRenderingContext2D, kind: ZoneFx, z: FxZone): void {
@@ -236,6 +239,7 @@ function spores(ctx: CanvasRenderingContext2D, z: FxZone): void {
 
 /** 바닥 자국 (타르 · 빙판 · 눈밭): k = 지난 몫 0 → 1, id = 씨앗 */
 export function drawPatch(ctx: CanvasRenderingContext2D, kind: PatchFx, x: number, y: number, r: number, age: number, ttl: number, id: number, t: number): void {
+  if (drawAtkPatch(ctx, kind, x, y, r, age, ttl, id)) return;
   raw(() => drawPatch0(ctx, kind, x, y, r, age, ttl, id, t));
 }
 function drawPatch0(ctx: CanvasRenderingContext2D, kind: PatchFx, x: number, y: number, r: number, age: number, ttl: number, id: number, t: number): void {

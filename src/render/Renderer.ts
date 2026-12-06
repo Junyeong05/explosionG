@@ -11,6 +11,7 @@ import { Bolts, DamageNumbers, GlowCache, Particles, Puffs, Rings, Shake } from 
 import { elemOf } from './elemColor';
 import { PATCH_FX, ZONE_FX } from '../data/fx-artfx';
 import { drawFireRing, drawPatch, drawZoneOverlay, type FxZone } from './fx/weaponFx';
+import { ATK_ART } from './fx/atkArt';
 import { MARK, MARK_K, TOON, decal, installToonHooks, stepA } from './fx/toon';
 import { ExpDraw } from './expDraw';
 import { HpBars } from './hpBars';
@@ -516,6 +517,8 @@ export class Renderer {
       // 셀 연출: 공격 · 범위를 그리는 동안만 남색 외곽선 갈고리 (적 · HUD · 글자는 그대로)
       TOON.ink = TOON.mute = this.toon;
       this.lwK = this.lineK;
+      // 그림체로 구운 공격 조각 (fx/atkArt.ts): 그림 c11 판에서만, 고치기 전 꼬리표 atkart
+      ATK_ART.on = !world.isOld('atkart') && !!this.chaosFx.theme?.art?.styles;
       this.drawPatches(world);
       this.drawZones(world);
       this.drawMines(world);

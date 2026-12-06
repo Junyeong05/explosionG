@@ -37,6 +37,22 @@ export const ATK_LOOK: Readonly<Record<string, AtkLook>> = {
   arm_chicken: { crop: [0, 0.08, 0.4, 1] }, // 까마귀 셋 → 하나 (셋 나감)
 };
 
+/**
+ * 그림체로 구운 공격 조각 (12-07 유저: "그림체 정한 게 전혀 반영 안 됨"): 무기 id → 디자인 브랜치 c11atk 의 atk_* 그림
+ * (그 무기 그림체 키트로 구움, tools/art/gen-c11-atk.py). 그림 c11 판에서 있으면 위 shape · 아래 벽 · artfx 벡터 대신 쓴다. 꼬리표 atkart
+ */
+export const ATK_ART: Readonly<Record<string, string>> = {
+  arm_sp_disc: 'atk_disc',
+  arm_m_frogs: 'atk_frogs',
+  arm_m_hellrain: 'atk_hellrain',
+  arm_sw_snakes: 'atk_snakes',
+  arm_tsunami: 'atk_tsunami',
+  arm_c_surf: 'atk_surf',
+  arm_m_flood: 'atk_flood',
+  arm_m_avalanche: 'atk_avalanche',
+  arm_c_dozer: 'atk_dozer',
+};
+
 /** 넓은 쓸기 (화면 폭 전체): 가운데 그림 하나 대신 폭 전체를 덮는 벽 */
 export type SweepWall = 'water' | 'snow' | 'dirt';
 export const SWEEP_WALL: Readonly<Record<string, SweepWall>> = {

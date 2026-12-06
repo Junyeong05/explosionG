@@ -4134,10 +4134,10 @@ export class ChaosDraw {
     const wall = this.atkOld ? undefined : SWEEP_WALL[this.curSrc ?? a.src ?? ''];
     if (wall) {
       // 화면 폭 전체를 덮는 물 · 눈 · 흙더미 (가운데 그림 하나 대신, data/atk-look.ts)
-      drawSweepWall(ctx, wall, FW, (x) => a.y + sweepWave(x, a.t), a.t, col);
+      drawSweepWall(ctx, wall, FW, (x) => a.y + sweepWave(x, a.t), a.t, col, this.curSrc ?? a.src);
       if (wall === 'dirt') for (let i = 0; i < WALL.dozers; i++) {
         const x = ((i + 0.5) / WALL.dozers) * FW;
-        this.sprite(key, x, a.y + sweepWave(x, a.t) + 14 + Math.sin(this.time * 9 + i) * 1.5, 30, 0);
+        this.sprite(key, x, a.y + sweepWave(x, a.t) + 34 + Math.sin(this.time * 9 + i) * 1.5, 34, 0);
       }
       return;
     }
