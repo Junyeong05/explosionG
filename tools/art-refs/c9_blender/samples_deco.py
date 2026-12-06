@@ -1215,3 +1215,78 @@ WEAPONS.update({
     'arm_r_death': (arm_r_death, (0, 0), NAVY),
     'arm_sl_spark': (arm_sl_spark, (0, 0), NAVY),
 })
+
+
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷 둘레가 금 계단 띠 (style_deco_post) 이고 둘러싸인 틈은 메워지므로, 고리는 여덟 토막 (틈으로 가운데가 트임).
+def fx_shot_deco():
+    """탄: 진홍 계단 띠 유선형 물방울 (머리 오른쪽) + 금 코 · 검은 띠 + 뒤로 뻗는 속도 줄 셋 (크림 · 밝은 금)."""
+    reset()
+    for z, x0, w, col in ((0.15, -1.10, 0.08, CREAM), (-0.15, -1.20, 0.08, CREAM), (0.0, -1.60, 0.13, GOLD_L)):
+        line([(x0, z, 1), (-0.05, z, 1)], [0.0, w], col, n=1)
+    body = [(1.05, 0.0, 1), (0.80, 0.20), (0.40, 0.30), (0.0, 0.28), (-0.25, 0.16), (-0.33, 0.0), (-0.25, -0.16),
+            (0.0, -0.28), (0.40, -0.30), (0.80, -0.20)]
+    fill(body, Gv(CRIMS, -0.30, 0.30), n=6)
+    fill([(1.05, 0.0, 1), (0.80, 0.20), (0.62, 0.262, 1), (0.62, -0.262, 1), (0.80, -0.20)], Gv(GOLDS, -0.26, 0.26),
+         n=6)
+    poly([(0.50, 0.28), (0.56, 0.272), (0.56, -0.272), (0.50, -0.28)], BLACK)
+    line([(-0.15, 0.16, 1), (0.38, 0.215, 1)], [0.0, 0.035], IVORY, n=1)
+
+
+def fx_beam_deco():
+    """광선 한 토막: 위아래 대칭 계단 띠 (짙은 청록 → 청록 → 밝은 청록 → 크림 → 상아 심) + 금 가는 줄 둘. 좌우 끝은 곧게."""
+    reset()
+    X = 2.0
+    st = [(0.0, TEAL_D), (0.14, TEAL), (0.28, TEAL_L), (0.38, CREAM), (0.45, IVORY), (0.55, CREAM), (0.62, TEAL_L),
+          (0.72, TEAL), (0.86, TEAL_D)]
+    rect(-X, -0.5, X, 0.5, Gv(st, -0.5, 0.5))
+    for s in (1, -1):
+        rect(-X, s * 0.355 - 0.018, X, s * 0.355 + 0.018, GOLD_L)
+
+
+def fx_boom_deco():
+    """폭발: 해살 (긴 금 살 · 짧은 진홍 살 번갈아) + 가운데 계단 동심원 (진홍 → 금 → 밝은 금 → 상아 → 흰 금)."""
+    reset()
+    _sun((0, 0), 0.30, 0.86, 8, CRIM_L, rot=90 + 22.5, k=1.0, w=0.5)
+    _sun((0, 0), 0.30, 1.18, 8, GOLD_L, rot=90, k=1.0, w=0.5)
+    for r, col in ((0.60, CRIM), (0.49, GOLD), (0.39, GOLD_L), (0.27, IVORY), (0.13, GOLD_W)):
+        disc((0, 0), r, col, n=40)
+
+
+def fx_smoke_deco():
+    """연기 덩이: 둥근 혹 넷이 겹친 구름 (크롬 회색 계단 띠, 위가 밝음) + 혹마다 동심 호 줄 (포스터 구름)."""
+    reset()
+    lobes = (((-0.36, -0.14), 0.40), ((0.36, -0.16), 0.38), ((0.02, -0.30), 0.34), ((0.0, 0.18), 0.48))
+    paint = Gv([(0.0, CH1), (0.28, CH2), (0.58, CH3), (0.84, CH4)], -0.64, 0.66)
+    for c, r in lobes:
+        disc(c, r, paint, n=36)
+    for c, r in lobes:
+        arc(c, r * 0.72, 35, 145, 0.035, CH1, n=16)
+        arc(c, r * 0.44, 50, 130, 0.03, CH1, n=10)
+
+
+def fx_ring_deco():
+    """충격파 고리: 금 계단 띠 블록 여덟 (안 금 → 밝은 금 → 바깥 상아), 블록 사이 틈으로 가운데가 비어 있음."""
+    reset()
+    R0, R1 = 0.87, 1.0
+    gap = 11.0
+    for k in range(8):
+        a0, a1 = k * 45 + gap / 2, (k + 1) * 45 - gap / 2
+        am = math.radians((a0 + a1) / 2)
+        N = 8
+        outer = [(math.cos(math.radians(a0 + (a1 - a0) * i / N)) * R1, math.sin(math.radians(a0 + (a1 - a0) * i / N)) * R1)
+                 for i in range(N + 1)]
+        inner = [(math.cos(math.radians(a1 - (a1 - a0) * i / N)) * R0, math.sin(math.radians(a1 - (a1 - a0) * i / N)) * R0)
+                 for i in range(N + 1)]
+        g = G([(0.0, GOLD), (0.36, GOLD_L), (0.72, IVORY)], (math.cos(am) * R0, math.sin(am) * R0),
+              (math.cos(am) * R1, math.sin(am) * R1))
+        poly(outer + inner, g)
+
+
+WEAPONS.update({
+    'fx_shot_deco': (fx_shot_deco, (0, 0), NAVY),
+    'fx_beam_deco': (fx_beam_deco, (0, 0), NAVY),
+    'fx_boom_deco': (fx_boom_deco, (0, 0), NAVY),
+    'fx_smoke_deco': (fx_smoke_deco, (0, 0), NAVY),
+    'fx_ring_deco': (fx_ring_deco, (0, 0), NAVY),
+})

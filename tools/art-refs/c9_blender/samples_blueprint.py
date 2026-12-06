@@ -1344,3 +1344,122 @@ def atk_dozer():
 
 
 WEAPONS['atk_dozer'] = (atk_dozer, (12, 18), rig.NAVY, 0)
+
+
+# ===================================================================== 12-07 2차 공통 연출 (판 컷: 대상만, 투명 배경)
+# 이 그림체 무기가 낸 탄 · 광선 · 폭발 · 연기 · 충격 고리. 도면 결: 흰 하늘빛 윤곽 + 세 단 파랑 면 + 단면 빗금.
+def _fx_annulus(R0, R1, depth, mat, n=72, y=0.0, a0=0.0, a1=360.0, name='annulus'):
+    """XZ 평면 고리 판 (a0..a1 도 호, 360 이면 닫힌 고리)."""
+    bm = bmesh.new()
+    full = abs(a1 - a0) >= 359.9
+    k = n if full else max(2, int(n * abs(a1 - a0) / 360) + 1)
+    rows = []
+    for yy in (y - depth / 2, y + depth / 2):
+        inn, out = [], []
+        for i in range(k):
+            a = math.radians(a0 + (a1 - a0) * i / (k if full else k - 1))
+            inn.append(bm.verts.new((math.cos(a) * R0, yy, math.sin(a) * R0)))
+            out.append(bm.verts.new((math.cos(a) * R1, yy, math.sin(a) * R1)))
+        rows.append((inn, out))
+    (fi, fo), (bi, bo) = rows
+    m = k if full else k - 1
+    for i in range(m):
+        j = (i + 1) % k
+        bm.faces.new((fi[i], fo[i], fo[j], fi[j]))
+        bm.faces.new((bi[j], bo[j], bo[i], bi[i]))
+        bm.faces.new((fo[i], bo[i], bo[j], fo[j]))
+        bm.faces.new((fi[j], bi[j], bi[i], fi[i]))
+    if not full:
+        bm.faces.new((fi[0], bi[0], bo[0], fo[0]))
+        bm.faces.new((fo[-1], bo[-1], bi[-1], fi[-1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _link(bm, name, mat, smooth=False)
+
+
+def _fx_ball(c, r, mat, sq=(1.0, 1.0, 1.0), n=20, name='puff'):
+    secs = []
+    k = 10
+    for i in range(k + 1):
+        a = math.pi * i / k
+        x = c[0] - r * sq[0] * math.cos(a)
+        rr = max(1e-3, r * math.sin(a))
+        secs.append(((x, c[1], c[2]), rr * sq[1], rr * sq[2]))
+    return loft(secs, mat, n=n, smooth=True, name=name, axis='X')
+
+
+def _fx_star(n, ro, ri, seed, jit=0.18, rot=0.0):
+    import random as _r
+    rnd = _r.Random(seed)
+    pts = []
+    for i in range(2 * n):
+        a = math.radians(rot) + math.pi * i / n
+        r = (ro if i % 2 == 0 else ri) * (1 + rnd.uniform(-jit, jit))
+        pts.append((math.cos(a) * r, math.sin(a) * r))
+    return pts
+
+
+# ------------------------------------------------------------------ 탄: 포탄 옆 도면 (머리 오른쪽) + 뒤 단면 빗금 꼬리
+def fx_shot_blueprint():
+    m = _mats()
+    steel, mid, dk, sec, lit = m['steel'], m['mid'], m['dk'], m['sec'], m['lit']
+    # 몸: 보트테일 -> 원통 -> 오자이브 머리
+    loft([((-0.46, 0, 0), 0.17, 0.17), ((-0.36, 0, 0), 0.22, 0.22), ((0.12, 0, 0), 0.22, 0.22),
+          ((0.34, 0, 0), 0.19, 0.19), ((0.5, 0, 0), 0.12, 0.12), ((0.6, 0, 0), 0.05, 0.05), ((0.64, 0, 0), 0.012, 0.012)],
+         steel, n=24, smooth=True, name='shell')
+    # 탄대 (구리 띠) · 신관 이음
+    cyl(0.232, 0.09, (-0.26, 0, 0), axis='X', mat=dk, n=24)
+    cyl(0.196, 0.025, (0.34, 0, 0), axis='X', mat=mid, n=24)
+    # 꼬리: 뒤로 나란한 속도 줄 셋 (도면 화살 결, 가운데가 김)
+    for z, L in ((0.12, 0.26), (0.0, 0.4), (-0.12, 0.26)):
+        box((L, 0.04, 0.05), (-0.5 - L / 2, 0.02, z), mat=mid, bevel=0)
+
+
+# ------------------------------------------------------------------ 광선: 도파관 한 토막 (가운데 밝은 심 + 위아래 빗금 테), 좌우는 잘린 끝
+def fx_beam_blueprint():
+    m = _mats()
+    steel, mid, sec, lit = m['steel'], m['mid'], m['sec'], m['lit']
+    L = 2.4
+    cyl(0.3, L, (0, 0, 0), axis='X', mat=sec, n=28)
+    box((L, 0.04, 0.2), (0, -0.3, 0), mat=mid, bevel=0)
+    box((L, 0.04, 0.09), (0, -0.33, 0), mat=lit, bevel=0)
+
+
+# ------------------------------------------------------------------ 폭발: 정면 도해 (빗금 친 바깥 별 -> 안 별 -> 밝은 심) + 튀는 파편
+def fx_boom_blueprint():
+    m = _mats()
+    steel, mid, dk, sec, lit = m['steel'], m['mid'], m['dk'], m['sec'], m['lit']
+    rig.slab(_fx_star(11, 1.0, 0.62, 3, rot=8), 0.18, sec, y=0.0, inset=0.25)
+    rig.slab(_fx_star(9, 0.68, 0.44, 5, rot=-6), 0.18, mid, y=-0.12, inset=0.25)
+    cyl(0.3, 0.06, (0, -0.24, 0), axis='Y', mat=lit, n=28)
+    # 파편 다섯 (밖으로 날아가는 깎은 조각)
+    from rig import rock
+    for k, a in enumerate((30, 105, 170, 250, 320)):
+        r = math.radians(a)
+        rock((math.cos(r) * 1.14, -0.05, math.sin(r) * 1.14), (0.16, 0.1, 0.12), steel if k % 2 else dk, seed=40 + k,
+             n=10, rot=(k * 20, a, 0))
+
+
+# ------------------------------------------------------------------ 연기: 덩이 다섯 (윤곽 선 + 세 단 파랑), 도면 구름 기호처럼
+def fx_smoke_blueprint():
+    m = _mats()
+    mid, steel = m['mid'], m['steel']
+    for k, (x, z, r) in enumerate(((-0.42, -0.12, 0.42), (0.38, -0.16, 0.4), (0.0, 0.22, 0.5), (-0.5, 0.32, 0.3),
+                                   (0.5, 0.3, 0.32))):
+        _fx_ball((x, -0.06 * k, z), r, steel if k == 2 else mid, sq=(1.0, 0.6, 0.9))
+
+
+# ------------------------------------------------------------------ 충격 고리: 위에서 본 빗금 고리 판 (테 = 반지름 13%) + 안쪽 가는 테
+def fx_ring_blueprint():
+    m = _mats()
+    sec, mid = m['sec'], m['mid']
+    _fx_annulus(0.87, 1.0, 0.08, sec, n=96)
+    _fx_annulus(0.84, 0.875, 0.06, mid, n=96, y=-0.04)
+
+
+WEAPONS.update({
+    'fx_shot_blueprint': (fx_shot_blueprint, (0, 0), rig.NAVY),
+    'fx_beam_blueprint': (fx_beam_blueprint, (0, 0), rig.NAVY),
+    'fx_boom_blueprint': (fx_boom_blueprint, (0, 0), rig.NAVY),
+    'fx_smoke_blueprint': (fx_smoke_blueprint, (0, 0), rig.NAVY),
+    'fx_ring_blueprint': (fx_ring_blueprint, (0, 0), rig.NAVY),
+})

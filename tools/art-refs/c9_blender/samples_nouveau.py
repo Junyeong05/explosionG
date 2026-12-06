@@ -960,3 +960,96 @@ WEAPONS = {
     'arm_sw_doves': (arm_sw_doves, (0, 0), NAVY),
     'arm_sl_queen': (arm_sl_queen, (0, 0), NAVY),
 }
+
+
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷 · 대상만. 무하 결: 채찍 곡선 · 차분한 색 + 금 · 칸 경계의 갈색 선 (후처리). 잔 무늬 없이 굵은 칸 몇.
+FLAME = '#c9773f'     # 불 (석판화 주황, 팔레트 HAIR 보다 밝게)
+FLAME_L = '#e2ab62'   # 밝은 불
+SMOKE = '#c3c8bc'     # 연기 (잿빛 옥색)
+SMOKE_M = '#a99aae'   # 연기 그늘 (옅은 자주)
+
+
+def _spiral(c, r0, r1, turns, a0=0.0, n=24, cw=False):
+    s = -1 if cw else 1
+    return [(c[0] + math.cos(a0 + s * 2 * math.pi * turns * i / n) * (r0 + (r1 - r0) * i / n),
+             c[1] + math.sin(a0 + s * 2 * math.pi * turns * i / n) * (r0 + (r1 - r0) * i / n)) for i in range(n + 1)]
+
+
+def fx_shot_nouveau():
+    """탄: 금 테 두른 상아 물방울 (머리 오른쪽) + 뒤로 흐르는 채찍 곡선 불 타래 셋."""
+    for (pts, w, col, y) in (
+            ([(0.42, 0.20), (0.02, 0.30), (-0.42, 0.16), (-0.92, 0.22)], [0.24, 0.17, 0.09, 0.012], FLAME, 0.06),
+            ([(0.42, -0.20), (0.02, -0.30), (-0.42, -0.16), (-0.92, -0.22)], [0.24, 0.17, 0.09, 0.012], FLAME, 0.06),
+            ([(0.44, 0.0), (0.0, 0.06), (-0.50, -0.04), (-1.12, 0.02)], [0.34, 0.24, 0.12, 0.012], FLAME_L, 0.04)):
+        strip(pts, w, col, y, n=8, name='tail')
+    drop = [(1.02, 0.0, 1), (0.82, 0.32), (0.52, 0.38), (0.28, 0.24), (0.22, 0.0), (0.28, -0.24), (0.52, -0.38),
+            (0.82, -0.32)]
+    fill(drop, GOLD, 0.0, n=6, name='head')
+    fill([(0.90, 0.0, 1), (0.74, 0.22), (0.52, 0.27), (0.36, 0.16), (0.32, 0.0), (0.36, -0.16), (0.52, -0.27),
+          (0.74, -0.22)], IVORY, -0.01, n=6, name='core')
+
+
+def fx_beam_nouveau():
+    """광선 한 토막 (4 : 1, 좌우 잘린 띠): 상아 심 · 크림 · 금 띠 · 바깥은 물결 진 불빛 띠 (무늬는 폭 0.5 마다 되풀이)."""
+    X0, X1, Pd = -2.0, 2.0, 0.5
+    k = 64
+    xs = [X0 + (X1 - X0) * i / k for i in range(k + 1)]
+    top = [(x, 0.345 + 0.05 * math.sin(2 * math.pi * (x - X0) / Pd)) for x in xs]
+    bot = [(x, -0.345 - 0.05 * math.sin(2 * math.pi * (x - X0) / Pd + math.pi)) for x in xs]
+    poly(top + bot[::-1], FLAME, 0.0, name='beam_o')
+    poly([(X0, 0.235), (X1, 0.235), (X1, -0.235), (X0, -0.235)], GOLD, -0.01, name='beam_g')
+    poly([(X0, 0.185), (X1, 0.185), (X1, -0.185), (X0, -0.185)], CREAM, -0.02, name='beam_c')
+    poly([(X0, 0.09), (X1, 0.09), (X1, -0.09), (X0, -0.09)], IVORY, -0.03, name='beam_i')
+
+
+def fx_boom_nouveau():
+    """폭발 한 송이 (정면): 금 테 상아 심 + 조금 휘감는 채찍 곡선 불꽃잎 (두 겹, 길이 셋) + 뒤 연기 구름 셋."""
+    for a, r in ((150, 0.30), (30, 0.27), (265, 0.26)):
+        t = math.radians(a)
+        disc((math.cos(t) * 0.64, math.sin(t) * 0.64), r, SMOKE if a != 265 else SMOKE_M, 0.2, n=30)
+    def petal(a, r0, r1, w, twist, col, y):
+        P = lambda r, t: (math.cos(t) * r, math.sin(t) * r)
+        pts = [(*P(r0, a - w), 1), P((r0 + r1) * 0.5, a - w * 0.9 + twist * 0.4), P(r1 * 0.86, a + twist * 0.75 - w * 0.25),
+               (*P(r1, a + twist), 1), P(r1 * 0.80, a + twist * 0.85 + w * 0.2), P((r0 + r1) * 0.5, a + w * 0.7 + twist * 0.45),
+               (*P(r0, a + w), 1)]
+        fill(pts, col, y, n=5, name='petal')
+    n = 12
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        L = (1.0, 0.80, 0.90)[i % 3]
+        petal(a, 0.28, L, math.pi / n * 1.0, 0.22, FLAME if i % 2 == 0 else HAIR, 0.1)
+    for i in range(n):
+        a = 2 * math.pi * (i + 0.5) / n
+        petal(a, 0.26, 0.60 + 0.06 * (i % 2), math.pi / n * 0.75, 0.18, FLAME_L, 0.05)
+    disc((0, 0), 0.34, GOLD, 0.0, n=40)
+    disc((0, 0), 0.27, IVORY, -0.01, n=40)
+    ink(_spiral((0, 0), 0.05, 0.17, 1.0, n=20), [0.004, 0.009, 0.004], y=-0.02)
+
+
+def fx_smoke_nouveau():
+    """연기 덩이: 둥근 덩이 넷이 겹친 구름 + 안에 말려 들어가는 소용돌이 손 선 (무하 연기 결)."""
+    for (c, r, col, y) in (((-0.36, -0.14), 0.40, SMOKE_M, 0.1), ((0.36, -0.18), 0.36, SMOKE_M, 0.1),
+                           ((0.0, 0.16), 0.48, SMOKE, 0.05), ((0.46, 0.30), 0.26, SMOKE, 0.06)):
+        disc(c, r, col, y, n=40)
+    ink(_spiral((0.02, 0.18), 0.09, 0.30, 0.95, a0=math.pi, n=26), [0.004, 0.011, 0.005], y=0.0)
+    ink(_spiral((-0.40, -0.20), 0.07, 0.20, 0.8, a0=0.5, n=18, cw=True), [0.003, 0.008, 0.004], y=0.0)
+
+
+def fx_ring_nouveau():
+    """충격파 고리 (위에서 본): 무하 후광의 모자이크 띠만 — 금 테 + 상아 · 옅은 청록 칸 스물넷, 가운데는 비움 (13%)."""
+    n = 24
+    for i in range(n):
+        arcband((0, 0), 0.87, 1.0, 360 * i / n, 360 * (i + 1) / n, GOLD, 0.0, n=4, name='gold')
+    for i in range(n):
+        arcband((0, 0), 0.895, 0.975, 360 * i / n + 1.2, 360 * (i + 1) / n - 1.2, IVORY if i % 2 else TEAL_L, -0.01,
+                n=4, name='tile')
+
+
+WEAPONS.update({
+    'fx_shot_nouveau': (fx_shot_nouveau, (0, 0), NAVY),
+    'fx_beam_nouveau': (fx_beam_nouveau, (0, 0), NAVY),
+    'fx_boom_nouveau': (fx_boom_nouveau, (0, 0), NAVY),
+    'fx_smoke_nouveau': (fx_smoke_nouveau, (0, 0), NAVY),
+    'fx_ring_nouveau': (fx_ring_nouveau, (0, 0), NAVY),
+})

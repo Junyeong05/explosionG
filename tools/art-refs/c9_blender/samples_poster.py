@@ -1410,3 +1410,98 @@ WEAPONS = {
     'arm_a_cluster': (arm_a_cluster, (-14, 30), NAVY),
     'arm_c_tractor': (arm_c_tractor, (-6, 35), NAVY),
 }
+
+
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷 (대상만). 정옆 (0°, 0°) 에서 XZ 평면의 납작한 잉크 판 (앞 = -Y). 잉크는 빨강 · 검정 · 크림 · 황토뿐.
+def _fxm():
+    return dict(red=flat('fx_red', 'red'), blk=flat('fx_blk', 'black'), cream=flat('fx_cream', 'cream'),
+                ochre=flat('fx_ochre', 'ochre'))
+
+
+def _pl(pts, mat, y=0.0):
+    return prism(pts, 0.01, mat, y=y, bevel=0, name='ink')
+
+
+def _rc(x0, z0, x1, z1):
+    return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+
+
+def fx_shot_poster():
+    """탄: 리시츠키의 '빨간 쐐기' — 오른쪽을 찌르는 길쭉한 빨강 삼각, 밑동에 검정 띠,
+    뒤로 크림 막대 셋 (길이가 줄어드는 구성주의 속도 막대). 머리 오른쪽."""
+    note('')
+    M = _fxm()
+    _pl([(1.0, 0.0), (0.02, 0.2), (0.02, -0.2)], M['red'], y=0.0)
+    _pl([(0.02, 0.2), (0.14, 0.176), (0.14, -0.176), (0.02, -0.2)], M['blk'], y=-0.01)
+    for z, x0 in ((0.13, -0.22), (0.0, -0.34), (-0.13, -0.16)):
+        _pl(_rc(x0, z - 0.035, -0.04, z + 0.035), M['cream'], y=0.0)
+
+
+def fx_beam_poster():
+    """광선 한 토막: 크림 심 · 검정 가는 줄 · 빨강 띠 · 가장자리 검정 막대 리듬 (위아래 반 칸 엇갈림).
+    길이 4 · 높이 1, 막대 간격 0.5 (8 칸) 라 이어 붙여도 맞음. 좌우 끝은 그냥 잘림."""
+    note('')
+    M = _fxm()
+    X0, X1 = -2.0, 2.0
+    _pl(_rc(X0, -0.5, X1, 0.5), M['red'], y=0.0)
+    _pl(_rc(X0, -0.17, X1, 0.17), M['cream'], y=-0.01)
+    for s in (1, -1):
+        _pl(_rc(X0, min(s * 0.22, s * 0.26), X1, max(s * 0.22, s * 0.26)), M['blk'], y=-0.01)
+        ph = 0.0 if s > 0 else 0.25
+        for i in range(-1, 9):
+            x = X0 + ph + i * 0.5
+            a, b = max(x, X0), min(x + 0.25, X1)
+            if b - a > 0.01:
+                _pl(_rc(a, min(s * 0.38, s * 0.5), b, max(s * 0.38, s * 0.5)), M['blk'], y=-0.01)
+
+
+def fx_boom_poster():
+    """폭발: 구성주의 빛살 — 빨강 톱니 별 (뾰족 열여섯) 위로 검정 쐐기 여덟이 뻗고, 황토 원 · 크림 심."""
+    note('')
+    M = _fxm()
+    N = 16
+    jag = (1.0, 0.70, 0.88, 0.64, 0.95, 0.72, 0.84, 0.66)
+    P = []
+    for i in range(2 * N):
+        a = math.pi * i / N + 0.1
+        r = jag[(i // 2) % len(jag)] if i % 2 == 0 else 0.42
+        P.append((math.cos(a) * r, math.sin(a) * r))
+    _pl(P, M['red'], y=0.0)
+    for i in range(8):
+        a = 2 * math.pi * i / 8 + 0.1 + math.pi / N * 2
+        L = 0.92 if i % 2 == 0 else 0.74
+        hw = 0.07
+        _pl([(math.cos(a) * L, math.sin(a) * L), (math.cos(a + math.pi / 2) * hw, math.sin(a + math.pi / 2) * hw),
+             (math.cos(a - math.pi / 2) * hw, math.sin(a - math.pi / 2) * hw)], M['blk'], y=-0.01)
+    circ = lambda r, n=40: [(math.cos(2 * math.pi * k / n) * r, math.sin(2 * math.pi * k / n) * r) for k in range(n)]
+    _pl(circ(0.40), M['ochre'], y=-0.02)
+    _pl(circ(0.27), M['cream'], y=-0.03)
+
+
+def fx_smoke_poster():
+    """연기 덩이: 크림 잉크 공 넷 (석판 망점 명암: 그늘 쪽만 검정 점) — 명암 없는 회색 대신 점."""
+    note('', light=(-0.5, 0.75, 0.8))
+    cream = toon('fx_smoke', '#ece1c6', ink='cream', ht=0.42, dark=0.06)
+    for c, r in (((-0.30, 0.0, -0.12), 0.40), ((0.30, 0.05, -0.14), 0.42), ((0.02, -0.05, 0.24), 0.46),
+                 ((-0.02, -0.1, -0.30), 0.34)):
+        puff(c, r, cream, n=20, rings=10)
+
+
+def fx_ring_poster():
+    """충격파 고리 (위에서 봄): 빨강 테 (반지름의 13%) + 바깥 반쪽에 검정 호 넷 (구성주의 원 · 호 리듬). 가운데는 빔."""
+    note('')
+    M = _fxm()
+    annulus((0, 0, 0), (0, 1, 0), 0.87, 1.0, 0, 360, M['red'], depth=0.01, n=96, up=(0, 0, 1))
+    for i in range(4):
+        a0 = 90 * i + 20
+        annulus((0, -0.01, 0), (0, 1, 0), 0.935, 1.0, a0, a0 + 40, M['blk'], depth=0.01, n=16, up=(0, 0, 1))
+
+
+WEAPONS.update({
+    'fx_shot_poster': (fx_shot_poster, (0, 0), NAVY),
+    'fx_beam_poster': (fx_beam_poster, (0, 0), NAVY),
+    'fx_boom_poster': (fx_boom_poster, (0, 0), NAVY),
+    'fx_smoke_poster': (fx_smoke_poster, (0, 0), NAVY),
+    'fx_ring_poster': (fx_ring_poster, (0, 0), NAVY),
+})

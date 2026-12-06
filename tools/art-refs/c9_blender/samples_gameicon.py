@@ -1280,3 +1280,89 @@ WEAPONS.update({
     'arm_tr_poison': (arm_tr_poison, (20, 16), NAVY),
     'arm_th_cake': (arm_th_cake, (12, 18), NAVY),
 })
+
+
+# ============================================================ 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷 · 대상만, 정면 (원근 거의 없이). 빛나는 심 재질 (가운데 하얗게 끓고 가장자리 짙은 색) + 칠한 덩이 연기.
+def _fx_smoke_m():
+    return (toon('fx_smoke', '#a29aae', shadow='#6a6276', deep='#3e3848', light='#d6d0e0', hi='#eeeaf4', spec=0.0,
+                 rough=0.7, mottle=0.12, vgrad=0.1, ao=0.15),
+            toon('fx_smoke_d', '#847c90', shadow='#564e62', deep='#322c3c', light='#b6aec2', hi='#d4cede', spec=0.0,
+                 rough=0.7, mottle=0.12, vgrad=0.1, ao=0.15))
+
+
+def fx_shot_gameicon():
+    """탄: 옆에서 본 빛나는 불 구슬 (머리 오른쪽) + 뒤로 가늘어지는 불빛 꼬리."""
+    persp(9.0)
+    head = glow('fx_shot', '#ffa02a', core='#fffbe0', edge='#d0300a')
+    tail = glow('fx_tail', '#ff6a14', core='#ffd890', edge='#a01806')
+    tube([(0.52, 0.06, 0.0), (0.0, 0.06, 0.01), (-0.6, 0.06, -0.01), (-1.2, 0.06, 0.0)], [0.25, 0.17, 0.08, 0.01],
+         tail, n=12, soft=3, name='tail')
+    ball((0.62, -0.1, 0.0), 0.29, head, n=20, rings=12, sq=(1.3, 1.0, 1.0))
+
+
+def fx_beam_gameicon():
+    """광선 한 토막 (4 : 1, 좌우 잘린 띠): 하얗게 끓는 굵은 빛줄기 + 그 둘레를 감는 밝은 빛 가닥 둘 (한 바퀴 = 폭 1.0)."""
+    persp(9.0)
+    beam = glow('fx_beam', '#ff8a1a', core='#fff6d0', edge='#a8280a')
+    strand = glow('fx_strand', '#ffc040', core='#fff0b0', edge='#e06010')
+    X0, X1 = -2.0, 2.0
+    tube([(X0, 0.0, 0.0), (X1, 0.0, 0.0)], [0.3, 0.3], beam, n=24, name='beam')
+    for ph in (0.0, math.pi):
+        pts = []
+        for i in range(161):
+            x = X0 + (X1 - X0) * i / 160
+            t = 2 * math.pi * (x - X0) / 1.0 + ph
+            pts.append((x, -math.cos(t) * 0.36, math.sin(t) * 0.36))
+        tube(pts, [0.04] * len(pts), strand, n=8, name='strand')
+
+
+def fx_boom_gameicon():
+    """폭발 한 송이 (정면): 하얗게 끓는 빛 구슬 + 사방으로 뻗는 불 가시 두 겹 + 뒤 칠한 연기 덩이 + 불티."""
+    persp(9.0)
+    rnd = random.Random(6)
+    core = glow('fx_boom', '#ffb030', core='#ffffff', edge='#e05010', swirl=0.4)
+    sp_o = glow('fx_spk_o', '#ff6a14', core='#ffd27a', edge='#a01806')
+    sp_i = glow('fx_spk_i', '#ffd04a', core='#fffbe0', edge='#ff8a20')
+    sm, smd = _fx_smoke_m()
+    for k in range(6):
+        a = math.radians(rnd.uniform(25, 155) if k < 4 else rnd.uniform(205, 335))
+        r = rnd.uniform(0.52, 0.66)
+        ball((math.cos(a) * r, 0.5, math.sin(a) * r), rnd.uniform(0.24, 0.3), smd if k % 2 else sm, n=14, rings=9)
+    n = 12
+    for k in range(n):
+        a = 2 * math.pi * (k + rnd.uniform(-0.2, 0.2)) / n
+        L = (0.98, 0.7, 0.86)[k % 3]
+        spike((math.cos(a) * 0.2, 0.2, math.sin(a) * 0.2), (math.cos(a) * L, 0.2, math.sin(a) * L), 0.15, sp_o, n=8)
+    for k in range(n):
+        a = 2 * math.pi * (k + 0.5) / n
+        L = 0.6 + 0.08 * (k % 2)
+        spike((math.cos(a) * 0.18, 0.0, math.sin(a) * 0.18), (math.cos(a) * L, 0.0, math.sin(a) * L), 0.11, sp_i, n=8)
+    ball((0, -0.3, 0), 0.36, core, n=22, rings=14)
+
+
+def fx_smoke_gameicon():
+    """연기 덩이: 칠한 잿빛 보라 덩이 여럿 (빛은 왼쪽 위, 그늘 쪽은 짙게)."""
+    persp(9.0)
+    rnd = random.Random(2)
+    sm, smd = _fx_smoke_m()
+    for c, r, m in (((0.36, 0.2, -0.2), 0.32, smd), ((-0.34, 0.16, -0.16), 0.36, sm), ((0.0, 0.0, 0.16), 0.42, sm),
+                    ((0.44, 0.1, 0.26), 0.24, sm), ((-0.1, 0.24, -0.38), 0.24, smd), ((-0.42, 0.08, 0.22), 0.22, sm),
+                    ((0.12, -0.1, -0.12), 0.26, sm)):
+        ball(c, r, m, n=18, rings=11, sq=(rnd.uniform(1.0, 1.12), 0.45, rnd.uniform(0.9, 1.0)))
+
+
+def fx_ring_gameicon():
+    """충격파 고리 (위에서 본): 빛나는 금빛 고리 (가운데 줄이 하얗게 끓음), 가운데는 비움. 굵기 반지름 13%."""
+    persp(9.0)
+    ring = glow('fx_ring', '#ffc04a', core='#fffbe0', edge='#c05010')
+    torus(0.935, 0.065, (0, 0, 0), rot=(90, 0, 0), mat=ring, n=72, m=10)
+
+
+WEAPONS.update({
+    'fx_shot_gameicon': (fx_shot_gameicon, (0, 0), NAVY),
+    'fx_beam_gameicon': (fx_beam_gameicon, (0, 0), NAVY),
+    'fx_boom_gameicon': (fx_boom_gameicon, (0, 0), NAVY),
+    'fx_smoke_gameicon': (fx_smoke_gameicon, (0, 0), NAVY),
+    'fx_ring_gameicon': (fx_ring_gameicon, (0, 0), NAVY),
+})

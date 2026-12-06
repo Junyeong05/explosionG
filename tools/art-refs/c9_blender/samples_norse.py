@@ -1464,3 +1464,92 @@ def atk_snakes():
 WEAPONS.update({
     'atk_snakes': (atk_snakes, (0, 0), NAVY),
 })
+
+
+# ------------------------------------------------------------------ 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷 둘레가 칼로 오린 판자 조각 (style_norse_post) 이고 둘러싸인 틈은 메워지므로, 고리는 네 토막 (틈으로 가운데가 트임).
+def _disc_pts(c, r, n=24, a0=0.0):
+    return [(c[0] + math.cos(a0 + 2 * math.pi * i / n) * r, c[1] + math.sin(a0 + 2 * math.pi * i / n) * r)
+            for i in range(n)]
+
+
+def fx_shot_norse():
+    """탄: 붉은 칠 물방울 몸 (머리 오른쪽) + 검은 칠 코 + 뒤로 흩날리는 리본 꼬리 셋 (우르네스 띠)."""
+    for pts, w, col in (([(-0.30, 0.10), (-0.70, 0.24), (-1.05, 0.26), (-1.30, 0.16)], [0.20, 0.15, 0.08, 0.0], RED),
+                        ([(-0.30, -0.10), (-0.70, -0.24), (-1.05, -0.26), (-1.30, -0.16)], [0.20, 0.15, 0.08, 0.0], RED),
+                        ([(-0.30, 0.0), (-0.80, 0.03), (-1.25, -0.02), (-1.62, 0.02)], [0.26, 0.18, 0.10, 0.0], YEL)):
+        bandshape(pts, w, paint(col, cover=0.9), top=-0.10, d=0.12, n=8, name='tail', bev=0.35)
+    body = [(1.00, 0.0, 1), (0.78, 0.19), (0.40, 0.29), (0.0, 0.27), (-0.30, 0.17), (-0.42, 0.0), (-0.30, -0.17),
+            (0.0, -0.27), (0.40, -0.29), (0.78, -0.19)]
+    relief(body, paint(RED, cover=0.92), top=-0.13, d=0.15, n=6, bev=0.35, name='shot')
+    relief([(1.00, 0.0, 1), (0.80, 0.17), (0.60, 0.24, 1), (0.60, -0.24, 1), (0.80, -0.17)],
+           paint(BLACK, cover=0.92), top=-0.17, d=0.05, n=4, bev=0.4, name='nose')
+    band([(-0.22, 0.09), (0.12, 0.16), (0.50, 0.12)], [0.0, 0.10, 0.0], paint(WHITE, cover=0.85), base=-0.13, h=0.04,
+         n=6, groove=False, name='hi')
+
+
+def fx_beam_norse():
+    """광선 한 토막: 붉은 칠 띠 + 가운데 솟은 흰 납 심 + 노란 오커 가는 줄 + 위아래 검은 늑대 이빨 (좌우 끝은 곧게 잘림)."""
+    X = 2.0
+    relief([(-X, -0.42, 1), (X, -0.42, 1), (X, 0.42, 1), (-X, 0.42, 1)], paint(RED, cover=0.9), top=-0.13, d=0.15,
+           n=1, bev=0.25, name='beam')
+    relief([(-X, -0.14, 1), (X, -0.14, 1), (X, 0.14, 1), (-X, 0.14, 1)], paint(WHITE, cover=0.9), top=-0.19, d=0.08,
+           n=1, bev=0.4, name='core')
+    for s in (1, -1):
+        band([(-X, s * 0.21), (X, s * 0.21)], 0.06, paint(YEL, cover=0.9), base=-0.13, h=0.03, n=1, groove=False)
+        for i in range(16):
+            x0 = -X + 0.25 * i
+            relief([(x0 + 0.02, s * 0.42, 1), (x0 + 0.23, s * 0.42, 1), (x0 + 0.125, s * 0.29, 1)],
+                   paint(BLACK, cover=0.92), top=-0.15, d=0.04, n=1, bev=0.3, name='tooth')
+
+
+def fx_boom_norse():
+    """폭발 한 송이: 흰 납 둥근 심 위 붉은 소용돌이 (링에리케) + 휘어 끝이 말리는 붉은 불 혀 아홉 + 사이 노란 짧은 혀."""
+    K = 9
+    for i in range(K):
+        a = 2 * math.pi * (i + 0.5) / K
+        pts = [(math.cos(a + 0.22 * t) * r, math.sin(a + 0.22 * t) * r) for t, r in ((0, 0.28), (0.5, 0.52), (1, 0.74))]
+        bandshape(pts, [0.24, 0.16, 0.0], paint(YEL, cover=0.9), top=-0.11, d=0.12, n=6, name='tongue2', bev=0.35)
+    for i in range(K):
+        a = 2 * math.pi * i / K
+        pts = [(math.cos(a + sw) * r, math.sin(a + sw) * r)
+               for sw, r in ((0.0, 0.30), (0.14, 0.60), (0.30, 0.90), (0.52, 1.08), (0.78, 1.04))]
+        bandshape(pts, [0.36, 0.30, 0.20, 0.10, 0.0], paint(RED, cover=0.92), top=-0.13, d=0.15, n=6, name='tongue',
+                  bev=0.35)
+    relief(_disc_pts((0, 0), 0.46, 28), paint(WHITE, cover=0.9), top=-0.17, d=0.10, n=2, bev=0.35, name='core')
+    sp = spiral((0.0, 0.0), 0.04, 0.36, 1.7, a0=0.5)
+    band(sp, [0.05 + 0.07 * i / (len(sp) - 1) for i in range(len(sp))], paint(RED, cover=0.95), base=-0.17, h=0.04,
+         n=2, groove=False, name='curl')
+
+
+def fx_smoke_norse():
+    """연기 덩이: 바랜 흰 납 칠 둥근 혹 넷 (돋을새김) 에 혹마다 새긴 소용돌이 (검정 칠, 닳음)."""
+    lobes = (((-0.40, -0.16), 0.40, -0.13), ((0.38, -0.20), 0.38, -0.14), ((0.02, 0.20), 0.48, -0.16),
+             ((0.42, 0.34), 0.24, -0.12))
+    for c, r, top in lobes:
+        relief(_disc_pts(c, r, 24), paint(WHITE, cover=0.86), top=top, d=0.12, n=2, bev=0.4, name='lobe')
+    for k, (c, r, top) in enumerate(lobes):
+        sp = spiral(c, r * 0.10, r * 0.62, 1.3, a0=1.0 + k * 1.7, cw=k % 2 == 0)
+        band(sp, [0.03 + 0.04 * i / (len(sp) - 1) for i in range(len(sp))], paint(BLACK, cover=0.85), base=top,
+             h=0.03, n=2, groove=False, name='scroll')
+
+
+def fx_ring_norse():
+    """충격파 고리: 붉은 칠 굵은 띠 네 토막 (모따기 · 가운데 흰 납 줄), 토막 사이 틈으로 가운데가 비어 있음."""
+    R, W = 0.93, 0.14
+    gap = math.radians(22.0)
+    for k in range(4):
+        a0 = math.radians(45 + 90 * k) + gap / 2
+        a1 = math.radians(45 + 90 * (k + 1)) - gap / 2
+        pts = [(math.cos(a0 + (a1 - a0) * i / 10) * R, math.sin(a0 + (a1 - a0) * i / 10) * R) for i in range(11)]
+        bandshape(pts, W, paint(RED, cover=0.9), top=-0.13, d=0.14, n=3, name='ring', bev=0.35)
+        band(pts[1:-1], 0.035, paint(WHITE, cover=0.85), base=-0.13, h=0.025, n=3, groove=False, name='ringline')
+
+
+WEAPONS.update({
+    'fx_shot_norse': (fx_shot_norse, (0, 0), NAVY),
+    'fx_beam_norse': (fx_beam_norse, (0, 0), NAVY),
+    'fx_boom_norse': (fx_boom_norse, (0, 0), NAVY),
+    'fx_smoke_norse': (fx_smoke_norse, (0, 0), NAVY),
+    'fx_ring_norse': (fx_ring_norse, (0, 0), NAVY),
+})

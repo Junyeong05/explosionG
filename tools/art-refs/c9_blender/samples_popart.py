@@ -1502,3 +1502,87 @@ def atk_electric():
 WEAPONS.update({
     'atk_electric': (atk_electric, (0, 0), NAVY),
 })
+
+
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷 (대상만). 정옆 (0°, 0°), XZ 평면의 납작한 효과 판 (앞 = -Y). 둘레 먹선은 Freestyle 붓 선.
+V_FX = (0, 0)
+
+
+def _ring_mesh(r0, r1, mat, y=0.0, n=96, name='ring'):
+    """구멍 뚫린 납작한 고리 (XZ 평면): 안 · 밖 가장자리 모두 먹선이 붙음."""
+    bm = bmesh.new()
+    O = [bm.verts.new((math.cos(2 * math.pi * i / n) * r1, y, math.sin(2 * math.pi * i / n) * r1)) for i in range(n)]
+    I = [bm.verts.new((math.cos(2 * math.pi * i / n) * r0, y, math.sin(2 * math.pi * i / n) * r0)) for i in range(n)]
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((I[i], I[j], O[j], O[i]))
+    return _link(bm, name, mat, smooth=False)
+
+
+def fx_shot_popart():
+    """탄: 만화 총알 — 노랑 탄두 · 빨강 탄피 띠 (먹선), 뒤로 흰 속도선 셋 (먹선 없이 종이 흰 줄). 머리 오른쪽."""
+    M = _mats()
+    for z, x0, t in ((0.12, -0.30, 0.09), (0.0, -0.44, 0.12), (-0.12, -0.26, 0.09)):
+        o = prism([(x0, z), (0.10, z + t / 2), (0.10, z - t / 2)], 0.03, M['fw'], y=0.06, bevel=0)
+        o['noline'] = True                       # 가는 쐐기라 먹선이 덮어 버림: 흰 종이 줄만
+    prism([(1.0, 0.0), (0.86, 0.13), (0.62, 0.19), (0.34, 0.19), (0.34, -0.19), (0.62, -0.19), (0.86, -0.13)],
+          0.05, M['fy'], y=0.0, bevel=0)
+    prism([(0.06, 0.19), (0.34, 0.19), (0.34, -0.19), (0.06, -0.19)], 0.05, M['fr'], y=0.0, bevel=0)
+    o = prism([(0.50, 0.15), (0.84, 0.10), (0.84, 0.06), (0.50, 0.10)], 0.02, M['fw'], y=-0.05, bevel=0)
+    o['noline'] = True
+
+
+def fx_beam_popart():
+    """광선 한 토막: 흰 심 · 노랑 띠 · 빨강 띠 · 위아래 먹 가장자리 (먹선은 직접 그린 띠라 좌우 끝엔 선 없음),
+    빨강 띠 위에 벤데이 점. 길이 4 · 높이 1, 좌우 끝은 그냥 잘림."""
+    M = _mats()
+    X0, X1 = -2.0, 2.0
+    R = lambda z0, z1: [(X0, z0), (X1, z0), (X1, z1), (X0, z1)]
+    for (z0, z1), m, y in (((-0.5, 0.5), 'fk', 0.0), ((-0.43, 0.43), 'frd', -0.01), ((-0.27, 0.27), 'fy', -0.02),
+                           ((-0.11, 0.11), 'fw', -0.03)):
+        o = prism(R(z0, z1), 0.01, M[m], y=y, bevel=0)
+        o['noline'] = True
+    for s in (1, -1):
+        o = prism(R(min(s * 0.255, s * 0.285), max(s * 0.255, s * 0.285)), 0.01, M['fk'], y=-0.04, bevel=0)
+        o['noline'] = True
+
+
+def fx_boom_popart():
+    """폭발: 'Whaam!' 식 — 노랑 톱니 별 · 빨강 별 · 흰 심 (겹마다 붓 먹선), 뒤로 청 벤데이 점 연기 혹."""
+    M = _mats()
+    fxpoly(cloud(0.0, 0.0, 0.70, 0.66, 9, seed=3, depth=0.28), (0, 0, 0), V_FX, M['fbd'], push=0.4, name='smoke')
+    fxpoly(star(0.0, 0.0, 1.0, 0.56, 13, seed=11, jit=0.22), (0, 0, 0), V_FX, M['fy'], push=0.3, name='burst')
+    fxpoly(star(0.0, 0.0, 0.66, 0.36, 11, seed=12, jit=0.25, rot=0.15), (0, 0, 0), V_FX, M['fr'], push=0.2,
+           name='burst')
+    fxpoly(star(0.0, 0.0, 0.34, 0.20, 8, seed=13, jit=0.2, rot=0.3), (0, 0, 0), V_FX, M['fw'], push=0.1,
+           name='core')
+
+
+def fx_smoke_popart():
+    """연기 덩이: 흰 종이 뭉게구름 (붓 먹선) + 오른쪽 아래로 청 벤데이 점 그늘 구름."""
+    M = _mats()
+    fxpoly(cloud(0.08, -0.08, 0.76, 0.66, 10, seed=8, depth=0.17), (0, 0, 0), V_FX, M['fbd'], push=0.3, name='shade')
+    fxpoly(cloud(0.0, 0.0, 0.72, 0.62, 10, seed=8, depth=0.17), (0, 0, 0), V_FX, M['fw'], push=0.2, name='puff')
+
+
+def fx_ring_popart():
+    """충격파 고리 (위에서 봄): 노랑 테 (반지름의 13%) 안팎 붓 먹선 + 테 위 빨강 조각 넷. 가운데는 빔."""
+    M = _mats()
+    _ring_mesh(0.87, 1.0, M['fy'], y=0.0)
+    for i in range(4):
+        a0 = math.radians(90 * i + 30)
+        a1 = a0 + math.radians(28)
+        P = [(math.cos(a0 + (a1 - a0) * k / 8) * 0.985, math.sin(a0 + (a1 - a0) * k / 8) * 0.985) for k in range(9)]
+        P += [(math.cos(a1 - (a1 - a0) * k / 8) * 0.885, math.sin(a1 - (a1 - a0) * k / 8) * 0.885) for k in range(9)]
+        o = prism(P, 0.01, M['fr'], y=-0.02, bevel=0)
+        o['noline'] = True
+
+
+WEAPONS.update({
+    'fx_shot_popart': (fx_shot_popart, V_FX, NAVY),
+    'fx_beam_popart': (fx_beam_popart, V_FX, NAVY),
+    'fx_boom_popart': (fx_boom_popart, V_FX, NAVY),
+    'fx_smoke_popart': (fx_smoke_popart, V_FX, NAVY),
+    'fx_ring_popart': (fx_ring_popart, V_FX, NAVY),
+})

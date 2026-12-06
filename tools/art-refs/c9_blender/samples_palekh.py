@@ -1436,3 +1436,96 @@ def atk_snow():
 WEAPONS.update({
     'atk_snow': (atk_snow, (0, 0), NAVY),
 })
+
+
+# ===================================================================== 12-07 2차 공통 연출 (판 컷: 대상만, 투명 배경)
+# 이 그림체 무기가 낸 탄 · 광선 · 폭발 · 연기 · 충격 고리. 팔레흐 결: 밑칠 -> 겹칠 -> 빛, 머리카락 금선.
+# 판 후처리가 갇힌 틈을 옻칠 검정으로 메우므로 고리는 세 조각 (사이 틈) 으로 끊어 가운데가 비게 한다.
+def _fx_arc(R, a0, a1, n=10):
+    return [(math.cos(math.radians(a0 + (a1 - a0) * i / n)) * R, math.sin(math.radians(a0 + (a1 - a0) * i / n)) * R)
+            for i in range(n + 1)]
+
+
+# ------------------------------------------------------------------ 탄: 불새 깃 불덩이 (머리 오른쪽) + 뒤로 휘날리는 불 혀
+def fx_shot_palekh():
+    reset()
+    for c, ang, L, w, o, i_, b in (((0.2, 0.06), 176, 0.95, 0.2, RED, CIN, 0.12),
+                                   ((0.2, -0.05), 188, 0.72, 0.16, RED_D, RED, -0.15),
+                                   ((0.22, 0.1), 160, 0.55, 0.12, CIN, GOLD_L, 0.2)):
+        tongue(c, ang, L, w, o, i_, b)
+    fill(ell((0.3, 0.0), 0.27, 0.21, 20), RED, n=3, ol=GOLD, w=HW * 1.6)
+    fill(ell((0.34, 0.02), 0.19, 0.14, 18), CIN, n=3)
+    fill(ell((0.39, 0.035), 0.1, 0.07, 14), GOLD_L, n=3)
+    disc((0.42, 0.045), 0.035, SNOW, n=10)
+    gold([(0.12, 0.13), (-0.2, 0.1), (-0.5, 0.06)], HW * 1.2, n=6)
+    gold([(0.1, -0.12), (-0.18, -0.12), (-0.4, -0.08)], HW * 1.2, n=6)
+
+
+# ------------------------------------------------------------------ 광선: 진홍 -> 주홍 -> 금 -> 흰 심 띠, 위아래 금선 + 금 물결 (좌우는 잘린 끝)
+def fx_beam_palekh():
+    reset()
+    X = 1.2
+    for h, hx in ((0.3, RED_D), (0.22, RED), (0.14, CIN), (0.07, GOLD_L), (0.025, SNOW)):
+        poly([(-X, -h), (X, -h), (X, h), (-X, h)], hx)
+    for z in (0.285, -0.285, 0.14, -0.14):
+        line([(-X, z), (X, z)], HW * 1.4, GOLD, n=1)
+    # 금 물결 (진홍 띠 안, 한 토막에 세 굽이: 이어 붙여도 맞음)
+    for s in (1, -1):
+        pts = [(-X + 2 * X * i / 36, s * (0.21 + 0.035 * math.sin(2 * math.pi * 3 * i / 36))) for i in range(37)]
+        line(pts, HW, GOLD_L, n=1)
+
+
+# ------------------------------------------------------------------ 폭발: 불꽃 송이 (휘도는 진홍 혀 -> 주홍 혀 -> 금 심 -> 흰 빛) + 금 소용돌이선
+def fx_boom_palekh():
+    reset()
+    for k in range(11):
+        a = k * 360 / 11 + 8
+        tongue((math.cos(math.radians(a)) * 0.3, math.sin(math.radians(a)) * 0.3), a, 0.78 + 0.12 * (k % 2), 0.24,
+               RED, CIN, bend=0.3)
+    for k in range(8):
+        a = k * 45 + 25
+        tongue((math.cos(math.radians(a)) * 0.2, math.sin(math.radians(a)) * 0.2), a, 0.5, 0.18, CIN, GOLD_L, bend=0.35)
+    disc((0, 0), 0.34, GOLD, n=24, ol=GOLD_L, w=HW * 1.4)
+    disc((-0.03, 0.03), 0.24, GOLD_L, n=20)
+    disc((-0.06, 0.06), 0.11, SNOW, n=14)
+    for k in range(5):
+        a0 = k * 72
+        gold([(math.cos(math.radians(a0 + t * 9)) * (0.36 + 0.06 * t), math.sin(math.radians(a0 + t * 9)) * (0.36 + 0.06 * t))
+              for t in range(7)], HW * 1.2, n=4)
+
+
+# ------------------------------------------------------------------ 연기: 겹친 구름 덩이 (먹빛 밑칠 -> 잿빛 -> 흰 빛) + 금 소용돌이선
+def fx_smoke_palekh():
+    reset()
+    puffs = ((-0.4, -0.08, 0.4), (0.38, -0.12, 0.36), (0.0, 0.22, 0.48), (0.5, 0.3, 0.26))
+    for x, z, r in puffs:
+        disc((x, z), r, '#3e3a44', n=22)
+    for x, z, r in puffs:
+        disc((x - r * 0.1, z + r * 0.1), r * 0.82, '#8a8590', n=20)
+    for x, z, r in puffs:
+        disc((x - r * 0.22, z + r * 0.22), r * 0.5, '#d4cfc6', n=18)
+    for x, z, r in puffs[:3]:
+        gold([(x + math.cos(math.radians(200 + t * 22)) * r * (0.72 - 0.06 * t),
+               z + math.sin(math.radians(200 + t * 22)) * r * (0.72 - 0.06 * t)) for t in range(8)], HW * 1.2, n=4)
+
+
+# ------------------------------------------------------------------ 충격 고리: 세 조각 바람 띠 (군청 + 금 테, 끝이 가늘게) — 사이 틈으로 가운데가 빔
+def fx_ring_palekh():
+    reset()
+    for a0 in (14, 134, 254):
+        a1 = a0 + 111
+        n = 12
+        pts = _fx_arc(0.935, a0, a1, n)
+        wd = [0.13 * min(1.0, 0.6 + 2.4 * min(i, n - i) / n) for i in range(n + 1)]
+        line(pts, wd, BLUE, n=4, ol=GOLD, ow=HW * 1.3)
+        line(_fx_arc(0.955, a0 + 8, a1 - 8, n), [0.04] * (n + 1), BLUE_L, n=4)
+        gold(_fx_arc(0.9, a0 + 14, a1 - 14, n), HW * 1.1, n=4)
+
+
+WEAPONS.update({
+    'fx_shot_palekh': (fx_shot_palekh, (0, 0), NAVY),
+    'fx_beam_palekh': (fx_beam_palekh, (0, 0), NAVY),
+    'fx_boom_palekh': (fx_boom_palekh, (0, 0), NAVY),
+    'fx_smoke_palekh': (fx_smoke_palekh, (0, 0), NAVY),
+    'fx_ring_palekh': (fx_ring_palekh, (0, 0), NAVY),
+})

@@ -1329,3 +1329,94 @@ WEAPONS.update({
     'arm_a_ducks': (arm_a_ducks, (0, 0), NAVY),
     'arm_f_acid': (arm_f_acid, (44, 0), NAVY),
 })
+
+
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷 · 대상만, 정면 평판 (깊이 차는 DTH 0.14 보다 작게: 층 사이에 깊이 금이 안 생기게).
+# fx_* 는 style_pixel_post.PALS 에 없어서 기본 사다리 SWARM (잿빛 · 핏빛 · 남색 · 갈색 · 금 · 유리) 으로 줄인다 ->
+# 재질 색도 SWARM 단을 그대로 써서 색이 안 흔들리게.
+import random
+from style_pixel_post import SWARM as _SW
+
+_GR, _BL, _AU = _SW['gray'], _SW['blood'], _SW['gold']
+
+
+def _poly_r(c, radii, rot=0.0, sq=(1.0, 1.0)):
+    n = len(radii)
+    return [(c[0] + math.cos(math.radians(rot) + 2 * math.pi * i / n) * r * sq[0],
+             c[1] + math.sin(math.radians(rot) + 2 * math.pi * i / n) * r * sq[1]) for i, r in enumerate(radii)]
+
+
+def fx_shot_pixel():
+    """탄: 옆에서 본 금빛 탄 (머리 오른쪽, 위에 흰 빛줄) + 뒤로 핏빛 · 주황 불꼬리 두 단."""
+    ember = F('px_fs_e', _BL, 2)
+    flame = F('px_fs_f', _BL, 3)
+    peach = F('px_fs_p', _BL, 4)
+    gold = glow('px_fs_g', _AU[1])
+    shine = F('px_fs_w', _GR, 6)
+    prism([(0.30, 0.30), (-0.30, 0.22), (-1.18, 0.04), (-1.18, -0.04), (-0.30, -0.22), (0.30, -0.30)], 0.04, ember,
+          y=0.04, bevel=0, outline=False)
+    prism([(0.30, 0.22), (-0.20, 0.15), (-0.72, 0.03), (-0.72, -0.03), (-0.20, -0.15), (0.30, -0.22)], 0.04, flame,
+          y=0.02, bevel=0, outline=False)
+    prism([(0.30, 0.11), (-0.30, 0.02), (-0.30, -0.02), (0.30, -0.11)], 0.04, peach, y=0.0, bevel=0, outline=False)
+    prism([(1.02, 0.06), (1.02, -0.06), (0.86, -0.24), (0.20, -0.30), (0.12, -0.20), (0.12, 0.20), (0.20, 0.30),
+           (0.86, 0.24)], 0.04, gold, y=-0.02, bevel=0, outline=False)
+    prism([(0.86, 0.20), (0.30, 0.22), (0.30, 0.10), (0.84, 0.08)], 0.04, shine, y=-0.04, bevel=0, outline=False)
+
+
+def fx_beam_pixel():
+    """광선 한 토막 (4 : 1, 좌우 잘린 띠): 흰 심 · 금 · 주황 · 핏빛 가장자리 (단마다 한 줄, 손으로 찍은 띠)."""
+    X0, X1 = -2.0, 2.0
+    for (h, mat, y) in ((0.36, F('px_fb_e', _BL, 2), 0.04), (0.26, F('px_fb_f', _BL, 3), 0.02),
+                        (0.17, glow('px_fb_g', _AU[1]), 0.0), (0.08, F('px_fb_w', _GR, 6), -0.02)):
+        prism([(X0, h), (X1, h), (X1, -h), (X0, -h)], 0.04, mat, y=y, bevel=0, outline=False)
+
+
+def fx_boom_pixel():
+    """폭발 한 송이 (정면): 들쭉날쭉한 핏빛 별 -> 주황 -> 금 -> 흰 심, 둘레 잿빛 연기 덩이 셋 · 금 불티 넷."""
+    rnd = random.Random(9)
+    smoke = F('px_fx_s', _GR, 4)
+    smoke_d = F('px_fx_sd', _GR, 3)
+    for (c, r, m) in (((-0.62, 0.52), 0.30, smoke), ((0.66, 0.46), 0.26, smoke_d), ((0.48, -0.66), 0.27, smoke)):
+        prism(_poly_r(c, [r] * 12), 0.04, m, y=0.06, bevel=0, outline=False)
+    n = 11
+    outer = [(1.0 if i % 2 == 0 else 0.56) * rnd.uniform(0.86, 1.05) for i in range(2 * n)]
+    prism(_poly_r((0, 0), outer, rot=8), 0.04, F('px_fx_e', _BL, 2), y=0.04, bevel=0, outline=False)
+    mid = [(0.78 if i % 2 == 0 else 0.46) * rnd.uniform(0.88, 1.05) for i in range(2 * n)]
+    prism(_poly_r((0, 0), mid, rot=24), 0.04, F('px_fx_f', _BL, 3), y=0.02, bevel=0, outline=False)
+    inner = [(0.54 if i % 2 == 0 else 0.34) * rnd.uniform(0.9, 1.05) for i in range(16)]
+    prism(_poly_r((0, 0), inner, rot=0), 0.04, glow('px_fx_g', _AU[1]), y=0.0, bevel=0, outline=False)
+    prism(_poly_r((0.02, 0.03), [0.24] * 12), 0.04, F('px_fx_w', _GR, 6), y=-0.02, bevel=0, outline=False)
+    for (x, z) in ((1.12, 0.10), (-1.10, -0.18), (-0.20, 1.12), (0.12, -1.12)):
+        prism([(x - 0.07, z - 0.07), (x + 0.07, z - 0.07), (x + 0.07, z + 0.07), (x - 0.07, z + 0.07)], 0.04,
+              glow('px_fx_sp', _AU[1]), y=0.0, bevel=0, outline=False)
+
+
+def fx_smoke_pixel():
+    """연기 덩이: 잿빛 둥근 덩이 셋 (그늘 단은 오른쪽 아래, 밝은 단은 왼쪽 위에 찍음)."""
+    base = F('px_fk_b', _GR, 4)
+    dark = F('px_fk_d', _GR, 3)
+    lite = F('px_fk_l', _GR, 5)
+    blobs = (((-0.34, -0.14), 0.42), ((0.38, -0.20), 0.36), ((0.02, 0.24), 0.46))
+    for (c, r) in blobs:
+        prism(_poly_r((c[0] + 0.06, c[1] - 0.06), [r] * 16), 0.04, dark, y=0.04, bevel=0, outline=False)
+    for (c, r) in blobs:
+        prism(_poly_r(c, [r * 0.90] * 16), 0.04, base, y=0.02, bevel=0, outline=False)
+    for (c, r) in blobs:
+        prism(_poly_r((c[0] - r * 0.28, c[1] + r * 0.28), [r * 0.42] * 12), 0.04, lite, y=0.0, bevel=0,
+              outline=False)
+
+
+def fx_ring_pixel():
+    """충격파 고리 (위에서 본): 흰 단 고리 (바깥 반은 한 단 어둡게), 가운데는 비움. 테 굵기 반지름 15%."""
+    _ring2d((0, 0), 0.925, 1.0, F('px_fr_o', _GR, 5), n=40, y=0.02, depth=0.04)
+    _ring2d((0, 0), 0.85, 0.925, F('px_fr_i', _GR, 6), n=40, y=0.0, depth=0.04)
+
+
+WEAPONS.update({
+    'fx_shot_pixel': (fx_shot_pixel, (0, 0), NAVY),
+    'fx_beam_pixel': (fx_beam_pixel, (0, 0), NAVY),
+    'fx_boom_pixel': (fx_boom_pixel, (0, 0), NAVY),
+    'fx_smoke_pixel': (fx_smoke_pixel, (0, 0), NAVY),
+    'fx_ring_pixel': (fx_ring_pixel, (0, 0), NAVY),
+})

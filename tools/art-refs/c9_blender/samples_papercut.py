@@ -1134,3 +1134,83 @@ WEAPONS = {
     'arm_sp_firewheel': (arm_sp_firewheel, (0, 0), NAVY),
     'arm_sw_butterfly': (arm_sw_butterfly, (0, 0), NAVY),
 }
+
+
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 종이는 붉은 종이 · 금종이 둘 뿐 (후처리가 파란 기를 구멍으로 빼서 회색 · 흰 종이는 못 씀) -> 연기는 금종이.
+def fx_shot_papercut():
+    """탄: 붉은 종이 물방울 (머리 오른쪽) + 금종이 머리 · 구멍 눈 + 뒤로 흩날리는 종이 꼬리 셋 (가운데에 아몬드 칼 구멍) · 소용돌이 칼 선."""
+    reset()
+    line([(-0.15, 0.12), (-0.62, 0.24), (-1.05, 0.24), (-1.36, 0.14)], [0.22, 0.15, 0.08, 0.0])
+    line([(-0.15, -0.12), (-0.62, -0.24), (-1.05, -0.24), (-1.36, -0.14)], [0.22, 0.15, 0.08, 0.0])
+    line([(-0.15, 0.0), (-0.80, 0.0), (-1.70, 0.0)], [0.30, 0.16, 0.0])
+    fill([(1.05, 0.0, 1), (0.80, 0.22), (0.40, 0.32), (0.0, 0.30), (-0.30, 0.18), (-0.42, 0.0), (-0.30, -0.18),
+          (0.0, -0.30), (0.40, -0.32), (0.80, -0.22)])
+    fill([(0.96, 0.0, 1), (0.76, 0.15), (0.52, 0.21), (0.33, 0.13), (0.28, 0.0), (0.33, -0.13), (0.52, -0.21),
+          (0.76, -0.15)], GOLD)
+    swirl((-0.02, 0.0), 0.19, 1.4, 0.055, 90, cw=True)
+    almond((-0.74, 0.0), 0.34, 0.07)
+
+
+def fx_beam_papercut():
+    """광선 한 토막: 붉은 종이 띠 + 가운데 금종이 심 + 위아래 톱니 (锯齿) 세모 구멍 줄. 좌우 끝은 곧게 (무늬 주기 0.25 로 이어 붙음)."""
+    reset()
+    X = 2.0
+    poly([(-X, -0.45), (X, -0.45), (X, 0.45), (-X, 0.45)])
+    poly([(-X, -0.13), (X, -0.13), (X, 0.13), (-X, 0.13)], GOLD)
+    for s in (1, -1):
+        for i in range(16):
+            x = -X + 0.125 + 0.25 * i
+            poly([(x - 0.085, s * 0.36), (x + 0.085, s * 0.36), (x, s * 0.20)], HOLE)
+
+
+def fx_boom_papercut():
+    """폭발: 바람개비처럼 휜 붉은 불 혀 열 + 사이 금종이 짧은 혀 + 붉은 둥근 판 (구멍 고리 · 초승달 칼 자국) + 금 꽃 심 (团花)."""
+    reset()
+    c = (0.0, 0.0)
+    for i in range(10):
+        _flame(c, 0.50, 0.86, i * 36 + 18, 26, 22, hx=GOLD)
+    for i in range(10):
+        _flame(c, 0.50, 1.12, i * 36, 32, 30)
+    disc(c, 0.62, n=40)
+    ring(c, 0.47, 0.055, n=36)
+    for i in range(10):
+        a = i * 36 + 18
+        crescent((math.cos(math.radians(a)) * 0.555, math.sin(math.radians(a)) * 0.555), 0.045, a, 0.02)
+    disc(c, 0.34, GOLD, n=28)
+    for i in range(6):
+        teardrop(c, 0.13, 0.29, 90 + 60 * i, 0.10)
+    disc(c, 0.08, HOLE, n=12)
+
+
+def fx_smoke_papercut():
+    """연기 덩이: 금종이 구름 (둥근 혹 넷이 이어진 한 장) + 혹마다 감기는 云纹 칼 선."""
+    reset()
+    lobes = (((0.0, 0.20), 0.42, 200, True), ((-0.38, -0.10), 0.34, 340, False), ((0.38, -0.12), 0.32, 160, True),
+             ((0.0, -0.28), 0.30, 270, False))
+    for cc, r, a0, cw in lobes:
+        disc(cc, r, GOLD, n=28)
+    for cc, r, a0, cw in lobes:
+        swirl(cc, r * 0.72, 1.4, r * 0.16, a0, cw=cw)
+
+
+def fx_ring_papercut():
+    """충격파 고리: 붉은 종이 가는 테 + 바깥 톱니 술 (锯齿) 서른둘, 가운데는 비어 있음."""
+    reset()
+    R, W = 0.90, 0.08
+    ring((0, 0), R, W, hx=RED, n=48)
+    for i in range(32):
+        a = math.radians(i * 360 / 32)
+        b = math.radians(360 / 32 * 0.42)
+        r0 = R + W / 2 - 0.01
+        poly([(math.cos(a - b) * r0, math.sin(a - b) * r0), (math.cos(a) * 1.0, math.sin(a) * 1.0),
+              (math.cos(a + b) * r0, math.sin(a + b) * r0)])
+
+
+WEAPONS.update({
+    'fx_shot_papercut': (fx_shot_papercut, (0, 0), NAVY),
+    'fx_beam_papercut': (fx_beam_papercut, (0, 0), NAVY),
+    'fx_boom_papercut': (fx_boom_papercut, (0, 0), NAVY),
+    'fx_smoke_papercut': (fx_smoke_papercut, (0, 0), NAVY),
+    'fx_ring_papercut': (fx_ring_papercut, (0, 0), NAVY),
+})

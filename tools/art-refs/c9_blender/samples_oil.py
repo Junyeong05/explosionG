@@ -2572,3 +2572,104 @@ WEAPONS.update({
     'arm_a_boulders': (arm_a_boulders, (8, 14), NAVY),
     'arm_sl_pumpkin': (arm_sl_pumpkin, (8, 16), NAVY),
 })
+
+
+# ================================================================ 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷 · 대상만, 정면 (0°, 0°). 운석 · 머스킷 연기와 같은 재질 결 (불 혀 _flame · 연기 공), 덩어리 크게.
+def _fx_fire():
+    return (glow('fxfo', '#c8381a', core='#ff8a30'), glow('fxfi', '#ffa83a', core='#fff2c0'))
+
+
+def _fx_smoke_mats():
+    return (toon('fxsmoke', '#8a827a', light='#e4ddd2', shadow='#3e3832', var=0.14, glowy=0.5, rim=1.4, core=0.3,
+                 soft=0.14),
+            toon('fxsmoked', '#5e5650', light='#a89e92', shadow='#262220', var=0.14, glowy=0.35, soft=0.14))
+
+
+def fx_shot_oil():
+    """탄: 옆에서 본 달군 탄환 (머리 오른쪽) + 뒤로 끌리는 불 혀 (운석 꼬리 결)."""
+    rnd = random.Random(4)
+    f_out, f_in = _fx_fire()
+    hot = glow('fxshot', '#ff7a1a', core='#fff6d8')
+    ball((0.62, -0.05, 0.0), 0.26, hot, n=16, rings=10, sq=(1.25, 1.0, 1.0))
+    for k in range(7):
+        z = (k - 3) * 0.06
+        L = rnd.uniform(1.05, 1.45) * (1.0 - abs(z) * 1.6)
+        _flame((f_out, f_in), (0.55, 0.0, z), (-1.0, 0.0, -z * 0.25), L, rnd.uniform(0.12, 0.17), rnd, sway=0.10)
+    flush()
+
+
+def fx_beam_oil():
+    """광선 한 토막 (4 : 1, 좌우 잘린 띠): 흰 금빛 심 · 주황 불빛 띠 · 위아래로 뒤로 흘러 나부끼는 불 혀."""
+    rnd = random.Random(8)
+    f_out, f_in = _fx_fire()
+    outer = glow('fxbo', '#e0601e', core='#ffb050')
+    core = glow('fxbc', '#ffd27a', core='#fffbea')
+    X0, X1 = -2.0, 2.0
+    for s in (1, -1):
+        for k in range(10):
+            x = X0 + 0.32 + k * 0.4 + (0.2 if s < 0 else 0.0)
+            if x > X1 - 0.05:
+                continue
+            _flame((f_out, f_in), (x, 0.05, 0.1 * s), (-0.75, 0.0, s * 0.66), rnd.uniform(0.26, 0.38),
+                   rnd.uniform(0.1, 0.13), rnd, sway=0.25)
+    tube([(X0, 0.0, 0.0), (X1, 0.0, 0.0)], [0.18, 0.18], outer, n=16, sq=(1.0, 1.0), name='beam_o')
+    tube([(X0, -0.25, 0.0), (X1, -0.25, 0.0)], [0.09, 0.09], core, n=12, sq=(1.0, 1.0), name='beam_c')
+    flush()
+
+
+def fx_boom_oil():
+    """폭발 한 송이 (정면): 하얗게 끓는 불덩이 + 사방으로 뻗는 불 혀 (길이 들쭉날쭉) + 뒤 위쪽 그을린 연기 덩이."""
+    rnd = random.Random(21)
+    f_out, f_in = _fx_fire()
+    hot = glow('fxboom', '#ff8a2a', core='#fff6d8')
+    sm, smd = _fx_smoke_mats()
+    for k in range(7):
+        a = math.radians(rnd.uniform(20, 160) if k < 5 else rnd.uniform(200, 340))
+        r = rnd.uniform(0.5, 0.68)
+        ball((math.cos(a) * r, 0.45, math.sin(a) * r), rnd.uniform(0.24, 0.32), smd if k % 2 else sm, n=12, rings=8,
+             into=True)
+    n = 15
+    for k in range(n):
+        a = 2 * math.pi * (k + rnd.uniform(-0.25, 0.25)) / n
+        d = (math.cos(a), 0.0, math.sin(a))
+        L = (0.78, 0.5, 0.66)[k % 3] * rnd.uniform(0.9, 1.1)
+        _flame((f_out, f_in), (d[0] * 0.18, 0.1, d[2] * 0.18), d, L, rnd.uniform(0.15, 0.2), rnd, sway=0.18)
+    ball((0.0, -0.3, 0.0), 0.34, hot, n=18, rings=12)
+    flush()
+
+
+def fx_smoke_oil():
+    """연기 덩이: 부푼 연기 공 여럿 (머스킷 연기 결, 밝은 쪽 왼쪽 위)."""
+    rnd = random.Random(13)
+    sm, smd = _fx_smoke_mats()
+    for c, r in (((0.0, 0.0, 0.0), 0.42), ((-0.36, 0.1, -0.16), 0.34), ((0.38, 0.08, -0.18), 0.32),
+                 ((0.12, -0.05, 0.32), 0.3), ((-0.26, 0.02, 0.28), 0.26), ((0.44, 0.12, 0.2), 0.22),
+                 ((-0.1, -0.12, -0.36), 0.24)):
+        ball(c, r, sm if rnd.random() < 0.7 else smd, n=14, rings=9,
+             sq=(rnd.uniform(0.95, 1.15), 0.9, rnd.uniform(0.85, 1.0)), into=True)
+    flush()
+
+
+def fx_ring_oil():
+    """충격파 고리 (위에서 본): 옅은 금빛 흙먼지 고리 (굵기 반지름 12% 안팎, 굵기가 물결치듯 고르지 않게), 가운데는 비움."""
+    dust = toon('fxdust', '#c4ac80', light='#fff2d0', shadow='#6a5a40', var=0.16, glowy=0.6, rim=1.4, core=0.35,
+                soft=0.14)
+    pts, rad = [], []
+    n = 120
+    for i in range(n + 1):
+        t = 2 * math.pi * i / n
+        R = 0.935 + 0.008 * math.sin(3 * t + 0.4)
+        pts.append((math.cos(t) * R, 0.0, math.sin(t) * R))
+        rad.append(0.055 + 0.01 * math.sin(5 * t) + 0.006 * math.sin(11 * t + 1.0))
+    tube(pts, rad, dust, n=10, cap=False, name='ring')
+    flush()
+
+
+WEAPONS.update({
+    'fx_shot_oil': (fx_shot_oil, (0, 0), NAVY),
+    'fx_beam_oil': (fx_beam_oil, (0, 0), NAVY),
+    'fx_boom_oil': (fx_boom_oil, (0, 0), NAVY),
+    'fx_smoke_oil': (fx_smoke_oil, (0, 0), NAVY),
+    'fx_ring_oil': (fx_ring_oil, (0, 0), NAVY),
+})

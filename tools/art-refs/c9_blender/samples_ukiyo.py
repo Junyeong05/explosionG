@@ -2959,3 +2959,100 @@ def atk_tsunami():
 WEAPONS.update({
     'atk_tsunami': (atk_tsunami, (0, 0), NAVY),
 })
+
+
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷만 (색판 + 먹판, 둘레는 그 빛깔 보카시 조금). 판에서 아주 작게 쓰므로 덩어리 하나 · 굵은 먹선.
+def _fx_cfg(seed, halo, hs):
+    _cfg(seed=seed, line=(1.15, 1.15), halo=(halo, hs), halo_r=0.5)
+
+
+def fx_shot_ukiyo():
+    """탄: 오른쪽은 호분 흰 불알 머리 (먹 테), 뒤로는 주홍 불혀 셋이 말리며 끌림 (안쪽 황벽)."""
+    _ink(0.018)
+    _fx_cfg(301, '#efc27a', 0.4)
+    fo = toon('ufs_fo', U.SHU, boka=('x', -0.1, -0.8, U.BENI, 0.6))
+    fi = toon('ufs_fi', U.KIHADA, boka=('x', 0.0, -0.5, U.TAN, 0.5))
+    head = toon('ufs_head', U.GOFUN, boka=('x', 0.3, 0.0, U.KIHADA, 0.6))
+    curl(0.12, 0.05, 176, 0.72, 0.13, fo, y=0.01, bend=0.04, curl=-0.3, n=18, ink=INK_W * 0.7)
+    curl(0.12, -0.05, 184, 0.66, 0.12, fo, y=0.012, bend=0.04, curl=0.3, n=18, ink=INK_W * 0.7)
+    curl(0.16, 0.0, 180, 1.05, 0.26, fo, y=0.0, bend=0.03, curl=-0.22, n=22, ink=INK_W * 0.85)
+    curl(0.16, 0.0, 180, 0.66, 0.13, fi, y=-0.01, bend=0.03, curl=-0.22, n=16, outline=False)
+    nose = closed([(0.48, 0.0), (0.36, 0.1), (0.14, 0.13), (0.02, 0.05), (0.02, -0.05), (0.14, -0.13), (0.36, -0.1)], 4)
+    blob(nose, head, y=-0.03, ink=INK_W * 0.9, corner=80)
+
+
+def fx_beam_ukiyo():
+    """광선 토막: 판화식 띠 겹 (주홍 바깥 · 단 · 황벽 · 호분 심), 위아래만 출렁이는 먹선, 좌우 끝은 잘린 그대로."""
+    _ink(0.018)
+    _fx_cfg(311, '#efc27a', 0.3)
+    X = 1.0
+    side = lambda x, z: abs(x) < X - 0.03
+
+    def band(h, wob, ph, mat, y, outline=True):
+        top = [(-X + 2 * X * i / 40, h + wob * math.sin(i * 0.55 + ph)) for i in range(41)]
+        bot = [(X - 2 * X * i / 40, -h - wob * math.sin(i * 0.55 + ph + 1.3)) for i in range(41)]
+        blob(_dense(top + bot), mat, y=y, outline=outline, clip=side, corner=85)
+    band(0.2, 0.012, 0.0, toon('ufb_o', U.SHU, boka=('z', -0.05, -0.2, U.BENI, 0.5)), 0.0)
+    band(0.135, 0.008, 1.0, toon('ufb_m', U.TAN), -0.01, outline=False)
+    band(0.08, 0.005, 2.0, toon('ufb_k', U.KIHADA), -0.02, outline=False)
+    strip([(-X + 2 * X * i / 20, 0.0) for i in range(21)], [0.06] * 21, toon('ufb_c', U.GOFUN), -0.03)
+    # 띠 사이 가는 먹 결 (판목 선 두 줄, 좌우 끝 앞에서 끊음)
+    for z, ph in ((0.135, 1.0), (-0.135, 2.3)):
+        pts = [(-X + 0.05 + (2 * X - 0.1) * i / 30, z + 0.008 * math.sin(i * 0.73 + ph)) for i in range(31)]
+        strip(pts, [INK_W * 0.45] * 31, U.sumi(), -0.04)
+
+
+def fx_boom_ukiyo():
+    """폭발: 판화 불꽃 혀 아홉이 둥글게 터져 나가고 (주홍 · 안 황벽), 가운데 호분 흰 심, 둘레에 쥐색 서운 연기 셋."""
+    _ink(0.017)
+    _fx_cfg(321, '#efb56a', 0.45)
+    fo = toon('ufo_fo', U.SHU)
+    fi = toon('ufo_fi', U.KIHADA)
+    under = toon('ufo_u', U.BENI)
+    core = toon('ufo_c', U.KIHADA, boka=('z', -0.2, 0.2, '#f4e6b0', 0.6))
+    white = toon('ufo_w', U.GOFUN)
+    smoke = toon('ufo_s', U.USUZUMI, boka=('z', 0.1, -0.25, U.NEZUMI, 0.7))
+    rnd = random.Random(322)
+    for a, r, s in ((215, 0.5, 0.17), (330, 0.52, 0.15), (95, 0.54, 0.13)):
+        x, z = math.cos(math.radians(a)) * r, math.sin(math.radians(a)) * r
+        kumo([(x - s * 0.6, z, s * 0.8), (x + s * 0.5, z - s * 0.1, s * 0.7), (x, z + s * 0.4, s * 0.75)], smoke,
+             y=0.1, ink=INK_W * 0.7, flat=0.8)
+    disc(0, 0, 0.36, under, y=0.06, n=32, outline=False)
+    for i in range(9):
+        a = 90 + i * 40 + rnd.uniform(-6, 6)
+        r0 = 0.14
+        flame(math.cos(math.radians(a)) * r0, math.sin(math.radians(a)) * r0, 0.33 + 0.05 * (i % 2), (fo, fi),
+              y=0.02 - 0.002 * i, ang=a)
+    disc(0, 0, 0.25, core, y=-0.04, n=28, ink=INK_W * 0.9)
+    disc(-0.03, 0.03, 0.13, white, y=-0.06, n=20, outline=False)
+
+
+def fx_smoke_ukiyo():
+    """연기 덩이: 판화 서운 (둥근 덩이 윗선 + 덩이마다 먹 소용돌이), 옅은 먹 → 쥐색 보카시."""
+    _ink(0.018)
+    _fx_cfg(331, '#c9c3b5', 0.35)
+    m = toon('ufm_s', U.USUZUMI, boka=('z', 0.2, -0.35, U.NEZUMI, 0.8))
+    kumo([(-0.3, -0.06, 0.26), (0.26, -0.1, 0.26), (0.0, 0.16, 0.32), (-0.06, -0.24, 0.22)], m, y=0.0,
+         ink=INK_W, flat=0.9)
+
+
+def fx_ring_ukiyo():
+    """충격파 고리: 호분 흰 띠 고리에 안쪽 옅은 쪽 띠, 안팎으로 칼로 판 먹선. 가운데는 빈다."""
+    _ink(0.02)
+    _fx_cfg(341, '#d6dbd2', 0.25)
+    R, w = 0.5, 0.07
+    _ring(0, 0, R, w, toon('ufr_b', U.GOFUN), 0.0, n=64)
+    _ring(0, 0, R - w * 0.28, w * 0.3, toon('ufr_s', U.SORA), -0.01, n=64)
+    for rr, ww in ((R + w / 2, INK_W), (R - w / 2, INK_W * 0.8)):
+        ink_outline([(math.cos(2 * math.pi * i / 72) * rr, math.sin(2 * math.pi * i / 72) * rr) for i in range(72)],
+                    -0.03, w=ww, corner=80)
+
+
+WEAPONS.update({
+    'fx_shot_ukiyo': (fx_shot_ukiyo, (0, 0), NAVY),
+    'fx_beam_ukiyo': (fx_beam_ukiyo, (0, 0), NAVY),
+    'fx_boom_ukiyo': (fx_boom_ukiyo, (0, 0), NAVY),
+    'fx_smoke_ukiyo': (fx_smoke_ukiyo, (0, 0), NAVY),
+    'fx_ring_ukiyo': (fx_ring_ukiyo, (0, 0), NAVY),
+})

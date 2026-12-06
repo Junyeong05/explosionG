@@ -788,3 +788,74 @@ WEAPONS.update({
     'arm_sp_frisbee': (arm_sp_frisbee, (52, 8), NAVY),
     'arm_sl_alien': (arm_sl_alien, (12, 26), NAVY),
 })
+
+
+# ===================================================================== 12-07 2차 공통 연출 (판 컷: 대상만, 투명 배경)
+# 이 그림체 무기가 낸 탄 · 광선 · 폭발 · 연기 · 충격 고리. 에어브러시 결: 흰 심 -> 마젠타 · 청록 빛, 남보라 바림 연기.
+from style_retrosf import ORANGE as _ORANGE
+
+
+# ------------------------------------------------------------------ 탄: 플라즈마 탄 (둥근 머리 오른쪽, 뒤로 가늘어지는 꼬리)
+def fx_shot_retrosf():
+    at(0.0, 0.0)
+    m = light(MAGENTA, PINK, 'fxshot', 0.4, width=0.05)
+    tube([(-0.9, 0.012, 0.012), (-0.55, 0.06, 0.05), (-0.15, 0.15, 0.13), (0.25, 0.22, 0.2), (0.45, 0.2, 0.19),
+          (0.58, 0.13, 0.12), (0.64, 0.04, 0.04)], m, n=28)
+    # 흰 심 (앞, 머리 쪽이 굵게)
+    at(-0.25, 0.01)
+    tube([(-0.5, 0.008, 0.008), (-0.1, 0.035, 0.03), (0.3, 0.085, 0.075), (0.48, 0.07, 0.06), (0.56, 0.02, 0.02)],
+         light('#ffffff', '#ffffff', 'fxshotc', 0.5, width=0.5), n=20)
+
+
+# ------------------------------------------------------------------ 광선: 흰 심 -> 마젠타 빛 관 한 토막 (좌우는 잘린 끝)
+def fx_beam_retrosf():
+    at(0.0, 0.0)
+    tube([(-1.2, 0.3, 0.3), (1.2, 0.3, 0.3)], beam(MAGENTA, PINK, 'fxbeam', axis='X', a0=50.0, a1=51.0,
+                                                   width=0.05), n=32)
+    at(-0.35, 0.0)
+    tube([(-1.2, 0.07, 0.07), (1.2, 0.07, 0.07)], light('#ffffff', '#ffffff', 'fxbeamc', 0.5, width=0.5), n=20)
+
+
+# ------------------------------------------------------------------ 폭발: 흰 심 불덩이 + 마젠타 · 주황 빛 가시 + 뒤 남보라 연기 덩이
+def fx_boom_retrosf():
+    at(0.0, 0.0)
+    smoke = paint('#6a4ac0', 'fxbsm', gloss=0.0)
+    for k in range(7):
+        a = math.radians(k * 360 / 7 + 10)
+        r = 0.34 + 0.06 * (k % 2)
+        ball((math.cos(a) * 0.55, 0.3, math.sin(a) * 0.55), r, smoke, n=20)
+    for i in range(8):
+        a = math.radians(i * 45 + 22)
+        L = 1.1 if i % 2 == 0 else 0.8
+        w = 0.15 if i % 2 == 0 else 0.11
+        ca, sa = math.cos(a), math.sin(a)
+        nx, nz = -sa, ca
+        mm = light(MAGENTA if i % 2 == 0 else _ORANGE, PINK if i % 2 == 0 else '#ffd2a8', 'fxbsp%d' % (i % 2), 0.5,
+                   width=0.12)
+        hull([(ca * 0.3 + nx * w, -0.1, sa * 0.3 + nz * w), (ca * 0.3 - nx * w, -0.1, sa * 0.3 - nz * w),
+              (ca * L, -0.08, sa * L), (ca * 0.3, -0.16, sa * 0.3), (ca * 0.3, -0.04, sa * 0.3)], mm, name='spike')
+    ball((0, -0.2, 0), 0.36, light(_ORANGE, '#ffffff', 'fxbcore', 0.4, width=0.3), n=32)
+
+
+# ------------------------------------------------------------------ 연기: 남보라 에어브러시 연기 덩이 넷
+def fx_smoke_retrosf():
+    sm = paint('#7262b4', 'fxsm', gloss=0.0)
+    for k, (x, z, r) in enumerate(((-0.42, -0.1, 0.42), (0.4, -0.14, 0.38), (0.0, 0.24, 0.5), (0.52, 0.3, 0.28))):
+        ball((x, 0.05 * k, z), r, sm, n=24)
+
+
+# ------------------------------------------------------------------ 충격 고리: 정면에서 본 청록 빛 고리 (흰 심, 굵기 = 반지름 13%)
+def fx_ring_retrosf():
+    torus(1.0, 0.065, loc=(0, 0, 0), rot=(90, 0, 0), mat=light(CYAN, '#7fe6f7', 'fxring', 0.4, width=0.05), n=72, m=12,
+          name='ring')
+    torus(0.995, 0.02, loc=(0, -0.07, 0), rot=(90, 0, 0), mat=light('#ffffff', '#ffffff', 'fxringc', 0.5, width=0.5),
+          n=72, m=8, name='ringc')
+
+
+WEAPONS.update({
+    'fx_shot_retrosf': (fx_shot_retrosf, (0, 0), NAVY),
+    'fx_beam_retrosf': (fx_beam_retrosf, (0, 0), NAVY),
+    'fx_boom_retrosf': (fx_boom_retrosf, (0, 0), NAVY),
+    'fx_smoke_retrosf': (fx_smoke_retrosf, (0, 0), NAVY),
+    'fx_ring_retrosf': (fx_ring_retrosf, (0, 0), NAVY),
+})

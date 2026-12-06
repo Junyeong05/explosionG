@@ -2833,6 +2833,136 @@ def _plane(wid):
 WEAPONS = {wid: (_plane(wid), (0, 0), NAVY) for wid in PAINT}
 
 
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷만 (make_board: 대상 + 둘레 뇌록 가칠 조금). 판에서 아주 작게 쓰므로 덩어리 하나 · 굵은 붓.
+# 단청 식: 어두운 바탕 -> 밝은 덧칠 -> 흰 선 · 먹선, 색은 계단 (휘) 으로.
+FIRE_O = ('#f4c86a', '#e3822e', '#9a4a18')
+FIRE_R = ('#ee8a5c', '#d4472a', '#8e2a1b')
+ONES = lambda m: np.ones(m)
+
+
+def draw_fx_shot(pt):
+    """탄: 오른쪽은 황 · 흰 불알 머리 (흰 테 · 먹 테), 뒤로 화염문 불 혀 셋이 갈고리로 말리며 끌림."""
+    hb = (640, 210)
+    flame_tufts(pt, [(hb, (300, 120), 46, -0.18, -0.3), (hb, (320, 300), 44, 0.18, 0.3)], FIRE_R, lines=2)
+    flame_tufts(pt, [(hb, (150, 205), 74, 0.06, -0.22)], FIRE_O, lines=3)
+    head = spline([(880, 210), (800, 146), (690, 138), (615, 210), (690, 282), (800, 274)], 8, True)
+    pt.fill(head, 'ochre_d', rough=0.3)
+    pt.fill(spline([(860, 206), (792, 158), (700, 152), (640, 206), (700, 262), (792, 256)], 8, True), 'ochre',
+            rough=0.4, brush=0)
+    pt.fill(spline([(830, 196), (780, 168), (712, 166), (668, 200), (712, 236), (780, 230)], 8, True), 'ochre_l',
+            rough=0.5)
+    pt.line(spline([(700, 178), (760, 170), (812, 184)], 6), 7, 'white', dry=0.3)
+    pt.outline(head, 2.6, 'white', seg_len=60)
+    pt.outline(head, 1.6, INK, seg_len=90, alpha=0.85)
+
+
+def draw_fx_beam(pt):
+    """광선 토막: 휘 (색 계단) 띠 — 바깥 검붉은 띠 -> 주홍 -> 밝은 주홍 -> 황 -> 흰 심, 띠 사이 흰 선, 위아래 끝 먹선.
+    좌우 끝은 잘린 그대로 (선 · 테 없음)."""
+    W, cy = 1400, 170
+    for h, col, br in ((112, 'red_d', None), (90, 'red', 0), (66, 'red_l', 0), (42, 'ochre_l', 0), (18, 'white', None)):
+        pt.fill([(0, cy - h), (W, cy - h), (W, cy + h), (0, cy + h)], col, rough=0.35, brush=br)
+    for h, w, col in ((90, 2.4, 'white'), (66, 2.0, 'white'), (42, 1.8, 'white'), (112, 3.0, INK)):
+        for s in (-1, 1):
+            pt.line([(x, cy + s * h) for x in np.linspace(0, W, 30)], w, col, prof=ONES, rough=0.4,
+                    alpha=0.9 if col == 'white' else 0.85)
+
+
+def draw_fx_boom(pt):
+    """폭발: 화염문 불 혀가 둥글게 터져 나감 (뒤 붉은 혀 열 · 앞 주황 혀 열), 가운데 황 · 흰 불알 + 흰 소용돌이."""
+    c = np.array([500.0, 500.0])
+    rng = np.random.default_rng(601)
+    roots = []
+    for i in range(10):
+        a = 2 * math.pi * i / 10 + rng.uniform(-0.08, 0.08)
+        d = np.array([math.cos(a), math.sin(a)])
+        s = 1 if i % 2 else -1
+        roots.append((c + d * 120, c + d * rng.uniform(400, 440), 70, 0.2 * s, 0.32 * s))
+    flame_tufts(pt, roots, FIRE_R, lines=2)
+    roots = []
+    for i in range(10):
+        a = 2 * math.pi * (i + 0.5) / 10 + rng.uniform(-0.08, 0.08)
+        d = np.array([math.cos(a), math.sin(a)])
+        s = -1 if i % 2 else 1
+        roots.append((c + d * 100, c + d * rng.uniform(300, 340), 56, 0.2 * s, 0.32 * s))
+    flame_tufts(pt, roots, FIRE_O, lines=2)
+    body = circ(c, 160, 48)
+    for r, col, br in ((160, 'ochre_d', None), (136, 'ochre', 0), (96, 'ochre_l', None), (44, 'white', None)):
+        pt.fill(circ(c - (160 - r) * 0.12, r, 44), col, rough=0.4, brush=br)
+    pt.line(spiral(c, 118, 20, 200, -1.15, 50), 7, 'white', prof=lambda m: press(m, 0.05, 0.6, 0.6, 0.1), dry=0.25,
+            alpha=0.9)
+    pt.outline(body, 3.0, 'white', seg_len=60)
+    pt.outline(body, 2.0, INK, seg_len=90, alpha=0.85)
+
+
+def draw_fx_smoke(pt):
+    """연기 덩이: 단청 운문 (말린 머리 덩이) — 어두운 바탕 -> 밝은 띠 -> 흰 선, 덩이마다 소용돌이. 꼬리 없이 둥글게."""
+    li, mid, dk = CLOUD['smoke']
+    c = np.array([450.0, 450.0])
+    lobes = [((0, 30), 150), ((150, 60), 112), ((-150, 56), 116), ((40, -120), 124), ((-90, -100), 96),
+             ((10, 170), 100)]
+    polys = [circ(c + np.array(p), r, 40) for p, r in lobes]
+    for p in polys:
+        pt.fill(p, dk, rough=0.5)
+    for p, r in lobes:
+        q = c + np.array(p)
+        pt.fill(circ(q - 6, r * 0.84, 34), mid, rough=0.6, brush=30)
+        pt.fill(circ(q - 12, r * 0.5, 26), li, rough=0.7, alpha=0.85)
+    for (p, r), turns in zip(lobes, (1.3, 1.1, 1.1, 1.2, 1.0, 1.0)):
+        q = c + np.array(p)
+        pt.line(spiral(q, r * 0.72, r * 0.08, 200, -turns, 40), r * 0.12, dk,
+                prof=lambda n: press(n, 0.05, 0.5, 0.8, 0.1))
+        pt.line(spiral(q, r * 0.86, r * 0.18, 205, -turns, 40), r * 0.06, 'white',
+                prof=lambda n: press(n, 0.05, 0.6, 0.6, 0.1), dry=0.25)
+    blob_outline(pt, polys, 3.4, 'white', seg_len=45)
+    blob_outline(pt, polys, 2.0, INK, seg_len=70, alpha=0.8)
+
+
+def draw_fx_ring(pt):
+    """충격파 고리: 휘 (색 계단) 를 둥글게 만 띠 — 바깥 먹선 · 검푸름 -> 쪽 -> 밝은 쪽 -> 흰 선 -> 안 먹선. 가운데는 빈다."""
+    c = np.array([500.0, 500.0])
+    R = 410
+
+    def ring(r, w, col, **kw):
+        # 반원 둘로 나눠 긋는다 (한 획으로 닫으면 겹친 자리가 짝홀 채우기로 비어 이음매가 남음)
+        for a0 in (-4, 176):
+            pt.line(arc(c, r, a0, a0 + 188, 64), w, col, prof=ONES, rough=0.0, **kw)
+    ring(R, 30, 'blue_d')
+    ring(R - 4, 21, 'blue')
+    ring(R - 9, 12, 'blue_l')
+    ring(R - 15, 3.2, 'white')
+    ring(R + 21, 2.4, 'white', alpha=0.9)
+    ring(R + 30, 2.6, INK, alpha=0.85)
+    ring(R - 30, 2.4, INK, alpha=0.85)
+
+
+def paint_fx_shot():
+    return make_board(draw_fx_shot, 1000, 420, seed=603, flake=0.2)
+
+
+def paint_fx_beam():
+    return make_board(draw_fx_beam, 1400, 340, seed=605, flake=0.15)
+
+
+def paint_fx_boom():
+    return make_board(draw_fx_boom, 1000, 1000, seed=607, flake=0.25)
+
+
+def paint_fx_smoke():
+    return make_board(draw_fx_smoke, 900, 900, seed=609, flake=0.25)
+
+
+def paint_fx_ring():
+    return make_board(draw_fx_ring, 1000, 1000, seed=611, flake=0.15)
+
+
+FX = {'fx_shot_dancheong': paint_fx_shot, 'fx_beam_dancheong': paint_fx_beam, 'fx_boom_dancheong': paint_fx_boom,
+      'fx_smoke_dancheong': paint_fx_smoke, 'fx_ring_dancheong': paint_fx_ring}
+PAINT.update(FX)
+WEAPONS.update({wid: (_plane(wid), (0, 0), NAVY) for wid in FX})
+
+
 if __name__ == '__main__' and '--paint' in sys.argv:
     i = sys.argv.index('--paint')
     wid, out = sys.argv[i + 1], sys.argv[i + 2]

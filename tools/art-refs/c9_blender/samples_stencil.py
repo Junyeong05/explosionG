@@ -1039,3 +1039,94 @@ WEAPONS = {
     'arm_c_firetruck': (arm_c_firetruck, (4, 14), NAVY),
     'arm_th_garlic': (arm_th_garlic, (4, 8), NAVY),
 }
+
+
+# ===================================================================== 12-07 2차 공통 연출 (판 컷: 대상만, 투명 배경)
+# 이 그림체 무기가 낸 탄 · 광선 · 폭발 · 연기 · 충격 고리. 스텐실 결: 검정 · 회색 · 흰 판 + 형광 하나, 판끼리 다리.
+def _fx_arc(R0, R1, a0, a1, mat, y=0.0, depth=0.03, n=40):
+    """XZ 평면 고리 조각 (a0..a1 도)."""
+    k = max(3, int(n * (a1 - a0) / 360) + 2)
+    out = [(math.cos(math.radians(a0 + (a1 - a0) * i / (k - 1))) * R1,
+            math.sin(math.radians(a0 + (a1 - a0) * i / (k - 1))) * R1) for i in range(k)]
+    inn = [(math.cos(math.radians(a1 - (a1 - a0) * i / (k - 1))) * R0,
+            math.sin(math.radians(a1 - (a1 - a0) * i / (k - 1))) * R0) for i in range(k)]
+    return prism(out + inn, depth, mat, y=y, bevel=0)
+
+
+def _fx_jag(n, ro, ri, seed, jit=0.22, rot=0.0):
+    import random as _r
+    rnd = _r.Random(seed)
+    pts = []
+    for i in range(2 * n):
+        a = math.radians(rot) + math.pi * i / n
+        r = (ro if i % 2 == 0 else ri) * (1 + rnd.uniform(-jit, jit))
+        pts.append((math.cos(a) * r, math.sin(a) * r))
+    return pts
+
+
+# ------------------------------------------------------------------ 탄: 검정 탄알 옆모습 (머리 오른쪽) + 흰 반사 + 뒤로 형광 분사 줄
+def fx_shot_stencil():
+    spot('lime')
+    blk, wht, gry = paint('black'), paint('white'), paint('grey')
+    fire = glow('fxs', None)
+    nose = [(0.15 + 0.45 * math.sin(math.radians(a)), 0.2 * math.cos(math.radians(a))) for a in range(0, 181, 15)]
+    prism([(-0.42, -0.2), (-0.42, 0.2)] + nose[:1] + nose[1:], 0.04, blk, bevel=0)
+    # 탄피 이음 회색 띠 · 흰 반사 한 줄 (위)
+    prism([(-0.3, -0.2), (-0.22, -0.2), (-0.22, 0.2), (-0.3, 0.2)], 0.02, gry, y=-0.03, bevel=0)
+    prism([(-0.14, 0.07), (0.34, 0.07), (0.44, 0.04), (0.34, 0.12), (-0.14, 0.12)], 0.02, wht, y=-0.03, bevel=0)
+    # 뒤 형광 분사 줄 셋 (끝이 뾰족)
+    for z, L, w in ((0.1, 0.36, 0.07), (-0.02, 0.5, 0.09), (-0.13, 0.3, 0.06)):
+        prism([(-0.44, z + w / 2), (-0.44 - L, z), (-0.44, z - w / 2)], 0.02, fire, y=0.02, bevel=0)
+
+
+# ------------------------------------------------------------------ 광선: 검정 띠 -> 형광 띠 -> 흰 심, 좌우는 잘린 끝
+def fx_beam_stencil():
+    spot('cyan')
+    blk, wht = paint('black'), paint('white')
+    fire = glow('fxb', None)
+    L = 2.4
+    box((L, 0.03, 0.6), (0, 0.04, 0), mat=blk, bevel=0)
+    box((L, 0.03, 0.34), (0, 0.0, 0.01), mat=fire, bevel=0)
+    box((L, 0.03, 0.1), (0, -0.04, 0.03), mat=wht, bevel=0)
+
+
+# ------------------------------------------------------------------ 폭발: 들쭉날쭉 검정 별 -> 형광 별 -> 흰 심, 둘레 검정 파편
+def fx_boom_stencil():
+    spot('lime')
+    blk, wht = paint('black'), paint('white')
+    fire = glow('fxo', None)
+    prism(_fx_jag(11, 1.0, 0.64, 7, rot=6), 0.03, blk, y=0.06, bevel=0)
+    prism(_fx_jag(9, 0.74, 0.46, 9, rot=-10), 0.03, fire, y=0.02, bevel=0)
+    prism(_fx_jag(7, 0.38, 0.27, 13, jit=0.15, rot=20), 0.03, wht, y=-0.02, bevel=0)
+    for k, a in enumerate((40, 140, 215, 300)):
+        r = math.radians(a)
+        cx, cz = math.cos(r) * 1.14, math.sin(r) * 1.14
+        prism([(cx + math.cos(r + 1.9) * 0.1, cz + math.sin(r + 1.9) * 0.1), (cx + math.cos(r) * 0.14, cz + math.sin(r) * 0.14),
+               (cx + math.cos(r - 1.9) * 0.1, cz + math.sin(r - 1.9) * 0.1)], 0.03, blk, y=0.06, bevel=0)
+
+
+# ------------------------------------------------------------------ 연기: 덩이 넷 (세 판 검정 · 회색 · 흰 으로 끊긴 둥근 덩이)
+def fx_smoke_stencil():
+    spot('cyan')
+    light((-0.55, 0.6, 0.6))
+    sm = mt('fxsm', '#c4c4c0', wobble=0.12, wscale=4.0)
+    for k, (x, z, r) in enumerate(((-0.42, -0.1, 0.42), (0.4, -0.14, 0.38), (0.0, 0.24, 0.5), (0.52, 0.3, 0.28))):
+        ball((x, 0.04 * k, z), r, sm, n=24, rings=12)
+
+
+# ------------------------------------------------------------------ 충격 고리: 다리 넷으로 끊긴 검정 고리 (스텐실 판의 섬을 잡는 다리) + 흰 안쪽 줄
+def fx_ring_stencil():
+    spot('cyan')
+    blk, wht = paint('black'), paint('white')
+    for a0 in (8, 98, 188, 278):
+        _fx_arc(0.86, 1.0, a0 + 5, a0 + 85, blk, y=0.02)
+        _fx_arc(0.885, 0.915, a0 + 14, a0 + 60, wht, y=-0.02)
+
+
+WEAPONS.update({
+    'fx_shot_stencil': (fx_shot_stencil, (0, 0), NAVY),
+    'fx_beam_stencil': (fx_beam_stencil, (0, 0), NAVY),
+    'fx_boom_stencil': (fx_boom_stencil, (0, 0), NAVY),
+    'fx_smoke_stencil': (fx_smoke_stencil, (0, 0), NAVY),
+    'fx_ring_stencil': (fx_ring_stencil, (0, 0), NAVY),
+})

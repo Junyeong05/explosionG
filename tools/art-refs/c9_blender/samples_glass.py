@@ -1473,3 +1473,107 @@ WEAPONS.update({
     'atk_holy': (atk_holy, (0, 0), NAVY),
     'atk_ice': (atk_ice, (0, 0), NAVY),
 })
+
+
+# --------------------------------------------------------------------- 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷 · 대상만. 잔 조각 없이 굵은 유리 몇 장 (작게 써도 납 그물이 덩어리로 읽히게).
+SMOKE_G = '#8d93a6'    # 잿빛 푸른 유리 (연기)
+SMOKE_L = '#b3aec2'    # 옅은 보랏빛 잿빛
+
+
+def fx_shot_glass():
+    """탄: 옆에서 본 불붙은 구슬, 머리 오른쪽. 뒤로 루비 · 호박 불꼬리 (끝이 뾰족한 유리 혀)."""
+    _reset()
+    pane(flames([(0.40, 0.34), (0.10, 0.0), (0.40, -0.34)],
+                [(-0.56, 0.30), (-1.16, 0.02), (-0.56, -0.28)], 4, 0.22), J(RUBY))
+    pane(flames([(0.42, 0.22), (0.22, 0.0), (0.42, -0.22)],
+                [(-0.26, 0.14), (-0.74, -0.02), (-0.26, -0.16)], 4, 0.22), J(AMBER, dv=0.12))
+    # 머리: 앞이 뾰족한 금 구슬, 앞쪽 반달은 흰 유리 (빛 받는 쪽)
+    pane(shape([(1.02, 0.0, 1), (0.82, 0.30), (0.50, 0.37), (0.24, 0.24), (0.16, 0.0), (0.24, -0.24),
+                (0.50, -0.37), (0.82, -0.30)], 5), J(PALEG, dv=0.04))
+    pane(shape([(1.02, 0.0, 1), (0.82, 0.30), (0.56, 0.365, 1), (0.66, 0.18), (0.69, 0.0), (0.66, -0.18),
+                (0.56, -0.365, 1), (0.82, -0.30)], 5), J(WHITE, dv=0.08))
+
+
+def fx_beam_glass():
+    """광선 한 토막 (4 : 1, 좌우는 잘린 띠): 흰 심 · 옅은 금 띠 · 바깥 루비/호박 불 혀 띠. 조각은 폭 0.5 마다 되풀이."""
+    _reset()
+    X0, X1, P = -2.0, 2.0, 0.5
+    n = int(round((X1 - X0) / P))
+    for s in (1, -1):
+        # 바깥 띠: 조각마다 가운데가 바깥으로 살짝 뾰족 (불빛 혀), 납이 비스듬히 가름
+        for i in range(n):
+            a, b = X0 + i * P, X0 + (i + 1) * P
+            k = 0.06
+            a0, b0 = (a + k * s if i else a), (b + k * s if i < n - 1 else b)
+            pts = [(a, 0.19 * s), (b, 0.19 * s), (b0, 0.33 * s), ((a + b) / 2 + 0.05, 0.40 * s), (a0, 0.33 * s)]
+            pane(pts, J(RUBY if i % 2 else AMBER, dv=-0.04))
+    # 금 심 (긴 조각, 비스듬한 납) + 가운데 흰 심
+    for i in range(4):
+        a, b = X0 + i * 1.0, X0 + (i + 1) * 1.0
+        e0, e1 = (0.07 if i else 0), (0.07 if i < 3 else 0)
+        pane([(a - e0, -0.195), (b - e1, -0.195), (b + e1, 0.195), (a + e0, 0.195)], J(PALEG, dv=0.06))
+    for i in range(2):
+        a, b = X0 + i * 2.0 + (0.5 if i else 0), X0 + (i + 1) * 2.0 + (0.5 if i == 0 else 0)
+        pane([(a, -0.085), (b, -0.085), (b, 0.085), (a, 0.085)], J(WHITE, dv=0.12))
+
+
+def fx_boom_glass():
+    """폭발 한 송이 (정면): 흰 심 (납으로 갈라진 조각) · 금 불꽃 혀 · 루비/호박 불 혀 (길이 들쭉날쭉, 바깥으로 곧게) ·
+    뒤로 잿빛 연기 덩이."""
+    _reset()
+    rnd = random.Random(5)
+    for a, r in ((140, 0.32), (30, 0.28), (255, 0.27)):
+        t = math.radians(a)
+        pane(circle((math.cos(t) * 0.60, math.sin(t) * 0.60), r, 18), J(SMOKE_G if a != 30 else SMOKE_L))
+    def tongue(a, r1, L, w, sway, col):
+        b0 = (math.cos(a - w) * r1, math.sin(a - w) * r1)
+        b1 = (math.cos(a + w) * r1, math.sin(a + w) * r1)
+        tip = (math.cos(a + sway) * (r1 + L), math.sin(a + sway) * (r1 + L))
+        m0 = (math.cos(a - w * 0.55 - sway) * (r1 + L * 0.5), math.sin(a - w * 0.55 - sway) * (r1 + L * 0.5))
+        m1 = (math.cos(a + w * 0.55 - sway) * (r1 + L * 0.45), math.sin(a + w * 0.55 - sway) * (r1 + L * 0.45))
+        pane(shape([b0 + (1,), m0, tip + (1,), m1, b1 + (1,)], 4), col)
+    n = 12
+    for i in range(n):
+        a = 2 * math.pi * (i + 0.5) / n + rnd.uniform(-0.07, 0.07)
+        L = (0.52, 0.30, 0.44, 0.26)[i % 4] + rnd.uniform(-0.04, 0.04)
+        tongue(a, 0.48, L, math.pi / n * 1.0, rnd.uniform(-0.10, 0.10), J(RUBY if i % 2 else AMBER, dv=0.02))
+    m = 10
+    for i in range(m):
+        a = 2 * math.pi * i / m + rnd.uniform(-0.06, 0.06)
+        tongue(a, 0.28, 0.24 + 0.08 * (i % 2), math.pi / m * 1.05, rnd.uniform(-0.08, 0.08),
+               J(GOLD if i % 2 else PALEG, dv=0.04))
+    # 흰 심: 둥근 조각을 납 셋이 갈라 (깨진 빛 덩이)
+    core = circle((0, 0), 0.31, 30)
+    for k in range(3):
+        a0, a1 = 2 * math.pi * k / 3 + 0.4, 2 * math.pi * (k + 1) / 3 + 0.4
+        pts = [(0.04, 0.03)] + [(math.cos(a0 + (a1 - a0) * j / 8) * 0.31, math.sin(a0 + (a1 - a0) * j / 8) * 0.31)
+                                for j in range(9)]
+        pane(pts, J(WHITE if k != 1 else PALEG, dv=0.1))
+
+
+def fx_smoke_glass():
+    """연기 덩이: 잿빛 유리 둥근 덩이 넷이 겹친 구름 (납이 덩이를 가름) + 그리자유 소용돌이 한 획."""
+    _reset()
+    for (c, r, col) in (((-0.34, -0.16), 0.40, SMOKE_G), ((0.36, -0.20), 0.36, SMOKE_G),
+                        ((0.02, 0.18), 0.48, SMOKE_L), ((0.44, 0.30), 0.26, SMOKE_L)):
+        pane(circle(c, r, 26), J(col, dv=0.03))
+    gris([(-0.22, 0.10), (-0.06, 0.34), (0.20, 0.32), (0.24, 0.12), (0.08, 0.06)], 0.022, 4)
+    gris([(-0.52, -0.22), (-0.36, -0.36), (-0.14, -0.28)], 0.016, 4)
+
+
+def fx_ring_glass():
+    """충격파 고리 (위에서 본): 금 · 옅은 금 유리 조각 열여섯을 이은 고리, 가운데는 비움. 테 굵기 반지름 13%."""
+    _reset()
+    n = 16
+    for i in range(n):
+        pane(arcpiece((0, 0), 0.87, 1.0, 360 * i / n, 360 * (i + 1) / n, 5), J(GOLD if i % 2 else PALEG, dv=0.04))
+
+
+WEAPONS.update({
+    'fx_shot_glass': (fx_shot_glass, (0, 0), NAVY),
+    'fx_beam_glass': (fx_beam_glass, (0, 0), NAVY),
+    'fx_boom_glass': (fx_boom_glass, (0, 0), NAVY),
+    'fx_smoke_glass': (fx_smoke_glass, (0, 0), NAVY),
+    'fx_ring_glass': (fx_ring_glass, (0, 0), NAVY),
+})

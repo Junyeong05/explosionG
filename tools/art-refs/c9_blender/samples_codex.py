@@ -1289,3 +1289,115 @@ def atk_firering():
 WEAPONS.update({
     'atk_firering': (atk_firering, (0, 0), NAVY),
 })
+
+
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷 (대상만). 색 면마다 같은 굵기 검은 선 (코덱스 선). 광선은 좌우 끝에 선을 두르지 않음.
+C.setdefault('smoke', '#c9c0ae')     # 연기: 석회 회색
+C.setdefault('smoke2', '#9d9382')
+
+
+def _flame_r(o, h, rot, mx=1, k='red', inner='ochre'):
+    """flame() 을 돌린 것: rot (도) 만큼 (0 = 위로 솟음)."""
+    L = [(-0.42, 0, 1), (-0.50, 0.30), (-0.36, 0.66), (-0.08, 0.92), (0.26, 1.02), (0.54, 0.92), (0.62, 0.70),
+         (0.48, 0.54), (0.30, 0.58), (0.26, 0.70, 1), (0.14, 0.62), (0.08, 0.42), (0.22, 0.20), (0.42, 0, 1)]
+    shape(xf(L, o, h, rot=rot, mx=mx), k, n=6)
+    I = [(-0.22, 0, 1), (-0.26, 0.24), (-0.14, 0.50), (0.04, 0.64), (0.00, 0.40), (0.10, 0.18), (0.22, 0, 1)]
+    shape(xf(I, o, h, rot=rot, mx=mx), inner, n=6)
+
+
+def _hband(x0, x1, z, w):
+    """가로 검은 선 (끝 마감 없이 잘림)."""
+    _band([(x0, z, 0.0), (x1, z, 1.0)], w, None, nd(), False)
+
+
+def fx_shot_codex():
+    """탄: 흑요석 · 부싯돌 칼 (tecpatl) — 양끝 뾰족한 렌즈, 위 반 빨강 · 아래 반 흰, 검은 선.
+    뒤에 옆으로 누운 불꽃 두루마리 꼬리 (빨강 · 황토). 머리 오른쪽."""
+    set_lw(0.04)
+    _flame_r((0.16, 0.0), 0.36, 90)
+    lens = [(1.0, 0.0, 1), (0.80, 0.15), (0.50, 0.21), (0.22, 0.15), (0.06, 0.0, 1), (0.22, -0.15), (0.50, -0.21),
+            (0.80, -0.15)]
+    shape(lens, 'white', n=6)
+    upper = [(1.0, 0.0, 1), (0.80, 0.15), (0.50, 0.21), (0.22, 0.15), (0.06, 0.0, 1), (0.50, 0.015, 1)]
+    shape(upper, 'red', n=6)
+
+
+def fx_beam_codex():
+    """광선 한 토막: 흰 심 · 황토 띠 · 진사 빨강 줄 · 가장자리 청록 띠에 흰 옥 구슬 (chalchihuitl) 줄.
+    길이 4 · 높이 1, 구슬 간격 0.5 (8 칸) 라 이어 붙여도 맞음. 좌우 끝은 선 없이 잘림."""
+    set_lw(0.035)
+    X0, X1 = -2.0, 2.0
+    for z0, z1, k in ((-0.5, 0.5, 'turq'), (-0.29, 0.29, 'red'), (-0.17, 0.17, 'ochre'), (-0.06, 0.06, 'white')):
+        shape(_rect(X0, z0, X1, z1), k, n=1, line=False)
+    for z in (0.5, 0.29, 0.17, -0.17, -0.29, -0.5):
+        _hband(X0, X1, z, LW)
+    for s in (1, -1):
+        for i in range(8):
+            x = X0 + 0.25 + i * 0.5
+            dot((x, s * 0.395), 0.062, 'white')
+            blob((x, s * 0.395), 0.022, 'black')
+
+
+def fx_boom_codex():
+    """폭발: 불꽃 두루마리 열 (빨강 · 황토, 길고 짧게 엇갈려 바깥으로 말림) · 빨강 원반 · 황토 고리 · 흰 심 (검은 점 눈)."""
+    set_lw(0.035)
+    N = 10
+    for i in range(N):
+        ang = 360.0 * i / N
+        h = 0.62 if i % 2 == 0 else 0.46
+        rad = math.radians(ang)
+        o = (math.cos(rad) * 0.34, math.sin(rad) * 0.34)
+        _flame_r(o, h, ang - 90, mx=1)
+    disc((0.0, 0.0), 0.44, 'red', n=64)
+    disc((0.0, 0.0), 0.33, 'ochre', n=56)
+    disc((0.0, 0.0), 0.22, 'white', n=48)
+    blob((0.0, 0.0), 0.05)
+
+
+def fx_smoke_codex():
+    """연기 덩이: 석회 회색 혹 넷 (검은 선) + 위에 말린 연기 두루마리 선 둘 (코덱스의 연기 · 말 기호 결)."""
+    set_lw(0.035)
+    puffs = (((-0.30, -0.12), 0.40), ((0.30, -0.14), 0.42), ((0.02, 0.24), 0.46), ((-0.02, -0.30), 0.34))
+    for c, r in puffs:                        # 선 먼저 (바깥만 남게 속을 위에서 덮음)
+        dot(c, r, 'smoke', line_=True)
+    for c, r in puffs:
+        dot(c, r - LW * 0.5, 'smoke', line_=False)
+
+    def curl(c, r0, turns, s=1):
+        pts = []
+        n = int(12 * turns)
+        for i in range(n + 1):
+            t = i / n
+            a = s * 2 * math.pi * turns * t + 0.4
+            r = r0 * (1 - 0.8 * t)
+            pts.append((c[0] + math.cos(a) * r, c[1] + math.sin(a) * r))
+        return pts
+    line(curl((0.04, 0.22), 0.27, 1.2), LW * 1.2, n=1)
+    line(curl((0.30, -0.16), 0.21, 1.0, -1), LW * 1.1, n=1)
+
+
+def fx_ring_codex():
+    """충격파 고리 (위에서 봄): 청록 테 (반지름의 14%) 에 진사 빨강 블록 여덟, 안팎 검은 선. 가운데는 빔."""
+    set_lw(0.03)
+    K = 8
+    for i in range(K):
+        a0 = 360.0 * i / K
+        shape(sector((0, 0), 0.86, 1.0, a0, a0 + 34, n=8), 'turq', n=1, line=False)
+        shape(sector((0, 0), 0.86, 1.0, a0 + 34, a0 + 45, n=3), 'red', n=1, line=False)
+    for r in (1.0, 0.86):
+        c = [(math.cos(2 * math.pi * i / 96) * r, math.sin(2 * math.pi * i / 96) * r, 0.0) for i in range(96)]
+        _band(c, LW, None, nd(), True)
+    for i in range(K):
+        for a in (360.0 * i / K + 34, 360.0 * i / K + 45):
+            p0, p1 = polar((0, 0), 0.86, a), polar((0, 0), 1.0, a)
+            _band([(p0[0], p0[1], 0.0), (p1[0], p1[1], 1.0)], LW * 0.8, None, nd(), False)
+
+
+WEAPONS.update({
+    'fx_shot_codex': (fx_shot_codex, (0, 0), NAVY),
+    'fx_beam_codex': (fx_beam_codex, (0, 0), NAVY),
+    'fx_boom_codex': (fx_boom_codex, (0, 0), NAVY),
+    'fx_smoke_codex': (fx_smoke_codex, (0, 0), NAVY),
+    'fx_ring_codex': (fx_ring_codex, (0, 0), NAVY),
+})

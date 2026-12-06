@@ -1114,3 +1114,71 @@ def atk_frogs():
 WEAPONS.update({
     'atk_frogs': (atk_frogs, (0, 0), NAVY),
 })
+
+
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷 둘레가 오린 천 조각 (style_tapestry_post) 이고 둘러싸인 틈은 메워지므로, 고리는 여섯 토막 (틈으로 가운데가 트임).
+def fx_shot_tapestry():
+    """탄: 황토 불덩이 (테라코타 속 · 남 줄기 땀 윤곽, 머리 오른쪽) + 뒤로 갈라진 바이외 불 혀 셋."""
+    reset()
+    _flame((0.45, 0.0), math.pi, 1.70, 0.44)
+    disc((0.55, 0.0), 0.32, 'OCHRE', n=22)
+    disc((0.60, 0.03), 0.14, 'TERRA', w=0.03, n=14)
+
+
+def fx_beam_tapestry():
+    """광선 한 토막: 회청 바깥 띠 (바이외 테두리 띠처럼 비스듬한 황토 막대) + 테라코타 띠 + 황토 심, 줄기 땀 가름 줄. 좌우 끝은 곧게."""
+    reset()
+    X = 2.0
+    for h, col in ((0.46, 'BLUE'), (0.28, 'TERRA'), (0.13, 'OCHRE')):
+        fill([(-X, -h, 1), (X, -h, 1), (X, h, 1), (-X, h, 1)], col, n=1, ol=None)
+    for s in (1, -1):
+        stem([(-X, s * 0.46), (X, s * 0.46)], 'S_NAVY', w=0.05, n=1)
+        stem([(-X, s * 0.28), (X, s * 0.28)], 'S_NAVY', w=0.035, n=1)
+        stem([(-X, s * 0.13), (X, s * 0.13)], 'S_TERRA', w=0.03, n=1)
+        for i in range(8):
+            x = -X + 0.25 + 0.5 * i
+            stem([(x - 0.07, s * 0.31), (x + 0.07, s * 0.43)], 'S_OCHRE', w=0.05, n=1)
+
+
+def fx_boom_tapestry():
+    """폭발: 집 태우는 장면의 갈라진 불 혀 (테라코타 · 황토 속) 일곱 무리를 둘레로 + 황토 둥근 심 (테라코타 속 · 남 윤곽)."""
+    reset()
+    for i in range(7):
+        a = 2 * math.pi * i / 7 + 0.2
+        L = 0.82 if i % 2 == 0 else 0.66
+        _flame((math.cos(a) * 0.32, math.sin(a) * 0.32), a, L, 0.36)
+    disc((0, 0), 0.44, 'OCHRE', n=26)
+    disc((0, 0), 0.22, 'TERRA', w=0.035, n=18)
+    stem([(-0.10, 0.0, 1), (0.10, 0.0, 1)], 'S_OCHRE', w=0.04, n=1)
+
+
+def fx_smoke_tapestry():
+    """연기 덩이: 세이지 구름 뭉치 (부채꼴 혹 가장자리 · 짙은 청록 땀) + 뒤 회청 작은 뭉치, 안쪽 말린 줄기 땀."""
+    reset()
+    _puff((-0.40, -0.30), 0.32, col='BLUE', ol='S_NAVY')
+    _puff((0.08, 0.10), 0.55)
+    c, r = (0.08, 0.10), 0.55
+    stem([(c[0] - r * 0.45, c[1] - r * 0.10), (c[0] - r * 0.10, c[1] + r * 0.30), (c[0] + r * 0.28, c[1] + r * 0.08),
+          (c[0] + r * 0.05, c[1] - r * 0.18), (c[0] - r * 0.12, c[1] - r * 0.02)], 'S_TEAL', w=0.04, n=5)
+
+
+def fx_ring_tapestry():
+    """충격파 고리: 테라코타 띠 여섯 토막 (양옆 남 줄기 땀), 토막 사이 틈으로 가운데가 비어 있음 (홈질 땀 고리 결)."""
+    reset()
+    R = 0.935
+    gap = 20.0
+    for k in range(6):
+        a0, a1 = k * 60 + gap / 2, (k + 1) * 60 - gap / 2
+        pts = [(math.cos(math.radians(a0 + (a1 - a0) * i / 10)) * R, math.sin(math.radians(a0 + (a1 - a0) * i / 10)) * R)
+               for i in range(11)]
+        line(pts, 0.07, 'TERRA', n=2, ol='S_NAVY', ow=0.03)
+
+
+WEAPONS.update({
+    'fx_shot_tapestry': (fx_shot_tapestry, (0, 0), NAVY),
+    'fx_beam_tapestry': (fx_beam_tapestry, (0, 0), NAVY),
+    'fx_boom_tapestry': (fx_boom_tapestry, (0, 0), NAVY),
+    'fx_smoke_tapestry': (fx_smoke_tapestry, (0, 0), NAVY),
+    'fx_ring_tapestry': (fx_ring_tapestry, (0, 0), NAVY),
+})

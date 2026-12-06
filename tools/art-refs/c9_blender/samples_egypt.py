@@ -1139,3 +1139,104 @@ WEAPONS.update({
     'arm_sw_locusts': (arm_sw_locusts, (0, 0), NAVY),
     'arm_sl_eye': (arm_sl_eye, (0, 0), NAVY),
 })
+
+
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷 (대상만). 후처리가 둘레에 석고 테를 두르고 둘러싸인 틈은 메우므로, 고리는 끊긴 색 블록으로 (가운데가 비게).
+SMOKE = '#cfc4ad'     # 연기: 석고빛 회색 안료
+SMOKE_D = '#8a7f6c'
+
+
+def _rect(x0, z0, x1, z1):
+    return [(x0, z0, 1), (x1, z0, 1), (x1, z1, 1), (x0, z1, 1)]
+
+
+def fx_shot_egypt():
+    """탄: 금 화살촉 같은 파양스 구슬 (청금석 띠 · 붉은 끝) + 뒤로 깃 띠 꼬리 셋 (청 · 붉음 · 공작석, 날개 깃 결)."""
+    reset()
+    for z, hx in ((0.11, BLUE), (0.0, RED), (-0.11, GREEN)):
+        line([(0.22, z * 0.7), (-0.05, z * 0.95), (-0.30, z * 1.2)], [0.085, 0.06, 0.02], hx, n=4)
+    fill([(1.0, 0.0, 1), (0.80, 0.15), (0.46, 0.20), (0.20, 0.17), (0.12, 0.0), (0.20, -0.17), (0.46, -0.20),
+          (0.80, -0.15)], GOLD, n=6)
+    fill([(0.30, 0.19, 1), (0.42, 0.20, 1), (0.42, -0.20, 1), (0.30, -0.19, 1)], LAPIS, n=1)
+    fill([(1.0, 0.0, 1), (0.84, 0.13), (0.74, 0.0), (0.84, -0.13)], RED, n=4)
+
+
+def fx_beam_egypt():
+    """광선 한 토막: 흰 석고 심 · 금 띠 · 붉은 줄 · 가장자리 색 블록 띠 (청 / 공작석 번갈아, 칸 사이 흰 줄 — 벽화 테두리).
+    길이 4 · 높이 1, 칸 0.5 (색 둘이면 1.0 주기) 라 이어 붙여도 맞음. 좌우 끝은 그냥 잘림 (테두리 없음)."""
+    reset()
+    X0, X1 = -2.0, 2.0
+    fill(_rect(X0, -0.5, X1, 0.5), WHITE, n=1, ol=None)                 # 칸 사이 흰 줄 (바탕)
+    fill(_rect(X0, -0.26, X1, 0.26), RED, n=1, ol=None)
+    fill(_rect(X0, -0.20, X1, 0.20), GOLD, n=1, ol=None)
+    fill(_rect(X0, -0.08, X1, 0.08), WHITE, n=1, ol=None)
+    for s in (1, -1):
+        for i in range(8):
+            x = X0 + i * 0.5
+            hx = BLUE if (i + (s < 0)) % 2 == 0 else GREEN
+            fill(_rect(x + 0.05, min(s * 0.31, s * 0.47), x + 0.45, max(s * 0.31, s * 0.47)), hx, n=1, ol=None)
+        # 가로 테두리 선 (붉은 갈색, 끝은 잘림)
+        for z in (s * 0.285, s * 0.49):
+            line([(X0, z, 1), (X1, z, 1)], 0.022, OL, n=1, ol=None)
+
+
+def fx_boom_egypt():
+    """폭발: 해 원반 둘레로 불꽃 혀 열둘 (붉은 겉 · 금 속, 길고 짧게 엇갈림) · 붉은 원반 · 금 원반 · 흰 심."""
+    reset()
+    N = 12
+    for i in range(N):
+        ang = 360.0 * i / N + 8
+        r0 = 0.36
+        L = 0.64 if i % 2 == 0 else 0.46
+        c = (math.cos(math.radians(ang)) * r0, math.sin(math.radians(ang)) * r0)
+        _flame(c, ang, L, 0.13 if i % 2 == 0 else 0.10)
+    disc((0.0, 0.0), 0.46, RED, n=36)
+    disc((0.0, 0.0), 0.33, GOLD, n=32)
+    disc((0.0, 0.0), 0.17, WHITE, n=24)
+
+
+def fx_smoke_egypt():
+    """연기 덩이: 석고빛 회색 혹 넷 (가는 붉은 갈색 테) + 안쪽 짙은 말린 선 둘 (벽화의 물결 · 털 결)."""
+    reset()
+    for c, r in (((-0.30, -0.12), 0.40), ((0.30, -0.14), 0.42), ((0.02, 0.24), 0.46), ((-0.02, -0.30), 0.34)):
+        disc(c, r, SMOKE, n=28, w=0.03)
+    # 겹친 테를 덮는 속 (테는 바깥만 남게)
+    for c, r in (((-0.30, -0.12), 0.385), ((0.30, -0.14), 0.405), ((0.02, 0.24), 0.445), ((-0.02, -0.30), 0.325)):
+        disc(c, r, SMOKE, ol=None, n=28)
+
+    def curl(c, r0, turns, s=1):
+        pts = []
+        n = int(12 * turns)
+        for i in range(n + 1):
+            t = i / n
+            a = s * 2 * math.pi * turns * t + 0.5
+            r = r0 * (1 - 0.8 * t)
+            pts.append((c[0] + math.cos(a) * r, c[1] + math.sin(a) * r))
+        return pts
+    line(curl((0.04, 0.22), 0.28, 1.2), 0.05, SMOKE_D, n=2, ol=None)
+    line(curl((0.30, -0.16), 0.22, 1.0, -1), 0.045, SMOKE_D, n=2, ol=None)
+
+
+def fx_ring_egypt():
+    """충격파 고리 (위에서 봄): 색 블록 열둘 (청 · 붉음 · 금 돌아가며, 가는 테), 블록 사이가 뚫려 가운데가 빔."""
+    reset()
+    K = 12
+    span = 360.0 / K
+    gap = 15.0                     # 11° 면 석고 테가 틈을 이어 가운데가 메워짐 (후처리 floodfill)
+    cols = (BLUE, RED, GOLD)
+    for i in range(K):
+        a0 = i * span + gap / 2
+        a1 = (i + 1) * span - gap / 2
+        outer = _arc((0, 0), 1.0, a0, a1, 6)
+        inner = _arc((0, 0), 0.86, a1, a0, 6)
+        fill([(p[0], p[1], 1) for p in outer + inner], cols[i % 3], n=1, w=0.022)
+
+
+WEAPONS.update({
+    'fx_shot_egypt': (fx_shot_egypt, (0, 0), NAVY),
+    'fx_beam_egypt': (fx_beam_egypt, (0, 0), NAVY),
+    'fx_boom_egypt': (fx_boom_egypt, (0, 0), NAVY),
+    'fx_smoke_egypt': (fx_smoke_egypt, (0, 0), NAVY),
+    'fx_ring_egypt': (fx_ring_egypt, (0, 0), NAVY),
+})

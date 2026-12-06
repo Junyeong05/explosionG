@@ -1400,3 +1400,109 @@ WEAPONS.update({
     'atk_hellrain': (atk_hellrain, (4, 0), NAVY),
     'atk_tar': (atk_tar, (88, 0), NAVY),
 })
+
+
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷만. 별색은 다섯 다 유황 (불 · 빛), 검정은 통짜. 평평한 모양은 별색 · 검정 그대로 (그늘 없음),
+# 몸 있는 것 (탄 머리 · 연기 · 고리) 은 해 하나로 밝음 / 바탕 / 검정 셋으로 끊음.
+def _jag(cx, cz, R, n, rin, seed, k=1.0, rot=0.0):
+    """들쭉날쭉한 별 (코믹 폭발): 바깥 끝 n 개, 안쪽 골 rin 배."""
+    rnd = random.Random(seed)
+    pts = []
+    for i in range(n * 2):
+        a = math.radians(rot) + math.pi * i / n + rnd.uniform(-0.08, 0.08)
+        r = R * (rnd.uniform(0.78, 1.0) if i % 2 == 0 else rin * rnd.uniform(0.85, 1.1))
+        pts.append((cx + math.cos(a) * r * k, cz + math.sin(a) * r))
+    return pts
+
+
+def fx_shot_noir():
+    """탄: 각진 쇠 탄두 (위 밝음 · 아래 통짜 검정) 가 오른쪽, 뒤로 유황 예광 불꼬리 (가운데 밝은 별색 쐐기)."""
+    spot('sulphur')
+    light((-0.5, 0.8, 0.35))
+    steel = toon('nfs_steel', '#9a9284', dark=0.45, lit=0.8, cut=0)
+    fire = glow('nfs_fire', None)
+    core = glow('nfs_core', None, core=True)
+    hole = ink()
+    # 탄두: 팔각 몸 + 뾰족한 머리
+    loft([((x, 0, 0), r, r) for x, r in ((-0.06, 0.1), (0.2, 0.11), (0.3, 0.1), (0.38, 0.07), (0.44, 0.025))],
+         steel, n=8)
+    cyl(0.1, 0.03, (-0.06, 0, 0), axis='X', mat=hole, n=8, smooth=False)
+    # 예광 불꼬리: 바깥 별색 쐐기 (꼬리 끝이 갈라짐) · 안 밝은 쐐기
+    prism([(-0.04, 0.15), (-0.3, 0.12), (-0.52, 0.15), (-0.46, 0.07), (-0.78, 0.04), (-0.56, 0.0), (-0.82, -0.05),
+           (-0.46, -0.08), (-0.5, -0.15), (-0.28, -0.12), (-0.04, -0.15)], 0.04, fire, y=0.06, bevel=0)
+    prism([(-0.05, 0.08), (-0.3, 0.05), (-0.6, 0.0), (-0.3, -0.05), (-0.05, -0.08)], 0.04, core, y=0.02, bevel=0)
+
+
+def fx_beam_noir():
+    """광선 토막: 통짜 검정 띠 (위아래 가장자리 톱니) · 유황 별색 띠 · 가운데 밝은 별색 심. 그라데이션 없이 끊김."""
+    spot('sulphur')
+    fire = glow('nfb_fire', None)
+    core = glow('nfb_core', None, core=True)
+    hole = ink()
+    X = 1.0
+    rnd = random.Random(401)
+
+    def edge(h, amp, n, sgn):
+        out = []
+        for i in range(n + 1):
+            x = -X + 2 * X * i / n
+            out.append((x, sgn * (h + (amp * rnd.uniform(0.4, 1.0) if i % 2 else 0.0))))
+        return out
+    top = edge(0.19, 0.05, 24, 1)
+    bot = edge(0.19, 0.05, 24, -1)
+    prism(top + bot[::-1], 0.03, hole, y=0.06, bevel=0)
+    prism([(-X, 0.13), (X, 0.13), (X, -0.13), (-X, -0.13)], 0.03, fire, y=0.02, bevel=0)
+    prism([(-X, 0.05), (X, 0.05), (X, -0.05), (-X, -0.05)], 0.03, core, y=-0.02, bevel=0)
+    # 별색 띠 안 검은 가는 금 (속도 결) 둘
+    for z, x0, x1 in ((0.09, -0.7, 0.2), (-0.09, -0.2, 0.75)):
+        prism([(x0, z + 0.008), (x1, z + 0.008), (x1, z - 0.008), (x0, z - 0.008)], 0.03, hole, y=-0.01, bevel=0)
+
+
+def fx_boom_noir():
+    """폭발: 코믹 폭발 — 통짜 검은 톱니 별 · 유황 별 · 밝은 별색 심, 둘레로 튀는 검은 파편 몇."""
+    spot('sulphur')
+    fire = glow('nfo_fire', None)
+    core = glow('nfo_core', None, core=True)
+    hole = ink()
+    prism(_jag(0, 0, 0.5, 11, 0.62, 411), 0.03, hole, y=0.06, bevel=0)
+    prism(_jag(0, 0, 0.4, 9, 0.6, 412, rot=12), 0.03, fire, y=0.02, bevel=0)
+    prism(_jag(0.0, 0.0, 0.22, 7, 0.55, 413, rot=30), 0.03, core, y=-0.02, bevel=0)
+    rnd = random.Random(414)
+    for a in (35, 150, 255, 320):
+        r = math.radians(a + rnd.uniform(-10, 10))
+        c = (math.cos(r) * 0.6, math.sin(r) * 0.6)
+        s = rnd.uniform(0.04, 0.06)
+        prism([(c[0] + math.cos(r + t) * s * f, c[1] + math.sin(r + t) * s * f)
+               for t, f in ((0, 1.6), (2.0, 0.8), (3.3, 1.0), (4.6, 0.7))], 0.03, hole, y=0.0, bevel=0)
+
+
+def fx_smoke_noir():
+    """연기 덩이: 매끈한 덩이 넷이 뭉친 잿빛 연기, 해 반대쪽 (오른쪽 아래) 반이 통짜 검정."""
+    spot('sulphur')
+    light((-0.62, 0.55, 0.62))
+    sm = soft('nfm_s', '#8a8690', dark=0.3, lit=0.66, cut=0)
+    for x, z, r in ((-0.2, -0.1, 0.28), (0.2, -0.12, 0.27), (0.02, 0.17, 0.31), (-0.3, 0.15, 0.18), (0.32, 0.12, 0.18)):
+        ball((x, 0, z), r, sm, n=14, rings=8)
+    # 연기 속 불티 (유황) 셋: 그림의 별색 (역광 색) 을 유황으로
+    ember = glow('nfm_ember', None, core=True)
+    for x, z, r in ((0.12, -0.2, 0.035), (-0.1, 0.02, 0.028), (0.3, 0.02, 0.022)):
+        prism([(x + math.cos(a) * r * f, z + math.sin(a) * r * f) for a, f in
+               ((0.3, 1.4), (1.9, 0.8), (3.2, 1.2), (4.6, 0.7))], 0.03, ember, y=-0.4, bevel=0)
+
+
+def fx_ring_noir():
+    """충격파 고리: 유황 별색 고리 (몸 있는 관), 오른쪽 아래 반은 통짜 검정. 가운데는 빈다."""
+    spot('sulphur')
+    light((-0.7, 0.6, 0.4))
+    ring = soft('nfr_ring', '#d9a412', spot=True, dark=0.4, lit=0.75, cut=0)
+    torus(0.5, 0.06, (0, 0, 0), rot=(90, 0, 0), mat=ring, n=64, m=8)
+
+
+WEAPONS.update({
+    'fx_shot_noir': (fx_shot_noir, (0, 0), NAVY),
+    'fx_beam_noir': (fx_beam_noir, (0, 0), NAVY),
+    'fx_boom_noir': (fx_boom_noir, (0, 0), NAVY),
+    'fx_smoke_noir': (fx_smoke_noir, (0, 0), NAVY),
+    'fx_ring_noir': (fx_ring_noir, (0, 0), NAVY),
+})

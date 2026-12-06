@@ -1518,3 +1518,81 @@ def atk_flood():
 WEAPONS.update({
     'atk_flood': (atk_flood, (0, 0), NAVY),
 })
+
+
+# ------------------------------------------------------------------ 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷 둘레가 금박 테 (style_persian_post) 이고 둘러싸인 틈은 메워지므로, 고리는 여섯 토막 (틈으로 가운데가 트임).
+def fx_shot_persian():
+    """탄: 주홍 불덩이 (금 속 · 연백 반짝, 머리 오른쪽) + 뒤로 끌리며 끝이 말리는 세밀화 불꽃 혀 셋 (주홍 · 금)."""
+    reset()
+    c = (0.62, 0.0)
+    _flame((0.58, 0.06), 166, 1.15, 0.20)
+    _flame((0.58, -0.06), 194, 1.15, 0.20)
+    _flame((0.56, 0.0), 180, 1.70, 0.27)
+    disc(c, 0.30, VERM, n=24)
+    disc((c[0] + 0.04, c[1] + 0.02), 0.17, GOLD, ol=None, n=16)
+    disc((c[0] + 0.10, c[1] + 0.08), 0.05, WHITE, ol=None, n=8)
+
+
+def fx_beam_persian():
+    """광선 한 토막: 청금석 띠 + 터키석 안 띠 + 연백 심, 금선 넷 · 청금석 위 금 점 줄 (채식 테두리 결). 좌우 끝은 곧게."""
+    reset()
+    X = 2.0
+    for h, col in ((0.5, LAPIS), (0.30, TURQ), (0.14, WHITE)):
+        fill(_rect(-X, -h, X, h), col, n=1, ol=None)
+    for s in (1, -1):
+        hair([(-X, s * 0.14), (X, s * 0.14)], GOLD, w=0.022, n=1)
+        hair([(-X, s * 0.30), (X, s * 0.30)], GOLD, w=0.022, n=1)
+        hair([(-X, s * 0.5), (X, s * 0.5)], INK, w=OLW * 1.5, n=1)
+        for i in range(16):
+            disc((-X + 0.125 + 0.25 * i, s * 0.40), 0.045, GOLD, ol=None, n=10)
+
+
+def fx_boom_persian():
+    """폭발: 샴사 (해 메달리온) — 끝이 말리는 불꽃 혀 열둘 (주홍 · 금 속) + 금 여덟 잎 · 주홍 잎 · 연백 심 · 금 점."""
+    reset()
+    for i in range(12):
+        a = i * 30 + 15
+        L = 0.78 if i % 2 == 0 else 0.58
+        _flame((math.cos(math.radians(a)) * 0.42, math.sin(math.radians(a)) * 0.42), a, L, 0.21)
+    lobed((0, 0), 0.60, 8, 0.18, GOLD)
+    lobed((0, 0), 0.45, 8, 0.22, VERM, rot=math.pi / 8)
+    disc((0, 0), 0.27, WHITE, n=24)
+    disc((0, 0), 0.12, GOLD, n=14)
+    for i in range(8):
+        a = math.radians(i * 45 + 22.5)
+        disc((math.cos(a) * 0.53, math.sin(a) * 0.53), 0.035, LAPIS, ol=None, n=8)
+
+
+def fx_smoke_persian():
+    """연기 덩이: 세밀화 구름 (치) — 연백 · 라벤더 둥근 혹이 겹친 덩이 (먹 갈색 머리카락 윤곽) + 혹마다 군청 소용돌이 선."""
+    reset()
+    lobes = (((0.40, 0.30), 0.24, LAV), ((-0.38, -0.12), 0.36, WHITE), ((0.36, -0.14), 0.34, WHITE),
+             ((0.04, -0.30), 0.30, WHITE), ((0.0, 0.16), 0.44, WHITE))
+    for c, r, col in lobes:
+        disc(c, r, col, n=28)
+    for k, (c, r, col) in enumerate(lobes):
+        hair(spiral(c, r * 0.62, 1.25, ccw=k % 2 == 0, n=16), ULTRA, w=0.022, n=2)
+
+
+def fx_ring_persian():
+    """충격파 고리: 청금석 띠 여섯 토막 (먹 윤곽 · 가운데 금선 · 가운데 금 점), 토막 사이 틈으로 가운데가 비어 있음."""
+    reset()
+    R, W = 0.935, 0.13
+    gap = 10.0
+    for k in range(6):
+        a0, a1 = k * 60 + 30 + gap / 2, (k + 1) * 60 + 30 - gap / 2
+        pts = arc((0, 0), R, a0, a1, n=12)
+        line(pts, W, LAPIS, n=2)
+        hair(pts[1:-1], GOLD, w=0.026, n=2)
+        am = math.radians((a0 + a1) / 2)
+        disc((math.cos(am) * R, math.sin(am) * R), 0.05, GOLD, n=10)
+
+
+WEAPONS.update({
+    'fx_shot_persian': (fx_shot_persian, (0, 0), NAVY),
+    'fx_beam_persian': (fx_beam_persian, (0, 0), NAVY),
+    'fx_boom_persian': (fx_boom_persian, (0, 0), NAVY),
+    'fx_smoke_persian': (fx_smoke_persian, (0, 0), NAVY),
+    'fx_ring_persian': (fx_ring_persian, (0, 0), NAVY),
+})

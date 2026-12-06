@@ -1409,3 +1409,132 @@ def atk_disc():
 WEAPONS.update({
     'atk_disc': (atk_disc, (0, 0), NAVY),
 })
+
+
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷 (대상만). 후처리가 둘레에 흙빛 반점을 두르고 둘러싸인 틈은 메우므로, 고리는 끊긴 조각으로 (가운데가 비게).
+def _arcpts(r, a0, a1, n):
+    return [(math.cos(math.radians(a0 + (a1 - a0) * i / n)) * r, math.sin(math.radians(a0 + (a1 - a0) * i / n)) * r)
+            for i in range(n + 1)]
+
+
+def fx_shot_greek():
+    """납 투석탄 (glans): 검은 아몬드 몸 + 새김선 + 빨강 덧칠 띠, 뒤에 검은 · 빨강 혀 꼬리 둘. 머리 오른쪽."""
+    blk, key, red, wht = mats()
+    # 꼬리: 가늘어지는 혀 (위 검정 · 가운데 빨강 · 아래 검정)
+    for z, m, L in ((0.10, blk, 0.42), (0.0, red, 0.52), (-0.10, blk, 0.42)):
+        strip([(0.22, z * 0.6), (0.22 - L * 0.5, z * 1.05), (0.22 - L, z * 1.4)], [0.10, 0.06, 0.0], m,
+              y=0.01, n=6, name='tail')
+    fill([(1.0, 0.0), (0.84, 0.14), (0.50, 0.205), (0.18, 0.15), (0.06, 0.0), (0.18, -0.15), (0.50, -0.205),
+          (0.84, -0.14)], blk, y=0.0, n=8, name='glans')
+    strip([(0.36, 0.20), (0.36, -0.20)], 0.07, red, y=-0.02, n=2, name='band')
+    cut([(0.16, 0.07), (0.50, 0.135), (0.86, 0.075)], INC * 1.4)
+    cut([(0.47, -0.10), (0.80, -0.07)], INC * 1.1)
+
+
+def fx_beam_greek():
+    """광선 한 토막: 흰 덧칠 심 · 빨강 덧칠 줄 · 검은 띠 가장자리에 흙빛 혀 무늬 (위아래로, 반 칸씩 엇갈림).
+    길이 4 · 높이 1, 혀 간격 0.5 (8 칸) 이라 이어 붙여도 맞음. 좌우 끝은 그냥 잘림."""
+    blk, key, red, wht = mats()
+    X0, X1 = -2.0, 2.0
+    poly([(X0, -0.5), (X1, -0.5), (X1, 0.5), (X0, 0.5)], blk, y=0.0, name='band')
+    poly([(X0, -0.12), (X1, -0.12), (X1, 0.12), (X0, 0.12)], wht, y=-0.02, name='core')
+    for s in (1, -1):
+        poly([(X0, s * 0.17), (X1, s * 0.17), (X1, s * 0.23), (X0, s * 0.23)], red, y=-0.02, name='redline')
+    # 혀 무늬: 가장자리에서 안으로 둥근 혀 (흙빛). 위는 칸 가운데, 아래는 반 칸 밀림
+    for s, ph in ((1, 0.0), (-1, 0.25)):
+        for i in range(-1, 9):
+            cx = X0 + 0.25 + ph + i * 0.5
+            P = [(cx - 0.13, s * 0.52, 1), (cx - 0.13, s * 0.42), (cx - 0.08, s * 0.33), (cx, s * 0.305),
+                 (cx + 0.08, s * 0.33), (cx + 0.13, s * 0.42), (cx + 0.13, s * 0.52, 1)]
+            # 끝 밖으로 나간 것은 잘라냄
+            P = [(min(max(p[0], X0), X1), p[1], *p[2:]) for p in P]
+            if P[-1][0] - P[0][0] < 0.05:
+                continue
+            fill(P, clay(), y=-0.03, n=5, name='tongue')
+
+
+def fx_boom_greek():
+    """폭발 한 송이: 검은 불꽃 혀 열둘 (길고 짧게 엇갈려 소용돌이처럼 휨, 혀마다 새김선) ·
+    빨강 덧칠 띠 · 가운데 흰 덧칠 심 (검은 유약 꽃잎 고리). 혀 사이에 검은 불똥."""
+    blk, key, red, wht = mats()
+    N = 12
+    P = []
+    for i in range(N):
+        a = 2 * math.pi * i / N
+        L = 1.0 if i % 2 == 0 else 0.78
+        sw = 0.16                                     # 끝이 시계 방향으로 휨
+        P.append((math.cos(a - math.pi / N) * 0.46, math.sin(a - math.pi / N) * 0.46))
+        P.append((math.cos(a - math.pi / N * 0.35) * (0.46 + (L - 0.46) * 0.5),
+                  math.sin(a - math.pi / N * 0.35) * (0.46 + (L - 0.46) * 0.5)))
+        P.append((math.cos(a + sw * 0.4) * L, math.sin(a + sw * 0.4) * L, 1))
+        P.append((math.cos(a + math.pi / N * 0.55) * (0.46 + (L - 0.46) * 0.45),
+                  math.sin(a + math.pi / N * 0.55) * (0.46 + (L - 0.46) * 0.45)))
+    fill(P, blk, y=0.0, n=4, name='flames')
+    for i in range(N):
+        a = 2 * math.pi * i / N
+        L = 1.0 if i % 2 == 0 else 0.78
+        cut([(math.cos(a - 0.02) * 0.52, math.sin(a - 0.02) * 0.52),
+             (math.cos(a + 0.03) * (L * 0.72), math.sin(a + 0.03) * (L * 0.72))], INC * 1.3, n=3)
+    # 불똥 (짧은 혀 바깥)
+    for i in range(1, N, 2):
+        a = 2 * math.pi * i / N + 0.08
+        almond_pts = [(math.cos(a) * 0.86 + math.cos(a) * 0.07, math.sin(a) * 0.86 + math.sin(a) * 0.07, 1),
+                      (math.cos(a + 0.06) * 0.86, math.sin(a + 0.06) * 0.86),
+                      (math.cos(a) * 0.86 - math.cos(a) * 0.07, math.sin(a) * 0.86 - math.sin(a) * 0.07, 1),
+                      (math.cos(a - 0.06) * 0.86, math.sin(a - 0.06) * 0.86)]
+        fill(almond_pts, blk, y=0.0, n=3, name='spark')
+    ringp = _arcpts(0.45, 0, 360, 48)[:-1]
+    strip(ringp, 0.07, red, y=-0.02, n=2, closed=True, name='redring')
+    disc((0.0, 0.0), 0.36, wht, y=-0.02, n=40, name='core')
+    for j in range(8):
+        a = 2 * math.pi * (j + 0.5) / 8
+        ca, sa = math.cos(a), math.sin(a)
+        R = lambda x, z: (x * ca - z * sa, x * sa + z * ca)
+        fill([(*R(0.17, 0.0), 1), R(0.24, 0.05), (*R(0.33, 0.0), 1), R(0.24, -0.05)], blk, y=-0.03, n=3,
+             name='petal')
+    disc((0.0, 0.0), 0.07, red, y=-0.03, n=16, name='eye')
+
+
+def fx_smoke_greek():
+    """연기 덩이: 흰 덧칠 둥근 혹 넷이 뭉친 덩이 + 검은 묽은 유약 소용돌이 둘 (흑회식 옷 주름 같은 말린 선)."""
+    blk, key, red, wht = mats()
+    for c, r in (((-0.30, -0.12), 0.40), ((0.30, -0.14), 0.42), ((0.02, 0.24), 0.46), ((-0.02, -0.30), 0.34)):
+        disc(c, r, wht, y=0.0, n=28, name='puff')
+
+    def spiral(c, r0, turns, s=1):
+        pts = []
+        n = int(14 * turns)
+        for i in range(n + 1):
+            t = i / n
+            a = s * (2 * math.pi * turns * t) + 0.6
+            r = r0 * (1 - 0.82 * t)
+            pts.append((c[0] + math.cos(a) * r, c[1] + math.sin(a) * r))
+        return pts
+    ink(spiral((0.04, 0.22), 0.30, 1.25), INC * 2.4, n=2)
+    ink(spiral((0.32, -0.16), 0.24, 1.1, -1), INC * 2.2, n=2)
+    ink(spiral((-0.32, -0.12), 0.22, 1.0), INC * 2.0, n=2)
+
+
+def fx_ring_greek():
+    """충격파 고리 (위에서 봄): 검은 유약 테 조각 여덟 (사이가 뚫려 가운데가 빔), 조각마다 빨강 덧칠 줄 · 새김선."""
+    blk, key, red, wht = mats()
+    K = 8
+    span = 360.0 / K
+    gap = 12.0
+    for i in range(K):
+        a0 = i * span + gap / 2
+        a1 = (i + 1) * span - gap / 2
+        outer = _arcpts(1.0, a0, a1, 8)
+        inner = _arcpts(0.86, a1, a0, 8)
+        fill([(p[0], p[1], 1) for p in outer + inner], blk, y=0.0, n=1, name='seg')
+        strip(_arcpts(0.93, a0 + 3, a1 - 3, 6), 0.035, red, y=-0.02, n=2, name='redline')
+
+
+WEAPONS.update({
+    'fx_shot_greek': (fx_shot_greek, (0, 0), NAVY),
+    'fx_beam_greek': (fx_beam_greek, (0, 0), NAVY),
+    'fx_boom_greek': (fx_boom_greek, (0, 0), NAVY),
+    'fx_smoke_greek': (fx_smoke_greek, (0, 0), NAVY),
+    'fx_ring_greek': (fx_ring_greek, (0, 0), NAVY),
+})

@@ -1338,3 +1338,118 @@ WEAPONS.update({
     'atk_surf': (atk_surf, (0, 0), '#000000'),
     'atk_avalanche': (atk_avalanche, (0, 0), '#000000'),
 })
+
+
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷만 (먹 그림 + 둘레 조금 번진 종이빛). 판에서 아주 작게 쓰므로 덩어리 하나 · 굵은 먹 결.
+def fx_shot_sumi():
+    """탄: 오른쪽 머리는 진먹을 꾹 눌러 찍은 점, 뒤 (왼쪽) 로는 붓을 끌며 마른 비백 꼬리."""
+    _cfg(seed=211, bleed=0.3, tone=0.02)
+    head = ink('fs_head', 1.0, shade=0.05, streak='x', along=1.0, across=60, dry=0.6, ao=0)
+    tail = ink('fs_tail', 0.92, shade=0.05, streak='uv', along=2.2, across=120, dry=1.6, ao=0, load=(0.55, 2.6))
+    tail2 = ink('fs_tail2', 0.6, shade=0.05, streak='uv', along=2.2, across=120, dry=2.0, ao=0, load=(0.6, 2.8))
+    # 꼬리: 머리에서 왼쪽으로 끌어 낸 획 (머리 쪽이 굵고 진함 -> 끝은 갈라져 마름)
+    sweep([(0.28, -0.02, 0.0), (-0.1, -0.02, 0.012), (-0.5, -0.02, -0.004), (-0.92, -0.02, 0.01)],
+          lambda t: 0.13 * (1 - t) ** 0.7 + 0.01, tail, n=10, sq=(0.4, 1.0), name='tail')
+    sweep([(0.2, -0.01, 0.07), (-0.2, -0.01, 0.1), (-0.62, -0.01, 0.085)],
+          lambda t: 0.05 * (1 - t) ** 0.8 + 0.006, tail2, n=8, sq=(0.4, 1.0), name='tail2')
+    sweep([(0.2, -0.01, -0.07), (-0.18, -0.01, -0.1), (-0.55, -0.01, -0.09)],
+          lambda t: 0.045 * (1 - t) ** 0.8 + 0.006, tail2, n=8, sq=(0.4, 1.0), name='tail3')
+    # 머리: 붓을 눌러 찍은 점 (앞이 조금 뾰족한 물방울)
+    ell((0.3, -0.06, 0.0), 0.15, head, sq=(1.25, 0.4, 1.0))
+    ell((0.42, -0.07, 0.0), 0.09, head, sq=(1.2, 0.4, 0.9))
+
+
+def fx_beam_sumi():
+    """광선 토막: 가운데는 먹을 안 댄 종이 (밝은 심), 위아래로 마른 붓을 가로로 끈 진먹 띠 · 비백."""
+    _cfg(seed=223, bleed=0.25, tone=0.0)
+    core = ink('fb_core', 0.0, flat=True)
+    edge = ink('fb_edge', 0.95, shade=0.0, streak='uv', along=1.4, across=140, dry=1.7, ao=0)
+    edge2 = ink('fb_edge2', 0.5, shade=0.0, streak='uv', along=1.4, across=140, dry=2.0, ao=0)
+    X = 1.0
+    prism([(-X, -0.13), (X, -0.13), (X, 0.13), (-X, 0.13)], 0.02, core, y=0.04, bevel=0)
+    rnd = random.Random(224)
+    for sgn in (1, -1):
+        # 바깥 진먹 획 (굵기가 출렁이는 한 획, 좌우 끝까지 그대로)
+        pts = [(-X + 2 * X * i / 8, -0.02, sgn * (0.17 + 0.012 * math.sin(i * 1.7 + sgn))) for i in range(9)]
+        sweep(pts, [0.055 + 0.015 * math.sin(i * 2.3 + sgn) for i in range(9)], edge, n=8, sq=(0.4, 1.0),
+              smooth=True, name='edge')
+        # 안쪽 옅은 바림 획 (심 쪽으로 번진 먹)
+        pts = [(-X + 2 * X * i / 8, -0.01, sgn * (0.105 + 0.01 * math.sin(i * 1.3))) for i in range(9)]
+        sweep(pts, [0.024] * 9, edge2, n=6, sq=(0.4, 1.0), name='wash')
+    # 심 안 결: 가로로 스친 아주 옅은 마른 획 둘
+    for z in (0.035, -0.04):
+        sweep([(-X, -0.03, z), (0.0, -0.03, z + rnd.uniform(-0.01, 0.01)), (X, -0.03, z)], [0.008] * 3, edge2,
+              n=5, sq=(0.4, 1.0), name='grain')
+
+
+def fx_boom_sumi():
+    """폭발: 가운데 비운 종이 (밝은 심) 를 옅은 먹 바림이 받치고, 둘레로 진먹 불 혀가 붓 끝으로 튀어 나감."""
+    _cfg(seed=233, bleed=0.3, tone=0.02)
+    rnd = random.Random(234)
+    core = ink('fo_core', 0.0, flat=True)
+    wash = ink('fo_wash', 0.34, shade=0.0, streak='x', along=1.0, across=30, dry=0.8, ao=0)
+    wash2 = ink('fo_wash2', 0.58, shade=0.0, streak='x', along=1.0, across=30, dry=1.0, ao=0)
+    tongue = ink('fo_tongue', 0.97, shade=0.0, streak='uv', along=2.5, across=100, dry=1.5, ao=0, load=(0.3, 2.2))
+    ell((0, 0.06, 0), 0.5, wash2, sq=(1.0, 0.2, 1.0))
+    ell((0, 0.04, 0), 0.38, wash, sq=(1.0, 0.2, 1.0))
+    # 불 혀: 밑동이 넓고 끝이 휘어 갈라지는 획 (길고 짧은 것 번갈아)
+    n = 11
+    for i in range(n):
+        a = 2 * math.pi * i / n + rnd.uniform(-0.12, 0.12)
+        L = (0.62 if i % 2 == 0 else 0.46) * rnd.uniform(0.9, 1.08)
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        side = Vector((-d.z, 0, d.x)) * (0.06 if i % 3 else -0.06)
+        p0 = d * 0.2
+        pts = [p0 + Vector((0, -0.02, 0)), d * (0.2 + L * 0.45) + side * 0.5 + Vector((0, -0.02, 0)),
+               d * (0.2 + L * 0.8) + side + Vector((0, -0.02, 0)), d * (0.2 + L) + side * 1.6 + Vector((0, -0.02, 0))]
+        sweep(pts, press(0.12 if i % 2 == 0 else 0.095, 1.0, 0.0, 0.8), tongue, n=7, sq=(0.4, 1.0), name='tongue')
+    # 심 둘레 진먹 고리 (눌러 돈 짧은 획 셋) + 비운 심
+    for a0 in (20, 140, 260):
+        pts = [(math.cos(math.radians(a0 + k * 12)) * 0.22, -0.03, math.sin(math.radians(a0 + k * 12)) * 0.22)
+               for k in range(9)]
+        sweep(pts, press(0.04, 0.8, 0.3, 0.7), tongue, n=6, sq=(0.4, 1.0), name='rim')
+    ell((0, -0.05, 0), 0.19, core, sq=(1.0, 0.2, 1.0))
+
+
+def fx_smoke_sumi():
+    """연기 덩이: 옅은 젖은 먹 덩이 몇이 겹쳐 번지고, 안에 마른 붓 소용돌이 한 획."""
+    _cfg(seed=241, bleed=0.35, tone=0.03)
+    w1 = ink('fm_w1', 0.32, shade=0.05, streak='x', along=1.0, across=24, dry=0.8, ao=0, grad=('z', 0.3, -0.4, 0.14))
+    w2 = ink('fm_w2', 0.48, shade=0.05, streak='x', along=1.0, across=24, dry=0.9, ao=0, grad=('z', 0.3, -0.4, 0.14))
+    sw = ink('fm_sw', 0.7, shade=0.0, streak='uv', along=2.2, across=90, dry=1.8, ao=0, load=(0.5, 2.4))
+    for x, z, r, m in ((-0.22, -0.08, 0.3, w2), (0.2, -0.12, 0.28, w2), (0.0, 0.18, 0.34, w1), (-0.3, 0.16, 0.2, w1),
+                       (0.32, 0.12, 0.22, w1)):
+        ell((x, 0.04, z), r, m, sq=(1.0, 0.2, 0.92))
+    # 소용돌이 (밖에서 안으로 감기며 마름)
+    pts = []
+    for k in range(22):
+        t = k / 21
+        a = math.radians(200 - 400 * t)
+        r = 0.34 * (1 - 0.75 * t)
+        pts.append((math.cos(a) * r, -0.03, 0.04 + math.sin(a) * r * 0.9))
+    sweep(pts, press(0.04, 0.9, 0.15, 0.8), sw, n=6, sq=(0.4, 1.0), name='swirl')
+
+
+def fx_ring_sumi():
+    """충격파 고리: 원상 (圓相) 한 획 — 붓을 꾹 대고 돌다 끝에서 들며 비백, 처음과 끝이 살짝 어긋남. 가운데는 빈다."""
+    _cfg(seed=251, bleed=0.2, tone=0.0)
+    st = ink('fr_st', 0.96, shade=0.0, streak='uv', along=2.0, across=160, dry=1.3, ao=0, load=(0.35, 2.4))
+    R = 0.5
+    pts = []
+    for k in range(49):
+        t = k / 48
+        a = math.radians(110 - 352 * t)
+        r = R * (1.0 + 0.025 * math.sin(t * 9) - 0.03 * t)
+        pts.append((math.cos(a) * r, -0.02, math.sin(a) * r))
+    sweep(pts, lambda t: (0.038 + 0.02 * math.sin(math.pi * min(1, t * 1.6))) * (1 - 0.55 * t ** 2.5) + 0.004,
+          st, n=8, sq=(0.4, 1.0), seg=4, name='enso')
+
+
+WEAPONS.update({
+    'fx_shot_sumi': (fx_shot_sumi, (0, 0), '#000000'),
+    'fx_beam_sumi': (fx_beam_sumi, (0, 0), '#000000'),
+    'fx_boom_sumi': (fx_boom_sumi, (0, 0), '#000000'),
+    'fx_smoke_sumi': (fx_smoke_sumi, (0, 0), '#000000'),
+    'fx_ring_sumi': (fx_ring_sumi, (0, 0), '#000000'),
+})

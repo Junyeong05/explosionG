@@ -1893,3 +1893,89 @@ WEAPONS.update({
     'arm_f_swamp': (arm_f_swamp, (30, 16), NAVY),
     'arm_r_magnifier': (arm_r_magnifier, (8, 20), NAVY),
 })
+
+
+# ===================================================================== 공통 연출 (12-07 2차): 탄 · 광선 · 폭발 · 연기 · 고리
+# 판 컷만. 값 (밝기) 으로만 그림 -> 후처리가 종이 · 해칭 · 교차 해칭 + 굵은 떨리는 펜 윤곽.
+# 빛나는 것은 종이 흰 자리 (glow), 가장 어두운 것은 먹 채움 (flag ink).
+def _noline(before):
+    for ob in bpy.context.scene.objects:
+        if ob.type == 'MESH' and ob.name not in before:
+            ob['noline'] = True
+
+
+def fx_shot_pen():
+    """탄: 오른쪽 쇠 탄두 (위 빛 · 아래 해칭), 뒤로 해칭한 화약 연기 방울 셋이 작아지며 끌림 + 속도 먹 획."""
+    lead = toon('pfs_lead', '#cfc9bc', kind='metal', spec=0.5, tex=0.6)
+    puff = toon('pfs_puff', '#e6e2d8', kind='cloth', soft=True, tex=0.4)
+    hole = toon('pfs_hole', INK, flag='ink', ao=False)
+    loft([((x, 0, 0), r, r) for x, r in ((-0.1, 0.1), (0.18, 0.105), (0.28, 0.095), (0.37, 0.065), (0.44, 0.02))],
+         lead, n=12, smooth=True)
+    torus(0.1, 0.012, (0.02, 0, 0), rot=(0, 90, 0), mat=hole, n=14, m=4)
+    for x, z, r in ((-0.2, 0.01, 0.1), (-0.38, -0.02, 0.08), (-0.54, 0.02, 0.06)):
+        ball((x, 0.05, z), r, puff, n=12, rings=7)
+    for z, x0, x1 in ((0.13, -0.08, -0.62), (-0.13, -0.1, -0.56)):
+        _stroke(spline([(x0, -0.1, z), ((x0 + x1) / 2, -0.1, z * 1.05), (x1, -0.1, z * 0.9)], 3), 0.014, hole)
+
+
+def fx_beam_pen():
+    """광선 토막: 가운데 종이 흰 심, 위아래로 해칭 띠 → 교차 해칭 띠, 바깥 가장자리만 떨리는 펜 선."""
+    hole = toon('pfb_hole', INK, flag='ink', ao=False)
+    b0 = _snap()
+    X = 1.0
+    core = glow('pfb_core', None)
+    mid = toon('pfb_mid', '#ffffff', ao=False)
+    deep = toon('pfb_deep', '#5a5a5a', ao=False)
+    prism([(-X, 0.25), (X, 0.25), (X, -0.25), (-X, -0.25)], 0.02, deep, y=0.06, bevel=0)
+    prism([(-X, 0.16), (X, 0.16), (X, -0.16), (-X, -0.16)], 0.02, mid, y=0.03, bevel=0)
+    prism([(-X, 0.075), (X, 0.075), (X, -0.075), (-X, -0.075)], 0.02, core, y=0.0, bevel=0)
+    _noline(b0)
+    for sgn in (1, -1):
+        pts = [(-X + 2 * X * i / 16, -0.05, sgn * (0.25 + 0.008 * math.sin(i * 1.9 + sgn))) for i in range(17)]
+        b1 = _snap()
+        tube3(pts, 0.016, hole, n=5)
+        _noline(b1)
+
+
+def fx_boom_pen():
+    """폭발: 종이 흰 톱니 불빛이 가운데서 터지고, 둘레로 해칭한 연기 덩이가 부풀며, 그 사이로 먹 파편 혀가 튐."""
+    smoke = toon('pfo_smoke', '#d6d2c8', kind='cloth', soft=True, tex=0.5)
+    hole = toon('pfo_hole', INK, flag='ink', ao=False)
+    flash = glow('pfo_flash', None)
+    rnd = random.Random(511)
+    for i in range(8):
+        a = 2 * math.pi * i / 8 + rnd.uniform(-0.15, 0.15)
+        r = rnd.uniform(0.17, 0.21)
+        ball((math.cos(a) * 0.32, 0.12, math.sin(a) * 0.32), r, smoke, n=14, rings=8)
+    for i in range(7):
+        a = 2 * math.pi * (i + 0.5) / 7 + rnd.uniform(-0.1, 0.1)
+        shard((math.cos(a) * 0.3, -0.02, math.sin(a) * 0.3), a, 0.26, 0.09, hole, depth=0.03)
+    pts = []
+    for i in range(18):
+        a = 2 * math.pi * i / 18
+        r = 0.3 if i % 2 == 0 else 0.17
+        r *= rnd.uniform(0.9, 1.08)
+        pts.append((math.cos(a) * r, math.sin(a) * r))
+    prism(pts, 0.04, flash, y=-0.06, bevel=0)
+
+
+def fx_smoke_pen():
+    """연기 덩이: 부푼 덩이 다섯, 빛 반대쪽 (오른쪽 아래) 에 해칭 · 교차 해칭, 떨리는 펜 윤곽."""
+    smoke = toon('pfm_smoke', '#d9d5cb', kind='cloth', soft=True, tex=0.5)
+    for x, z, r in ((-0.2, -0.1, 0.27), (0.2, -0.12, 0.26), (0.02, 0.16, 0.3), (-0.32, 0.14, 0.17), (0.33, 0.1, 0.17)):
+        ball((x, 0, z), r, smoke, n=14, rings=8)
+
+
+def fx_ring_pen():
+    """충격파 고리: 위에서 본 관 고리, 왼쪽 위는 종이 빛 · 오른쪽 아래는 해칭, 안팎 떨리는 펜 선. 가운데는 빈다."""
+    ring = toon('pfr_ring', '#dad6cc', kind='cloth', soft=True, tex=0.3)
+    torus(0.5, 0.065, (0, 0, 0), rot=(90, 0, 0), mat=ring, n=64, m=10)
+
+
+WEAPONS.update({
+    'fx_shot_pen': (fx_shot_pen, (0, 0), NAVY),
+    'fx_beam_pen': (fx_beam_pen, (0, 0), NAVY),
+    'fx_boom_pen': (fx_boom_pen, (0, 0), NAVY),
+    'fx_smoke_pen': (fx_smoke_pen, (0, 0), NAVY),
+    'fx_ring_pen': (fx_ring_pen, (0, 0), NAVY),
+})

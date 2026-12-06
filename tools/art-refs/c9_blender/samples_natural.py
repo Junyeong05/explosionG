@@ -1721,3 +1721,99 @@ def atk_flowers():
 
 
 WEAPONS.update({'atk_flowers': (atk_flowers, (0, 0), NAVY)})
+
+
+# ===================================================================== 12-07 2차 공통 연출 (판 컷: 대상만, 투명 배경)
+# 이 그림체 무기가 낸 탄 · 광선 · 폭발 · 연기 · 충격 고리. 동판 조각선 + 옅은 수채 + 갈색 잉크 윤곽.
+# 판 후처리가 오린 둘레 안 갇힌 틈을 종이로 메우므로 고리는 네 조각 (사이 틈) 으로 끊어 가운데가 비게 한다.
+def _fx_ball(c, r, m, sq=(1.0, 1.0, 1.0), n=22, name='puff'):
+    secs = []
+    k = 12
+    for i in range(k + 1):
+        a = math.pi * i / k
+        x = c[0] - r * sq[0] * math.cos(a)
+        rr = max(1e-3, r * math.sin(a))
+        secs.append(((x, c[1], c[2]), rr * sq[1], rr * sq[2]))
+    return loft(secs, m, n=n, smooth=True, name=name, axis='X')
+
+
+# ------------------------------------------------------------------ 탄: 납 탄알 (오자이브 머리 오른쪽, 둘레 감는 조각선) + 뒤 가는 바람 획 셋
+def fx_shot_natural():
+    lead = mat('fx_lead', 'slate', tone=0.62, axis=(1.0, 0.0, 0.0), cross=0.7)
+    loft([((-0.42, 0, 0), 0.17, 0.17), ((-0.34, 0, 0), 0.21, 0.21), ((0.1, 0, 0), 0.21, 0.21), ((0.32, 0, 0), 0.18, 0.18),
+          ((0.48, 0, 0), 0.11, 0.11), ((0.57, 0, 0), 0.04, 0.04), ((0.6, 0, 0), 0.01, 0.01)], lead, n=24, smooth=True,
+         name='shot')
+    wind = mat('fx_wind', 'none', tone=0.4, cross=1.0)
+    for z, L in ((0.12, 0.34), (0.0, 0.5), (-0.12, 0.3)):
+        tube([(-0.46, 0.02, z), (-0.46 - L * 0.5, 0.02, z + 0.01), (-0.46 - L, 0.02, z + 0.03)],
+             [0.035, 0.022, 0.006], wind, n=8, name='wind')
+
+
+# ------------------------------------------------------------------ 광선: 빛살 띠 (가운데 종이빛 심, 위아래로 조각선이 짙어짐, 담황 칠), 좌우는 잘린 끝
+def fx_beam_natural():
+    ray = mat('fx_ray', 'gamboge', tone=0.93, axis=(0.0, 0.0, 1.0), cross=0.9, rim=2.8, flat=0.9)
+    loft([((-1.2, 0, 0), 0.3, 0.3), ((1.2, 0, 0), 0.3, 0.3)], ray, n=32, smooth=True, name='ray')
+
+
+# ------------------------------------------------------------------ 폭발: 뒤 연기 덩이 (갈색 점각) + 붉은 불 혀 + 앞 종이빛 담황 심
+def fx_boom_natural():
+    smoke = mat('fx_bsm', 'sepia', tone=0.55, stip=0.7, soft=True, axis=(0.6, 0.2, 1.0))
+    fire = mat('fx_bfire', 'rust', tone=0.78, axis=(1.0, 0.3, 0.2), cross=0.85)
+    core = mat('fx_bcore', 'gamboge', tone=1.0, rim=0.15, cross=1.0, flat=0.5)
+    rnd = random.Random(17)
+    # 연기: 고르지 않게 부푼 덩이 (위로 더 솟음)
+    for k, (a, d, r) in enumerate(((15, 0.55, 0.36), (62, 0.62, 0.42), (105, 0.7, 0.38), (150, 0.55, 0.3),
+                                   (200, 0.5, 0.26), (250, 0.42, 0.24), (300, 0.5, 0.3), (340, 0.6, 0.28))):
+        ra = math.radians(a)
+        _fx_ball((math.cos(ra) * d, 0.3 + 0.02 * k, math.sin(ra) * d * 1.05 + 0.06), r, smoke,
+                 sq=(1.0, 0.8, 0.9), name='bpuff')
+    # 불 혀: 길이 · 폭 · 휨이 제각각인 날카로운 불꽃 (꽃잎처럼 고르지 않게)
+    for i in range(13):
+        a = math.radians(i * 360 / 13 + rnd.uniform(-10, 10))
+        L = rnd.uniform(0.62, 1.12)
+        w = rnd.uniform(0.07, 0.12)
+        bend = rnd.uniform(-0.25, 0.25)
+        ca, sa = math.cos(a), math.sin(a)
+        nx, nz = -sa, ca
+        mx, mz = ca * (0.3 + L) * 0.55 + nx * bend * L * 0.3, sa * (0.3 + L) * 0.55 + nz * bend * L * 0.3
+        hull([(ca * 0.25 + nx * w, -0.05, sa * 0.25 + nz * w), (ca * 0.25 - nx * w, -0.05, sa * 0.25 - nz * w),
+              (mx + nx * w * 0.6, -0.05, mz + nz * w * 0.6), (mx - nx * w * 0.6, -0.05, mz - nz * w * 0.6),
+              (ca * 0.25, -0.12, sa * 0.25), (mx, -0.1, mz)], fire, name='tongue')
+        tx, tz = ca * L + nx * bend * L * 0.6, sa * L + nz * bend * L * 0.6
+        hull([(mx + nx * w * 0.6, -0.05, mz + nz * w * 0.6), (mx - nx * w * 0.6, -0.05, mz - nz * w * 0.6),
+              (tx, -0.05, tz), (mx, -0.1, mz)], fire, name='tip')
+    # 튀는 돌 조각 (갈색 깎은 덩이)
+    grit = mat('fx_bgrit', 'umber', tone=0.45, cross=0.6)
+    for k, a in enumerate((35, 130, 205, 290)):
+        ra = math.radians(a)
+        hull([(math.cos(ra) * 1.15 + rnd.uniform(-0.07, 0.07), rnd.uniform(-0.05, 0.05),
+               math.sin(ra) * 1.15 + rnd.uniform(-0.07, 0.07)) for _ in range(7)], grit, name='grit')
+    _fx_ball((0, -0.25, 0), 0.32, core, name='core')
+
+
+# ------------------------------------------------------------------ 연기: 점각 친 잿빛 덩이 넷 (슬레이트 담채)
+def fx_smoke_natural():
+    sm = mat('fx_sm', 'slate', tone=0.78, stip=0.8, soft=True, axis=(0.6, 0.2, 1.0))
+    for k, (x, z, r) in enumerate(((-0.42, -0.1, 0.42), (0.4, -0.14, 0.38), (0.0, 0.24, 0.5), (0.52, 0.3, 0.28))):
+        _fx_ball((x, 0.05 * k, z), r, sm, name='puff')
+
+
+# ------------------------------------------------------------------ 충격 고리: 위에서 본 물결 고리 네 조각 (둘레 감는 조각선 + 세피아 칠, 끝이 가늘게)
+def fx_ring_natural():
+    rm = mat('fx_ring', 'sepia', tone=0.7, axis=(0.0, 1.0, 0.0), cross=0.9, rim=0.5)
+    for a0 in (10, 100, 190, 280):
+        n = 16
+        a1 = a0 + 79
+        pts = [(math.cos(math.radians(a0 + (a1 - a0) * i / n)) * 0.93, 0.0,
+                math.sin(math.radians(a0 + (a1 - a0) * i / n)) * 0.93) for i in range(n + 1)]
+        rr = [0.065 * min(1.0, 0.55 + 2.6 * min(i, n - i) / n) for i in range(n + 1)]
+        tube(pts, rr, rm, n=10, name='ringarc')
+
+
+WEAPONS.update({
+    'fx_shot_natural': (fx_shot_natural, (0, 0), NAVY),
+    'fx_beam_natural': (fx_beam_natural, (0, 0), NAVY),
+    'fx_boom_natural': (fx_boom_natural, (0, 0), NAVY),
+    'fx_smoke_natural': (fx_smoke_natural, (0, 0), NAVY),
+    'fx_ring_natural': (fx_ring_natural, (0, 0), NAVY),
+})
