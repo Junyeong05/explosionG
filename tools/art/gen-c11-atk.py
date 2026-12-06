@@ -47,4 +47,28 @@ with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
     f.write("import type { C11Weapon } from './c11';\n")
     f.write('/** 그림체로 구운 공격 조각 (atk_*): 벽 조각 · 날아가는 몸 · 장판 · 바닥 자국 */\n')
     f.write('export const C11_ATK: C11Weapon[] = ' + json.dumps(pics, ensure_ascii=False) + ';\n')
+# 공통 연출 (그림체마다 탄 · 광선 · 폭발 · 연기 · 고리, 12-07 유저 "그것도 구워"): c11fx/<그림체>/fx_<종류>_<그림체>.png → c11fx.ts
+FX_DIR = os.path.join(DESIGN, 'docs', 'design', 'concept-art', 'c11fx')
+FX_OUT = os.path.join(ROOT, 'src', 'render', 'art', 'c11fx.ts')
+FX_SIZE = {'shot': 56, 'beam': 112, 'boom': 112, 'smoke': 56, 'ring': 144}
+FX_TRIM = {'beam': (0.06, 0, 0.06, 0)}   # 광선은 이어 붙이니 좌우 끝 테를 깎는다
+fx = []
+if os.path.isdir(FX_DIR):
+    for style in sorted(os.listdir(FX_DIR)):
+        d = os.path.join(FX_DIR, style)
+        if not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            if not (f.startswith('fx_') and f.endswith('.png')):
+                continue
+            kind = f[3:-4].split('_')[0]
+            if kind not in FX_SIZE:
+                continue
+            fx.append({'id': kind, 'style': style, **pack(os.path.join(d, f), style == 'pixel', FX_SIZE[kind], trim=FX_TRIM.get(kind))})
+with open(FX_OUT, 'w', encoding='utf-8', newline='\n') as f:
+    f.write('// 만든 파일: py -3 -I tools/art/gen-c11-atk.py (손으로 고치지 않는다)\n')
+    f.write("import type { C11Weapon } from './c11';\n")
+    f.write('/** 그림체마다 구운 공통 연출: id = 종류 (shot · beam · boom · smoke · ring), style = 그림체 */\n')
+    f.write('export const C11_FX: C11Weapon[] = ' + json.dumps(fx, ensure_ascii=False) + ';\n')
+print(f'fx {len(fx)} · {os.path.getsize(FX_OUT) // 1024} KB')
 print(f'atk {len(pics)} · {os.path.getsize(OUT) // 1024} KB:', ' '.join(p["id"] for p in pics))

@@ -12,6 +12,7 @@ import { elemOf } from './elemColor';
 import { PATCH_FX, ZONE_FX } from '../data/fx-artfx';
 import { drawFireRing, drawPatch, drawZoneOverlay, type FxZone } from './fx/weaponFx';
 import { ATK_ART } from './fx/atkArt';
+import { FX_ART, FxArtLayer, fxImg } from './fx/fxArt';
 import { MARK, MARK_K, TOON, decal, installToonHooks, stepA } from './fx/toon';
 import { ExpDraw } from './expDraw';
 import { HpBars } from './hpBars';
@@ -74,6 +75,10 @@ export class Renderer {
   private readonly bolts = new Bolts(64);
   /** 셀 폭발 송이 (LOOK.toon 일 때만 쓴다) */
   private readonly puffs = new Puffs(140);
+  /** 그림체로 구운 폭발 · 고리 (fx/fxArt.ts, 꼬리표 fxart): 그림 c11 판에서 무기가 낸 폭발은 이것으로 */
+  private readonly fxArt = new FxArtLayer();
+  /** 지난 그리기에서 구운 연출이 켜져 있었나 (consume 은 world 없이 불려서) */
+  private fxLive = false;
   private readonly shake = new Shake();
   private readonly expFx: ExpDraw;
   private readonly chaosFx: ChaosDraw;
@@ -271,6 +276,7 @@ export class Renderer {
   reset(): void {
     this.rings.clear();
     this.puffs.clear();
+    this.fxArt.clear();
     this.particles.clear();
     this.numbers.clear();
     this.small.length = 0;
@@ -297,6 +303,8 @@ export class Renderer {
   // ─── 이벤트 → 연출 ─────────────────────────────────────────
 
   consume(events: readonly SimEvent[]): void {
+    // 미리보기는 한 쪽에 판이 여럿이라 (FX_ART 는 함께 씀) 이 판 값으로
+    FX_ART.on = this.fxLive;
     for (const e0 of events) {
       const e = this.readabEv(e0);
       this.punchNote(e);
@@ -428,10 +436,18 @@ export class Renderer {
       const tap = s === 'tap';
       const wide = !big && !tap && !minor && e.radius > BALANCE.chain.radius * 1.3;
       const pr = clamp(e.radius * (big ? 0.46 : tap ? 0.36 : minor ? 0.26 : 0.3), 5, big ? 40 : 24);
-      this.puffs.add(e.x, e.y, pr, ring, big ? 0.75 : tap ? 0.5 : minor ? 0.26 : 0.36, big ? 6 : tap ? 5 : minor ? 3 : 4);
-      if (big || tap) this.rings.add(e.x, e.y, e.radius * 0.35, e.radius * 1.02, ring, big ? 0.5 : 0.3, big ? 5 : 3);
-      else if (wide) this.rings.add(e.x, e.y, e.radius * 0.45, e.radius, ring, 0.32, 2.4);
-      else if (!minor) this.rings.add(e.x, e.y, e.radius * 0.6, e.radius, ring, 0.2, 1.4);
+      // 그림체로 구운 폭발 · 고리 (fx/fxArt.ts): 그 연쇄를 낸 무기의 그림체. 그림이 없으면 셀 송이 그대로
+      const st = this.fxLive && e.src ? this.chaosFx.theme?.art?.styles?.get(e.src) : undefined;
+      const artRing = !!st && !!fxImg('ring', st);
+      const ringAdd = (r0: number, r1: number, life: number, w: number) =>
+        artRing ? this.fxArt.ring(e.x, e.y, r0, r1, life, st!) : this.rings.add(e.x, e.y, r0, r1, ring, life, w);
+      const plife = big ? 0.75 : tap ? 0.5 : minor ? 0.26 : 0.36;
+      const pn = big ? 6 : tap ? 5 : minor ? 3 : 4;
+      if (st && fxImg('boom', st)) this.fxArt.boom(e.x, e.y, pr, plife, st, pn);
+      else this.puffs.add(e.x, e.y, pr, ring, plife, pn);
+      if (big || tap) ringAdd(e.radius * 0.35, e.radius * 1.02, big ? 0.5 : 0.3, big ? 5 : 3);
+      else if (wide) ringAdd(e.radius * 0.45, e.radius, 0.32, 2.4);
+      else if (!minor) ringAdd(e.radius * 0.6, e.radius, 0.2, 1.4);
       this.burst(e.x, e.y, big ? 16 : tap ? 5 : minor ? 0 : 3, ring, 60, big ? 320 : 80 + e.radius * 2.2, big ? 0.6 : 0.36);
       if (e.crit) this.rings.add(e.x, e.y, e.radius * 0.9, e.radius * 1.2, COLORS.gold, 0.26, 2);
       this.shake.add(big ? 0.7 : s === 'tap' ? 0.12 : s === 'mine' ? 0.15 : 0.025 * (e.radius / BALANCE.chain.radius));
@@ -496,6 +512,7 @@ export class Renderer {
     if (!world) this.ambient(dt);
 
     this.puffs.update(dt);
+    this.fxArt.update(dt);
     LOOK.flat = this.flat || this.toon;
     LOOK.toon = this.toon;
     TOON.ink = TOON.mute = false;
@@ -545,6 +562,7 @@ export class Renderer {
       this.lwK = this.lineK;
       // 그림체로 구운 공격 조각 (fx/atkArt.ts): 그림 c11 판에서만, 고치기 전 꼬리표 atkart
       ATK_ART.on = !world.isOld('atkart') && !!this.chaosFx.theme?.art?.styles;
+      FX_ART.on = this.fxLive = !world.isOld('fxart') && !!this.chaosFx.theme?.art?.styles;
       this.drawPatches(world);
       this.drawZones(world);
       this.drawMines(world);
@@ -581,6 +599,7 @@ export class Renderer {
     this.lwK = this.lineK;
     this.rings.draw(ctx, this.glow);
     if (this.toon) this.puffs.draw(ctx);
+    this.fxArt.draw(ctx);
     this.particles.draw(ctx);
     this.bolts.draw(ctx);
     this.lwK = 1;

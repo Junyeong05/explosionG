@@ -43,6 +43,7 @@ import { drawWheelPin, drawWheelPlain, wheelAngle } from './fx/weaponFx';
 import { WHEEL } from '../data/fx-artfx';
 import { SWEEP_WALL, WALL } from '../data/atk-look';
 import { atkSprite, drawSweepWall } from './fx/atkLook';
+import { fxBeam, fxImg, fxPut } from './fx/fxArt';
 
 /** 게임 기본 무기 테두리 두께 (px, 12-06 유저 1px). 미리보기 readab.outline 으로 바꿀 수 있다 (0 = 예전) */
 export const OUTLINE_PX = 0;
@@ -1620,6 +1621,12 @@ export class ChaosDraw {
         break;
       case 'beam': {
         const f = 1 - k;
+        // 그림체로 구운 광선 토막을 이어 붙임 (fx/fxArt.ts, 꼬리표 fxart)
+        const bm = fxImg('beam', this.theme?.art?.styles?.get(a.src ?? ''));
+        if (bm) {
+          fxBeam(ctx, bm, a.x, a.y, a.tx, a.ty, Math.max(6, a.r * 2.6), Math.min(1, f * 1.6), this.time * 3);
+          break;
+        }
         const col = this.tone(a.src, a.emoji ?? '#ff3cc8');
         if (LOOK.flat) {
           this.flatLine(a.x, a.y, a.tx, a.ty, Math.max(2, a.r * 1.4), col, f);
@@ -1910,6 +1917,14 @@ export class ChaosDraw {
         } else {
           // 빛줄기: 굵은 빛 + 하얀 심, 살짝 떨린다
           const wob = (1 + 0.15 * Math.sin(this.time * 50 + a.id)) * (0.7 + 0.35 * ramp);
+          // 그림체로 구운 광선 (fx/fxArt.ts, 꼬리표 fxart)
+          const bm = fxImg('beam', this.theme?.art?.styles?.get(a.src ?? ''));
+          if (bm) {
+            fxBeam(ctx, bm, a.x, a.y, a.tx, a.ty, Math.max(6, a.r * 2.6 * wob), fade, this.time * 3);
+            ctx.lineCap = 'butt';
+            ctx.globalCompositeOperation = 'source-over';
+            break;
+          }
           if (LOOK.flat) {
             this.flatLine(a.x, a.y, a.tx, a.ty, Math.max(2, a.r * 1.6 * wob), col, fade);
             ctx.lineCap = 'butt';
@@ -2093,6 +2108,15 @@ export class ChaosDraw {
     const uy = a.vy / sp;
     // 그림 맞추기: 총이 제 그림 이모지를 탄으로 쏘면 (파쇄 기관총 🍿) 총 그림이 돌며 날아갔다 → 예광탄
     const selfShot = !this.artOld && p.tracer === 'emoji' && ARMS[a.src ?? '']?.cat === 'gun' && (a.emoji ?? p.emoji) === ARMS[a.src ?? '']?.emoji;
+    // 그림체로 구운 탄 (fx/fxArt.ts, 꼬리표 fxart): 불꽃 · 이모지 탄 말고는 그 무기 그림체 탄 그림을 날아가는 쪽으로
+    if (p.tracer !== 'flame' && (selfShot || p.tracer !== 'emoji')) {
+      const shot = fxImg('shot', this.theme?.art?.styles?.get(a.src ?? ''));
+      if (shot) {
+        const big = (p.dmg ?? 1) >= 3 || p.tracer === 'rocket';
+        fxPut(ctx, shot, a.x - ux * 4, a.y - uy * 4, (big ? 20 : 16) * this.lvK, Math.atan2(uy, ux));
+        return;
+      }
+    }
     switch (selfShot ? undefined : p.tracer) {
       case 'flame': {
         const f = clamp(a.t / a.ttl, 0, 1);
@@ -2577,8 +2601,11 @@ export class ChaosDraw {
         // 한 방: 굵게 번쩍이고 금방 가늘어진다. 화면 끝까지
         const f = clamp((now - s.t0) / BEAM.fire, 0, 1);
         const wd = a.r * (3.6 - 2.2 * f);
+        // 그림체로 구운 광선 (fx/fxArt.ts, 꼬리표 fxart)
+        const bm = fxImg('beam', this.theme?.art?.styles?.get(a.src ?? ''));
+        if (bm) fxBeam(ctx, bm, a.x, a.y, s.ex, s.ey, Math.max(7, wd * 1.5), 1 - 0.5 * f, this.time * 3);
         // 체감 (V) D4: 네온 뺀 판은 흰 심 없이 flatLine
-        if (this.feelFlat) this.flatLine(a.x, a.y, s.ex, s.ey, wd, col, 1 - 0.5 * f);
+        else if (this.feelFlat) this.flatLine(a.x, a.y, s.ex, s.ey, wd, col, 1 - 0.5 * f);
         else {
           ctx.strokeStyle = rgba(col, 0.75 * (1 - 0.6 * f));
           ctx.lineWidth = wd;
@@ -2603,12 +2630,16 @@ export class ChaosDraw {
         const g = now - s.t0 - BEAM.fire;
         if (g >= 0 && g < BEAM.after && (s.ex !== a.x || s.ey !== a.y)) {
           const f = g / BEAM.after;
+          const bm = fxImg('beam', this.theme?.art?.styles?.get(a.src ?? ''));
+          if (bm) fxBeam(ctx, bm, a.x, a.y, s.ex, s.ey, Math.max(5, a.r * 2 * (1.4 - f)), 0.6 * (1 - f), this.time * 3);
+          else {
           ctx.strokeStyle = rgba(col, 0.45 * (1 - f));
           ctx.lineWidth = a.r * (1.4 - f);
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(s.ex, s.ey);
           ctx.stroke();
+          }
         }
       }
       ctx.restore();
