@@ -1,4 +1,5 @@
 import { GROW, NORM } from '../data/fix-norm';
+import { PATCH_FX, PATCH_RING, PATCH_TTL } from '../data/fx-artfx';
 import { GUN, gunEff } from '../data/fix-gun';
 import { THIN_LIVE, thinCount, thinEff, thinTtl, ZONE_TTL } from '../data/fix-thin';
 import { ART_PACE } from '../data/fx-artpace';
@@ -56,10 +57,12 @@ export type ActorKind =
   /** 합성: 실린 것이 열리는 고리 / 실린 총·음파가 잠깐 서는 자리 / 실린 장판이 나르는 구역 (안 그림) */
   | 'open' | 'post' | 'czone'
   /** 합성 v2: 두 점을 잇는 줄 / 표식 / 장판 위 적을 보는 표시 (안 그림) */
-  | 'tether' | 'mark' | 'fzone';
+  | 'tether' | 'mark' | 'fzone'
+  /** 무기별 연출 (data/fx-artfx.ts): 얼리는 장판이 남기는 바닥 자국 (타르 · 빙판 · 눈밭, 그리기만) */
+  | 'patch';
 
 /** 12-06 물체 상한에서 세지 않는 것 (정령 몸 · 혼 · 합성 표시 · 안 그리는 구역) */
-const CAP_FREE: ReadonlySet<ActorKind> = new Set<ActorKind>(['drone', 'soul', 'open', 'post', 'czone', 'fzone', 'tether', 'mark']);
+const CAP_FREE: ReadonlySet<ActorKind> = new Set<ActorKind>(['drone', 'soul', 'open', 'post', 'czone', 'fzone', 'tether', 'mark', 'patch']);
 /** 12-06 물체 상한: 한 물체에 실을 수 있는 몫 (넘치면 버림) */
 const CAP_MAXK = 8;
 
@@ -1845,7 +1848,10 @@ export class Chaos {
           }
           this.hit(e, (p.dmg ?? 0.5) * D, p, chainId);
         }
-        this.add('ring', t.x, t.y, { ttl: 0.5, r, emoji: '#9fe8ff' });
+        // 무기별 연출 (artfx): 타르 · 빙판 · 눈밭은 제 색 고리 + 얼린 시간 동안 바닥 자국
+        const pfx = w.isOld('artfx') ? undefined : PATCH_FX[spec.id];
+        this.add('ring', t.x, t.y, { ttl: 0.5, r, emoji: pfx ? PATCH_RING[pfx] : '#9fe8ff' });
+        if (pfx) this.add('patch', t.x, t.y, { ttl: clamp(p.freeze ?? 2, PATCH_TTL.min, PATCH_TTL.max), r });
         this.fieldMark(spec.id, t.x, t.y, r, p.freeze ?? 2);
         if (this.fusion.active) this.fusion.zone(spec.id, t.x, t.y, r, Math.max(3, p.freeze ?? 2));
         return true;

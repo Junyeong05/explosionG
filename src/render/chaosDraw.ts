@@ -38,6 +38,8 @@ import { IDENT } from '../data/fix-ident';
 import { IDENT2 } from '../data/fix-ident2';
 
 import { identMark } from './weaponColors';
+import { drawWheelPin, drawWheelPlain, wheelAngle } from './fx/weaponFx';
+import { WHEEL } from '../data/fx-artfx';
 
 /** 게임 기본 무기 테두리 두께 (px, 12-06 유저 1px). 미리보기 readab.outline 으로 바꿀 수 있다 (0 = 예전) */
 export const OUTLINE_PX = 0;
@@ -863,6 +865,7 @@ export class ChaosDraw {
     this.setArtOld(w);
     this.fxOld = !!w.config.fxOld;
     this.ulookOld = w.isOld('ulook');
+    this.wheelOld = w.isOld('artfx');
     this.zapTick = w.config.paceOld ? ZAP.tick : PACE.zapTick;
     const c = w.chaos;
     if (!c) return;
@@ -1511,6 +1514,11 @@ export class ChaosDraw {
         break;
       }
       case 'slot': {
+        // 무기별 연출 (artfx): 슬롯 상자 대신 무기 그림 (수레바퀴) 이 돌다 멈추고, 나온 그림이 바퀴 아래
+        if (!this.wheelOld) {
+          this.wheel(a, ctx);
+          break;
+        }
         const x = a.x - 66;
         const y = a.y - 26;
         ctx.fillStyle = 'rgba(30, 14, 40, 0.92)';
@@ -2013,6 +2021,35 @@ export class ChaosDraw {
         ctx.stroke();
         break;
       }
+    }
+  }
+
+  /** 무기별 연출 전 (꼬리표 artfx) */
+  private wheelOld = false;
+  /** 운명의 수레바퀴: 그림 바퀴가 WHEEL.spin 초 동안 돌다 멈춤 (그림 없으면 색 칸 바퀴), 멈추면 나온 그림 셋 */
+  private wheel(a: Actor, ctx: CanvasRenderingContext2D): void {
+    const s = WHEEL.size;
+    const rot = wheelAngle(a.t, a.id * 0.7);
+    const stop = a.t >= WHEEL.spin;
+    const pop = stop ? Math.max(0, 1 - (a.t - WHEEL.spin) / 0.25) : 0;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.35 + 0.35 * pop;
+    ctx.drawImage(this.glow.get(COLORS.gold), a.x - s, a.y - s, s * 2, s * 2);
+    ctx.restore();
+    const sc = 1 + 0.12 * pop;
+    if (this.themed('🎰')) {
+      ctx.save();
+      ctx.translate(a.x, a.y);
+      ctx.rotate(rot);
+      ctx.scale(sc, sc);
+      this.icon('🎰', 0, 0, s);
+      ctx.restore();
+    } else drawWheelPlain(ctx, a.x, a.y, s * sc, rot);
+    drawWheelPin(ctx, a.x, a.y, s * sc, stop ? 0 : Math.sin(a.t * 40) * 2);
+    if (a.reels) {
+      const big = a.reels[0] === a.reels[1] && a.reels[1] === a.reels[2];
+      for (let i = 0; i < 3; i++) this.icon(a.reels[i], a.x + (i - 1) * 34, a.y + s / 2 + 22, big ? 32 : 26, false, 0, Math.min(1, (a.t - WHEEL.spin) / 0.15 + 0.2));
     }
   }
 

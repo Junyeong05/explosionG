@@ -9,6 +9,8 @@ import type { Enemy } from '../sim/types';
 import type { World } from '../sim/World';
 import { Bolts, DamageNumbers, GlowCache, Particles, Puffs, Rings, Shake } from './fx/effects';
 import { elemOf } from './elemColor';
+import { PATCH_FX, ZONE_FX } from '../data/fx-artfx';
+import { drawFireRing, drawPatch, drawZoneOverlay, type FxZone } from './fx/weaponFx';
 import { MARK, MARK_K, TOON, decal, installToonHooks, stepA } from './fx/toon';
 import { ExpDraw } from './expDraw';
 import { HpBars } from './hpBars';
@@ -507,6 +509,7 @@ export class Renderer {
       // 셀 연출: 공격 · 범위를 그리는 동안만 남색 외곽선 갈고리 (적 · HUD · 글자는 그대로)
       TOON.ink = TOON.mute = this.toon;
       this.lwK = this.lineK;
+      this.drawPatches(world);
       this.drawZones(world);
       this.drawMines(world);
       this.expFx.drawUnder(world);
@@ -1336,6 +1339,13 @@ export class Renderer {
     const age = z.maxTtl - z.ttl;
     const R = z.radius * (0.3 + 0.7 * easeOutCubic(clamp(age / ZONE.spread, 0, 1)));
     const end = clamp(z.ttl / 0.35, 0, 1);
+    // 무기별 연출 (12-06, data/fx-artfx.ts): 불고리는 빈 불 고리, 전기장 · 성역 · 독 포자밭은 위에 얹는다
+    const zfx = !w.isOld('artfx') && src ? ZONE_FX[src] : undefined;
+    const fz: FxZone = { x: z.x, y: z.y, R, end, id: z.id, t: w.time };
+    if (zfx === 'firering') {
+      drawFireRing(ctx, fz);
+      return;
+    }
     if (LOOK.toon) {
       // 셀: 바닥에 칠한 표시 (옅은 평평한 칠 · 남색 + 그 색 두 톤 테 · 안쪽 굵은 토막 고리), 깜박임은 두 칸 계단
       const pulse = Math.floor(w.time * 2.5 + z.id * 0.37) % 2;
@@ -1368,6 +1378,7 @@ export class Renderer {
         ctx.fillRect(z.x + Math.cos(ang) * rr - 1.5, z.y + Math.sin(ang) * rr * 0.75 - ph * 16 - 1.5, 3, 3);
       }
       ctx.globalAlpha = 1;
+      if (zfx) drawZoneOverlay(ctx, zfx, fz);
       return;
     }
     ctx.globalAlpha = (0.2 + 0.3 * k) * end;
@@ -1395,6 +1406,23 @@ export class Renderer {
       const sz = 1.4 + 1.6 * ph;
       ctx.fillRect(z.x + Math.cos(ang) * rr - sz / 2, z.y + Math.sin(ang) * rr * 0.75 - ph * 16 - sz / 2, sz, sz);
     }
+    if (zfx) {
+      ctx.globalAlpha = 1;
+      drawZoneOverlay(ctx, zfx, fz);
+    }
+  }
+
+  /** 무기별 연출: 얼리는 장판 (타르 · 빙판 · 눈밭) 이 남긴 바닥 자국 (sim 'patch', 꼬리표 artfx) */
+  private drawPatches(w: World): void {
+    const c = w.chaos;
+    if (!c || w.isOld('artfx')) return;
+    const ctx = this.ctx;
+    for (const a of c.actors) {
+      if (a.kind !== 'patch' || !a.src) continue;
+      const kind = PATCH_FX[a.src];
+      if (kind) drawPatch(ctx, kind, a.x, a.y, a.r, a.t, a.ttl, a.id, w.time);
+    }
+    ctx.globalAlpha = 1;
   }
 
   // ─── 체감 (V): 맞은 적 번쩍 · 피해 숫자 크기 (data/feel-v.ts). 전 모습(fxOld) · 도파민 모드 아님이면 예전 그대로 ─────
