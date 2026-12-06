@@ -11,7 +11,7 @@ import { TOON } from './toon';
 
 const TAU = Math.PI * 2;
 /** 셀 판의 색 누르기 · 남색 테 갈고리 없이 (원소 색 그대로) */
-function raw(f: () => void): void {
+export function raw(f: () => void): void {
   const m = TOON.mute;
   const i = TOON.ink;
   TOON.mute = TOON.ink = false;

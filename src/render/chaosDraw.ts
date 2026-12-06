@@ -41,6 +41,8 @@ import { IDENT2 } from '../data/fix-ident2';
 import { identMark } from './weaponColors';
 import { drawWheelPin, drawWheelPlain, wheelAngle } from './fx/weaponFx';
 import { WHEEL } from '../data/fx-artfx';
+import { SWEEP_WALL, WALL } from '../data/atk-look';
+import { atkSprite, drawSweepWall } from './fx/atkLook';
 
 /** 게임 기본 무기 테두리 두께 (px, 12-06 유저 1px). 미리보기 readab.outline 으로 바꿀 수 있다 (0 = 예전) */
 export const OUTLINE_PX = 0;
@@ -552,6 +554,8 @@ export class ChaosDraw {
     const t = this.theme.sprites.get(id);
     if (!t || ARMS[id]?.emoji !== e) return null;
     if (this.themeMount && this.curKids?.length) return fusedSprite(this.theme.sprites, id, this.curKids) ?? t;
+    // 판 위를 움직이는 몸은 무기 그림 대신 공격 모양 (표에 있는 무기만, data/atk-look.ts)
+    if (!this.themeMount && !this.atkOld) return atkSprite(id, t) ?? t;
     return t;
   }
 
@@ -885,6 +889,7 @@ export class ChaosDraw {
     this.fxOld = !!w.config.fxOld;
     this.ulookOld = w.isOld('ulook');
     this.wheelOld = w.isOld('artfx');
+    this.atkOld = w.isOld('atklook');
     this.zapTick = w.config.paceOld ? ZAP.tick : PACE.zapTick;
     const c = w.chaos;
     if (!c) return;
@@ -2047,6 +2052,8 @@ export class ChaosDraw {
 
   /** 무기별 연출 전 (꼬리표 artfx) */
   private wheelOld = false;
+  /** 공격 모양을 무기 그림과 나누기 전 (꼬리표 atklook, data/atk-look.ts) */
+  private atkOld = false;
   /** 운명의 수레바퀴: 그림 바퀴가 WHEEL.spin 초 동안 돌다 멈춤 (그림 없으면 색 칸 바퀴), 멈추면 나온 그림 셋 */
   private wheel(a: Actor, ctx: CanvasRenderingContext2D): void {
     const s = WHEEL.size;
@@ -4122,6 +4129,16 @@ export class ChaosDraw {
       if (Math.random() < 0.5) this.puff(a.x + (Math.random() < 0.5 ? -1 : 1) * size * 0.4, a.y + size * 0.3, (Math.random() - 0.5) * 30, 20, 0.4, 1.6 + Math.random() * 1.8, '#a7a291');
       // 구른 거리만큼 돈다
       this.sprite(key, a.x, a.y, size, -(BALANCE.field.defenseLineY + 20 - a.y) / (size * 0.5));
+      return;
+    }
+    const wall = this.atkOld ? undefined : SWEEP_WALL[this.curSrc ?? a.src ?? ''];
+    if (wall) {
+      // 화면 폭 전체를 덮는 물 · 눈 · 흙더미 (가운데 그림 하나 대신, data/atk-look.ts)
+      drawSweepWall(ctx, wall, FW, (x) => a.y + sweepWave(x, a.t), a.t, col);
+      if (wall === 'dirt') for (let i = 0; i < WALL.dozers; i++) {
+        const x = ((i + 0.5) / WALL.dozers) * FW;
+        this.sprite(key, x, a.y + sweepWave(x, a.t) + 14 + Math.sin(this.time * 9 + i) * 1.5, 30, 0);
+      }
       return;
     }
     const rise = clamp(a.t / 0.3, 0, 1);
