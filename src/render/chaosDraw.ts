@@ -38,7 +38,7 @@ import { IDENT2 } from '../data/fix-ident2';
 import { identMark } from './weaponColors';
 
 /** 게임 기본 무기 테두리 두께 (px, 12-06 유저 1px). 미리보기 readab.outline 으로 바꿀 수 있다 (0 = 예전) */
-export const OUTLINE_PX = 1;
+export const OUTLINE_PX = 0;
 
 const FW = BALANCE.field.width;
 const FH = BALANCE.field.height;

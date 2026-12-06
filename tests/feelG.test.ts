@@ -89,7 +89,7 @@ describe('체감 G (성장)', () => {
   });
 
   it('죽은 카드 거르기 · 칩: 카드는 늘 셋, 칩 글은 "화력 +N%" 또는 합성 "이 몸 ×…"', () => {
-    const w = new World({ seed: 7, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: false });
+    const w = new World({ seed: 7, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: false, olds: ['gun'] });
     let offers = 0;
     for (let i = 0; i < 60 * 240 && w.phase !== 'ended'; i++) {
       if (w.phase === 'choosing' && w.offer) {

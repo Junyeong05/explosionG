@@ -1,4 +1,5 @@
 import { GROW, NORM } from '../data/fix-norm';
+import { GUN, gunEff } from '../data/fix-gun';
 import { THIN_LIVE, thinCount, thinEff, thinTtl, ZONE_TTL } from '../data/fix-thin';
 import { ART_PACE } from '../data/fx-artpace';
 import { BALANCE } from '../data/balance';
@@ -10,7 +11,7 @@ import {
 } from '../data/chaos';
 import { WALL, WALL_ONLY, WALL_UP } from '../data/wall';
 import { PACE } from '../data/fx-pace';
-import { SHOTS, shotSpeed } from '../data/fx-shots';
+import { SHOTS, shotClass, shotSpeed } from '../data/fx-shots';
 import { CARRY, LINK } from '../data/links';
 import { V2 } from '../data/combineV2';
 import { Fusion, TAG_BURSTB, TAG_HOP, TAG_HOPTOSS, TAG_ORBIT, TAG_RAMP, TAG_RICO } from './fusion';
@@ -271,6 +272,8 @@ export class Chaos {
     // 개선 thin: 수 · 연발 · 발사 속도 · 남는 시간을 줄이고 한 발을 세게 (data/fix-thin.ts)
     const tl = this.thinLv(spec.id);
     if (tl < 5) thinEff(spec, e, tl);
+    // 개선 gun: 총은 레벨과 상관없이 덜 자주 · 덜 많이 · 세게 (data/fix-gun.ts)
+    if (spec.cat === 'gun' && !this.w.isOld('gun')) gunEff(spec, e, Math.max(1, this.lv(spec.id)));
     return e;
   }
 
@@ -2042,7 +2045,8 @@ export class Chaos {
           a.src = spec.id;
           this.lvfixSwarm(a, spec, k);
           // 다듬기 2차: k 마리가 시차 · 부채꼴로 흩어져 각자 쫓고, 적 위에서 구름이 된다 (stepFlock)
-          if (!w.config.fxOld) this.flockLaunch(a, k, p, t);
+          // 개선 flock (12-06 유저 "떼는 처음부터 떼 모양으로 나가게, 나가서 갈라지지 말고"): 한 구름으로 나간다
+          if (!w.config.fxOld && w.isOld('flock')) this.flockLaunch(a, k, p, t);
           if (this.fusion.active && this.fusion.has(spec.id)) this.fusion.shot(spec.id, a);
         }
         return true;
@@ -2739,7 +2743,9 @@ export class Chaos {
   bullet(src: string, x: number, y: number, ang: number, p: WeaponParams, dmg: number, range: number, delay: number): Actor | null {
     // 총알 빠르기 (data/fx-shots.ts): 나는 빠르기만 줄인다 (수명은 사거리 / 빠르기라 같은 데까지 간다)
     const old = !!this.w.config.shotOld;
-    const speed = shotSpeed(p, old, !this.w.isOld('artpace')) * (1 + 0.15 * this.lv('arm_velocity'));
+    let speed = shotSpeed(p, old, !this.w.isOld('artpace')) * (1 + 0.15 * this.lv('arm_velocity'));
+    // 개선 gun: 총 갈래 보통 탄 · 저격은 한 번 더 느리게 (data/fix-gun.ts)
+    if (!old && ARMS[src]?.cat === 'gun' && shotClass(p) !== 'keep' && !this.w.isOld('gun')) speed *= GUN.speed;
     if (!old && SHOTS.dmg[src]) dmg *= SHOTS.dmg[src];
     if (!old && ART_PACE.dmg[src] && !this.w.isOld('artpace')) dmg *= ART_PACE.dmg[src];
     const a = this.add('bullet', x, y, {
@@ -3138,7 +3144,10 @@ export class Chaos {
           const dx = t.x - a.x;
           const dy = t.y - a.y;
           const d = Math.hypot(dx, dy) || 1;
-          const sp = Math.min(d / dt, (p.speed ?? 220) * 0.6);
+          // 개선 flock: 구름 째 나가는 동안 (적에 닿기 전) 은 빠르게 날아간다
+          const fly = !w.config.fxOld && !w.isOld('flock') && d > a.r * 0.6 && !a.left;
+          if (!fly && !w.isOld('flock')) a.left = 1;
+          const sp = Math.min(d / dt, (p.speed ?? 220) * (fly ? SWARM.speed : 0.6));
           a.x += (dx / d) * sp * dt;
           a.y += (dy / d) * sp * dt;
         }

@@ -58,7 +58,7 @@ describe('개선 sig: 무기마다 맛 하나', () => {
     for (const [id, verb] of [['arm_sniper', 'execute'], ['arm_revolver', 'nth'], ['arm_su_crab', 'crack'], ['arm_tr_tnt', 'corpse'], ['arm_g_spread', 'fork'], ['arm_teslagun', 'static']] as const) {
       // 맛이 터지는지만 본다: 무기 딜 고르기 (norm) 로 한 방이 바뀌면 처형 창 (22% 아래) 에 드는 박자가 달라져 빼고 잰다
       // 수 줄이기 (thin) 도 한 방 세기를 바꿔 같은 까닭으로 뺀다
-      const evs = sigEvents(id, 12, ['norm', 'thin']);
+      const evs = sigEvents(id, 12, ['norm', 'thin', 'gun']);
       expect(evs.some((e) => e.src === id), `${id} ${verb}`).toBe(true);
       expect(sigEvents(id, 6, ['sig', 'norm']).length, `${id} old`).toBe(0);
     }
