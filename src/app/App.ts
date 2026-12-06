@@ -462,6 +462,8 @@ export class App {
     r.theme = !on ? null : this.look.brush === 'c11' ? c11Theme(this.look.enemies) : c9Theme(this.look.enemies);
     // 쿨타임 (12-06 유저, 시안 cd-chip 에서 B): 그림체 받침이면 오른쪽 위 칩 대신 받침 둘레 띠가 차오른다
     r.cdLook = on && this.look.brush === 'c11' ? 'rim' : 'top';
+    // 그림체 무늬 표시 (12-06 유저, 시안 motif): 공격 자리 · 갈매기 · 끌림을 무기 그림체 무늬로 (원은 크기 그대로 차오름)
+    r.motif = on && this.look.brush === 'c11';
   }
 
   /** 그림 설정 칩 (타이틀 · 일시정지). refresh = 바꾼 뒤 그 화면을 다시 그린다 */
