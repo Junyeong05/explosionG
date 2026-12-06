@@ -10,8 +10,8 @@ import { freeze, sandbox, stepFor, tap } from './helpers';
 const C = BALANCE.chaos;
 
 /** 적을 화면 가운데쯤 여러 마리 깔아 둔 도파민 모드 샌드박스. 시작 무기 고르기는 건너뛴다 (무기는 테스트가 직접 줌) */
-function arena(): World {
-  const w = sandbox({ rules: { chaos: true } });
+function arena(olds: string[] = []): World {
+  const w = sandbox({ rules: { chaos: true }, olds });
   (w as unknown as { offerQueue: unknown[] }).offerQueue.length = 0;
   // 사거리 안 (방어선 위 200px 안쪽)에 깔아 둔다
   for (let i = 0; i < 24; i++) w.spawnEnemy('normal', 40 + (i % 8) * 40, 360 + Math.floor(i / 8) * 60);
@@ -321,7 +321,8 @@ describe('도파민 모드: 카테고리 무기고', () => {
   });
 
   it('소환수는 방어선 여기저기서 나와 각자 다른 적을 맡는다', () => {
-    const w = arena();
+    // 수는 개선 thin 전 (늑대 셋)
+    const w = arena(['thin']);
     w.augments.acquire('arm_su_wolf', w);
     stepFor(w, 0.9);
     const walkers = w.chaos!.actors.filter((a) => a.kind === 'walker');
@@ -333,7 +334,7 @@ describe('도파민 모드: 카테고리 무기고', () => {
   });
 
   it('정령은 처치한 적의 혼을 모으고, 다 모으면 터진다', () => {
-    const w = arena();
+    const w = arena(['thin']);
     w.augments.acquire('arm_sl_fairy', w);
     stepFor(w, 0.2);
     const fairy = w.chaos!.actors.find((a) => a.kind === 'drone')!;
@@ -425,7 +426,7 @@ describe('도파민 모드: 카테고리 무기고', () => {
 
   it('주문은 피해 대신 규칙을 바꾼다: 시간 정지·변이·되돌리기·분신·매혹·가속', () => {
     const make = () => {
-      const w = sandbox({ rules: { chaos: true } });
+      const w = sandbox({ rules: { chaos: true }, olds: ['thin'] });
       (w as unknown as { offerQueue: unknown[] }).offerQueue.length = 0;
       for (let i = 0; i < 8; i++) w.spawnEnemy('normal', 40 + i * 40, 420, 50);
       return w;

@@ -29,7 +29,7 @@ const run = (w: World, skip: () => void, sec: number, cmds: (i: number) => { t: 
 describe('개선 spirit: 정령', () => {
   it('정령은 둘까지 (꼬리표 spirit 이면 레벨대로 셋)', () => {
     for (const [olds, n] of [[[], SPIRIT.maxDrones], [['spirit'], 3]] as const) {
-      const { w, skip } = make([...olds]);
+      const { w, skip } = make([...olds, 'thin']);
       for (let i = 0; i < 5; i++) w.augments.acquire('arm_sl_fairy', w);
       run(w, skip, 1);
       expect(w.chaos!.actors.filter((a) => a.kind === 'drone' && a.src === 'arm_sl_fairy').length).toBe(n);

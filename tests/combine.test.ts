@@ -130,7 +130,7 @@ describe('합성: 갈래 둘을 합치면', () => {
         expect(have.has(r.key), r.key).toBe(true);
         const [A, B] = samplesV2(r.from, r.to);
         const extra = HELPER[r.from] ? [HELPER[r.from]!] : [];
-        const res = run2([A, B, ...extra], [[A, B]], { input: inputFor(r.from, r.to) });
+        const res = run2([A, B, ...extra], [[A, B]], { input: inputFor(r.from, r.to), olds: ['thin'] });
         expect(res.fired, r.key).toBeGreaterThan(0);
         expect(res.maxActors, r.key).toBeLessThanOrEqual(BALANCE.chaos.maxActors);
       }

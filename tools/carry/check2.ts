@@ -39,8 +39,8 @@ export interface Run2 {
   stat: Map<string, { fires: number; matched: number; drama: number; over?: number; boost?: number }>;
 }
 
-export function run2(weapons: string[], fuse: [string, string][], opt: { seconds?: number; input?: ReturnType<typeof inputFor>; seed?: number; mode?: 2 | 3 | 4; ceil?: boolean; drama?: boolean; v5?: boolean; hp?: number; level?: number; fuseRule?: FuseRule } = {}): Run2 {
-  const w = new World({ seed: opt.seed ?? 12, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fuseRule: opt.fuseRule });
+export function run2(weapons: string[], fuse: [string, string][], opt: { seconds?: number; input?: ReturnType<typeof inputFor>; seed?: number; mode?: 2 | 3 | 4; ceil?: boolean; drama?: boolean; v5?: boolean; hp?: number; level?: number; fuseRule?: FuseRule; olds?: string[] } = {}): Run2 {
+  const w = new World({ seed: opt.seed ?? 12, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: true, fuseRule: opt.fuseRule, olds: opt.olds });
   let leaks = 0;
   let reacts = 0;
   let resists = 0;

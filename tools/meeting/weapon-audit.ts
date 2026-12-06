@@ -9,12 +9,15 @@ import { writeFileSync } from 'node:fs';
 import { ARMS, ATTACK_CATEGORIES } from '../../src/data/chaos';
 import { BALANCE, FIXED_DT } from '../../src/data/balance';
 import { FEEL_G } from '../../src/data/feel-g';
+import { THIN } from '../../src/data/fix-thin';
 import { NO_META } from '../../src/sim/stats';
 import type { Command } from '../../src/sim/types';
 import { World } from '../../src/sim/World';
 import { OUT, shardArgs } from './common';
 
 (FEEL_G as { on: boolean }).on = false;
+// 개선 thin: THIN_COMP=0 이면 줄인 만큼 피해를 올리지 않는다 (보정 값 만들기용)
+if (process.env.THIN_COMP === '0') THIN.comp = false;
 const FW = BALANCE.field.width;
 const SEC = Number(process.env.SEC ?? 18);
 const CAP = BALANCE.chaos.maxActors;

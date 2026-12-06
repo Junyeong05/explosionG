@@ -58,8 +58,8 @@ describe('개선 floor: 기본 무기 · 합성의 바닥', () => {
   });
 
   it('쿨이 긴 시작 무기는 쿨 상한 (한 번의 세기 그대로), 시작 무기가 아니면 그대로', () => {
-    const now = sandbox(['arm_meteor', 'arm_train']);
-    const old = sandbox(['arm_meteor', 'arm_train'], 1, ['floor']);
+    const now = sandbox(['arm_meteor', 'arm_train'], 1, ['thin']);
+    const old = sandbox(['arm_meteor', 'arm_train'], 1, ['floor', 'thin']);
     expect(ARMS.arm_meteor.starter).toBe(true);
     expect(now.chaos!.cooldownOf('arm_meteor')).toBeCloseTo(FLOOR.startCd, 5);
     expect(old.chaos!.cooldownOf('arm_meteor')).toBeCloseTo(ARMS.arm_meteor.cd, 5);

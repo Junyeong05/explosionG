@@ -1,4 +1,5 @@
 import { GROW, NORM } from '../data/fix-norm';
+import { THIN, THIN_LIVE, thinEff, ZONE_TTL } from '../data/fix-thin';
 import { ART_PACE } from '../data/fx-artpace';
 import { BALANCE } from '../data/balance';
 import { AUGMENTS, FALLBACK_AUGMENTS } from '../data/augments';
@@ -266,7 +267,11 @@ export class Chaos {
 
   /** 지금 레벨의 실제 수치 (기본값 + 무기별 레벨 업 효과, data/chaosUp.ts) */
   eff(spec: WeaponSpec): { p: WeaponParams; dmg: number; cd: number } {
-    return this.flEff(spec, effective(this.auSpec(this.lvfixUp(spec)), Math.max(1, this.lv(spec.id))));
+    const e = this.flEff(spec, effective(this.auSpec(this.lvfixUp(spec)), Math.max(1, this.lv(spec.id))));
+    // 개선 thin: 수 · 연발 · 발사 속도 · 남는 시간을 줄이고 한 발을 세게 (data/fix-thin.ts)
+    // 합친 몸 안의 재료 (몸이 아닌 무기) 는 제가 쏘지 않고 몸의 맞힘에 실리니 수만 줄이고 피해는 그대로
+    if (!this.w.isOld('thin')) thinEff(spec, e, !this.parent.has(spec.id));
+    return e;
   }
 
   /** 무기 피해 배율: 레벨 업 효과 + 소환술 */
@@ -284,6 +289,11 @@ export class Chaos {
     // 합성 v2: 합친 무기는 둘의 힘을 다 받는다
     if (this.fusion?.has(spec.id) && this.fusion.mode !== 4) m *= V2.bonusDmg * (spec.cat === 'passive' ? 1 : V2.bonusA[spec.cat] ?? 1);
     return m;
+  }
+
+  /** 개선 thin: 무기 수치 밖에 박힌 수 (정령 부채꼴 · 떼 · 혼탄) 도 줄인다. 피해 보정은 무기마다 잰 배율 (fix-thin-k.ts) 이 맡는다 */
+  thinN(n: number): number {
+    return this.w.isOld('thin') || n <= 1 ? n : Math.max(1, Math.round(n * THIN.count));
   }
 
   /** 다중 강화: 수 + (1·3·5레벨) */
@@ -2474,7 +2484,7 @@ export class Chaos {
         break;
       case 'fan':
       case 'burst': {
-        const n = (S.n ?? 3) + (big ? 2 : 0);
+        const n = this.thinN((S.n ?? 3) + (big ? 2 : 0));
         const sp = S.spread ?? 0.3;
         for (let i = 0; i < n; i++) {
           const off = S.verb === 'fan' ? (i - (n - 1) / 2) * sp : w.rng.range(-sp, sp);
@@ -2530,7 +2540,7 @@ export class Chaos {
         this.bullet(src, a.x, a.y, g, { ...p, pierce: 99, speed: S.speed ?? 2400, tracer: 'line', size: big ? 5 : p.size }, dmg, a.r * 1.8, 0);
         break;
       case 'swarm': {
-        const n = (S.n ?? 4) + (big ? 3 : 0);
+        const n = this.thinN((S.n ?? 4) + (big ? 3 : 0));
         const sp = (S.spread ?? 1.4) / Math.max(1, n - 1);
         for (let i = 0; i < n; i++) {
           const b = this.bullet(src, a.x, a.y, g + (i - (n - 1) / 2) * sp, { ...p, homing: 5, speed: 260 }, dmg, a.r * 1.4, i * 0.05);
@@ -2668,6 +2678,8 @@ export class Chaos {
       p: o.p ?? null, emoji: o.emoji ?? null, dmg: o.dmg ?? 0, left: o.left ?? 0, r: o.r ?? 0, cd: 0, src: this.curSrc, target: null,
       depth: this.curDepth, tag: 0, trail: 0,
     };
+    // 개선 thin: 오래 남는 물체 (덫 · 소환수 · 떼 · 회전체 …) 는 수명을 줄인다 (구역을 까는 갈래는 p.ttl 에서 이미)
+    if (THIN_LIVE.has(kind) && !this.w.isOld('thin') && !(this.curSrc && ZONE_TTL.has(ARMS[this.curSrc]?.cat))) a.ttl *= THIN.ttl;
     // 무기 빠르기 (data/fx-pace.ts): 느려진 만큼 덜 맞는 몫을 피해로 되돌린다
     if (!this.w.config.paceOld && PACE.dmg[kind]) a.dmg *= PACE.dmg[kind];
     if (capRoot) {
@@ -3313,7 +3325,7 @@ export class Chaos {
           const bp = { ...p, pierce: (p.pierce ?? 0) + 1 };
           // 개선 spirit 3: 합친 정령은 혼탄에 합성 규칙이 붙어 있어 고리를 남기되 SPIRIT.fusedRing 발 (피해는 그만큼 세게)
           const fusedS = !!S && this.fusion.active && this.fusion.has(a.src);
-          const n = mini ? 8 : fusedS ? SPIRIT.fusedRing : 16;
+          const n = this.thinN(mini ? 8 : fusedS ? SPIRIT.fusedRing : 16);
           const replaced = this.fusion.active && this.fusion.has(a.src) && this.fusion.burst(a.src, a);
           const bt = !replaced && S && !fusedS ? this.pickTarget('front', { x: a.x, y: a.y, wall: 0 }, a.r * 1.2) : null;
           if (bt && S) this.spiritAttack(a, bt, p, a.dmg * S.dmg * SPIRIT.burstMul, S, true);
