@@ -62,6 +62,18 @@ export function artStyle(s: string): string {
 }
 
 /** 여러 톤을 손으로 겹쳐 그리는 곳: 그동안 갈고리를 끈다 (안쪽 톤에 외곽선이 또 깔리지 않게) */
+/** 읽힘 4 (12-06 유저 "공격 위치 표기하는 원 테두리 얇게"): 공격 자리 표시 (decal · chevron) 를 그리는 동안 켜짐. Renderer 선 두께 갈고리가 markK 를 곱한다 */
+export const MARK = { on: false };
+function marking(fn: () => void): void {
+  const was = MARK.on;
+  MARK.on = true;
+  try {
+    fn();
+  } finally {
+    MARK.on = was;
+  }
+}
+
 export function plain(fn: () => void): void {
   const ink = TOON.ink;
   TOON.ink = false;
@@ -194,8 +206,8 @@ export function decal(
   o: { fill?: number; rim?: number; w?: number; dash?: number[]; dashOff?: number; alpha?: number } = {},
 ): void {
   // 그림체 무기 (artMarks.ts): 그 결의 바닥 표시
-  if (ART.skin && LOOK.toon) return artDecal(ctx, ART.skin, path, o);
-  plain(() => {
+  if (ART.skin && LOOK.toon) return marking(() => artDecal(ctx, ART.skin!, path, o));
+  marking(() => plain(() => {
     const t = tones(col);
     const al = o.alpha ?? 1;
     if (al <= 0) return;
@@ -222,13 +234,13 @@ export function decal(
       ctx.setLineDash([]);
       ctx.lineDashOffset = 0;
     }
-  });
+  }));
 }
 
 /** 갈매기 표시 (범위 가장자리에서 안쪽을 가리킨다): x,y 에서 ang 쪽을 향한 V */
 export function chevron(ctx: CanvasRenderingContext2D, x: number, y: number, ang: number, s: number, col: string, alpha: number): void {
-  if (ART.skin && LOOK.toon) return artChevron(ctx, ART.skin, x, y, ang, s, alpha);
-  plain(() => {
+  if (ART.skin && LOOK.toon) return marking(() => artChevron(ctx, ART.skin!, x, y, ang, s, alpha));
+  marking(() => plain(() => {
     if (alpha <= 0) return;
     const c = Math.cos(ang);
     const sn = Math.sin(ang);
@@ -247,7 +259,7 @@ export function chevron(ctx: CanvasRenderingContext2D, x: number, y: number, ang
     ctx.lineWidth = 2.2;
     ctx.stroke();
     ctx.lineJoin = 'round';
-  });
+  }));
 }
 
 // ─── ctx 갈고리 ────────────────────────────────────────────────
