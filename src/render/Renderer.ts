@@ -8,6 +8,7 @@ import type { SimEvent } from '../sim/events';
 import type { Enemy } from '../sim/types';
 import type { World } from '../sim/World';
 import { Bolts, DamageNumbers, GlowCache, Particles, Puffs, Rings, Shake } from './fx/effects';
+import { elemOf } from './elemColor';
 import { MARK, MARK_K, TOON, decal, installToonHooks, stepA } from './fx/toon';
 import { ExpDraw } from './expDraw';
 import { HpBars } from './hpBars';
@@ -1349,11 +1350,13 @@ export class Renderer {
         ctx.closePath();
       };
       const al = stepA(end, 2);
-      decal(ctx, edge, col, { fill: (0.09 + 0.04 * pulse) * (0.7 + 0.3 * k), rim: 0.9, w: 2.2, alpha: al });
+      // 그림 맞추기 (12-06): 원소 무기 (불 · 얼음 · 독 …) 장판은 그림체 물감 대신 원소 색
+      const elem = !w.isOld('artfit') && !!elemOf(src);
+      decal(ctx, edge, col, { fill: (0.09 + 0.04 * pulse) * (0.7 + 0.3 * k), rim: 0.9, w: 2.2, alpha: al, elem });
       decal(ctx, () => {
         ctx.beginPath();
         ctx.arc(z.x, z.y, R * 0.66, 0, TAU);
-      }, col, { rim: 0.5, w: 2, dash: [5, 6], dashOff: -w.time * 12 - z.id, alpha: al });
+      }, col, { rim: 0.5, w: 2, dash: [5, 6], dashOff: -w.time * 12 - z.id, alpha: al, elem });
       ctx.globalAlpha = 1;
       ctx.fillStyle = col;
       const n = 3 + Math.min(4, Math.floor(z.radius / 18));

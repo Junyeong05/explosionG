@@ -16,6 +16,7 @@ import type { GlowCache } from './fx/effects';
 import { INK, celDisc, chevron, decal, flashStar, installToonHooks, plain, stepA, tones } from './fx/toon';
 import { COLORS, LOOK, rgba, shade, toonColor } from './palette';
 import { WeaponColors } from './weaponColors';
+import { ELEM_COL, ELEM_TINT, elemOf } from './elemColor';
 import { drawThemeSprite, type ThemeSet, type ThemeSprite } from './themeSprites';
 import { ART, skinOf, type ArtSkin } from './fx/artSkin';
 import { drawSkinnedUnit, drawUnitShape, type UnitLook } from './unitLook';
@@ -63,15 +64,17 @@ const BUFF_TEXT: Record<string, string> = {
  */
 class EmojiCache {
   private readonly map = new Map<string, HTMLCanvasElement>();
+  /** 꼬리표 artfit 의 전 (갈래 모양이 EXTRA 를 이김) */
+  old = false;
 
   /** tint: 무기 고유 색으로 칠할 때 (없으면 데이터 색) */
   get(e: string, tint?: string | null): HTMLCanvasElement {
-    const key = `${LOOK.toon ? 't' : LOOK.flat ? 'f' : ''}${e}${tint ?? ''}`;
+    const key = `${LOOK.toon ? 't' : LOOK.flat ? 'f' : ''}${this.old ? 'o' : ''}${e}${tint ?? ''}`;
     let c = this.map.get(key);
     if (!c) {
       c = document.createElement('canvas');
       c.width = c.height = 72;
-      const gl = glyphFor(e);
+      const gl = glyphFor(e, !this.old);
       // 셀: 그림 색도 셀 색 (쨍한 색을 가라앉힌다, 색조는 그대로)
       const col = tint ?? gl.color;
       paintGlyph(c.getContext('2d')!, LOOK.toon ? { ...gl, color: toonColor(col) } : tint ? { ...gl, color: tint } : gl);
@@ -240,6 +243,11 @@ export class ChaosDraw {
   /** 탄 · 빛줄기처럼 제 색이 있는 것: 고유 색을 켜면 제 색을 무기 색 쪽으로 끌어온다 (네온을 뺀 판은 거의 무기 색 그대로) */
   tone(id: string | undefined | null, own: string): string {
     const c = this.srcColors ? this.colors.of(id) : null;
+    // 그림 맞추기 (12-06, 꼬리표 artfit): 불 · 얼음 · 독 · 번개 · 물 무기는 원소 색을 바탕으로, 고유 색은 조금만 (render/elemColor.ts)
+    if (!this.artOld) {
+      const el = elemOf(id);
+      if (el) return c ? mixHex(ELEM_COL[el], c, ELEM_TINT) : ELEM_COL[el];
+    }
     return c ? mixHex(own, c, LOOK.flat ? 0.9 : 0.7) : own;
   }
 
@@ -497,6 +505,17 @@ export class ChaosDraw {
     else drawSkinnedUnit(ctx, a.emoji ?? (walk ? '💂' : '🦖'), walk, size, this.armCol(a.src, a.p?.color), skin);
     ctx.restore();
   }
+  /** 그림 맞추기 (12-06) 의 전 (꼬리표 artfit): drawUnder · drawActors 가 판마다 정한다 */
+  private artOld = false;
+  private setArtOld(w: World): void {
+    this.artOld = w.isOld('artfit');
+    this.emoji.old = this.artOld;
+  }
+  /** 이벤트 몸 (비행기 · 용): 낸 무기에 판 그림이 있으면 그 무기 이모지 (→ themed 가 그 그림), 없으면 fallback */
+  private srcE(fallback: string): string {
+    if (this.artOld || !this.curSrc || !this.theme?.sprites.get(this.curSrc)) return fallback;
+    return ARMS[this.curSrc]?.emoji ?? fallback;
+  }
   /** 지금 그리는 것을 낸 무기 (테마 그림 찾기). actor() · 받침이 잠깐 정한다 */
   private curSrc: string | null = null;
   /** 받침 그림을 그리는 중 (테마 그림 크기 배율을 받침 쪽으로) */
@@ -535,6 +554,7 @@ export class ChaosDraw {
 
   /** 적 아래: 설치물·대포·게이트 */
   drawUnder(w: World): void {
+    this.setArtOld(w);
     const c = w.chaos;
     if (!c) return;
     if (this.srcColors) this.colors.update(c);
@@ -827,6 +847,7 @@ export class ChaosDraw {
 
   /** 적 위: 난입 물체 */
   drawActors(w: World): void {
+    this.setArtOld(w);
     this.fxOld = !!w.config.fxOld;
     this.ulookOld = w.isOld('ulook');
     this.zapTick = w.config.paceOld ? ZAP.tick : PACE.zapTick;
@@ -1391,7 +1412,12 @@ export class ChaosDraw {
         this.icon('💂', a.x, a.y + Math.abs(Math.sin(a.t * 10)) * -3, 20);
         break;
       case 'plane':
-        this.icon('✈️', a.x, a.y, 34, false, a.dir > 0 ? Math.PI / 4 : -Math.PI * 0.75);
+        {
+          // 그림 맞추기: 낸 무기 그림 (야간 폭격 = 폭격기) 이 있으면 그 그림이 가로지른다
+          const pe = this.srcE('✈️');
+          if (pe !== '✈️') this.icon(pe, a.x, a.y, 40, a.dir > 0);
+          else this.icon('✈️', a.x, a.y, 34, false, a.dir > 0 ? Math.PI / 4 : -Math.PI * 0.75);
+        }
         break;
       case 'bomb':
         this.icon('💣', a.x, a.y, 14);
@@ -1457,7 +1483,7 @@ export class ChaosDraw {
         }
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
-        this.icon('🐉', a.x, a.y, 46, a.dir > 0);
+        this.icon(this.srcE('🐉'), a.x, a.y, 46, a.dir > 0);
         break;
       }
       case 'tornado': {
@@ -1686,7 +1712,8 @@ export class ChaosDraw {
         break;
       case 'saw':
         if (!this.fxOld) this.lnSawTrail(a);
-        this.icon(a.p?.emoji ?? '⚙️', a.x, a.y, 24, false, a.t * 18);
+        // 그림 맞추기: 제 탄 이모지가 없으면 무기 이모지 (회전톱 = 톱 그림이 돈다, 전엔 ⚙️ 마름모)
+        this.icon(a.p?.emoji ?? (this.artOld ? undefined : ARMS[a.src ?? '']?.emoji) ?? '⚙️', a.x, a.y, 24, false, a.t * 18);
         break;
       case 'trap': {
         if (!this.fxOld) {
@@ -1982,7 +2009,9 @@ export class ChaosDraw {
     const sp = Math.hypot(a.vx, a.vy) || 1;
     const ux = a.vx / sp;
     const uy = a.vy / sp;
-    switch (p.tracer) {
+    // 그림 맞추기: 총이 제 그림 이모지를 탄으로 쏘면 (파쇄 기관총 🍿) 총 그림이 돌며 날아갔다 → 예광탄
+    const selfShot = !this.artOld && p.tracer === 'emoji' && ARMS[a.src ?? '']?.cat === 'gun' && (a.emoji ?? p.emoji) === ARMS[a.src ?? '']?.emoji;
+    switch (selfShot ? undefined : p.tracer) {
       case 'flame': {
         const f = clamp(a.t / a.ttl, 0, 1);
         const s = (8 + f * 18) * this.lvK;

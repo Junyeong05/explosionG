@@ -89,7 +89,10 @@ const table = new Map<string, Glyph>();
   for (const [k, g] of Object.entries(EXTRA)) if (!table.has(k)) table.set(k, g);
 })();
 
-export function glyphFor(key: string): Glyph {
+/** extraFirst (12-06 그림 맞추기, 꼬리표 artfit): EXTRA 에 따로 정한 모양 (🪨 바위 · 🔥 불덩이 · ✈️ 비행기 · ⛈️ 구름 · 🐉 용 …) 이
+ * 그 이모지를 처음 쓴 무기 갈래 모양 (손 공격의 4각 별 등) 보다 먼저 (docs/design/art-attack-mismatch.md) */
+export function glyphFor(key: string, extraFirst = true): Glyph {
+  if (extraFirst && EXTRA[key]) return EXTRA[key];
   return table.get(key) ?? { shape: 'orb', color: '#c8d0e8' };
 }
 

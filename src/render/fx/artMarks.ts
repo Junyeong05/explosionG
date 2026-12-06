@@ -21,6 +21,8 @@ export interface DecalOpt {
   dash?: number[];
   dashOff?: number;
   alpha?: number;
+  /** 그림 맞추기 (12-06): 원소 무기 장판은 그림체 물감 대신 이 색 (불은 불색). 무늬 칠은 이 색으로 */
+  ink?: string;
 }
 
 /** 해칭 · 망점 무늬 (그림체 · 색마다 한 장) */
@@ -78,20 +80,20 @@ export function artDecal(ctx: CanvasRenderingContext2D, sk: ArtSkin, path: () =>
   const w = o.w ?? 2;
   const rim = Math.min(1, (o.rim ?? 0.9) * al);
   const fill = (o.fill ?? 0) * al;
-  const m = sk.mark;
+  const m = o.ink ?? sk.mark;
   raw(() => {
     ctx.save();
     ctx.globalAlpha = 1;
     path();
     // 칠
     if (fill > 0) {
-      const tex = texture(ctx, sk);
+      const tex = o.ink ? null : texture(ctx, sk);
       if (tex) {
         ctx.fillStyle = tex;
         ctx.globalAlpha = Math.min(1, fill * 4.2);
         ctx.fill();
         ctx.globalAlpha = 1;
-      } else if (sk.line !== 'tech') {
+      } else if (sk.line !== 'tech' || o.ink) {
         ctx.fillStyle = rgba(m, Math.min(0.5, fill * (sk.line === 'paint' || sk.line === 'brush' ? 1.5 : 1.2)));
         ctx.fill();
       }

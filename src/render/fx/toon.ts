@@ -205,10 +205,10 @@ export function decal(
   ctx: CanvasRenderingContext2D,
   path: () => void,
   col: string,
-  o: { fill?: number; rim?: number; w?: number; dash?: number[]; dashOff?: number; alpha?: number } = {},
+  o: { fill?: number; rim?: number; w?: number; dash?: number[]; dashOff?: number; alpha?: number; elem?: boolean } = {},
 ): void {
-  // 그림체 무기 (artMarks.ts): 그 결의 바닥 표시
-  if (ART.skin && LOOK.toon) return marking(() => artDecal(ctx, ART.skin!, path, o));
+  // 그림체 무기 (artMarks.ts): 그 결의 바닥 표시. elem (원소 무기 장판, 12-06 그림 맞추기) 이면 그 색으로
+  if (ART.skin && LOOK.toon) return marking(() => artDecal(ctx, ART.skin!, path, o.elem ? { ...o, ink: col } : o));
   marking(() => plain(() => {
     const t = tones(col);
     const al = o.alpha ?? 1;
