@@ -12,7 +12,13 @@ import { defaultSave } from '../../src/meta/save';
 import { createRunConfig } from '../../src/meta/progression';
 import { Bot } from '../../src/sim/bot';
 import { World } from '../../src/sim/World';
+import { THIN } from '../../src/data/fix-thin';
 import { OUT, shardArgs } from './common';
+
+// 개선 thin: THIN_BOOST · THIN_CD · THIN_COUNT="a,b,c,d,e" (Lv1~5) 로 바꿔 본다
+if (process.env.THIN_BOOST) THIN.boost = process.env.THIN_BOOST.split(',').map(Number);
+if (process.env.THIN_CD) THIN.cd = process.env.THIN_CD.split(',').map(Number);
+if (process.env.THIN_COUNT) THIN.count = process.env.THIN_COUNT.split(',').map(Number);
 
 const OLDS = (process.env.OLDS ?? '').split(',').filter(Boolean);
 const CAP = Number(process.env.CAP ?? 0);

@@ -2,7 +2,7 @@
  * 판 위에 무기마다 몇 개가 떠 있나 (12-06, 유저: "무기 하나가 만드는 투사체가 판에 너무 많아서 맵을 뒤엎는 것 같다").
  * 읽힘 비교 페이지 판 그대로 (무기 10, 합친 몸 둘, 적 24 유지, 체력 ×9) 30초 × 씨앗 넷.
  * 무기 (합친 몸은 몸 하나) 마다: 화면에 동시에 떠 있는 물체 (actor) 평균 · 90% · 터짐 (explosion) 초당 · 피해 몫.
- *   [CAP=4] [OLDS=thin] npx tsx tools/meeting/clutter-count.ts  (CAP = RunConfig.actorCap)
+ *   [CAP=4] [OLDS=thin] [EARLY=1] npx tsx tools/meeting/clutter-count.ts  (CAP = RunConfig.actorCap)
  */
 import { ARMS } from '../../src/data/chaos';
 import { BALANCE, FIXED_DT } from '../../src/data/balance';
@@ -12,7 +12,10 @@ import { World } from '../../src/sim/World';
 const FW = BALANCE.field.width;
 const weapons = ['arm_pistol', 'arm_tr_cheese', 'arm_th_axe', 'arm_bear', 'arm_f_quicksand', 'arm_sw_butterfly', 'arm_sl_queen', 'arm_sp_compass', 'arm_s_guitar', 'arm_a_bomber'];
 const levels: Record<string, number> = { arm_pistol: 2, arm_tr_cheese: 3, arm_th_axe: 4, arm_bear: 4, arm_f_quicksand: 4, arm_sw_butterfly: 5, arm_sl_queen: 1, arm_sp_compass: 2, arm_s_guitar: 1, arm_a_bomber: 1 };
-const fuse: [string, string][] = [['arm_th_axe', 'arm_tr_cheese'], ['arm_f_quicksand', 'arm_sw_butterfly']];
+// EARLY=1: 초반 판 (무기 10 모두 Lv1, 합성 없음)
+const EARLY = process.env.EARLY === '1';
+if (EARLY) for (const k of Object.keys(levels)) levels[k] = 1;
+const fuse: [string, string][] = EARLY ? [] : [['arm_th_axe', 'arm_tr_cheese'], ['arm_f_quicksand', 'arm_sw_butterfly']];
 const SEC = 30;
 const SEEDS = [11, 12, 13, 14];
 
