@@ -39,11 +39,25 @@ export function atkSprite(id: string, base: ThemeSprite): ThemeSprite | null {
     const [x0, y0, x1, y1] = look.crop;
     const sw = (x1 - x0) * iw;
     const sh = (y1 - y0) * ih;
-    const [c, x] = canvas(sw, sh);
-    if (base.pixel) x.imageSmoothingEnabled = false;
-    x.drawImage(base.img, x0 * iw, y0 * ih, sw, sh, 0, 0, c.width, c.height);
-    // 비율은 판 그림 크기 (w · h) 기준으로 맞춘다 (drawThemeSprite 가 긴 변으로 크기를 정함)
-    made = { ...base, img: c, w: (x1 - x0) * base.w, h: (y1 - y0) * base.h };
+    const up = look.upright === undefined ? base.upright : look.upright;
+    if (look.rot) {
+      // 돌린 그림이 다 들어가는 정사각 (대각선)
+      const a = (look.rot * Math.PI) / 180;
+      const D = Math.hypot(sw, sh);
+      const [c, x] = canvas(D, D);
+      if (base.pixel) x.imageSmoothingEnabled = false;
+      x.translate(D / 2, D / 2);
+      x.rotate(a);
+      x.drawImage(base.img, x0 * iw, y0 * ih, sw, sh, -sw / 2, -sh / 2, sw, sh);
+      const k = base.w / iw;
+      made = { ...base, upright: up, img: c, w: D * k, h: D * k };
+    } else {
+      const [c, x] = canvas(sw, sh);
+      if (base.pixel) x.imageSmoothingEnabled = false;
+      x.drawImage(base.img, x0 * iw, y0 * ih, sw, sh, 0, 0, c.width, c.height);
+      // 비율은 판 그림 크기 (w · h) 기준으로 맞춘다 (drawThemeSprite 가 긴 변으로 크기를 정함)
+      made = { ...base, upright: up, img: c, w: (x1 - x0) * base.w, h: (y1 - y0) * base.h };
+    }
   } else {
     const col = keyColor(id, base.img);
     const [c, x] = canvas(96, 96);
