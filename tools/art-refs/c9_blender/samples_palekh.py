@@ -1392,3 +1392,47 @@ WEAPONS.update({
     'arm_t_icewall': (arm_t_icewall, (0, 0), NAVY),
     'arm_s_accordion': (arm_s_accordion, (0, 0), NAVY),
 })
+
+
+# ===================================================================== 12-07 공격 그림 (판 컷: 대상만, 투명 배경)
+# ------------------------------------------------------------------ 눈밭: 위에서 본 눈밭 한 판 (둥근 불규칙 원)
+# 그늘 얼음빛 테 -> 흰 눈 -> 빛, 눈 더미 셋 (금 끝선), 가는 금 붓 무늬 · 금 눈송이. 바탕은 투명.
+def _blob(c, R, seed, n=14, jit=0.1, sq=1.0):
+    import random as _r
+    rnd = _r.Random(seed)
+    return [(c[0] + math.cos(2 * math.pi * i / n) * R * sq * (1 + rnd.uniform(-jit, jit)),
+             c[1] + math.sin(2 * math.pi * i / n) * R * (1 + rnd.uniform(-jit, jit))) for i in range(n)]
+
+
+def atk_snow():
+    reset()
+    R = 1.0
+    out = _blob((0, 0), R, 7, n=16, jit=0.09)
+    fill(out, ICE_D, n=6, ol=GOLD, w=HW * 1.4)                         # 그늘 테 (얼음빛 짙게)
+    body = [(x * 0.9 - 0.04, z * 0.9 + 0.04) for x, z in out]
+    fill(body, ICE, n=6)
+    fill([(x * 0.84 - 0.06, z * 0.84 + 0.07) for x, z in out], SNOW, n=6)   # 흰 눈 (빛은 왼쪽 위)
+    # 눈 더미 셋: 그늘 반달 -> 흰 -> 금 끝선
+    for k, (c, r) in enumerate((((-0.32, 0.22), 0.34), ((0.36, 0.3), 0.26), ((0.08, -0.38), 0.3))):
+        sh = _blob((c[0] + r * 0.12, c[1] - r * 0.14), r, 20 + k, n=10, jit=0.08, sq=1.15)
+        fill(sh, ICE, n=5)
+        top = _blob(c, r * 0.9, 30 + k, n=10, jit=0.06, sq=1.15)
+        fill(top, '#ffffff', n=5)
+        # 금 끝선: 더미 아래쪽 (그늘 쪽) 반원
+        arc = [(c[0] + math.cos(math.radians(a)) * r * 1.02 * 1.15, c[1] + math.sin(math.radians(a)) * r * 0.98)
+               for a in range(200, 345, 18)]
+        gold(arc, HW, n=4)
+    # 가는 금 테 무늬: 얼음빛 테 안쪽을 따라 도는 금 실선 + 금 점 (칠기 상자 테)
+    ring = [(x * 0.88 - 0.04, z * 0.88 + 0.04) for x, z in out]
+    gold(ring + ring[:1], HW * 0.8, n=6)
+    for i, (x, z) in enumerate(out):
+        if i % 2 == 0:
+            disc((x * 0.94 - 0.02, z * 0.94 + 0.02), 0.018, GOLD_L, n=8)
+    # 금 눈송이 (사이사이)
+    for c, r in (((-0.62, -0.3), 0.08), ((0.62, -0.12), 0.07), ((-0.05, 0.62), 0.07), ((0.45, -0.6), 0.06)):
+        flake(c, r, GOLD_L, HW * 0.75)
+
+
+WEAPONS.update({
+    'atk_snow': (atk_snow, (0, 0), NAVY),
+})

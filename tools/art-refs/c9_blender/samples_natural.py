@@ -1707,3 +1707,17 @@ def arm_su_shark():
 
 
 WEAPONS.update({'arm_su_shark': (arm_su_shark, (0, 0), NAVY)})
+
+
+# ================================================================== 공격 그림 (12-07): 독 포자밭에 흩어 심는 독버섯 한 송이
+def atk_flowers():
+    """광대버섯 (Amanita muscaria) 한 송이 세운 옆모습: 밑동 (주머니) 이 아래 · 갓이 위, 세로로 긴.
+    arm_f_flowers 와 같은 재질 (카민 담채 갓 · 뼈빛 대 · 흰 사마귀 · 담황 주름), 흙 · 풀 없이 버섯만."""
+    cap = mat('mu_cap', 'carmine', tone=0.62, soft=True, stip=0.7, axis=(1.0, 0.3, 0.5))
+    stem = mat('mu_stem', 'bone', tone=0.9, soft=True, axis=(0, 0.2, 1.0), cross=1.0)
+    wart = mat('mu_wart', 'bone', tone=1.0, rim=0.1, cross=1.0)
+    gill = mat('mu_gill', 'gamboge', tone=0.7, axis=(1, 0, 0.0), cross=1.0)
+    mushroom((0.0, 0.0, 0.0), 0.54, 0.40, 1.30, 0.09, cap, stem, wart, tilt=0, nw=13, gill=gill, seed=11, B=True)
+
+
+WEAPONS.update({'atk_flowers': (atk_flowers, (0, 0), NAVY)})

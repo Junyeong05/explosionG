@@ -2869,3 +2869,93 @@ WEAPONS.update({
     'arm_sp_yoyo': (arm_sp_yoyo, (0, 0), NAVY),
     'arm_th_volley': (arm_th_volley, (0, 0), NAVY),
 })
+
+
+# ===================================================================== 공격 그림 (12-07): 해일 벽 조각
+def _dense(poly, step=0.03):
+    """닫힌 다각형 변을 잘게 나눔 (윤곽 clip 이 끝만 빼도록)."""
+    out = []
+    n = len(poly)
+    for i in range(n):
+        a, b = poly[i], poly[(i + 1) % n]
+        k = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / step))
+        for j in range(k):
+            out.append((a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k))
+    return out
+
+
+def atk_tsunami():
+    """해일 벽 조각 (판 컷만): 가나가와 큰 파도 마루 하나가 왼쪽으로 말리고, 아래 1/3 은 꽉 찬 쪽빛 물 띠.
+    밑변 평평 · 좌우 끝 높이 같음 · 좌우 끝엔 먹선 없음 (게임이 가로로 겹쳐 이어 화면 폭 벽으로 씀).
+    arm_tsunami 의 big_wave (갈퀴 거품 · 베로 · 흰 물줄 · 먹선) 를 그대로. 그리는 건 오른쪽 말림 → 끝에 뒤집음."""
+    global INK_W
+    INK_W = 0.014
+    INK2D[0] = True
+    _cfg(seed=57, line=(1.0, 1.0), halo=('#b9cdd3', 0.35), halo_r=0.5)
+    rnd = random.Random(57)
+    b0 = {o.name for o in bpy.context.scene.objects}
+    wave = toon('aw_wave', U.BERO, boka=('z', 0.25, -0.35, U.AI, 0.5))
+    deep = toon('aw_deep', U.AI, boka=('z', 0.3, -0.2, '#22344f', 0.6))
+    foam = toon('aw_foam', '#ece4d0')
+    line_w = toon('aw_wline', '#d9dfdc')
+    sea = toon('aw_sea', U.BERO, boka=('z', -0.15, -0.5, U.AI, 0.8))
+    X0, X1, ZB = -0.78, 0.78, -0.5
+    side = lambda x, z: abs(x) < X1 - 0.04          # 좌우 끝 (이음매) 엔 먹선 없음
+
+    def bands(cen, f0, f1, t0=0.0, t1=1.0):
+        Lf, Rr = [], []
+        for c, aa, t, wi in cen:
+            if t < t0 or t > t1:
+                continue
+            nx, nz = -math.sin(aa), math.cos(aa)
+            Lf.append((c.x + nx * wi * f1, c.y + nz * wi * f1)); Rr.append((c.x + nx * wi * f0, c.y + nz * wi * f0))
+        return Lf + Rr[::-1], Lf, Rr
+
+    # 뒤: 물 몸 (밑변 평평, 왼쪽 = 마루 등 쪽은 마루로 솟아오르고, 오른쪽 = 말린 혀 밑은 낮은 골)
+    top = [(X0, -0.12), (-0.62, -0.08), (-0.5, -0.02), (-0.38, 0.06), (-0.26, 0.1), (0.0, 0.0), (0.2, -0.14),
+           (0.38, -0.2), (0.56, -0.16), (X1, -0.12)]
+    body = _dense([(p.x, p.z) for p in spline([(x, 0, z) for x, z in top], 4)] + [(X1, ZB), (X0, ZB)])
+    blob(body, wave, y=0.06, clip=side)
+    # 큰 마루 (big_wave 그대로, 크기만 줄임): 아래 끝은 물 띠에 묻힘 (먹선 빼고)
+    cen = curl_line(-0.42, -0.42, 74, 1.42, 0.62, bend=0.5, curl=-1.12, n=70, pw=1.15, w_end=0.0)
+    s = 0.6
+    bd, _, _ = bands(cen, -0.5, 0.5)
+    blob(bd, wave, y=0.0, clip=lambda x, z: z > -0.3)
+    d, _, _ = bands(cen, -0.5, -0.18, 0.0, 0.97)
+    blob(d, deep, y=-0.01, outline=False)
+    for f, t0, t1 in ((0.36, 0.02, 0.62), (0.24, 0.05, 0.72), (0.12, 0.08, 0.8), (0.0, 0.12, 0.86),
+                      (-0.12, 0.2, 0.8)):
+        pts = [(c.x - math.sin(aa) * wi * f, c.y + math.cos(aa) * wi * f) for c, aa, t, wi in cen if t0 < t < t1]
+        if len(pts) > 2:
+            ws = [0.026 * s * math.sin(math.pi * i / (len(pts) - 1)) + 0.002 for i in range(len(pts))]
+            strip(pts, ws, line_w, -0.03)
+    fb, _, _ = bands(cen, 0.05, 0.5, 0.8, 0.995)
+    blob(fb, foam, y=-0.04)
+    for c, aa, t, wi in cen:
+        if not (0.42 < t < 0.97) or rnd.random() > 0.45:
+            continue
+        nx, nz = -math.sin(aa), math.cos(aa)
+        bx, bz = c.x + nx * wi * 0.4, c.y + nz * wi * 0.4
+        fa = math.degrees(aa) + 62 + rnd.uniform(-10, 10)
+        ln = 0.2 * rnd.uniform(0.8, 1.15) * (1.2 - t * 0.55)
+        curl(bx, bz, fa, ln, ln * 0.42, foam, y=-0.05, curl=-1.4, bend=0.45, n=14, ink=INK_W * 0.55)
+        curl(bx + nx * ln * 0.25, bz + nz * ln * 0.25, fa + 28, ln * 0.55, ln * 0.22, foam, y=-0.055,
+             curl=-1.6, bend=0.4, n=10, ink=INK_W * 0.45)
+    # 앞: 아래 물 띠 (꽉 찬 쪽 · 위 끝은 출렁이는 흰 거품 줄, 밑변 평평) — 마루 밑동을 덮음
+    zt = -0.28
+    tp = [(X0 + (X1 - X0) * i / 40, zt + 0.025 * math.sin(i * 0.9) + (0.03 if 8 < i < 22 else 0.0)) for i in range(41)]
+    blob(_dense(tp + [(X1, ZB), (X0, ZB)]), sea, y=-0.07, clip=lambda x, z: side(x, z) and z > ZB + 0.01)
+    for k in range(3):
+        z = zt - 0.06 - k * 0.055
+        pts = [(X0 + 0.02 + (X1 - X0 - 0.04) * i / 40, z + 0.012 * math.sin(i * 0.8 + k)) for i in range(41)]
+        strip(pts, [0.012 - 0.002 * k] * 41, line_w, -0.1)
+    # 흰 거품 알 몇 (마루 위 · 말린 혀 앞)
+    for _ in range(14):
+        x = rnd.uniform(0.0, 0.7); z = rnd.uniform(0.1, 0.55)
+        disc(x, z, rnd.uniform(0.012, 0.022), foam, y=-0.3, n=8, ink=0.004)
+    _mirror_x(b0)
+
+
+WEAPONS.update({
+    'atk_tsunami': (atk_tsunami, (0, 0), NAVY),
+})

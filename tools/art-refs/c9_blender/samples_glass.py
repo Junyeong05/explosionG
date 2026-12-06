@@ -1393,3 +1393,83 @@ def arm_jackpot():
 WEAPONS.update({
     'arm_jackpot': (arm_jackpot, (0, 0), NAVY),
 })
+
+
+# --------------------------------------------------------------------- 공격 그림 (판 컷 · 대상만)
+PALEB = '#cfe2f2'
+
+
+def _lens(c, r0, r1, a, w):
+    """가운데에서 바깥으로 뻗는 뾰족 꽃잎 (r0 -> r1, 반폭 w 도)."""
+    P = lambda r, t: (c[0] + math.cos(math.radians(t)) * r, c[1] + math.sin(math.radians(t)) * r)
+    rm = (r0 + r1) / 2
+    return shape([P(r0, a) + (1,), P(rm * 0.9, a - w), P(r1 * 0.96, a - w * 0.55), P(r1, a) + (1,),
+                  P(r1 * 0.96, a + w * 0.55), P(rm * 0.9, a + w)], 5)
+
+
+def atk_holy():
+    """성역 바닥: 위에서 본 장미창 원판 (정원 · 가운데 대칭). 게임이 장판 크기로 깔고 천천히 돌림."""
+    _reset()
+    O = (0.0, 0.0)
+    R = 1.0
+    nb = 24
+    for i in range(nb):   # 바깥 테: 금 · 옅은 금 번갈아
+        pane(arcpiece(O, R - 0.12, R, 360 * i / nb, 360 * (i + 1) / nb, 4), J(GOLD if i % 2 else PALEG, dv=0.04))
+    nw = 16
+    for i in range(nw):   # 바탕: 옅은 파랑 쐐기 (납이 바퀴살처럼)
+        a0, a1 = 360 * i / nw, 360 * (i + 1) / nw
+        pane([O] + [(math.cos(math.radians(a0 + (a1 - a0) * k / 4)) * (R - 0.12),
+                     math.sin(math.radians(a0 + (a1 - a0) * k / 4)) * (R - 0.12)) for k in range(5)],
+             J(PALEB if i % 2 else ICE_L, dv=0.03))
+    for i in range(8):    # 꽃잎 여덟 (금) + 사이 작은 꽃잎 (하양)
+        a = 90 + 45 * i
+        pane(_lens(O, 0.22, 0.84, a, 13), J(GOLD if i % 2 else PALEG, dv=0.05))
+        pane(_lens(O, 0.36, 0.70, a + 22.5, 9), J(WHITE, dv=0.06))
+    for i in range(8):    # 테 안 작은 원 (하양)
+        a = math.radians(90 + 45 * i + 22.5)
+        pane(circle((math.cos(a) * 0.80, math.sin(a) * 0.80), 0.06, 14), J(FROST))
+    for i in range(8):    # 가운데: 금 고리 + 흰 빛
+        pane(arcpiece(O, 0.16, 0.25, 360 * i / 8, 360 * (i + 1) / 8, 4), J(GOLD if i % 2 else PALEG, dv=0.08))
+    pane(circle(O, 0.16, 24), J(WHITE, dv=0.08))
+
+
+def atk_ice():
+    """빙판: 위에서 본 금 간 얼음판 한 장 (둥근 불규칙 원 · 깨진 모서리, 금 = 납선)."""
+    _reset()
+    rnd = random.Random(11)
+    n = 22
+    edge = []
+    for i in range(n):   # 모난 가장자리 (곧은 토막 = 깨진 얼음 모서리)
+        t = 2 * math.pi * (i + rnd.uniform(-0.25, 0.25)) / n
+        r = 1.0 + 0.04 * math.sin(3 * t + 0.6) + rnd.uniform(-0.06, 0.05)
+        if i in (5, 15):
+            r -= 0.08
+        edge.append((math.cos(t) * r, math.sin(t) * r * 0.96))
+    c = (0.12, -0.08)   # 부딪친 자리 (조금 비켜)
+    marks = [0, 3, 5, 8, 10, 13, 15, 18, 20]
+    MID = '#93bfe3'
+    cols_o = [ICE_L, FROST, PALEB, MID, FROST, ICE_L, PALEB, FROST, MID]
+    cols_i = [FROST, PALEB, FROST, ICE_L, FROST, PALEB, ICE_L, FROST, PALEB]
+    k_in = [0.50, 0.32, 0.58, 0.40, 0.30, 0.55, 0.42, 0.34, 0.60]
+    for i, m0 in enumerate(marks):
+        m1 = marks[(i + 1) % len(marks)]
+        seg = edge[m0:m1 + 1] if m1 > m0 else edge[m0:] + edge[:m1 + 1]
+        ka, kb = k_in[i], k_in[(i + 1) % len(k_in)]
+        pa = (c[0] + (seg[0][0] - c[0]) * ka, c[1] + (seg[0][1] - c[1]) * ka)
+        pb = (c[0] + (seg[-1][0] - c[0]) * kb, c[1] + (seg[-1][1] - c[1]) * kb)
+        # 안 금은 곧게 가다 한 번 꺾임 (거미줄처럼 고르지 않게)
+        q = seg[len(seg) // 2]
+        km = (ka + kb) / 2 + rnd.uniform(-0.12, 0.12)
+        kink = (c[0] + (q[0] - c[0]) * km, c[1] + (q[1] - c[1]) * km)
+        pane(seg + [pb, kink, pa], J(cols_o[i], dv=0.02 * (i % 3)))
+        pane([c, pa, kink, pb], J(cols_i[i], dv=0.03))
+        if i in (1, 4, 7):   # 바깥 조각에 잔금 하나 (안 금에서 가장자리 쪽으로)
+            e = seg[len(seg) // 2]
+            cut([kink, ((kink[0] + e[0]) / 2 + 0.05, (kink[1] + e[1]) / 2 - 0.03), (e[0] * 0.97, e[1] * 0.97)], 2)
+    pane(circle(c, 0.06, 10), J(FROST, dv=0.1))
+
+
+WEAPONS.update({
+    'atk_holy': (atk_holy, (0, 0), NAVY),
+    'atk_ice': (atk_ice, (0, 0), NAVY),
+})

@@ -1424,3 +1424,43 @@ WEAPONS = {
     'arm_th_axe': (arm_th_axe, (0, 0), NAVY),
     'arm_sw_snakes': (arm_sw_snakes, (0, 0), NAVY),
 }
+
+
+# ------------------------------------------------------------------ 공격 그림 (12-07): 떼로 나는 우르네스 뱀 한 마리
+def atk_snakes():
+    """뱀 한 마리 옆모습: 가로로 길고 머리가 오른쪽, 몸은 S 물결 (우르네스 리본 짐승).
+    흰 납 칠 몸 띠 · 꼬리는 가늘게 말려 끝남 · 아몬드 눈 머리 · 뒤로 말린 입술 술 (검정) · 붉은 혀."""
+    pts = [(-1.30, 0.16), (-1.10, 0.32), (-0.80, 0.34), (-0.50, 0.12), (-0.22, -0.18), (0.10, -0.30), (0.42, -0.16),
+           (0.64, 0.08), (0.86, 0.20), (1.02, 0.23)]
+    m = len(pts)
+    ww = [0.0, 0.10] + [0.14 + 0.13 * min(1.0, (i - 2) / (m - 4)) for i in range(2, m)]
+    body = paint(WHITE, cover=0.85)
+    band(pts, ww, body, base=-0.13, h=0.08, n=8, groove=False, name='snake')
+    # 머리: 끝점에서 나아가는 쪽으로
+    (ax_, az_), (bx_, bz_) = pts[-2], pts[-1]
+    th = math.degrees(math.atan2(bz_ - az_, bx_ - ax_))
+
+    def Wp(q):
+        out = []
+        for p in _rot(q, th):
+            r_ = (p[0] + bx_, p[1] + bz_)
+            out.append((*r_, 1) if len(p) > 2 else r_)
+        return out
+    hl = 1.0
+    S = 1.55
+    hp = [(-0.08 * S, 0.10 * S), (0.08 * S, 0.12 * S), (0.24 * S, 0.09 * S), (0.36 * S, 0.04 * S, 1), (0.22 * S, 0.015 * S, 1),
+          (0.33 * S, -0.045 * S, 1), (0.18 * S, -0.08 * S), (0.02 * S, -0.10 * S), (-0.08 * S, -0.10 * S)]
+    relief(Wp(hp), body, top=-0.19, d=0.08, n=4, bev=0.4, name='shead')
+    # 입술 술: 윗입술에서 뒤로 휘어 말림 (검정 칠 띠)
+    band(Wp([(0.40, 0.07), (0.18, 0.24), (-0.14, 0.28), (-0.30, 0.12)]),
+         [0.10, 0.09, 0.07, 0.0], paint(BLACK, cover=0.92), base=-0.20, h=0.03, n=5, groove=False, name='lappet')
+    eye(Wp([(0.14, 0.05)])[0], 0.17, ang=th - 4, top=-0.22, pupil=BLACK, mat_white=paint(YEL, cover=0.85))
+    band(Wp([(0.46, 0.0), (0.64, 0.015), (0.74, 0.07)]), [0.05, 0.04, 0.0], paint(RED, cover=0.95), base=-0.16,
+         h=0.02, n=3, groove=False)
+    band(Wp([(0.62, 0.005), (0.74, -0.05)]), [0.04, 0.0], paint(RED, cover=0.95), base=-0.16, h=0.02, n=2,
+         groove=False)
+
+
+WEAPONS.update({
+    'atk_snakes': (atk_snakes, (0, 0), NAVY),
+})

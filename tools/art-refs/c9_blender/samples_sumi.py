@@ -1225,3 +1225,116 @@ WEAPONS = {
     'arm_m_avalanche': (arm_m_avalanche, (0, 0), '#000000'),
     'arm_a_hail': (arm_a_hail, (0, 0), '#000000'),
 }
+
+
+# ===================================================================== 공격 그림 (12-07): 넓은 쓸기 벽 조각
+# 게임이 가로로 겹쳐 이어 화면 폭 벽으로 씀: 옆에서 본 조각 하나, 밑변 평평 · 좌우 끝 높이 같음, 아래 1/3 은 몸이 꽉 참.
+# 좌우 끝 (이음매) 엔 세로 먹선을 두지 않는다.
+def _stretch(before, sx, sz):
+    for ob in bpy.context.scene.objects:
+        if ob.type == 'MESH' and ob.name not in before:
+            ob.data.transform(Matrix.Diagonal(Vector((sx, 1.0, sz, 1.0))))
+
+
+def atk_surf():
+    """해일 돌격 벽 조각: arm_c_surf 의 먹 결 (옅은 바림 물 몸 · 진먹 마루 한 획 · 손톱 물보라) 로 왼쪽으로 말리는 물마루."""
+    _cfg(seed=97, scrap=(0.05, 0.06), tone=0.02, prefer=(1, 0), bleed=0.35)
+    b0 = _snap()
+    rnd = random.Random(98)
+    face = ink('as_face', 0.36, shade=0.1, streak='x', along=1.2, across=50, dry=1.0, grad=('z', 0.4, -0.5, 0.3))
+    deep = ink('as_deep', 0.62, shade=0.1, streak='x', along=1.0, across=55, dry=1.2, grad=('z', -0.2, -0.5, 0.2))
+    crest = ink('as_crest', 0.97, shade=0.1, streak='uv', along=2.5, across=95, dry=1.3, load=(0.3, 1.6))
+    line = ink('as_line', 0.75, shade=0.1, streak='uv', along=3, across=90, dry=1.8, load=(0.35, 2.0))
+    linel = ink('as_linel', 0.5, shade=0.1, streak='uv', along=3, across=90, dry=1.9, load=(0.35, 2.0))
+    dark = ink('as_dark', 1.0, flat=True)
+    X, ZB = 0.8, -0.5
+    # 물 몸 (옅은 바림): 왼쪽 골 → 가운데 마루로 솟음 → 오른쪽으로 등이 내려감. 좌우 끝 높이 같음
+    body = [(-X, ZB), (-X, -0.1), (-0.6, -0.12), (-0.4, -0.08), (-0.22, 0.0), (-0.08, 0.14), (0.0, 0.3),
+            (0.08, 0.44), (0.24, 0.54), (0.42, 0.46), (0.56, 0.26), (0.68, 0.04), (X, -0.1), (X, ZB)]
+    prism(body, 0.02, face, y=0.02, bevel=0)
+    # 말린 혀 밑 (비운 종이 대신 옅은 바림으로 채움)
+    prism([(0.0, 0.3), (0.08, 0.46), (-0.08, 0.54), (-0.24, 0.48), (-0.32, 0.34)], 0.02, face, y=0.02, bevel=0)
+    # 아래 1/3: 더 짙은 바림 띠 (위 끝은 출렁임, 밑변 평평)
+    top = [(-X + 2 * X * i / 16, -0.22 + 0.025 * math.sin(i * 1.3)) for i in range(17)]
+    prism(top + [(X, ZB), (-X, ZB)], 0.02, deep, y=0.0, bevel=0)
+    # 마루 선: 왼쪽 골에서 솟아 말려 넘어오는 진먹 한 획 (이음매 앞에서 시작)
+    lip = [(-0.72, -0.12), (-0.56, -0.12), (-0.4, -0.07), (-0.22, 0.01), (-0.08, 0.15), (0.0, 0.31), (0.08, 0.46),
+           (0.24, 0.56), (0.1, 0.62), (-0.08, 0.6), (-0.24, 0.5), (-0.34, 0.36), (-0.32, 0.26)]
+    sweep([(x, -0.04, z) for x, z in lip], press(0.05, 0.3, 0.55, 0.5), crest, n=8, sq=(0.4, 1.0), name='lip')
+    # 등 쪽 선 (옅게, 오른쪽 끝 앞에서 끝남)
+    sweep([(0.24, -0.04, 0.56), (0.44, -0.04, 0.46), (0.58, -0.04, 0.24), (0.72, -0.04, -0.06)],
+          press(0.03, 1.0, 0.1, 0.8), linel, n=6, sq=(0.4, 1.0), name='back')
+    # 물결 결: 앞면을 따라 솟는 나란한 곡선
+    for k in range(3):
+        s = 0.12 + 0.12 * k
+        pts = [(-0.55 + s, -0.03, -0.16 + s * 0.1), (-0.25 + s * 0.8, -0.03, -0.05 + s * 0.3),
+               (-0.02 + s * 0.6, -0.03, 0.14 + s * 0.4), (0.08 + s * 0.45, -0.03, 0.32 + s * 0.15)]
+        sweep(pts, press(0.02, 1.0, 0.1, 0.8), line if k % 2 == 0 else linel, n=6, sq=(0.4, 1.0), name='flow')
+    # 아래 띠의 가로 물결 (이음매 앞뒤로 조금 비움)
+    for z, x0, x1, m in ((-0.3, -0.7, 0.1, line), (-0.38, -0.2, 0.7, linel), (-0.44, -0.62, 0.3, linel)):
+        sweep([(x0, -0.05, z), ((x0 + x1) / 2, -0.05, z + 0.025), (x1, -0.05, z)], press(0.018, 0.6, 0.4, 0.8), m,
+              n=6, sq=(0.4, 1), name='sea')
+    # 물보라 손톱: 말린 혀 끝에서 아래로 갈고리처럼
+    for k in range(5):
+        f = k / 4
+        o = Vector((-0.33, -0.05, 0.28)).lerp(Vector((0.12, -0.05, 0.62)), f) + \
+            Vector((-0.05, 0, 0.05)) * math.sin(math.pi * f)
+        d = Vector((-0.6, 0, -1.0)).normalized()
+        flick([o, o + d * 0.06 + Vector((-0.03, 0, 0)), o + d * 0.1 + Vector((0.02, 0, -0.02))], 0.024, crest, n=5,
+              sq=(0.4, 1.0), start=1.0, peak=0.0, tail=0.6)
+    # 튀는 물방울 (진먹 점) 몇
+    for _ in range(5):
+        ell((rnd.uniform(-0.45, 0.15), -0.06, rnd.uniform(0.6, 0.72)), rnd.uniform(0.012, 0.02), dark)
+    _stretch(b0, 1.06, 0.9)
+
+
+def atk_avalanche():
+    """눈사태 벽 조각: arm_m_avalanche 의 결 (비운 종이 눈 덩이 · 위 바깥만 진먹 말림 · 아래 옅은 바림) 으로
+    굴러 오는 눈 더미 한 줄. 밑은 꽉 찬 눈 몸 (아래로 갈수록 옅은 먹 바림), 위는 크고 작은 눈보라 덩이."""
+    _cfg(seed=103, scrap=(0.05, 0.05), tone=0.03, prefer=(1, 0), bleed=0.35)
+    rnd = random.Random(104)
+    b0 = _snap()
+    snow = ink('aa_snow', 0.0, flat=True)
+    curl = ink('aa_curl', 0.88, shade=0.1, streak='uv', along=3, across=95, dry=1.6, load=(0.4, 2.0))
+    shade = ink('aa_shade', 0.22, shade=0.0, streak='uv', along=2, across=60, dry=1.4, ao=0, load=(0.5, 1.2))
+    base = ink('aa_base', 0.3, shade=0.05, streak='x', along=1.0, across=50, dry=1.6, ao=0, grad=('z', -0.2, -0.5, 0.25))
+    dark = ink('aa_dark', 1.0, flat=True)
+    X, ZB = 0.8, -0.5
+    # 덩이 (가운데가 가장 크고 앞으로 굴러 나옴, 좌우 끝은 같은 높이)
+    lobes = [(-0.64, -0.06, 0.18), (-0.36, 0.04, 0.25), (-0.02, 0.14, 0.32), (0.34, 0.05, 0.26), (0.64, -0.06, 0.18)]
+    # 몸: 밑변 평평 + 덩이 아랫부분을 메움
+    body = [(-X, ZB), (-X, -0.06)] + [(c[0], c[1] - 0.02) for c in lobes] + [(X, -0.06), (X, ZB)]
+    prism(body, 0.02, snow, y=0.02, bevel=0)
+    # 아래 1/3: 옅은 먹 바림 (눈 무게 · 그늘), 위 끝은 고르지 않게
+    top = [(-X + 2 * X * i / 16, -0.24 + 0.03 * math.sin(i * 1.7 + 0.4)) for i in range(17)]
+    prism(top + [(X, ZB), (-X, ZB)], 0.02, base, y=0.0, bevel=0)
+    for c in lobes:
+        ell((c[0], 0.0, c[1]), c[2], snow, sq=(1.1, 0.12, 0.95))
+    # 덩이마다 위 · 왼쪽 바깥 가장자리만 진먹 말림 (덩이 안쪽으로 감겨 듦) + 아래쪽 옅은 바림
+    for i, (cx, cz, r) in enumerate(lobes):
+        a0 = 30 + rnd.uniform(-8, 8)
+        a1 = 200 + rnd.uniform(-8, 8)
+        pts = [(cx + math.cos(math.radians(a0 + (a1 - a0) * k / 10)) * r * 1.1 * (1 - 0.12 * k / 10), -0.05,
+                cz + math.sin(math.radians(a0 + (a1 - a0) * k / 10)) * r * 0.95 * (1 - 0.12 * k / 10)) for k in range(11)]
+        # 감겨 드는 끝 (말림)
+        e = Vector(pts[-1])
+        pts += [(e.x + r * 0.2, -0.05, e.z - r * 0.18), (e.x + r * 0.36, -0.05, e.z - r * 0.06)]
+        sweep(pts, press(0.016 + 0.024 * r, 0.6, 0.35, 0.7), curl, n=6, sq=(0.4, 1), name='curl')
+        sh = [(cx + math.cos(math.radians(a)) * r * 0.75, -0.03, cz + math.sin(math.radians(a)) * r * 0.66)
+              for a in range(200, 330, 18)]
+        sweep(sh, press(0.04 * r / 0.25, 0.8, 0.3, 0.8), shade, n=6, sq=(0.3, 1), name='shade')
+    # 몸 안 굴러 내리는 결 (옅은 짧은 획) 몇
+    for x0, z0 in ((-0.5, -0.3), (-0.1, -0.36), (0.3, -0.3), (0.55, -0.4), (-0.32, -0.42)):
+        sweep([(x0, -0.04, z0), (x0 + 0.08, -0.04, z0 + 0.03), (x0 + 0.16, -0.04, z0)], press(0.02, 0.6, 0.4, 0.8),
+              shade, n=5, sq=(0.4, 1), name='roll')
+    # 튀는 눈덩이 (진먹 테 + 종이) 몇, 위로
+    for x, z, r in ((-0.48, 0.38, 0.035), (0.22, 0.58, 0.03), (0.5, 0.36, 0.04), (-0.18, 0.52, 0.025)):
+        ell((x, -0.02, z), r * 1.35, dark, sq=(1, 0.3, 1))
+        ell((x, -0.06, z), r, snow, sq=(1, 0.3, 1))
+    _stretch(b0, 1.08, 0.96)
+
+
+WEAPONS.update({
+    'atk_surf': (atk_surf, (0, 0), '#000000'),
+    'atk_avalanche': (atk_avalanche, (0, 0), '#000000'),
+})

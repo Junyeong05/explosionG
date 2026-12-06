@@ -1362,3 +1362,50 @@ WEAPONS.update({
     'arm_sp_disc': (arm_sp_disc, (0, 0), NAVY),
     'arm_th_curling': (arm_th_curling, (0, 0), NAVY),
 })
+
+
+# ===================================================================== 공격 그림 (12-07): 판 위를 도는 원반 — 위에서 본 정원
+def atk_disc():
+    """위에서 본 청동 원반 하나 (정원 · 가운데 대칭, 게임이 돌림).
+    바깥부터: 빨강 청동 테 · 검은 면 · 흙빛 띠에 검은 혀 무늬 (돌면 바퀴살처럼 읽힘) · 검은 면 ·
+    흙빛 메달에 검은 여덟 잎 장미 + 빨강 꼭지. 새김선 고리 둘."""
+    blk, key, red, wht = mats()
+    N = 64
+    disc((0.0, 0.0), 1.0, red, y=0.02, n=N, name='edge')                 # 청동 테 (빨강 덧칠 빛)
+    disc((0.0, 0.0), 0.93, blk, y=0.0, n=N, name='face')                 # 검은 광택 면
+    # 흙빛 띠 (0.60 .. 0.80) + 검은 혀 무늬 (바깥이 둥근 혀, 안쪽 뿌리)
+    ringpts = [(math.cos(2 * math.pi * i / N) * 0.70, math.sin(2 * math.pi * i / N) * 0.70) for i in range(N)]
+    strip(ringpts, 0.20, clay(), y=-0.02, n=2, closed=True, name='band')
+    T = 16
+    for j in range(T):
+        a = 2 * math.pi * (j + 0.5) / T
+        hw = math.pi / T * 0.56
+        P = []
+        for s in range(7):
+            u = -1 + 2 * s / 6
+            aa = a + u * hw
+            rr = 0.79 - 0.045 * u * u                                     # 바깥 끝 둥글게
+            P.append((math.cos(aa) * rr, math.sin(aa) * rr))
+        P.append((math.cos(a + hw * 0.55) * 0.605, math.sin(a + hw * 0.55) * 0.605, 1))
+        P.append((math.cos(a - hw * 0.55) * 0.605, math.sin(a - hw * 0.55) * 0.605, 1))
+        fill([(p[0], p[1], 1) for p in P], blk, y=-0.03, n=1, name='tongue')
+    # 가운데 흙빛 메달 + 검은 장미 (여덟 잎) + 빨강 꼭지
+    disc((0.0, 0.0), 0.40, clay(), y=-0.02, n=N, name='medal')
+    for j in range(8):
+        a = 2 * math.pi * j / 8
+        ca, sa = math.cos(a), math.sin(a)
+        def R(x, z):
+            return (x * ca - z * sa, x * sa + z * ca)
+        fill([(*R(0.07, 0.0), 1), R(0.18, 0.075), R(0.33, 0.04), (*R(0.36, 0.0), 1), R(0.33, -0.04), R(0.18, -0.075)],
+             blk, y=-0.03, n=4, name='petal')
+    disc((0.0, 0.0), 0.11, blk, y=-0.03, n=24)
+    disc((0.0, 0.0), 0.07, red, y=-0.04, n=20)
+    # 새김선: 테 안쪽 고리 · 띠 안 · 바깥 경계
+    for r_, w_ in ((0.885, INC * 1.1), (0.545, INC * 1.0)):
+        cut([(math.cos(2 * math.pi * i / 48) * r_, math.sin(2 * math.pi * i / 48) * r_) for i in range(48)], w_,
+            closed=True, n=2)
+
+
+WEAPONS.update({
+    'atk_disc': (atk_disc, (0, 0), NAVY),
+})

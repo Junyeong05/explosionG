@@ -1318,3 +1318,85 @@ WEAPONS.update({
     'arm_t_inferno': (arm_t_inferno, (10, 30), NAVY),
     'arm_r_eyes': (arm_r_eyes, (8, 26), NAVY),
 })
+
+
+# ===================================================================== 12-07 공격 그림 (판 컷: 대상만, 투명 배경)
+# ------------------------------------------------------------------ 지옥불 비: 떨어지는 지옥불 덩이 하나
+# 아래가 머리 (검은 숯 덩이 + 달아오른 유황 갈라짐 · 앞머리 불), 불꼬리는 위로 길게. 세로로 긴 실루엣.
+def atk_hellrain():
+    spot('sulphur')
+    light((-0.6, -0.5, 0.6))
+    coal = toon('ahcoal', '#3a302c', dark=0.55, lit=0.86)
+    fire = glow('ahfire', None)
+    core = glow('ahcore', None, core=True)
+    rnd = random.Random(11)
+    hx, hz, s = 0.0, 0.5, 0.5
+    # 머리: 각진 숯 덩이 (크게, 실루엣의 아래 1/3)
+    rock((hx, 0, hz), (s * 1.1, s * 0.9, s), coal, seed=41, n=18, rot=(10, 20, 35))
+    # 달아오른 갈라짐: 앞면을 비스듬히 가르는 금 하나 + 갈래 둘 (용암처럼 속이 비침)
+    for (pts, w) in ((((-0.36, 0.22), (-0.2, 0.06), (-0.04, 0.02), (0.1, -0.16), (0.3, -0.3)), 0.034),
+                     (((-0.04, 0.02), (0.12, 0.1), (0.22, 0.08)), 0.022),
+                     (((0.1, -0.16), (0.02, -0.3)), 0.02)):
+        P = [(hx + x * s * 1.15, -s * 0.75, hz + z * s * 1.15) for x, z in pts]
+        _tube(P, [w] * len(P), core, n=5)
+    # 불꼬리: 머리 윗면에서 위로, 바깥 혀는 안으로 모여 위가 좁은 물방울 (혜성 꼬리)
+    n = 7
+    for j in range(n):
+        t = (j - (n - 1) / 2) / ((n - 1) / 2)          # -1 .. 1
+        base = (hx + t * s * 0.8, hz + s * 0.15 - 0.25 * abs(t) * s)
+        ang = math.radians(90 + t * 10 + rnd.uniform(-2, 2))
+        L = (2.7 - 1.3 * abs(t) ** 1.2 + rnd.uniform(-0.1, 0.1)) * s * 1.2
+        flame(base, ang, L, s * (0.7 - 0.2 * abs(t)), fire, y=0.08, depth=0.06,
+              curl=0.12 * (1 if j % 2 else -1))
+    # 속불: 밝은 별색 혀 둘 (꼬리 안쪽)
+    flame((hx - s * 0.1, hz + s * 0.3), math.radians(92), 2.2 * s, s * 0.4, core, y=-0.02, depth=0.04, curl=0.1)
+    flame((hx + s * 0.22, hz + s * 0.3), math.radians(87), 1.5 * s, s * 0.26, core, y=-0.03, depth=0.04, curl=-0.12)
+
+
+# ------------------------------------------------------------------ 타르: 위에서 본 타르 웅덩이
+# 통짜 검정 덩어리 (둥근 불규칙 원 + 흘러내린 혀 몇) · 번들거리는 별색 반사 테 · 기포 둘.
+def atk_tar():
+    spot('teal')
+    light((-0.5, 0.6, 0.62))
+    tar = soft('attar', '#211d1a', dark=0.62, lit=0.94, cut=0)
+    gl = glow('atgl', None)
+    glc = glow('atglc', None, core=True)
+    rnd = random.Random(23)
+    # 몸: 낮은 둥근 덩어리 (가장자리 불규칙)
+    N = 18
+    pts = []
+    for i in range(N):
+        a = 2 * math.pi * i / N
+        r = 1.0 + rnd.uniform(-0.1, 0.1)
+        pts += [(math.cos(a) * r, math.sin(a) * r, 0.0), (math.cos(a) * r * 0.86, math.sin(a) * r * 0.86, 0.1)]
+    pts += [(0.0, 0.0, 0.16), (-0.3, 0.2, 0.15), (0.25, -0.2, 0.15)]
+    hull(pts, tar)
+    # 흘러내린 혀: 가장자리에서 밖으로 가늘어지며 흘러나간 줄기 (밑동은 넓게 몸에 묻힘, 끝은 작은 방울)
+    for (a, L, w) in ((28, 1.2, 0.32), (150, 1.12, 0.28), (222, 1.24, 0.34), (305, 1.08, 0.26)):
+        r = math.radians(a)
+        d = Vector((math.cos(r), math.sin(r), 0))
+        nrm = Vector((-d.y, d.x, 0))
+        base = d * 0.7
+        tip = d * L
+        hull([tuple(base + nrm * w), tuple(base - nrm * w), tuple(base + nrm * w + Vector((0, 0, 0.09))),
+              tuple(base - nrm * w + Vector((0, 0, 0.09))), tuple(d * 0.98 + nrm * w * 0.55 + Vector((0, 0, 0.05))),
+              tuple(d * 0.98 - nrm * w * 0.55 + Vector((0, 0, 0.05))), tuple(tip + nrm * 0.11), tuple(tip - nrm * 0.11),
+              tuple(tip + Vector((0, 0, 0.03)))], tar)
+        ball(tuple(tip + d * 0.04), 0.13, tar, n=12, rings=6)
+    # 기포 둘 (반구) + 터진 기포 고리 하나
+    ball((-0.35, -0.3, 0.12), 0.13, tar, n=12, rings=6)
+    ball((0.42, 0.28, 0.12), 0.09, tar, n=12, rings=6)
+    torus(0.1, 0.022, (0.2, -0.5, 0.13), mat=tar, n=14, m=5)
+    # 번들거리는 반사 테: 빛 쪽 (왼쪽 위) 가장자리를 따라 굽은 별색 줄 + 안쪽 밝은 줄
+    arc = [(math.cos(math.radians(a)) * 0.74, math.sin(math.radians(a)) * 0.74, 0.17) for a in range(95, 196, 12)]
+    _tube(arc, _taper(len(arc), 0.016, 0.036, 1.0), gl, n=6)
+    arc2 = [(math.cos(math.radians(a)) * 0.58, math.sin(math.radians(a)) * 0.58, 0.18) for a in range(118, 168, 10)]
+    _tube(arc2, [0.012] * len(arc2), glc, n=6)
+    # 기포 위 반짝 점
+    ball((-0.39, -0.26, 0.24), 0.03, glc, n=8, rings=4)
+
+
+WEAPONS.update({
+    'atk_hellrain': (atk_hellrain, (4, 0), NAVY),
+    'atk_tar': (atk_tar, (88, 0), NAVY),
+})
