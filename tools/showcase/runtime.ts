@@ -8,6 +8,7 @@ import { ARMS } from '../../src/data/chaos';
 import { type ReadabMore, Renderer } from '../../src/render/Renderer';
 import type { CdLook } from '../../src/render/chaosDraw';
 import { c11Theme } from '../../src/render/art/c11Theme';
+import { screenLook } from '../../src/render/screen/screenLook';
 import { NO_META } from '../../src/sim/stats';
 import type { Command, RunConfig } from '../../src/sim/types';
 import { World } from '../../src/sim/World';
@@ -80,6 +81,10 @@ export interface Scene {
   art?: boolean;
   /** 쿨타임 보이는 법 (Renderer.cdLook, 시안 cd-chip) */
   cd?: CdLook;
+  /** 판 화면 시안 (Renderer.screen, screen/screenLook.ts): polish · ink · fort · gallery · mono. 없으면 지금 */
+  screen?: string;
+  /** 폰 화면 비율 (390 × 844) 카드: 판 밖 위아래 빈칸 · DOM 단추 자리까지 보인다 */
+  phone?: boolean;
   /** 그림체 무늬 표시 (Renderer.motif, 시안 motif) */
   motif?: boolean;
   /** 연출 결을 이 그림체로 (모든 무기, 그림은 그대로). 시안 motif 의 그림체별 카드 */
@@ -252,6 +257,8 @@ class Stage {
     }
     this.r.cdLook = this.scene.cd ?? 'top';
     this.r.motif = !!this.scene.motif;
+    this.r.screen = this.scene.screen ? screenLook(this.scene.screen) : null;
+    this.r.mockUi = !!this.scene.phone;
     if (this.scene.styleAll && this.r.theme?.art) this.r.theme = { ...this.r.theme, art: { ...this.r.theme.art, styles: new Map(Object.keys(ARMS).map((id) => [id, this.scene.styleAll!])) } };
     this.r.setReadab(this.scene.fxScale ?? 1, !!this.scene.focusFused, this.scene.lineK ?? 1, this.scene.readab);
     this.t = 0;
@@ -524,6 +531,7 @@ export function mount(page: Page): void {
     main.append(grid);
     for (const sc of sec.scenes) {
       const card = el('div', sc.wide ? 'card wide' : 'card');
+      if (sc.phone) card.classList.add('phone');
       const cv = el('canvas');
       cv.title = '눌러서 처음부터';
       const stat = el('div', 'stat');

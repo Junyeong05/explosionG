@@ -20,6 +20,7 @@ import { SigFx } from './fx/sigFx';
 import { NapalmFx } from './fx/napalmFx';
 import type { ThemeSet } from './themeSprites';
 import type { UnitLook } from './unitLook';
+import { nowUi, type ScreenLook } from './screen/screenLook';
 import { CHAIN_COLORS, COLORS, PAIR_COLORS, chainColor, rgba, LOOK, mixHex, shade } from './palette';
 import { NUMS, ZONE } from '../data/fx-area';
 import type { Zone } from '../sim/types';
@@ -157,6 +158,20 @@ export class Renderer {
   /** 적 머리 위 체력 바 (hpBars.ts): 맞은 적만 · 깎인 조각이 남았다 줄어든다 */
   hpBars = false;
   private hpBar = new HpBars();
+  /** 판 화면 시안 (12-07 screen, screen/screenLook.ts): 바닥 (판 밖 빈칸까지) · 적 그림 · 방어선 · 아래 칸 · 위 HUD 한 벌. null 이면 지금 그대로 */
+  private scr: ScreenLook | null = null;
+  get screen(): ScreenLook | null {
+    return this.scr;
+  }
+  set screen(s: ScreenLook | null) {
+    this.scr = s;
+    this.bg = null;
+    this.chaosFx.hintY = s?.hintY ?? 600;
+    this.chaosFx.mountBand = !s;
+    this.expFx.tagOff = !!s;
+  }
+  /** 시안에서만: DOM 단추 (일시정지 · 실험 · 배속) 를 판에 그려 자리 · 결을 보인다 */
+  mockUi = false;
   /** 걷고 달리는 유닛을 도형 + 쥔 무기로 · 안 튀게 (unitLook.ts). null 이면 지금 그대로 */
   get units(): UnitLook | null {
     return this.chaosFx.units;
@@ -486,7 +501,8 @@ export class Renderer {
     TOON.ink = TOON.mute = false;
     // 바닥은 결(flat) · 무대 그림(theme.stage) 이 바뀌면 다시 굽는다 (그림이 아직 안 읽혔으면 다음 프레임에)
     const stage = this.theme?.stage;
-    const bgKey = `${LOOK.flat}|${stage?.bg && imgReady(stage.bg) ? stage.key : ''}`;
+    const scr = this.scr;
+    const bgKey = scr ? `scr|${scr.key}|${scr.ready()}` : `${LOOK.flat}|${stage?.bg && imgReady(stage.bg) ? stage.key : ''}`;
     if (this.bgFlat !== bgKey) {
       this.bg = null;
       this.bgFlat = bgKey;
@@ -501,13 +517,23 @@ export class Renderer {
     // 월드 레이어 (흔들림 적용)
     const [sx, sy] = this.shake.offset(7);
     ctx.setTransform(k, 0, 0, k, this.dpr * this.ox + sx * k, this.dpr * this.oy + sy * k);
+    // 판 화면 시안: 바닥을 판 밖 위아래 빈칸까지 이어 그린다 (검은 띠 없이)
+    const ex = this.ox / this.scale;
+    const ey = this.oy / this.scale;
+    if (scr) {
+      if (!this.bg) this.bg = this.buildScreenBg(scr, ex, ey);
+      ctx.drawImage(this.bg, -ex, -ey, FW + 2 * ex, FH + 2 * ey);
+    }
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, FW, FH);
     ctx.clip();
-    if (!this.bg) this.bg = this.buildBackground();
-    ctx.drawImage(this.bg, 0, 0, FW, FH);
+    if (!scr) {
+      if (!this.bg) this.bg = this.buildBackground();
+      ctx.drawImage(this.bg, 0, 0, FW, FH);
+    }
     if (world?.wallOn) this.drawWall(world);
+    else if (scr && !world?.rules.core) scr.line(ctx, this.leakFlash);
     else if (!world?.rules.core) this.drawDefenseLine();
     this.tensionDrawLine();
 
@@ -544,12 +570,12 @@ export class Renderer {
       this.tensionDrawMarks();
       TOON.ink = TOON.mute = false;
       this.lwK = 1;
-      if (this.hpBars) this.hpBar.draw(ctx, world, this.theme?.stage?.scale ?? 1);
+      if (this.hpBars) this.hpBar.draw(ctx, world, (scr?.stage ?? this.theme?.stage)?.scale ?? 1);
     }
 
     this.ident2Pre(world);
     // 읽힘 2: 더해 밝히기 없이 (겹친 고리 · 불똥이 하얗게 진해지지 않게)
-    ctx.globalCompositeOperation = this.noAdd ? 'source-over' : 'lighter';
+    ctx.globalCompositeOperation = this.noAdd || scr?.light ? 'source-over' : 'lighter';
     // 셀: 폭발 · 고리 · 파편 · 번개도 셀 색으로 (외곽선은 각자 그린다)
     TOON.mute = this.toon;
     this.lwK = this.lineK;
@@ -577,6 +603,20 @@ export class Renderer {
       this.chaosFx.drawHud(world);
       this.tensionDrawHud(world, dt);
     }
+    if (this.mockUi) (scr ? scr.ui : nowUi)(ctx);
+  }
+
+  /** 판 화면 시안 바닥: 판 밖 빈칸 (ex, ey) 까지 한 장 */
+  private buildScreenBg(scr: ScreenLook, ex: number, ey: number): HTMLCanvasElement {
+    const c = document.createElement('canvas');
+    const k = this.scale * this.dpr;
+    c.width = Math.max(1, Math.ceil((FW + 2 * ex) * k));
+    c.height = Math.max(1, Math.ceil((FH + 2 * ey) * k));
+    const g = c.getContext('2d')!;
+    g.scale(k, k);
+    g.translate(ex, ey);
+    scr.bg(g, -ex, -ey, FW + 2 * ex, FH + 2 * ey);
+    return c;
   }
 
   private buildBackground(): HTMLCanvasElement {
@@ -887,7 +927,7 @@ export class Renderer {
     ctx.translate(e.x, e.y + lunge);
     this.punchEnemy(e);
     if (e.sig) this.sigFx.pose(e);
-    const st = this.theme?.stage;
+    const st = this.scr?.stage ?? this.theme?.stage;
     const sp = st?.enemies?.get(d.boss ? 'boss' : d.id);
     if (st && sp && imgReady(sp.img)) {
       // 무대 그림 (c9 시안): 종류별 그림. 맞으면 흰 실루엣을 덮는다. 표식 (보호막 · 짝 · 불씨) 은 아래에서 그대로
@@ -895,6 +935,13 @@ export class Renderer {
       const kk = size / Math.max(sp.w, sp.h);
       const dw = sp.w * kk;
       const dh = sp.h * kk;
+      if (this.scr?.shadow) {
+        // 판 화면 시안: 발밑 그림자 (적이 바닥에 선다)
+        ctx.beginPath();
+        ctx.ellipse(0, size * 0.33, size * 0.3, size * 0.09, 0, 0, TAU);
+        ctx.fillStyle = this.scr.shadow;
+        ctx.fill();
+      }
       if (st.sway) {
         ctx.translate(0, Math.sin(t * 9 + e.id * 1.7) * 0.7);
         ctx.rotate(Math.sin(t * 4.5 + e.id) * 0.06);
@@ -1055,8 +1102,13 @@ export class Renderer {
       ctx.fillStyle = hgt >= P.maxRows - 3 ? COLORS.life : COLORS.text;
       ctx.fillText(`더미 ${hgt}/${P.maxRows}`, 12, 24);
     }
+    if (this.scr) this.scr.hudPlate(ctx, this.oy / this.scale);
     if (w.wallOn) this.drawWallHud(w);
     for (let i = 0; i < (w.rules.pile || w.wallOn ? 0 : w.stats.maxLife); i++) {
+      if (this.scr?.life) {
+        this.scr.life(ctx, 16 + i * 15, 20, i < w.life);
+        continue;
+      }
       ctx.save();
       ctx.translate(16 + i * 15, 20);
       polygon(ctx, 4, 5.5, 0);
@@ -1121,10 +1173,13 @@ export class Renderer {
 
     // 경험치
     const xpP = clamp(w.xp / w.xpNeeded, 0, 1);
+    if (this.scr?.xp) this.scr.xp(ctx, xpP, this.levelFlash > 0);
+    else {
     ctx.fillStyle = rgba(COLORS.xp, 0.18);
     ctx.fillRect(12, 36, FW - 24, 3);
     ctx.fillStyle = this.levelFlash > 0 ? '#e6c8ff' : COLORS.xp;
     ctx.fillRect(12, 36, (FW - 24) * xpP, 3);
+    }
 
     // 보스 HP
     const boss = w.activeBoss();

@@ -235,6 +235,10 @@ export class ChaosDraw {
    * 받침 쪽 (rim · pie · bar · none) 은 받침 있는 무기를 위 칩에서 뺀다 (손공격 · 받침 없는 것만 위에)
    */
   cdLook: CdLook = 'top';
+  /** 손공격 안내 글 y (판 화면 시안 screen 이 바꾼다) */
+  hintY = 600;
+  /** 받침 줄 아래 남색 띠 (판 화면 시안 screen 은 바닥에 받침 자리를 그려서 끈다) */
+  mountBand = true;
   /** 그림체 무늬 표시 (12-06 시안 motif, fx/artMotif.ts): 표시 원 · 갈매기 · 소용돌이를 그림체 모양으로 */
   motif = false;
   /** 이 판 범위 배율 (그림체 무늬 공격 자리가 실제 터질 범위로) */
@@ -596,7 +600,7 @@ export class ChaosDraw {
     const ctx = this.ctx;
     // 무기 받침: 방어선 바로 뒤 한 줄 (넘친 줄은 방어선 위)
     const mounts = c.allMounts();
-    if (mounts.length > 0) {
+    if (mounts.length > 0 && this.mountBand) {
       ctx.fillStyle = 'rgba(20, 24, 40, 0.75)';
       ctx.fillRect(0, LINE_Y + 4, FW, 26);
       ctx.strokeStyle = rgba(COLORS.gold, 0.15);
@@ -2453,12 +2457,12 @@ export class ChaosDraw {
       ctx.font = `800 10px ${FONT}`;
       ctx.textAlign = 'center';
       ctx.fillStyle = COLORS.dim;
-      ctx.fillText('손공격 없음 · 레벨 업에서 얻으면 탭으로 싸운다', FW / 2, 600);
+      ctx.fillText('손공격 없음 · 레벨 업에서 얻으면 탭으로 싸운다', FW / 2, this.hintY);
     } else if (!c.hasBomb && w.phase === 'playing') {
       ctx.font = `800 10px ${FONT}`;
       ctx.textAlign = 'center';
       ctx.fillStyle = COLORS.charge;
-      ctx.fillText(`탭: ${c.owned('hand').map((id) => ARMS[id].name).join(' · ')}`, FW / 2, 600);
+      ctx.fillText(`탭: ${c.owned('hand').map((id) => ARMS[id].name).join(' · ')}`, FW / 2, this.hintY);
     }
 
     for (let i = 0; i < this.banners.length; i++) {
