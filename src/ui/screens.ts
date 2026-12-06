@@ -266,7 +266,8 @@ export interface PickerProps {
   onReroll(): void;
 }
 
-export interface CardPic { src: string; pixel: boolean }
+/** canvas = 그려 둔 그림 (합성 ④ 섞음, art/fuseArt.ts). 있으면 src 대신 */
+export interface CardPic { src: string; pixel: boolean; canvas?: HTMLCanvasElement }
 
 /** 카드 왼쪽 그림 칸 (없으면 null) */
 function cardPic(p: PickerProps, id: string): HTMLElement | null {
@@ -274,6 +275,10 @@ function cardPic(p: PickerProps, id: string): HTMLElement | null {
   if (!ps.length) return null;
   return h('div', { class: 'pic' },
     ...ps.slice(0, 2).map((x, i) => {
+      if (x.canvas) {
+        x.canvas.className = i ? 'sub' : 'main';
+        return x.canvas;
+      }
       const img = h('img', { class: (i ? 'sub' : 'main') + (x.pixel ? ' px' : '') });
       img.src = x.src;
       img.alt = '';

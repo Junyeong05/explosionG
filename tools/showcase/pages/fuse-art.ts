@@ -4,13 +4,14 @@ import { C11_WEAPONS, type C11Weapon } from '../../../src/render/art/c11';
 import { c11Theme } from '../../../src/render/art/c11Theme';
 import { mount, type Page, type Scene } from '../runtime';
 import { FA_CARDS } from './fuse-art-data';
+import { fusedCard } from '../../../src/render/art/fuseArt';
 
 /**
  * 합성 그림 규칙 (12-06 유저: "합성된 무기도 그림이 있어야 하는데 경우의 수를 다 채울 수가 없다. '아 저 무기 좋았지' 감각이 떨어진다.
  * 이미지 생성도 규칙을 담아서 만들게 해야 할까").
  * 짝마다 그리지 않고, 메인(A) 그림 + 재료(B) 의 표식. 표식은 무기마다 하나 (대표 색 · 실루엣 · 갈래 문양) 라 무기 327 로 모든 짝을 덮는다.
  * 같은 짝이면 늘 같은 그림. 대표 색은 B 카드 그림에서 뽑는다 (얻는 순서 색이 아니라 고정).
- * 후보 다섯: 0 지금 (A + 귀퉁이 B) · ① 기운 · ② 그림자 · ③ 물들이기 · ④ 섞음. 그림만, 게임은 그대로.
+ * 후보 다섯: 0 지금 (A + 귀퉁이 B) · ① 기운 · ② 그림자 · ③ 물들이기 · ④ 섞음. 12-06 유저가 ④ 골라 게임에 넣음 (src/render/art/fuseArt.ts, 꼬리표 fuseart).
  * 카드 컷은 tools/showcase/gen-fuse-art.py → fuse-art-data.ts, 판 컷은 c11.ts.
  */
 
@@ -330,6 +331,9 @@ const CSS = `
 .fa-board { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:6px; align-items:center; justify-items:center; max-width:420px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px }
 .fa-board .h { font-size:12px; color:var(--mute); font-weight:600 }
 .fa-board .n { font-size:11.5px; color:var(--mute); line-height:1.25; text-align:center; word-break:keep-all; white-space:pre-line }
+.fa-plate { width:88px; height:88px; display:grid; place-items:center; border-radius:50%; background:radial-gradient(circle at 40% 35%, #34302b, #1d1b19 70%) }
+.fa-plate canvas { width:76px; height:76px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)) }
+.fa-cell span { max-width:96px; text-align:center; word-break:keep-all }
 .fa-chain .step { font-size:12.5px; color:var(--fg); margin:8px 0 4px }
 `;
 function style(): void {
@@ -415,22 +419,29 @@ function chainSection(host: HTMLElement): void {
   });
 }
 
-// ---------- 판에서: 합친 몸 그림을 ④ 로 바꿔 끼움 ----------
+// ---------- 판에서: 게임에 넣은 ④ (src/render/art/fuseArt.ts), 전 = 꼬리표 fuseart ----------
 const BOARD_FUSE: [string, string][] = [['th_axe', 'tr_cheese'], ['f_quicksand', 'sw_butterfly']];
-void ready.then(() => {
-  const sprites = c11Theme('full').sprites;
-  for (const [a, b] of BOARD_FUSE) {
-    const t = sprites.get(aid(a));
-    const A = BOARD.get(a);
-    if (!t || !A) continue;
-    // 그림자가 들어갈 자리만큼 넓혀 (몸은 0.8 크기로)
-    const W = A.naturalWidth * 1.25, H = A.naturalHeight * 1.25;
-    const [c, x] = off(W * 2, H * 2);
-    x.scale(2, 2);
-    compose(x, 4, a, [b], W / 2, H / 2, Math.max(A.naturalWidth, A.naturalHeight), true);
-    sprites.set(aid(a), { ...t, img: c, w: W, h: H, pixel: false });
-  }
-});
+
+/** 게임 레벨 업 카드 그림 칸 그대로 (fusedCard 76px, 88px 원 받침) */
+const GAME_CARDS: [string, string[]][] = [...PAIRS.map(([a, b]): [string, string[]] => [a, [b]]), ...CHAINS.map(([a, ...ms]): [string, string[]] => [a, ms])];
+function gameCardSection(host: HTMLElement): void {
+  later(host, () => {
+    const src = new Map(FA_CARDS.map((c) => [c.id, c.src]));
+    const sprites = c11Theme('full').sprites;
+    const cells = div('fa-cells');
+    for (const [a, ms] of GAME_CARDS) {
+      const d = div('fa-cell');
+      const plate = div('fa-plate');
+      const cv = fusedCard(src, (x) => sprites.get(x)?.img ?? null, aid(a), ms.map(aid));
+      if (cv) plate.append(cv);
+      const s = document.createElement('span');
+      s.textContent = [a, ...ms].map(nm).join('+');
+      d.append(plate, s);
+      cells.append(d);
+    }
+    host.append(cells);
+  });
+}
 
 const weapons = ['arm_pistol', 'arm_tr_cheese', 'arm_th_axe', 'arm_bear', 'arm_f_quicksand', 'arm_sw_butterfly', 'arm_sl_queen', 'arm_sp_compass', 'arm_s_guitar', 'arm_a_bomber'];
 const levels = { arm_pistol: 2, arm_tr_cheese: 3, arm_th_axe: 4, arm_bear: 4, arm_f_quicksand: 4, arm_sw_butterfly: 5, arm_sl_queen: 1, arm_sp_compass: 2, arm_s_guitar: 1, arm_a_bomber: 1 };
@@ -439,7 +450,7 @@ const base: Omit<Scene, 'title' | 'desc'> = { weapons, levels, fuse: BOARD_FUSE.
 const page: Page = {
   name: '합성 그림 규칙',
   title: '합성 무기 그림: 짝마다 그리지 않고 규칙으로',
-  lead: '메인(몸) 무기 그림에 재료 무기의 표식을 붙인다. 표식은 무기마다 하나 (그림에서 뽑은 대표 색 · 실루엣 · 갈래 문양) 라 무기 327 로 10만 짝을 다 덮고, 같은 짝은 늘 같은 그림. 그림만, 게임은 그대로.',
+  lead: '메인(몸) 무기 그림에 재료 무기의 표식을 붙인다. 표식은 무기마다 하나 (그림에서 뽑은 대표 색 · 실루엣 · 갈래 문양) 라 무기 327 로 10만 짝을 다 덮고, 같은 짝은 늘 같은 그림. 12-06 ④ 섞음을 게임에 넣음 (아래 판에서 · 게임 카드).',
   sections: [
     {
       id: 'rules',
@@ -482,8 +493,18 @@ const page: Page = {
     {
       id: 'live',
       title: '판에서 ④',
-      lead: '읽힘 비교와 같은 봇 판. 합친 두 몸 (도끼+압착 덫 · 모래늪+독나방 떼) 의 받침 그림과 그 몸이 던지는 도끼를 ④ 그림으로 바꿨다. 지금 그림은 outline 페이지 "지금" 카드와 같다.',
-      scenes: [{ ...base, title: '합친 몸 = ④ 섞음', tag: '④', desc: '받침 위 도끼 뒤에 압착 덫 그림자 (청록), 모래늪 뒤에 독나방 그림자.' }],
+      lead: '12-06 ④ 를 게임에 넣음 (src/render/art/fuseArt.ts). 읽힘 비교와 같은 봇 판, 합친 두 몸 (도끼+압착 덫 · 모래늪+독나방 떼) 의 받침 그림. 대표 색은 게임에선 판 그림에서 뽑는다.',
+      scenes: [
+        { ...base, olds: ['fuseart'], title: '전: 몸 그림 + 위에 작은 무기', tag: '전', desc: '합친 몸도 받침 그림은 몸 그대로, 안에 든 무기는 받침 위 작은 그림.' },
+        { ...base, title: '지금: ④ 섞음', tag: '④', desc: '받침 위 도끼 뒤에 압착 덫 그림자 (청록) + 테 + 갈래 문양, 모래늪 뒤에 독나방 그림자.' },
+      ],
+    },
+    {
+      id: 'gamecard',
+      title: '게임 레벨 업 카드 그림',
+      lead: '게임 코드 (fusedCard) 가 그린 그대로. 합성 카드 = 합친 뒤 몸 그림, 합친 무기 카드 = 이 그림 + 귀퉁이에 오르는 무기. 짝 여덟 + 사슬 둘 (넷).',
+      render: gameCardSection,
+      scenes: [],
     },
   ],
 };

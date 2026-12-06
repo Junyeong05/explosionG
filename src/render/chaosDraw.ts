@@ -18,6 +18,7 @@ import { COLORS, LOOK, rgba, shade, toonColor } from './palette';
 import { WeaponColors } from './weaponColors';
 import { ELEM_COL, ELEM_TINT, elemOf } from './elemColor';
 import { drawThemeSprite, type ThemeSet, type ThemeSprite } from './themeSprites';
+import { fusedSprite } from './art/fuseArt';
 import { ART, skinOf, type ArtSkin } from './fx/artSkin';
 import { drawSkinnedUnit, drawUnitShape, type UnitLook } from './unitLook';
 import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
@@ -510,7 +511,12 @@ export class ChaosDraw {
   private setArtOld(w: World): void {
     this.artOld = w.isOld('artfit');
     this.emoji.old = this.artOld;
+    this.fuseOld = w.isOld('fuseart');
   }
+  /** 합성 그림 ④ 섞음 (12-06, art/fuseArt.ts) 의 전 (꼬리표 fuseart) */
+  private fuseOld = false;
+  /** 받침을 그리는 합친 몸의 안에 든 무기 (있으면 받침 그림을 ④ 섞음으로) */
+  private curKids: readonly string[] | null = null;
   /** 이벤트 몸 (비행기 · 용): 낸 무기에 판 그림이 있으면 그 무기 이모지 (→ themed 가 그 그림), 없으면 fallback */
   private srcE(fallback: string): string {
     if (this.artOld || !this.curSrc || !this.theme?.sprites.get(this.curSrc)) return fallback;
@@ -526,7 +532,9 @@ export class ChaosDraw {
     const id = this.curSrc;
     if (!this.theme || !id || (this.theme.actors === false && !this.themeMount)) return null;
     const t = this.theme.sprites.get(id);
-    return t && ARMS[id]?.emoji === e ? t : null;
+    if (!t || ARMS[id]?.emoji !== e) return null;
+    if (this.themeMount && this.curKids?.length) return fusedSprite(this.theme.sprites, id, this.curKids) ?? t;
+    return t;
   }
 
   /** 벽 총 테마 그림: 총구가 오른쪽인 옆모습을 겨누는 쪽으로 돌린다 (왼쪽을 겨누면 위아래 거울) + 반동 */
@@ -645,6 +653,9 @@ export class ChaosDraw {
       }
       this.curSrc = root;
       this.themeMount = true;
+      // 합친 몸 받침 = 몸 그림 + 재료 표식 (④ 섞음). 그림체 받침일 때만
+      const fusedArt = root === id && !this.fuseOld && !!this.theme?.art?.plinth && this.theme.sprites.has(root) && !!c.fusion.kids.get(id)?.length;
+      this.curKids = fusedArt ? c.fusion.kids.get(id)! : null;
       const thGun = spec.p.look ? this.themed(spec.emoji) : null;
       if (thGun) {
         this.themedGun(thGun, m.x, m.y, c.aim.get(root) ?? -Math.PI / 2, w.time - (c.firedAt.get(root) ?? -9));
@@ -672,8 +683,10 @@ export class ChaosDraw {
       }
       this.themeMount = false;
       this.curSrc = null;
-      // 합친 무기: 안에 든 무기를 자리 위에 작게 (무엇이 들었는지 · 합치면 자리 모습이 바뀐다). 총 모양 자리도
-      if (c.fusion.v5 && !w.config.fxOld && root === id)
+      this.curKids = null;
+      // 합친 무기: 안에 든 무기를 자리 위에 작게 (무엇이 들었는지 · 합치면 자리 모습이 바뀐다). 총 모양 자리도.
+      // ④ 섞음 그림이면 그림 안 문양이 대신
+      if (c.fusion.v5 && !w.config.fxOld && root === id && !fusedArt)
         (c.fusion.kids.get(id) ?? []).slice(0, 3).forEach((k, i) => {
           const e = ARMS[k]?.emoji;
           if (e) this.icon(e, m.x + 11 - i * 9, m.y - 14, 11);

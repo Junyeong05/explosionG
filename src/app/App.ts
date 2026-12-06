@@ -20,11 +20,13 @@ import { GameLoop } from './GameLoop';
 import { allReacts, fuseName, parseFuse, reactName } from '../data/combineV4';
 import { fuseCardText } from '../data/fix-explain';
 import { C11_CARDS } from '../render/art/c11cards';
+import { fusedCard } from '../render/art/fuseArt';
 
 /** 판이 끝나고 결과 화면을 띄우기까지 (마지막 폭발 연출을 보여주는 시간) */
 const RESULT_DELAY_SEC = 1.1;
 /** 무기 id → 레벨 업 카드 그림 (c11 카드 컷, tools/art/gen-c11-game.py) */
 const CARD_PICS: ReadonlyMap<string, CardPic> = new Map(C11_CARDS.map((a) => [a.id, { src: a.src, pixel: a.style === 'pixel' }]));
+const CARD_SRC: ReadonlyMap<string, string> = new Map(C11_CARDS.map((a) => [a.id, a.src]));
 
 function randomSeed(): number {
   // 앱 계층이라 Math.random 사용 OK. sim 안에서는 금지
@@ -204,11 +206,32 @@ export class App {
     );
   }
 
-  /** 레벨 업 카드 그림: 무기 하나 = 그 무기, 합성 = A (큰) + B (귀퉁이), 합친 무기 = 몸 + 오르는 무기 */
+  /**
+   * 레벨 업 카드 그림: 무기 하나 = 그 무기, 합성 = A (큰) + B (귀퉁이), 합친 무기 = 몸 + 오르는 무기.
+   * 합성 그림 ④ 섞음 (art/fuseArt.ts, 꼬리표 fuseart): 합성 = 합친 뒤 몸 그림 (몸 + 재료 표식), 합친 무기 = 그 그림 + 오르는 무기 (귀퉁이)
+   */
   private cardPics(w: World, id: string): CardPic[] {
     if (!this.look.art || this.look.brush !== 'c11') return [];
     const c = w.chaos;
     const f = parseFuse(id);
+    if (c && !w.isOld('fuseart')) {
+      const sprites = c11Theme(this.look.enemies).sprites;
+      const boardImg = (x: string) => sprites.get(x)?.img ?? null;
+      const mk = (root: string, mats: readonly string[]): CardPic | null => {
+        const cv = fusedCard(CARD_SRC, boardImg, root, mats);
+        return cv ? { src: '', pixel: false, canvas: cv } : null;
+      };
+      if (f) {
+        const root = c.inBody(f[0]) ? c.rootOf(f[0]) : f[0];
+        const p = mk(root, [...(c.fusion.kids.get(root) ?? []), f[1]]);
+        if (p) return [p];
+      } else if (c.inBody(id)) {
+        const root = c.rootOf(id);
+        const p = mk(root, c.fusion.kids.get(root) ?? []);
+        const sub = root !== id ? CARD_PICS.get(id) : null;
+        if (p) return sub ? [p, sub] : [p];
+      }
+    }
     const ids = f ? [c && c.inBody(f[0]) ? c.rootOf(f[0]) : f[0], f[1]] : c && c.inBody(id) && c.rootOf(id) !== id ? [c.rootOf(id), id] : [id];
     return ids.map((x) => CARD_PICS.get(x)).filter((x): x is CardPic => !!x);
   }
