@@ -20,7 +20,7 @@ import { ELEM_COL, ELEM_TINT, elemOf } from './elemColor';
 import { drawThemeSprite, type ThemeSet, type ThemeSprite } from './themeSprites';
 import { fusedSprite } from './art/fuseArt';
 import { ART, skinOf, type ArtSkin } from './fx/artSkin';
-import { MOTIF, motifOf, motifVortex } from './fx/artMotif';
+import { MOTIF, motifDrag, motifMark, motifOf, motifVortex } from './fx/artMotif';
 import { drawSkinnedUnit, drawUnitShape, type UnitLook } from './unitLook';
 import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
 import { SKY, type SkyFall } from '../sim/sky';
@@ -235,6 +235,8 @@ export class ChaosDraw {
   cdLook: CdLook = 'top';
   /** 그림체 무늬 표시 (12-06 시안 motif, fx/artMotif.ts): 표시 원 · 갈매기 · 소용돌이를 그림체 모양으로 */
   motif = false;
+  /** 이 판 범위 배율 (그림체 무늬 공격 자리가 실제 터질 범위로) */
+  private areaNow = 1;
 
   constructor(
     /** 읽힘 3: 테두리 · 보조 흐리게는 무기마다 따로 모아 그리느라 잠깐 바꾼다 (flushBatch) */
@@ -454,6 +456,17 @@ export class ChaosDraw {
   private faces = new Map<number, { s: number; turn: boolean; t: number }>();
   /** sprite() 가 지금 그리는 유닛 (좌우 여유용, 0 = 없음) */
   private faceId = 0;
+  /**
+   * 그림체 무늬 공격 자리 (시안 motif): 크기는 실제 범위 그대로, 무늬가 차오르며 조각이 다가온다 (fx/artMotif.ts motifMark).
+   * 무늬 표시가 아니면 false (부르는 쪽이 예전대로 그린다)
+   */
+  private motifSpot(ctx: CanvasRenderingContext2D, x: number, y: number, R: number, prog: number, alpha = 1, spin = 0): boolean {
+    if (!MOTIF.on || !LOOK.toon || !ART.skin) return false;
+    const mk = motifOf(ART.skin);
+    if (!mk) return false;
+    motifMark(ctx, ART.skin, mk, x, y, R, prog, alpha, undefined, spin);
+    return true;
+  }
   /** 이 무기 연출의 그림체 결 (theme.art.styles). 고유 색도 그 결로 적어 둔다 (불똥 · 고리가 색으로 찾는다) */
   private artOf(id: string | null | undefined): ArtSkin | null {
     const sk = skinOf(this.theme?.art?.styles, id);
@@ -569,6 +582,7 @@ export class ChaosDraw {
   drawUnder(w: World): void {
     MOTIF.on = this.motif;
     MOTIF.t = this.time;
+    this.areaNow = w.chaos?.areaMul ?? 1;
     this.setArtOld(w);
     const c = w.chaos;
     if (!c) return;
@@ -1622,7 +1636,9 @@ export class ChaosDraw {
         if (arty) {
           // 포격: 떨어질 자리에 조준 표시가 조여 든다
           const rr = 18 * (1 - k) + 8;
-          if (LOOK.toon) {
+          if (this.motifSpot(ctx, a.tx, a.ty, (a.p?.boom ?? 40) * this.areaNow, k)) {
+            // 그림체 무늬: 터질 범위 그대로
+          } else if (LOOK.toon) {
             // 셀: 떨어질 자리 바닥 표시 (칠 · 두 톤 테가 세 칸으로 짙어짐) + 조여 드는 갈매기 넷 (무기 색)
             const col = this.tone(a.src, CATEGORY_COLOR.turret);
             const st = stepA(k, 3);
@@ -3090,12 +3106,16 @@ export class ChaosDraw {
         const d = Math.hypot(a.tx - a.vx, a.ty - a.vy);
         const H = 18 + ZONE.arc * d;
         if (LOOK.toon) {
+          // 그림체 무늬: 장판 크기 그대로 차오름
+          const ms = MOTIF.on && !!ART.skin && !!motifOf(ART.skin);
+          if (ms) this.motifSpot(ctx, a.tx, a.ty, Math.max(8, a.r * 0.65), k);
           // 셀: 떨어질 자리 바닥 표시 (세 칸으로 짙어짐) + 테 낀 탄 · 뒤로 작아지는 덩이 셋
           const st = stepA(k, 3);
-          decal(ctx, () => {
-            ctx.beginPath();
-            ctx.arc(a.tx, a.ty, Math.max(4, a.r * (0.25 + 0.4 * k)), 0, TAU);
-          }, col, { fill: 0.06 + 0.1 * st, rim: 0.5 + 0.45 * st, w: 2, dash: [6, 5] });
+          if (!ms)
+            decal(ctx, () => {
+              ctx.beginPath();
+              ctx.arc(a.tx, a.ty, Math.max(4, a.r * (0.25 + 0.4 * k)), 0, TAU);
+            }, col, { fill: 0.06 + 0.1 * st, rim: 0.5 + 0.45 * st, w: 2, dash: [6, 5] });
           for (let j = 3; j >= 1; j--) {
             const g = k - j * 0.07;
             if (g < 0) continue;
@@ -3252,6 +3272,14 @@ export class ChaosDraw {
           const my = (dy / d) * 160 * pm + (dx / d) * 60 * pm;
           const ml = Math.hypot(mx, my) || 1;
           const len = PULL.tail * Math.min(1, d / (e.radius * 3)) + e.radius * 0.6;
+          const mk = MOTIF.on && ART.skin ? motifOf(ART.skin) : null;
+          if (mk && ART.skin) {
+            // 그림체 무늬: 그 결로 끌린 자국 + 떨어져 나오는 무늬 조각
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = 1;
+            motifDrag(ctx, ART.skin, mk, e.x, e.y, mx / ml, my / ml, len * 1.15, e.radius, e.id);
+            continue;
+          }
           for (let j = 0; j < 3; j++) {
             ctx.globalAlpha = 0.42 - j * 0.12;
             ctx.strokeStyle = col;
@@ -3398,6 +3426,7 @@ export class ChaosDraw {
       ctx.fillStyle = rgba('#000000', (0.2 + 0.35 * f) * light);
       ctx.fill();
       // 터질 자리: 옅은 고리가 폭발 반경으로 조여 든다
+      if (this.motifSpot(ctx, a.tx, a.ty, R, f, light)) continue;
       if (LOOK.toon) {
         // 셀: 바닥 표시 (칠은 세 칸으로 짙어짐 · 두 톤 테) + 바깥에서 조여 드는 갈매기 넷
         const col = this.tone(a.src, a.kind === 'meteor' ? '#ff7a3c' : CATEGORY_COLOR.air);
@@ -3794,6 +3823,7 @@ export class ChaosDraw {
     const prog = clamp(a.t / a.ttl, 0, 1);
     const col = this.tone(a.src, '#9fe8ff');
     const R = (a.r + 8) * (1.5 - 0.7 * prog);
+    if (this.motifSpot(ctx, a.x, a.y, (a.r + 8) * 0.9, prog, 1, this.time * 0.8 + a.id)) return;
     if (LOOK.toon) {
       // 셀: 적 발밑 바닥 표시 (칠 · 두 톤 테가 세 칸으로 짙어짐) + 도는 갈매기 넷, 떨어지기 직전 하늘에서 지그재그
       const st = stepA(prog, 3);

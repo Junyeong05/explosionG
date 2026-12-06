@@ -1024,6 +1024,8 @@ export interface MotifOpt {
   fill: number;
   /** 원소 무기 색 */
   ink?: string;
+  /** 차오름 (0~1): 그만큼만 무늬를 진하게 (나머지는 옅은 밑그림). 없으면 다 */
+  prog?: number;
 }
 
 /** 그림체 무늬 바닥 원 */
@@ -1042,10 +1044,161 @@ export function motifRing(ctx: CanvasRenderingContext2D, sk: ArtSkin, key: Motif
       ctx.fillStyle = rgba(c.m, Math.min(0.32, o.fill * 1.2));
       ctx.fill();
     }
-    ctx.globalAlpha = Math.min(1, o.rim);
-    RINGS[key](ctx, Math.max(6, r), c);
+    const rr = Math.max(6, r);
+    if (o.prog === undefined || o.prog >= 1) {
+      ctx.globalAlpha = Math.min(1, o.rim);
+      RINGS[key](ctx, rr, c);
+    } else {
+      // 차오름: 옅은 밑그림 위로 12시부터 시계 방향으로 무늬가 그려진다
+      ctx.globalAlpha = Math.min(1, o.rim) * 0.26;
+      RINGS[key](ctx, rr, c);
+      if (o.prog > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, rr + 14, -Math.PI / 2, -Math.PI / 2 + TAU * o.prog);
+        ctx.closePath();
+        ctx.clip();
+        ctx.globalAlpha = Math.min(1, o.rim);
+        RINGS[key](ctx, rr, c);
+        ctx.restore();
+      }
+    }
     ctx.restore();
   });
+}
+
+/**
+ * 공격 자리 표시 (12-06 2차 유저: "위치 표기 크기가 줄어들면 어색하니 알아서 세팅"):
+ * 크기는 실제로 맞는 범위 그대로 두고, 무늬가 12시부터 시계 방향으로 차오른다 (= 남은 시간). 칠은 차오를수록 짙게,
+ * 조각 넷이 바깥에서 테로 다가오고, 다 차면 (prog > 0.86) 두 번 깜박여 "곧" 을 알린다.
+ */
+export function motifMark(ctx: CanvasRenderingContext2D, sk: ArtSkin, key: MotifKey, x: number, y: number, R: number, prog: number, alpha = 1, ink?: string, spin = 0): void {
+  const p = Math.max(0, Math.min(1, prog));
+  const blink = p > 0.86 ? (Math.floor((p - 0.86) * 28) % 2 ? 1 : 0.55) : 1;
+  motifRing(ctx, sk, key, x, y, R, { rim: alpha * blink, fill: (0.04 + 0.12 * p) * alpha, ink, prog: p < 0.86 ? p / 0.86 : 1 });
+  const d = R + 3 + 14 * (1 - p);
+  for (let i = 0; i < 4; i++) {
+    const g = (i / 4) * TAU + Math.PI / 4 + spin;
+    motifGlyph(ctx, sk, key, x + Math.cos(g) * d, y + Math.sin(g) * d, g + Math.PI, 6, (0.45 + 0.5 * p) * alpha, i);
+  }
+}
+
+/**
+ * 끌려가는 적의 꼬리 (12-06 2차 유저: "끌어모으기는 중력 같은 거에 끌려갈 때 생기는 그런 거"):
+ * 적 뒤로 그림체 결의 끌린 자국 (붓 · 납선 · 픽셀 · 도면 …) + 그 무늬 조각이 떨어져 나와 흩날린다.
+ * (ex, ey) 적, (ux, uy) 끌려가는 쪽 (단위), len 꼬리 길이, er 적 반지름, id 적 번호
+ */
+export function motifDrag(ctx: CanvasRenderingContext2D, sk: ArtSkin, key: MotifKey, ex: number, ey: number, ux: number, uy: number, len: number, er: number, id: number): void {
+  const c = inkOf(sk);
+  const nx = -uy;
+  const ny = ux;
+  const bx = ex - ux * er * 0.5;
+  const by = ey - uy * er * 0.5;
+  const tx = ex - ux * len;
+  const ty = ey - uy * len;
+  const w0 = Math.max(2, er * 0.8);
+  bare(() => {
+    ctx.save();
+    ctx.setLineDash([]);
+    switch (sk.line) {
+      case 'brush': {
+        // 붓을 끌고 간 자국: 뿌리가 굵고 끝이 갈라진다
+        ctx.beginPath();
+        ctx.moveTo(bx + nx * w0, by + ny * w0);
+        ctx.quadraticCurveTo(tx + nx * w0 * 0.3, ty + ny * w0 * 0.3, tx, ty);
+        ctx.quadraticCurveTo(tx - nx * w0 * 0.3, ty - ny * w0 * 0.3, bx - nx * w0, by - ny * w0);
+        ctx.closePath();
+        ctx.globalAlpha = 0.5;
+        ctx.fillStyle = c.m;
+        ctx.fill();
+        ctx.globalAlpha = 0.35;
+        ctx.strokeStyle = c.m;
+        ctx.lineWidth = 0.8;
+        for (const o of [-0.6, 0.6]) {
+          ctx.beginPath();
+          ctx.moveTo(bx + nx * w0 * o, by + ny * w0 * o);
+          ctx.lineTo(tx + nx * w0 * o * 1.6 - ux * 4, ty + ny * w0 * o * 1.6 - uy * 4);
+          ctx.stroke();
+        }
+        break;
+      }
+      case 'pixel': {
+        const q = 3;
+        const n = Math.max(2, Math.floor(len / 5));
+        for (let i = 0; i < n; i++) {
+          const f = i / n;
+          const x = Math.round((bx - ux * len * f) / q) * q;
+          const y = Math.round((by - uy * len * f) / q) * q;
+          ctx.globalAlpha = 0.85 * (1 - f);
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(x - q / 2 - 1, y - q / 2 - 1, q + 2, q + 2);
+          ctx.fillStyle = i % 3 ? c.m : c.P[2];
+          ctx.fillRect(x - q / 2, y - q / 2, q, q);
+        }
+        break;
+      }
+      case 'tech': {
+        // 도면: 이동 화살 (가는 선 + 끝 눈금 + 치수 눈금)
+        ctx.globalAlpha = 0.8;
+        ctx.strokeStyle = c.m;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(tx, ty);
+        ctx.moveTo(tx + nx * 3, ty + ny * 3);
+        ctx.lineTo(tx - nx * 3, ty - ny * 3);
+        for (let f = 0.25; f < 1; f += 0.25) {
+          const x = bx + (tx - bx) * f;
+          const y = by + (ty - by) * f;
+          ctx.moveTo(x + nx * 1.5, y + ny * 1.5);
+          ctx.lineTo(x - nx * 1.5, y - ny * 1.5);
+        }
+        ctx.stroke();
+        break;
+      }
+      case 'paint': {
+        ctx.lineCap = 'round';
+        const g = ctx.createLinearGradient(bx, by, tx, ty);
+        g.addColorStop(0, rgba(c.m, 0.55));
+        g.addColorStop(1, rgba(c.m, 0));
+        ctx.strokeStyle = g;
+        ctx.lineWidth = w0 * 1.6;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        ctx.strokeStyle = rgba(c.L, 0.5);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + (tx - bx) * 0.6, by + (ty - by) * 0.6);
+        ctx.stroke();
+        break;
+      }
+      default: {
+        // 잉크 · 납선: 외곽선 진 속도선 둘
+        ctx.lineCap = 'butt';
+        for (const o of [-0.45, 0.45]) {
+          ctx.beginPath();
+          ctx.moveTo(bx + nx * w0 * o, by + ny * w0 * o);
+          ctx.lineTo(bx + nx * w0 * o + (tx - bx) * (o < 0 ? 1 : 0.75), by + ny * w0 * o + (ty - by) * (o < 0 ? 1 : 0.75));
+          ctx.globalAlpha = 0.85;
+          stroke2(ctx, c.ol, sk.line === 'lead' ? 2.4 : 1.6, c.m, sk.line === 'lead' ? 1.8 : 1.2);
+        }
+      }
+    }
+    ctx.restore();
+  });
+  // 떨어져 나와 흩날리는 무늬 조각 둘 (꼬리를 따라 뒤로 밀려나며 흐려진다)
+  const ang = Math.atan2(uy, ux);
+  for (let j = 0; j < 2; j++) {
+    const q = (c.t * 1.4 + j * 0.5 + id * 0.37) % 1;
+    const side = (j ? 1 : -1) * w0 * (0.6 + 0.8 * q);
+    const x = bx - ux * len * (0.3 + 0.8 * q) + nx * side;
+    const y = by - uy * len * (0.3 + 0.8 * q) + ny * side;
+    motifGlyph(ctx, sk, key, x, y, ang, 5.5 * (1 - 0.4 * q), 0.9 * (1 - q), j + id);
+  }
 }
 
 /** 그림체 무늬 조각 하나 (갈매기 자리): x,y 에서 ang 쪽을 가리킨다 */
