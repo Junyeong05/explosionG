@@ -80,6 +80,10 @@ export interface Scene {
   art?: boolean;
   /** 쿨타임 보이는 법 (Renderer.cdLook, 시안 cd-chip) */
   cd?: CdLook;
+  /** 그림체 무늬 표시 (Renderer.motif, 시안 motif) */
+  motif?: boolean;
+  /** 연출 결을 이 그림체로 (모든 무기, 그림은 그대로). 시안 motif 의 그림체별 카드 */
+  styleAll?: string;
   /** 읽힘 (12-06): 이 카드만 판 빠르기 배율 (위 1× · 0.5× 단추에 곱한다) */
   timeScale?: number;
   /** 읽힘: 무기 그림 · 터짐 크기 배율 (Renderer.setReadab) */
@@ -247,6 +251,8 @@ class Stage {
       this.r.theme = c11Theme('full');
     }
     this.r.cdLook = this.scene.cd ?? 'top';
+    this.r.motif = !!this.scene.motif;
+    if (this.scene.styleAll && this.r.theme?.art) this.r.theme = { ...this.r.theme, art: { ...this.r.theme.art, styles: new Map(Object.keys(ARMS).map((id) => [id, this.scene.styleAll!])) } };
     this.r.setReadab(this.scene.fxScale ?? 1, !!this.scene.focusFused, this.scene.lineK ?? 1, this.scene.readab);
     this.t = 0;
     this.spawnT = 0;

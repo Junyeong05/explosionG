@@ -2,6 +2,7 @@ import { TAU } from '../../core/math';
 import { LOOK, mixHex, rgba, shade, toonRGB } from '../palette';
 import { ART, artRGB } from './artSkin';
 import { artChevron, artDecal } from './artMarks';
+import { MOTIF, circleOf, motifGlyph, motifOf, motifRing, setPlain } from './artMotif';
 
 /**
  * 셀(툰) 연출 결 (12-03 c9 Blender 셀 렌더에 맞춤): 평평한 2~3톤 · 거의 흰 밝은 칸 · 닫힌 남색 외곽선(#0e1019) · 빛은 왼쪽 위.
@@ -85,6 +86,7 @@ export function plain(fn: () => void): void {
     TOON.ink = ink;
   }
 }
+setPlain(plain);
 
 /** 색 한 칸: 밝은 칸 · 제 색 · 그늘 칸 */
 export interface Tones {
@@ -208,7 +210,16 @@ export function decal(
   o: { fill?: number; rim?: number; w?: number; dash?: number[]; dashOff?: number; alpha?: number; elem?: boolean } = {},
 ): void {
   // 그림체 무기 (artMarks.ts): 그 결의 바닥 표시. elem (원소 무기 장판, 12-06 그림 맞추기) 이면 그 색으로
-  if (ART.skin && LOOK.toon) return marking(() => artDecal(ctx, ART.skin!, path, o.elem ? { ...o, ink: col } : o));
+  if (ART.skin && LOOK.toon) {
+    // 그림체 무늬 (artMotif.ts, 시안 motif): 원이면 그 그림체 무늬 테로
+    const mk = MOTIF.on ? motifOf(ART.skin) : null;
+    const c = mk ? circleOf(ctx, path) : null;
+    if (mk && c) {
+      const al = o.alpha ?? 1;
+      return motifRing(ctx, ART.skin, mk, c[0], c[1], c[2], { rim: Math.min(1, (o.rim ?? 0.9) * al * 1.1), fill: (o.fill ?? 0) * al, ink: o.elem ? col : undefined });
+    }
+    return marking(() => artDecal(ctx, ART.skin!, path, o.elem ? { ...o, ink: col } : o));
+  }
   marking(() => plain(() => {
     const t = tones(col);
     const al = o.alpha ?? 1;
@@ -241,7 +252,11 @@ export function decal(
 
 /** 갈매기 표시 (범위 가장자리에서 안쪽을 가리킨다): x,y 에서 ang 쪽을 향한 V */
 export function chevron(ctx: CanvasRenderingContext2D, x: number, y: number, ang: number, s: number, col: string, alpha: number): void {
-  if (ART.skin && LOOK.toon) return marking(() => artChevron(ctx, ART.skin!, x, y, ang, s, alpha));
+  if (ART.skin && LOOK.toon) {
+    const mk = MOTIF.on ? motifOf(ART.skin) : null;
+    if (mk) return motifGlyph(ctx, ART.skin, mk, x, y, ang, s, alpha, Math.round(ang * 2));
+    return marking(() => artChevron(ctx, ART.skin!, x, y, ang, s, alpha));
+  }
   marking(() => plain(() => {
     if (alpha <= 0) return;
     const c = Math.cos(ang);

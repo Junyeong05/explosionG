@@ -133,6 +133,13 @@ export class Renderer {
     return k === 1 ? e : ({ ...e, radius: r * k } as SimEvent);
   }
 
+  /** 그림체 무늬 표시 (시안 motif) */
+  get motif(): boolean {
+    return this.chaosFx.motif;
+  }
+  set motif(v: boolean) {
+    this.chaosFx.motif = v;
+  }
   get cdLook(): CdLook {
     return this.chaosFx.cdLook;
   }

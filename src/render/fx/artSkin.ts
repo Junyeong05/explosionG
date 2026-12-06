@@ -40,6 +40,10 @@ const MARK: Record<string, [string, ArtSkin['tex']]> = {
   codex: ['#cf3d2d', 'hatch'], poster: ['#d82c22', 'dots'], popart: ['#e4352c', 'dots'],
   glass: ['#d02c40', 'none'], oil: ['#e8aa4c', 'wash'], nouveau: ['#ddb75c', 'wash'], gameicon: ['#ffb547', 'wash'],
   pixel: ['#ff004d', 'none'], blueprint: ['#e8f4ff', 'none'],
+  // c12 아홉 (12-06 시안 motif)
+  stencil: ['#e9c23a', 'none'], retrosf: ['#f28a2e', 'none'], palekh: ['#e0b24a', 'none'], natural: ['#efe4c8', 'hatch'],
+  norse: ['#d9a54a', 'hatch'], deco: ['#e2bd56', 'none'], persian: ['#3fc0c8', 'none'], papercut: ['#e0282e', 'none'],
+  tapestry: ['#c8a24a', 'hatch'],
 };
 
 const S = (key: string, line: ArtLine, pal: string[], light: string, outline: string | null, edge: number, dash: number[], glow: number): ArtSkin => ({
@@ -70,6 +74,24 @@ export const ART_SKINS: Record<string, ArtSkin> = {
   // 도면: 가는 흰 선, 일점쇄선, 외곽선 없음
   blueprint: S('blueprint', 'tech', ['#e8f4ff', '#8fd0ff', '#ff5a4a'], '#e8f4ff', null, 0, [12, 3, 2, 3], 0.1),
 };
+
+/**
+ * c12 그림체 아홉 (12-06 시안 motif 와 같이): 전엔 결이 없어 셀 그대로였다. MOTIF.on 일 때만 (skinOf)
+ */
+export const ART_SKINS_C12: Record<string, ArtSkin> = {
+  stencil: S('stencil', 'ink', ['#d9d2bf', '#e0552e', '#c9b23a'], '#e9e3d2', null, 0, [10, 3], 0.1),
+  retrosf: S('retrosf', 'paint', ['#f28a2e', '#e8c84a', '#3fb6b0', '#d9433f', '#f3e6c8'], '#f3e6c8', '#2a1a3a', 1.6, [8, 4], 0.6),
+  palekh: S('palekh', 'ink', ['#d9a83a', '#c2362c', '#2f7a5a', '#f2e2b8'], '#f2e2b8', '#120c08', 2, [3, 3], 0.3),
+  natural: S('natural', 'ink', ['#6f8f4e', '#b5683a', '#d9c48a', '#f1e8d2'], '#f1e8d2', '#2b2218', 1.4, [4, 3], 0.05),
+  norse: S('norse', 'ink', ['#b8863a', '#8a2f22', '#3f6a5a', '#e6dbc2'], '#e6dbc2', '#1a120c', 2.6, [8, 3], 0.08),
+  deco: S('deco', 'ink', ['#d8b04a', '#2a8a7a', '#e8e0cc', '#c24a3a'], '#efe6cf', '#0c0c10', 2, [10, 2, 2, 2], 0.3),
+  persian: S('persian', 'ink', ['#2a55b0', '#3fb0b8', '#e0b040', '#c2402e', '#f2ead6'], '#f2ead6', '#1a1430', 2, [5, 2, 1, 2], 0.2),
+  papercut: S('papercut', 'ink', ['#d8262c', '#f0c040', '#f4ead8'], '#f4ead8', '#5a0a0c', 1, [6, 2], 0.05),
+  tapestry: S('tapestry', 'ink', ['#b8452c', '#c8a24a', '#4a6a8a', '#5a7a3a', '#e8dcc0'], '#e8dcc0', '#3a2a1a', 1.6, [4, 2], 0.05),
+};
+
+/** 그림체 무늬 표시 (artMotif.ts) 스위치 · 시각. Renderer.motif 가 켠다 */
+export const MOTIF = { on: false, t: 0 };
 
 /** 지금 그리는 연출의 그림체 (chaosDraw 가 무기마다 정하고 끈다). null 이면 셀 그대로 */
 export const ART = {
@@ -141,5 +163,5 @@ export function artRGB(sk: ArtSkin, r: number, g: number, b: number): [number, n
 export function skinOf(styles: ReadonlyMap<string, string> | null | undefined, id: string | null | undefined): ArtSkin | null {
   if (!styles || !id) return null;
   const k = styles.get(id);
-  return k ? ART_SKINS[k] ?? null : null;
+  return k ? ART_SKINS[k] ?? (MOTIF.on ? ART_SKINS_C12[k] ?? null : null) : null;
 }

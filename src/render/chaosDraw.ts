@@ -20,6 +20,7 @@ import { ELEM_COL, ELEM_TINT, elemOf } from './elemColor';
 import { drawThemeSprite, type ThemeSet, type ThemeSprite } from './themeSprites';
 import { fusedSprite } from './art/fuseArt';
 import { ART, skinOf, type ArtSkin } from './fx/artSkin';
+import { MOTIF, motifOf, motifVortex } from './fx/artMotif';
 import { drawSkinnedUnit, drawUnitShape, type UnitLook } from './unitLook';
 import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
 import { SKY, type SkyFall } from '../sim/sky';
@@ -232,6 +233,8 @@ export class ChaosDraw {
    * 받침 쪽 (rim · pie · bar · none) 은 받침 있는 무기를 위 칩에서 뺀다 (손공격 · 받침 없는 것만 위에)
    */
   cdLook: CdLook = 'top';
+  /** 그림체 무늬 표시 (12-06 시안 motif, fx/artMotif.ts): 표시 원 · 갈매기 · 소용돌이를 그림체 모양으로 */
+  motif = false;
 
   constructor(
     /** 읽힘 3: 테두리 · 보조 흐리게는 무기마다 따로 모아 그리느라 잠깐 바꾼다 (flushBatch) */
@@ -564,6 +567,8 @@ export class ChaosDraw {
 
   /** 적 아래: 설치물·대포·게이트 */
   drawUnder(w: World): void {
+    MOTIF.on = this.motif;
+    MOTIF.t = this.time;
     this.setArtOld(w);
     const c = w.chaos;
     if (!c) return;
@@ -2944,6 +2949,16 @@ export class ChaosDraw {
     const k = clamp(a.t / a.ttl, 0, 1);
     const shrink = 1 - 0.35 * k;
     const rot = this.time * 5 + a.id;
+    const mk = MOTIF.on && LOOK.toon && ART.skin ? motifOf(ART.skin) : null;
+    if (mk && ART.skin) {
+      // 그림체 무늬 (시안 motif): 바깥 범위는 무늬 테 (decal), 그 무늬 조각이 나선을 따라 빨려 든다
+      decal(ctx, () => {
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r * shrink, 0, TAU);
+      }, col, { fill: 0.08, rim: 0.85 });
+      motifVortex(ctx, ART.skin, mk, a.x, a.y, a.r * shrink, k, a.id);
+      return;
+    }
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 0.18 + 0.12 * k;
     if (!this.feelFlat) ctx.drawImage(this.glow.get(col), a.x - a.r, a.y - a.r, a.r * 2, a.r * 2);
@@ -3215,8 +3230,9 @@ export class ChaosDraw {
       if (a.kind === 'vortex') {
         const col = this.armCol(a.src);
         ctx.globalCompositeOperation = 'lighter';
-        // 빨려 드는 알갱이 (가장자리 → 가운데)
-        for (let i = 0; i < PULL.motes; i++) {
+        // 빨려 드는 알갱이 (가장자리 → 가운데). 그림체 무늬 (motif) 면 무늬 조각이 대신한다
+        const motes = MOTIF.on && motifOf(ART.skin) ? 0 : PULL.motes;
+        for (let i = 0; i < motes; i++) {
           const ph = (this.time * 0.9 + i / PULL.motes + a.id * 0.13) % 1;
           const ang = a.id * 1.7 + i * 2.39996 + ph * 2.4;
           const rr = a.r * (1 - ph) * 0.95;
