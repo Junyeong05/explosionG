@@ -17,6 +17,21 @@ export const GUN = {
   speed: 0.75,
 };
 
+/**
+ * 개선 gunrate (12-07 유저: "총 쪽에서 발사 간격 확 줄여봐, 아직도 제대로 안 되어 있다").
+ * 위 gun 은 모든 총을 같은 배로만 늦춰서, 원래 빠른 총 (개틀링 Lv5 초당 25발 · 미니건 15 · 화염 13 · 경기관총 9 …) 은 그대로 쏟아냈다.
+ * 그래서 총마다 한 번 쏘는 간격과 초당 나가는 탄 수에 바닥 · 상한을 두고, 늦춘 만큼 한 발을 세게 (딜 그대로). 고치기 전 꼬리표 'gunrate'.
+ * 쿨다운 줄이는 강화 (연사 · 총기 장인 · 가속) 는 이 뒤에 곱한다.
+ */
+export const GUN_RATE = {
+  /** 모든 총 쿨다운 배 (gun 의 1.5 에 더해) */
+  cd: 1.35,
+  /** 한 번 쏘는 간격 바닥 (초) */
+  minCd: 0.5,
+  /** 초당 나가는 탄 상한 (한 번 수 × 연발 ÷ 간격) */
+  maxRate: 3,
+};
+
 /** 잰 배율 (Lv1 · 3 · 5, 혼자 든 판 딜을 전과 맞춤, fix-gun-k.ts = tools/meeting/gun-gen.py) 을 레벨 L 로 (사이는 기하 보간) */
 function measured(id: string, L: number): number {
   const k = GUN_K[id];
@@ -28,7 +43,7 @@ function measured(id: string, L: number): number {
 }
 
 /** L 레벨 총 수치에 gun 을 씌운다 (e 를 고친다) */
-export function gunEff(spec: WeaponSpec, e: { p: WeaponParams; dmg: number; cd: number }, L: number): void {
+export function gunEff(spec: WeaponSpec, e: { p: WeaponParams; dmg: number; cd: number }, L: number, rate = false): void {
   if (spec.cat !== 'gun') return;
   const p = e.p;
   let k = 1;
@@ -45,6 +60,16 @@ export function gunEff(spec: WeaponSpec, e: { p: WeaponParams; dmg: number; cd: 
   if (spec.cd > 0) {
     e.cd *= GUN.cd;
     k *= GUN.cd;
+    if (rate) {
+      // gunrate: 더 늦추고, 간격 바닥 · 초당 탄 상한
+      let r = GUN_RATE.cd;
+      const T = spec.cd * e.cd * r;
+      const n = (p.count ?? 1) * (p.burst ?? 1);
+      const need = Math.max(GUN_RATE.minCd, n / GUN_RATE.maxRate);
+      if (T < need) r *= need / T;
+      e.cd *= r;
+      k *= r;
+    }
   }
   e.dmg *= k * measured(spec.id, L);
 }

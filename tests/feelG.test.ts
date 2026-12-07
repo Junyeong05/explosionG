@@ -8,7 +8,8 @@ import { World } from '../src/sim/World';
 
 /** 체감 (G · 성장): 몫 상한 + 넘침 나눔 · 새 무기 따라잡기 · 죽은 카드 거르기 · 카드 칩 (src/sim/feelG.ts) */
 function sand(weapons: Record<string, number>, fuse: [string, string][] = [], seed = 12): World {
-  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: false });
+  // 몫 상한 장치를 보는 판이라 총 간격 (개선 gunrate, 12-07) 은 고치기 전으로: 총 몫이 바뀌어 씨앗 여섯 평균이 흔들린다
+  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: false, olds: ['gunrate'] });
   for (const [id, L] of Object.entries(weapons)) for (let i = 0; i < L; i++) w.augments.acquire(id, w);
   for (const [a, b] of fuse) w.chaos!.fuse4(a, b);
   w.chaos!.fusion.drama = true;

@@ -276,7 +276,7 @@ export class Chaos {
     const tl = this.thinLv(spec.id);
     if (tl < 5) thinEff(spec, e, tl);
     // 개선 gun: 총은 레벨과 상관없이 덜 자주 · 덜 많이 · 세게 (data/fix-gun.ts)
-    if (spec.cat === 'gun' && !this.w.isOld('gun')) gunEff(spec, e, Math.max(1, this.lv(spec.id)));
+    if (spec.cat === 'gun' && !this.w.isOld('gun')) gunEff(spec, e, Math.max(1, this.lv(spec.id)), !this.w.isOld('gunrate'));
     return e;
   }
 

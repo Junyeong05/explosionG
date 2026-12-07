@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ARMS } from '../src/data/chaos';
-import { GUN } from '../src/data/fix-gun';
+import { GUN, GUN_RATE } from '../src/data/fix-gun';
 import { NO_META } from '../src/sim/stats';
 import { World } from '../src/sim/World';
 
@@ -15,10 +15,23 @@ function sandbox(ids: string[], olds: string[] = [], L = 1): World {
 
 describe('개선 gun: 총은 덜 자주 · 덜 많이 · 느린 탄 · 한 발 세게', () => {
   it('Lv5 기관단총: 쿨다운 ×GUN.cd, 피해는 세진다', () => {
-    const now = sandbox(['arm_smg'], [], 5);
-    const old = sandbox(['arm_smg'], ['gun'], 5);
+    const now = sandbox(['arm_smg'], ['gunrate'], 5);
+    const old = sandbox(['arm_smg'], ['gun', 'gunrate'], 5);
     expect(now.chaos!.cooldownOf('arm_smg')).toBeCloseTo(old.chaos!.cooldownOf('arm_smg') * GUN.cd, 5);
     expect(now.chaos!.dmgMul(ARMS.arm_smg)).toBeGreaterThan(old.chaos!.dmgMul(ARMS.arm_smg));
+  });
+
+  it('개선 gunrate: 빠른 총도 간격 0.5초 바닥 · 초당 탄 3발 상한, 늦춘 만큼 세진다 (Lv5)', () => {
+    for (const id of ['arm_gatling', 'arm_minigun', 'arm_smg', 'arm_shotgun', 'arm_pistol']) {
+      const now = sandbox([id], [], 5);
+      const old = sandbox([id], ['gunrate'], 5);
+      const cd = now.chaos!.cooldownOf(id);
+      const e = now.chaos!.eff(ARMS[id]);
+      expect(cd).toBeGreaterThanOrEqual(GUN_RATE.minCd - 1e-9);
+      expect(((e.p.count ?? 1) * (e.p.burst ?? 1)) / cd).toBeLessThanOrEqual(GUN_RATE.maxRate + 1e-9);
+      expect(cd).toBeGreaterThanOrEqual(old.chaos!.cooldownOf(id) * GUN_RATE.cd - 1e-9);
+      expect(e.dmg).toBeGreaterThan(old.chaos!.eff(ARMS[id]).dmg);
+    }
   });
 
   it('산탄총 산탄 수 0.7 배 (Lv5)', () => {
