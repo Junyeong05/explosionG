@@ -26,7 +26,7 @@ import { SPIRIT, type SpiritAttack } from '../data/fix-spirit';
 import { MHAND } from '../data/fix-mhand';
 import { DRONE, STAMP, SWEEP, UFX0, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
 import { clamp, dist2 } from '../core/math';
-import { BEAM, SAW, SPELL, SWARM, ZAP, type BeamCharge, type BeamSweep, type Flock, type FlockMember, type SawSeek, type SpellFx } from '../data/fx-lines';
+import { BEAM, SAW, SAW_BACK, SPELL, SWARM, ZAP, type BeamCharge, type BeamSweep, type Flock, type FlockMember, type SawSeek, type SpellFx } from '../data/fx-lines';
 import { QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
 import { COLUMN, STORM, STRIKE } from '../data/fx-sky';
 import { SKY, dropFire, meteorFire, rainFire, skyMove } from './sky';
@@ -4339,10 +4339,17 @@ export class Chaos {
       a.vx = Math.cos(g) * sp;
       a.vy = Math.sin(g) * sp;
     };
-    if (!s.back && a.t >= a.ttl - SAW.back) s.back = true;
+    const old = this.w.isOld('sawback');
+    if (!s.back && a.t >= a.ttl - (old ? SAW.back : SAW_BACK.back)) ((s.back = true), (s.bt = a.t));
     if (s.back) {
       const d = Math.hypot(s.hx - a.x, s.hy - a.y);
-      turnTo(s.hx, s.hy, SAW.backTurn, Math.max(s.sp, d / Math.max(0.05, a.ttl - a.t)));
+      if (old) {
+        turnTo(s.hx, s.hy, SAW.backTurn, Math.max(s.sp, d / Math.max(0.05, a.ttl - a.t)));
+        return;
+      }
+      // 개선 sawback: 빠르기 그대로 큰 호로 돌아온다 (가까울수록 더 꺾음), 닿을 때까지 수명을 늘림
+      turnTo(s.hx, s.hy, SAW_BACK.turn + (SAW_BACK.near * s.sp) / Math.max(8, d), s.sp);
+      if (a.t - (s.bt ?? a.t) < SAW_BACK.maxBack) a.ttl = Math.max(a.ttl, a.t + 0.1);
       return;
     }
     if (a.t < SAW.seekAfter) return;

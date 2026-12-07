@@ -45,6 +45,14 @@ export const ZAP = { tick: 0.4, show: 0.13, phase: 0.18 } as const;
 export const SAW = { gap: 0.1, spread: 0.35, seekAfter: 0.4, seekR: 220, turn: 3, back: 0.5, backTurn: 14, recut: 2.2 } as const;
 
 /**
+ * 개선 sawback (12-07 유저: "부메랑이 날아갔다 돌아올 때 휙 돌아서 오고 속도가 바뀌는 게 이상하다").
+ * 전: 끝 0.5초에 초당 14 라디안으로 확 돌고, 남은 시간 안에 닿으려 빠르기를 올렸다.
+ * 지금: back 초 전부터 빠르기 그대로 큰 호를 그리며 돌아온다. 꺾는 정도 = turn + near × 빠르기 ÷ 거리
+ * (가까울수록 더 꺾어 자리 둘레를 맴돌지 않음, near > 1 이면 늘 안쪽으로 감긴다). 못 닿았으면 수명을 maxBack 초까지 늘려 자리에 닿고 끝.
+ */
+export const SAW_BACK = { back: 1.0, turn: 2.6, near: 1.15, maxBack: 3 } as const;
+
+/**
  * 떼 (swarm): k 마리가 gap 초 간격 · 부채꼴(데이터 spread, 없으면 spread) 로 흩어져 각자 쫓는다 (데이터 homing, 없으면 homing).
  * 처음 boost 초는 부채꼴 그대로 뻗고 그 뒤 homing × turn 으로 점점 세게 꺾는다. 나는 동안도 한 마리마다 bite 안 적을 0.25초마다 갉는다.
  * 다 닿거나 maxFly 초가 지나면 적 위에서 한 구름이 된다 (그 뒤는 예전 구름).
@@ -82,6 +90,8 @@ export interface SawSeek {
   cut: Map<number, number>;
   tgt: Enemy | null;
   back: boolean;
+  /** 돌아오기 시작한 시각 (개선 sawback) */
+  bt?: number;
 }
 export interface FlockMember {
   x: number;
