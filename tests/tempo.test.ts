@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE, FIXED_DT } from '../src/data/balance';
 import { NORM_HP } from '../src/data/fix-norm';
+import { RANKS } from '../src/data/fix-ranks';
 import { UNIT } from '../src/data/fix-unit';
 import { TEMPO, tempoCap, tempoHp, tempoRate, tempoSize } from '../src/data/fix-tempo';
 import { NO_META } from '../src/sim/stats';
@@ -44,7 +45,7 @@ describe('개선 tempo: 판 템포', () => {
     const a = run();
     const e1 = (() => { stepFor(a, 0.5); return a.enemies[0]; })();
     // 개선 unit · norm: 도파민 모드 적 체력 × UNIT.mul × NORM_HP
-    expect(e1.maxHp).toBeCloseTo(BALANCE.wave.hpBase * tempoHp(1) * UNIT.mul * NORM_HP, 5);
+    expect(e1.maxHp).toBeCloseTo(BALANCE.wave.hpBase * tempoHp(1) * UNIT.mul * NORM_HP * RANKS.hp, 5);
     expect(tempoHp(1)).toBeCloseTo(TEMPO.hpAll * TEMPO.hpEarly, 5);
     expect(count(run())).toBeGreaterThan(count(run(['tempo'])) * 2);
     expect(tempoRate(1)).toBeGreaterThan(4);

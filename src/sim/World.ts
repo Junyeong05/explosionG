@@ -4,6 +4,7 @@ import { UNITW } from '../data/fix-unitw';
 import { earlyHp } from '../data/fix-early';
 import { WALL, WALL_UP } from '../data/wall';
 import { TEMPO, tempoBeat, tempoCap, tempoHp, tempoRate, tempoSize, tempoWalk } from '../data/fix-tempo';
+import { RANKS, rankCost, rankDebut, rankWeights } from '../data/fix-ranks';
 import { TENSION } from '../data/fix-tension';
 import { tcapMul } from '../data/fix-tcap';
 import { BALANCE, enemyHp, packInterval, packSize, runReward, xpToNext } from '../data/balance';
@@ -1305,7 +1306,8 @@ export class World implements SimApi {
         Math.pow(C.enemyHpGrowth, this.wave - 1) *
         this.unitMul() *
         (this.isOld('norm') ? 1 : NORM_HP) *
-        (this.isOld('early') ? 1 : earlyHp(this.wave))
+        (this.isOld('early') ? 1 : earlyHp(this.wave)) *
+        (this.ranksOn && !def.boss ? RANKS.hp : 1)
       : 1;
     const hp = enemyHp(this.wave) * this.chapter.hpMul * def.hpMul * hpMul * pileMul * chaosMul;
     const e: Enemy = {
@@ -1616,6 +1618,21 @@ export class World implements SimApi {
     return !!this.chaos && !this.config.sandbox && !this.rules.core && !this.rules.pile && !this.isOld('tempo');
   }
 
+  /** 개선 ranks 가 켜진 판인가 (tempo 판 · 엔드리스 명단에만: 챕터 · 미리보기 판은 그대로) */
+  get ranksOn(): boolean {
+    return this.tempoOn && this.chapter.id === 'endless' && !this.isOld('ranks');
+  }
+
+  /** 개선 ranks: 이 웨이브 무리 대장 종류 */
+  private rankLead(): EnemyKind {
+    return this.spawnRng.weighted(rankWeights(this.wave), (r) => r.w)?.kind ?? 'normal';
+  }
+
+  /** 개선 ranks: 무리 한 마리 (대장 종류, 가끔 폭발형) */
+  private rankMember(lead: EnemyKind): EnemyKind {
+    return this.wave >= RANKS.bombFrom && this.spawnRng.next() < RANKS.bombMix ? 'explosive' : lead;
+  }
+
   /** 무리에 섞일 적 (챕터 명단에서 이 웨이브까지 나온 것) */
   private tempoPool() {
     return this.chapter.roster.filter((x) => x.fromWave <= this.wave);
@@ -1667,13 +1684,16 @@ export class World implements SimApi {
     const W = BALANCE.wave;
     const rng = this.spawnRng;
     const pool = this.tempoPool();
+    // 개선 ranks: 무리는 대장 종류 하나 (폭발형만 가끔 섞임), 윗급 무리는 마릿수를 한 마리 값으로 나눔
+    const lead = this.ranksOn ? this.rankLead() : null;
+    if (lead) size = Math.max(1, Math.round(size / rankCost(lead)));
     const spread = W.packSpread * Math.max(1, Math.sqrt(size / W.packSpreadRefSize));
     const cx = rng.range(spread + 12, this.field.width - spread - 12);
     const cy = -spread;
     const pack: Pack = { id: this.nextId++, x: cx, y: cy, speed: Number.POSITIVE_INFINITY, members: 0, dx: 0, dy: 1 };
     const placed: { x: number; y: number; r: number }[] = [];
     for (let i = 0; i < size; i++) {
-      const entry = rng.weighted(pool, (r) => r.weight ?? getEnemyDef(r.kind).spawnWeight);
+      const entry = lead ? { kind: this.rankMember(lead) } : rng.weighted(pool, (r) => r.weight ?? getEnemyDef(r.kind).spawnWeight);
       if (!entry) break;
       const def = getEnemyDef(entry.kind);
       const p = this.packSpot(cx, cy, spread, def, placed);
@@ -1701,8 +1721,14 @@ export class World implements SimApi {
     const cx = FW / 2;
     const cy = -(rows - 1) * gapY * 0.5 - 14;
     const pack: Pack = { id: this.nextId++, x: cx, y: cy, speed: Number.POSITIVE_INFINITY, members: 0, dx: 0, dy: 1 };
+    // 개선 ranks: 줄마다 대장 종류 하나, 처음 나오는 웨이브는 전부 그 적
+    const debut = this.ranksOn ? rankDebut(this.wave) : null;
+    let lead: EnemyKind | null = null;
     for (let i = 0; i < n; i++) {
-      const entry = rng.weighted(pool, (r) => r.weight ?? getEnemyDef(r.kind).spawnWeight);
+      if (this.ranksOn && i % cols === 0) lead = debut ?? this.rankLead();
+      // 윗급 줄은 한 마리 값만큼 듬성듬성
+      if (lead && rng.next() * rankCost(lead) > 1) continue;
+      const entry = lead ? { kind: this.rankMember(lead) } : rng.weighted(pool, (r) => r.weight ?? getEnemyDef(r.kind).spawnWeight);
       if (!entry) break;
       const def = getEnemyDef(entry.kind);
       const r = Math.floor(i / cols);

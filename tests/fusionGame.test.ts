@@ -7,6 +7,7 @@ import { GRADE_MUL } from '../src/data/fuseRules';
 import { tempoHp } from '../src/data/fix-tempo';
 import { HERO } from '../src/data/fix-hero';
 import { NO_META } from '../src/sim/stats';
+import { RANKS } from '../src/data/fix-ranks';
 import { World } from '../src/sim/World';
 
 /** 게임 안 합성 (도파민 모드 레벨 업 합성 카드, 합성 시험판) */
@@ -68,7 +69,8 @@ describe('게임 안 합성 (도파민 모드)', () => {
     // 개선 fusej: 합성 뒤 웨이브당 상승은 FUSEJ.latePerWave, 개선 early 는 둘 다 같은 배율이라 비율엔 안 보임
     const late = plain + FUSEJ.latePerWave * (20 - C.enemyHpLateFrom);
     // 개선 tempo: 웨이브가 도는 판 (합성 시험판) 은 체력 × tempoHp (미리보기 sandbox 판 a 는 그대로)
-    expect(eb.maxHp / ea.maxHp).toBeCloseTo((late / plain) * tempoHp(20), 2);
+    // 개선 ranks: 도는 판의 보스 아닌 적은 체력 × RANKS.hp
+    expect(eb.maxHp / ea.maxHp).toBeCloseTo((late / plain) * tempoHp(20) * RANKS.hp, 2);
   });
 
   it('합성 카드 후보 (11-14): 새 짝 먼저 · 한 몸 무기 셋까지 · 사슬과 몸째는 없음 · 몸에 이미 있는 갈래는 또 안 넣음', () => {
