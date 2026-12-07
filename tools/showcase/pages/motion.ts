@@ -32,6 +32,16 @@ const sections: Page['sections'] = [
     ],
   },
   {
+    id: 'toss',
+    title: '투척: 수류탄 · 병 · 통은 한 번 크게 터진다',
+    scenes: [
+      ...pair(one('arm_th_barrel', 3), ['tossblast'], '기름통 Lv3', '"크게 터져 불바다" 인데 24px 작은 펑 네 번, 터지고도 튀어 다음 적으로.', '떨어진 자리에서 64px 한 번 크게 + 2초 불 장판.'),
+      ...pair(one('arm_th_moai', 3), ['tossblast'], '석상 투척 Lv3', '석상이 통통 튄다.', '한 번 쿵, 70px.'),
+      ...pair(one('arm_th_melon', 3), ['tossblast'], '파쇄 수류탄 Lv3', '터진 뒤에도 튀어 간다.', '한 번 퍽.'),
+      ...pair(one('arm_th_curling', 3), ['tossblast'], '쇳덩이 Lv3 (그대로)', '미끄러지며 튕기는 건 맞는 모양이라 그대로.', '같음.'),
+    ],
+  },
+  {
     id: 'angel',
     title: '천사: 카드대로 빛 화살',
     scenes: [

@@ -3,6 +3,7 @@ import { UP, UP_KIND, type UpKey, type UpStep } from './chaosUp';
 import { BALANCE } from './balance';
 import { VERB, sigOf } from './fix-sig';
 import { ANGEL_ARROW, SPIRIT } from './fix-spirit';
+import { TOSS_FX, TOSS_ONE } from './fx-toss';
 
 /**
  * 도파민 모드: 카테고리 무기고 (docs/design/dopamine-catalog.md).
@@ -762,11 +763,16 @@ function hiddenLine(w: WeaponSpec): string {
   return out.length ? ' · ' + out.join(' · ') : '';
 }
 
+function upLabel(w: WeaponSpec, label: string): string {
+  return TOSS_ONE.has(w.id) && label.startsWith('튕김') ? label.replace(/튕김 \+(\d+)/, (_, n) => `폭발 범위 +${Number(n) * TOSS_FX.perBounce}`) : label;
+}
+
 export const ARSENAL: readonly AugmentDef[] = WEAPONS.map((w): AugmentDef => ({
   id: w.id,
   name: w.name,
   desc: (hasRange(w.cat) ? `${w.desc} · 사거리 ${w.p.range ?? DEFAULT_RANGE}` : w.desc) + hiddenLine(w) + fusionHint(w.id),
-  levelDesc: w.up.length ? (next: number) => `레벨 업: ${w.up[next - 2]?.label ?? ''}` : undefined,
+  // 개선 tossblast: 한 번 터지는 투척은 튕김 레벨 업이 폭발 범위로
+  levelDesc: w.up.length ? (next: number) => `레벨 업: ${upLabel(w, w.up[next - 2]?.label ?? '')}` : undefined,
   rarity: 'normal' as const,
   archetypes: [],
   maxStacks: MAX_LEVEL,

@@ -2,6 +2,8 @@ import { GROW, NORM } from '../data/fix-norm';
 import { PATCH_FX, PATCH_RING, PATCH_TTL } from '../data/fx-artfx';
 import { GUN, gunEff } from '../data/fix-gun';
 import { sawK } from '../data/fix-saw-k';
+import { tossK } from '../data/fix-toss-k';
+import { TOSS_FIRE, TOSS_FX, TOSS_ONE } from '../data/fx-toss';
 import { THIN_LIVE, thinCount, thinEff, thinTtl, ZONE_TTL } from '../data/fix-thin';
 import { ART_PACE } from '../data/fx-artpace';
 import { BALANCE } from '../data/balance';
@@ -280,6 +282,8 @@ export class Chaos {
     if (spec.cat === 'gun' && !this.w.isOld('gun')) gunEff(spec, e, Math.max(1, this.lv(spec.id)), !this.w.isOld('gunrate'), !this.w.isOld('gunspurt'));
     // 개선 sawmode: 회전체 움직임을 바꾼 만큼 피해를 맞춤 (data/fix-saw-k.ts)
     if (spec.kind === 'saw' && !this.w.isOld('sawmode')) e.dmg *= sawK(spec.id, Math.max(1, this.lv(spec.id)));
+    // 개선 tossblast: 한 번 터지는 투척은 튕김 대신 큰 폭발, 그만큼 피해를 맞춤 (data/fix-toss-k.ts)
+    if (spec.kind === 'toss' && !this.w.isOld('tossblast')) e.dmg *= tossK(spec.id, Math.max(1, this.lv(spec.id)));
     return e;
   }
 
@@ -3123,21 +3127,29 @@ export class Chaos {
         a.y += a.vy * dt;
         if (a.t + dt < a.ttl - 0.02) return true;
         const p = a.p ?? {};
+        // 개선 tossblast: 한 번 터지는 것은 안 튕기고 떨어진 자리에서 크게 한 번 (적이 없어도 터짐)
+        const one = !w.isOld('tossblast') && TOSS_ONE.has(a.src ?? '');
+        const oneR = one ? ((p.boom ?? 30) + TOSS_FX.perBounce * Math.max(0, (p.bounce ?? TOSS_BOUNCE) - TOSS_BOUNCE)) * this.areaMul : 0;
         let hitE: Enemy | null = null;
         for (const e of w.enemiesNear(a.tx, a.ty, 24)) if (!e.dead && !a.hits!.has(e.id)) { hitE = e; break; }
+        if (one && !hitE && p.boom) {
+          this.boom(a.tx, a.ty, oneR, a.dmg * TOSS_FX.boomK, p);
+          if (TOSS_FIRE.has(a.src ?? '')) w.addZone({ x: a.tx, y: a.ty, radius: oneR * TOSS_FX.fireR, dps: a.dmg * TOSS_FX.fireDps, ttl: TOSS_FX.fireTtl, chainId: w.newChain(1), source: 'exp' });
+        }
         if (hitE) {
           a.hits!.add(hitE.id);
           const m3t = this.fusion.mode === 3 && this.fusion.has(a.src) && this.fusion.act3(a.src, a.tx, a.ty, hitE, a) !== 0;
           if (this.fusion.mode === 4 && this.fusion.has(a.src)) this.fusion.act4(a.src, a.tx, a.ty, hitE, a);
           if (!m3t) this.hit(hitE, a.dmg, p, w.newChain(1));
-          if (p.boom && !m3t) this.boom(a.tx, a.ty, Math.min(24, p.boom * 0.4) * this.areaMul, a.dmg * 0.35, p);
+          if (p.boom && !m3t) this.boom(a.tx, a.ty, one ? oneR : Math.min(24, p.boom * 0.4) * this.areaMul, a.dmg * (one ? TOSS_FX.boomK : 0.35), p);
+          if (one && TOSS_FIRE.has(a.src ?? '')) w.addZone({ x: a.tx, y: a.ty, radius: oneR * TOSS_FX.fireR, dps: a.dmg * TOSS_FX.fireDps, ttl: TOSS_FX.fireTtl, chainId: w.newChain(1), source: 'exp' });
           if (p.chain) this.chainZap(hitE, p.chain, a.dmg * 0.5);
           this.add('ring', a.tx, a.ty, { ttl: 0.2, r: 12, emoji: '#ffd36b' });
           this.carry(a.src, a.tx, a.ty);
           if (this.fusion.active && this.fusion.has(a.src)) this.fusion.hit(a.src, hitE, a.tx, a.ty, a);
         }
         let hopped = false;
-        if (a.left > 0) {
+        if (a.left > 0 && !one) {
           // 아직 안 맞힌 가장 가까운 적에게 통 튕겨 간다
           let next: Enemy | null = null;
           let bd = 140 * 140;

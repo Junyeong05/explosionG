@@ -18,9 +18,11 @@ export const SAW_K: Record<string, [number, number, number]> = {
   arm_sp_yoyo: [0.563, 0.959, 1.0],
 };
 
-/** 잰 배율을 레벨 L 로 (사이는 기하 보간) */
-export function sawK(id: string, L: number): number {
-  const k = SAW_K[id];
+export const sawK = (id: string, L: number): number => lvK(SAW_K, id, L);
+
+/** 잰 배율 표 [Lv1, Lv3, Lv5] 를 레벨 L 로 (사이는 기하 보간) */
+export function lvK(table: Readonly<Record<string, [number, number, number]>>, id: string, L: number): number {
+  const k = table[id];
   if (!k) return 1;
   const l = Math.min(5, Math.max(1, L));
   const [a, b] = l <= 3 ? [k[0], k[1]] : [k[1], k[2]];
