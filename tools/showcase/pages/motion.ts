@@ -22,6 +22,16 @@ const sections: Page['sections'] = [
     ],
   },
   {
+    id: 'spin',
+    title: '회전체: 모두 부메랑이던 것 → 무기마다 움직임',
+    scenes: [
+      ...pair(one('arm_sp_soccer', 3), ['sawmode'], '철퇴구 Lv3', '공이 유도탄처럼 휘어 적을 쫓다 받침으로 돌아온다.', '곧게 날아 맞은 적에서 다음 적 쪽으로 튕긴다 (벽도), 튈 때마다 조금 느려진다.'),
+      ...pair(one('arm_sp_saturn', 3), ['sawmode'], '궤도 고리 Lv3', '쫓다 돌아온다. 크기도 다른 날과 같은 24px.', '무리 가운데로 가서 크게 돈다 (반지름이 숨 쉬듯), 36px.'),
+      ...pair(one('arm_saw', 3), ['sawmode'], '회전톱 Lv3', '끝 1초에 받침으로 돌아온다.', '튕겨 다니며 쫓다 끝에 가던 쪽으로 옅어진다.'),
+      ...pair(one('arm_sp_star', 3), ['sawmode'], '대형 표창 Lv3', '"대형" 인데 24px, 돌아온다.', '34px · 맞는 범위도 크게, 안 돌아온다.'),
+    ],
+  },
+  {
     id: 'angel',
     title: '천사: 카드대로 빛 화살',
     scenes: [

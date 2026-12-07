@@ -53,6 +53,26 @@ export const SAW = { gap: 0.1, spread: 0.35, seekAfter: 0.4, seekR: 220, turn: 3
 export const SAW_BACK = { back: 1.0, turn: 2.6, near: 1.15, maxBack: 3 } as const;
 
 /**
+ * 개선 sawmode (12-07 움직임 점검 4묶음: 회전체 15 가 전부 쫓다 받침으로 돌아왔다).
+ * return = 돌아옴 (부메랑 · 쌍날 원반), ricochet = 안 쫓고 곧게 가다 적 · 벽에 튕김 (공), orbit = 무리 가운데를 돎 (궤도 · 법륜),
+ * roam = 쫓되 안 돌아오고 끝에 가던 쪽으로 옅어짐 (톱 · 표창 · 원반 · 고리, 표에 없으면 이것).
+ */
+export type SawMode = 'return' | 'ricochet' | 'roam' | 'orbit';
+export const SAW_MODE: Readonly<Record<string, SawMode>> = {
+  arm_sp_boomerang: 'return',
+  arm_sp_yoyo: 'return',
+  arm_sp_basket: 'ricochet',
+  arm_sp_soccer: 'ricochet',
+  arm_sp_saturn: 'orbit',
+  arm_sp_wheel: 'orbit',
+};
+export const sawModeOf = (id: string | undefined): SawMode => SAW_MODE[id ?? ''] ?? 'roam';
+/** fade 끝에 옅어지는 초 · bounceK 튈 때 빠르기 배 (minK 바닥, 공은 튈 때 가까운 다음 적 쪽으로) · orbit 반지름 (orbitRecut 같은 적 다시 베는 초) · 초당 라디안 · 가운데 따라가는 빠르기 · backFrac 돌아오기 = 수명 × 이 배 (SAW_BACK.back 상한) */
+export const SAW_FX = { fade: 0.35, bounceK: 0.9, minK: 0.7, orbitR: 62, orbitW: 2.5, orbitFollow: 60, orbitRecut: 0.7, backFrac: 0.4 } as const;
+/** 크게 그리는 회전체 (그림 px, 기본 24). 맞는 범위도 같은 배 (기본 14) */
+export const SAW_SIZE: Readonly<Record<string, number>> = { arm_sp_star: 34, arm_sp_saturn: 36, arm_sp_wheel: 30 };
+
+/**
  * 떼 (swarm): k 마리가 gap 초 간격 · 부채꼴(데이터 spread, 없으면 spread) 로 흩어져 각자 쫓는다 (데이터 homing, 없으면 homing).
  * 처음 boost 초는 부채꼴 그대로 뻗고 그 뒤 homing × turn 으로 점점 세게 꺾는다. 나는 동안도 한 마리마다 bite 안 적을 0.25초마다 갉는다.
  * 다 닿거나 maxFly 초가 지나면 적 위에서 한 구름이 된다 (그 뒤는 예전 구름).
@@ -92,6 +112,13 @@ export interface SawSeek {
   back: boolean;
   /** 돌아오기 시작한 시각 (개선 sawback) */
   bt?: number;
+  /** 개선 sawmode: 움직임 (없으면 예전 = return) */
+  mode?: SawMode;
+  /** orbit: 가운데 · 각 · 도는 중 */
+  cx?: number;
+  cy?: number;
+  oa?: number;
+  orb?: boolean;
 }
 export interface FlockMember {
   x: number;

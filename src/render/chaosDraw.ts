@@ -6,7 +6,7 @@ import { BALANCE } from '../data/balance';
 import { ARMS, CATEGORY_COLOR, chaosEvent, hasRange, type ChaosEventId, type GunLook } from '../data/chaos';
 import { TAU, clamp, easeOutCubic } from '../core/math';
 import { CAST_SEC, SOUL_BURST, TAG_MINI, TRAP_FLY_SEC, type Actor, type Chaos } from '../sim/chaos';
-import { BEAM, SPELL, SWARM, ZAP } from '../data/fx-lines';
+import { BEAM, SAW_FX, SAW_SIZE, SPELL, SWARM, ZAP, sawModeOf } from '../data/fx-lines';
 import { TAG_ALLY } from '../sim/fusion';
 import { glyphFor, paintGlyph } from './glyphs';
 import { fuseName, reactName } from '../data/combineV4';
@@ -896,6 +896,7 @@ export class ChaosDraw {
     this.wheelOld = w.isOld('artfx');
     this.atkOld = w.isOld('atklook');
     this.arrowOld = w.isOld('arrowfx');
+    this.sawOld = w.isOld('sawmode');
     this.zapTick = w.config.paceOld ? ZAP.tick : PACE.zapTick;
     const c = w.chaos;
     if (!c) return;
@@ -1772,8 +1773,13 @@ export class ChaosDraw {
       case 'saw':
         if (!this.fxOld) this.lnSawTrail(a);
         // 그림 맞추기: 제 탄 이모지가 없으면 무기 이모지 (회전톱 = 톱 그림이 돈다, 전엔 ⚙️ 마름모)
-        this.icon(a.p?.emoji ?? (this.artOld ? undefined : ARMS[a.src ?? '']?.emoji) ?? '⚙️', a.x, a.y, 24, false, a.t * 18);
+      {
+        // 개선 sawmode: 큰 회전체는 크게, 안 돌아오는 것은 끝에 옅어진다
+        const sz = this.sawOld ? 24 : SAW_SIZE[a.src ?? ''] ?? 24;
+        const fade = this.sawOld || sawModeOf(a.src) === 'return' ? 1 : Math.min(1, Math.max(0, (a.ttl - a.t) / SAW_FX.fade));
+        this.icon(a.p?.emoji ?? (this.artOld ? undefined : ARMS[a.src ?? '']?.emoji) ?? '⚙️', a.x, a.y, sz, false, a.t * 18, fade);
         break;
+      }
       case 'trap': {
         if (!this.fxOld) {
           this.trapFx(a, ctx);
@@ -2076,6 +2082,8 @@ export class ChaosDraw {
   private atkOld = false;
   /** 개선 arrowfx 전: 그림체 공통 탄이 화살 · 로켓 · 구슬까지 덮음 */
   private arrowOld = false;
+  /** 개선 sawmode 전 (회전체 모두 같은 크기 · 끝에 안 옅어짐) */
+  private sawOld = false;
   /** 운명의 수레바퀴: 그림 바퀴가 WHEEL.spin 초 동안 돌다 멈춤 (그림 없으면 색 칸 바퀴), 멈추면 나온 그림 셋 */
   private wheel(a: Actor, ctx: CanvasRenderingContext2D): void {
     const s = WHEEL.size;

@@ -1,6 +1,7 @@
 import { GROW, NORM } from '../data/fix-norm';
 import { PATCH_FX, PATCH_RING, PATCH_TTL } from '../data/fx-artfx';
 import { GUN, gunEff } from '../data/fix-gun';
+import { sawK } from '../data/fix-saw-k';
 import { THIN_LIVE, thinCount, thinEff, thinTtl, ZONE_TTL } from '../data/fix-thin';
 import { ART_PACE } from '../data/fx-artpace';
 import { BALANCE } from '../data/balance';
@@ -26,7 +27,7 @@ import { ANGEL_ARROW, SPIRIT, type SpiritAttack } from '../data/fix-spirit';
 import { MHAND } from '../data/fix-mhand';
 import { DRONE, STAMP, SWEEP, UFX0, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
 import { clamp, dist2 } from '../core/math';
-import { BEAM, SAW, SAW_BACK, SPELL, SWARM, ZAP, type BeamCharge, type BeamSweep, type Flock, type FlockMember, type SawSeek, type SpellFx } from '../data/fx-lines';
+import { BEAM, SAW, SAW_BACK, SAW_FX, SAW_SIZE, sawModeOf, SPELL, SWARM, ZAP, type BeamCharge, type BeamSweep, type Flock, type FlockMember, type SawSeek, type SpellFx } from '../data/fx-lines';
 import { QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
 import { COLUMN, STORM, STRIKE } from '../data/fx-sky';
 import { SKY, dropFire, meteorFire, rainFire, skyMove } from './sky';
@@ -277,6 +278,8 @@ export class Chaos {
     if (tl < 5) thinEff(spec, e, tl);
     // 개선 gun: 총은 레벨과 상관없이 덜 자주 · 덜 많이 · 세게 (data/fix-gun.ts)
     if (spec.cat === 'gun' && !this.w.isOld('gun')) gunEff(spec, e, Math.max(1, this.lv(spec.id)), !this.w.isOld('gunrate'), !this.w.isOld('gunspurt'));
+    // 개선 sawmode: 회전체 움직임을 바꾼 만큼 피해를 맞춤 (data/fix-saw-k.ts)
+    if (spec.kind === 'saw' && !this.w.isOld('sawmode')) e.dmg *= sawK(spec.id, Math.max(1, this.lv(spec.id)));
     return e;
   }
 
@@ -1879,7 +1882,7 @@ export class Chaos {
           const sw = this.add('saw', from.x, from.y - 10, { vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, ttl: (p.ttl ?? 5) * this.durMul, p, dmg: (p.dmg ?? 1.5) * D, hits: true, r: range });
           if (sw && !old) {
             sw.t = -i * SAW.gap;
-            this.sawLaunch(sw);
+            this.sawLaunch(sw, t);
           }
           if (sw && this.fusion.active && this.fusion.has(spec.id)) this.fusion.shot(spec.id, sw);
         }
@@ -3273,12 +3276,13 @@ export class Chaos {
         a.x += a.vx * dt;
         a.y += a.vy * dt;
         let bounced = false;
-        if (!sv?.back && ((a.x < 10 && a.vx < 0) || (a.x > W - 10 && a.vx > 0))) {
+        const wallOk = !sv?.back && sv?.mode !== 'orbit';
+        if (wallOk && ((a.x < 10 && a.vx < 0) || (a.x > W - 10 && a.vx > 0))) {
           a.vx = -a.vx;
           bounced = true;
         }
         const top = LINE - a.r;
-        if (!sv?.back && ((a.y < top && a.vy < 0) || (a.y > LINE - 10 && a.vy > 0))) {
+        if (wallOk && ((a.y < top && a.vy < 0) || (a.y > LINE - 10 && a.vy > 0))) {
           a.vy = -a.vy;
           bounced = true;
         }
@@ -3288,12 +3292,38 @@ export class Chaos {
           a.cd = 0.3;
           a.hits!.clear();
         }
-        for (const e of w.enemiesNear(a.x, a.y, 14)) {
+        // 개선 sawmode: 큰 회전체 (대형 표창 · 궤도 고리 · 법륜) 는 맞는 범위도 크다
+        const sawR = sv?.mode ? (14 * (SAW_SIZE[a.src ?? ''] ?? 24)) / 24 : 14;
+        for (const e of w.enemiesNear(a.x, a.y, sawR)) {
           if (a.hits!.has(e.id)) continue;
           // 쫓는 회전체는 벤 적을 SAW.recut 초 동안 다시 안 벤다 (한 적 둘레를 맴돌며 갈지 않게)
-          if (sv && w.time - (sv.cut.get(e.id) ?? -99) < SAW.recut) continue;
+          if (sv && w.time - (sv.cut.get(e.id) ?? -99) < (sv.mode === 'orbit' ? SAW_FX.orbitRecut : SAW.recut)) continue;
           a.hits!.add(e.id);
           sv?.cut.set(e.id, w.time);
+          // 개선 sawmode: 공은 맞은 적에서 튕겨 나가며 조금 느려진다
+          if (sv?.mode === 'ricochet') {
+            const nx = a.x - e.x;
+            const ny = a.y - e.y;
+            const nd = Math.hypot(nx, ny) || 1;
+            const vn = (a.vx * nx + a.vy * ny) / nd;
+            if (vn < 0) ((a.vx -= (2 * vn * nx) / nd), (a.vy -= (2 * vn * ny) / nd));
+            // 튄 쪽 앞에 다음 적이 있으면 그쪽으로 (당구처럼 이어 맞힘)
+            let nb: Enemy | null = null;
+            let bd = Infinity;
+            for (const o of w.enemiesNear(a.x, a.y, SAW.seekR)) {
+              if (o === e || o.dead || !this.visible(o) || w.time - (sv.cut.get(o.id) ?? -99) < SAW.recut) continue;
+              const d = dist2(a.x, a.y, o.x, o.y);
+              if ((o.x - a.x) * a.vx + (o.y - a.y) * a.vy > -0.3 * Math.sqrt(d) * Math.hypot(a.vx, a.vy) && d < bd) ((bd = d), (nb = o));
+            }
+            if (nb) {
+              const g = Math.atan2(nb.y - a.y, nb.x - a.x);
+              const s0 = Math.hypot(a.vx, a.vy);
+              ((a.vx = Math.cos(g) * s0), (a.vy = Math.sin(g) * s0));
+            }
+            const cur = Math.hypot(a.vx, a.vy) || 1;
+            const sp = Math.max(sv.sp * SAW_FX.minK, cur * SAW_FX.bounceK);
+            ((a.vx *= sp / cur), (a.vy *= sp / cur));
+          }
           if (this.fusion.mode === 3 && this.fusion.has(a.src)) {
             this.fusion.act3(a.src, e.x, e.y, e, a);
             continue;
@@ -4355,9 +4385,48 @@ export class Chaos {
   }
 
   /** 회전체: 나간 자리를 기억한다 (돌아올 곳) */
-  private sawLaunch(a: Actor): void {
+  private sawLaunch(a: Actor, t?: Enemy): void {
     this.fxLinesGc(this.fxLines.saw);
-    this.fxLines.saw.set(a.id, { hx: a.x, hy: a.y, sp: Math.hypot(a.vx, a.vy), cut: new Map(), tgt: null, back: false });
+    const mode = this.w.isOld('sawmode') ? undefined : sawModeOf(a.src);
+    const s: SawSeek = { hx: a.x, hy: a.y, sp: Math.hypot(a.vx, a.vy), cut: new Map(), tgt: null, back: false, mode };
+    if (mode === 'orbit' && t) ((s.tgt = t), (s.cx = t.x), (s.cy = t.y));
+    this.fxLines.saw.set(a.id, s);
+  }
+
+  /** 개선 sawmode orbit: 표적 무리 가운데로 가서 반지름 orbitR 로 돈다 (가운데는 표적을 천천히 따라감) */
+  private sawOrbit(a: Actor, s: SawSeek, dt: number): void {
+    if (s.cx === undefined || s.cy === undefined) ((s.cx = a.x), (s.cy = a.y - 120));
+    let t = s.tgt && !s.tgt.dead ? s.tgt : null;
+    if (!t) {
+      let bd = Infinity;
+      for (const e of this.w.enemiesNear(s.cx, s.cy!, SAW.seekR)) {
+        const d = dist2(s.cx, s.cy!, e.x, e.y);
+        if (!e.dead && this.visible(e) && d < bd) ((bd = d), (t = e));
+      }
+      s.tgt = t;
+    }
+    if (t) {
+      const dx = t.x - s.cx;
+      const dy = t.y - s.cy!;
+      const d = Math.hypot(dx, dy);
+      const m = Math.min(d, SAW_FX.orbitFollow * dt);
+      if (d > 0) ((s.cx += (dx / d) * m), (s.cy! += (dy / d) * m));
+    }
+    s.cy = Math.min(s.cy!, this.LINE - SAW_FX.orbitR - 10);
+    // 반지름이 숨 쉬듯 줄었다 늘어 무리 안쪽까지 훑는다
+    const R = SAW_FX.orbitR * (s.orb ? 0.6 + 0.4 * Math.cos((s.oa ?? 0) * 0.5) : 1);
+    if (!s.orb) {
+      const dx = s.cx - a.x;
+      const dy = s.cy - a.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d <= R + 8 && a.t > 0) ((s.orb = true), (s.oa = Math.atan2(a.y - s.cy, a.x - s.cx)));
+      else if (a.t > 0) ((a.vx = (dx / d) * s.sp), (a.vy = (dy / d) * s.sp));
+    }
+    if (s.orb && dt > 0) {
+      s.oa = (s.oa ?? 0) + SAW_FX.orbitW * dt;
+      a.vx = (s.cx + Math.cos(s.oa) * R - a.x) / dt;
+      a.vy = (s.cy + Math.sin(s.oa) * R - a.y) / dt;
+    }
   }
 
   /** 회전체 조향: seekAfter 뒤 안 벤 가장 가까운 적으로 꺾고, 끝 back 초는 자리로 */
@@ -4373,7 +4442,12 @@ export class Chaos {
       a.vy = Math.sin(g) * sp;
     };
     const old = this.w.isOld('sawback');
-    if (!s.back && a.t >= a.ttl - (old ? SAW.back : SAW_BACK.back)) ((s.back = true), (s.bt = a.t));
+    // 개선 sawmode: 공은 안 쫓고, 궤도는 돌고, 톱 · 표창은 안 돌아와 끝에 가던 쪽으로 옅어진다
+    if (s.mode === 'ricochet') return;
+    if (s.mode === 'orbit') return this.sawOrbit(a, s, dt);
+    if (s.mode === 'roam' && a.ttl - a.t < SAW_FX.fade) return;
+    const backT = old ? SAW.back : s.mode === 'return' ? Math.min(SAW_BACK.back, a.ttl * SAW_FX.backFrac) : SAW_BACK.back;
+    if (s.mode !== 'roam' && !s.back && a.t >= a.ttl - backT) ((s.back = true), (s.bt = a.t));
     if (s.back) {
       const d = Math.hypot(s.hx - a.x, s.hy - a.y);
       if (old) {
