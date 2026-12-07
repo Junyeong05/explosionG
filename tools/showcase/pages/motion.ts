@@ -53,6 +53,18 @@ const sections: Page['sections'] = [
     ],
   },
   {
+    id: 'ground',
+    title: '떼 · 소환수 · 돌격 · 구르기',
+    scenes: [
+      ...pair(one('arm_sw_ants', 3), ['crawl'], '개미 떼 Lv3', '"기어가 문다" 인데 파리처럼 빙빙 돈다.', '바닥에 흩어진 채 가는 쪽으로 머리, 적 위에서는 제자리에서 떤다.'),
+      ...pair(one('arm_sw_snakes', 3), ['crawl'], '뱀 떼 Lv3', '공중에서 원을 그린다.', '바닥에 흩어져 기어간다.'),
+      ...pair(one('arm_bear', 3), ['unitend'], '곰 Lv3', '마지막 한 대 뒤 뿅 사라진다.', '돌아서 아래로 물러나며 옅어진다.'),
+      ...pair(one('arm_su_turtle', 3), ['unitend'], '폭뢰 거북 Lv3', '못 닿고 시간이 다 되면 안 터지고 사라진다.', '시간이 다 되면 그 자리에서 터진다.'),
+      ...pair(one('arm_c_tram', 3), ['train'], '전동차 Lv3', '세 칸이 서로 다른 높이로 따로 가고 적 쪽으로 꺾는다.', '세 칸이 한 줄로 붙어 곧게 가로지른다.'),
+      ...pair(one('arm_bowling', 3), ['roll'], '철구 Lv3', '그림체 판에서 세운 채 미끄러져 올라간다.', '구른 거리만큼 돈다.'),
+    ],
+  },
+  {
     id: 'angel',
     title: '천사: 카드대로 빛 화살',
     scenes: [

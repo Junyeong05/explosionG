@@ -27,7 +27,7 @@ import { GATE, GRADE_MUL, gated, type FuseRule } from '../data/fuseRules';
 import { HERO } from '../data/fix-hero';
 import { ANGEL_ARROW, SPIRIT, type SpiritAttack } from '../data/fix-spirit';
 import { MHAND } from '../data/fix-mhand';
-import { DRONE, STAMP, SWEEP, UFX0, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
+import { DRONE, STAMP, STAMP_TRAIN, SWEEP, TRAIN, TRAIN_K, UFX0, UNIT_END, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
 import { clamp, dist2 } from '../core/math';
 import { BEAM, SAW, SAW_BACK, SAW_FX, SAW_SIZE, sawModeOf, SPELL, SWARM, ZAP, type BeamCharge, type BeamSweep, type Flock, type FlockMember, type SawSeek, type SpellFx } from '../data/fx-lines';
 import { QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
@@ -285,6 +285,7 @@ export class Chaos {
     // 개선 tossblast: 한 번 터지는 투척은 튕김 대신 큰 폭발, 그만큼 피해를 맞춤 (data/fix-toss-k.ts)
     if (spec.kind === 'toss' && !this.w.isOld('tossblast')) e.dmg *= tossK(spec.id, Math.max(1, this.lv(spec.id)));
     if (spec.kind === 'rain' && !this.w.isOld('skyfall')) e.dmg *= lvK(SKY_K, spec.id, Math.max(1, this.lv(spec.id)));
+    if (spec.kind === 'stamp' && !this.w.isOld('train')) e.dmg *= lvK(TRAIN_K, spec.id, Math.max(1, this.lv(spec.id)));
     return e;
   }
 
@@ -4751,12 +4752,15 @@ export class Chaos {
     const dir = side ? (rng.chance(0.5) ? 1 : -1) : 1;
     this.ufxPrune();
     let delay = 0;
+    // 개선 train: 전동차는 한 줄 (같은 높이 · 같은 빠르기 · 칸 간격, 뒤 칸은 화면 밖 뒤에서 같이 출발)
+    const train = side && STAMP_TRAIN.has(spec.id) && !this.w.isOld('train');
+    const trainY = clamp(t.y + rng.range(-40, 40), this.LINE - range, this.LINE - 20);
     for (let i = 0; i < n; i++) {
-      if (i > 0) delay += STAMP.gap * rng.range(0.6, 1.4);
-      const sp = speed * (1 + rng.range(-STAMP.speedJit, STAMP.speedJit));
+      if (i > 0 && !train) delay += STAMP.gap * rng.range(0.6, 1.4);
+      const sp = train ? speed : speed * (1 + rng.range(-STAMP.speedJit, STAMP.speedJit));
       const g = side ? (dir > 0 ? 0 : Math.PI) : -Math.PI / 2;
-      const x = side ? (dir > 0 ? 14 : W - 14) : clamp(t.x + (i - (n - 1) / 2) * STAMP.laneGap + rng.range(-STAMP.laneJit, STAMP.laneJit), 20, W - 20);
-      const y = side ? clamp(t.y + rng.range(-40, 40), this.LINE - range, this.LINE - 20) : this.LINE + 12;
+      const x = train ? (dir > 0 ? 14 - i * TRAIN.gap : W - 14 + i * TRAIN.gap) : side ? (dir > 0 ? 14 : W - 14) : clamp(t.x + (i - (n - 1) / 2) * STAMP.laneGap + rng.range(-STAMP.laneJit, STAMP.laneJit), 20, W - 20);
+      const y = train ? trainY : side ? clamp(t.y + rng.range(-40, 40), this.LINE - range, this.LINE - 20) : this.LINE + 12;
       // 위로 달리기: 전처럼 사거리 끝(방어선 위 range + 30)까지 가는 시간 (가속 구간을 넣어서)
       const dist = range + 42;
       const rampD = (sp * STAMP.ramp * (STAMP.start + STAMP.top)) / 2;
@@ -4792,7 +4796,8 @@ export class Chaos {
     }
     if (a.t < STAMP.windup) return true;
     const side = Math.abs(Math.cos(s.base)) > 0.7;
-    const cone = side ? STAMP.coneSide : STAMP.coneUp;
+    const train = side && STAMP_TRAIN.has(a.src) && !w.isOld('train');
+    const cone = train ? 0 : side ? STAMP.coneSide : STAMP.coneUp;
     let best: Enemy | null = null;
     let bd = STAMP.look * STAMP.look;
     const hx = Math.cos(s.head);
@@ -4862,12 +4867,14 @@ export class Chaos {
         e.pack = null;
         e.held = Math.max(e.held, STAMP.held);
       }
-      if (s.gap <= 0) {
+      if (s.gap <= 0 && !train) {
         a.cd = STAMP.stop;
         s.gap = STAMP.stopGap;
       }
     }
-    const inside = side ? a.x > -40 && a.x < W + 40 : a.y > -40 && a.y < w.field.height;
+    // 개선 train: 뒤 칸은 화면 밖 뒤에서 출발하니 그만큼 더 둔다
+    const out = train ? 40 + TRAIN.gap * 4 : 40;
+    const inside = side ? a.x > -out && a.x < W + out : a.y > -40 && a.y < w.field.height;
     if (this.fusion.active && this.fusion.has(a.src) && a.t > 0.3 + STAMP.windup && ((a.vx > 0 && a.x > W) || (a.vx < 0 && a.x < 0) || (a.vy < 0 && a.y < 0)) && this.fusion.edge(a.src, a)) return true;
     return inside;
   }
@@ -4960,6 +4967,20 @@ export class Chaos {
       this.unitFx.set(a.id, s);
     }
     a.cd -= dt;
+    const endNew = !w.isOld('unitend');
+    if (a.n < 0) {
+      // 개선 unitend: 다 때린 근접 소환수는 돌아서 아래로 물러난다 (그림은 옅어짐)
+      a.vx = 0;
+      a.vy = UNIT_END.back;
+      a.y += UNIT_END.back * dt;
+      s.head = Math.PI / 2;
+      return true;
+    }
+    if (endNew && a.n === 0 && !p.melee && p.boom && a.t + dt >= a.ttl) {
+      // 개선 unitend: 자폭형이 못 닿고 시간이 다 되면 그 자리에서 터진다
+      this.boom(a.x, a.y, p.boom * this.areaMul, a.dmg, p);
+      return false;
+    }
     if (a.n > 0) {
       // 자폭: 맡은 적에 붙어 부풀었다 터진다
       const e = a.target && !a.target.dead ? a.target : null;
@@ -5019,7 +5040,10 @@ export class Chaos {
         a.left--;
         if (a.left <= 0) {
           if (p.boom) this.boom(a.x, a.y, p.boom * this.areaMul, a.dmg * 1.5, p);
-          return false;
+          if (!endNew) return false;
+          a.n = -1;
+          a.ttl = a.t + UNIT_END.exit;
+          return true;
         }
         // 들이받고 물러난다 (다시 달려들어 다음 한 대)
         a.x -= (dx / d) * WALKER.recoil;

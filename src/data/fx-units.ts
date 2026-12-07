@@ -37,6 +37,19 @@ export const STAMP = {
 } as const;
 
 /** 소환수: 하나씩 늦게 ±30° 로 튀어나와 각자 빠르기로 흔들리며 가다, 가까우면 돌진해 들이받는다. 자폭은 부풀었다 터진다 */
+/**
+ * 개선 unitend (12-07 움직임 점검 8묶음: 소환수가 다 때리거나 시간이 다 되면 그 자리에서 뿅 사라졌다).
+ * 근접은 마지막 한 대 뒤 exit 초 동안 돌아서 아래로 back px/s 물러나며 옅어진다, 시간이 다 된 소환수도 끝 exit 초에 옅어진다,
+ * 자폭형 (근접 아님 · 폭발 있음) 은 못 닿고 시간이 다 되면 그 자리에서 터진다.
+ */
+/** 개선 train (12-07 움직임 점검 9묶음): 칸이 줄지어 가는 돌격 (전동차). 같은 높이 · 같은 빠르기 · 칸 간격 gap px, 안 꺾고 멈칫도 안 함 */
+export const STAMP_TRAIN: ReadonlySet<string> = new Set(['arm_c_tram']);
+export const TRAIN = { gap: 36 } as const;
+/** 안 꺾게 한 만큼 혼자 든 판 딜을 전과 맞추는 배율 [Lv1, Lv3, Lv5] (weapon-audit OLDS=train 과 지금) */
+export const TRAIN_K: Record<string, [number, number, number]> = { arm_c_tram: [1.13, 1.28, 1.72] };
+
+export const UNIT_END = { exit: 0.4, back: 70 } as const;
+
 export const WALKER = {
   /** 한 마리마다 늦게 (초) × 0.6~1.4 */
   gap: 0.11,

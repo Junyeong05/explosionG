@@ -79,6 +79,12 @@ export const SAW_SIZE: Readonly<Record<string, number>> = { arm_sp_star: 34, arm
  */
 export const SWARM = { gap: 0.06, spread: 1.1, homing: 3.5, turn: 0.7, boost: 0.15, speed: 1.25, maxFly: 1.3, spot: 0.7, formFade: 0.3, bite: 14 } as const;
 
+/**
+ * 개선 crawl (12-07 움직임 점검 7묶음): 기는 떼 (개미 · 거미 · 뱀, 피라냐는 물결) 는 날벌레처럼 빙빙 돌지 않고
+ * 바닥에 흩어진 채 가는 쪽으로 머리를 두고, 적 위에서는 제자리에서 떤다 (그림만).
+ */
+export const SWARM_CRAWL: ReadonlySet<string> = new Set(['arm_sw_ants', 'arm_sw_spiders', 'arm_sw_snakes', 'arm_sw_piranha']);
+
 /** 주문 (spell): 마법진 → 걸린 적(분신 · 가속은 무기 자리) 빛줄기 thread 초. 시간 정지는 정지한 동안 구역이 푸르고 시계 고리 */
 export const SPELL = { thread: 0.75, reach: 0.18, maxThreads: 14 } as const;
 

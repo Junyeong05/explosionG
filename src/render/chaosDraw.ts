@@ -6,7 +6,7 @@ import { BALANCE } from '../data/balance';
 import { ARMS, CATEGORY_COLOR, chaosEvent, hasRange, type ChaosEventId, type GunLook } from '../data/chaos';
 import { TAU, clamp, easeOutCubic } from '../core/math';
 import { CAST_SEC, SOUL_BURST, TAG_MINI, TRAP_FLY_SEC, type Actor, type Chaos } from '../sim/chaos';
-import { BEAM, SAW_FX, SAW_SIZE, SPELL, SWARM, ZAP, sawModeOf } from '../data/fx-lines';
+import { BEAM, SAW_FX, SAW_SIZE, SPELL, SWARM, SWARM_CRAWL, ZAP, sawModeOf } from '../data/fx-lines';
 import { TAG_ALLY } from '../sim/fusion';
 import { glyphFor, paintGlyph } from './glyphs';
 import { fuseName, reactName } from '../data/combineV4';
@@ -25,7 +25,7 @@ import { drawSkinnedUnit, drawUnitShape, type UnitLook } from './unitLook';
 import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
 import { SKY, type SkyFall } from '../sim/sky';
 import { RAIN, SKY_FX, SKY_LOOK } from '../data/fx-sky';
-import { STAMP, SWEEP_COLOR, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
+import { STAMP, SWEEP_COLOR, UNIT_END, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
 // 체감 (V)
 import { effective, type WeaponSpec } from '../data/chaos';
 import { FEEL_V } from '../data/feel-v';
@@ -897,6 +897,9 @@ export class ChaosDraw {
     this.atkOld = w.isOld('atklook');
     this.arrowOld = w.isOld('arrowfx');
     this.sawOld = w.isOld('sawmode');
+    this.crawlOld = w.isOld('crawl');
+    this.unitEndOld = w.isOld('unitend');
+    this.rollOld = w.isOld('roll');
     this.zapTick = w.config.paceOld ? ZAP.tick : PACE.zapTick;
     const c = w.chaos;
     if (!c) return;
@@ -1978,6 +1981,21 @@ export class ChaosDraw {
         ctx.fillStyle = rgba('#000000', 0.16 * fade);
         ctx.fill();
         const size = a.p?.size ?? 10;
+        if (!this.crawlOld && SWARM_CRAWL.has(a.src ?? '')) {
+          // 개선 crawl: 바닥에 흩어진 채 (자리 고정), 가는 쪽으로 머리, 적 위에선 제자리에서 떤다. 피라냐는 물결
+          const sp = Math.hypot(a.vx, a.vy);
+          const fish = a.src === 'arm_sw_piranha';
+          for (let i = 0; i < a.n; i++) {
+            const g = i * 2.399;
+            const rad = a.r * (0.25 + 0.7 * ((i * 0.618) % 1));
+            const jx = fish ? Math.sin(this.time * 5 + i) * 3 : Math.sin(this.time * 23 + i * 3.1) * 1.2;
+            const jy = fish ? Math.cos(this.time * 4 + i * 1.3) * 2 : Math.cos(this.time * 19 + i * 2.3) * 1.2;
+            const right = sp > 5 ? a.vx > 0 : (i * 0.37) % 1 > 0.5;
+            const tilt = sp > 5 ? clamp(Math.atan2(a.vy, Math.abs(a.vx) + 1), -0.6, 0.6) : Math.sin(this.time * 3 + i) * 0.25;
+            this.icon(a.emoji ?? '🐜', a.x + Math.cos(g) * rad + jx, a.y + Math.sin(g) * rad * 0.7 + jy, size, right, right ? tilt : -tilt, fade);
+          }
+          break;
+        }
         for (let i = 0; i < a.n; i++) {
           const g = i * 2.399 + this.time * (1.6 + (i % 3) * 0.5) * (i % 2 ? 1 : -1);
           const rad = a.r * (0.3 + 0.7 * ((i * 0.618) % 1)) * (0.85 + 0.15 * Math.sin(this.time * 4 + i));
@@ -2084,6 +2102,13 @@ export class ChaosDraw {
   private arrowOld = false;
   /** 개선 sawmode 전 (회전체 모두 같은 크기 · 끝에 안 옅어짐) */
   private sawOld = false;
+  /** 개선 crawl 전 (기는 떼도 빙빙) */
+  private crawlOld = false;
+  /** 개선 unitend 전 (소환수가 끝에 뿅 사라짐) */
+  private unitEndOld = false;
+  /** 개선 roll 전 (그림체 판 좁은 쓸기 공이 세운 채 미끄러짐) · 지금 그리는 그림은 세운 그림이어도 돌린다 */
+  private rollOld = false;
+  private spinSprite = false;
   /** 운명의 수레바퀴: 그림 바퀴가 WHEEL.spin 초 동안 돌다 멈춤 (그림 없으면 색 칸 바퀴), 멈추면 나온 그림 셋 */
   private wheel(a: Actor, ctx: CanvasRenderingContext2D): void {
     const s = WHEEL.size;
@@ -2783,9 +2808,18 @@ export class ChaosDraw {
     const size = a.p?.size ?? 10;
     const age = now - f.t0;
     const col = this.srcCol(a.src, CATEGORY_COLOR.swarm);
+    const crawl = !this.crawlOld && SWARM_CRAWL.has(a.src ?? '');
     f.m.forEach((m, i) => {
       if (age < m.d) return;
       const al = 1 - form;
+      if (crawl) {
+        // 개선 crawl: 기어가는 것은 꼬리 · 날갯짓 없이 가는 쪽으로 머리, 다리처럼 잘게 떤다
+        const right = m.vx > 0;
+        const tilt = clamp(Math.atan2(m.vy, Math.abs(m.vx) + 1), -0.7, 0.7);
+        const j = a.src === 'arm_sw_piranha' ? Math.sin(this.time * 6 + i) * 3 : Math.sin(this.time * 25 + i * 2.1) * 0.8;
+        this.icon(a.emoji ?? '🐜', m.x + j, m.y - j * 0.5, size, right, right ? tilt : -tilt, al);
+        return;
+      }
       if (!m.on) {
         // 나는 중: 날갯짓처럼 흔들리고 짧은 꼬리
         const sp = Math.hypot(m.vx, m.vy) || 1;
@@ -3996,7 +4030,7 @@ export class ChaosDraw {
       ctx.save();
       ctx.translate(x, y);
       // 옆모습은 세운 채로: 가는 쪽(좌우)을 보게 뒤집는다 (위아래로 갈 땐 그대로). 늘림 · 눌림은 그대로
-      if (th.upright) {
+      if (th.upright && !this.spinSprite) {
         const d = Math.sin(rot);
         let turn = Math.abs(d) > 0.3 && Math.sign(d) !== (th.face ?? -1);
         let fs = turn ? -1 : 1;
@@ -4165,11 +4199,17 @@ export class ChaosDraw {
       sx = v.sx;
       sy = v.sy;
     }
+    // 개선 unitend: 끝 UNIT_END.exit 초에 옅어진다 (물러나는 근접 · 시간이 다 된 소환수)
+    const fade = this.unitEndOld ? 1 : clamp((a.ttl - a.t) / UNIT_END.exit, 0, 1);
     // 도형은 가는 쪽이 +x 라 sprite 의 (가로, 세로=앞) 늘어남을 바꿔 준다
-    if (this.units?.shape) this.unitShape(a, x, y, size * 1.15, head, true, sy, sx);
-    else {
+    if (this.units?.shape) {
+      const ga = ctx.globalAlpha;
+      ctx.globalAlpha = ga * fade;
+      this.unitShape(a, x, y, size * 1.15, head, true, sy, sx);
+      ctx.globalAlpha = ga;
+    } else {
       this.faceId = a.id;
-      this.sprite(a.emoji ?? '💂', x, y, size, head + Math.PI / 2, sx, sy);
+      this.sprite(a.emoji ?? '💂', x, y, size, head + Math.PI / 2, sx, sy, fade);
       this.faceId = 0;
     }
   }
@@ -4198,8 +4238,10 @@ export class ChaosDraw {
       ctx.fillStyle = g;
       ctx.fillRect(a.x - size * 0.32, a.y, size * 0.64, len);
       if (Math.random() < 0.5) this.puff(a.x + (Math.random() < 0.5 ? -1 : 1) * size * 0.4, a.y + size * 0.3, (Math.random() - 0.5) * 30, 20, 0.4, 1.6 + Math.random() * 1.8, '#a7a291');
-      // 구른 거리만큼 돈다
+      // 구른 거리만큼 돈다 (개선 roll: 그림체 판에서 세운 그림이어도 굴린다)
+      this.spinSprite = !this.rollOld;
       this.sprite(key, a.x, a.y, size, -(BALANCE.field.defenseLineY + 20 - a.y) / (size * 0.5));
+      this.spinSprite = false;
       return;
     }
     const wall = this.atkOld ? undefined : SWEEP_WALL[this.curSrc ?? a.src ?? ''];
