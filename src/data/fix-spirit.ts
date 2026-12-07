@@ -8,7 +8,7 @@
  *   3. 혼 폭발 = 사방 열여섯 발 대신 제 공격을 크게 한 번 (burstMul). 합친 정령은 사방 여덟 발 (fusedRing)
  * 실린 정령 (다른 몸 안 재료) · 합성 시연이 바꾼 폭발은 그대로. 고치기 전 모습은 꼬리표 'spirit' (RunConfig.olds, 미리보기 olds: ['spirit'], 봇 OLDS=spirit).
  */
-export type SpiritVerb = 'fan' | 'orb' | 'lob' | 'frost' | 'bolt' | 'pillar' | 'burst' | 'tractor' | 'snipe' | 'swarm' | 'prison' | 'vortex' | 'rapid';
+export type SpiritVerb = 'fan' | 'orb' | 'lob' | 'frost' | 'bolt' | 'pillar' | 'burst' | 'tractor' | 'snipe' | 'swarm' | 'prison' | 'vortex' | 'rapid' | 'arrow';
 
 export interface SpiritAttack {
   verb: SpiritVerb;
@@ -56,3 +56,10 @@ export const SPIRIT = {
     arm_drone: { verb: 'rapid', cd: 1, dmg: 1, line: '드론 둘이 레이저를 자주 (그대로)' },
   } as Record<string, SpiritAttack>,
 } as const;
+
+/**
+ * 개선 angel (12-07 유저: "천사는 뭔 기술인지 모르겠다, 투사체가 날아가는 형태도 아니고").
+ * 전: 카드는 "빛 화살" 인데 표적 세로줄에 화면 맨 위부터 빛 띠 (pillar) 가 떠서 천사와 이어지지 않았다.
+ * 지금: 천사가 큰 빛 화살 한 발을 쏴 n 마리를 꿰뚫는다 (보이게 느리게). 고치기 전 꼬리표 'angel'.
+ */
+export const ANGEL_ARROW: SpiritAttack = { verb: 'arrow', cd: 2.4, dmg: 1.45, n: 3, speed: 520, line: '큰 빛 화살 한 발이 셋을 꿰뚫는다' };

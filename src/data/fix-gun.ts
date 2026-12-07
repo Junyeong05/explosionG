@@ -30,6 +30,11 @@ export const GUN_RATE = {
   minCd: 0.5,
   /** 초당 나가는 탄 상한 (한 번 수 × 연발 ÷ 간격) */
   maxRate: 3,
+  /**
+   * 한 발씩 쏘던 연사총이 상한에 걸리면 이만큼 몰아 쏘고 쉰다 (12-07 점검: 0.5초마다 한 덩이씩 = 메트로놈, 화염방사기 · 고압 수포는 줄기가 안 됨).
+   * 초당 탄 수는 그대로 (maxRate), 간격만 spurt / maxRate 초
+   */
+  spurt: 3,
 };
 
 /** 잰 배율 (Lv1 · 3 · 5, 혼자 든 판 딜을 전과 맞춤, fix-gun-k.ts = tools/meeting/gun-gen.py) 을 레벨 L 로 (사이는 기하 보간) */
@@ -43,7 +48,7 @@ function measured(id: string, L: number): number {
 }
 
 /** L 레벨 총 수치에 gun 을 씌운다 (e 를 고친다) */
-export function gunEff(spec: WeaponSpec, e: { p: WeaponParams; dmg: number; cd: number }, L: number, rate = false): void {
+export function gunEff(spec: WeaponSpec, e: { p: WeaponParams; dmg: number; cd: number }, L: number, rate = false, spurt = false): void {
   if (spec.cat !== 'gun') return;
   const p = e.p;
   let k = 1;
@@ -61,14 +66,21 @@ export function gunEff(spec: WeaponSpec, e: { p: WeaponParams; dmg: number; cd: 
     e.cd *= GUN.cd;
     k *= GUN.cd;
     if (rate) {
-      // gunrate: 더 늦추고, 간격 바닥 · 초당 탄 상한
-      let r = GUN_RATE.cd;
-      const T = spec.cd * e.cd * r;
+      // gunrate: 더 늦추고, 간격 바닥 · 초당 탄 상한. 한 발씩 쏘던 연사총은 몰아 쏘기 (spurt 발) 로
+      const T0 = spec.cd * e.cd;
       const n = (p.count ?? 1) * (p.burst ?? 1);
-      const need = Math.max(GUN_RATE.minCd, n / GUN_RATE.maxRate);
-      if (T < need) r *= need / T;
-      e.cd *= r;
-      k *= r;
+      let T = T0 * GUN_RATE.cd;
+      let n2 = n;
+      if (T < Math.max(GUN_RATE.minCd, n / GUN_RATE.maxRate)) {
+        if (n === 1 && spurt) {
+          n2 = GUN_RATE.spurt;
+          p.burst = n2;
+        }
+        T = Math.max(T, GUN_RATE.minCd, n2 / GUN_RATE.maxRate);
+      }
+      e.cd *= T / T0;
+      // 초당 피해 그대로: 한 발 × (전 초당 탄 ÷ 지금 초당 탄)
+      k *= n / T0 / (n2 / T);
     }
   }
   e.dmg *= k * measured(spec.id, L);

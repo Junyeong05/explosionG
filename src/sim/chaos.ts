@@ -22,7 +22,7 @@ import { FUSEJ } from '../data/fix-fusej';
 import { RAMP } from '../data/fix-early';
 import { GATE, GRADE_MUL, gated, type FuseRule } from '../data/fuseRules';
 import { HERO } from '../data/fix-hero';
-import { SPIRIT, type SpiritAttack } from '../data/fix-spirit';
+import { ANGEL_ARROW, SPIRIT, type SpiritAttack } from '../data/fix-spirit';
 import { MHAND } from '../data/fix-mhand';
 import { DRONE, STAMP, SWEEP, UFX0, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
 import { clamp, dist2 } from '../core/math';
@@ -276,7 +276,7 @@ export class Chaos {
     const tl = this.thinLv(spec.id);
     if (tl < 5) thinEff(spec, e, tl);
     // 개선 gun: 총은 레벨과 상관없이 덜 자주 · 덜 많이 · 세게 (data/fix-gun.ts)
-    if (spec.cat === 'gun' && !this.w.isOld('gun')) gunEff(spec, e, Math.max(1, this.lv(spec.id)), !this.w.isOld('gunrate'));
+    if (spec.cat === 'gun' && !this.w.isOld('gun')) gunEff(spec, e, Math.max(1, this.lv(spec.id)), !this.w.isOld('gunrate'), !this.w.isOld('gunspurt'));
     return e;
   }
 
@@ -2555,6 +2555,11 @@ export class Chaos {
         this.add('ring', t.x, t.y, { ttl: 0.3, r: 22 * sz, emoji: col });
         break;
       }
+      case 'arrow':
+        // 개선 angel: 큰 빛 화살 (보이게 느리게, n 마리 꿰뚫음)
+        this.add('ring', a.x, a.y, { ttl: 0.25, r: 14, emoji: col });
+        this.bullet(src, a.x, a.y, g, { ...p, pierce: (S.n ?? 3) + (big ? 2 : 0), speed: S.speed ?? 520, tracer: 'arrow', size: big ? 10 : 8 }, dmg, a.r * 1.8, 0);
+        break;
       case 'snipe':
         this.add('ring', a.x, a.y, { ttl: 0.25, r: 16, emoji: col });
         this.bullet(src, a.x, a.y, g, { ...p, pierce: 99, speed: S.speed ?? 2400, tracer: 'line', size: big ? 5 : p.size }, dmg, a.r * 1.8, 0);
@@ -3315,7 +3320,7 @@ export class Chaos {
         const mini = (a.tag & TAG_MINI) !== 0;
         const df = mini || w.config.fxOld ? undefined : this.droneFx(a);
         // 개선 spirit 2 · 3: 정령마다 제 공격 (실린 정령 · 예전 연출 · 꼬리표 spirit 은 그대로)
-        const S = df && !w.isOld('spirit') ? SPIRIT.by[a.src] : undefined;
+        const S = df && !w.isOld('spirit') ? (a.src === 'arm_sl_angel' && !w.isOld('angel') ? ANGEL_ARROW : SPIRIT.by[a.src]) : undefined;
         // 합친 정령은 재료 반응이 맞힘마다 붙어서, 쿨을 덜 늘리고 (SPIRIT.fusedCd) 한 번 피해는 그만큼 낮춘다
         const sCd = S ? (this.fusion.active && this.fusion.has(a.src) ? 1 + (S.cd - 1) * SPIRIT.fusedCd : S.cd) : 1;
         if (mini) {

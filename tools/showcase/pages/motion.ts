@@ -3,7 +3,8 @@ import { mount, type Page, type Scene } from '../runtime';
 /**
  * 움직임 다듬기 (12-07 유저: "부메랑이 날아갔다 돌아올 때 휙 돌아서 오고 속도가 바뀌는 게 이상하다,
  * 무기 컨셉이랑 안 맞는 이상한 움직임 더 있는지 체크해 봐" · "천사는 뭔 기술인지 모르겠다").
- * 부메랑 (회전체 공통): 꼬리표 sawback, 수치 src/data/fx-lines.ts SAW_BACK. 전/지금.
+ * 부메랑 (회전체 공통): 꼬리표 sawback, 수치 src/data/fx-lines.ts SAW_BACK. 천사: angel (fix-spirit.ts ANGEL_ARROW).
+ * 연사총 몰아 쏘기: gunspurt (fix-gun.ts GUN_RATE.spurt). 그림 판 화살 · 로켓 제 모양: arrowfx (chaosDraw.bullet). 전/지금.
  */
 const look: Omit<Scene, 'title' | 'desc' | 'weapons'> = { keep: 12, hpMul: 6, seconds: 20, colors: true, art: true };
 const one = (id: string, lv: number): Omit<Scene, 'title' | 'desc'> => ({ ...look, weapons: [id], levels: { [id]: lv } });
@@ -18,6 +19,29 @@ const sections: Page['sections'] = [
     scenes: [
       ...pair(one('arm_sp_boomerang', 3), ['sawback'], '부메랑 Lv3', '끝 0.5초에 휙 돌아서고, 남은 시간에 닿으려 빨라진다 (최대 2.4배).', '끝 1초 전부터 같은 빠르기로 호를 그리며 돌아와 손에 닿는다.'),
       ...pair(one('arm_sp_disc', 3), ['sawback'], '원반 Lv3', '같은 코드: 휙 돌고 빨라짐.', '부드럽게 돌아온다.'),
+    ],
+  },
+  {
+    id: 'angel',
+    title: '천사: 카드대로 빛 화살',
+    scenes: [
+      ...pair(one('arm_sl_angel', 3), ['angel'], '천사 Lv3', '카드는 "빛 화살" 인데 표적 세로줄에 화면 위부터 빛 띠가 0.35초 뜬다. 천사와 안 이어진다.', '천사가 큰 빛 화살 한 발을 쏴 셋을 꿰뚫는다.'),
+    ],
+  },
+  {
+    id: 'spurt',
+    title: '연사총: 0.5초마다 한 덩이 → 1초마다 세 발 몰아 쏘기',
+    scenes: [
+      ...pair(one('arm_flamer', 3), ['gunspurt'], '화염방사기 Lv3', '0.5초마다 불 한 덩이 (줄기가 안 됨).', '1초마다 불 세 덩이를 몰아 뿜는다. 초당 탄 수 · 딜은 같다.'),
+      ...pair(one('arm_minigun', 3), ['gunspurt'], '미니건 Lv3', '0.5초마다 한 발씩, 메트로놈처럼.', '1초마다 세 발 연사.'),
+    ],
+  },
+  {
+    id: 'arrow',
+    title: '그림 판에서 화살 · 로켓은 제 모양',
+    scenes: [
+      ...pair(one('arm_archer', 3), ['arrowfx'], '궁수 Lv3', '그림체 공통 탄 하나로 그려져 화살로 안 보였다.', '화살이 화살 모양으로 날아간다.'),
+      ...pair(one('arm_rocket', 3), ['arrowfx'], '로켓 런처 Lv3', '공통 탄으로 그려졌다.', '로켓 모양 그대로.'),
     ],
   },
 ];

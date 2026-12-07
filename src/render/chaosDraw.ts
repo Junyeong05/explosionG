@@ -895,6 +895,7 @@ export class ChaosDraw {
     this.ulookOld = w.isOld('ulook');
     this.wheelOld = w.isOld('artfx');
     this.atkOld = w.isOld('atklook');
+    this.arrowOld = w.isOld('arrowfx');
     this.zapTick = w.config.paceOld ? ZAP.tick : PACE.zapTick;
     const c = w.chaos;
     if (!c) return;
@@ -2073,6 +2074,8 @@ export class ChaosDraw {
   private wheelOld = false;
   /** 공격 모양을 무기 그림과 나누기 전 (꼬리표 atklook, data/atk-look.ts) */
   private atkOld = false;
+  /** 개선 arrowfx 전: 그림체 공통 탄이 화살 · 로켓 · 구슬까지 덮음 */
+  private arrowOld = false;
   /** 운명의 수레바퀴: 그림 바퀴가 WHEEL.spin 초 동안 돌다 멈춤 (그림 없으면 색 칸 바퀴), 멈추면 나온 그림 셋 */
   private wheel(a: Actor, ctx: CanvasRenderingContext2D): void {
     const s = WHEEL.size;
@@ -2108,11 +2111,12 @@ export class ChaosDraw {
     const uy = a.vy / sp;
     // 그림 맞추기: 총이 제 그림 이모지를 탄으로 쏘면 (파쇄 기관총 🍿) 총 그림이 돌며 날아갔다 → 예광탄
     const selfShot = !this.artOld && p.tracer === 'emoji' && ARMS[a.src ?? '']?.cat === 'gun' && (a.emoji ?? p.emoji) === ARMS[a.src ?? '']?.emoji;
-    // 그림체로 구운 탄 (fx/fxArt.ts, 꼬리표 fxart): 불꽃 · 이모지 탄 말고는 그 무기 그림체 탄 그림을 날아가는 쪽으로
-    if (p.tracer !== 'flame' && (selfShot || p.tracer !== 'emoji')) {
+    // 그림체로 구운 탄 (fx/fxArt.ts, 꼬리표 fxart): 보통 탄 (line · 예광탄) 만 그 무기 그림체 탄 그림을 날아가는 쪽으로.
+    // 화살 · 로켓 · 구슬 · 불꽃 · 이모지는 제 모양 그대로 (12-07 점검: 궁수 · 석궁 · 로켓 · 블랙홀 건이 다 같은 탄으로 보였다)
+    if (this.arrowOld ? p.tracer !== 'flame' && (selfShot || p.tracer !== 'emoji') : selfShot || !p.tracer || p.tracer === 'line') {
       const shot = fxImg('shot', this.theme?.art?.styles?.get(a.src ?? ''));
       if (shot) {
-        const big = (p.dmg ?? 1) >= 3 || p.tracer === 'rocket';
+        const big = (p.dmg ?? 1) >= 3 || (this.arrowOld && p.tracer === 'rocket');
         fxPut(ctx, shot, a.x - ux * 4, a.y - uy * 4, (big ? 20 : 16) * this.lvK, Math.atan2(uy, ux));
         return;
       }
@@ -2191,16 +2195,30 @@ export class ChaosDraw {
         break;
       }
       case 'arrow': {
+        // 크기 (p.size, 기본 4) 만큼 키움: 천사 큰 빛 화살 (개선 angel) 은 빛 번짐 + 긴 빛 꼬리
+        const k = Math.max(1, (p.size ?? 4) / 4) * this.lvK;
+        if (k > 1.6) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = rgba(col, 0.35);
+          ctx.lineWidth = 5 * k;
+          ctx.beginPath();
+          ctx.moveTo(a.x - ux * 26 * k, a.y - uy * 26 * k);
+          ctx.lineTo(a.x, a.y);
+          ctx.stroke();
+          ctx.restore();
+        }
         ctx.strokeStyle = col;
-        ctx.lineWidth = 1.5 * this.lvK;
+        ctx.lineWidth = 1.5 * k;
         ctx.beginPath();
-        ctx.moveTo(a.x - ux * 12, a.y - uy * 12);
+        ctx.moveTo(a.x - ux * 12 * k, a.y - uy * 12 * k);
         ctx.lineTo(a.x, a.y);
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
-        ctx.lineTo(a.x - ux * 4 - uy * 3, a.y - uy * 4 + ux * 3);
-        ctx.lineTo(a.x - ux * 4 + uy * 3, a.y - uy * 4 - ux * 3);
+        ctx.lineTo(a.x - ux * 4 * k - uy * 3 * k, a.y - uy * 4 * k + ux * 3 * k);
+        ctx.lineTo(a.x - ux * 4 * k + uy * 3 * k, a.y - uy * 4 * k - ux * 3 * k);
         ctx.closePath();
         ctx.fillStyle = col;
         ctx.fill();

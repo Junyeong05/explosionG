@@ -130,7 +130,8 @@ describe('합성: 갈래 둘을 합치면', () => {
         expect(have.has(r.key), r.key).toBe(true);
         const [A, B] = samplesV2(r.from, r.to);
         const extra = HELPER[r.from] ? [HELPER[r.from]!] : [];
-        const res = run2([A, B, ...extra], [[A, B]], { input: inputFor(r.from, r.to), olds: ['thin'] });
+        // thin · gunrate (총 한 발이 세져 한 방에 죽어 '같은 적 연속 명중' 규칙이 안 남) 은 고치기 전으로: 규칙 구현이 도는지만 본다
+        const res = run2([A, B, ...extra], [[A, B]], { input: inputFor(r.from, r.to), olds: ['thin', 'gunrate'] });
         expect(res.fired, r.key).toBeGreaterThan(0);
         expect(res.maxActors, r.key).toBeLessThanOrEqual(BALANCE.chaos.maxActors);
       }
