@@ -1111,7 +1111,9 @@ export class World implements SimApi {
       this.chaos.noteDamage(src, Math.min(dmg, Math.max(0, hpBefore)));
       this.chaos.noteHit(e, src);
     }
-    this.emit({ type: 'hit', x: e.x, y: e.y, amount: dmg, crit, src });
+    // 개선 dmgnum (12-07 점검 docs/design/dmg-buffs.md): 화면 숫자는 실제로 깎은 체력만 (넘친 피해까지 띄워 체력 0.5 적에게 100 이 찍혔다). 고치기 전 꼬리표 'dmgnum'
+    const shown = this.isOld('dmgnum') ? dmg : Math.min(dmg, Math.max(0, hpBefore));
+    this.emit({ type: 'hit', x: e.x, y: e.y, amount: shown, crit, src });
     e.def.boss?.onDamaged?.(this, e);
     // 체력을 넘긴 만큼이 넘친 피해 → 연쇄로 이월
     if (e.hp <= 0) this.killEnemy(e, chainId, -e.hp, depth);

@@ -133,6 +133,8 @@ export class FeelG {
     if (!FEEL_G.on || !ARMS[src]) return 1;
     this.tick();
     if (this.capF === 1 && this.boost === 1) return 1;
+    // 개선 spill (12-07 점검 docs/design/dmg-buffs.md): 넘침 나눔은 말없이 최대 ×10 을 붙여 화면 숫자만 ×2 키우고 실제 딜은 +2% 라 끔. 고치기 전 꼬리표 'spill'
+    if (!this.c.w.isOld('spill')) return 1;
     const r = this.c.rootOf(src);
     // 12-01: noCut 이면 센 몸은 깎지 않고 (내가 키운 게 그대로), 나머지에 나눠 주기만
     if (r === this.capped) return FEEL_G.noCut ? 1 : this.capF;

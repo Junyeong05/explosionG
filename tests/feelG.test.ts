@@ -8,8 +8,8 @@ import { World } from '../src/sim/World';
 
 /** 체감 (G · 성장): 몫 상한 + 넘침 나눔 · 새 무기 따라잡기 · 죽은 카드 거르기 · 카드 칩 (src/sim/feelG.ts) */
 function sand(weapons: Record<string, number>, fuse: [string, string][] = [], seed = 12): World {
-  // 몫 상한 장치를 보는 판이라 총 간격 (개선 gunrate, 12-07) 은 고치기 전으로: 총 몫이 바뀌어 씨앗 여섯 평균이 흔들린다
-  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: false, olds: ['gunrate'] });
+  // 몫 상한 장치를 보는 판이라 총 간격 (개선 gunrate, 12-07) 과 넘침 나눔 끔 (spill, 12-07) 은 고치기 전으로
+  const w = new World({ seed, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: false, olds: ['gunrate', 'spill'] });
   for (const [id, L] of Object.entries(weapons)) for (let i = 0; i < L; i++) w.augments.acquire(id, w);
   for (const [a, b] of fuse) w.chaos!.fuse4(a, b);
   w.chaos!.fusion.drama = true;
@@ -118,5 +118,15 @@ describe('체감 G (성장)', () => {
     expect(levelStep({ ...ARMS.arm_laser, up: [{ label: '', d: { pierce: 1 } }] }, 1)).toBeGreaterThan(0.05);
     expect(levelStep({ ...ARMS.arm_laser, up: [{ label: '', d: { pierce: 1 } }] }, 1, true)).toBe(0);
     expect(levelStep({ ...ARMS.arm_bouncer, up: [{ label: '', d: { bounce: 1 } }] }, 1)).toBeGreaterThan(0.1);
+  });
+});
+
+describe('개선 spill (12-07): 넘침 나눔 끔', () => {
+  it('몸 다섯 · 한 몸이 몫을 다 먹어도 다른 무기에 배율이 안 붙는다', () => {
+    const w = new World({ seed: 12, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: { chaos: true }, recordEvents: false });
+    for (const [id, L] of Object.entries({ arm_mlrs: 4, arm_su_tiger: 4, arm_pistol: 2, arm_cannon: 2, arm_soldier: 2, arm_smg: 2 })) for (let i = 0; i < L; i++) w.augments.acquire(id, w);
+    w.chaos!.fuse4('arm_mlrs', 'arm_su_tiger');
+    run(w, 24);
+    for (const id of ['arm_pistol', 'arm_cannon', 'arm_soldier', 'arm_smg']) expect(w.chaos!.feelG.mul(id)).toBe(1);
   });
 });

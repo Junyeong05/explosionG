@@ -323,6 +323,8 @@ export class Renderer {
           const col = e.src && ARMS[e.src] ? tint(this.chaosFx.srcCol(e.src, CATEGORY_COLOR[ARMS[e.src].cat])) : '';
           // 작은 피해 (장판 · 줄기 · 떼 …) 는 같은 무기 · 거의 같은 자리끼리 모아 NUMS.window 초에 숫자 하나 (무기 다듬기 2차)
           if (this.mainNums && !e.crit && this.chaosFx.dimmed(e.src)) break;
+          // 개선 dmgnum: 이미 쓰러진 적을 또 친 0 은 안 띄운다
+          if (e.amount < 0.05) break;
           if (this.smallHit > 0 && e.src && !e.crit && e.amount < this.smallHit) this.addSmall(e.src, e.x, e.y - 8, e.amount, col);
           else this.numbers.add(e.x, e.y - 8, e.amount, e.crit, col, this.feelNumSize(e.amount, e.src));
           break;

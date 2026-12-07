@@ -1,5 +1,7 @@
 import type { AugmentDef } from './augments';
 import { UP, UP_KIND, type UpKey, type UpStep } from './chaosUp';
+import { BALANCE } from './balance';
+import { VERB, sigOf } from './fix-sig';
 
 /**
  * 도파민 모드: 카테고리 무기고 (docs/design/dopamine-catalog.md).
@@ -743,10 +745,23 @@ function fusionHint(id: string): string {
   }).join(', ');
 }
 
+/**
+ * 카드 설명 끝 숨은 배율 한 줄 (12-07 점검 docs/design/dmg-buffs.md: 무기 맛 · 언 적 · 떼 배율이 카드 어디에도 없었다).
+ * 무기 맛 (fix-sig.ts) 이름 · 한 줄, 얼리는 무기는 언 적 받는 피해, 떼는 덮은 적 받는 피해
+ */
+function hiddenLine(w: WeaponSpec): string {
+  const out: string[] = [];
+  const v = sigOf(w.id);
+  if (v) out.push(`맛 ${VERB[v].name}: ${VERB[v].line}`);
+  if ((w.p.freeze ?? 0) > 0 && !w.desc.includes('2.5배')) out.push(`언 적은 피해 ${BALANCE.experiment.freeze.damageTakenMul}배`);
+  if (w.cat === 'swarm') out.push(`떼가 덮은 적은 피해 ${BALANCE.chaos.infestDamageMul}배`);
+  return out.length ? ' · ' + out.join(' · ') : '';
+}
+
 export const ARSENAL: readonly AugmentDef[] = WEAPONS.map((w): AugmentDef => ({
   id: w.id,
   name: w.name,
-  desc: (hasRange(w.cat) ? `${w.desc} · 사거리 ${w.p.range ?? DEFAULT_RANGE}` : w.desc) + fusionHint(w.id),
+  desc: (hasRange(w.cat) ? `${w.desc} · 사거리 ${w.p.range ?? DEFAULT_RANGE}` : w.desc) + hiddenLine(w) + fusionHint(w.id),
   levelDesc: w.up.length ? (next: number) => `레벨 업: ${w.up[next - 2]?.label ?? ''}` : undefined,
   rarity: 'normal' as const,
   archetypes: [],
