@@ -1,7 +1,7 @@
 import { GROW, NORM } from '../data/fix-norm';
 import { PATCH_FX, PATCH_RING, PATCH_TTL } from '../data/fx-artfx';
 import { GUN, gunEff } from '../data/fix-gun';
-import { sawK } from '../data/fix-saw-k';
+import { lvK, sawK } from '../data/fix-saw-k';
 import { tossK } from '../data/fix-toss-k';
 import { TOSS_FIRE, TOSS_FX, TOSS_ONE } from '../data/fx-toss';
 import { THIN_LIVE, thinCount, thinEff, thinTtl, ZONE_TTL } from '../data/fix-thin';
@@ -31,7 +31,7 @@ import { DRONE, STAMP, SWEEP, UFX0, WALKER, angDiff, sweepWave, type UnitFx } fr
 import { clamp, dist2 } from '../core/math';
 import { BEAM, SAW, SAW_BACK, SAW_FX, SAW_SIZE, sawModeOf, SPELL, SWARM, ZAP, type BeamCharge, type BeamSweep, type Flock, type FlockMember, type SawSeek, type SpellFx } from '../data/fx-lines';
 import { QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
-import { COLUMN, STORM, STRIKE } from '../data/fx-sky';
+import { COLUMN, SKY_K, STORM, STRIKE } from '../data/fx-sky';
 import { SKY, dropFire, meteorFire, rainFire, skyMove } from './sky';
 import type { Shot } from './exp';
 import { FeelG } from './feelG';
@@ -284,6 +284,7 @@ export class Chaos {
     if (spec.kind === 'saw' && !this.w.isOld('sawmode')) e.dmg *= sawK(spec.id, Math.max(1, this.lv(spec.id)));
     // 개선 tossblast: 한 번 터지는 투척은 튕김 대신 큰 폭발, 그만큼 피해를 맞춤 (data/fix-toss-k.ts)
     if (spec.kind === 'toss' && !this.w.isOld('tossblast')) e.dmg *= tossK(spec.id, Math.max(1, this.lv(spec.id)));
+    if (spec.kind === 'rain' && !this.w.isOld('skyfall')) e.dmg *= lvK(SKY_K, spec.id, Math.max(1, this.lv(spec.id)));
     return e;
   }
 
@@ -3564,7 +3565,8 @@ export class Chaos {
         a.x += a.vx * dt;
         const gap = a.n || 26;
         const before = Math.floor((a.x - a.vx * dt) / gap);
-        if (Math.floor(a.x / gap) !== before && a.x > 10 && a.x < W - 10) {
+        // 개선 skyfall: left -1 = 폭격기 무기가 띄운 그림 (폭탄은 무기가 따로 떨굼)
+        if (a.left !== -1 && Math.floor(a.x / gap) !== before && a.x > 10 && a.x < W - 10) {
           this.curMul = a.m;
           const b = this.add('bomb', a.x, a.y + 8, { tx: a.x, ty: a.ty + w.rng.range(-20, 20), vy: 520, ttl: 2 });
           if (b && a.emoji) b.emoji = '🎁';

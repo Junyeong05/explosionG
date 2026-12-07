@@ -20,6 +20,10 @@ export const SKY_LOOK = {
   swoop: 5,
   /** 운석 사건 */
   meteor: 6,
+  /** 개선 skyfall: 낙하산 (같은 빠르기로 흔들리며 내려옴) */
+  chute: 7,
+  /** 개선 skyfall: 풍선 (느리게 바람 따라 흘러옴) */
+  float: 8,
 } as const;
 
 /** 떨어지는 빠르기: 처음 · 가속 · 끝 (px/s, px/s²) */
@@ -29,7 +33,28 @@ export const SKY_FALL: Record<number, { v0: number; acc: number; vmax: number }>
   [SKY_LOOK.heavy]: { v0: 110, acc: 1300, vmax: 900 },
   [SKY_LOOK.slam]: { v0: 90, acc: 1450, vmax: 1000 },
   [SKY_LOOK.meteor]: { v0: 230, acc: 1250, vmax: 950 },
+  [SKY_LOOK.chute]: { v0: 170, acc: 0, vmax: 170 },
+  [SKY_LOOK.float]: { v0: 120, acc: 0, vmax: 120 },
 };
+
+/**
+ * 개선 skyfall (12-07 움직임 점검 6묶음): 하늘 비 모양을 수 · 반경이 아니라 무기로 먼저 고른다.
+ * chute 낙하산 폭탄 · float 부유 기뢰 (느리게 흔들리며) · formation 급강하 편대 (한쪽에서 V 자로 들어와 저마다 급강하)
+ * bomber 폭격기 · 소이 폭격 (비행기가 가로지르며 그 아래로 차례로 떨굼) · erupt 화산 (표적 발밑 땅에서 솟음, 전엔 방어선에서 던짐)
+ */
+export type SkyMode = 'chute' | 'float' | 'formation' | 'bomber' | 'erupt';
+export const SKY_WEAPON: Readonly<Record<string, SkyMode>> = {
+  arm_a_para: 'chute',
+  arm_a_balloons: 'float',
+  arm_a_ducks: 'formation',
+  arm_a_bomber: 'bomber',
+  arm_pizza: 'bomber',
+  arm_volcano: 'erupt',
+};
+/** planeY 비행 높이 · planeSpeed px/s · duckGap V 자 줄마다 늦게 (초) · duckV 줄마다 높이 · duckX 줄마다 뒤로 · slowTtl 느린 것 수명 · erupt 솟는 자리 (발밑 아래 · 옆) · 흔들림 (px, Hz) */
+/** 혼자 든 판 딜을 전과 맞추는 배율 [Lv1, Lv3, Lv5] (weapon-audit OLDS=skyfall 과 지금, 나머지는 ±10% 안이라 1) */
+export const SKY_K: Record<string, [number, number, number]> = { arm_a_balloons: [1.1, 1.49, 1.38] };
+export const SKY_FX = { planeY: 46, planeSpeed: 340, duckGap: 0.09, duckV: 14, duckX: 18, slowTtl: 8, eruptDy: 40, eruptX: 22, chuteSway: 10, chuteHz: 1, floatSway: 14, floatHz: 0.6, floatDrift: 26 } as const;
 
 /**
  * 비 (rain 17): 위에서 한 줄로 기차처럼 → 0~0.9초에 흩어 출발, 같은 바람에 5~15° 기울어 (시작 x ±40~120),

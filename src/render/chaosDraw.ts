@@ -24,7 +24,7 @@ import { MOTIF, motifDrag, motifMark, motifOf, motifVortex } from './fx/artMotif
 import { drawSkinnedUnit, drawUnitShape, type UnitLook } from './unitLook';
 import { PULL, QUAKE, RING, TAPFX, TRAP, WAVE, ZONE, quakeFront, waveFront } from '../data/fx-area';
 import { SKY, type SkyFall } from '../sim/sky';
-import { RAIN, SKY_LOOK } from '../data/fx-sky';
+import { RAIN, SKY_FX, SKY_LOOK } from '../data/fx-sky';
 import { STAMP, SWEEP_COLOR, WALKER, angDiff, sweepWave, type UnitFx } from '../data/fx-units';
 // 체감 (V)
 import { effective, type WeaponSpec } from '../data/chaos';
@@ -3530,8 +3530,18 @@ export class ChaosDraw {
     const size = look === SKY_LOOK.drizzle ? base * 0.72 : look === SKY_LOOK.tumble ? base * 0.92 : base;
     // 보통: 좌우로 흔들리다 닿을 때쯤 곧게
     const sway = look === SKY_LOOK.tumble ? Math.sin(a.t * 7 + a.id) * 9 * clamp(s.eta / 0.5, 0, 1) : 0;
-    const x = a.x - uy * sway;
+    let x = a.x - uy * sway;
     const y = a.y + ux * sway;
+    // 개선 skyfall: 낙하산 · 풍선은 좌우로 흔들리며 (풍선은 바람에 흘러) 내려오다 닿을 때쯤 곧게
+    const slow = look === SKY_LOOK.chute || look === SKY_LOOK.float;
+    if (slow) {
+      const fl = look === SKY_LOOK.float;
+      const near = clamp(s.eta / 0.6, 0, 1);
+      x += (Math.sin(a.t * TAU * (fl ? SKY_FX.floatHz : SKY_FX.chuteHz) + a.id) * (fl ? SKY_FX.floatSway : SKY_FX.chuteSway) + (fl ? Math.sin(a.id * 1.7) * SKY_FX.floatDrift * clamp(s.eta / 2, 0, 1) : 0)) * near;
+      const rot = Math.cos(a.t * TAU * (fl ? SKY_FX.floatHz : SKY_FX.chuteHz) + a.id) * 0.18 * near;
+      this.icon(a.emoji ?? '🪂', x, y, size, false, rot);
+      return;
+    }
     const col = this.tone(a.src, meteor ? '#ff7a3c' : '#d8e6ff');
     const len = Math.min(sp * (look === SKY_LOOK.drizzle ? 0.05 : meteor ? 0.07 : 0.035), meteor ? 70 : 52);
     if (len > 4 && look !== SKY_LOOK.swoop) {

@@ -42,6 +42,17 @@ const sections: Page['sections'] = [
     ],
   },
   {
+    id: 'sky',
+    title: '하늘: 낙하산 · 풍선은 천천히, 편대는 V 자 급강하, 폭격기는 비행기가',
+    scenes: [
+      ...pair(one('arm_a_para', 3), ['skyfall'], '낙하산 폭탄 Lv3', '바위처럼 가속해 꽂힌다.', '같은 빠르기로 흔들리며 내려온다.'),
+      ...pair(one('arm_a_balloons', 3), ['skyfall'], '부유 기뢰 Lv3', '풍선이 떨어진다.', '느리게 바람 따라 흘러 내려온다.'),
+      ...pair(one('arm_a_ducks', 3), ['skyfall'], '급강하 편대 Lv3', '위에서 비처럼 똑바로.', '한쪽에서 V 자로 들어와 저마다 급강하.'),
+      ...pair(one('arm_a_bomber', 3), ['skyfall'], '폭격기 Lv3', '비행기 없이 폭탄만.', '폭격기가 가로지르며 그 아래로 차례로 떨군다.'),
+      ...pair(one('arm_volcano', 3), ['skyfall'], '화산 Lv3', '방어선에서 박격포처럼 던진다.', '표적 발밑 땅에서 솟구친다.'),
+    ],
+  },
+  {
     id: 'angel',
     title: '천사: 카드대로 빛 화살',
     scenes: [

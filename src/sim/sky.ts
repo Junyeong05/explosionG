@@ -3,7 +3,7 @@
  * 다듬은 낙하물만 SKY 에 상태가 있다 (없으면 예전 움직임). 그리기(chaosDraw)도 SKY 를 읽어 그림자 예고 · 모양을 고른다.
  */
 import { clamp, dist2 } from '../core/math';
-import { DROP, METEOR, RAIN, SKY_FALL, SKY_LOOK } from '../data/fx-sky';
+import { DROP, METEOR, RAIN, SKY_FALL, SKY_FX, SKY_LOOK, SKY_WEAPON } from '../data/fx-sky';
 import { ART_PACE } from '../data/fx-artpace';
 import type { WeaponParams } from '../data/chaos';
 import type { Actor, Chaos } from './chaos';
@@ -239,14 +239,48 @@ export function rainFire(c: Chaos, src: string, p: WeaponParams, n: number, blas
   const rng = w.rng;
   const W = w.field.width;
   const picks = skyPicks(c, n, range, RAIN.perEnemy, RAIN.gap, null, (es) => rainWhen(c, es, RAIN.spread), RAIN.sameT);
-  const look = rainLook(p, n, blast);
+  // 개선 skyfall: 무기마다 모양 (낙하산 · 풍선 · 편대 · 폭격기 · 화산)
+  const mode = w.isOld('skyfall') ? undefined : SKY_WEAPON[src];
+  const look = mode === 'chute' ? SKY_LOOK.chute : mode === 'float' ? SKY_LOOK.float : rainLook(p, n, blast);
   const tilt = (rng.chance(0.5) ? 1 : -1) * rng.range(RAIN.tiltMin, RAIN.tiltMax);
+  // 폭격기: 비행기 한 대가 가로지르고, 폭탄은 비행기가 그 x 위를 지날 때 떨어진다
+  const dir = rng.chance(0.5) ? 1 : -1;
+  const px0 = dir > 0 ? -40 : W + 40;
+  if (mode === 'bomber') {
+    const pl = c.add('plane', px0, SKY_FX.planeY, { vx: SKY_FX.planeSpeed * dir, dir, ttl: (W + 80) / SKY_FX.planeSpeed, left: -1 });
+    if (pl && src === 'arm_a_bomber') pl.src = src;
+  }
+  // 편대: 앞장 (가운데) 부터 V 자로, 줄마다 조금 늦고 높게 · 뒤로
+  const mid = (n - 1) / 2;
   for (let i = 0; i < n; i++) {
     const pk = picks[i];
     const delay = pk.delay;
+    if (mode === 'formation') {
+      const k = Math.abs(i - mid);
+      const x0 = (dir > 0 ? -30 : W + 30) - dir * k * SKY_FX.duckX;
+      const y0 = clamp(pk.y - DROP.swoopUpMax, 12, Math.max(12, pk.y - 60)) - k * SKY_FX.duckV;
+      const fa = c.add('faller', x0, y0, { tx: pk.x, ty: pk.y, ttl: 5, p, emoji: p.emoji ?? '🦆', dmg, r: blast });
+      if (!fa) continue;
+      const s = launch(fa, SKY_LOOK.swoop, pk, k * SKY_FX.duckGap, DROP.warn, 1, DROP.lock);
+      s.dur = rng.range(DROP.swoopMin, DROP.swoopMax) * (w.isOld('artpace') ? 1 : ART_PACE.swoop);
+      s.side = -dir;
+      s.eta = s.dur;
+      if (c.fusion.active && c.fusion.has(src)) c.fusion.shot(src, fa);
+      continue;
+    }
+    if (mode === 'bomber') {
+      const fa = c.add('faller', pk.x, SKY_FX.planeY + 8, { tx: pk.x, ty: pk.y, ttl: 6, p, emoji: p.emoji ?? '💣', dmg, r: blast });
+      if (!fa) continue;
+      launch(fa, SKY_LOOK.tumble, pk, Math.max(0, ((pk.x - px0) * dir) / SKY_FX.planeSpeed), RAIN.warn, pace(c, SKY_LOOK.tumble), RAIN.lock);
+      if (c.fusion.active && c.fusion.has(src)) c.fusion.shot(src, fa);
+      continue;
+    }
     if (p.fromBottom) {
-      // 바닥에서 솟는 비 (화산): 같은 흩음 · 자리 규칙, 빠르기(높이)만 조금씩
-      const a = c.lob('thrown', clamp(pk.x + rng.range(-RAIN.lobX, RAIN.lobX), 10, W - 10), c.LINE + 20, pk.x, pk.y, RAIN.lobSpeed * (1 + rng.range(-RAIN.lobJit, RAIN.lobJit)));
+      // 바닥에서 솟는 비 (화산): 같은 흩음 · 자리 규칙, 빠르기(높이)만 조금씩. 개선 skyfall: 표적 발밑 땅에서 솟는다
+      const erupt = mode === 'erupt';
+      const a = erupt
+        ? c.lob('thrown', clamp(pk.x + rng.range(-SKY_FX.eruptX, SKY_FX.eruptX), 10, W - 10), Math.min(c.LINE, pk.y + SKY_FX.eruptDy), pk.x, pk.y, RAIN.lobSpeed * (1 + rng.range(-RAIN.lobJit, RAIN.lobJit)))
+        : c.lob('thrown', clamp(pk.x + rng.range(-RAIN.lobX, RAIN.lobX), 10, W - 10), c.LINE + 20, pk.x, pk.y, RAIN.lobSpeed * (1 + rng.range(-RAIN.lobJit, RAIN.lobJit)));
       if (a) {
         a.p = { ...p, boom: blast };
         a.emoji = p.emoji ?? null;
@@ -258,7 +292,7 @@ export function rainFire(c: Chaos, src: string, p: WeaponParams, n: number, blas
     const ang = tilt + rng.range(-RAIN.tiltJit, RAIN.tiltJit);
     const sy = RAIN.startY - rng.range(0, RAIN.startJit);
     const sx = pk.x - Math.tan(ang) * (pk.y - sy);
-    const fa = c.add('faller', sx, sy, { tx: pk.x, ty: pk.y, ttl: 5, p, emoji: p.emoji ?? '☄️', dmg, r: blast });
+    const fa = c.add('faller', sx, sy, { tx: pk.x, ty: pk.y, ttl: mode === 'chute' || mode === 'float' ? SKY_FX.slowTtl : 5, p, emoji: p.emoji ?? '☄️', dmg, r: blast });
     if (!fa) continue;
     launch(fa, look, pk, delay, RAIN.warn, (1 + rng.range(-RAIN.speedJit, RAIN.speedJit)) * pace(c, look), RAIN.lock);
     if (c.fusion.active && c.fusion.has(src)) c.fusion.shot(src, fa);
