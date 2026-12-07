@@ -2523,8 +2523,14 @@ export class Chaos {
         break;
       }
       case 'frost': {
-        w.emit({ type: 'bolt', kind: 'shard', x1: t.x, y1: Math.max(0, t.y - 220), x2: t.x, y2: t.y });
         touchNear(t.x, t.y, (S.r ?? 42) * sz);
+        if (!w.isOld('spirit2')) {
+          // 개선 spirit2 (12-07 점검 docs/design/motion-audit.md 1): 금색 번개 대신 얼음 창이 표적 위에서 떨어져 꽂히며 둘레를 얼린다
+          const h = Math.min(220, Math.max(60, t.y - 10));
+          const b = this.bullet(src, t.x, t.y - h, Math.PI / 2, { ...p, tracer: 'arrow', color: '#bff3ff', size: big ? 10 : 8, speed: 760, pierce: 0, boom: (S.r ?? 42) * sz, freeze: S.hold ?? 1 }, dmg, h + 4, 0);
+          if (b) break;
+        }
+        if (w.isOld('spirit2')) w.emit({ type: 'bolt', kind: 'shard', x1: t.x, y1: Math.max(0, t.y - 220), x2: t.x, y2: t.y });
         this.boom(t.x, t.y, (S.r ?? 42) * sz * this.areaMul, dmg, { ...p, freeze: S.hold ?? 1 });
         break;
       }
@@ -2544,7 +2550,9 @@ export class Chaos {
         break;
       }
       case 'tractor': {
-        w.emit({ type: 'bolt', kind: 'shard', x1: a.x, y1: a.y, x2: t.x, y2: t.y });
+        // 개선 spirit2: 정령 → 적 초록 견인 줄 (전: 금색 번개 0.12초)
+        if (w.isOld('spirit2')) w.emit({ type: 'bolt', kind: 'shard', x1: a.x, y1: a.y, x2: t.x, y2: t.y });
+        else this.spiritLine(a, t, '#7dff9a', 0.45, 5);
         touch(t);
         const id = w.newChain(1);
         for (const e of big ? w.enemiesNear(t.x, t.y, 60) : [t]) {
@@ -2575,13 +2583,21 @@ export class Chaos {
       }
       case 'prison': {
         const r = (S.r ?? 40) * sz * this.areaMul;
-        w.emit({ type: 'bolt', kind: 'shard', x1: a.x, y1: a.y, x2: t.x, y2: t.y });
+        // 개선 spirit2: 정령 → 표적 수정 빛줄, 붙잡힌 적마다 수정 고리 (전: 금색 번개 0.12초 · 빈 고리)
+        if (w.isOld('spirit2')) w.emit({ type: 'bolt', kind: 'shard', x1: a.x, y1: a.y, x2: t.x, y2: t.y });
+        else this.spiritLine(a, t, '#d6a6ff', 0.3, 3);
         touchNear(t.x, t.y, r);
         const id = w.newChain(1);
         for (const e of w.enemiesNear(t.x, t.y, r)) {
           if (e.dead) continue;
           this.hit(e, e === t ? dmg : dmg * 0.5, p, id);
-          if (!e.dead && !e.def.boss && e.ccImmune <= 0) e.held = Math.max(e.held, S.hold ?? 1);
+          if (!e.dead && !e.def.boss && e.ccImmune <= 0) {
+            e.held = Math.max(e.held, S.hold ?? 1);
+            if (!w.isOld('spirit2')) {
+              const m = this.add('mark', e.x, e.y, { ttl: S.hold ?? 1, r: e.radius + 5, emoji: '#d6a6ff' });
+              if (m) m.src = a.src;
+            }
+          }
         }
         this.add('ring', t.x, t.y, { ttl: 0.5, r, emoji: col });
         break;
@@ -2589,9 +2605,20 @@ export class Chaos {
       case 'vortex': {
         const r = (S.r ?? 58) * sz;
         touchNear(t.x, t.y, r);
+        // 개선 spirit2: 마인이 소용돌이를 그 자리로 불어 보낸다 (전: 그냥 생김)
+        if (!w.isOld('spirit2')) this.spiritLine(a, null, '#3ce0ff', 0.3, 4, t.x, t.y);
         if (!this.add('vortex', t.x, t.y, { ttl: S.ttl ?? 0.9, r, p: { ...p, boom: r * 0.9 }, dmg })) this.boom(t.x, t.y, r * 0.9 * this.areaMul, dmg, p);
         break;
       }
+    }
+  }
+
+  /** 개선 spirit2: 정령 → 적 (또는 자리) 을 잇는 빛줄 (그림만, 피해 없음). 끝이 적을 따라간다 */
+  private spiritLine(a: Actor, e: Enemy | null, color: string, ttl: number, wd: number, x = e?.x ?? a.x, y = e?.y ?? a.y): void {
+    const l = this.add('tether', a.x, a.y, { tx: x, ty: y, ttl, emoji: color, dmg: 0, r: wd });
+    if (l) {
+      l.src = a.src;
+      l.grabbed = e ? [e] : null;
     }
   }
 
@@ -3339,7 +3366,8 @@ export class Chaos {
           const spec = ARMS[a.src];
           const p = this.eff(spec).p;
           if (!mini) a.dmg = (p.dmg ?? 0.6) * this.D * this.dmgMul(spec) * this.spiritOver(spec);
-          const t = this.pickTarget('front', { x: a.x, y: a.y, wall: 0 }, a.r);
+          // 개선 spirit2: 무기 표의 겨눌 대상 (감시의 눈 = 단단한 적)
+          const t = this.pickTarget((!w.isOld('spirit2') && p.target) || 'front', { x: a.x, y: a.y, wall: 0 }, a.r);
           a.cd = this.cooldownOf(a.src) * (this.fusion.active ? this.fusion.droneRate(a) : 1) * sCd;
           // 다듬기 2차: 정령마다 리듬이 조금씩 다르다
           if (df) a.cd *= 1 + w.rng.range(-DRONE.cdJit, DRONE.cdJit);
@@ -3360,7 +3388,7 @@ export class Chaos {
           const fusedS = !!S && this.fusion.active && this.fusion.has(a.src);
           const n = this.thinN(mini ? 8 : fusedS ? SPIRIT.fusedRing : 16, a.src);
           const replaced = this.fusion.active && this.fusion.has(a.src) && this.fusion.burst(a.src, a);
-          const bt = !replaced && S && !fusedS ? this.pickTarget('front', { x: a.x, y: a.y, wall: 0 }, a.r * 1.2) : null;
+          const bt = !replaced && S && !fusedS ? this.pickTarget((!w.isOld('spirit2') && p.target) || 'front', { x: a.x, y: a.y, wall: 0 }, a.r * 1.2) : null;
           if (bt && S) this.spiritAttack(a, bt, p, a.dmg * S.dmg * SPIRIT.burstMul, S, true);
           else if (!replaced && (!S || fusedS)) {
             for (let i = 0; i < n; i++) {

@@ -2,6 +2,7 @@ import type { AugmentDef } from './augments';
 import { UP, UP_KIND, type UpKey, type UpStep } from './chaosUp';
 import { BALANCE } from './balance';
 import { VERB, sigOf } from './fix-sig';
+import { ANGEL_ARROW, SPIRIT } from './fix-spirit';
 
 /**
  * 도파민 모드: 카테고리 무기고 (docs/design/dopamine-catalog.md).
@@ -751,6 +752,9 @@ function fusionHint(id: string): string {
  */
 function hiddenLine(w: WeaponSpec): string {
   const out: string[] = [];
+  // 정령: 실제로 하는 공격 한 줄 (motion 점검: 카드 글과 공격이 달랐다)
+  const sp = w.id === 'arm_sl_angel' ? ANGEL_ARROW : SPIRIT.by[w.id];
+  if (sp) out.push(sp.line);
   const v = sigOf(w.id);
   if (v) out.push(`맛 ${VERB[v].name}: ${VERB[v].line}`);
   if ((w.p.freeze ?? 0) > 0 && !w.desc.includes('2.5배')) out.push(`언 적은 피해 ${BALANCE.experiment.freeze.damageTakenMul}배`);
