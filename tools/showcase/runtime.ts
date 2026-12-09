@@ -6,7 +6,7 @@
 import { BALANCE, FIXED_DT } from '../../src/data/balance';
 import { ARMS } from '../../src/data/chaos';
 import { type ReadabMore, Renderer } from '../../src/render/Renderer';
-import type { CdLook } from '../../src/render/chaosDraw';
+import type { CdLook, WireLook } from '../../src/render/chaosDraw';
 import { c11Theme } from '../../src/render/art/c11Theme';
 import { screenLook } from '../../src/render/screen/screenLook';
 import { NO_META } from '../../src/sim/stats';
@@ -81,6 +81,10 @@ export interface Scene {
   art?: boolean;
   /** 쿨타임 보이는 법 (Renderer.cdLook, 시안 cd-chip) */
   cd?: CdLook;
+  /** 배선 테스트: 이 짝들을 잇는다 (RunConfig.wire, Chaos.applyWire) */
+  wires?: [string, string][];
+  /** 배선 이음 보이는 법 (Renderer.wireLook) */
+  wireLook?: WireLook;
   /** 판 화면 시안 (Renderer.screen, screen/screenLook.ts): polish · ink · fort · gallery · mono. 없으면 지금 */
   screen?: string;
   /** 폰 화면 비율 (390 × 844) 카드: 판 밖 위아래 빈칸 · DOM 단추 자리까지 보인다 */
@@ -223,7 +227,7 @@ class Stage {
     const run = this.scene.run;
     const w = run
       ? new World({ seed: run.seed, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: true, wall: !!this.scene.wall, olds: this.scene.olds ?? [], ...(run.cfg ?? {}) })
-      : new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: this.scene.classic ? {} : { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld, wall: !!this.scene.wall, olds: this.scene.olds ?? [], actorCap: this.scene.actorCap });
+      : new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: this.scene.classic ? {} : { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld, wall: !!this.scene.wall, olds: this.scene.olds ?? [], actorCap: this.scene.actorCap, wire: !!this.scene.wires });
     if (!run || this.scene.weapons.length) skipOffers(w);
     this.bot = run ? new Bot({ seed: run.seed, pressDelay: [0.12, 0.28] }) : null;
     if (run) {
@@ -236,6 +240,7 @@ class Stage {
       for (let i = 0; i < (this.scene.levels?.[id] ?? this.scene.level ?? 3); i++) w.augments.acquire(id, w);
     }
     for (const [a, b] of this.scene.attach ?? []) if (!w.chaos!.attach(a, b)) throw new Error(`못 합침: ${a} > ${b}`);
+    for (const [a, b] of this.scene.wires ?? []) if (!w.chaos!.applyWire(a, b)) throw new Error(`못 이음: ${a} > ${b}`);
     for (const [a, b] of this.scene.fuse ?? []) if (!(this.scene.fuse4 ? w.chaos!.fuse4(a, b) : this.scene.fuse3 ? w.chaos!.fuse3(a, b) : w.chaos!.fuse(a, b))) throw new Error(`못 합침: ${a} > ${b}`);
     for (const [a, b] of run?.fuse ?? []) if (!w.chaos!.applyFuse(fuseId(a, b))) throw new Error(`못 합침: ${a} > ${b}`);
     if (run && this.scene.weapons.length) skipOffers(w);
@@ -256,6 +261,7 @@ class Stage {
       this.r.theme = c11Theme('full');
     }
     this.r.cdLook = this.scene.cd ?? 'top';
+    this.r.wireLook = this.scene.wireLook ?? 'arc';
     this.r.motif = !!this.scene.motif;
     this.r.screen = this.scene.screen ? screenLook(this.scene.screen) : null;
     this.r.mockUi = !!this.scene.phone;
@@ -398,7 +404,7 @@ class Stage {
     if (sfx && soundStage === this) sfx.tension(tz, this.r.tensionActive);
     const left = Math.max(0, (this.scene.seconds ?? 18) - this.t);
     let opens = 0;
-    if (this.scene.attach) for (const n of this.w.chaos!.opened.values()) opens += n;
+    if (this.scene.attach || this.scene.wires) for (const n of this.w.chaos!.opened.values()) opens += n;
     let fired = 0;
     if (this.scene.fuse) {
       for (const [k, n] of this.w.chaos!.fusion.fired) {
@@ -409,7 +415,7 @@ class Stage {
     }
     let shown = 0;
     if (this.scene.run) for (const e of this.w.enemies) if (!e.dead && e.y > 0) shown++;
-    const pre = this.scene.shares ? this.shareText() : this.scene.run ? `웨이브 ${this.w.wave} · 화면 적 ${shown} · ` : this.scene.attach ? `열림 ${opens} · ` : this.scene.fuse ? `합성 ${fired} · ` : '';
+    const pre = this.scene.shares ? this.shareText() : this.scene.run ? `웨이브 ${this.w.wave} · 화면 적 ${shown} · ` : this.scene.attach || this.scene.wires ? `열림 ${opens} · ` : this.scene.fuse ? `합성 ${fired} · ` : '';
     const stops = this.r.punchActive ? ` · 멈칫 ${this.r.punch.stops + this.r.tension.stops}` : '';
     const clutch = this.r.tensionActive ? ` · 아슬 ${this.clutch}` : '';
     this.stat.textContent = `${pre}처치 ${this.w.kills} · 놓침 ${this.leaks}${clutch}${stops} · 다시 시작까지 ${left.toFixed(0)}초`;

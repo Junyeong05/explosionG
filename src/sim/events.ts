@@ -45,6 +45,8 @@ export type SimEvent =
   /** 합성 v2: 이 판에서 처음 해낸 짝 (이름만 보여 준다, 규칙 문장은 숨김) */
   /** 배선 테스트: A → B 를 이었다 (data/wire.ts) */
   | { type: 'wire'; a: string; b: string }
+  /** 배선: A 가 내보내 B 가 (x, y) 에서 열렸다. (fx, fy) = 신호가 온 곳 (1단 = A 받침, 그 아래 = A 가 열렸던 자리) */
+  | { type: 'wireOpen'; a: string; b: string; x: number; y: number; fx: number; fy: number; depth: number }
   | { type: 'fusion'; name: string; a: string; b: string; x: number; y: number; /** 합성 카드를 고른 순간 (체감 F: 변신 장면) */ pick?: boolean }
   /** 합성 v4 극적 반응: 그 자리에 반응 이름이 뜬다 */
   | { type: 'react'; text: string; color: string; x: number; y: number; /** 반응을 낸 몸 쪽 무기 (고유 색) */ src?: string }

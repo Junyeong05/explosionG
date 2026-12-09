@@ -467,6 +467,8 @@ export class Chaos {
     return best;
   }
 
+  /** 배선: 무기마다 마지막으로 열린 자리 (사슬 그림의 앞 마디) */
+  private readonly wireAt = new Map<string, { x: number; y: number }>();
   /** 배선: 갈래 판정이 안 닿는 무기의 맞힌 수 */
   private readonly wireHits = new Map<string, number>();
 
@@ -599,6 +601,12 @@ export class Chaos {
     this.link = null;
     const key = `${carrier}>${id}`;
     this.opened.set(key, (this.opened.get(key) ?? 0) + 1);
+    if (this.wireOn) {
+      // 그림 쪽 (시안 wire-look): 어디서 온 신호로 어디서 열렸나
+      const from = depth <= 1 ? this.mounts.get(carrier) : this.wireAt.get(carrier);
+      this.wireAt.set(id, { x, y });
+      this.w.emit({ type: 'wireOpen', a: carrier, b: id, x, y, fx: from?.x ?? x, fy: from?.y ?? y, depth });
+    }
     const o = this.add('open', x, y, { ttl: 0.55, r: depth > 1 ? 18 : 26, emoji: CATEGORY_COLOR[B.cat] });
     if (o) o.p = { color: CATEGORY_COLOR[A.cat] };
     try {

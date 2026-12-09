@@ -16,7 +16,7 @@ import { FX_ART, FxArtLayer, fxImg } from './fx/fxArt';
 import { MARK, MARK_K, TOON, decal, installToonHooks, stepA } from './fx/toon';
 import { ExpDraw } from './expDraw';
 import { HpBars } from './hpBars';
-import { type CdLook, ChaosDraw, FOCUS_DIM, OUTLINE_PX } from './chaosDraw';
+import { type CdLook, ChaosDraw, FOCUS_DIM, OUTLINE_PX, type WireLook } from './chaosDraw';
 import { SigFx } from './fx/sigFx';
 import { NapalmFx } from './fx/napalmFx';
 import type { ThemeSet } from './themeSprites';
@@ -152,6 +152,10 @@ export class Renderer {
   }
   set cdLook(v: CdLook) {
     this.chaosFx.cdLook = v;
+  }
+  /** 배선 이음 보이는 법 (시안 wire-look) */
+  set wireLook(v: WireLook) {
+    this.chaosFx.wireLook = v;
   }
   /** 무기 테마 그림 (12-01 시안 미리보기, themeSprites.ts). null 이면 지금 그림 */
   get theme(): ThemeSet | null {
@@ -587,6 +591,8 @@ export class Renderer {
       this.lwK = this.lineK;
       this.sigFx.draw(world);
       this.chaosFx.drawActors(world);
+      // 배선: 열린 자리 표시 (시안 wire-look)
+      this.chaosFx.drawWireTop(world);
       this.napalmFx.drawTop();
       this.drawCharging(world);
       this.tensionDrawMarks();
