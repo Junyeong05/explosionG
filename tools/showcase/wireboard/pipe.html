@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--PAGE-->
+<title>배선 파이프라인 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 배선 파이프라인 시안 (12-10): 이음 = 언제 · 몇 발 · 어떻게. 처음 판에서 하나씩 열리는 흐름을 다섯 가지로 */
+:root { --bg:#f3f1ea; --card:#fffdf7; --fg:#26241e; --mute:#6d685b; --line:#ddd7c8; --accent:#b4432e; --stage:#11131c; --stage2:#1a1d2a; --ink:#e8ecf6 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#1b1c18; --card:#25261f; --fg:#ece8dc; --mute:#a7a291; --line:#3a3a31; --accent:#e0735c; color-scheme:dark } }
+:root[data-theme="dark"] { --bg:#1b1c18; --card:#25261f; --fg:#ece8dc; --mute:#a7a291; --line:#3a3a31; --accent:#e0735c; color-scheme:dark }
+* { box-sizing:border-box }
+body { background:var(--bg); color:var(--fg); font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; margin:0 }
+main { max-width:1180px; margin:0 auto; padding:24px max(14px, env(safe-area-inset-left, 0px)) 60px }
+h1 { font-size:24px; margin:0 0 4px; text-wrap:balance }
+h2 { font-size:20px; margin:36px 0 6px; padding-top:8px; border-top:2px solid var(--line); text-wrap:balance }
+.lead { color:var(--mute); margin:0 0 12px; max-width:72ch }
+table.ref { border-collapse:collapse; font-size:13.5px; margin:8px 0 4px; width:100%; max-width:920px }
+table.ref th, table.ref td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top }
+table.ref th { color:var(--mute); font-weight:600 }
+.wrapx { overflow-x:auto }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(372px, 1fr)); gap:18px; margin-top:14px }
+@media (max-width: 420px) { .grid { grid-template-columns:1fr } }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; min-width:0 }
+.card h3 { margin:0; font-size:17px }
+.tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:99px; background:var(--accent); color:#fff; margin-left:6px; vertical-align:2px }
+.from { color:var(--mute); font-size:13px; margin:2px 0 10px }
+.how { font-size:13.5px; margin:10px 0 0 }
+.how b { color:var(--accent) }
+.pc { font-size:13px; color:var(--mute); margin:6px 0 0; padding-left:18px }
+.legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:14px; margin:6px 0 }
+.legend span b { font-size:17px; margin-right:3px }
+/* 휴대폰 */
+.phone { width:340px; max-width:100%; margin:0 auto; background:var(--stage); border-radius:18px; padding:10px; color:var(--ink); font-size:12px; position:relative; user-select:none; -webkit-user-select:none; touch-action:manipulation }
+.phone .bar { display:flex; justify-content:space-between; align-items:center; font-weight:700; margin-bottom:6px; gap:6px }
+.phone .bar small { font-weight:400; color:#9aa3bb }
+.phone .bar button { font:inherit; font-size:11px; background:#2a2f44; color:var(--ink); border:0; border-radius:6px; padding:3px 8px; cursor:pointer }
+.phone .bar button:disabled { opacity:.35; cursor:default }
+.newline { background:#2b2410; border:1px solid #ffd27a55; color:#ffe7a8; border-radius:9px; padding:5px 8px; margin-bottom:6px; font-size:11.5px; line-height:1.4; min-height:40px }
+.newline b { color:#ffd27a }
+.newline.done { background:#13271a; border-color:#5fd38a55; color:#bfeccd }
+.newline.done b { color:#5fd38a }
+.ed { position:relative; background:var(--stage2); border-radius:12px; overflow:hidden; width:100% }
+.ed svg.ov { position:absolute; inset:0; pointer-events:none; overflow:visible }
+.node { position:absolute; width:44px; height:44px; border-radius:11px; background:#2a3048; border:2px solid var(--c, #556); display:flex; align-items:center; justify-content:center }
+.node img { width:38px; height:32px; object-fit:contain; pointer-events:none }
+.node .em { font-size:24px; pointer-events:none }
+.node.ghost { opacity:.35 }
+.node.round { border-radius:50% }
+.pulse { animation:pulse 1s ease-in-out infinite; cursor:pointer }
+@keyframes pulse { 0%,100% { box-shadow:0 0 0 2px #ffd27a, 0 0 8px #ffd27a } 50% { box-shadow:0 0 0 4px #ffd27a, 0 0 18px #ffd27a } }
+.sock { position:absolute; width:20px; height:20px; border-radius:6px; background:#0d0f18; border:1px solid #3a4160; display:flex; align-items:center; justify-content:center; font-size:12px; line-height:1 }
+.sock.lock { color:#4a5170; font-size:9px }
+.sock.auto { opacity:.55 }
+.lab { position:absolute; transform:translate(-50%, -50%); background:rgba(8,10,18,.92); border:1px solid var(--c); color:#e8ecf6; font-size:10px; line-height:1.2; padding:1px 5px; border-radius:6px; white-space:nowrap }
+.tray { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; min-height:30px }
+.tray .tc { background:#232838; border-radius:8px; padding:3px 7px; font-size:11px; border:1px solid #39405a; color:var(--ink); display:flex; align-items:center; gap:3px }
+.tray .tc img { width:26px; height:20px; object-fit:contain }
+.tray .tc.dim { opacity:.45 }
+.cards { display:grid; gap:6px; padding:8px }
+.lc { background:#232838; border:2px solid #39405a; border-radius:10px; padding:6px 8px; display:flex; align-items:center; gap:6px; min-height:46px }
+.lc img { width:34px; height:28px; object-fit:contain }
+.lc .t { font-size:11px; line-height:1.3 }
+.lc .t small { color:#9aa3bb }
+.lc .nw { margin-left:auto; background:#ffd27a; color:#2a2000; font-weight:900; font-size:9px; border-radius:5px; padding:1px 5px }
+.pop { position:absolute; left:10px; right:10px; top:8px; background:#0c0e16f2; border:1px solid #ffd27a88; border-radius:10px; padding:8px; font-size:11px }
+.res { margin-top:8px; background:#0c0e16; border-radius:10px; padding:7px 9px; font-size:11px }
+.res h4 { margin:0 0 3px; font-size:11px; color:#9aa3bb; font-weight:600 }
+.res .r { display:flex; align-items:center; gap:4px; margin:3px 0; flex-wrap:wrap }
+.res .r img { width:22px; height:18px; object-fit:contain }
+.res .big { color:#ffd27a; font-weight:900 }
+.res .gm { color:#5fd38a; font-weight:800 }
+.res .ch { color:#ff9a2a; font-weight:900; margin-left:auto }
+.res .shots { letter-spacing:-2px; color:#c9cfe0 }
+</style>
+<!--/PAGE-->
+</head>
+<body>
+<!--BODY-->
+<main>
+<h1>배선 파이프라인 · 쉽게 받아들이게 하는 시안 다섯</h1>
+<p class="lead">이음 하나 = <b>언제</b> (트리거) · <b>몇 발</b> (곱하기) · <b>어떻게</b> (그대로 / 모음). 처음엔 "잇기" 만, 판이 가면서 칸이 하나씩 열린다. 다섯 시안 모두 같은 판 · 같은 여섯 단계를 걷고, <b>배우는 곳</b>만 다르다. 빛나는 걸 누르면 다음으로 (◀ ▶ 로도).</p>
+<div class="legend">
+  <span><b>🔫</b>쏠 때</span><span><b>🎯</b>맞을 때</span><span><b>💥</b>터질 때</span><span><b>💀</b>죽일 때</span>
+  <span><b>×2</b>몇 발</span><span><b>➡</b>그대로 (발 수만큼)</span><span><b>●</b>모음 (한 방으로, 크기 ×N)</span><span><b>★</b>궁합</span>
+</div>
+<div class="wrapx"><table class="ref" id="steps"></table></div>
+
+<h2>시안 다섯</h2>
+<div class="wrapx"><table class="ref" id="cmp"></table></div>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+const W = /*__DATA__*/[];
+const BY = Object.fromEntries(W.map((w) => [w.id, w]));
+const K = { car: 'arm_g_carbine', can: 'arm_cannon', gui: 'arm_s_guitar', mos: 'arm_sw_mosquito', tes: 'arm_tesla' };
+const WK = (k) => BY[K[k]];
+const pic = (w, s = 1) => (w.img ? `<img src="${w.img}" style="width:${34 * s}px;height:${28 * s}px;object-fit:contain" alt="">` : `<span class="em">${w.emoji}</span>`);
+const TRIG = { fire: ['🔫', '쏠 때'], hit: ['🎯', '맞을 때'], boom: ['💥', '터질 때'], kill: ['💀', '죽일 때'] };
+const SHAPE = { each: ['➡', '그대로'], sum: ['●', '모음'] };
+/* 무기 한 번 쏠 때 몇 번 일어나나 (보기용 숫자) */
+const PER = { car: { fire: 3, hit: 2, boom: 0, kill: 0.3 }, can: { fire: 1, hit: 3, boom: 1, kill: 0.6 }, gui: { fire: 1, hit: 4, boom: 0, kill: 0.5 }, tes: { fire: 1, hit: 1, boom: 0, kill: 0.3 }, mos: { fire: 1, hit: 5, boom: 0, kill: 0.4 } };
+
+/* 같은 판 여섯 단계 */
+const STEPS = [
+  { w: 2, own: ['car', 'can', 'tes'], kind: 'link', slot: null, learn: '잇기', say: '<b>무기 둘을 잇는다.</b> 언제는 무기가 정해 둠 (카빈은 🎯 맞을 때). 카빈이 맞힐 때마다 대포가 나간다', card: '🔗 잇기: 카빈 → 대포', do: (s) => s.links.push({ a: 'car', b: 'can', trig: 'hit', n: 1, shape: 'each' }) },
+  { w: 5, own: [], kind: 'chip', slot: 'n', li: 0, learn: '몇 발 ×2', say: '<b>+1발:</b> 이 선에서 나가는 대포가 두 배. 카빈은 여러 발 쏘는 총이라 🎯 와 <b>궁합 ★</b>', card: '카빈 → 대포 선 ×2', do: (s) => (s.links[0].n = 2) },
+  { w: 8, own: [], kind: 'chip', slot: 'shape', li: 0, learn: '모음 ●', say: '<b>모음:</b> 대포 넷 대신 <b>큰 한 방 ×4</b>. 판은 깨끗, 숫자는 크게', card: '카빈 → 대포 선 모음', do: (s) => (s.links[0].shape = 'sum') },
+  { w: 11, own: ['gui'], kind: 'link', slot: null, learn: '사슬', say: '<b>대포 → 앰프.</b> 대포는 💥 터질 때 (자동). 카빈 → 대포 → 앰프 = <b>연쇄 ×3</b>', card: '🔗 잇기: 대포 → 앰프', do: (s) => s.links.push({ a: 'can', b: 'gui', trig: 'boom', n: 1, shape: 'each' }) },
+  { w: 14, own: ['mos'], kind: 'link', slot: null, learn: '갈라짐', say: '<b>카빈에서 한 줄 더:</b> 카빈 → 모기 떼. 한 무기가 두 곳으로 보낸다', card: '🔗 잇기: 카빈 → 모기 떼', do: (s) => s.links.push({ a: 'car', b: 'mos', trig: 'hit', n: 1, shape: 'each' }) },
+  { w: 17, own: [], kind: 'chip', slot: 'trig', li: 2, learn: '언제 바꾸기', say: '<b>언제를 바꾼다:</b> 카빈 → 모기 떼 를 🎯 맞을 때 → 🔫 쏠 때. 맞든 안 맞든 쏠 때마다 앞에 구름이 깔린다', card: '카빈 → 모기 떼: 🎯 → 🔫', do: (s) => (s.links[2].trig = 'fire') },
+];
+const OPEN = { n: 1, shape: 2, trig: 5 }; // 칸이 처음 열리는 단계
+function stateAt(i, done) {
+  const s = { own: [], links: [] };
+  for (let k = 0; k <= i; k++) s.own.push(...STEPS[k].own);
+  for (let k = 0; k < i + (done ? 1 : 0); k++) STEPS[k].do(s);
+  return s;
+}
+const depthOf = (s, k) => { let d = 0; for (let p = s.links.find((l) => l.b === k); p; p = s.links.find((l) => l.b === p.a)) d++; return d; };
+function result(s, L) {
+  const cnt = PER[L.a][L.trig] * L.n;
+  const B = WK(L.b);
+  const amt = cnt < 1 ? '가끔' : L.shape === 'sum' ? `<span class="big">한 방 ×${cnt}</span>` : `${cnt}발 <span class="shots">${'•'.repeat(Math.min(8, cnt))}</span>`;
+  const good = (L.trig === 'hit' && PER[L.a].hit >= 2 && L.n >= 2) || (L.trig === 'fire' && L.b === 'mos');
+  const d = depthOf(s, L.a) + 2;
+  return `<div class="r">${pic(WK(L.a), 0.65)}<span>${TRIG[L.trig][0]}</span>→${pic(B, 0.65)}<span>${B.name} ${amt}</span>${good ? '<span class="gm">★ 궁합</span>' : ''}${d >= 3 ? `<span class="ch">연쇄 ×${d}</span>` : ''}</div>`;
+}
+function resultBox(s) {
+  return `<h4>카빈이 한 번 쏠 때 (판에서)</h4>` + (s.links.length ? s.links.map((L) => result(s, L)).join('') : '<div style="color:#667">아직 이은 게 없다 · 다들 혼자 쏜다</div>');
+}
+
+/* 카드 틀 + 단계 넘기기 */
+function card(o) {
+  const c = document.createElement('div');
+  c.className = 'card';
+  c.innerHTML = `<h3>${o.title}<span class="tag">${o.tag}</span></h3><div class="from">${o.from}</div>
+  <div class="phone"><div class="bar"><span class="wv"></span><span><button data-k="prev">◀</button> <button data-k="next">▶</button> <button data-k="reset">처음</button></span></div>
+  <div class="newline"></div><div class="ed"></div><div class="tray"></div><div class="res"></div></div>
+  <p class="how">${o.how}</p><ul class="pc">${o.pc.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  document.getElementById('grid').appendChild(c);
+  const C = { ed: c.querySelector('.ed'), tray: c.querySelector('.tray'), res: c.querySelector('.res'), nl: c.querySelector('.newline'), wv: c.querySelector('.wv'), p: 0 };
+  const N = STEPS.length * 2;
+  const go = (p) => { C.p = Math.max(0, Math.min(N - 1, p)); draw(); };
+  C.next = () => go(C.p + 1);
+  c.querySelector('[data-k="prev"]').addEventListener('click', () => go(C.p - 1));
+  c.querySelector('[data-k="next"]').addEventListener('click', () => go(C.p + 1));
+  c.querySelector('[data-k="reset"]').addEventListener('click', () => go(0));
+  function draw() {
+    const i = Math.floor(C.p / 2), done = C.p % 2 === 1, st = STEPS[i];
+    const s = stateAt(i, done);
+    C.wv.innerHTML = `웨이브 ${st.w} <small>단계 ${i + 1} / ${STEPS.length}</small>`;
+    const note = o.note?.[i];
+    C.nl.className = 'newline' + (done ? ' done' : '');
+    C.nl.innerHTML = (done ? '✓ ' : '새로: ') + (o.say ? o.say(st, i) : st.say) + (note ? `<br><span style="opacity:.8">${note}</span>` : '');
+    c.querySelector('[data-k="prev"]').disabled = C.p === 0;
+    c.querySelector('[data-k="next"]').disabled = C.p === N - 1;
+    C.ed.innerHTML = '';
+    C.tray.innerHTML = '';
+    o.draw(C, s, st, i, done);
+    C.res.innerHTML = resultBox(s);
+  }
+  C.draw = draw;
+  draw();
+  return C;
+}
+function svgIn(ed, w, h) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('class', 'ov');
+  s.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  s.setAttribute('width', w);
+  s.setAttribute('height', h);
+  ed.appendChild(s);
+  return s;
+}
+function path(svg, d, col, w = 3, dash = '') {
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', d);
+  p.setAttribute('fill', 'none');
+  p.setAttribute('stroke', col);
+  p.setAttribute('stroke-width', w);
+  p.setAttribute('stroke-linecap', 'round');
+  if (dash) p.setAttribute('stroke-dasharray', dash);
+  svg.appendChild(p);
+}
+function head(svg, x, y, ang, col) {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  const c = Math.cos(ang), s = Math.sin(ang);
+  const pt = (dx, dy) => `${x + dx * c - dy * s},${y + dx * s + dy * c}`;
+  g.setAttribute('d', `M${pt(2, 0)} L${pt(-7, -5)} L${pt(-7, 5)} Z`);
+  g.setAttribute('fill', col);
+  svg.appendChild(g);
+}
+function node(ed, k, x, y, cls = '') {
+  const w = WK(k);
+  const n = document.createElement('div');
+  n.className = 'node ' + cls;
+  n.style.left = x - 22 + 'px';
+  n.style.top = y - 22 + 'px';
+  n.style.setProperty('--c', w.color);
+  n.innerHTML = pic(w);
+  ed.appendChild(n);
+  return n;
+}
+function lab(ed, x, y, html, col) {
+  const l = document.createElement('div');
+  l.className = 'lab';
+  l.style.left = x + 'px';
+  l.style.top = y + 'px';
+  l.style.setProperty('--c', col);
+  l.innerHTML = html;
+  ed.appendChild(l);
+  return l;
+}
+const chipText = (L) => `${TRIG[L.trig][0]}${L.n > 1 ? ' ×' + L.n : ''}${L.shape === 'sum' ? ' ●' : ''}`;
+/* 새로 열리는 칩 (이 단계의 할 일) 그림 */
+function newChip(st, s) {
+  if (st.kind === 'link') { const L = s.links.length; return null; }
+  if (st.slot === 'n') return '×2';
+  if (st.slot === 'shape') return '● 모음';
+  return '🔫 쏠 때';
+}
+/* 이번 단계 이음 (잇기 단계면 새로 생길 이음) */
+const LINKS_ALL = (() => { const s = stateAt(STEPS.length - 1, true); return s.links; })();
+const stepLink = (i) => { const st = STEPS[i]; return st.kind === 'link' ? LINKS_ALL[STEPS.slice(0, i).filter((x) => x.kind === 'link').length] : LINKS_ALL[st.li]; };
+
+/* 받침 줄 (게임 아래 줄): 원 + 위로 활 선 + 선 위 칩 */
+function strip(ed, s, top, opt = {}) {
+  const EW = 320, EH = top + 118, Y = top + 92, R = 20;
+  ed.style.height = EH + 'px';
+  const band = document.createElement('div');
+  band.style.cssText = `position:absolute;left:0;right:0;top:${Y - 26}px;height:52px;background:rgba(10,12,22,.75);border-top:2px solid #b4432e55`;
+  ed.appendChild(band);
+  const order = ['car', 'can', 'gui', 'mos', 'tes'].filter((k) => s.own.includes(k));
+  const X = (i) => (order.length > 1 ? 34 + i * ((EW - 68) / (order.length - 1)) : EW / 2);
+  const at = Object.fromEntries(order.map((k, i) => [k, X(i)]));
+  const svg = svgIn(ed, EW, EH);
+  const arcs = [];
+  s.links.forEach((L, li) => {
+    const x1 = at[L.a], x2 = at[L.b], d = Math.abs(x2 - x1), col = WK(L.a).color;
+    const cy = Y - 30 - 0.45 * d;
+    path(svg, `M${x1},${Y - R} Q${(x1 + x2) / 2},${cy} ${x2},${Y - R - 2}`, col, 3);
+    head(svg, x2, Y - R - 2, Math.atan2(Y - R - 2 - cy, x2 - (x1 + x2) / 2), col);
+    const l = lab(ed, (x1 + x2) / 2, (Y - R + cy) / 2 - 2, chipText(L), col);
+    arcs.push([li, l]);
+  });
+  const peds = {};
+  order.forEach((k) => (peds[k] = node(ed, k, at[k], Y, 'round')));
+  return { arcs, peds, at, Y };
+}
+
+/* 시안 표 · 단계 표 */
+document.getElementById('steps').innerHTML = '<tr><th>단계</th><th>웨이브</th><th>새로 배우는 것</th><th>판에서</th></tr>' + STEPS.map((s, i) => `<tr><td>${i + 1}</td><td>${s.w}</td><td><b>${s.learn}</b></td><td>${s.say.replace(/<[^>]+>/g, '')}</td></tr>`).join('');
+document.getElementById('cmp').innerHTML = `<tr><th>시안</th><th>어디서 배우나</th><th>새 칸이 나올 때</th><th>판 밖 화면</th><th>고수 깊이</th></tr>
+<tr><td><b>P1 카드 사다리</b></td><td>레벨 업 카드</td><td>카드에 NEW</td><td>없음</td><td>낮음 (나오는 카드 따라)</td></tr>
+<tr><td><b>P2 한 줄 파이프</b></td><td>잇기 화면 한 줄</td><td>선 위 칸 🔒 이 풀림</td><td>있음 (작게)</td><td>중간</td></tr>
+<tr><td><b>P3 선 누르기</b></td><td>판 아래 받침 줄</td><td>그 선이 반짝</td><td>없음 (판 멈춤)</td><td>중간</td></tr>
+<tr><td><b>P4 무기에 꽂기</b></td><td>무기 칸</td><td>무기 아래 칸이 풀림</td><td>있음</td><td>중간 · 무기 강화 느낌</td></tr>
+<tr><td><b>P5 처음부터 다 열림</b></td><td>잇기 화면</td><td>처음부터 다</td><td>있음</td><td>높음 · 어려움 (비교용)</td></tr>`;
+
+/* ───── P1 카드 사다리 ───── */
+card({
+  title: 'P1. 카드 사다리', tag: '편집 화면 없음', from: '모든 새 것이 레벨 업 카드로 온다. 고르는 것 = 배우는 것',
+  how: '레벨 업 때 셋 중 <b>NEW 카드</b>가 그 단계의 새 것 (잇기 · ×2 · 모음 · 언제 바꾸기). 고르면 받침 줄 선 위 칩이 바뀐다. 따로 짜는 화면이 없다.',
+  pc: ['이미 아는 "카드 고르기" 하나로 다 배운다', '언제 · 몇 발 · 어떻게가 선 위 칩 하나로 보인다', '내가 짠다는 느낌은 카드 운에 달림'],
+  draw(C, s, st, i, done) {
+    const cards = document.createElement('div');
+    cards.className = 'cards';
+    const L = stepLink(i);
+    const filler = [['tes', '테슬라 코일 Lv2', '번개가 한 번 더 튄다'], ['can', '대포 Lv3', '포탄이 커진다']];
+    const nw = document.createElement('div');
+    nw.className = 'lc' + (done ? '' : ' pulse');
+    nw.style.borderColor = done ? '#5fd38a' : '#ffd27a';
+    nw.innerHTML = `${pic(WK(L.a))}<span style="font-size:15px">→</span>${pic(WK(L.b))}<div class="t"><b>${st.card}</b><br><small>${st.learn}</small></div><span class="nw">${done ? '✓' : 'NEW'}</span>`;
+    if (!done) nw.addEventListener('click', C.next);
+    const items = [filler[0], null, filler[1]];
+    for (const it of items) {
+      if (!it) { cards.appendChild(nw); continue; }
+      const e = document.createElement('div');
+      e.className = 'lc';
+      e.style.opacity = done ? '.35' : '.8';
+      e.innerHTML = `${pic(WK(it[0]))}<div class="t"><b>${it[1]}</b><br><small>${it[2]}</small></div>`;
+      cards.appendChild(e);
+    }
+    C.ed.appendChild(cards);
+    const h = cards.getBoundingClientRect().height || 180;
+    const box = document.createElement('div');
+    box.style.cssText = 'position:relative';
+    C.ed.appendChild(box);
+    const r = strip(box, s, 0);
+    C.ed.style.height = 'auto';
+    box.style.height = r.Y + 26 + 'px';
+  },
+});
+
+/* ───── P2 한 줄 파이프 ───── */
+function pipeView(C, s, st, i, done, allOpen) {
+  const paths = [];
+  const roots = ['car', 'tes'].filter((k) => s.own.includes(k));
+  const walk = (k, acc) => { const kids = s.links.filter((l) => l.a === k).map((l) => l.b); if (!kids.length) paths.push(acc); kids.forEach((b, j) => walk(b, [...acc, b])); };
+  roots.forEach((r) => walk(r, [r]));
+  const RH = 74, EW = 320;
+  const pending = !done && st.kind === 'link' ? stepLink(i) : null;
+  const EH = paths.length * RH + 10;
+  C.ed.style.height = EH + 'px';
+  const svg = svgIn(C.ed, EW, EH);
+  const seen = new Set();
+  paths.forEach((p, r) => {
+    const y = 10 + r * RH + 30;
+    p.forEach((k, j) => {
+      const x = 28 + j * 108;
+      node(C.ed, k, x, y, seen.has(k) ? 'ghost' : '');
+      seen.add(k);
+      if (j + 1 < p.length) {
+        const L = s.links.find((l) => l.a === k && l.b === p[j + 1]);
+        const li = s.links.indexOf(L);
+        const col = WK(k).color;
+        path(svg, `M${x + 23},${y} L${x + 85},${y}`, col, 5);
+        head(svg, x + 85, y, 0, col);
+        // 칸 셋: 언제 · 몇 발 · 어떻게
+        const slots = [['trig', TRIG[L.trig][0]], ['n', L.n > 1 ? '×' + L.n : '×1'], ['shape', SHAPE[L.shape][0]]];
+        slots.forEach(([sl, txt], q) => {
+          const e = document.createElement('div');
+          const open = allOpen || i > OPEN[sl] || (i === OPEN[sl] && done);
+          const isNew = !done && st.kind === 'chip' && st.slot === sl && st.li === li;
+          e.className = 'sock' + (open || isNew ? '' : sl === 'trig' ? ' auto' : ' lock') + (isNew ? ' pulse' : '');
+          e.style.left = x + 28 + q * 21 + 'px';
+          e.style.top = y + 14 + 'px';
+          e.textContent = open || sl === 'trig' ? txt : '🔒';
+          if (isNew) { e.textContent = '?'; e.addEventListener('click', C.next); }
+          C.ed.appendChild(e);
+        });
+      }
+    });
+    if (pending && p[p.length - 1] === pending.a && !s.links.some((l) => l.a === pending.a && l.b === pending.b)) {
+      const x = 28 + p.length * 108;
+      if (x < EW) {
+        const e = document.createElement('div');
+        e.className = 'sock pulse';
+        Object.assign(e.style, { width: '44px', height: '44px', left: x - 22 + 'px', top: y - 22 + 'px', fontSize: '18px' });
+        e.textContent = '+';
+        e.addEventListener('click', C.next);
+        C.ed.appendChild(e);
+      }
+    }
+  });
+  if (pending && !paths.some((p) => p[p.length - 1] === pending.a)) {
+    // 갈라짐: 같은 뿌리에서 새 줄
+    C.ed.style.height = EH + RH + 'px';
+    const y = 10 + paths.length * RH + 30;
+    node(C.ed, pending.a, 28, y, 'ghost');
+    const e = document.createElement('div');
+    e.className = 'sock pulse';
+    Object.assign(e.style, { width: '44px', height: '44px', left: 136 - 22 + 'px', top: y - 22 + 'px', fontSize: '18px' });
+    e.textContent = '+';
+    e.addEventListener('click', C.next);
+    C.ed.appendChild(e);
+  }
+  // 아래 칩 · 무기 칸
+  const tray = [];
+  if (allOpen) {
+    for (const [k, v] of Object.entries(TRIG)) tray.push([v[0] + ' ' + v[1], st.slot === 'trig' && k === 'fire']);
+    tray.push(['×2', st.slot === 'n'], ['×3', false], ['➡ 그대로', false], ['● 모음', st.slot === 'shape']);
+  } else if (!done && st.kind === 'chip') tray.push([newChip(st, s), true]);
+  for (const k of s.own) if (!s.links.some((l) => l.b === k) && k !== 'car' && k !== 'tes') tray.push([`${pic(WK(k), 0.7)}${WK(k).name}`, !done && pending && pending.b === k]);
+  for (const [t, hot] of tray) {
+    const e = document.createElement('div');
+    e.className = 'tc' + (hot && !done ? ' pulse' : allOpen ? ' dim' : '');
+    e.innerHTML = t;
+    if (hot && !done) e.addEventListener('click', C.next);
+    C.tray.appendChild(e);
+  }
+}
+card({
+  title: 'P2. 한 줄 파이프', tag: '추천 후보', from: '잇기 화면 한 줄. 무기와 무기 사이 파이프 위에 칸 셋 (언제 · 몇 발 · 어떻게)',
+  how: '처음엔 파이프만 (언제는 흐리게 "자동"). <b>칸이 🔒 에서 풀리는 순간</b>이 곧 배우는 순간: 빛나는 칸을 누르면 칩이 들어간다. 사슬은 줄 끝 <b>+</b>, 갈라짐은 새 줄.',
+  pc: ['A → [언제 · 몇 발 · 어떻게] → B 가 그대로 읽힌다 (파이프라인)', '칸이 잠겨 있다가 하나씩 열려 한 번에 하나만 배움', '줄이 늘면 화면이 길어진다'],
+  draw: (C, s, st, i, done) => pipeView(C, s, st, i, done, false),
+});
+
+/* ───── P3 선 누르기 (받침 줄 그대로) ───── */
+card({
+  title: 'P3. 받침 줄에서 선 누르기', tag: '화면 그대로', from: '판 아래 받침 줄 위 활 선이 곧 이음. 선을 누르면 그 선의 칸 셋이 뜬다',
+  how: '새 것이 열리면 <b>그 선이 반짝</b>인다. 누르면 작은 창 (언제 · 몇 발 · 어떻게) 이 뜨고 빛나는 칸을 누르면 끝. 잇기는 받침 둘을 차례로 (빛나는 받침).',
+  pc: ['판에서 보던 받침 · 선 그대로라 새 화면을 안 배운다', '선 위 칩 (🎯 ×2 ●) 이 판에서도 보인다', '받침 · 선이 작아 폰에서 누르기 빠듯'],
+  draw(C, s, st, i, done) {
+    const r = strip(C.ed, s, 64);
+    if (done) return;
+    if (st.kind === 'link') {
+      const L = stepLink(i);
+      for (const k of [L.a, L.b]) if (r.peds[k]) { r.peds[k].classList.add('pulse'); r.peds[k].addEventListener('click', C.next); }
+      const t = document.createElement('div');
+      t.className = 'pop';
+      t.innerHTML = `빛나는 받침을 차례로: <b>${WK(L.a).name}</b> → <b>${WK(L.b).name}</b>`;
+      C.ed.appendChild(t);
+      return;
+    }
+    const [, l] = r.arcs[st.li];
+    l.classList.add('pulse');
+    const L = s.links[st.li];
+    const pop = document.createElement('div');
+    pop.className = 'pop';
+    pop.innerHTML = `<b style="color:${WK(L.a).color}">${WK(L.a).name}</b> → <b>${WK(L.b).name}</b> 선 &nbsp; <span class="sock" style="position:static;display:inline-flex">${TRIG[L.trig][0]}</span> <span class="sock" style="position:static;display:inline-flex">${'×' + L.n}</span> <span class="sock" style="position:static;display:inline-flex">${SHAPE[L.shape][0]}</span> &nbsp;← <span class="tc pulse" style="display:inline-block;padding:1px 6px;border-radius:6px;background:#232838">${newChip(st, s)}</span>`;
+    pop.querySelector('.tc').addEventListener('click', C.next);
+    l.addEventListener('click', C.next);
+    C.ed.appendChild(pop);
+  },
+});
+
+/* ───── P4 무기에 꽂기 ───── */
+card({
+  title: 'P4. 무기에 꽂기', tag: '무기 강화 느낌', from: '칩은 선이 아니라 보내는 무기에 꽂는다. 그 무기에서 나가는 선 전부에 붙음',
+  how: '무기 그림 아래 칸 셋 (언제 · 몇 발 · 어떻게). <b>빛나는 칸</b>에 칩을 꽂는다. 잇기는 무기 위 화살표 (빛나는 무기). 무기 하나를 키우는 느낌이라 익숙하다.',
+  pc: ['"무기에 소켓" 이라 RPG 강화처럼 바로 이해된다', '무기 하나에 칸 셋이라 화면이 단순', '갈라진 두 선을 따로 못 바꿈 (6단계: 카빈 선 둘 다 🔫)'],
+  note: { 5: 'P4 에서는 카빈에 꽂으므로 카빈 → 대포 선도 같이 🔫 가 된다' },
+  draw(C, s, st, i, done) {
+    const order = ['car', 'can', 'gui', 'mos', 'tes'].filter((k) => s.own.includes(k));
+    const EW = 320, EH = 170;
+    C.ed.style.height = EH + 'px';
+    const X = (j) => 34 + j * ((EW - 68) / Math.max(1, order.length - 1));
+    const at = Object.fromEntries(order.map((k, j) => [k, X(j)]));
+    const svg = svgIn(C.ed, EW, EH);
+    const Y = 92;
+    const p4 = s.links.map((L) => ({ ...L }));
+    if (done && i === 5) p4.forEach((L) => L.a === 'car' && (L.trig = 'fire'));
+    p4.forEach((L) => {
+      const x1 = at[L.a], x2 = at[L.b], d = Math.abs(x2 - x1), col = WK(L.a).color, cy = Y - 34 - 0.35 * d;
+      path(svg, `M${x1},${Y - 24} Q${(x1 + x2) / 2},${cy} ${x2},${Y - 26}`, col, 3, '5 4');
+      head(svg, x2, Y - 26, Math.atan2(Y - 26 - cy, x2 - (x1 + x2) / 2), col);
+    });
+    const pending = !done && st.kind === 'link' ? stepLink(i) : null;
+    order.forEach((k) => {
+      const n = node(C.ed, k, at[k], Y);
+      if (pending && (k === pending.a || k === pending.b)) { n.classList.add('pulse'); n.addEventListener('click', C.next); }
+      const out = p4.find((L) => L.a === k);
+      if (!out) return;
+      [['trig', TRIG[out.trig][0]], ['n', '×' + out.n], ['shape', SHAPE[out.shape][0]]].forEach(([sl, txt], q) => {
+        const e = document.createElement('div');
+        const open = i > OPEN[sl] || (i === OPEN[sl] && done);
+        const isNew = !done && st.kind === 'chip' && st.slot === sl && s.links[st.li].a === k;
+        e.className = 'sock' + (open || isNew ? '' : sl === 'trig' ? ' auto' : ' lock') + (isNew ? ' pulse' : '');
+        e.style.left = at[k] - 32 + q * 22 + 'px';
+        e.style.top = Y + 30 + 'px';
+        e.textContent = isNew ? '?' : open || sl === 'trig' ? txt : '🔒';
+        if (isNew) e.addEventListener('click', C.next);
+        C.ed.appendChild(e);
+      });
+    });
+    if (!done && st.kind === 'chip') {
+      const e = document.createElement('div');
+      e.className = 'tc pulse';
+      e.innerHTML = newChip(st, s) + ' 칩';
+      e.addEventListener('click', C.next);
+      C.tray.appendChild(e);
+    }
+  },
+});
+
+/* ───── P5 처음부터 다 열림 (비교) ───── */
+card({
+  title: 'P5. 처음부터 다 열림', tag: '비교용 · 노이타 식', from: 'P2 와 같은 파이프인데 칸 셋 · 칩 전부가 처음부터 열려 있다',
+  how: '첫 판부터 언제 넷 · 몇 발 · 모양 칩이 다 깔려 있다. 같은 여섯 단계를 걸어도 <b>고를 거리가 한꺼번에</b> 보인다. 하나씩 열기와 비교하려고 둔 것.',
+  pc: ['고수는 처음부터 마음대로 짠다', '처음 하는 사람은 칩 열 개 앞에서 멈춘다', '"하나씩 열기" 가 왜 필요한지 보여 주는 비교'],
+  draw: (C, s, st, i, done) => pipeView(C, s, st, i, done, true),
+});
+</script>
+<!--/BODY-->
+</body>
+</html>

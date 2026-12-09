@@ -123,3 +123,21 @@ https://claude.ai/artifact/L6a4N3KzuoGSnqA8iN2bgW (`node tools/showcase/wireboar
 스위치 `RunConfig.wireRule = 'mark'` (기본 relay = 지금), 코드 `Chaos.wireHitPre` (World.hitEnemy 에서 피해 직전) · `pickTarget` 노림 · `wireMarks`, 그림 `ChaosDraw.drawMarks`, 수치 `WIRE_MARK`. 미리보기 `wire-mark` https://claude.ai/artifact/QerCWDJ16Eox4TMJBbxNk3
 
 첫 측정 (미리보기 몇 초): 사슬 판 열림 28 vs 거둠 14, 난전 판 6 vs 11. 쿨다운이 긴 B (박격포) 는 3초 안에 거두기 어려워 반응이 드물다 → 표시 시간을 B 쿨다운에 맞추거나, 밸런스는 아직 안 맞춤
+
+## 파이프라인 · 하나씩 열기 시안 (12-10)
+
+유저: "표시 거둠도 결국 트리거 하나 (쏠 때 · 맞을 때 · 남긴 걸 다른 무기가 맞힐 때). 투사체 여러 개까지 고려해서 파이프라인 잘 잡아 연결하면?" → "문제는 유저가 쉽게 받아들이게" → "어떤 식으로 갈지 시안".
+
+- 이음 = **언제** (🔫 쏠 때 · 🎯 맞을 때 · 💥 터질 때 · 💀 죽일 때) · **몇 발** (×N, 이음 강화 축) · **어떻게** (➡ 그대로 = 발 수만큼 · ● 모음 = 한 방 크기 ×N, 판 덜 붐빔)
+- 무기마다 맞는 트리거가 따로 (여러 발 총 = 맞을 때, 대포 = 터질 때) → 고를 이유 · 궁합 ★
+- 쉽게: 언제는 처음에 자동, 칸은 판이 가며 하나씩 (잇기 → ×2 → 모음 → 사슬 → 갈라짐 → 언제 바꾸기), 칩은 레벨 업 카드로
+
+| 시안 | 어디서 배우나 | 판 밖 화면 | 깊이 |
+| --- | --- | --- | --- |
+| P1 카드 사다리 | 레벨 업 카드 (NEW) | 없음 | 낮음 |
+| P2 한 줄 파이프 | 무기 사이 파이프 위 칸 셋, 🔒 풀림 | 있음 | 중간 |
+| P3 선 누르기 | 판 받침 줄 활 선을 누르면 칸 셋 | 없음 | 중간 |
+| P4 무기에 꽂기 | 보내는 무기 아래 칸 셋 (그 무기 선 전부) | 있음 | 중간 |
+| P5 다 열림 (비교) | 처음부터 칩 전부 | 있음 | 높음 · 어려움 |
+
+미리보기 `wire-pipe` https://claude.ai/artifact/3zERN4PHm9zFK4M66UUewg (`node tools/showcase/wireboard/build.mjs pipe`, 틀 `tools/showcase/wireboard/pipe.html`). 게임은 그대로
