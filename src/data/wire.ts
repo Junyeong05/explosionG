@@ -37,6 +37,24 @@ export const WIRE_MARK = {
   perDepth: 8,
 } as const;
 
+/**
+ * 배선 트리거 셋 (12-10 유저: "메인 무기 트리거 셋 · 트리거 하나에 여러 무기 · 여러 무기를 고루"):
+ * 이음마다 언제를 고른다. hit = 지금 배선 (갈래가 정한 순간 그 자리에서), fire = A 가 쏠 때 앞쪽 적 자리에서,
+ * mark = A 가 맞힌 적에 표시 → 다른 무기가 그 적을 맞히면 그 적에서. 한 무기 · 한 트리거에 셋까지
+ */
+export type WireTrig = 'fire' | 'hit' | 'mark';
+export const WIRE_TRIGS: readonly { k: WireTrig; ic: string; name: string; say: string; color: string }[] = [
+  { k: 'fire', ic: '🔫', name: '쏠 때', say: '쏠 때마다 · 앞쪽 적 자리', color: '#ff8a3d' },
+  { k: 'hit', ic: '🎯', name: '맞을 때', say: '', color: '#4fc3ff' },
+  { k: 'mark', ic: '◈', name: '표시 적', say: '맞힌 적을 다른 무기가 맞히면 · 그 적', color: '#c08bff' },
+];
+export const WIRE_PORT = {
+  /** 한 무기 · 한 트리거에 이을 수 있는 수 */
+  perTrig: 3,
+  /** 표시 (mark) 가 남는 초 */
+  markTtl: 3,
+} as const;
+
 type Cat = Exclude<ArmCategory, 'passive'>;
 
 /** 내보내는 순간 (A 자리일 때): 언제 · 어디서. 판정은 data/links.ts CARRY 와 같다 */

@@ -218,9 +218,11 @@ export class App {
         weapons,
         wires: c.wires(),
         can: (a, b) => c.canAttach(a, b),
+        trigCount: (a, t) => c.kidsBy(a, t).length,
+        trigOf: (b) => c.trigOf(b),
         pic: (id) => (this.look.art && this.look.brush === 'c11' ? CARD_SRC.get(id) ?? null : null),
-        onWire: (a, b) => {
-          this.input.push({ t: 'wire', a, b });
+        onWire: (a, b, trig) => {
+          this.input.push({ t: 'wire', a, b, trig });
           this.overlay.clear();
         },
         onBack: () => this.showPicker(w, offer),

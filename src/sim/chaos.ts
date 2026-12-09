@@ -24,7 +24,7 @@ import { CAT4, OFFER5, V5, fuseId, fuseName, kind4, parseFuse, reactName } from 
 import { FUSEJ } from '../data/fix-fusej';
 import { RAMP } from '../data/fix-early';
 import { GATE, GRADE_MUL, gated, type FuseRule } from '../data/fuseRules';
-import { WIRE, WIRE_CARD, WIRE_MARK, fallbackEvery, wireFallback } from '../data/wire';
+import { WIRE, WIRE_CARD, WIRE_MARK, WIRE_PORT, fallbackEvery, wireFallback, type WireTrig } from '../data/wire';
 import { HERO } from '../data/fix-hero';
 import { ANGEL_ARROW, SPIRIT, type SpiritAttack } from '../data/fix-spirit';
 import { MHAND } from '../data/fix-mhand';
@@ -421,6 +421,61 @@ export class Chaos {
   get wireMark(): boolean {
     return !!this.w.config.wire && this.w.config.wireRule === 'mark';
   }
+  /** 배선 트리거: B 마다 언제 (없으면 hit) */
+  private readonly wireTrig = new Map<string, WireTrig>();
+  /** 트리거 ◈ 표시: 적마다 누가 표시했나 · 언제까지 */
+  private readonly pmarks = new Map<Enemy, { by: string; until: number }>();
+  trigOf(b: string): WireTrig {
+    return this.wireTrig.get(b) ?? 'hit';
+  }
+  /** A 의 그 트리거에 이은 무기 */
+  kidsBy(a: string, trig: WireTrig): string[] {
+    return (this.carried.get(a) ?? []).filter((b) => this.trigOf(b) === trig);
+  }
+  /** A 의 그 트리거에 하나 더 이을 수 있나 (WIRE_PORT.perTrig) */
+  wireTrigFree(a: string, trig: WireTrig): boolean {
+    return this.kidsBy(a, trig).length < WIRE_PORT.perTrig;
+  }
+  /** 트리거로 여럿 연다 (이음마다 cap · rate 몫) */
+  private openBy(src: string, trig: WireTrig, x: number, y: number): void {
+    const kids = this.kidsBy(src, trig);
+    if (!kids.length) return;
+    if (this.actors.length >= BALANCE.chaos.maxActors * 0.7) return;
+    for (const kid of kids) {
+      const key = `${src}>${kid}`;
+      const t = this.carryTokens.get(key) ?? WIRE.cap;
+      if (t < 1) continue;
+      this.carryTokens.set(key, t - 1);
+      this.open(src, kid, x, y, this.depthOf(kid));
+    }
+  }
+  /** 🔫 쏠 때: A 가 쏜 순간, A 자리에서 가장 앞쪽 적 자리에서 (손공격은 탭한 자리) */
+  wireFire(src: string, x?: number, y?: number): void {
+    if (!this.wireOn || !this.kidsBy(src, 'fire').length) return;
+    if (x === undefined || y === undefined) {
+      const m = this.mounts.get(src);
+      const t = this.pickTarget('front', m, this.rangeOf(ARMS[src]));
+      if (!t) return;
+      x = t.x;
+      y = t.y;
+    }
+    this.openBy(src, 'fire', x, y);
+  }
+  /** ◈ 표시 적 (World.hitEnemy): 남이 표시한 적을 맞히면 그 표시 무기의 ◈ 이음이 그 적에서 열림, 내 ◈ 이음이 있으면 내 표시 */
+  wirePortHit(e: Enemy, src: string | undefined): void {
+    if (!src || e.dead) return;
+    const t = this.w.time;
+    const m = this.pmarks.get(e);
+    if (m && m.by !== src && m.until > t) {
+      this.pmarks.delete(e);
+      const save = this.curDepth;
+      this.openBy(m.by, 'mark', e.x, e.y);
+      this.curDepth = save;
+    }
+    if (this.kidsBy(src, 'mark').length) this.pmarks.set(e, { by: src, until: t + WIRE_PORT.markTtl });
+    if (this.pmarks.size > 240) for (const [k, v] of this.pmarks) if (k.dead || v.until <= t) this.pmarks.delete(k);
+  }
+
   /** mark 규칙: 적마다 누가 표시했나 · 언제까지 */
   private readonly marks = new Map<Enemy, { by: string; until: number }>();
   /** mark 규칙: 거둔 수 (미리보기 숫자) */
@@ -430,6 +485,7 @@ export class Chaos {
     const t = this.w.time;
     const out: [Enemy, string, number][] = [];
     for (const [e, m] of this.marks) if (!e.dead && m.until > t) out.push([e, m.by, (m.until - t) / WIRE_MARK.ttl]);
+    for (const [e, m] of this.pmarks) if (!e.dead && m.until > t) out.push([e, m.by, (m.until - t) / WIRE_PORT.markTtl]);
     return out;
   }
   /** mark 규칙: 피해가 들어가기 직전 (World.hitEnemy). 부모의 표시면 거둬 ×react + 터짐, 내 아래 이음이 있으면 내 표시 */
@@ -517,12 +573,13 @@ export class Chaos {
   private wireRest = 0;
 
   /** 잇기: A 가 내보내는 순간 B 가 그 자리에서 열린다 */
-  applyWire(a: string, b: string): boolean {
-    if (!this.wireOn || !this.canAttach(a, b)) return false;
+  applyWire(a: string, b: string, trig: WireTrig = 'hit'): boolean {
+    if (!this.wireOn || !this.canAttach(a, b) || !this.wireTrigFree(a, trig)) return false;
     const kids = this.carried.get(a) ?? [];
     kids.push(b);
     this.carried.set(a, kids);
     this.wireParent.set(b, a);
+    this.wireTrig.set(b, trig);
     this.wireRest = WIRE.rest;
     this.w.emit({ type: 'wire', a, b });
     return true;
@@ -611,9 +668,10 @@ export class Chaos {
     }
     this.carryCount.set(src, 0);
     if (this.wireOn) {
-      // 배선: 이은 것 모두 연다 (갈라지기). 횟수는 이음마다 따로
+      // 배선: 🎯 맞을 때 이은 것 모두 연다 (갈라지기). 횟수는 이음마다 따로
       if (this.actors.length >= BALANCE.chaos.maxActors * (this.curDepth > 0 ? 0.55 : 0.8)) return;
       for (const kid of kids) {
+        if (this.trigOf(kid) !== 'hit') continue;
         const key = `${src}>${kid}`;
         const t = this.carryTokens.get(key) ?? WIRE.cap;
         if (t < 1) continue;
@@ -1493,6 +1551,7 @@ export class Chaos {
       w.atkScope = w.newAttack();
       if (!(this.fusion.mode === 3 && this.fusion.has(id))) this.tapEffect(spec, p, D, x, y);
       this.carry(id, x, y);
+      if (this.wireOn) this.wireFire(id, x, y);
       w.atkScope = 0;
       this.curSrc = '';
       this.curMul = 1;
@@ -1895,6 +1954,7 @@ export class Chaos {
       // 사거리 안에 적이 없어서 못 쐈으면 조금 뒤 다시 본다
       this.cooldowns.set(id, fired ? this.cooldownOf(id) * (guard ? V2.guardCd : 1) : 0.2);
       if (fired) this.lvfixCarry(spec, left, guard);
+      if (fired && this.wireOn) this.wireFire(id);
       this.curMul = 1;
       this.curRange = DEFAULT_RANGE;
     }

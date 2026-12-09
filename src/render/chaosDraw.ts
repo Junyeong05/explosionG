@@ -5,7 +5,7 @@ import { FEEL_G } from '../data/feel-g';
 import { BALANCE } from '../data/balance';
 import { ARMS, CATEGORY_COLOR, chaosEvent, hasRange, type ChaosEventId, type GunLook } from '../data/chaos';
 import { TAU, clamp, easeOutCubic } from '../core/math';
-import { wireIn, wireOut } from '../data/wire';
+import { WIRE_TRIGS, wireIn, wireOut } from '../data/wire';
 import { CAST_SEC, SOUL_BURST, TAG_MINI, TRAP_FLY_SEC, type Actor, type Chaos } from '../sim/chaos';
 import { BEAM, SAW_FX, SAW_SIZE, SPELL, SWARM, SWARM_CRAWL, ZAP, sawModeOf } from '../data/fx-lines';
 import { TAG_ALLY } from '../sim/fusion';
@@ -667,7 +667,7 @@ export class ChaosDraw {
       const hot = clamp(1 - (this.time - seen.t) / 0.3, 0, 1);
       const col = this.srcCol(a, CATEGORY_COLOR[ARMS[a].cat]);
       if (circuit) this.wireCircuit(ma, mb, lane, col, hot, this.time - seen.t);
-      else this.wireArc(ma, mb, col, hot, key, look === 'best' ? 0.4 : 1);
+      else this.wireArc(ma, mb, col, hot, key, look === 'best' ? 0.4 : 1, WIRE_TRIGS.find((t) => t.k === c.trigOf(b)));
     });
     if (look === 'charge' || look === 'best') this.wireCharges(c);
     if (look === 'jolt' || look === 'best') this.wireCouriers(c);
@@ -787,7 +787,7 @@ export class ChaosDraw {
   }
 
   /** 받침 사이 활 모양 점선 (A 색) + 흐르는 점 + B 쪽 화살촉 */
-  private wireArc(ma: { x: number; y: number }, mb: { x: number; y: number }, col: string, hot: number, key: string, dim = 1): void {
+  private wireArc(ma: { x: number; y: number }, mb: { x: number; y: number }, col: string, hot: number, key: string, dim = 1, trig?: { ic: string; color: string }): void {
     const ctx = this.ctx;
     const d = Math.hypot(mb.x - ma.x, mb.y - ma.y);
     const cx = (ma.x + mb.x) / 2;
@@ -820,6 +820,22 @@ export class ChaosDraw {
       ctx.fillStyle = rgba(col, 0.75 + 0.25 * hot);
       ctx.fill();
       ctx.restore();
+      if (trig) {
+        // 트리거 그림 (🔫 쏠 때 · 🎯 맞을 때 · ◈ 표시 적): 활 가운데 작은 딱지
+        const m = at(0.5);
+        ctx.beginPath();
+        ctx.roundRect(m.x - 9, m.y - 8, 18, 16, 5);
+        ctx.fillStyle = 'rgba(10, 12, 20, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = rgba(trig.color, 0.9);
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.font = `10px ${FONT}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = trig.color;
+        ctx.fillText(trig.ic, m.x, m.y + 0.5);
+      }
       if (dim < 1) return;
       const f = at((this.time * 0.7 + (key.length % 7) / 7) % 1);
       ctx.beginPath();
@@ -960,7 +976,7 @@ export class ChaosDraw {
 
   drawWireTop(w: World): void {
     const c = w.chaos;
-    if (c?.wireMark) this.drawMarks(c);
+    if (c?.wireOn) this.drawMarks(c);
     if (!c?.wireOn || !this.wireHits.length) return;
     const look = this.wireLook;
     const ctx = this.ctx;

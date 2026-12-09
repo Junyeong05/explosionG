@@ -1,7 +1,7 @@
 import { ARCHETYPE_LABEL, RARITY_LABEL, getAugment } from '../data/augments';
 import { fuseCard } from '../data/combineV4';
 import { ARMS, CATEGORY_COLOR, CATEGORY_LABEL } from '../data/chaos';
-import { WIRE_CARD, wireIn, wireOut } from '../data/wire';
+import { WIRE_CARD, WIRE_PORT, WIRE_TRIGS, type WireTrig, wireIn, wireOut } from '../data/wire';
 import type { SaveData } from '../meta/save';
 import type { Offer, RunSummary } from '../sim/types';
 import { h } from './dom';
@@ -77,7 +77,7 @@ export function titleScreen(p: TitleProps): HTMLElement {
         h('span', null, '최고 연쇄 ', h('b', { text: String(r.bestChain) })),
       ),
       h('button', { class: 'btn primary dopamine', onClick: p.onDopamine }, '🔥 시작', h('small', { text: '무기 하나로 시작해서 끝없이 늘려 간다' })),
-      h('button', { class: 'btn dopamine fuse-lab', onClick: p.onWire }, '🔌 배선 테스트', h('small', { text: '합성 대신 잇기: 무기 A 가 맞힌 자리에서 B 가 나가게 선을 긋는다' })),
+      h('button', { class: 'btn dopamine fuse-lab', onClick: p.onWire }, '🔌 배선 테스트', h('small', { text: '합성 대신 잇기: 무기 A 가 🔫 쏠 때 · 🎯 맞힐 때 · ◈ 표시한 적이 맞을 때 B 가 나가게 (트리거 하나에 셋까지)' })),
       h('div', { class: 'toggles' },
         h('button', { class: `chip${p.save.settings.sound ? ' on' : ''}`, onClick: p.onToggleSound, text: `사운드 ${p.save.settings.sound ? 'ON' : 'OFF'}` }),
         h('button', { class: `chip${p.save.settings.haptics ? ' on' : ''}`, onClick: p.onToggleHaptics, text: `진동 ${p.save.settings.haptics ? 'ON' : 'OFF'}` }),
@@ -225,9 +225,13 @@ export interface WireProps {
   wires: [string, string][];
   /** 이을 수 있나 */
   can(a: string, b: string): boolean;
+  /** A 의 그 트리거에 이은 수 */
+  trigCount(a: string, trig: WireTrig): number;
+  /** 이은 B 의 트리거 */
+  trigOf(b: string): WireTrig;
   /** 무기 그림 (없으면 이모지) */
   pic(id: string): string | null;
-  onWire(a: string, b: string): void;
+  onWire(a: string, b: string, trig: WireTrig): void;
   onBack(): void;
 }
 
@@ -238,11 +242,16 @@ export interface WireProps {
 export function wireScreen(p: WireProps): HTMLElement {
   let a: string | null = null;
   let b: string | null = null;
+  let trig: WireTrig = 'hit';
+  const free = (x: string, t: WireTrig) => p.trigCount(x, t) < WIRE_PORT.perTrig;
+  const anyFree = (x: string) => WIRE_TRIGS.some((t) => free(x, t.k));
+  const outText = (x: string, t: WireTrig) => (t === 'hit' ? wireOut(ARMS[x]) : WIRE_TRIGS.find((q) => q.k === t)!.say);
+  const ic = (t: WireTrig) => WIRE_TRIGS.find((q) => q.k === t)!.ic;
   const name = (id: string) => `${ARMS[id].emoji} ${ARMS[id].name}`;
   const root = h('div', { class: 'overlay picker wire-screen' });
   const render = () => {
     const tiles = p.weapons.map(({ id, lv }) => {
-      const asA = p.weapons.some((o) => p.can(id, o.id));
+      const asA = anyFree(id) && p.weapons.some((o) => p.can(id, o.id));
       const ok = a === null ? asA : id === a || p.can(a, id);
       const role = id === a ? 'a' : id === b ? 'b' : '';
       const src = p.pic(id);
@@ -251,8 +260,10 @@ export function wireScreen(p: WireProps): HTMLElement {
         disabled: !ok,
         style: `--cat:${CATEGORY_COLOR[ARMS[id].cat]}`,
         onClick: () => {
-          if (a === null) a = id;
-          else if (id === a) {
+          if (a === null) {
+            a = id;
+            trig = free(id, 'hit') ? 'hit' : WIRE_TRIGS.find((t) => free(id, t.k))!.k;
+          } else if (id === a) {
             a = null;
             b = null;
           } else b = id === b ? null : id;
@@ -267,23 +278,33 @@ export function wireScreen(p: WireProps): HTMLElement {
         role ? h('span', { class: 'wire-badge', text: role.toUpperCase() }) : null,
       );
     });
-    const step = a === null ? '① 보낼 무기 A 를 누르세요' : b === null ? '② 받을 무기 B 를 누르세요' : '이렇게 됩니다';
+    const step = a === null ? '① 보낼 무기 A 를 누르세요' : b === null ? '② 받을 무기 B 를 누르세요' : '③ 언제 보낼지 고르세요';
     const sentence = a && b
-      ? `${name(a)}: ${wireOut(ARMS[a]).replace(' · ', ', ')}에서 → ${name(b)}: ${wireIn(ARMS[b])}`
+      ? `${name(a)}: ${ic(trig)} ${outText(a, trig).replace(' · ', ', ')}에서 → ${name(b)}: ${wireIn(ARMS[b])}`
       : a
-        ? `${name(a)}: ${wireOut(ARMS[a]).replace(' · ', ', ')}에서 → ?`
+        ? `${name(a)}: ${ic(trig)} ${outText(a, trig).replace(' · ', ', ')}에서 → ?`
         : '';
+    // 언제 (트리거 셋): A 를 고르면 보임. 한 트리거에 셋까지
+    const trigRow = a
+      ? h('div', { class: 'wire-trigs' }, ...WIRE_TRIGS.map((t) => h('button', {
+        class: `wire-trig${trig === t.k ? ' on' : ''}`,
+        style: `--tc:${t.color}`,
+        disabled: !free(a!, t.k),
+        onClick: () => { trig = t.k; render(); },
+      }, h('b', { text: t.ic }), ` ${t.name} `, h('small', { text: `${p.trigCount(a!, t.k)}/${WIRE_PORT.perTrig}` }))))
+      : null;
     root.replaceChildren(
       h('div', { class: 'panel' },
         h('h2', { class: 'heading', text: '🔌 잇기' }),
         p.wires.length
-          ? h('div', { class: 'wire-now' }, ...p.wires.map(([x, y]) => h('div', { text: `${name(x)} → ${name(y)}` })))
+          ? h('div', { class: 'wire-now' }, ...p.wires.map(([x, y]) => h('div', { text: `${name(x)} ${ic(p.trigOf(y))} → ${name(y)}` })))
           : h('div', { class: 'wire-now dim', text: '아직 이은 것 없음' }),
         h('div', { class: 'wire-step', text: step }),
         h('div', { class: 'wire-grid' }, ...tiles),
+        trigRow,
         h('div', { class: 'wire-sentence', text: sentence }),
         h('div', { class: 'row' },
-          h('button', { class: 'btn primary', disabled: !(a && b), onClick: () => a && b && p.onWire(a, b), text: '잇기' }),
+          h('button', { class: 'btn primary', disabled: !(a && b), onClick: () => a && b && p.onWire(a, b, trig), text: '잇기' }),
           h('button', { class: 'btn', onClick: p.onBack, text: '카드로' }),
         ),
       ),

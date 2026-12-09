@@ -288,7 +288,7 @@ export class World implements SimApi {
         break;
       case 'wire':
         // 배선 테스트: 잇기 카드를 고르고 화면에서 A → B 를 그었다
-        if (this.phase === 'choosing' && this.chaos && this.offer?.choices.includes(WIRE_CARD) && this.chaos.applyWire(c.a, c.b)) {
+        if (this.phase === 'choosing' && this.chaos && this.offer?.choices.includes(WIRE_CARD) && this.chaos.applyWire(c.a, c.b, c.trig)) {
           this.offer = null;
           this.phase = 'playing';
         }
@@ -1121,6 +1121,8 @@ export class World implements SimApi {
     if (this.chaos) dmg = this.chaos.feelG.hit(this.chainSrc.get(chainId) ?? '', dmg, e.hp);
     // 배선 mark 규칙: 표시 거두기 ×2 · 터짐 · 표시 남기기 (data/wire.ts WIRE_MARK)
     if (this.chaos?.wireMark) dmg = this.chaos.wireHitPre(e, this.chainSrc.get(chainId), dmg);
+    // 배선 트리거 ◈ 표시 적 (data/wire.ts WIRE_TRIGS)
+    if (this.chaos?.wireOn) this.chaos.wirePortHit(e, this.chainSrc.get(chainId));
     const hpBefore = e.hp;
     e.hp -= dmg;
     // 어느 무기의 피해인가 (도파민 모드): 숫자 색 · 판 끝 무기별 피해

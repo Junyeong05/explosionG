@@ -24,7 +24,7 @@
 
 ## 플레이 빌드 (11-13 유저: "게임에 넣어 봐, 실제로 플레이해 볼 수 있게")
 
-- 12-09 유저 "도파민 모드 메인 하나 두고 나머지 싹 정리": 타이틀은 🔥 시작 (도파민 모드) · 🔌 배선 테스트 (A1: 합성 대신 잇기, `RunConfig.wire` · `src/data/wire.ts`, 정리 `docs/design/wire.md`) 뿐. 챕터 · 실험실 · 영구 강화 화면은 뺌 (sim 코드는 남김)
+- 12-09 유저 "도파민 모드 메인 하나 두고 나머지 싹 정리": 타이틀은 🔥 시작 (도파민 모드) · 🔌 배선 테스트 (A1: 합성 대신 잇기, `RunConfig.wire` · `src/data/wire.ts`, 정리 `docs/design/wire.md`) 뿐. 챕터 · 실험실 · 영구 강화 화면은 뺌 (sim 코드는 남김). 12-10 배선 트리거 셋 넣음: 이음마다 🔫 쏠 때 · 🎯 맞을 때 (예전 그대로) · ◈ 표시 적, 한 무기 · 한 트리거에 셋까지 (`WIRE_TRIGS` · `WIRE_PORT`, `Chaos.wireFire` · `wirePortHit`, 활 가운데 트리거 딱지, 확인 `npx tsx tools/meeting/wire-ports.ts`). 그물형 리서치 `docs/design/wire-net-research.md`
 
 - `npm run play` → `docs/play/index.html` (그대로 여는 완전한 HTML) + `dist-play/game.html` (Artifact 판). 게임 전체가 한 파일
 - 띄우기: Artifact 도구로 `dist-play/game.html` publish. 주소 유지: https://claude.ai/artifact/DXhsrtRVspEAYDX9Rttqui (클라우드 세션 조직). 유저 PC 세션은 다른 조직이라 그 주소를 못 읽어서 12-03 부터 따로: https://claude.ai/artifact/U3YSUb21j8CBrKAyxPt2H2

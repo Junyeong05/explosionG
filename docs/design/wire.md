@@ -174,3 +174,16 @@ https://claude.ai/artifact/L6a4N3KzuoGSnqA8iN2bgW (`node tools/showcase/wireboar
 | F6 문장 | FF12 갬빗 | "카빈이 맞힐 때 → 대포 · 테슬라" | 가장 읽기 쉬움 |
 
 미리보기 `wire-forms` https://claude.ai/artifact/HekQ4uogzhNJSYCn8rrLJQ (`node tools/showcase/wireboard/build.mjs forms`, 틀 `tools/showcase/wireboard/forms.html`). 게임은 그대로
+
+## 게임에 트리거 셋 (12-10)
+
+유저: "F2 궤도는 메인 무기 하나 느낌, 여러 무기를 고루 키우고 싶다" → 화면 형식 전에 실제 판에서 먼저 해 보기. 배선 테스트 잇기 화면에서 A · B 다음 **언제** 를 고른다.
+
+- 🔫 쏠 때: A 가 쏜 순간, A 자리에서 가장 앞쪽 적 자리에서 B (손공격은 탭한 자리)
+- 🎯 맞을 때: 예전 배선 그대로 (갈래가 정한 순간 · 자리)
+- ◈ 표시 적: A 가 맞힌 적에 표시 3초 → **다른 무기** 가 그 적을 맞히면 그 적에서 B. 메인 없이 어떤 무기든 방아쇠가 됨 (리서치의 "표식 허브")
+- 한 무기 · 한 트리거에 셋까지 (`WIRE_PORT.perTrig`), 횟수 상한은 이음마다 (`WIRE.cap` · `rate`)
+- 판: 활 가운데 트리거 딱지, ◈ 표시는 적 위 고리 (`drawMarks`)
+- 확인 `npx tsx tools/meeting/wire-ports.ts 150`: 카빈 🎯 → 대포 23 · 🎯 → 테슬라 23 · 🔫 → 모기 떼 108 · ◈ → 박격포 13 (사거리 짧은 앰프가 ◈ 를 보내면 0: 맞히질 못함)
+
+그물형 리서치 `docs/design/wire-net-research.md`: 메인 없는 그물은 ① 이웃 (백팩 배틀 · 더 바자) ② 여러 무기가 같은 신호에 반응 (표식 · 태그) ③ 몰면 손해 규칙. 추천 = 표식 허브 + 받침 이웃 + 몰면 손해 바닥 규칙

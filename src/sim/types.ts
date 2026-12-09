@@ -187,7 +187,7 @@ export type Command =
   | { t: 'release'; x: number; y: number }
   | { t: 'choose'; index: number }
   /** 배선 테스트: 잇기 카드로 A → B 를 잇는다 */
-  | { t: 'wire'; a: string; b: string }
+  | { t: 'wire'; a: string; b: string; trig?: 'fire' | 'hit' | 'mark' }
   | { t: 'reroll' };
 
 export type RunMode = 'chapter' | 'endless';
