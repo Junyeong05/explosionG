@@ -66,6 +66,23 @@ https://claude.ai/artifact/6reKnQ7RKjMJtv18mbHKQW (`npm run showcase -- wire-loo
 
 sim 은 열릴 때 `wireOpen` (A · B · 자리 · 신호가 온 곳 · 단) 을 낸다. 게임은 아직 지금 활 선 (`Renderer.wireLook` 기본 'arc').
 
+### 2차: 다른 게임 리서치에서 따옴 (12-09)
+
+> 유저: "순수하게 만들 필요 없이 다른 게임들 리서치해서 어떤 식으로 가져가는지 따와 봐. 트리거 같은 식도 있고 다양하던데. 이 게임만의 그게 살았으면 하는 건 있다."
+
+| 게임 | 보여 주는 법 | 출처 |
+|---|---|---|
+| 더 바자 | 발동 때 아이템이 툭 내려갔다 튀어 오름 · 다음 발동까지 차는 줄 · 가속 · 감속은 빛 한 알이 대상으로 날아감. 붐비면 쌓인다는 평 | loadlastsave.substack.com/p/the-bazaar-review |
+| 발라트로 | 조커가 왼쪽부터 하나씩 통통 튀며 발동, 점수가 그때마다 오름 (순서가 조합을 가르친다는 분석) | blakecrosley.com/guides/design/balatro |
+| 노이타 | 트리거 주문은 맞은 자리에서 다음 주문이 나옴, 자리가 곧 원인 | noita.wiki.gg/wiki/Trigger_payload |
+| 백팩 배틀 | 고칠 때만 아이템 사이 색 선 (파랑 · 금 · 초록), 판 중엔 기록 · 다시 보기 | backpackbattles.wiki.gg/wiki/Game_Mechanics |
+| 패스 오브 엑자일 | 소켓 사이 작은 선 = 이음 (인벤토리에서만) | poewiki.net/wiki/Link |
+| 오토 펫 · 하데스 2 | 발동 순서 · 출처가 안 보인다는 불만 | steamcommunity.com/app/1714040/discussions/0/3198118348349750330 |
+
+Spell Chain Defense 자체 화면 자료는 못 찾음. 이 게임만의 것 = 연쇄 폭발 ("연쇄 ×N") · 무기마다 그림체 · 고유 색 · 받침 줄.
+
+시안 (`WireLook`): G `jolt` 받침 들썩 + A → B 빛 배달 + 열린 자리 고리 · H `charge` 보내는 받침 위 충전 눈금 (`Chaos.wireCharge`) · I `count` 받침 차례로 통통 + 열린 자리 "연쇄 ×N" · J `peek` 누를 때만 그 무기 선 · 보냄 · 받음 글 · K `best` G + H + 흐린 선 + 2단부터 연쇄 숫자 (추천). 1차 여섯은 같은 페이지 아래에 보관.
+
 ## 아직
 
 - 무기 카드 글에 옛 융합 짝 ("+ 레일건 → 융합 레일 테슬라") 이 그대로 보인다 (배선 판에선 안 생김)

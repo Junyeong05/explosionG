@@ -472,6 +472,13 @@ export class Chaos {
   /** 배선: 갈래 판정이 안 닿는 무기의 맞힌 수 */
   private readonly wireHits = new Map<string, number>();
 
+  /** 배선: 다음 내보냄까지 [센 수, 필요 수] (시안 wire-look 충전 눈금) */
+  wireCharge(src: string): [number, number] {
+    const s = ARMS[src];
+    if (wireFallback(s)) return [this.wireHits.get(src) ?? 0, fallbackEvery(s)];
+    return [this.carryCount.get(src) ?? 0, s.cat === 'passive' ? 1 : CARRY[s.cat].every];
+  }
+
   /** 잇기 카드를 쉬는 남은 레벨 업 수 */
   private wireRest = 0;
 

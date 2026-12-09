@@ -5,6 +5,7 @@ import { FEEL_G } from '../data/feel-g';
 import { BALANCE } from '../data/balance';
 import { ARMS, CATEGORY_COLOR, chaosEvent, hasRange, type ChaosEventId, type GunLook } from '../data/chaos';
 import { TAU, clamp, easeOutCubic } from '../core/math';
+import { wireIn, wireOut } from '../data/wire';
 import { CAST_SEC, SOUL_BURST, TAG_MINI, TRAP_FLY_SEC, type Actor, type Chaos } from '../sim/chaos';
 import { BEAM, SAW_FX, SAW_SIZE, SPELL, SWARM, SWARM_CRAWL, ZAP, sawModeOf } from '../data/fx-lines';
 import { TAG_ALLY } from '../sim/fusion';
@@ -58,8 +59,10 @@ export type CdLook = 'top' | 'dim' | 'rim' | 'pie' | 'bar' | 'none';
  * 배선 테스트 이음 보이는 법 (시안 wire-look, 12-09 유저: "어떤 식으로 이어지는지 잘 안 보인다").
  * arc = 받침 사이 활 선만 (지금) · pop = 열린 자리에 A 색 고리 + B 그림 · beam = B 받침에서 열린 자리로 빛줄 ·
  * chain = 신호가 온 곳 → 열린 자리 사슬 번개 · tag = 열린 자리에 "A ▸ B" 꼬리표 · circuit = 받침 아래 회로 + 신호 점 · mix = circuit + pop + 2단부터 chain
+ * 2차 (리서치에서 따옴): jolt = 받침 들썩 + A → B 빛 배달 (더 바자) · charge = 보내는 받침 아래 충전 눈금 (더 바자) ·
+ * count = 받침 차례로 통통 + 열린 자리 "연쇄 ×N" (발라트로 + 이 게임 연쇄) · peek = 누를 때만 그 무기 선 · 글 (백팩 배틀 · PoE) · best = jolt + charge + 흐린 선 + 2단부터 연쇄 숫자
  */
-export type WireLook = 'arc' | 'pop' | 'beam' | 'chain' | 'tag' | 'circuit' | 'mix';
+export type WireLook = 'arc' | 'pop' | 'beam' | 'chain' | 'tag' | 'circuit' | 'mix' | 'jolt' | 'charge' | 'count' | 'peek' | 'best';
 interface WireHit { a: string; b: string; x: number; y: number; fx: number; fy: number; depth: number; t: number; seed: number }
 const PLINTH_FIT = 28;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif';
@@ -247,6 +250,12 @@ export class ChaosDraw {
   wireLook: WireLook = 'arc';
   /** 배선: 지금 보이는 열림 (wireOpen 이벤트) */
   private wireHits: WireHit[] = [];
+  /** 배선: 받침 들썩 시작 시각 (무기마다) */
+  private readonly wireJolt = new Map<string, number>();
+  /** 배선: 마지막으로 내보낸 시각 (충전 눈금 번쩍) */
+  private readonly wireSent = new Map<string, number>();
+  /** 배선: 날아가는 빛 (A 받침 → B 받침) */
+  private wireCour: { a: string; b: string; t: number }[] = [];
   /** 손공격 안내 글 y (판 화면 시안 screen 이 바꾼다) */
   hintY = 600;
   /** 받침 줄 아래 남색 띠 (판 화면 시안 screen 은 바닥에 받침 자리를 그려서 끈다) */
@@ -331,9 +340,18 @@ export class ChaosDraw {
   consume(e: SimEvent): void {
     this.ident2Note(e);
     switch (e.type) {
-      case 'wireOpen':
-        if (this.wireLook !== 'arc' && this.wireHits.length < 80) this.wireHits.push({ ...e, t: this.time, seed: (e.x * 13.7 + e.y * 7.3 + this.time * 100) % 1000 });
+      case 'wireOpen': {
+        const look = this.wireLook;
+        if (look !== 'arc' && look !== 'charge' && this.wireHits.length < 80) this.wireHits.push({ ...e, t: this.time, seed: (e.x * 13.7 + e.y * 7.3 + this.time * 100) % 1000 });
+        this.wireSent.set(e.a, this.time);
+        if (look === 'jolt' || look === 'best' || look === 'count') {
+          const lag = look === 'count' ? 0.12 * e.depth : 0;
+          if (this.time - (this.wireJolt.get(e.a) ?? -9) > 0.3) this.wireJolt.set(e.a, this.time + lag - (look === 'count' ? 0.12 : 0));
+          this.wireJolt.set(e.b, this.time + (look === 'count' ? lag : 0.22));
+          if (look !== 'count' && this.wireCour.length < 40) this.wireCour.push({ a: e.a, b: e.b, t: this.time });
+        }
         break;
+      }
       case 'chaos': {
         const def = chaosEvent(e.id as ChaosEventId);
         this.banner(`${def.name}!`, '', COLORS.gold);
@@ -604,11 +622,31 @@ export class ChaosDraw {
   /** 배선 테스트: 이음마다 지난번 연 수 · 마지막으로 연 시각 (선 번쩍) */
   private readonly wireSeen = new Map<string, { n: number; t: number }>();
 
-  /** 배선: 이음 [A, B] 의 받침 사이 활 (circuit · mix 는 받침 아래 회로) */
+  /** 배선 들썩: 받침이 한 번 내려갔다 튀어 오름 (더 바자). 시작 시각이 앞이면 아직 */
+  private jolted<T extends { y: number }>(id: string, m: T): T {
+    const t0 = this.wireJolt.get(id);
+    if (t0 === undefined) return m;
+    const t = this.time - t0;
+    if (t < 0 || t > 0.28) return m;
+    const p = t / 0.28;
+    const dy = p < 0.3 ? 3 * (p / 0.3) : 3 - 10 * Math.sin(((p - 0.3) / 0.7) * Math.PI);
+    return { ...m, y: m.y + dy };
+  }
+
+  /** 배선 누르기 (시안 peek): 지금 누른 무기 (미리보기는 돌아가며) */
+  private wireFocus(c: NonNullable<World['chaos']>): string | null {
+    const ids: string[] = [];
+    for (const [a, b] of c.wires()) for (const id of [a, b]) if (!ids.includes(id)) ids.push(id);
+    return ids.length ? ids[Math.floor(this.time / 2.6) % ids.length] : null;
+  }
+
+  /** 배선: 이음 [A, B] 의 받침 사이 활 (circuit · mix 는 받침 아래 회로) + 시안마다 받침 쪽 표시 */
   drawWires(w: World): void {
     const c = w.chaos;
     if (!c?.wireOn) return;
-    const circuit = this.wireLook === 'circuit' || this.wireLook === 'mix';
+    const look = this.wireLook;
+    const circuit = look === 'circuit' || look === 'mix';
+    const focus = look === 'peek' ? this.wireFocus(c) : null;
     c.wires().forEach(([a, b], lane) => {
       const ma = c.mountOf(a);
       const mb = c.mountOf(b);
@@ -621,15 +659,132 @@ export class ChaosDraw {
         seen.t = this.time;
       }
       this.wireSeen.set(key, seen);
+      if (look === 'jolt' || look === 'count') return;
+      if (look === 'peek' && a !== focus && b !== focus) return;
       const hot = clamp(1 - (this.time - seen.t) / 0.3, 0, 1);
       const col = this.srcCol(a, CATEGORY_COLOR[ARMS[a].cat]);
       if (circuit) this.wireCircuit(ma, mb, lane, col, hot, this.time - seen.t);
-      else this.wireArc(ma, mb, col, hot, key);
+      else this.wireArc(ma, mb, col, hot, key, look === 'best' ? 0.4 : 1);
+    });
+    if (look === 'charge' || look === 'best') this.wireCharges(c);
+    if (look === 'jolt' || look === 'best') this.wireCouriers(c);
+    if (focus) this.wirePeek(c, focus);
+  }
+
+  /** 충전 눈금 (더 바자): 보내는 무기 받침 아래 칸 N 개, 다음 내보냄까지 찬 만큼 A 색. 다 차서 보내면 번쩍 */
+  private wireCharges(c: NonNullable<World['chaos']>): void {
+    const ctx = this.ctx;
+    const srcs = [...new Set(c.wires().map(([a]) => a))];
+    plain(() => {
+      for (const a of srcs) {
+        const m = c.mountOf(a);
+        if (!m) continue;
+        const col = this.srcCol(a, CATEGORY_COLOR[ARMS[a].cat]);
+        const [got, need] = c.wireCharge(a);
+        const sent = this.time - (this.wireSent.get(a) ?? -9);
+        const flash = clamp(1 - sent / 0.25, 0, 1);
+        // 받침 위 (레벨 점 위) 칸 줄, 어두운 받침 위에
+        const y = m.y - 30;
+        const wq = need <= 1 ? 10 : Math.min(7, 34 / need);
+        const full = need * (wq + 2) - 2;
+        const x0 = m.x - full / 2;
+        ctx.fillStyle = 'rgba(8, 10, 18, 0.8)';
+        ctx.beginPath();
+        ctx.roundRect(x0 - 3, y - 3, full + 6, 11, 4);
+        ctx.fill();
+        if (flash > 0) {
+          ctx.strokeStyle = rgba('#ffffff', flash);
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+        for (let i = 0; i < need; i++) {
+          const on = flash > 0 || i < got;
+          ctx.fillStyle = flash > 0 ? rgba('#ffffff', 0.5 + 0.5 * flash) : on ? rgba(col, 1) : 'rgba(255, 255, 255, 0.2)';
+          ctx.fillRect(x0 + i * (wq + 2), y, wq, 5);
+        }
+      }
+    });
+  }
+
+  /** 빛 배달 (더 바자 가속 · 감속): 보낼 때 A 받침 → B 받침으로 빛 한 알 (0.22초), 닿으면 B 들썩 */
+  private wireCouriers(c: NonNullable<World['chaos']>): void {
+    const ctx = this.ctx;
+    const T = 0.22;
+    this.wireCour = this.wireCour.filter((q) => this.time - q.t < T);
+    plain(() => {
+      for (const q of this.wireCour) {
+        const ma = c.mountOf(q.a);
+        const mb = c.mountOf(q.b);
+        if (!ma || !mb) continue;
+        const col = this.srcCol(q.a, CATEGORY_COLOR[ARMS[q.a].cat]);
+        const d = Math.hypot(mb.x - ma.x, mb.y - ma.y);
+        const cx = (ma.x + mb.x) / 2;
+        const cy = Math.min(ma.y, mb.y) - 16 - 0.18 * d;
+        const at = (t: number) => ({
+          x: (1 - t) * (1 - t) * ma.x + 2 * (1 - t) * t * cx + t * t * mb.x,
+          y: (1 - t) * (1 - t) * ma.y + 2 * (1 - t) * t * cy + t * t * mb.y,
+        });
+        const p = clamp((this.time - q.t) / T, 0, 1);
+        for (let k = 0; k < 5; k++) {
+          const pt = at(Math.max(0, p - k * 0.06));
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, (5.5 - k * 0.8) * (k === 0 ? 1.1 : 1), 0, TAU);
+          ctx.fillStyle = k === 0 ? '#ffffff' : rgba(col, 0.85 - k * 0.15);
+          ctx.fill();
+        }
+        const h = at(p);
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, 9, 0, TAU);
+        ctx.strokeStyle = rgba(col, 0.95);
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      }
+    });
+  }
+
+  /** 누르고 있을 때만 (백팩 배틀 · 패스 오브 엑자일 소켓): 그 무기 이음만 선 + 위에 보냄 · 받음 글 */
+  private wirePeek(c: NonNullable<World['chaos']>, id: string): void {
+    const m = c.mountOf(id);
+    if (!m) return;
+    const ctx = this.ctx;
+    const col = this.srcCol(id, CATEGORY_COLOR[ARMS[id].cat]);
+    const kids = c.wires().filter(([a]) => a === id).map(([, b]) => b);
+    const from = c.wires().find(([, b]) => b === id)?.[0];
+    const lines = [`${ARMS[id].name}`];
+    if (kids.length) lines.push(`보냄 ▸ ${wireOut(ARMS[id])}`);
+    if (from) lines.push(`받음 ◂ ${wireIn(ARMS[id])}`);
+    plain(() => {
+      // 누른 손가락 자리
+      const pulse = 0.5 + 0.5 * Math.sin(this.time * 8);
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 16 + 2 * pulse, 0, TAU);
+      ctx.strokeStyle = rgba('#ffffff', 0.7 + 0.3 * pulse);
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.font = `700 10px ${FONT}`;
+      const wBox = Math.max(...lines.map((s) => ctx.measureText(s).width)) + 14;
+      const hBox = lines.length * 13 + 8;
+      const x = clamp(m.x - wBox / 2, 4, FW - wBox - 4);
+      const y = m.y - 62 - hBox;
+      ctx.fillStyle = 'rgba(10, 12, 22, 0.88)';
+      ctx.beginPath();
+      ctx.roundRect(x, y, wBox, hBox, 6);
+      ctx.fill();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      lines.forEach((s, i) => {
+        ctx.fillStyle = i === 0 ? col : '#e8ecf6';
+        ctx.font = `${i === 0 ? 800 : 600} 10px ${FONT}`;
+        ctx.fillText(s, x + 7, y + 5 + i * 13);
+      });
     });
   }
 
   /** 받침 사이 활 모양 점선 (A 색) + 흐르는 점 + B 쪽 화살촉 */
-  private wireArc(ma: { x: number; y: number }, mb: { x: number; y: number }, col: string, hot: number, key: string): void {
+  private wireArc(ma: { x: number; y: number }, mb: { x: number; y: number }, col: string, hot: number, key: string, dim = 1): void {
     const ctx = this.ctx;
     const d = Math.hypot(mb.x - ma.x, mb.y - ma.y);
     const cx = (ma.x + mb.x) / 2;
@@ -645,6 +800,7 @@ export class ChaosDraw {
       ctx.beginPath();
       ctx.moveTo(ma.x, ma.y);
       ctx.quadraticCurveTo(cx, cy, mb.x, mb.y);
+      ctx.globalAlpha = dim + (1 - dim) * hot;
       ctx.strokeStyle = rgba(col, 0.75 + 0.25 * hot);
       ctx.lineWidth = 2 + 1.5 * hot;
       ctx.stroke();
@@ -661,6 +817,7 @@ export class ChaosDraw {
       ctx.fillStyle = rgba(col, 0.75 + 0.25 * hot);
       ctx.fill();
       ctx.restore();
+      if (dim < 1) return;
       const f = at((this.time * 0.7 + (key.length % 7) / 7) % 1);
       ctx.beginPath();
       ctx.arc(f.x, f.y, 2 + hot, 0, TAU);
@@ -734,7 +891,8 @@ export class ChaosDraw {
     if (!c?.wireOn || !this.wireHits.length) return;
     const look = this.wireLook;
     const ctx = this.ctx;
-    const LIFE = look === 'tag' ? 0.8 : look === 'chain' || look === 'mix' ? 0.55 : 0.5;
+    const LIFE = look === 'tag' || look === 'count' || look === 'best' ? 0.8 : look === 'chain' || look === 'mix' ? 0.55 : 0.5;
+    const focus = look === 'peek' ? this.wireFocus(c) : null;
     this.wireHits = this.wireHits.filter((q) => this.time - q.t < LIFE && this.time >= q.t);
     plain(() => {
       for (const q of this.wireHits) {
@@ -742,7 +900,44 @@ export class ChaosDraw {
         const colA = this.srcCol(q.a, CATEGORY_COLOR[ARMS[q.a].cat]);
         const colB = this.srcCol(q.b, CATEGORY_COLOR[ARMS[q.b].cat]);
         const fade = 1 - age;
-        if (look === 'pop' || look === 'mix') {
+        if (look === 'jolt' || look === 'best') {
+          // 열린 자리: A 색 고리 하나 (빛이 받침에 닿은 뒤)
+          const a2 = clamp((age * LIFE - 0.18) / 0.4, 0, 1);
+          if (a2 > 0 && a2 < 1) {
+            ctx.beginPath();
+            ctx.arc(q.x, q.y, 6 + 20 * easeOutCubic(a2), 0, TAU);
+            ctx.strokeStyle = rgba(colA, 0.95 * (1 - a2));
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+        }
+        if ((look === 'count' || (look === 'best' && q.depth >= 2)) && age < 1) {
+          // 열린 자리 위 "연쇄 ×N" (N = 사슬에서 몇째): 깊을수록 크고 뜨겁게
+          const N = q.depth + 1;
+          const s = age < 0.15 ? 0.6 + (0.6 * age) / 0.15 : 1.2 - 0.2 * Math.min(1, (age - 0.15) / 0.2);
+          const size = (10 + 3 * N) * s;
+          const hue = N >= 4 ? '#ff4a3a' : N === 3 ? '#ff9a2a' : '#ffe07a';
+          ctx.save();
+          ctx.globalAlpha = age > 0.6 ? (1 - age) / 0.4 : 1;
+          ctx.font = `900 ${size.toFixed(1)}px ${FONT}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(10, 8, 16, 0.9)';
+          const y = q.y - 22 - 14 * age;
+          ctx.strokeText(`연쇄 ×${N}`, q.x, y);
+          ctx.fillStyle = hue;
+          ctx.fillText(`연쇄 ×${N}`, q.x, y);
+          ctx.restore();
+          if (look === 'count') {
+            ctx.beginPath();
+            ctx.arc(q.x, q.y, 5 + 14 * easeOutCubic(age), 0, TAU);
+            ctx.strokeStyle = rgba(hue, 0.9 * (1 - age));
+            ctx.lineWidth = 2 + N * 0.5;
+            ctx.stroke();
+          }
+        }
+        if (look === 'pop' || look === 'mix' || (look === 'peek' && (q.a === focus || q.b === focus))) {
           // A 색 고리가 퍼지고 그 가운데 B 그림이 톡 튀어나왔다 사라짐
           ctx.beginPath();
           ctx.arc(q.x, q.y, 8 + 22 * easeOutCubic(age), 0, TAU);
@@ -852,7 +1047,8 @@ export class ChaosDraw {
       ctx.stroke();
     }
     const sel = c.selected && c.selected.until > w.time ? c.selected.id : null;
-    for (const { id, m } of mounts) {
+    for (const { id, m: m0 } of mounts) {
+      const m = this.jolted(id, m0);
       // 합친 무기 안에 든 무기의 자리: 합친 무기가 그 자리에서도 쏜다 (합친 무기 그림 + 제 갈래 색 점선)
       const root = c.fusion.isKid(id) ? c.rootOf(id) : id;
       const spec = ARMS[root];
