@@ -74,7 +74,7 @@ table.ref th { color:var(--mute); font-weight:600 }
 <body>
 <!--BODY-->
 <main>
-<h1>배선판 · 무기를 직접 놓고 잇는 화면 시안 넷</h1>
+<h1>배선판 · 무기를 놓고 잇는 화면 시안 아홉</h1>
 <p class="lead">판 위가 아니라 <b>따로 여는 화면</b> (레벨 업 · 웨이브 사이 · 일시정지) 에서 무기를 직접 놓고 이어, "어떤 무기가 어떻게 연결된 설계인가" 를 한눈에 보는 것. 넷 다 실제로 눌러 볼 수 있습니다. 판에 가진 무기 열 개 (그림은 게임 카드 그림), 규칙은 지금 배선 테스트 그대로 (A 가 내보내는 순간 그 자리에서 B, 4단까지, B 하나에 A 하나).</p>
 
 <h2>다른 게임에서 따온 것</h2>
@@ -88,7 +88,11 @@ table.ref th { color:var(--mute); font-weight:600 }
 </table>
 <p class="lead" style="margin-top:8px">이 게임만의 것: 무기마다 그림 · 고유 색 (선 색 = 보내는 무기 색), 사슬 깊이 = <b>연쇄 ×N</b>. 아래 "설계 읽기" 는 넷 다 같은 글 (무기 · 언제 · 어디서 → 무엇).</p>
 
-<h2>시안 넷</h2>
+<h2>쉬운 시안 다섯 (2차)</h2>
+<p class="lead">"너무 어렵지 않을까" 에 맞춰 고를 거리를 줄인 것들. 아래로 갈수록 직접 짜는 몫이 커진다: <b>E</b> 카드 하나 고르기 · <b>F</b> 한 줄에 차례로 넣기 (칸이 늘어남) · <b>G</b> 받침 두 번 누르기 · <b>H</b> 무기에 무기 꽂기 · <b>J</b> 비교용 (고르기 없이 정해진 짝을 모으기). 가진 무기 여덟, 선 위 그림 = 언제 보내나 (🎯×3 세 번 맞히면 · 💥 터지면 · ◎ 고리 · ⚡ 붙어 세지면 …).</p>
+<div class="grid" id="grid-easy"></div>
+
+<h2>1차 시안 넷 (자유롭게 짜기)</h2>
 <div class="grid" id="grid"></div>
 </main>
 <script>
@@ -183,14 +187,14 @@ function tick(ts) {
 requestAnimationFrame(tick);
 
 /* 카드 틀 */
-function card(title, tag, from, how, pc) {
+function card(title, tag, from, how, pc, grid = 'grid', extra = []) {
   const c = document.createElement('div');
   c.className = 'card';
   c.innerHTML = `<h3>${title}<span class="tag">${tag}</span></h3><div class="from">${from}</div>
-  <div class="phone"><div class="bar"><span>🔌 배선판 <small>웨이브 사이</small></span><span><button data-k="reset">처음</button> <button data-k="clear">비우기</button></span></div>
+  <div class="phone"><div class="bar"><span>🔌 배선판 <small>웨이브 사이</small></span><span>${extra.map(([k, t]) => `<button data-k="${k}">${t}</button> `).join('')}<button data-k="reset">처음</button> <button data-k="clear">비우기</button></span></div>
   <div class="ed"></div><div class="hint"></div><div class="tray"></div><div class="read"></div></div>
   <p class="how">${how}</p><ul class="pc">${pc.map((x) => `<li>${x}</li>`).join('')}</ul>`;
-  document.getElementById('grid').appendChild(c);
+  document.getElementById(grid).appendChild(c);
   return { root: c, ed: c.querySelector('.ed'), hint: c.querySelector('.hint'), tray: c.querySelector('.tray'), read: c.querySelector('.read'), btn: (k, fn) => c.querySelector(`[data-k="${k}"]`).addEventListener('click', fn) };
 }
 function svgIn(ed, w, h) {
@@ -546,6 +550,263 @@ function chipEl(x, y, text, col) {
   }
   C.btn('reset', () => { P = start(); C.sel = null; draw(); });
   C.btn('clear', () => { P = new Map(); C.sel = null; draw(); });
+  draw();
+})();
+
+/* ═════ 쉬운 시안 (12-09 유저: "너무 어렵지 않을까" → "다양한 시안") ═════ */
+const OWN = W.slice(0, 8).map((w) => w.id);
+const ICON = { '세 번 맞힐 때마다': '🎯×3', '포탄이 터질 때마다': '💥', '고리가 퍼질 때': '◎', '세 번 벨 때마다': '🗡×3', '1초 덮을 때마다': '☁', '붙어서 세질 때마다': '⚡', '혼 두 개마다': '👻×2', '맞힐 때마다': '🎯' };
+const icon = (id) => ICON[short(BY[id].out)] ?? short(BY[id].out);
+const smallPic = (w, wpx, hpx) => (w.img ? `<img src="${w.img}" style="width:${wpx}px;height:${hpx}px;object-fit:contain;vertical-align:middle" alt="">` : `<span style="font-size:${hpx - 4}px">${w.emoji}</span>`);
+
+/* 받침 줄 (게임 아래 줄 그대로): 원 여럿 + 위로 활 선. 누르기 콜백 */
+function strip(ed, L, ids, flow, nodes, onTap, mark) {
+  const EW = 320, EH = 128, Y = 98, R = 18;
+  ed.style.height = EH + 'px';
+  ed.innerHTML = '';
+  nodes.clear();
+  const band = document.createElement('div');
+  band.style.cssText = `position:absolute;left:0;right:0;top:${Y - 24}px;height:48px;background:rgba(10,12,22,.75);border-top:2px solid #b4432e55`;
+  ed.appendChild(band);
+  const X = (i) => (ids.length > 1 ? 20 + i * ((EW - 40) / (ids.length - 1)) : EW / 2);
+  const at = new Map(ids.map((id, i) => [id, X(i)]));
+  const svg = svgIn(ed, EW, EH);
+  flow.svg = svg;
+  flow.paths = [];
+  for (const [b, a] of L) {
+    if (!at.has(a) || !at.has(b)) continue;
+    const x1 = at.get(a), x2 = at.get(b), d = Math.abs(x2 - x1);
+    const cy = Y - 22 - 0.42 * d;
+    flowPath(flow, `M${x1},${Y - R} Q${(x1 + x2) / 2},${cy} ${x2},${Y - R - 2}`, a, b, depthOf(L, a));
+    arrowHead(svg, x2, Y - R - 2, Math.atan2(Y - R - 2 - cy, x2 - (x1 + x2) / 2), BY[a].color);
+    ed.appendChild(chipEl((x1 + x2) / 2, (Y - R + cy) / 2 - 2, icon(a), BY[a].color));
+  }
+  ids.forEach((id) => {
+    const w = BY[id];
+    const n = document.createElement('div');
+    n.className = 'node';
+    Object.assign(n.style, { width: R * 2 + 'px', height: R * 2 + 'px', left: at.get(id) - R + 'px', top: Y - R + 'px', borderRadius: '50%' });
+    n.style.setProperty('--c', w.color);
+    n.innerHTML = smallPic(w, 30, 26);
+    const m = mark && mark(id);
+    if (m) n.style.boxShadow = m;
+    if (onTap) n.addEventListener('click', () => onTap(id));
+    nodes.set(id, n);
+    ed.appendChild(n);
+  });
+}
+
+/* ───── E. 이음 카드 세 장 (레벨 업 카드 그대로) ───── */
+(function () {
+  const C = card('E. 이음 카드 세 장', '가장 쉬움', '편집 화면 없음. 레벨 업 카드에 "A → B" 이음이 통째로 나오고 하나 고르면 끝', '<b>카드를 누르면</b> 그 이음이 받침 줄에 생긴다. 다음 카드는 이미 이은 사슬을 <b>잇는 쪽</b> (A → B → C) 이 잘 나온다. 고를 건 "셋 중 하나" 뿐.', ['배울 것 없음: 무기 카드 고르듯 고른다', '대신 "내가 짰다" 느낌은 가장 약하다 (짝은 게임이 내놓음)', 'Spell Chain 의 트리거 카드와 가장 가깝다'], 'grid-easy');
+  C.tray.style.display = 'none';
+  let L = new Map(), seed = 7;
+  const nodes = new Map();
+  const flow = addFlow(null, () => nodes);
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let offers = [];
+  function roll() {
+    const inUse = new Set([...L.keys(), ...L.values()]);
+    const all = [];
+    for (const a of OWN) for (const b of OWN) if (canLink(L, a, b)) all.push([a, b, (inUse.has(a) ? 3 : 1) * rnd()]);
+    all.sort((x, y) => y[2] - x[2]);
+    offers = [];
+    for (const p of all) if (offers.length < 3 && !offers.some((o) => o[1] === p[1] || o[0] === p[0])) offers.push(p);
+  }
+  function draw() {
+    strip(C.ed, L, OWN, flow, nodes);
+    const box = document.createElement('div');
+    box.style.cssText = 'display:grid;gap:6px';
+    if (!offers.length) box.innerHTML = '<div>더 이을 짝이 없다</div>';
+    for (const [a, b] of offers) {
+      const A = BY[a], B = BY[b];
+      const deep = depthOf(L, a) + 2;
+      const el = document.createElement('div');
+      el.style.cssText = `background:#232838;border:2px solid ${A.color};border-radius:10px;padding:6px 8px;display:flex;align-items:center;gap:6px;cursor:pointer;color:#e8ecf6`;
+      el.innerHTML = `${smallPic(A, 36, 28)}<span style="font-size:14px">${icon(a)}</span><span style="font-size:16px">→</span>${smallPic(B, 36, 28)}<div style="font-size:11px;line-height:1.3;min-width:0"><b style="color:${A.color}">${A.name}</b> → <b>${B.name}</b><br><span style="color:#9aa3bb">${B.in}</span></div>${deep >= 3 ? `<span style="margin-left:auto;color:#ffd27a;font-weight:800;font-size:11px;white-space:nowrap">연쇄 ×${deep}</span>` : ''}`;
+      el.addEventListener('click', () => { L.set(b, a); roll(); draw(); });
+      box.appendChild(el);
+    }
+    C.hint.innerHTML = '<div style="margin-bottom:4px">레벨 업! 이음 하나를 고르세요</div>';
+    C.hint.appendChild(box);
+    readout(C.read, L, OWN);
+  }
+  C.btn('reset', () => { L = new Map(); seed = 7; roll(); draw(); });
+  C.btn('clear', () => { L = new Map(); roll(); draw(); });
+  roll();
+  draw();
+})();
+
+/* ───── F. 한 줄 · 칸이 늘어남 ───── */
+(function () {
+  const C = card('F. 한 줄 · 칸이 늘어남', '천천히 배움', '사슬은 처음엔 한 줄 두 칸 (A → B). 레벨 업으로 칸이 하나씩 열린다', '<b>아래 무기를 누르면</b> 다음 빈칸에 들어간다. 칸을 누르면 거기서부터 뺀다. 🔒 칸은 레벨 업으로 열림 (위 "칸 +1" 로 흉내). 둘째 줄은 칸 넷이 다 열린 뒤에.', ['처음엔 "둘을 잇는다" 하나만 배우면 된다', '순서 = 발동 순서, 줄 하나라 헷갈릴 게 없다', '갈라지기는 늦게 (둘째 줄) 열린다'], 'grid-easy', [['up', '칸 +1']]);
+  let row = ['arm_g_carbine', 'arm_cannon'], cap = 2;
+  C.sel = null;
+  const nodes = new Map();
+  const flow = addFlow(null, () => nodes);
+  const links = () => { const m = new Map(); for (let i = 1; i < row.length; i++) m.set(row[i], row[i - 1]); return m; };
+  const EW = 320, EH = 130, Y = 58;
+  function draw() {
+    C.ed.innerHTML = '';
+    C.ed.style.height = EH + 'px';
+    nodes.clear();
+    const svg = svgIn(C.ed, EW, EH);
+    flow.svg = svg;
+    flow.paths = [];
+    const SX = (i) => 40 + i * 80;
+    for (let i = 0; i < 4; i++) {
+      const x = SX(i);
+      if (i < row.length) {
+        const n = nodeEl(row[i], x, Y);
+        n.addEventListener('click', () => { row = row.slice(0, i); draw(); });
+        nodes.set(row[i], n);
+        C.ed.appendChild(n);
+        if (i + 1 < row.length) {
+          flowPath(flow, `M${x + 29},${Y} L${SX(i + 1) - 31},${Y}`, row[i], row[i + 1], i);
+          arrowHead(svg, SX(i + 1) - 31, Y, 0, BY[row[i]].color);
+          C.ed.appendChild(chipEl(x + 40, Y - 18, icon(row[i]), BY[row[i]].color));
+        }
+      } else {
+        const s = document.createElement('div');
+        s.className = 'slot' + (i < cap && i === row.length ? ' can' : '');
+        s.style.left = x - 29 + 'px';
+        s.style.top = Y - 29 + 'px';
+        s.textContent = i < cap ? (i === row.length ? '+' : '') : '🔒';
+        C.ed.appendChild(s);
+      }
+    }
+    const lv = document.createElement('div');
+    lv.style.cssText = 'position:absolute;left:10px;right:10px;bottom:8px;font-size:10px;color:#9aa3bb;text-align:center';
+    lv.textContent = cap < 4 ? `칸 ${cap} / 4 · 다음 칸은 레벨 ${cap * 3 + 2} 에` : '칸 넷 다 열림 · 다음은 둘째 줄';
+    C.ed.appendChild(lv);
+    C.hint.textContent = row.length < cap ? '아래 무기를 누르면 다음 칸에 들어간다' : '칸이 다 찼다 · 칸을 누르면 뺀다';
+    trayOf(C, (id) => row.includes(id), (id) => { if (!row.includes(id) && row.length < cap) { row.push(id); draw(); } });
+    readout(C.read, links(), row);
+  }
+  C.btn('up', () => { cap = Math.min(4, cap + 1); draw(); });
+  C.btn('reset', () => { row = ['arm_g_carbine', 'arm_cannon']; cap = 2; draw(); });
+  C.btn('clear', () => { row = []; draw(); });
+  draw();
+})();
+
+/* ───── G. 받침 줄에서 바로 ───── */
+(function () {
+  const C = card('G. 받침 줄에서 바로', '화면 그대로', '따로 화면 없이 게임 아래 받침 줄을 그대로 쓴다 (판은 멈춤). 보낼 무기 → 받을 무기 차례로 누름', '<b>받침 하나를 누르면</b> 보낼 무기, 이을 수 있는 받침이 파랗게 빛난다. <b>그중 하나를 누르면</b> 위로 활 선이 생긴다. 이미 이은 받는 무기 (빨간 테두리) 를 누르면 끊긴다. 선 위 그림이 "언제 보내나".', ['배우는 화면이 따로 없다: 판에서 본 그 받침 그대로', '이음이 판에서도 같은 모양으로 남는다', '받침이 작아 (폰에서 36px) 누르기 빠듯하고, 이음이 많으면 활이 겹친다'], 'grid-easy');
+  C.tray.style.display = 'none';
+  const first = () => new Map([['arm_cannon', 'arm_g_carbine'], ['arm_s_guitar', 'arm_cannon']]);
+  let L = first(), A = null;
+  const nodes = new Map();
+  const flow = addFlow(null, () => nodes);
+  function draw() {
+    strip(C.ed, L, OWN, flow, nodes, (id) => {
+      if (!A || A === id) A = A === id ? null : id;
+      else if (L.get(id) === A) { L.delete(id); A = null; }
+      else if (canLink(L, A, id)) { L.set(id, A); A = null; }
+      else A = id;
+      draw();
+    }, (id) => (id === A ? '0 0 0 3px #fff, 0 0 14px #fff' : A && L.get(id) === A ? '0 0 0 3px #ff4a3a' : A && canLink(L, A, id) ? '0 0 0 3px #9fb4ff' : ''));
+    C.hint.textContent = A ? `${BY[A].name} (${icon(A)}) → 받을 무기를 누르세요 · 빨간 테두리는 끊기` : '보낼 무기 받침을 누르세요';
+    readout(C.read, L, OWN);
+  }
+  C.btn('reset', () => { L = first(); A = null; draw(); });
+  C.btn('clear', () => { L = new Map(); A = null; draw(); });
+  draw();
+})();
+
+/* ───── H. 꽂기 (무기에 무기를 꽂는다) ───── */
+(function () {
+  const C = card('H. 꽂기', '소켓', '무기마다 꽂는 구멍 하나. 무기를 집어 다른 줄 끝 구멍에 꽂으면 "그 무기가 보낼 때 나간다"', '<b>줄 맨 앞 무기를 눌러 집고</b>, 다른 줄 끝의 <b>⊕ 구멍</b>을 누르면 꽂힌다 (집은 무기의 줄이 통째로 따라감). 꽂힌 무기를 누르면 거기서부터 빠져 제 줄로 돌아간다. 구멍이 하나라 갈라지기는 없다 (한 줄 = 한 사슬).', ['"꽂는다" 한 동작만 알면 된다 (무기 강화 소켓 느낌)', '줄 하나하나가 그대로 사슬이라 읽기 쉽다', '갈라지기가 없어 짤 수 있는 모양은 줄어든다'], 'grid-easy');
+  C.tray.style.display = 'none';
+  const first = () => new Map([['arm_cannon', 'arm_g_carbine']]);
+  let L = first(), held = null;
+  const nodes = new Map();
+  const flow = addFlow(null, () => nodes);
+  const chainFrom = (id) => { const o = [id]; for (let k = kidsOf(L, id)[0]; k; k = kidsOf(L, k)[0]) o.push(k); return o; };
+  function draw() {
+    C.ed.innerHTML = '';
+    nodes.clear();
+    const tops = OWN.filter((id) => !L.has(id));
+    const RH = 50, EW = 320, EH = tops.length * RH + 8;
+    C.ed.style.height = EH + 'px';
+    const svg = svgIn(C.ed, EW, EH);
+    flow.svg = svg;
+    flow.paths = [];
+    tops.forEach((t, ri) => {
+      const y = 4 + ri * RH + RH / 2;
+      const ch = chainFrom(t);
+      ch.forEach((id, i) => {
+        const x = 26 + i * 74;
+        const n = nodeEl(id, x, y);
+        Object.assign(n.style, { width: '44px', height: '44px', left: x - 22 + 'px', top: y - 22 + 'px' });
+        n.querySelector('.nm').remove();
+        const im = n.querySelector('img');
+        if (im) Object.assign(im.style, { width: '38px', height: '32px' });
+        if (id === held) n.style.boxShadow = '0 0 0 3px #fff, 0 0 12px #fff';
+        n.addEventListener('click', () => {
+          if (i > 0) { L.delete(id); held = null; }
+          else held = held === id ? null : id;
+          draw();
+        });
+        nodes.set(id, n);
+        C.ed.appendChild(n);
+        if (i + 1 < ch.length) {
+          flowPath(flow, `M${x + 23},${y} L${x + 50},${y}`, id, ch[i + 1], i);
+          arrowHead(svg, x + 50, y, 0, BY[id].color);
+          C.ed.appendChild(chipEl(x + 37, y - 16, icon(id), BY[id].color));
+        }
+      });
+      const last = ch[ch.length - 1];
+      if (ch.length < 4) {
+        const x = 26 + ch.length * 74;
+        const ok = !!held && held !== t && canLink(L, last, held);
+        const s = document.createElement('div');
+        s.className = 'slot' + (ok ? ' can' : '');
+        Object.assign(s.style, { width: '40px', height: '40px', left: x - 20 + 'px', top: y - 20 + 'px', borderRadius: '50%', fontSize: '18px' });
+        s.textContent = '⊕';
+        s.addEventListener('click', () => { if (ok) { L.set(held, last); held = null; draw(); } });
+        C.ed.appendChild(s);
+      }
+    });
+    C.hint.textContent = held ? `${BY[held].name} 집음 → 다른 줄 끝 파란 ⊕ 에 꽂기` : '줄 맨 앞 무기를 눌러 집으세요 · 꽂힌 무기를 누르면 빠진다';
+    readout(C.read, L, OWN);
+  }
+  C.btn('reset', () => { L = first(); held = null; draw(); });
+  C.btn('clear', () => { L = new Map(); held = null; draw(); });
+  draw();
+})();
+
+/* ───── J. 정해진 짝 도감 (직접 안 고름) ───── */
+(function () {
+  const C = card('J. 정해진 짝 · 도감', '비교용: 고르기 없음', '무기마다 보내는 짝이 정해져 있고, 둘 다 가지면 저절로 이어진다 (뱀서 진화식). 화면은 도감', '<b>아래 무기를 눌러</b> 가졌다 / 안 가졌다를 바꿔 보세요 (흐린 게 안 가진 무기). 짝이 다 모이면 도감 칸이 켜지고 받침 줄에 선이 생긴다. 모르는 짝은 ? 로 남는다.', ['가장 안 어렵다: 할 건 "모으기" 뿐', '대신 유저가 짠다는 느낌은 없다 (지금 합성과 비슷)', '"다음엔 저 짝을 노려야지" 하는 목표는 생긴다'], 'grid-easy');
+  const RECIPE = [['arm_g_carbine', 'arm_cannon'], ['arm_cannon', 'arm_s_guitar'], ['arm_s_guitar', 'arm_sp_disc'], ['arm_tesla', 'arm_sw_mosquito'], ['arm_mortar', 'arm_sl_pumpkin'], ['arm_sw_mosquito', 'arm_bell'], ['arm_sl_pumpkin', 'arm_meteor'], ['arm_meteor', 'arm_tesla']];
+  const first = () => new Set(['arm_g_carbine', 'arm_cannon', 'arm_s_guitar', 'arm_tesla', 'arm_mortar']);
+  let own = first();
+  const seen = new Set();
+  C.sel = null;
+  const nodes = new Map();
+  const flow = addFlow(null, () => nodes);
+  function draw() {
+    const L = new Map();
+    for (const [a, b] of RECIPE) if (own.has(a) && own.has(b) && canLink(L, a, b)) { L.set(b, a); seen.add(a + '>' + b); }
+    const ids = W.map((w) => w.id).filter((id) => own.has(id));
+    strip(C.ed, L, ids.length ? ids : [], flow, nodes);
+    const book = document.createElement('div');
+    book.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:4px';
+    for (const [a, b] of RECIPE) {
+      const on = seen.has(a + '>' + b);
+      const live = L.get(b) === a;
+      const e = document.createElement('div');
+      e.style.cssText = `background:${live ? '#2a3350' : '#1b1f2e'};border:1px solid ${live ? BY[a].color : '#333a50'};border-radius:7px;padding:3px;text-align:center;font-size:9px;line-height:1.25;color:#e8ecf6`;
+      e.innerHTML = on ? `${smallPic(BY[a], 22, 18)}→${smallPic(BY[b], 22, 18)}<br>${BY[a].name}→${BY[b].name}` : `<span style="font-size:15px;color:#667">? → ?</span><br><span style="color:#667">${own.has(a) ? BY[a].name + ' →' : own.has(b) ? '→ ' + BY[b].name : '모름'}</span>`;
+      book.appendChild(e);
+    }
+    C.hint.innerHTML = `<div style="margin-bottom:4px">도감 ${seen.size} / ${RECIPE.length}</div>`;
+    C.hint.appendChild(book);
+    trayOf(C, (id) => !own.has(id), (id) => { own.has(id) ? own.delete(id) : own.add(id); draw(); });
+    readout(C.read, L, ids);
+  }
+  C.btn('reset', () => { own = first(); seen.clear(); draw(); });
+  C.btn('clear', () => { own = new Set(); draw(); });
   draw();
 })();
 </script>
