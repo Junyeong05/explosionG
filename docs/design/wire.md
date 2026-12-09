@@ -159,3 +159,18 @@ https://claude.ai/artifact/L6a4N3KzuoGSnqA8iN2bgW (`node tools/showcase/wireboar
 예시 셋: 총알 사슬 (카빈 🎯 대포 🎯 앰프, 카빈 🔫 모기 떼) · 폭발 연쇄 (대포 🎯 박격포 🎯 운석우, 대포 ◈ 테슬라 🔫 종탑) · 표시 사냥 (앰프 ◈ 대포, 앰프 🎯 모기 떼 ◈ 화염 정령, 앰프 🔫 원반).
 
 구상 페이지 `wire-tree` https://claude.ai/artifact/Q2UDD7WhMb1amuccvRGrxB (`node tools/showcase/wireboard/build.mjs tree`). 아직 판에서 도는 건 아님: 🎯 는 지금 배선 (relay), ◈ 는 `wireRule: 'mark'` 의 표시를 쓰되 "B 가 거둠" 대신 "누가 맞히든 B 가 터짐" 으로 바꾸고, 🔫 는 A 가 쏠 때 B 를 A 받침에서 여는 것을 새로 넣어야 한다
+
+## 트리거 화면 형식 여섯 (12-10)
+
+유저: "지금 건 너무 나무 같은 느낌만" · "트리거도 하나에만 연결하는 게 아니라 여러 개로". 규칙을 바꿈: **트리거 하나에 무기 셋까지** (카빈 🎯 → 대포 · 테슬라), 이은 무기도 트리거 셋, 2층까지, 무기는 한 곳에만.
+
+| 형식 | 닮은 것 | 한눈에 | 느낌 |
+| --- | --- | --- | --- |
+| F1 트랙 | 음악 시퀀서 | 트리거마다 가로줄, 여럿이 옆으로 | 줄에 꽂는다 |
+| F2 궤도 | 스킬 휠 · 별자리 | 메인 둘레 세 구역에 위성 | 메인이 주인공 |
+| F3 카드 펼치기 | 장비 소켓 · 인스크립션 | 한 번에 무기 하나, 들어가기 | 가장 단순, 전체는 글로 |
+| F4 노선도 | 지하철 | 트리거 노선 셋, 무기 = 역 | 선 따라 흐름 |
+| F5 표 | 스프레드시트 | 무기 × 트리거 칸 | 빽빽 · 정확 |
+| F6 문장 | FF12 갬빗 | "카빈이 맞힐 때 → 대포 · 테슬라" | 가장 읽기 쉬움 |
+
+미리보기 `wire-forms` https://claude.ai/artifact/HekQ4uogzhNJSYCn8rrLJQ (`node tools/showcase/wireboard/build.mjs forms`, 틀 `tools/showcase/wireboard/forms.html`). 게임은 그대로

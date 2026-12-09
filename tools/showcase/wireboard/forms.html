@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--PAGE-->
+<title>배선 트리거 화면 형식 여섯</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 배선 트리거 화면 형식 (12-10): 메인 무기 · 트리거 셋 · 트리거마다 무기 여럿. 같은 규칙을 여섯 모양으로 */
+:root { --bg:#f3f1ea; --card:#fffdf7; --fg:#26241e; --mute:#6d685b; --line:#ddd7c8; --accent:#b4432e; --stage:#11131c; --stage2:#1a1d2a; --ink:#e8ecf6 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#1b1c18; --card:#25261f; --fg:#ece8dc; --mute:#a7a291; --line:#3a3a31; --accent:#e0735c; color-scheme:dark } }
+:root[data-theme="dark"] { --bg:#1b1c18; --card:#25261f; --fg:#ece8dc; --mute:#a7a291; --line:#3a3a31; --accent:#e0735c; color-scheme:dark }
+* { box-sizing:border-box }
+body { background:var(--bg); color:var(--fg); font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; margin:0 }
+main { max-width:1180px; margin:0 auto; padding:24px max(14px, env(safe-area-inset-left, 0px)) 60px }
+h1 { font-size:24px; margin:0 0 4px; text-wrap:balance }
+h2 { font-size:20px; margin:32px 0 6px; padding-top:8px; border-top:2px solid var(--line); text-wrap:balance }
+.lead { color:var(--mute); margin:0 0 12px; max-width:74ch }
+ul.rules { margin:6px 0; padding-left:20px; font-size:14px }
+ul.rules li { margin:3px 0 }
+ul.rules b { color:var(--accent) }
+table.ref { border-collapse:collapse; font-size:13.5px; margin:8px 0 4px; width:100%; max-width:920px }
+table.ref th, table.ref td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top }
+table.ref th { color:var(--mute); font-weight:600 }
+.wrapx { overflow-x:auto }
+.trs { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px; margin:6px 0 }
+.trs span b { font-size:16px; margin-right:3px }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(372px, 1fr)); gap:18px; margin-top:14px }
+@media (max-width: 420px) { .grid { grid-template-columns:1fr } }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; min-width:0 }
+.card h3 { margin:0; font-size:17px }
+.tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:99px; background:var(--accent); color:#fff; margin-left:6px; vertical-align:2px }
+.from { color:var(--mute); font-size:13px; margin:2px 0 10px }
+.how { font-size:13.5px; margin:10px 0 0 }
+.how b { color:var(--accent) }
+.pc { font-size:13px; color:var(--mute); margin:6px 0 0; padding-left:18px }
+/* 휴대폰 */
+.phone { width:340px; max-width:100%; margin:0 auto; background:var(--stage); border-radius:18px; padding:10px; color:var(--ink); font-size:12px; position:relative; user-select:none; -webkit-user-select:none; touch-action:manipulation }
+.phone .bar { display:flex; justify-content:space-between; align-items:center; font-weight:700; margin-bottom:6px; gap:6px }
+.phone .bar small { font-weight:400; color:#9aa3bb }
+.phone .bar button { font:inherit; font-size:11px; background:#2a2f44; color:var(--ink); border:0; border-radius:6px; padding:3px 8px; cursor:pointer }
+.ed { position:relative; background:var(--stage2); border-radius:12px; overflow:hidden; width:100%; min-height:100px }
+.ed svg.ov { position:absolute; inset:0; pointer-events:none; overflow:visible }
+.nd { position:absolute; border-radius:10px; background:#2a3048; border:2px solid var(--c, #556); display:flex; align-items:center; justify-content:center; cursor:pointer }
+.nd img { width:84%; height:76%; object-fit:contain; pointer-events:none }
+.nd.main { box-shadow:0 0 12px var(--c); border-width:3px }
+.nd.rnd { border-radius:50% }
+.nd.foc { box-shadow:0 0 0 3px #fff }
+.pl { position:absolute; border-radius:50%; border:2px dashed #4a5270; display:flex; align-items:center; justify-content:center; color:#8a94b8; cursor:pointer; background:#141827; font-size:13px }
+.pl.sel { border-color:#ffd27a; color:#ffd27a; border-style:solid; animation:pulse 1s ease-in-out infinite }
+.pl.full { display:none }
+@keyframes pulse { 0%,100% { box-shadow:0 0 0 1px #ffd27a, 0 0 6px #ffd27a } 50% { box-shadow:0 0 0 3px #ffd27a, 0 0 14px #ffd27a } }
+.tb { position:absolute; transform:translate(-50%, -50%); font-size:12px; line-height:1; background:#0b0d16; border:1.5px solid var(--c); border-radius:7px; padding:2px 4px; pointer-events:none; white-space:nowrap; color:#e8ecf6 }
+.flow { stroke-dasharray:7 7; animation:dash 0.9s linear infinite }
+@keyframes dash { to { stroke-dashoffset:-14 } }
+.menu { position:absolute; display:flex; gap:4px; background:#0c0e16f0; border:1px solid #ffd27a88; border-radius:9px; padding:4px; z-index:5 }
+.menu button { font:inherit; font-size:11px; background:#232838; color:#e8ecf6; border:1px solid var(--c, #39405a); border-radius:6px; padding:2px 6px; cursor:pointer }
+.hint { color:#9aa3bb; font-size:11px; margin:6px 2px 0; min-height:16px }
+.tray { display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; margin-top:8px }
+.tw { background:#232838; border-radius:9px; padding:3px 2px 2px; text-align:center; cursor:pointer; border:2px solid transparent; line-height:1.15 }
+.tw img { width:38px; height:28px; object-fit:contain; display:block; margin:0 auto }
+.tw span { font-size:10px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.tw.used { opacity:.3; cursor:default }
+.tw.can { border-color:#ffd27a }
+.read { margin-top:8px; background:#0c0e16; border-radius:10px; padding:7px 9px; font-size:11px; line-height:1.45 }
+.read .ln { margin:2px 0 }
+.read .ln b { font-weight:700 }
+.read .o { color:#8a91a6 }
+/* 표 · 문장 · 카드 */
+.mx { width:100%; border-collapse:collapse; font-size:11px }
+.mx th { color:#9aa3bb; font-weight:600; padding:4px 2px; text-align:center }
+.mx td { border-top:1px solid #2a3048; padding:4px 2px; vertical-align:middle; text-align:center }
+.mx td.w { text-align:left; white-space:nowrap }
+.mx td.w img { width:28px; height:22px; object-fit:contain; vertical-align:middle }
+.ic { display:inline-flex; width:26px; height:24px; border-radius:6px; background:#2a3048; border:1.5px solid var(--c); align-items:center; justify-content:center; margin:1px; cursor:pointer; vertical-align:middle }
+.ic img { width:22px; height:18px; object-fit:contain }
+.ic.add { border-style:dashed; border-color:#4a5270; color:#8a94b8; font-size:12px; background:#141827 }
+.ic.add.sel { border-color:#ffd27a; color:#ffd27a; border-style:solid; animation:pulse 1s ease-in-out infinite }
+.sent { padding:6px 8px; font-size:12px; line-height:1.9 }
+.sent .row { border-bottom:1px solid #262b40; padding:3px 0 }
+.pill { display:inline-flex; align-items:center; gap:3px; border-radius:99px; padding:1px 8px 1px 6px; font-size:11.5px; border:1.5px solid var(--c); background:#0b0d16; vertical-align:middle; cursor:pointer }
+.pill img { width:20px; height:16px; object-fit:contain }
+.newr { margin-top:6px; display:flex; flex-wrap:wrap; gap:4px; align-items:center }
+.crumb { display:flex; gap:4px; align-items:center; padding:6px 8px; font-size:11px; color:#9aa3bb; flex-wrap:wrap }
+.crumb button { font:inherit; font-size:11px; background:#232838; color:#e8ecf6; border:0; border-radius:6px; padding:2px 7px; cursor:pointer }
+.big { display:flex; gap:10px; align-items:center; padding:4px 10px 8px }
+.big .pic { width:70px; height:58px; border-radius:12px; border:3px solid var(--c); background:#2a3048; display:flex; align-items:center; justify-content:center }
+.big .pic img { width:62px; height:50px; object-fit:contain }
+.big b { font-size:15px }
+.slotrow { display:flex; align-items:center; gap:6px; padding:6px 10px; border-top:1px solid #262b40 }
+.slotrow .lb { width:62px; font-size:11px; flex:none }
+.mini { position:relative; width:54px; height:50px; border-radius:9px; border:2px solid var(--c); background:#2a3048; display:flex; align-items:center; justify-content:center; cursor:pointer }
+.mini img { width:46px; height:36px; object-fit:contain }
+.mini .cnt { position:absolute; right:-6px; top:-7px; background:#ffd27a; color:#2a2000; font-size:9px; font-weight:900; border-radius:6px; padding:0 4px }
+.mini.add { border-style:dashed; border-color:#4a5270; color:#8a94b8; font-size:16px; background:#141827 }
+.mini.add.sel { border-color:#ffd27a; color:#ffd27a; border-style:solid; animation:pulse 1s ease-in-out infinite }
+</style>
+<!--/PAGE-->
+</head>
+<body>
+<!--BODY-->
+<main>
+<h1>배선 트리거 화면 · 형식 여섯</h1>
+<p class="lead">규칙은 하나: 메인 무기에 <b>트리거 셋</b>, <b>트리거 하나에 무기 여럿</b> (셋까지), 이은 무기도 다시 트리거 셋 (2층까지). 같은 설계를 나무 말고 여섯 모양으로 그려 봤다. 모두 직접 잇고 뺄 수 있다.</p>
+<div class="trs"><span><b>🔫</b>쏠 때: A 가 쏠 때 같이</span><span><b>🎯</b>맞을 때: 맞힌 자리에서</span><span><b>◈</b>표시 적: A 가 맞힌 적을 다른 무기가 맞히면 그 적에서</span></div>
+<ul class="rules">
+  <li><b>트리거 하나에 무기 셋까지</b> → 카빈이 맞힐 때 대포 · 테슬라가 함께 (한 트리거가 여러 갈래로)</li>
+  <li>이은 무기도 혼자 계속 쏨 · 무기는 한 곳에만 (B 하나에 A 하나) · 2층 무기 (보조의 보조) 는 트리거 없음</li>
+  <li>예시 설계 (모든 카드 같은 것): 카빈 🔫 모기 떼 · 🎯 대포 · 테슬라 · ◈ 화염 정령 / 대포 🎯 앰프 · 박격포 / 모기 떼 ◈ 운석우</li>
+</ul>
+<div class="wrapx"><table class="ref">
+<tr><th>형식</th><th>닮은 것</th><th>한눈에</th><th>고치기</th><th>느낌</th></tr>
+<tr><td><b>F1 트랙</b></td><td>음악 시퀀서 · DAW 트랙</td><td>트리거마다 한 줄, 여럿이 옆으로</td><td>줄 끝 +</td><td>"줄에 꽂는다"</td></tr>
+<tr><td><b>F2 궤도</b></td><td>별자리 · 스킬 휠</td><td>메인 둘레 세 구역</td><td>무기 누르면 메뉴</td><td>"메인을 둘러싼 위성"</td></tr>
+<tr><td><b>F3 카드 펼치기</b></td><td>인스크립션 · 장비 소켓</td><td>한 번에 무기 하나만</td><td>칸 누르기 · 들어가기</td><td>가장 단순 · 전체는 안 보임</td></tr>
+<tr><td><b>F4 노선도</b></td><td>지하철 노선도</td><td>트리거 = 노선 셋, 무기 = 역</td><td>역 누르면 메뉴</td><td>"선 따라 흐른다"</td></tr>
+<tr><td><b>F5 표</b></td><td>스프레드시트 · 매크로</td><td>무기 × 트리거 칸</td><td>칸의 +</td><td>가장 빽빽 · 정확</td></tr>
+<tr><td><b>F6 문장</b></td><td>FF12 갬빗 · 드래곤 에이지 전술</td><td>"카빈이 맞힐 때 → 대포 · 테슬라"</td><td>+ 새 줄 · 낱말 누르기</td><td>가장 읽기 쉬움</td></tr>
+</table></div>
+
+<h2>형식 여섯</h2>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+const W = /*__DATA__*/[];
+const BY = Object.fromEntries(W.map((w) => [w.id, w]));
+const ID = (s) => 'arm_' + s;
+const TR = [
+  { k: 'fire', ic: '🔫', nm: '쏠 때', c: '#ff8a3d', say: '이 쏠 때' },
+  { k: 'hit', ic: '🎯', nm: '맞을 때', c: '#4fc3ff', say: '이 맞힐 때' },
+  { k: 'mark', ic: '◈', nm: '표시 적', c: '#c08bff', say: '이 맞힌 적을 누가 맞히면' },
+];
+const TRK = Object.fromEntries(TR.map((t) => [t.k, t]));
+const MAXD = 2, MAXN = 3;
+const PRESET = () => ({
+  root: ID('g_carbine'),
+  L: new Map([
+    [ID('sw_mosquito'), { p: ID('g_carbine'), t: 'fire' }],
+    [ID('cannon'), { p: ID('g_carbine'), t: 'hit' }],
+    [ID('tesla'), { p: ID('g_carbine'), t: 'hit' }],
+    [ID('sl_pumpkin'), { p: ID('g_carbine'), t: 'mark' }],
+    [ID('s_guitar'), { p: ID('cannon'), t: 'hit' }],
+    [ID('mortar'), { p: ID('cannon'), t: 'hit' }],
+    [ID('meteor'), { p: ID('sw_mosquito'), t: 'mark' }],
+  ]),
+});
+const kids = (S, id, t) => [...S.L].filter(([, v]) => v.p === id && v.t === t).map(([c]) => c);
+const allKids = (S, id) => [...S.L].filter(([, v]) => v.p === id).map(([c]) => c);
+const depth = (S, id) => { let d = 0; for (let v = S.L.get(id); v; v = S.L.get(v.p)) d++; return d; };
+const used = (S) => new Set([S.root, ...S.L.keys()].filter(Boolean));
+const canAdd = (S, id, t) => depth(S, id) < MAXD && kids(S, id, t).length < MAXN;
+function removeW(S, id) {
+  if (id === S.root) { S.root = null; S.L = new Map(); return; }
+  for (const k of allKids(S, id)) removeW(S, k);
+  S.L.delete(id);
+}
+const pic = (w) => (w.img ? `<img src="${w.img}" alt="">` : `<span>${w.emoji}</span>`);
+
+function svgIn(ed, w, h) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('class', 'ov');
+  s.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  s.setAttribute('width', w);
+  s.setAttribute('height', h);
+  ed.appendChild(s);
+  return s;
+}
+function pth(svg, d, col, wd = 3, flow = true) {
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', d);
+  p.setAttribute('fill', 'none');
+  p.setAttribute('stroke', col);
+  p.setAttribute('stroke-width', wd);
+  p.setAttribute('stroke-linecap', 'round');
+  if (flow) p.setAttribute('class', 'flow');
+  else { p.setAttribute('stroke-dasharray', '3 5'); p.setAttribute('opacity', '.5'); }
+  svg.appendChild(p);
+}
+function nd(ed, id, x, y, sz, cls = '') {
+  const w = BY[id];
+  const n = document.createElement('div');
+  n.className = 'nd ' + cls;
+  Object.assign(n.style, { left: x - sz / 2 + 'px', top: y - sz / 2 + 'px', width: sz + 'px', height: sz * 0.9 + 'px' });
+  n.style.setProperty('--c', w.color);
+  n.innerHTML = pic(w);
+  n.title = w.name;
+  ed.appendChild(n);
+  return n;
+}
+function pl(ed, C, p, t, x, y, sz = 28) {
+  const e = document.createElement('div');
+  const on = C.sel && C.sel.p === p && C.sel.t === t;
+  e.className = 'pl' + (on ? ' sel' : '') + (canAdd(C.S, p, t) ? '' : ' full');
+  Object.assign(e.style, { left: x - sz / 2 + 'px', top: y - sz / 2 + 'px', width: sz + 'px', height: sz + 'px' });
+  e.textContent = '+';
+  e.style.borderColor = on ? '' : TRK[t].c + '99';
+  e.addEventListener('click', (ev) => { ev.stopPropagation(); C.pick(p, t); });
+  ed.appendChild(e);
+  return e;
+}
+function tb(ed, x, y, t, text) {
+  const e = document.createElement('div');
+  e.className = 'tb';
+  e.style.left = x + 'px';
+  e.style.top = y + 'px';
+  e.style.setProperty('--c', TRK[t].c);
+  e.textContent = text ?? TRK[t].ic;
+  ed.appendChild(e);
+}
+/* 무기를 누르면 뜨는 메뉴 (F2 · F4): 트리거 셋에 + · 빼기 */
+function menu(ed, C, id, x, y) {
+  const m = document.createElement('div');
+  m.className = 'menu';
+  const d = depth(C.S, id);
+  let h = '';
+  if (d < MAXD) for (const t of TR) h += `<button data-t="${t.k}" style="--c:${t.c}">${t.ic} +</button>`;
+  h += `<button data-x="1">빼기</button>`;
+  m.innerHTML = h;
+  m.style.left = Math.max(4, Math.min(320 - (d < MAXD ? 196 : 50), x - 90)) + 'px';
+  m.style.top = Math.max(4, y) + 'px';
+  m.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); C.menu = null; C.pick(id, b.dataset.t); }));
+  m.querySelector('[data-x]').addEventListener('click', (ev) => { ev.stopPropagation(); C.menu = null; removeW(C.S, id); C.sel = null; C.redraw(); });
+  ed.appendChild(m);
+}
+
+function card(o) {
+  const c = document.createElement('div');
+  c.className = 'card';
+  c.innerHTML = `<h3>${o.title}<span class="tag">${o.tag}</span></h3><div class="from">${o.from}</div>
+  <div class="phone"><div class="bar"><span>🔌 배선 <small>웨이브 사이</small></span><span><button data-k="ex">예시</button> <button data-k="clr">비우기</button></span></div>
+  <div class="ed"></div><div class="hint"></div><div class="tray"></div>${o.noRead ? '' : '<div class="read"></div>'}</div>
+  <p class="how">${o.how}</p><ul class="pc">${o.pc.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  document.getElementById('grid').appendChild(c);
+  const C = { S: PRESET(), sel: null, menu: null, focus: null, ed: c.querySelector('.ed'), root: c };
+  C.pick = (p, t) => { C.sel = C.sel && C.sel.p === p && C.sel.t === t ? null : { p, t }; C.redraw(); };
+  C.redraw = () => {
+    const ed = C.ed;
+    ed.innerHTML = '';
+    ed.style.height = '';
+    ed.onclick = () => { if (C.menu) { C.menu = null; C.redraw(); } };
+    if (!C.S.root) {
+      ed.style.height = '120px';
+      const e = document.createElement('div');
+      e.className = 'pl' + (C.sel === 'root' ? ' sel' : '');
+      Object.assign(e.style, { left: '20px', top: '34px', width: '52px', height: '52px', borderRadius: '12px', fontSize: '11px', textAlign: 'center' });
+      e.innerHTML = '메인';
+      e.addEventListener('click', () => { C.sel = 'root'; C.redraw(); });
+      ed.appendChild(e);
+      const t = document.createElement('div');
+      t.style.cssText = 'position:absolute;left:86px;top:40px;right:10px;color:#7c86a8;font-size:11px';
+      t.textContent = '메인 무기를 놓으면 트리거 셋이 생긴다';
+      ed.appendChild(t);
+    } else o.render(C);
+    // 무기 칸
+    const tray = c.querySelector('.tray');
+    tray.innerHTML = '';
+    const u = used(C.S);
+    for (const w of W) {
+      const d = document.createElement('div');
+      const isU = u.has(w.id);
+      d.className = 'tw' + (isU ? ' used' : C.sel ? ' can' : '');
+      d.style.borderBottomColor = w.color;
+      d.innerHTML = `${pic(w)}<span>${w.name}</span>`;
+      d.addEventListener('click', () => {
+        if (isU || !C.sel) return;
+        if (C.sel !== 'root' && !canAdd(C.S, C.sel.p, C.sel.t)) return;
+        if (C.sel === 'root') C.S.root = w.id;
+        else C.S.L.set(w.id, { p: C.sel.p, t: C.sel.t });
+        C.sel = null;
+        C.redraw();
+      });
+      tray.appendChild(d);
+    }
+    const hint = c.querySelector('.hint');
+    hint.innerHTML = C.sel === 'root' ? '메인으로 둘 무기를 누르세요' : C.sel ? `<b style="color:${TRK[C.sel.t].c}">${BY[C.sel.p].name} ${TRK[C.sel.t].ic} ${TRK[C.sel.t].nm}</b> 에 이을 무기를 아래에서 누르세요` : o.hint;
+    const rd = c.querySelector('.read');
+    if (rd) rd.innerHTML = readout(C.S);
+  };
+  c.querySelector('[data-k="ex"]').addEventListener('click', () => { C.S = PRESET(); C.sel = null; C.focus = null; C.redraw(); });
+  c.querySelector('[data-k="clr"]').addEventListener('click', () => { C.S = { root: null, L: new Map() }; C.sel = null; C.focus = null; C.redraw(); });
+  C.redraw();
+}
+function readout(S) {
+  if (!S.root) return '<span class="o">메인 무기를 놓으세요</span>';
+  let h = '';
+  const walk = (id, d) => {
+    for (const t of TR) {
+      const k = kids(S, id, t.k);
+      if (!k.length) continue;
+      h += `<div class="ln" style="padding-left:${d * 12}px"><b style="color:${BY[id].color}">${BY[id].name}</b>${t.say} <span style="color:${t.c}">${t.ic}</span> → ${k.map((x) => `<b>${BY[x].name}</b>`).join(' · ')}</div>`;
+      k.forEach((x) => walk(x, d + 1));
+    }
+  };
+  walk(S.root, 0);
+  return h || '<span class="o">트리거에 무기를 이어 보세요</span>';
+}
+
+/* ───── F1 트랙 ───── */
+card({
+  title: 'F1. 트랙', tag: '시퀀서', from: '메인 아래 트리거마다 가로줄 하나. 이은 무기가 줄 위에 옆으로 늘어선다',
+  hint: '줄 끝 + 를 누르고 무기 · 무기를 누르면 뺌',
+  how: '<b>트리거 = 줄</b>. 🎯 줄에 대포 · 테슬라가 나란히 있으면 "맞힐 때 둘 다". 이은 무기의 트리거는 그 아래 작은 줄 셋 (들여쓰기).',
+  pc: ['트리거마다 여럿이 한 줄에 그대로 보인다', '위에서 아래로 읽으면 설계가 다 보인다', '보조가 많아지면 세로로 길어진다'],
+  render(C) {
+    const S = C.S, ed = C.ed;
+    let y = 30;
+    const parts = [];
+    nd(ed, S.root, 30, y, 44, 'main');
+    const nm = document.createElement('div');
+    nm.style.cssText = `position:absolute;left:60px;top:${y - 9}px;font-weight:800;font-size:13px`;
+    nm.textContent = BY[S.root].name + ' (메인)';
+    ed.appendChild(nm);
+    y += 34;
+    const lane = (id, t, x0, yy, sz) => {
+      parts.push([x0, yy, t]);
+      const k = kids(S, id, t.k);
+      k.forEach((b, j) => { const n = nd(ed, b, x0 + 34 + j * (sz + 8), yy, sz); n.addEventListener('click', () => { removeW(S, b); C.sel = null; C.redraw(); }); });
+      pl(ed, C, id, t.k, x0 + 34 + k.length * (sz + 8), yy, sz * 0.75);
+      return k;
+    };
+    const subs = [];
+    for (const t of TR) { const k = lane(S.root, t, 30, y + 20, 38); subs.push(...k); y += 44; }
+    for (const s of subs) {
+      y += 8;
+      const hdr = document.createElement('div');
+      hdr.style.cssText = `position:absolute;left:30px;top:${y}px;font-size:11px;color:${BY[s].color};font-weight:700`;
+      hdr.textContent = '└ ' + BY[s].name;
+      ed.appendChild(hdr);
+      y += 16;
+      for (const t of TR) if (kids(S, s, t.k).length) { lane(s, t, 52, y + 14, 26); y += 30; }
+      const empty = TR.filter((t) => !kids(S, s, t.k).length);
+      empty.forEach((t, q) => {
+        const on = C.sel && C.sel.p === s && C.sel.t === t.k;
+        const e = document.createElement('div');
+        e.className = 'pl' + (on ? ' sel' : '');
+        Object.assign(e.style, { left: 62 + q * 52 + 'px', top: y + 3 + 'px', width: '46px', height: '22px', borderRadius: '7px', fontSize: '11px' });
+        if (!on) e.style.borderColor = t.c + '99';
+        e.textContent = t.ic + ' +';
+        e.addEventListener('click', () => C.pick(s, t.k));
+        ed.appendChild(e);
+      });
+      if (empty.length) y += 30;
+    }
+    ed.style.height = y + 12 + 'px';
+    const svg = svgIn(ed, 320, y + 12);
+    for (const [x0, yy, t] of parts) {
+      pth(svg, `M${x0 + 14},${yy} L310,${yy}`, t.c, 2, false);
+      tb(ed, x0 + 10, yy, t.k);
+    }
+  },
+});
+
+/* ───── F2 궤도 ───── */
+card({
+  title: 'F2. 궤도', tag: '스킬 휠', from: '메인이 가운데, 트리거 셋이 둘레를 세 구역으로 나눈다. 이은 무기는 그 구역에 위성처럼',
+  hint: '구역 끝 + 로 메인에 잇기 · 위성을 누르면 그 무기 메뉴 (트리거 + · 빼기)',
+  how: '위 = 🔫, 오른쪽 아래 = 🎯, 왼쪽 아래 = ◈. <b>구역 안 위성 수 = 그 트리거에 이은 수</b>. 위성을 누르면 그 위성의 트리거 셋에 잇거나 뺀다.',
+  pc: ['메인이 주인공이라는 느낌이 가장 강하다', '트리거 구역이 색으로 바로 갈린다', '2층 위성은 작아서 많으면 붐빈다'],
+  render(C) {
+    const S = C.S, ed = C.ed, CX = 160, CY = 160, EH = 330;
+    ed.style.height = EH + 'px';
+    const svg = svgIn(ed, 320, EH);
+    const ANG = { fire: -90, hit: 30, mark: 150 };
+    const rad = (a) => (a * Math.PI) / 180;
+    for (const t of TR) {
+      const a = rad(ANG[t.k]);
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const r = 132, a0 = a - rad(55), a1 = a + rad(55);
+      g.setAttribute('d', `M${CX},${CY} L${CX + r * Math.cos(a0)},${CY + r * Math.sin(a0)} A${r},${r} 0 0 1 ${CX + r * Math.cos(a1)},${CY + r * Math.sin(a1)} Z`);
+      g.setAttribute('fill', t.c + '14');
+      g.setAttribute('stroke', t.c + '44');
+      svg.appendChild(g);
+      tb(ed, CX + 40 * Math.cos(a), CY + 40 * Math.sin(a), t.k);
+      const k = kids(S, S.root, t.k);
+      const spread = (j, n) => a + rad((j - (n - 1) / 2) * 34);
+      k.forEach((b, j) => {
+        const aa = spread(j, k.length), x = CX + 86 * Math.cos(aa), y = CY + 86 * Math.sin(aa);
+        pth(svg, `M${CX + 30 * Math.cos(aa)},${CY + 30 * Math.sin(aa)} L${x - 18 * Math.cos(aa)},${y - 18 * Math.sin(aa)}`, t.c, 3);
+        const n = nd(ed, b, x, y, 36, 'rnd');
+        n.addEventListener('click', (ev) => { ev.stopPropagation(); C.menu = C.menu === b ? null : b; C.redraw(); });
+        // 2층: 위성 둘레
+        let q = 0;
+        for (const t2 of TR) for (const s of kids(S, b, t2.k)) {
+          const a2 = aa + rad((q - 1) * 26), x2 = x + 50 * Math.cos(a2), y2 = y + 50 * Math.sin(a2);
+          pth(svg, `M${x + 18 * Math.cos(a2)},${y + 18 * Math.sin(a2)} L${x2 - 12 * Math.cos(a2)},${y2 - 12 * Math.sin(a2)}`, t2.c, 2);
+          const m = nd(ed, s, x2, y2, 24, 'rnd');
+          m.addEventListener('click', (ev) => { ev.stopPropagation(); C.menu = C.menu === s ? null : s; C.redraw(); });
+          q++;
+        }
+      });
+      if (canAdd(S, S.root, t.k)) {
+        const aa = spread(k.length, k.length + 1);
+        const e = pl(ed, C, S.root, t.k, CX + 126 * Math.cos(a) * 0.95, CY + 126 * Math.sin(a) * 0.95, 24);
+      }
+    }
+    nd(ed, S.root, CX, CY, 50, 'main rnd');
+    if (C.menu && used(S).has(C.menu)) {
+      const el = [...ed.querySelectorAll('.nd')].find((n) => n.title === BY[C.menu].name);
+      const y = el ? parseFloat(el.style.top) + 40 : 8;
+      menu(ed, C, C.menu, el ? parseFloat(el.style.left) + 18 : 160, Math.min(EH - 34, y));
+    }
+  },
+});
+
+/* ───── F3 카드 펼치기 ───── */
+card({
+  title: 'F3. 카드 펼치기', tag: '가장 단순', from: '한 번에 무기 하나만. 큰 카드 아래 트리거 줄 셋, 이은 무기를 누르면 그 무기로 들어간다',
+  hint: '+ 로 잇기 · 작은 카드를 누르면 그 무기로 들어감 (위 경로로 돌아오기)',
+  how: '화면에는 <b>지금 보는 무기 하나와 그 트리거 셋</b>만. 작은 카드 귀퉁이 숫자 = 그 무기 아래 이은 수. 들어가서 고치고 경로로 돌아온다.',
+  pc: ['한 화면에 고를 거리가 가장 적다 (폰에 좋음)', '장비 소켓 · 카드 게임 느낌이라 익숙', '설계 전체는 한눈에 안 보인다 (아래 글로 봄)'],
+  render(C) {
+    const S = C.S, ed = C.ed;
+    if (!C.focus || !used(S).has(C.focus)) C.focus = S.root;
+    const f = C.focus, w = BY[f], d = depth(S, f);
+    const path = [];
+    for (let x = f; x; x = S.L.get(x)?.p) path.unshift(x);
+    let h = `<div class="crumb">${path.map((x, i) => `<button data-f="${x}">${i === 0 ? '메인 · ' : ''}${BY[x].name}</button>`).join('›')}</div>`;
+    const tr = S.L.get(f);
+    h += `<div class="big" style="--c:${w.color}"><div class="pic">${pic(w)}</div><div><b>${w.name}</b><br><span style="color:#9aa3bb">${d === 0 ? '메인 무기' : `${BY[tr.p].name} ${TRK[tr.t].ic} ${TRK[tr.t].nm} 에 이음`}</span>${d ? '<br><button data-x="1" style="font:inherit;font-size:10px;margin-top:3px;background:#3a2230;color:#ffb3b3;border:0;border-radius:5px;padding:1px 6px;cursor:pointer">빼기</button>' : ''}</div></div>`;
+    if (d >= MAXD) h += `<div class="slotrow" style="color:#7c86a8">2층 무기라 트리거 없음 (여기서 끝)</div>`;
+    else for (const t of TR) {
+      const k = kids(S, f, t.k);
+      const on = C.sel && C.sel.p === f && C.sel.t === t.k;
+      h += `<div class="slotrow"><div class="lb" style="color:${t.c}">${t.ic} ${t.nm}</div>${k.map((x) => `<div class="mini" data-f="${x}" style="--c:${BY[x].color}">${pic(BY[x])}${allKids(S, x).length ? `<span class="cnt">▸${allKids(S, x).length}</span>` : ''}</div>`).join('')}${k.length < MAXN ? `<div class="mini add${on ? ' sel' : ''}" data-t="${t.k}">+</div>` : ''}</div>`;
+    }
+    ed.innerHTML = h;
+    ed.querySelectorAll('[data-f]').forEach((e) => e.addEventListener('click', () => { C.focus = e.dataset.f; C.sel = null; C.redraw(); }));
+    ed.querySelectorAll('[data-t]').forEach((e) => e.addEventListener('click', () => C.pick(f, e.dataset.t)));
+    ed.querySelector('[data-x]')?.addEventListener('click', () => { const up = S.L.get(f).p; removeW(S, f); C.focus = up; C.sel = null; C.redraw(); });
+  },
+});
+
+/* ───── F4 노선도 ───── */
+card({
+  title: 'F4. 노선도', tag: '지하철', from: '메인에서 트리거 노선 셋이 아래로 내려간다. 이은 무기 = 역, 그 역에서 작은 지선',
+  hint: '노선 끝 + 로 잇기 · 역을 누르면 그 역 메뉴 (지선 잇기 · 빼기)',
+  how: '<b>노선 색 = 트리거</b> (주황 🔫 · 파랑 🎯 · 보라 ◈). 역이 여럿이면 "그 트리거에 여럿". 역 아래 작은 원들이 그 역의 지선 (2층).',
+  pc: ['트리거별로 갈래가 또렷 (노선 셋)', '"신호가 선을 따라 흐른다" 가 잘 보임', '역 아래 지선이 작아 2층은 읽기 빠듯'],
+  render(C) {
+    const S = C.S, ed = C.ed;
+    const COLX = { fire: 56, hit: 160, mark: 264 }, Y0 = 96, GAP = 78;
+    const n0 = Math.max(...TR.map((t) => kids(S, S.root, t.k).length));
+    const EH = Y0 + (Math.min(MAXN, n0 + 1)) * GAP + 20;
+    ed.style.height = EH + 'px';
+    const svg = svgIn(ed, 320, EH);
+    for (const t of TR) {
+      const x = COLX[t.k], k = kids(S, S.root, t.k);
+      const yEnd = Y0 + Math.max(0, k.length - (k.length < MAXN ? 0 : 1)) * GAP + 6;
+      pth(svg, `M160,44 C160,62 ${x},52 ${x},${Y0 - 26} L${x},${yEnd}`, t.c, 4);
+      tb(ed, x, Y0 - 36, t.k, `${t.ic} ${t.nm}`);
+      k.forEach((b, j) => {
+        const y = Y0 + j * GAP;
+        const n = nd(ed, b, x, y, 38, 'rnd');
+        n.addEventListener('click', (ev) => { ev.stopPropagation(); C.menu = C.menu === b ? null : b; C.redraw(); });
+        // 지선: 역 아래 작은 원
+        const sub = TR.flatMap((t2) => kids(S, b, t2.k).map((s) => [s, t2]));
+        sub.forEach(([s, t2], q) => {
+          const sx = x - 30 + q * 22, sy = y + 34;
+          pth(svg, `M${x},${y + 17} L${sx},${sy - 9}`, t2.c, 2);
+          const m = nd(ed, s, sx, sy, 20, 'rnd');
+          m.addEventListener('click', (ev) => { ev.stopPropagation(); C.menu = C.menu === s ? null : s; C.redraw(); });
+        });
+      });
+      if (k.length < MAXN) pl(ed, C, S.root, t.k, x, Y0 + k.length * GAP, 26);
+    }
+    nd(ed, S.root, 160, 24, 40, 'main');
+    if (C.menu && used(S).has(C.menu)) {
+      const el = [...ed.querySelectorAll('.nd')].find((n) => n.title === BY[C.menu].name);
+      menu(ed, C, C.menu, el ? parseFloat(el.style.left) + 18 : 160, el ? Math.min(EH - 34, parseFloat(el.style.top) + 40) : 8);
+    }
+  },
+});
+
+/* ───── F5 표 ───── */
+card({
+  title: 'F5. 표', tag: '가장 정확', from: '줄 = 보내는 무기 (메인 · 보조), 칸 = 트리거 셋. 칸 안에 받는 무기들',
+  hint: '칸의 + 로 잇기 · 칸 안 그림을 누르면 뺌',
+  how: '<b>무기 × 트리거 칸</b>. 칸 하나에 셋까지. 보조 무기를 이으면 그 무기 줄이 아래에 생긴다 (2층은 줄 없음). 판 밖 정지 화면에서 꼼꼼히 짤 때.',
+  pc: ['한 화면에 설계 전체가 빽빽하게 다 보인다', '빈 칸이 "아직 안 쓴 트리거" 로 바로 보인다', '그림 · 흐름 맛은 없다 (엑셀 느낌)'],
+  render(C) {
+    const S = C.S, ed = C.ed;
+    const rows = [S.root, ...[...S.L.keys()].filter((x) => depth(S, x) === 1)];
+    let h = `<table class="mx"><tr><th></th>${TR.map((t) => `<th style="color:${t.c}">${t.ic} ${t.nm}</th>`).join('')}</tr>`;
+    for (const r of rows) {
+      const d = depth(S, r);
+      h += `<tr><td class="w" style="padding-left:${d * 8}px">${d ? '└' : ''}${pic(BY[r])}<b style="color:${BY[r].color};font-size:10.5px">${d ? '' : '★'}</b></td>`;
+      for (const t of TR) {
+        const k = kids(S, r, t.k);
+        const on = C.sel && C.sel.p === r && C.sel.t === t.k;
+        h += `<td>${k.map((x) => `<span class="ic" data-r="${x}" style="--c:${t.c}" title="${BY[x].name}">${pic(BY[x])}</span>`).join('')}${k.length < MAXN ? `<span class="ic add${on ? ' sel' : ''}" data-p="${r}" data-t="${t.k}">+</span>` : ''}</td>`;
+      }
+      h += '</tr>';
+    }
+    h += '</table>';
+    ed.innerHTML = `<div style="padding:4px">${h}</div>`;
+    ed.querySelectorAll('[data-r]').forEach((e) => e.addEventListener('click', () => { removeW(S, e.dataset.r); C.sel = null; C.redraw(); }));
+    ed.querySelectorAll('[data-p]').forEach((e) => e.addEventListener('click', () => C.pick(e.dataset.p, e.dataset.t)));
+  },
+});
+
+/* ───── F6 문장 ───── */
+card({
+  title: 'F6. 문장', tag: '가장 읽기 쉬움', from: '설계를 문장 줄로: "카빈이 맞힐 때 → 대포 · 테슬라". 줄을 더하고 낱말을 바꾼다',
+  hint: '줄 끝 + 로 그 줄에 무기 더하기 · 무기 낱말을 누르면 뺌 · 아래 "+ 새 줄"',
+  how: '<b>한 줄 = 무기 하나의 트리거 하나</b>. "+ 새 줄" 은 누가 (메인 · 보조) → 언제 (트리거 셋) 를 고르고 아래에서 무기를 누르면 끝. 게임 화면에서도 이 줄이 그대로 설명이 된다.',
+  pc: ['글만 읽으면 되니 처음 보는 사람도 바로 이해', '트리거 하나에 여럿 = 한 줄에 여럿', '그림 · 위치 감각은 없다 (모양보다 말)'],
+  noRead: true,
+  render(C) {
+    const S = C.S, ed = C.ed;
+    let h = `<div class="sent"><div class="row"><span class="pill" style="--c:${BY[S.root].color}">${pic(BY[S.root])}<b>${BY[S.root].name}</b></span> 이 메인</div>`;
+    const walk = (id, d) => {
+      for (const t of TR) {
+        const k = kids(S, id, t.k);
+        if (!k.length) continue;
+        const on = C.sel && C.sel.p === id && C.sel.t === t.k;
+        h += `<div class="row" style="padding-left:${d * 14}px"><b style="color:${BY[id].color}">${BY[id].name}</b><span style="color:${t.c};font-weight:700">${t.say} ${t.ic}</span> → ${k.map((x) => `<span class="pill" data-r="${x}" style="--c:${t.c}">${pic(BY[x])}${BY[x].name}</span>`).join(' ')} ${k.length < MAXN ? `<span class="ic add${on ? ' sel' : ''}" data-p="${id}" data-t="${t.k}">+</span>` : ''}</div>`;
+        k.forEach((x) => walk(x, d + 1));
+      }
+    };
+    walk(S.root, 0);
+    // 새 줄
+    const senders = [S.root, ...[...S.L.keys()].filter((x) => depth(S, x) < MAXD)];
+    h += `<div class="newr">+ 새 줄: ${C.who ? `<b style="color:${BY[C.who].color}">${BY[C.who].name}</b>${TR.map((t) => `<span class="pill" data-w="${t.k}" style="--c:${t.c}">${t.ic} ${t.nm}</span>`).join('')}` : senders.map((x) => `<span class="pill" data-s="${x}" style="--c:${BY[x].color}">${pic(BY[x])}${BY[x].name}</span>`).join('')}</div></div>`;
+    ed.innerHTML = h;
+    ed.querySelectorAll('[data-r]').forEach((e) => e.addEventListener('click', () => { removeW(S, e.dataset.r); C.sel = null; C.redraw(); }));
+    ed.querySelectorAll('[data-p]').forEach((e) => e.addEventListener('click', () => C.pick(e.dataset.p, e.dataset.t)));
+    ed.querySelectorAll('[data-s]').forEach((e) => e.addEventListener('click', () => { C.who = e.dataset.s; C.redraw(); }));
+    ed.querySelectorAll('[data-w]').forEach((e) => e.addEventListener('click', () => { const p = C.who; C.who = null; C.pick(p, e.dataset.w); }));
+  },
+});
+</script>
+<!--/BODY-->
+</body>
+</html>
