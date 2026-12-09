@@ -141,3 +141,21 @@ https://claude.ai/artifact/L6a4N3KzuoGSnqA8iN2bgW (`node tools/showcase/wireboar
 | P5 다 열림 (비교) | 처음부터 칩 전부 | 있음 | 높음 · 어려움 |
 
 미리보기 `wire-pipe` https://claude.ai/artifact/3zERN4PHm9zFK4M66UUewg (`node tools/showcase/wireboard/build.mjs pipe`, 틀 `tools/showcase/wireboard/pipe.html`). 게임은 그대로
+
+## 포트 트리 (12-10 유저 구상)
+
+유저: "메인 무기가 있으면 트리거가 셋 (발사할 때 · 적중할 때 · 맞춰 놨던 적한테 다른 무기가 적중할 때). 그걸 메인 브랜치로 보조 무기들을 연결. 연결된 무기도 다시 메인처럼 브랜치 셋". 직관적이되 너무 복잡하지 않게.
+
+- 메인 무기 하나 → 오른쪽으로 칸 셋: 🔫 **쏠 때** (A 가 쏠 때 B 도 같이) · 🎯 **맞을 때** (맞힌 자리에서 B, 지금 배선) · ◈ **표시 적** (A 가 맞힌 적을 다른 무기가 맞히면 그 적에서 B)
+- 칸에 이은 무기도 칸 셋 → 나무. 배울 건 그림 셋
+
+복잡하지 않게 (내가 정한 것, 고칠 수 있음):
+- 칸 하나에 무기 하나, 메인은 하나 (나머지는 혼자 쏨)
+- 3층까지 (메인 → 보조 → 보조의 보조), 층마다 ×0.8, 3층은 칸 없음
+- 이은 무기도 혼자 계속 쏜다 (이음 = 더 나가는 것, 손해 없음)
+- 칸마다 초당 몇 번까지 (지금 cap · rate) → 빠른 총을 🔫 메인으로 둬도 안 뒤덮임
+- 초반엔 🎯 만, 🔫 웨이브 6, ◈ 웨이브 10 에 열림
+
+예시 셋: 총알 사슬 (카빈 🎯 대포 🎯 앰프, 카빈 🔫 모기 떼) · 폭발 연쇄 (대포 🎯 박격포 🎯 운석우, 대포 ◈ 테슬라 🔫 종탑) · 표시 사냥 (앰프 ◈ 대포, 앰프 🎯 모기 떼 ◈ 화염 정령, 앰프 🔫 원반).
+
+구상 페이지 `wire-tree` https://claude.ai/artifact/Q2UDD7WhMb1amuccvRGrxB (`node tools/showcase/wireboard/build.mjs tree`). 아직 판에서 도는 건 아님: 🎯 는 지금 배선 (relay), ◈ 는 `wireRule: 'mark'` 의 표시를 쓰되 "B 가 거둠" 대신 "누가 맞히든 B 가 터짐" 으로 바꾸고, 🔫 는 A 가 쏠 때 B 를 A 받침에서 여는 것을 새로 넣어야 한다

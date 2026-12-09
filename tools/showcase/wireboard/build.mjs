@@ -1,11 +1,11 @@
-// 배선판 시안 (wire-board) · 배선 파이프라인 시안 (wire-pipe): node tools/showcase/wireboard/build.mjs [board|pipe]
+// 배선판 시안 (wire-board) · 배선 파이프라인 시안 (wire-pipe) · 포트 트리 구상 (wire-tree): node tools/showcase/wireboard/build.mjs [board|pipe|tree]
 //   docs/showcase/<이름>.html  그대로 여는 완전한 HTML
 //   dist-showcase/<이름>.html  Artifact 로 올리는 판 (doctype·head·body 없이 내용만)
 import { execSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const which = process.argv[2] ?? 'board';
-const [src, name] = which === 'pipe' ? ['pipe.html', 'wire-pipe'] : ['page.html', 'wire-board'];
+const [src, name] = which === 'pipe' ? ['pipe.html', 'wire-pipe'] : which === 'tree' ? ['tree.html', 'wire-tree'] : ['page.html', 'wire-board'];
 const data = execSync('npx tsx tools/showcase/wireboard/data.ts', { encoding: 'utf8', maxBuffer: 64 << 20 });
 const tpl = readFileSync(`tools/showcase/wireboard/${src}`, 'utf8').replace('/*__DATA__*/[]', () => data.replace(/<\/script/gi, '<\/script'));
 mkdirSync('docs/showcase', { recursive: true });
