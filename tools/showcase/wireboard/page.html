@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--PAGE-->
+<title>배선판 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 배선판 시안: 무기를 직접 놓고 이어서 "어떻게 설계됐나" 를 보는 화면 네 가지. 판 밖 정지 화면 (레벨 업 · 웨이브 사이) */
+:root { --bg:#f3f1ea; --card:#fffdf7; --fg:#26241e; --mute:#6d685b; --line:#ddd7c8; --accent:#b4432e; --stage:#11131c; --stage2:#1a1d2a; --ink:#e8ecf6 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#1b1c18; --card:#25261f; --fg:#ece8dc; --mute:#a7a291; --line:#3a3a31; --accent:#e0735c; color-scheme:dark } }
+:root[data-theme="dark"] { --bg:#1b1c18; --card:#25261f; --fg:#ece8dc; --mute:#a7a291; --line:#3a3a31; --accent:#e0735c; color-scheme:dark }
+* { box-sizing:border-box }
+body { background:var(--bg); color:var(--fg); font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; margin:0 }
+main { max-width:1180px; margin:0 auto; padding:24px max(14px, env(safe-area-inset-left, 0px)) 60px }
+h1 { font-size:24px; margin:0 0 4px; text-wrap:balance }
+h2 { font-size:20px; margin:36px 0 6px; padding-top:8px; border-top:2px solid var(--line); text-wrap:balance }
+.lead { color:var(--mute); margin:0 0 12px; max-width:70ch }
+table.ref { border-collapse:collapse; font-size:13.5px; margin:8px 0 4px; width:100%; max-width:880px }
+table.ref th, table.ref td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top }
+table.ref th { color:var(--mute); font-weight:600 }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(372px, 1fr)); gap:18px; margin-top:14px }
+@media (max-width: 420px) { .grid { grid-template-columns:1fr } }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; min-width:0 }
+.card h3 { margin:0; font-size:17px }
+.tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:99px; background:var(--accent); color:#fff; margin-left:6px; vertical-align:2px }
+.from { color:var(--mute); font-size:13px; margin:2px 0 10px }
+.how { font-size:13.5px; margin:10px 0 0 }
+.how b { color:var(--accent) }
+.pc { font-size:13px; color:var(--mute); margin:6px 0 0; padding-left:18px }
+/* 휴대폰 화면 */
+.phone { width:340px; max-width:100%; margin:0 auto; background:var(--stage); border-radius:18px; padding:10px; color:var(--ink); font-size:12px; position:relative; user-select:none; -webkit-user-select:none; touch-action:manipulation }
+.phone .bar { display:flex; justify-content:space-between; align-items:center; font-weight:700; margin-bottom:6px }
+.phone .bar small { font-weight:400; color:#9aa3bb }
+.phone .bar button { font:inherit; font-size:11px; background:#2a2f44; color:var(--ink); border:0; border-radius:6px; padding:3px 8px; cursor:pointer }
+.ed { position:relative; background:var(--stage2); border-radius:12px; overflow:hidden }
+.ed svg.ov { position:absolute; inset:0; pointer-events:none; overflow:visible }
+.tray { display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; margin-top:8px }
+.tw { position:relative; background:#232838; border-radius:9px; padding:3px 2px 2px; text-align:center; cursor:pointer; border:2px solid transparent; line-height:1.15 }
+.tw img, .tw .em { width:42px; height:32px; object-fit:contain; display:block; margin:0 auto }
+.tw .em { font-size:24px; line-height:32px }
+.tw span { font-size:10px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.tw.sel { border-color:#fff; background:#323a55 }
+.tw.used { opacity:.38 }
+.hint { color:#9aa3bb; font-size:11px; margin:6px 2px 0; min-height:16px }
+.node { position:absolute; width:56px; height:56px; border-radius:12px; background:#2a3048; border:2px solid var(--c, #556); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .12s }
+.node img { width:48px; height:40px; object-fit:contain; pointer-events:none }
+.node .em { font-size:28px; pointer-events:none }
+.node.hit { transform:scale(1.14); box-shadow:0 0 0 3px #fff, 0 0 16px var(--c) }
+.node.bad { border-color:#ff4a3a; border-style:dashed }
+.node .nm { position:absolute; bottom:-15px; left:50%; transform:translateX(-50%); font-size:9.5px; white-space:nowrap; color:#c9cfe0; pointer-events:none }
+.node .arrow { position:absolute; width:18px; height:18px; border-radius:50%; background:#fff; color:#111; font-size:12px; line-height:18px; text-align:center; font-weight:900; pointer-events:none }
+.slot { position:absolute; width:58px; height:58px; border-radius:12px; border:2px dashed #445; display:flex; align-items:center; justify-content:center; color:#556; font-size:11px; cursor:pointer }
+.slot.can { border-color:#9fb4ff; color:#9fb4ff }
+.cell { position:absolute; border-radius:10px; background:rgba(255,255,255,.035); border:1px dashed rgba(255,255,255,.09); cursor:pointer }
+.cell.can { border-color:#9fb4ff; background:rgba(159,180,255,.08) }
+.chip { position:absolute; transform:translate(-50%, -50%); background:rgba(8,10,18,.9); border:1px solid var(--c); color:#e8ecf6; font-size:9px; line-height:1.2; padding:1px 5px; border-radius:6px; white-space:nowrap; pointer-events:none; max-width:120px; overflow:hidden; text-overflow:ellipsis }
+.drop { position:absolute; border:2px dashed #445; border-radius:10px; color:#778; display:flex; align-items:center; justify-content:center; font-size:11px; cursor:pointer }
+.drop.can { border-color:#9fb4ff; color:#9fb4ff }
+/* 설계 읽기 */
+.read { margin-top:8px; background:#0c0e16; border-radius:10px; padding:8px 9px; min-height:40px }
+.read h4 { margin:0 0 4px; font-size:11px; color:#9aa3bb; font-weight:600; display:flex; justify-content:space-between }
+.read .ln { display:flex; align-items:flex-start; gap:4px; margin:3px 0; font-size:11px; line-height:1.35 }
+.read .ln img, .read .ln .em { width:22px; height:18px; object-fit:contain; flex:none; font-size:14px; text-align:center }
+.read .ln .t { min-width:0 }
+.read .ln .nm2 { font-weight:700 }
+.read .ln .o { color:#9aa3bb }
+.read .chain { color:#ffd27a; font-weight:800; font-size:10px; flex:none; margin-left:auto; padding-left:4px }
+.read .none { color:#667; font-size:11px }
+</style>
+<!--/PAGE-->
+</head>
+<body>
+<!--BODY-->
+<main>
+<h1>배선판 · 무기를 직접 놓고 잇는 화면 시안 넷</h1>
+<p class="lead">판 위가 아니라 <b>따로 여는 화면</b> (레벨 업 · 웨이브 사이 · 일시정지) 에서 무기를 직접 놓고 이어, "어떤 무기가 어떻게 연결된 설계인가" 를 한눈에 보는 것. 넷 다 실제로 눌러 볼 수 있습니다. 판에 가진 무기 열 개 (그림은 게임 카드 그림), 규칙은 지금 배선 테스트 그대로 (A 가 내보내는 순간 그 자리에서 B, 4단까지, B 하나에 A 하나).</p>
+
+<h2>다른 게임에서 따온 것</h2>
+<table class="ref">
+<tr><th>게임</th><th>짜는 화면</th><th>시안</th></tr>
+<tr><td>노이타 지팡이 · Spell Chain Defense</td><td>칸이 줄로 놓여 있고 순서가 곧 발동 순서. 트리거 주문 다음 칸이 그 자리에서 나감</td><td>A 사슬 줄</td></tr>
+<tr><td>Wireworks (2026, 모듈 판 디펜스)</td><td>판에 모듈을 놓고 블록에서 블록으로 <b>끌어서</b> 선을 이음, 웨이브 전에 효과 미리 보기</td><td>B 회로판</td></tr>
+<tr><td>Nodes Survivors (스킬 편집기)</td><td>레벨 업으로 얻은 노드를 그래프처럼 이어 스킬 하나를 짬</td><td>C 나무</td></tr>
+<tr><td>백팩 배틀 · 패스 오브 엑자일</td><td>놓는 자리 (옆 칸 · 소켓 선) 가 곧 연결, 고칠 때 색 선으로 보여 줌</td><td>D 붙여 놓기</td></tr>
+<tr><td>발라트로</td><td>발동이 차례로 하나씩 튀며 지나감</td><td>넷 다: 신호가 A → B → C 차례로 흐름</td></tr>
+</table>
+<p class="lead" style="margin-top:8px">이 게임만의 것: 무기마다 그림 · 고유 색 (선 색 = 보내는 무기 색), 사슬 깊이 = <b>연쇄 ×N</b>. 아래 "설계 읽기" 는 넷 다 같은 글 (무기 · 언제 · 어디서 → 무엇).</p>
+
+<h2>시안 넷</h2>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+const W = /*__DATA__*/[];
+const BY = Object.fromEntries(W.map((w) => [w.id, w]));
+const MAXD = 3; // 이음 3번 = 4단
+const pic = (w, cls = '') => (w.img ? `<img class="${cls}" src="${w.img}" alt="">` : `<span class="em ${cls}">${w.emoji}</span>`);
+const short = (s) => s.split(' · ')[0];
+
+/* 이음 규칙 (links: Map 자식 → 부모) */
+const depthOf = (L, id) => { let d = 0; for (let p = L.get(id); p; p = L.get(p)) d++; return d; };
+const kidsOf = (L, id) => [...L].filter(([, p]) => p === id).map(([k]) => k);
+const heightOf = (L, id) => { const k = kidsOf(L, id); return k.length ? 1 + Math.max(...k.map((x) => heightOf(L, x))) : 0; };
+function canLink(L, a, b) {
+  if (a === b || L.has(b)) return false;
+  for (let p = a; p; p = L.get(p)) if (p === b) return false;
+  return depthOf(L, a) + 1 + heightOf(L, b) <= MAXD;
+}
+
+/* 설계 읽기: 뿌리마다 나무를 글로 */
+function readout(el, L, owned) {
+  const roots = [...new Set([...L.values()])].filter((id) => !L.has(id));
+  let h = `<h4><span>설계 읽기</span><span>이음 ${L.size}</span></h4>`;
+  if (!roots.length) h += `<div class="none">아직 이은 게 없다. 무기를 놓고 이어 보세요.</div>`;
+  const walk = (id, d) => {
+    const w = BY[id];
+    const kids = kidsOf(L, id);
+    for (const k of kids) {
+      const b = BY[k];
+      h += `<div class="ln" style="padding-left:${d * 12}px">${pic(w)}<div class="t"><span class="nm2" style="color:${w.color}">${w.name}</span> <span class="o">${w.out}에서 →</span><br>${pic(b).replace('<img', '<img style="width:16px;height:13px;vertical-align:-2px"').replace('class="em', 'style="font-size:11px" class="em')} <b>${b.name}</b> <span class="o">${b.in}</span></div><span class="chain">${d >= 1 ? '연쇄 ×' + (d + 2) : ''}</span></div>`;
+      walk(k, d + 1);
+    }
+  };
+  for (const r of roots) walk(r, 0);
+  const lone = (owned ?? []).filter((id) => !L.has(id) && !roots.includes(id));
+  if (lone.length && roots.length) h += `<div class="none" style="margin-top:4px">혼자 쏨: ${lone.map((id) => BY[id].name).join(' · ')}</div>`;
+  el.innerHTML = h;
+}
+
+/* 신호 흐름: 이음 선 (path) 마다 깊이 순서로 점이 달리고, 닿으면 받는 무기 칸이 톡 */
+const flows = [];
+function addFlow(svg, nodeOf) { const f = { svg, nodeOf, paths: [] }; flows.push(f); return f; }
+function flowPath(f, d, a, b, depth) {
+  const svg = f.svg;
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', d);
+  p.setAttribute('fill', 'none');
+  p.setAttribute('stroke', BY[a].color);
+  p.setAttribute('stroke-width', '3');
+  p.setAttribute('stroke-linecap', 'round');
+  p.setAttribute('opacity', '.85');
+  svg.appendChild(p);
+  const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  dot.setAttribute('r', '5');
+  dot.setAttribute('fill', '#fff');
+  dot.setAttribute('stroke', BY[a].color);
+  dot.setAttribute('stroke-width', '2.5');
+  dot.style.display = 'none';
+  svg.appendChild(dot);
+  f.paths.push({ p, dot, a, b, depth });
+  return p;
+}
+function arrowHead(svg, x, y, ang, col) {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  const c = Math.cos(ang), s = Math.sin(ang);
+  const pt = (dx, dy) => `${x + dx * c - dy * s},${y + dx * s + dy * c}`;
+  g.setAttribute('d', `M${pt(2, 0)} L${pt(-7, -5)} L${pt(-7, 5)} Z`);
+  g.setAttribute('fill', col);
+  svg.appendChild(g);
+}
+const CYCLE = 3.2, STEP = 0.55, RUN = 0.42;
+function tick(ts) {
+  const t = (ts / 1000) % CYCLE;
+  for (const f of flows) {
+    const hit = new Set();
+    for (const q of f.paths) {
+      const ph = t - q.depth * STEP;
+      if (ph >= 0 && ph < RUN && q.p.isConnected) {
+        const len = q.p.getTotalLength();
+        const pt = q.p.getPointAtLength((ph / RUN) * len);
+        q.dot.style.display = '';
+        q.dot.setAttribute('cx', pt.x);
+        q.dot.setAttribute('cy', pt.y);
+      } else q.dot.style.display = 'none';
+      if (ph >= RUN && ph < RUN + 0.22) hit.add(q.b);
+      if (q.depth === 0 && t < 0.2) hit.add(q.a);
+    }
+    for (const [id, el] of f.nodeOf()) el.classList.toggle('hit', hit.has(id));
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* 카드 틀 */
+function card(title, tag, from, how, pc) {
+  const c = document.createElement('div');
+  c.className = 'card';
+  c.innerHTML = `<h3>${title}<span class="tag">${tag}</span></h3><div class="from">${from}</div>
+  <div class="phone"><div class="bar"><span>🔌 배선판 <small>웨이브 사이</small></span><span><button data-k="reset">처음</button> <button data-k="clear">비우기</button></span></div>
+  <div class="ed"></div><div class="hint"></div><div class="tray"></div><div class="read"></div></div>
+  <p class="how">${how}</p><ul class="pc">${pc.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  document.getElementById('grid').appendChild(c);
+  return { root: c, ed: c.querySelector('.ed'), hint: c.querySelector('.hint'), tray: c.querySelector('.tray'), read: c.querySelector('.read'), btn: (k, fn) => c.querySelector(`[data-k="${k}"]`).addEventListener('click', fn) };
+}
+function svgIn(ed, w, h) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('class', 'ov');
+  s.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  s.setAttribute('width', w);
+  s.setAttribute('height', h);
+  ed.appendChild(s);
+  return s;
+}
+function trayOf(C, usedFn, onPick) {
+  C.tray.innerHTML = '';
+  for (const w of W) {
+    const d = document.createElement('div');
+    d.className = 'tw' + (usedFn(w.id) ? ' used' : '') + (C.sel === w.id ? ' sel' : '');
+    d.innerHTML = `${pic(w)}<span>${w.name}</span>`;
+    d.style.borderBottomColor = w.color;
+    d.addEventListener('click', () => onPick(w.id));
+    C.tray.appendChild(d);
+  }
+}
+function nodeEl(id, x, y, extra = '') {
+  const w = BY[id];
+  const n = document.createElement('div');
+  n.className = 'node ' + extra;
+  n.style.left = x - 28 + 'px';
+  n.style.top = y - 28 + 'px';
+  n.style.setProperty('--c', w.color);
+  n.innerHTML = `${pic(w)}<span class="nm">${w.name}</span>`;
+  return n;
+}
+function chipEl(x, y, text, col) {
+  const c = document.createElement('div');
+  c.className = 'chip';
+  c.style.left = x + 'px';
+  c.style.top = y + 'px';
+  c.style.setProperty('--c', col);
+  c.textContent = text;
+  return c;
+}
+
+/* ───── A. 사슬 줄 (노이타 지팡이 · Spell Chain) ───── */
+(function () {
+  const C = card('A. 사슬 줄', '노이타 · Spell Chain', '줄마다 칸 넷. 왼쪽부터 순서가 곧 발동 순서', '<b>무기를 고르고 칸을 누르면</b> 놓인다. 칸을 다시 누르면 뺀다 (뒤 칸도 같이). 첫 칸이 같은 무기면 그 무기가 여러 줄로 <b>갈라진다</b>. 칸 아래 글이 "언제 · 어디서 보내나".', ['순서가 가장 또렷하다 (왼 → 오)', '갈라지기는 첫 칸을 여러 줄에 놓는 식이라 덜 자연스럽다', '줄 넷 × 칸 넷이 한 화면에 들어온다']);
+  const EW = 340 - 20, EH = 4 * 92 + 8;
+  C.ed.style.height = EH + 'px';
+  const start = () => [['arm_g_carbine', 'arm_cannon', 'arm_s_guitar', 'arm_sp_disc'], ['arm_g_carbine', 'arm_sw_mosquito', null, null], ['arm_tesla', 'arm_bell', null, null], [null, null, null, null]];
+  let rows = start();
+  C.sel = null;
+  const links = () => { const L = new Map(); for (const r of rows) for (let i = 1; i < 4; i++) if (r[i] && r[i - 1]) L.set(r[i], r[i - 1]); return L; };
+  const where = (id) => { const o = []; rows.forEach((r, ri) => r.forEach((x, i) => x === id && o.push([ri, i]))); return o; };
+  const canPut = (id, ri, i) => {
+    const r = rows[ri];
+    if (r[i]) return false;
+    if (i > 0 && !r[i - 1]) return false;
+    if (r.includes(id)) return false;
+    const at = where(id);
+    if (i === 0) return at.every(([, j]) => j === 0) && !(rows[ri][1] && links().has(rows[ri][1]) && false);
+    return at.length === 0;
+  };
+  const SX = (i) => 12 + 29 + i * 78, SY = (ri) => 10 + 30 + ri * 92;
+  const nodes = new Map();
+  const flow = addFlow(null, () => nodes);
+  function draw() {
+    C.ed.innerHTML = '';
+    nodes.clear();
+    const svg = svgIn(C.ed, EW, EH);
+    flow.svg = svg;
+    flow.paths = [];
+    const L = links();
+    rows.forEach((r, ri) => {
+      const y = SY(ri);
+      const lab = document.createElement('div');
+      lab.style.cssText = `position:absolute;left:4px;top:${y - 40}px;font-size:9px;color:#667`;
+      lab.textContent = `사슬 ${ri + 1}`;
+      C.ed.appendChild(lab);
+      r.forEach((id, i) => {
+        const x = SX(i);
+        if (!id) {
+          const s = document.createElement('div');
+          s.className = 'slot' + (C.sel && canPut(C.sel, ri, i) ? ' can' : '');
+          s.style.left = x - 29 + 'px';
+          s.style.top = y - 29 + 'px';
+          s.textContent = i === 0 || r[i - 1] ? '+' : '';
+          s.addEventListener('click', () => { if (C.sel && canPut(C.sel, ri, i)) { r[i] = C.sel; C.sel = null; refresh(); } });
+          C.ed.appendChild(s);
+          return;
+        }
+        const n = nodeEl(id, x, y);
+        n.querySelector('.nm').remove();
+        n.addEventListener('click', () => { for (let j = i; j < 4; j++) r[j] = null; refresh(); });
+        C.ed.appendChild(n);
+        if (i === 0) nodes.set(id + '@' + ri, n);
+        nodes.set(id, n);
+        if (i < 3 && r[i + 1]) {
+          flowPath(flow, `M${x + 29},${y} L${SX(i + 1) - 31},${y}`, id, r[i + 1], i);
+          arrowHead(svg, SX(i + 1) - 31, y, 0, BY[id].color);
+          C.ed.appendChild(chipEl(x + 39, y + 39, short(BY[id].out), BY[id].color));
+        }
+      });
+    });
+    C.hint.textContent = C.sel ? `${BY[C.sel].name}: 파란 칸을 누르면 놓인다` : '아래에서 무기를 고르세요 · 놓인 칸을 누르면 뺀다';
+    trayOf(C, (id) => where(id).length > 0, (id) => { C.sel = C.sel === id ? null : id; draw(); });
+    readout(C.read, L, W.map((w) => w.id).filter((id) => where(id).length));
+  }
+  const refresh = draw;
+  C.btn('reset', () => { rows = start(); C.sel = null; draw(); });
+  C.btn('clear', () => { rows = [0, 1, 2, 3].map(() => [null, null, null, null]); C.sel = null; draw(); });
+  draw();
+})();
+
+/* ───── B. 회로판 (Wireworks) ───── */
+(function () {
+  const C = card('B. 회로판', 'Wireworks', '판 4 × 4 에 무기 블록을 놓고, 블록에서 블록으로 끌어서 선을 긋는다', '<b>무기를 고르고 빈 칸</b>을 누르면 놓인다. 블록을 <b>꾹 눌러 다른 블록으로 끌면</b> 선이 생긴다 (끌 수 없는 곳은 빨강). 블록을 짧게 누르면 뺀다. 선 가운데 글이 "언제 보내나".', ['자리를 마음대로 → 내 설계를 "그림" 처럼 짤 수 있다', '갈라지기 · 사슬이 선 모양 그대로 보인다', '선이 엉키면 읽기 어렵다 (자리 정리가 플레이어 몫)']);
+  const CW = 78, EW = 320, EH = 4 * CW + 4;
+  C.ed.style.height = EH + 'px';
+  const start = () => ({ pos: new Map([['arm_g_carbine', [0, 0]], ['arm_cannon', [1, 0]], ['arm_s_guitar', [2, 1]], ['arm_sp_disc', [3, 1]], ['arm_sw_mosquito', [1, 2]], ['arm_tesla', [0, 3]], ['arm_bell', [2, 3]]]), L: new Map([['arm_cannon', 'arm_g_carbine'], ['arm_s_guitar', 'arm_cannon'], ['arm_sp_disc', 'arm_s_guitar'], ['arm_sw_mosquito', 'arm_g_carbine'], ['arm_bell', 'arm_tesla']]) });
+  let S = start();
+  C.sel = null;
+  const cx = (c) => 2 + c * CW + CW / 2, cy = (r) => 2 + r * CW + CW / 2;
+  const nodes = new Map();
+  const flow = addFlow(null, () => nodes);
+  let drag = null;
+  function draw() {
+    C.ed.innerHTML = '';
+    nodes.clear();
+    const occ = new Map([...S.pos].map(([id, [c, r]]) => [c + ',' + r, id]));
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      if (occ.has(c + ',' + r)) continue;
+      const e = document.createElement('div');
+      e.className = 'cell' + (C.sel && !S.pos.has(C.sel) ? ' can' : '');
+      Object.assign(e.style, { left: 2 + c * CW + 3 + 'px', top: 2 + r * CW + 3 + 'px', width: CW - 6 + 'px', height: CW - 6 + 'px' });
+      e.addEventListener('click', () => { if (C.sel && !S.pos.has(C.sel)) { S.pos.set(C.sel, [c, r]); C.sel = null; draw(); } });
+      C.ed.appendChild(e);
+    }
+    const svg = svgIn(C.ed, EW, EH);
+    flow.svg = svg;
+    flow.paths = [];
+    for (const [b, a] of S.L) {
+      const [ac, ar] = S.pos.get(a), [bc, br] = S.pos.get(b);
+      const x1 = cx(ac), y1 = cy(ar), x2 = cx(bc), y2 = cy(br);
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const sx = x1 + Math.cos(ang) * 31, sy = y1 + Math.sin(ang) * 31, ex = x2 - Math.cos(ang) * 33, ey = y2 - Math.sin(ang) * 33;
+      const mx = (sx + ex) / 2 - Math.sin(ang) * 10, my = (sy + ey) / 2 + Math.cos(ang) * 10;
+      flowPath(flow, `M${sx},${sy} Q${mx},${my} ${ex},${ey}`, a, b, depthOf(S.L, a));
+      arrowHead(svg, ex, ey, Math.atan2(ey - my, ex - mx), BY[a].color);
+      C.ed.appendChild(chipEl((sx + ex) / 2 - Math.sin(ang) * 5, (sy + ey) / 2 + Math.cos(ang) * 5, short(BY[a].out), BY[a].color));
+    }
+    const ghost = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    ghost.setAttribute('stroke-width', '3');
+    ghost.setAttribute('stroke-dasharray', '5 4');
+    ghost.style.display = 'none';
+    svg.appendChild(ghost);
+    for (const [id, [c, r]] of S.pos) {
+      const n = nodeEl(id, cx(c), cy(r));
+      nodes.set(id, n);
+      n.addEventListener('pointerdown', (ev) => {
+        ev.preventDefault();
+        const box = C.ed.getBoundingClientRect();
+        drag = { a: id, moved: false, box };
+        n.setPointerCapture(ev.pointerId);
+      });
+      n.addEventListener('pointermove', (ev) => {
+        if (!drag || drag.a !== id) return;
+        const x = ev.clientX - drag.box.left, y = ev.clientY - drag.box.top;
+        if (!drag.moved && Math.hypot(x - cx(c), y - cy(r)) < 12) return;
+        drag.moved = true;
+        const tgt = hitAt(x, y);
+        const ok = tgt && canLink(S.L, id, tgt);
+        ghost.style.display = '';
+        ghost.setAttribute('x1', cx(c));
+        ghost.setAttribute('y1', cy(r));
+        ghost.setAttribute('x2', x);
+        ghost.setAttribute('y2', y);
+        ghost.setAttribute('stroke', tgt && !ok ? '#ff4a3a' : BY[id].color);
+        C.hint.textContent = tgt ? (ok ? `${BY[id].name} → ${BY[tgt].name} 놓으면 이어짐` : `${BY[tgt].name}: 못 이음 (이미 받는 중 · 고리 · 4단 넘음)`) : `${BY[id].name} 에서 선을 끄는 중`;
+      });
+      n.addEventListener('pointerup', (ev) => {
+        if (!drag || drag.a !== id) return;
+        const x = ev.clientX - drag.box.left, y = ev.clientY - drag.box.top;
+        if (!drag.moved) {
+          S.pos.delete(id);
+          for (const [k, p] of [...S.L]) if (k === id || p === id) S.L.delete(k);
+        } else {
+          const tgt = hitAt(x, y);
+          if (tgt && canLink(S.L, id, tgt)) S.L.set(tgt, id);
+        }
+        drag = null;
+        draw();
+      });
+      C.ed.appendChild(n);
+    }
+    C.hint.textContent = C.sel ? (S.pos.has(C.sel) ? '이미 판에 있다' : `${BY[C.sel].name}: 빈 칸을 누르면 놓인다`) : '블록을 꾹 눌러 다른 블록으로 끌면 이어진다 · 짧게 누르면 뺀다';
+    trayOf(C, (id) => S.pos.has(id), (id) => { C.sel = C.sel === id ? null : id; draw(); });
+    readout(C.read, S.L, [...S.pos.keys()]);
+  }
+  function hitAt(x, y) { for (const [id, [c, r]] of S.pos) if (Math.abs(x - cx(c)) < 32 && Math.abs(y - cy(r)) < 32) return id; return null; }
+  C.btn('reset', () => { S = start(); C.sel = null; draw(); });
+  C.btn('clear', () => { S = { pos: new Map(), L: new Map() }; C.sel = null; draw(); });
+  draw();
+})();
+
+/* ───── C. 나무 (Nodes Survivors 그래프) ───── */
+(function () {
+  const C = card('C. 나무', 'Nodes Survivors', '줄기 (보내는 무기) 아래로 받는 무기가 가지처럼 매달린다', '<b>무기를 고르고 매달 무기</b>를 누르면 그 아래 가지로 붙는다. 맨 아래 "새 줄기" 를 누르면 새 뿌리. 붙은 무기를 누르면 그 가지째 뺀다. 아래로 내려갈수록 연쇄가 깊다.', ['갈라지기 · 깊이가 모양으로 가장 잘 보인다', '위 → 아래 = 먼저 → 나중, 깊이 = 연쇄 ×N', '가지가 많으면 옆으로 넓어진다 (한 화면 6~7개까지)']);
+  const EW = 320, LV = 84;
+  const start = () => ({ roots: ['arm_g_carbine', 'arm_tesla'], L: new Map([['arm_cannon', 'arm_g_carbine'], ['arm_s_guitar', 'arm_cannon'], ['arm_sp_disc', 'arm_s_guitar'], ['arm_sw_mosquito', 'arm_g_carbine'], ['arm_bell', 'arm_tesla']]) });
+  let S = start();
+  C.sel = null;
+  const nodes = new Map();
+  const flow = addFlow(null, () => nodes);
+  const inTree = (id) => S.roots.includes(id) || S.L.has(id);
+  function removeSub(id) { for (const k of kidsOf(S.L, id)) removeSub(k); S.L.delete(id); S.roots = S.roots.filter((r) => r !== id); }
+  function draw() {
+    C.ed.innerHTML = '';
+    nodes.clear();
+    // 나무 자리: 잎 수만큼 폭
+    const leaves = (id) => { const k = kidsOf(S.L, id); return k.length ? k.reduce((s, x) => s + leaves(x), 0) : 1; };
+    const total = S.roots.reduce((s, r) => s + leaves(r), 0) || 1;
+    const unit = Math.min(66, (EW - 10) / total);
+    const pos = new Map();
+    let off = 5 + (EW - 10 - unit * total) / 2;
+    const place = (id, d, x0) => { const n = leaves(id); pos.set(id, [x0 + (n * unit) / 2, 40 + d * LV]); let x = x0; for (const k of kidsOf(S.L, id)) { place(k, d + 1, x); x += leaves(k) * unit; } };
+    for (const r of S.roots) { place(r, 0, off); off += leaves(r) * unit; }
+    const maxD = Math.max(0, ...[...pos.values()].map(([, y]) => (y - 40) / LV));
+    const EH = 40 + (maxD + 1) * LV + 30;
+    C.ed.style.height = EH + 'px';
+    for (let d = 1; d <= maxD; d++) {
+      const lab = document.createElement('div');
+      lab.style.cssText = `position:absolute;left:4px;top:${40 + d * LV - 40}px;font-size:9px;color:#ffd27a;opacity:.6`;
+      lab.textContent = `연쇄 ×${d + 1}`;
+      C.ed.appendChild(lab);
+    }
+    const svg = svgIn(C.ed, EW, EH);
+    flow.svg = svg;
+    flow.paths = [];
+    for (const [b, a] of S.L) {
+      const [x1, y1] = pos.get(a), [x2, y2] = pos.get(b);
+      const my = (y1 + y2) / 2;
+      flowPath(flow, `M${x1},${y1 + 29} C${x1},${my} ${x2},${my} ${x2},${y2 - 31}`, a, b, depthOf(S.L, a));
+      arrowHead(svg, x2, y2 - 31, Math.PI / 2, BY[a].color);
+    }
+    for (const a of new Set(S.L.values())) {
+      const [x, y] = pos.get(a);
+      C.ed.appendChild(chipEl(x, y + 41, short(BY[a].out), BY[a].color));
+    }
+    for (const [id, [x, y]] of pos) {
+      const n = nodeEl(id, x, y);
+      n.querySelector('.nm').style.display = 'none';
+      const ok = C.sel && !inTree(C.sel) && canLink(S.L, id, C.sel);
+      if (ok) n.style.boxShadow = '0 0 0 3px #9fb4ff';
+      n.addEventListener('click', () => {
+        if (C.sel && !inTree(C.sel)) { if (canLink(S.L, id, C.sel)) { S.L.set(C.sel, id); C.sel = null; } }
+        else removeSub(id);
+        draw();
+      });
+      nodes.set(id, n);
+      C.ed.appendChild(n);
+    }
+    const dz = document.createElement('div');
+    dz.className = 'drop' + (C.sel && !inTree(C.sel) ? ' can' : '');
+    Object.assign(dz.style, { left: '8px', width: EW - 16 + 'px', top: EH - 24 + 'px', height: '20px' });
+    dz.textContent = '+ 새 줄기';
+    dz.addEventListener('click', () => { if (C.sel && !inTree(C.sel)) { S.roots.push(C.sel); C.sel = null; draw(); } });
+    C.ed.appendChild(dz);
+    C.hint.textContent = C.sel ? (inTree(C.sel) ? '이미 나무에 있다' : `${BY[C.sel].name}: 파랗게 빛나는 무기를 누르면 그 아래 붙는다`) : '아래에서 무기를 고르세요 · 나무의 무기를 누르면 가지째 뺀다';
+    trayOf(C, inTree, (id) => { C.sel = C.sel === id ? null : id; draw(); });
+    readout(C.read, S.L, [...pos.keys()]);
+  }
+  C.btn('reset', () => { S = start(); C.sel = null; draw(); });
+  C.btn('clear', () => { S = { roots: [], L: new Map() }; C.sel = null; draw(); });
+  draw();
+})();
+
+/* ───── D. 붙여 놓기 (백팩 배틀 이웃 칸) ───── */
+(function () {
+  const C = card('D. 붙여 놓기', '백팩 배틀', '판 4 × 4 에 놓기만 한다. 화살표가 가리키는 옆 칸 무기로 보낸다', '<b>무기를 고르고 빈 칸</b>을 누르면 놓인다. 놓인 무기를 누를 때마다 <b>화살표가 돈다</b> (→ ↓ ← ↑ · 빼기). 화살표 끝 옆 칸에 무기가 있으면 이어진다. 못 잇는 곳 (이미 받는 중 · 고리 · 4단 넘음) 은 빨간 점선.', ['선 긋기 없이 "자리 퍼즐" 이 된다 (판 짜는 맛)', '한 무기는 한 방향으로만 보냄 → 갈라지기가 안 된다 (+ 두 방향 칸 같은 규칙이 필요)', '판이 좁아 무기가 많으면 놓을 자리 싸움']);
+  const CW = 78, EW = 320, EH = 4 * CW + 4;
+  C.ed.style.height = EH + 'px';
+  const DIRS = [[1, 0, '→'], [0, 1, '↓'], [-1, 0, '←'], [0, -1, '↑']];
+  const start = () => new Map([['arm_g_carbine', [0, 0, 0]], ['arm_cannon', [1, 0, 0]], ['arm_s_guitar', [2, 0, 1]], ['arm_sp_disc', [2, 1, 2]], ['arm_sw_mosquito', [1, 1, 3]], ['arm_tesla', [0, 3, 0]], ['arm_bell', [1, 3, 0]], ['arm_mortar', [3, 3, 3]]]);
+  let P = start();
+  C.sel = null;
+  const nodes = new Map();
+  const flow = addFlow(null, () => nodes);
+  const cx = (c) => 2 + c * CW + CW / 2, cy = (r) => 2 + r * CW + CW / 2;
+  function links() {
+    const at = new Map([...P].map(([id, [c, r]]) => [c + ',' + r, id]));
+    const L = new Map(), bad = new Set();
+    // 위 → 아래, 왼 → 오 순서로 판정 (먼저 온 쪽이 이김)
+    const order = [...P].sort((x, y) => x[1][1] - y[1][1] || x[1][0] - y[1][0]);
+    for (const [id, [c, r, d]] of order) {
+      const [dx, dy] = DIRS[d];
+      const b = at.get(c + dx + ',' + (r + dy));
+      if (!b) continue;
+      if (canLink(L, id, b)) L.set(b, id);
+      else bad.add(id);
+    }
+    return { L, bad };
+  }
+  function draw() {
+    C.ed.innerHTML = '';
+    nodes.clear();
+    const occ = new Set([...P.values()].map(([c, r]) => c + ',' + r));
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      if (occ.has(c + ',' + r)) continue;
+      const e = document.createElement('div');
+      e.className = 'cell' + (C.sel && !P.has(C.sel) ? ' can' : '');
+      Object.assign(e.style, { left: 2 + c * CW + 3 + 'px', top: 2 + r * CW + 3 + 'px', width: CW - 6 + 'px', height: CW - 6 + 'px' });
+      e.addEventListener('click', () => { if (C.sel && !P.has(C.sel)) { P.set(C.sel, [c, r, 0]); C.sel = null; draw(); } });
+      C.ed.appendChild(e);
+    }
+    const { L, bad } = links();
+    const svg = svgIn(C.ed, EW, EH);
+    flow.svg = svg;
+    flow.paths = [];
+    for (const [b, a] of L) {
+      const [ac, ar] = P.get(a), [bc, br] = P.get(b);
+      const x1 = cx(ac), y1 = cy(ar), x2 = cx(bc), y2 = cy(br);
+      const ux = Math.sign(x2 - x1), uy = Math.sign(y2 - y1);
+      // 이웃 사이 굵은 이음 막대
+      const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      bar.setAttribute('x', mx - (ux ? 12 : 9));
+      bar.setAttribute('y', my - (uy ? 12 : 9));
+      bar.setAttribute('width', ux ? 24 : 18);
+      bar.setAttribute('height', uy ? 24 : 18);
+      bar.setAttribute('rx', 5);
+      bar.setAttribute('fill', BY[a].color);
+      bar.setAttribute('opacity', '.35');
+      svg.appendChild(bar);
+      flowPath(flow, `M${x1 + ux * 28},${y1 + uy * 28} L${x2 - ux * 30},${y2 - uy * 30}`, a, b, depthOf(L, a));
+      arrowHead(svg, x2 - ux * 30, y2 - uy * 30, Math.atan2(uy, ux), BY[a].color);
+    }
+    for (const [id, [c, r, d]] of P) {
+      const n = nodeEl(id, cx(c), cy(r), bad.has(id) ? 'bad' : '');
+      const [dx, dy, ch] = DIRS[d];
+      const ar = document.createElement('div');
+      ar.className = 'arrow';
+      ar.style.left = 28 + dx * 30 - 9 + 'px';
+      ar.style.top = 28 + dy * 30 - 9 + 'px';
+      ar.style.background = BY[id].color;
+      ar.textContent = ch;
+      n.appendChild(ar);
+      n.addEventListener('click', () => { if (d === 3) P.delete(id); else P.set(id, [c, r, d + 1]); draw(); });
+      nodes.set(id, n);
+      C.ed.appendChild(n);
+    }
+    C.hint.textContent = C.sel ? (P.has(C.sel) ? '이미 판에 있다' : `${BY[C.sel].name}: 빈 칸을 누르면 놓인다`) : '놓인 무기를 누르면 화살표가 돈다 (↑ 다음은 빼기)';
+    trayOf(C, (id) => P.has(id), (id) => { C.sel = C.sel === id ? null : id; draw(); });
+    readout(C.read, L, [...P.keys()]);
+  }
+  C.btn('reset', () => { P = start(); C.sel = null; draw(); });
+  C.btn('clear', () => { P = new Map(); C.sel = null; draw(); });
+  draw();
+})();
+</script>
+<!--/BODY-->
+</body>
+</html>
