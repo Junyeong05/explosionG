@@ -85,6 +85,8 @@ export interface Scene {
   wires?: [string, string][];
   /** 배선 이음 보이는 법 (Renderer.wireLook) */
   wireLook?: WireLook;
+  /** 배선 규칙 (RunConfig.wireRule): relay 지금 · mark 표시 → 거둠 → 터짐 */
+  wireRule?: 'relay' | 'mark';
   /** 판 화면 시안 (Renderer.screen, screen/screenLook.ts): polish · ink · fort · gallery · mono. 없으면 지금 */
   screen?: string;
   /** 폰 화면 비율 (390 × 844) 카드: 판 밖 위아래 빈칸 · DOM 단추 자리까지 보인다 */
@@ -227,7 +229,7 @@ class Stage {
     const run = this.scene.run;
     const w = run
       ? new World({ seed: run.seed, mode: 'endless', chapterId: 'endless', meta: NO_META, rules: { chaos: true }, recordEvents: true, wall: !!this.scene.wall, olds: this.scene.olds ?? [], ...(run.cfg ?? {}) })
-      : new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: this.scene.classic ? {} : { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld, wall: !!this.scene.wall, olds: this.scene.olds ?? [], actorCap: this.scene.actorCap, wire: !!this.scene.wires });
+      : new World({ seed: 11 + this.runs, mode: 'chapter', chapterId: 'ch1', meta: NO_META, sandbox: true, rules: this.scene.classic ? {} : { chaos: true }, recordEvents: true, fxOld: !!this.scene.old, paceOld: !!this.scene.paceOld, wall: !!this.scene.wall, olds: this.scene.olds ?? [], actorCap: this.scene.actorCap, wire: !!this.scene.wires, wireRule: this.scene.wireRule });
     if (!run || this.scene.weapons.length) skipOffers(w);
     this.bot = run ? new Bot({ seed: run.seed, pressDelay: [0.12, 0.28] }) : null;
     if (run) {
@@ -415,7 +417,7 @@ class Stage {
     }
     let shown = 0;
     if (this.scene.run) for (const e of this.w.enemies) if (!e.dead && e.y > 0) shown++;
-    const pre = this.scene.shares ? this.shareText() : this.scene.run ? `웨이브 ${this.w.wave} · 화면 적 ${shown} · ` : this.scene.attach || this.scene.wires ? `열림 ${opens} · ` : this.scene.fuse ? `합성 ${fired} · ` : '';
+    const pre = this.scene.shares ? this.shareText() : this.scene.run ? `웨이브 ${this.w.wave} · 화면 적 ${shown} · ` : this.scene.wireRule === 'mark' ? `거둠 ${this.w.chaos!.reapN} · ` : this.scene.attach || this.scene.wires ? `열림 ${opens} · ` : this.scene.fuse ? `합성 ${fired} · ` : '';
     const stops = this.r.punchActive ? ` · 멈칫 ${this.r.punch.stops + this.r.tension.stops}` : '';
     const clutch = this.r.tensionActive ? ` · 아슬 ${this.clutch}` : '';
     this.stat.textContent = `${pre}처치 ${this.w.kills} · 놓침 ${this.leaks}${clutch}${stops} · 다시 시작까지 ${left.toFixed(0)}초`;

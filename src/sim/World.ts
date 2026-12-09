@@ -1119,6 +1119,8 @@ export class World implements SimApi {
     }
     // 체감 (G): 몫 상한 50% — 넘친 몸은 깎고 같은 양을 따로 무기에 (sim/feelG.ts)
     if (this.chaos) dmg = this.chaos.feelG.hit(this.chainSrc.get(chainId) ?? '', dmg, e.hp);
+    // 배선 mark 규칙: 표시 거두기 ×2 · 터짐 · 표시 남기기 (data/wire.ts WIRE_MARK)
+    if (this.chaos?.wireMark) dmg = this.chaos.wireHitPre(e, this.chainSrc.get(chainId), dmg);
     const hpBefore = e.hp;
     e.hp -= dmg;
     // 어느 무기의 피해인가 (도파민 모드): 숫자 색 · 판 끝 무기별 피해

@@ -22,6 +22,21 @@ export const WIRE = {
   rate: 3,
 } as const;
 
+/**
+ * 배선 mark 규칙 (RunConfig.wireRule = 'mark', 12-09): 표시 → 거둠 → 터짐.
+ * 합성 v4 상태 반응 (A 가 남기고 B 가 노림) + 연쇄 폭발 (거둔 적이 터짐) 을 이음에 씀. 따로 열리는 공격이 없다
+ */
+export const WIRE_MARK = {
+  /** A 가 맞힌 적에 남는 표시 (초) */
+  ttl: 3,
+  /** 표시된 적을 B 가 맞히면 그 한 방 × */
+  react: 2,
+  /** 거둔 적이 터지는 폭발: 그 한 방(×react 뒤) × boom, 반지름 radius + perDepth × 깊이 */
+  boom: 0.7,
+  radius: 38,
+  perDepth: 8,
+} as const;
+
 type Cat = Exclude<ArmCategory, 'passive'>;
 
 /** 내보내는 순간 (A 자리일 때): 언제 · 어디서. 판정은 data/links.ts CARRY 와 같다 */

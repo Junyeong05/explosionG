@@ -340,6 +340,9 @@ export class ChaosDraw {
   consume(e: SimEvent): void {
     this.ident2Note(e);
     switch (e.type) {
+      case 'wireReap':
+        if (this.wireReaps.length < 60) this.wireReaps.push({ ...e, t: this.time });
+        break;
       case 'wireOpen': {
         const look = this.wireLook;
         if (look !== 'arc' && look !== 'charge' && this.wireHits.length < 80) this.wireHits.push({ ...e, t: this.time, seed: (e.x * 13.7 + e.y * 7.3 + this.time * 100) % 1000 });
@@ -886,8 +889,78 @@ export class ChaosDraw {
   }
 
   /** 배선: 열린 자리 표시 (판 위, 물체 위에). wireLook 마다 */
+  /** 배선 mark 규칙: 거둔 자리 (터짐 고리 · 반응 · 연쇄 ×N) */
+  private wireReaps: { a: string; b: string; x: number; y: number; r: number; depth: number; t: number }[] = [];
+  /** 배선 mark 규칙 그림: 표시 (A 색 고리가 남은 시간만큼 · 머리 위 마름모) + 거둔 자리 */
+  private drawMarks(c: NonNullable<World['chaos']>): void {
+    const ctx = this.ctx;
+    const LIFE = 0.65;
+    this.wireReaps = this.wireReaps.filter((q) => this.time - q.t < LIFE && this.time >= q.t);
+    plain(() => {
+      for (const [e, by, left] of c.wireMarks()) {
+        const col = this.srcCol(by, CATEGORY_COLOR[ARMS[by]?.cat ?? 'gun']);
+        const r = (e.radius ?? 10) + 5;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, r, -Math.PI / 2, -Math.PI / 2 + TAU * left);
+        ctx.strokeStyle = rgba(col, 0.95);
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        const y = e.y - r - 7;
+        ctx.beginPath();
+        ctx.moveTo(e.x, y - 5);
+        ctx.lineTo(e.x + 4, y);
+        ctx.lineTo(e.x, y + 5);
+        ctx.lineTo(e.x - 4, y);
+        ctx.closePath();
+        ctx.fillStyle = col;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(10, 8, 16, 0.85)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      for (const q of this.wireReaps) {
+        const age = (this.time - q.t) / LIFE;
+        const colB = this.srcCol(q.b, CATEGORY_COLOR[ARMS[q.b]?.cat ?? 'gun']);
+        const colA = this.srcCol(q.a, CATEGORY_COLOR[ARMS[q.a]?.cat ?? 'gun']);
+        if (age < 0.14) {
+          ctx.beginPath();
+          ctx.arc(q.x, q.y, q.r * 0.55 * (0.5 + age / 0.28), 0, TAU);
+          ctx.fillStyle = rgba('#ffffff', 0.75 * (1 - age / 0.14));
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, q.r * easeOutCubic(Math.min(1, age / 0.5)), 0, TAU);
+        ctx.strokeStyle = rgba(colB, 0.95 * (1 - age));
+        ctx.lineWidth = 4 * (1 - age) + 1;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, q.r * 0.6 * easeOutCubic(Math.min(1, age / 0.35)), 0, TAU);
+        ctx.strokeStyle = rgba(colA, 0.8 * (1 - age));
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        const N = q.depth + 1;
+        const text = N >= 3 ? `연쇄 ×${N}` : '반응!';
+        const s = age < 0.15 ? 0.6 + (0.6 * age) / 0.15 : 1.2 - 0.2 * Math.min(1, (age - 0.15) / 0.2);
+        const size = (N >= 3 ? 11 + 3 * N : 12) * s;
+        ctx.save();
+        ctx.globalAlpha = age > 0.6 ? (1 - age) / 0.4 : 1;
+        ctx.font = `900 ${size.toFixed(1)}px ${FONT}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(10, 8, 16, 0.9)';
+        const y = q.y - q.r * 0.5 - 10 - 14 * age;
+        ctx.strokeText(text, q.x, y);
+        ctx.fillStyle = N >= 4 ? '#ff4a3a' : N === 3 ? '#ff9a2a' : colB;
+        ctx.fillText(text, q.x, y);
+        ctx.restore();
+      }
+    });
+  }
+
   drawWireTop(w: World): void {
     const c = w.chaos;
+    if (c?.wireMark) this.drawMarks(c);
     if (!c?.wireOn || !this.wireHits.length) return;
     const look = this.wireLook;
     const ctx = this.ctx;

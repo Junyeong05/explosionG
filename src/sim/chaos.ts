@@ -24,7 +24,7 @@ import { CAT4, OFFER5, V5, fuseId, fuseName, kind4, parseFuse, reactName } from 
 import { FUSEJ } from '../data/fix-fusej';
 import { RAMP } from '../data/fix-early';
 import { GATE, GRADE_MUL, gated, type FuseRule } from '../data/fuseRules';
-import { WIRE, WIRE_CARD, fallbackEvery, wireFallback } from '../data/wire';
+import { WIRE, WIRE_CARD, WIRE_MARK, fallbackEvery, wireFallback } from '../data/wire';
 import { HERO } from '../data/fix-hero';
 import { ANGEL_ARROW, SPIRIT, type SpiritAttack } from '../data/fix-spirit';
 import { MHAND } from '../data/fix-mhand';
@@ -417,6 +417,40 @@ export class Chaos {
   get wireOn(): boolean {
     return !!this.w.config.wire;
   }
+  /** 배선 mark 규칙: 표시 → 거둠 → 터짐 (RunConfig.wireRule) */
+  get wireMark(): boolean {
+    return !!this.w.config.wire && this.w.config.wireRule === 'mark';
+  }
+  /** mark 규칙: 적마다 누가 표시했나 · 언제까지 */
+  private readonly marks = new Map<Enemy, { by: string; until: number }>();
+  /** mark 규칙: 거둔 수 (미리보기 숫자) */
+  reapN = 0;
+  /** 그리기용: 살아 있는 표시 [적, 표시한 무기, 남은 몫 0~1] */
+  wireMarks(): [Enemy, string, number][] {
+    const t = this.w.time;
+    const out: [Enemy, string, number][] = [];
+    for (const [e, m] of this.marks) if (!e.dead && m.until > t) out.push([e, m.by, (m.until - t) / WIRE_MARK.ttl]);
+    return out;
+  }
+  /** mark 규칙: 피해가 들어가기 직전 (World.hitEnemy). 부모의 표시면 거둬 ×react + 터짐, 내 아래 이음이 있으면 내 표시 */
+  wireHitPre(e: Enemy, src: string | undefined, dmg: number): number {
+    if (!src || !this.wireMark) return dmg;
+    const t = this.w.time;
+    const up = this.wireParent.get(src);
+    const m = this.marks.get(e);
+    if (up && m && m.by === up && m.until > t) {
+      this.marks.delete(e);
+      this.reapN++;
+      const depth = this.depthOf(src);
+      dmg *= WIRE_MARK.react;
+      const r = WIRE_MARK.radius + WIRE_MARK.perDepth * depth;
+      this.w.spawnExplosion({ x: e.x, y: e.y, radius: r, damage: dmg * WIRE_MARK.boom, chainId: this.w.newChainBy(src), source: 'exp', delay: 0.06 });
+      this.w.emit({ type: 'wireReap', a: up, b: src, x: e.x, y: e.y, r, depth });
+    }
+    if (this.carried.get(src)?.length) this.marks.set(e, { by: src, until: t + WIRE_MARK.ttl });
+    if (this.marks.size > 240) for (const [k, v] of this.marks) if (k.dead || v.until <= t) this.marks.delete(k);
+    return dmg;
+  }
 
   /** 뿌리에서 몇 번째 (뿌리 0) */
   depthOf(id: string): number {
@@ -564,6 +598,8 @@ export class Chaos {
   private carry(src: string, x: number, y: number, fallback = false): void {
     const kids = this.carried.get(src);
     if (!kids || kids.length === 0 || this.curDepth >= (this.wireOn ? WIRE.maxDepth : LINK.maxDepth)) return;
+    // 배선 mark 규칙: 따로 열지 않는다 (표시 → 거둠, wireHitPre)
+    if (this.wireMark) return;
     const spec = ARMS[src];
     // 배선: 갈래 판정이 안 닿는 무기는 맞힌 수로만 센다 (noteHit)
     if (this.wireOn && wireFallback(spec) !== fallback) return;
@@ -1223,7 +1259,7 @@ export class Chaos {
   /** 피해가 났다 (World.hitEnemy): 호흡 쌓기 */
   noteHit(e: Enemy, src: string): void {
     // 배선: 갈래 판정이 안 닿는 무기는 몇 번 맞힐 때마다 맞은 적 자리에서 (data/wire.ts fallbackEvery)
-    if (this.wireOn && this.carried.has(src) && ARMS[src] && wireFallback(ARMS[src])) {
+    if (this.wireOn && !this.wireMark && this.carried.has(src) && ARMS[src] && wireFallback(ARMS[src])) {
       const every = fallbackEvery(ARMS[src]);
       const n = (this.wireHits.get(src) ?? 0) + 1;
       this.wireHits.set(src, n % every);
@@ -4299,6 +4335,18 @@ export class Chaos {
     let pool = this.inZone(from, range);
     if (minRange > 0 && from) pool = pool.filter((e) => dist2(from.x, from.y, e.x, e.y) >= minRange * minRange);
     if (pool.length === 0) return null;
+    // 배선 mark 규칙: 이은 B 는 A 가 표시한 적을 노린다
+    if (this.wireMark && this.curSrc) {
+      const up = this.wireParent.get(this.curSrc);
+      if (up) {
+        const t = this.w.time;
+        const mk = pool.filter((e) => {
+          const m = this.marks.get(e);
+          return !!m && m.by === up && m.until > t;
+        });
+        if (mk.length) pool = mk;
+      }
+    }
     switch (mode) {
       case 'random':
         return pool[this.w.rng.int(pool.length)];
