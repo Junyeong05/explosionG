@@ -296,3 +296,26 @@ html, body {
 .fuse-rules .chip.on { background: #7dffb0; color: #07080d; border-color: #7dffb0; }
 .fuse-rules-desc { margin-top: 6px; font-size: 11px; line-height: 1.45; color: var(--dim, #8a90a8); }
 
+
+/* 배선 테스트 (data/wire.ts): 잇기 카드 · 잇기 화면 */
+.card.fuse.wire { --c: #6bd3ff; border-color: #6bd3ff; box-shadow: 0 0 14px rgba(107, 211, 255, 0.35); }
+.wire-screen .panel { max-width: 420px; }
+.wire-now { font-size: 12px; line-height: 1.5; color: #9fe8ff; margin: 0 0 6px; text-align: center; }
+.wire-now.dim { color: #7a8299; }
+.wire-step { font-size: 13px; font-weight: 700; text-align: center; margin: 2px 0 8px; color: #e9ecf5; }
+.wire-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wire-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px; border-radius: 10px; border: 1.5px solid color-mix(in srgb, var(--cat) 55%, transparent); background: rgba(20, 24, 40, 0.85); color: #e9ecf5; text-align: left; font: inherit; cursor: pointer; min-width: 0; }
+.wire-tile:disabled { opacity: 0.3; cursor: default; }
+.wire-tile.on-a { border-color: #ffd36b; box-shadow: 0 0 12px rgba(255, 211, 107, 0.5); }
+.wire-tile.on-b { border-color: #6bd3ff; box-shadow: 0 0 12px rgba(107, 211, 255, 0.5); }
+.wire-pic { width: 40px; height: 40px; object-fit: contain; }
+.wire-emoji { font-size: 28px; line-height: 40px; }
+.wire-name { font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.wire-cat { font-size: 10px; color: var(--cat); }
+.wire-out, .wire-in { font-size: 11px; line-height: 1.3; color: #b9c0d4; overflow-wrap: anywhere; }
+.wire-out { color: #ffe3a1; }
+.wire-in { color: #b6ecff; }
+.wire-badge { position: absolute; top: 6px; right: 8px; font-size: 12px; font-weight: 800; color: #10131f; background: #ffd36b; border-radius: 6px; padding: 0 5px; }
+.wire-tile.on-b .wire-badge { background: #6bd3ff; }
+.wire-sentence { min-height: 34px; font-size: 13px; line-height: 1.4; text-align: center; margin: 10px 0 6px; color: #fff; }
+.overlay.wire-screen { background: rgba(8, 10, 18, 0.9); }

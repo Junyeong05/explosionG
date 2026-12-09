@@ -304,7 +304,8 @@ export class Bot {
     let bestScore = -1;
     choices.forEach((id, i) => {
       // 갈래 합성 카드 (도파민 모드)
-      const score = id.startsWith('fuse:') ? 2.5 + this.rng.next() * 0.5 : RARITY_SCORE[getAugment(id).rarity] + (getAugment(id).evolution ? 3 : 0) + this.rng.next() * 0.5;
+      // 배선 테스트 잇기 카드도 합성과 같게 본다
+      const score = id.startsWith('fuse:') || id === 'wire:' ? 2.5 + this.rng.next() * 0.5 : RARITY_SCORE[getAugment(id).rarity] + (getAugment(id).evolution ? 3 : 0) + this.rng.next() * 0.5;
       if (score > bestScore) {
         bestScore = score;
         best = i;

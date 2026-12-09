@@ -1,13 +1,9 @@
 import { ARCHETYPE_LABEL, RARITY_LABEL, getAugment } from '../data/augments';
-import { allReacts, fuseCard } from '../data/combineV4';
-import { FUSE_RULES, type FuseRule } from '../data/fuseRules';
-import { CHAPTERS, getChapter, newEnemiesIn } from '../data/chapters';
-import { ENEMIES } from '../data/enemies';
-import { EXPERIMENTS, EXPERIMENT_SETS, experimentInfo } from '../data/experiments';
-import { UPGRADES, type UpgradeId } from '../data/upgrades';
-import { canBuy, isChapterUnlocked, upgradeCost, upgradeLevel } from '../meta/progression';
+import { fuseCard } from '../data/combineV4';
+import { ARMS, CATEGORY_COLOR, CATEGORY_LABEL } from '../data/chaos';
+import { WIRE_CARD, wireIn, wireOut } from '../data/wire';
 import type { SaveData } from '../meta/save';
-import type { Offer, RuleId, RunSummary } from '../sim/types';
+import type { Offer, RunSummary } from '../sim/types';
 import { h } from './dom';
 
 /**
@@ -34,28 +30,12 @@ function fmtTime(sec: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-/** 켜 둔 실험 규칙 (번호 순). 과충전은 기본 규칙, 벼랑 끝은 탈락이라 목록에 없음 */
-export function activeExperiments(rules: Partial<Record<RuleId, boolean>>): string[] {
-  return EXPERIMENTS.filter((x) => rules[x.id]).map((x) => `${x.no}. ${x.name}`);
-}
-
 export interface TitleProps {
   save: SaveData;
-  onExperiments(): void;
-  /** 도파민 모드로 고른 챕터 바로 시작 */
+  /** 도파민 모드 시작 */
   onDopamine(): void;
-  /** 합성 시험판: 무기 여섯을 3레벨로 들고 시작, 레벨 업마다 합성 카드 둘 */
-  onFusionLab(): void;
-  /** 합성 문 샘플 고르기 (도파민 모드) */
-  onFuseRule(rule: FuseRule): void;
-  today: string;
-  /** 고른 챕터 id */
-  chapterId: string;
-  onSelectChapter(id: string): void;
-  onChapter(): void;
-  onEndless(): void;
-  onDaily(): void;
-  onUpgrades(): void;
+  /** 배선 테스트 (A1): 합성 대신 무기끼리 선을 이어 짠다 (data/wire.ts) */
+  onWire(): void;
   onToggleSound(): void;
   onToggleHaptics(): void;
   onExport(): void;
@@ -86,59 +66,18 @@ export function lookToggles(p: LookToggleProps): HTMLElement {
   );
 }
 
-/** 챕터 시작 버튼 아래 한 줄: 웨이브 수 + 이 챕터에서 처음 나오는 적 */
-function chapterLine(id: string): string {
-  const ch = getChapter(id);
-  const fresh = newEnemiesIn(id).map((k) => ENEMIES[k].name);
-  return `${ch.waves}웨이브 + 최종 보스 · ${CHAPTERS[0].id === id ? '적' : '새 적'} ${fresh.join('·')}`;
-}
-
 export function titleScreen(p: TitleProps): HTMLElement {
   const r = p.save.records;
-  const selected = getChapter(p.chapterId);
   return h('div', { class: 'overlay clear' },
     h('div', { class: 'panel' },
       h('h1', { class: 'title', text: '연쇄 폭발' }),
       h('div', { class: 'subtitle', text: 'CHAIN  DETONATION' }),
       h('div', { class: 'records' },
-        h('span', null, '부품 ', h('b', { class: 'parts', text: String(p.save.parts) })),
         h('span', null, '최고 웨이브 ', h('b', { text: String(r.bestWave) })),
         h('span', null, '최고 연쇄 ', h('b', { text: String(r.bestChain) })),
       ),
-      h('div', { class: 'chapters' },
-        ...CHAPTERS.map((c, i) => {
-          const open = isChapterUnlocked(p.save, c.id);
-          const cleared = (r.chapterClears[c.id] ?? 0) > 0;
-          return h('button', {
-            class: `chip${c.id === p.chapterId ? ' on' : ''}${cleared ? ' cleared' : ''}`,
-            disabled: !open,
-            ariaLabel: open ? `${c.name}${cleared ? ' (클리어)' : ''}` : `${c.name}: ${CHAPTERS[i - 1]?.name ?? ''} 클리어 시 열림`,
-            onClick: () => p.onSelectChapter(c.id),
-            text: `챕터 ${i + 1}`,
-          });
-        }),
-      ),
-      h('button', { class: 'btn primary', onClick: p.onChapter }, selected.name, h('small', { text: chapterLine(selected.id) })),
-      h('button', { class: 'btn dopamine', onClick: p.onDopamine }, '🔥 도파민 모드', h('small', { text: `엔드리스 · 무기 하나로 시작해서 끝없이 늘려 간다 · 합성 문: ${FUSE_RULES.find((r) => r.id === p.save.settings.fuseRule)?.name ?? ''}` })),
-      // 합성 문 샘플 (11-20): 도파민 모드 판에 걸리는 합성 규칙을 골라 해 본다
-      h('div', { class: 'fuse-rules' },
-        h('div', { class: 'fuse-rules-title', text: '합성 문 샘플 (도파민 모드)' }),
-        h('div', { class: 'fuse-rules-row' },
-          ...FUSE_RULES.map((r) =>
-            h('button', { class: `chip${p.save.settings.fuseRule === r.id ? ' on' : ''}`, onClick: () => p.onFuseRule(r.id), text: r.name }),
-          ),
-        ),
-        h('div', { class: 'fuse-rules-desc', text: FUSE_RULES.find((r) => r.id === p.save.settings.fuseRule)?.desc ?? '' }),
-      ),
-      h('button', { class: 'btn dopamine fuse-lab', onClick: p.onFusionLab }, '🧪 합성 시험판', h('small', { text: `다른 갈래 무기 여섯을 3레벨로 들고 시작 · 레벨 업마다 합성 카드 둘 · 반응 도감 ${p.save.reacts.length}/${allReacts().length}` })),
-      (() => {
-        const on = activeExperiments(p.save.settings.rules);
-        return h('button', { class: `btn exp-btn${on.length ? ' on' : ''}`, onClick: p.onExperiments },
-          `실험실 · ${EXPERIMENTS.length}개`, h('small', { text: on.length ? on.join(' · ') : '꺼짐 · 골라서 켜기' }));
-      })(),
-      h('button', { class: 'btn', onClick: p.onEndless }, '엔드리스', h('small', { text: '끝없이' })),
-      h('button', { class: 'btn', onClick: p.onDaily }, '일일 도전', h('small', { text: `${p.today} · 영구 강화 미적용` })),
-      h('button', { class: 'btn', onClick: p.onUpgrades }, '영구 강화', h('small', { class: 'parts', text: `부품 ${p.save.parts}` })),
+      h('button', { class: 'btn primary dopamine', onClick: p.onDopamine }, '🔥 시작', h('small', { text: '무기 하나로 시작해서 끝없이 늘려 간다' })),
+      h('button', { class: 'btn dopamine fuse-lab', onClick: p.onWire }, '🔌 배선 테스트', h('small', { text: '합성 대신 잇기: 무기 A 가 맞힌 자리에서 B 가 나가게 선을 긋는다' })),
       h('div', { class: 'toggles' },
         h('button', { class: `chip${p.save.settings.sound ? ' on' : ''}`, onClick: p.onToggleSound, text: `사운드 ${p.save.settings.sound ? 'ON' : 'OFF'}` }),
         h('button', { class: `chip${p.save.settings.haptics ? ' on' : ''}`, onClick: p.onToggleHaptics, text: `진동 ${p.save.settings.haptics ? 'ON' : 'OFF'}` }),
@@ -148,100 +87,6 @@ export function titleScreen(p: TitleProps): HTMLElement {
         h('button', { class: 'link', onClick: p.onExport, text: `플레이 기록 내보내기 (${p.save.history.length}판)` }),
         h('span', { class: 'ver', text: `proto v3 · ${__BUILD_ID__}` }),
       ),
-    ),
-  );
-}
-
-export interface ExperimentsProps {
-  rules: Partial<Record<RuleId, boolean>>;
-  chapterName: string;
-  /** 판 중에 열었나 (돌아가기 = 이어서 하기, ▶ = 이 판을 버리고 새로 시작) */
-  inRun: boolean;
-  onToggle(id: RuleId): void;
-  /** 이것들만 켜고 바로 시작 */
-  onTry(ids: readonly RuleId[]): void;
-  onClear(): void;
-  onBack(): void;
-}
-
-export function experimentsScreen(p: ExperimentsProps): HTMLElement {
-  const no = (id: RuleId) => experimentInfo(id)?.no ?? 0;
-  const row = (x: (typeof EXPERIMENTS)[number]) => {
-    const on = !!p.rules[x.id];
-    return h('div', { class: `exp${on ? ' on' : ''}` },
-      h('button', { class: 'exp-main', onClick: () => p.onToggle(x.id) },
-        h('div', { class: 'exp-name' },
-          h('span', { class: 'exp-no', text: String(x.no).padStart(2, '0') }), x.name,
-          x.old ? h('span', { class: 'exp-old', text: '지난' }) : null,
-          on ? h('span', { class: 'exp-on', text: 'ON' }) : null),
-        h('div', { class: 'exp-desc', text: x.desc }),
-      ),
-      h('button', { class: 'exp-try', onClick: () => p.onTry([x.id]), ariaLabel: `${x.name}만 켜고 시작`, text: '▶' }),
-    );
-  };
-  const same = (ids: readonly RuleId[]) => EXPERIMENTS.every((x) => !!p.rules[x.id] === ids.includes(x.id));
-  const setRow = (set: (typeof EXPERIMENT_SETS)[number]) =>
-    h('div', { class: `exp set${same(set.rules) ? ' on' : ''}` },
-      h('div', { class: 'exp-main' },
-        h('div', { class: 'exp-name' }, set.name, h('span', { class: 'exp-no', text: set.rules.map((r) => no(r)).join(' + ') })),
-        h('div', { class: 'exp-desc', text: set.pitch }),
-      ),
-      h('button', { class: 'exp-try', onClick: () => p.onTry(set.rules), ariaLabel: `${set.name} 시작`, text: '▶' }),
-    );
-  return h('div', { class: 'overlay top' },
-    h('div', { class: 'panel' },
-      h('h2', { class: 'heading', text: '실험실' }),
-      h('div', { class: 'rule-desc', text: `▶ = 그것만 켜고 ${p.chapterName} 바로 시작${p.inRun ? ' (지금 판은 버림)' : ''}. 이름을 누르면 켜고 끄기` }),
-      h('div', { class: 'exp-list' },
-        h('div', { class: 'rules-label exp-sep', text: '메인 후보 묶음' }),
-        ...EXPERIMENT_SETS.map(setRow),
-        h('div', { class: 'rules-label exp-sep', text: '메인 재료 · 판이나 탭을 바꾸는 것' }),
-        ...EXPERIMENTS.filter((x) => x.core).map(row),
-        h('div', { class: 'rules-label exp-sep', text: '곁들이 기믹' }),
-        ...EXPERIMENTS.filter((x) => !x.core).map(row),
-      ),
-      h('div', { class: 'row exp-foot' },
-        h('button', { class: 'btn', onClick: p.onClear, text: '모두 끄기' }),
-        h('button', { class: 'btn primary', onClick: p.onBack, text: p.inRun ? '이어서 하기' : '돌아가기' }),
-      ),
-    ),
-  );
-}
-
-/** 켜면 같이 못 켜는 규칙을 끈다 */
-export function toggleExperiment(rules: Record<RuleId, boolean>, id: RuleId): void {
-  rules[id] = !rules[id];
-  if (rules[id]) for (const c of experimentInfo(id)?.conflicts ?? []) rules[c] = false;
-}
-
-export interface UpgradeProps {
-  save: SaveData;
-  onBuy(id: UpgradeId): void;
-  onBack(): void;
-}
-
-export function upgradeScreen(p: UpgradeProps): HTMLElement {
-  return h('div', { class: 'overlay' },
-    h('div', { class: 'panel' },
-      h('h2', { class: 'heading', text: '영구 강화' }),
-      h('div', { class: 'center parts', text: `부품 ${p.save.parts}` }),
-      ...UPGRADES.map((u) => {
-        const lvl = upgradeLevel(p.save, u.id);
-        const cost = upgradeCost(p.save, u.id);
-        return h('div', { class: 'upgrade' },
-          h('div', null,
-            h('div', { class: 'name' }, u.name, h('span', { class: 'lvl', text: ` Lv ${lvl}/${u.maxLevel}` })),
-            h('div', { class: 'desc', text: u.desc }),
-          ),
-          h('button', {
-            class: 'btn buy',
-            disabled: !canBuy(p.save, u.id),
-            onClick: () => p.onBuy(u.id),
-            text: cost === null ? 'MAX' : `▲ ${cost}`,
-          }),
-        );
-      }),
-      h('button', { class: 'btn', onClick: p.onBack, text: '돌아가기' }),
     ),
   );
 }
@@ -300,6 +145,14 @@ export function augmentPicker(p: PickerProps): HTMLElement {
       h('h2', { class: 'heading', text: OFFER_TITLE[p.offer.kind] }),
       h('div', { class: 'cards' },
         ...p.offer.choices.map((id, i) => {
+          // 배선 테스트 잇기 카드 (data/wire.ts): 고르면 잇기 화면
+          if (id === WIRE_CARD)
+            return h('button', { class: 'card fuse wire', dataset: { rarity: 'fuse' }, onClick: () => pick(i) },
+              h('div', { class: 'meta' }, h('span', { text: '배선' }), h('span', { text: '잇기' })),
+              h('div', { class: 'name', text: '🔌 잇기' }),
+              h('div', { class: 'fuse-how', text: '무기 A → B 선을 직접 긋는다' }),
+              h('div', { class: 'desc', text: 'A 가 내보내는 순간마다 그 자리에서 B 가 한 번 더 열린다. B 는 원래대로도 쏜다. 이은 B 에 또 이으면 사슬 (4단까지)' }),
+            );
           // 갈래 합성 카드: B 를 A 안에 (극적 반응)
           const fc = fuseCard(id);
           if (fc) {
@@ -354,7 +207,7 @@ export function augmentPicker(p: PickerProps): HTMLElement {
         class: 'btn reroll',
         disabled: p.rerollsLeft <= 0,
         onClick: () => !locked && p.onReroll(),
-      }, '리롤', h('small', { text: p.rerollsLeft > 0 ? `${p.rerollsLeft}회 남음` : '영구 강화로 획득' })),
+      }, '리롤', h('small', { text: p.rerollsLeft > 0 ? `${p.rerollsLeft}회 남음` : '다 씀' })),
     ),
   );
 }
@@ -365,9 +218,83 @@ function gainChip(p: PickerProps, id: string): HTMLElement | null {
   return c ? h('div', { class: 'gain-chip', dataset: { tier: String(c.tier) }, text: c.text }) : null;
 }
 
+export interface WireProps {
+  /** 가진 공격 무기 (얻은 순) */
+  weapons: { id: string; lv: number }[];
+  /** 지금 이음 [A, B] */
+  wires: [string, string][];
+  /** 이을 수 있나 */
+  can(a: string, b: string): boolean;
+  /** 무기 그림 (없으면 이모지) */
+  pic(id: string): string | null;
+  onWire(a: string, b: string): void;
+  onBack(): void;
+}
+
+/**
+ * 배선 테스트 잇기 화면: 보낼 무기 A → 받을 무기 B 를 차례로 누른다.
+ * 무기마다 내보내는 순간 (A 일 때) · 열리는 모습 (B 일 때) 을 늘 보이고, 고르면 한 문장으로 무엇이 되는지
+ */
+export function wireScreen(p: WireProps): HTMLElement {
+  let a: string | null = null;
+  let b: string | null = null;
+  const name = (id: string) => `${ARMS[id].emoji} ${ARMS[id].name}`;
+  const root = h('div', { class: 'overlay picker wire-screen' });
+  const render = () => {
+    const tiles = p.weapons.map(({ id, lv }) => {
+      const asA = p.weapons.some((o) => p.can(id, o.id));
+      const ok = a === null ? asA : id === a || p.can(a, id);
+      const role = id === a ? 'a' : id === b ? 'b' : '';
+      const src = p.pic(id);
+      return h('button', {
+        class: `wire-tile${role ? ` on-${role}` : ''}`,
+        disabled: !ok,
+        style: `--cat:${CATEGORY_COLOR[ARMS[id].cat]}`,
+        onClick: () => {
+          if (a === null) a = id;
+          else if (id === a) {
+            a = null;
+            b = null;
+          } else b = id === b ? null : id;
+          render();
+        },
+      },
+        src ? (() => { const img = h('img', { class: 'wire-pic' }); img.src = src; img.alt = ''; img.draggable = false; return img; })() : h('span', { class: 'wire-emoji', text: ARMS[id].emoji }),
+        h('div', { class: 'wire-name', text: `${ARMS[id].name} · Lv${lv}` }),
+        h('div', { class: 'wire-cat', text: CATEGORY_LABEL[ARMS[id].cat] ?? ARMS[id].cat }),
+        h('div', { class: 'wire-out', text: `보냄 ▸ ${wireOut(ARMS[id])}` }),
+        h('div', { class: 'wire-in', text: `받음 ◂ ${wireIn(ARMS[id])}` }),
+        role ? h('span', { class: 'wire-badge', text: role.toUpperCase() }) : null,
+      );
+    });
+    const step = a === null ? '① 보낼 무기 A 를 누르세요' : b === null ? '② 받을 무기 B 를 누르세요' : '이렇게 됩니다';
+    const sentence = a && b
+      ? `${name(a)}: ${wireOut(ARMS[a]).replace(' · ', ', ')}에서 → ${name(b)}: ${wireIn(ARMS[b])}`
+      : a
+        ? `${name(a)}: ${wireOut(ARMS[a]).replace(' · ', ', ')}에서 → ?`
+        : '';
+    root.replaceChildren(
+      h('div', { class: 'panel' },
+        h('h2', { class: 'heading', text: '🔌 잇기' }),
+        p.wires.length
+          ? h('div', { class: 'wire-now' }, ...p.wires.map(([x, y]) => h('div', { text: `${name(x)} → ${name(y)}` })))
+          : h('div', { class: 'wire-now dim', text: '아직 이은 것 없음' }),
+        h('div', { class: 'wire-step', text: step }),
+        h('div', { class: 'wire-grid' }, ...tiles),
+        h('div', { class: 'wire-sentence', text: sentence }),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn primary', disabled: !(a && b), onClick: () => a && b && p.onWire(a, b), text: '잇기' }),
+          h('button', { class: 'btn', onClick: p.onBack, text: '카드로' }),
+        ),
+      ),
+    );
+  };
+  render();
+  return root;
+}
+
 export interface PauseProps {
   onResume(): void;
-  onLab(): void;
   onQuit(): void;
   look: LookToggleProps;
 }
@@ -377,7 +304,6 @@ export function pauseScreen(p: PauseProps): HTMLElement {
     h('div', { class: 'panel' },
       h('h2', { class: 'heading', text: '일시정지' }),
       h('button', { class: 'btn primary', onClick: p.onResume, text: '계속' }),
-      h('button', { class: 'btn', onClick: p.onLab }, '실험실', h('small', { text: '다른 실험으로 바로 바꾸기' })),
       h('button', { class: 'btn', onClick: p.onQuit }, '포기', h('small', { text: '지금까지 보상은 받음' })),
       lookToggles(p.look),
     ),
@@ -386,13 +312,9 @@ export function pauseScreen(p: PauseProps): HTMLElement {
 
 export interface ResultProps {
   summary: RunSummary;
-  totalParts: number;
-  /** 이번 판으로 새로 열린 챕터 이름 */
-  unlocked?: string;
   /** 반응 도감 (도파민 모드에서 합성했을 때): 이번 판 처음 본 반응 · 본 수 · 전체 */
   reacts?: { fresh: string[]; seen: number; total: number };
   onRetry(): void;
-  onLab(): void;
   onTitle(): void;
 }
 
@@ -402,9 +324,6 @@ export function resultScreen(p: ResultProps): HTMLElement {
   return h('div', { class: 'overlay' },
     h('div', { class: 'panel' },
       h('h2', { class: `heading result-${s.result}`, text: RESULT_TITLE[s.result] }),
-      (s.rules?.length ?? 0) > 0
-        ? h('div', { class: 'center rule-desc', text: `실험: ${activeExperiments(Object.fromEntries((s.rules ?? []).map((r) => [r, true]))).join(' · ') || '없음'}` })
-        : null,
       h('dl', { class: 'stats' },
         ...stat('웨이브', String(s.wave)),
         ...stat('처치', String(s.kills)),
@@ -412,7 +331,6 @@ export function resultScreen(p: ResultProps): HTMLElement {
         ...stat('레벨', String(s.level)),
         ...(s.damageMult !== undefined ? stat('피해 배율', `×${s.damageMult.toFixed(2)}`) : []),
         ...stat('시간', fmtTime(s.durationSec)),
-        ...stat('획득 부품', `+${s.partsEarned}`),
       ),
       // 도파민 모드: 무기별 피해 (합친 무기는 한 몸으로)
       p.reacts
@@ -434,11 +352,8 @@ export function resultScreen(p: ResultProps): HTMLElement {
         : null,
       s.picks.length > 0 &&
         h('div', { class: 'picks' }, ...s.picks.map((id) => h('span', { class: 'pick', dataset: { rarity: getAugment(id).rarity }, text: getAugment(id).name }))),
-      h('div', { class: 'center parts', text: `보유 부품 ${p.totalParts}` }),
-      p.unlocked ? h('div', { class: 'center unlocked', text: `${p.unlocked} 열림` }) : null,
       h('div', { class: 'row' },
         h('button', { class: 'btn primary', onClick: p.onRetry, text: '다시' }),
-        h('button', { class: 'btn', onClick: p.onLab, text: '실험실' }),
         h('button', { class: 'btn', onClick: p.onTitle, text: '타이틀' }),
       ),
     ),

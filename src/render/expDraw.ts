@@ -46,8 +46,8 @@ interface Pop {
  * sim 상태는 읽기만 하고, 일회성 연출(탄 비행·안개 걷힘·글자)은 이벤트로 만든다.
  */
 export class ExpDraw {
-  /** 켠 실험 번호 글 ("실험 26.도파민 모드") 을 숨긴다: 판 화면 시안 screen */
-  tagOff = false;
+  /** 켠 실험 번호 글 ("실험 26.도파민 모드") 을 숨긴다 (12-09 도파민 모드만 남기며 기본으로 숨김) */
+  tagOff = true;
   private flights: Flight[] = [];
   private reveals: Reveal[] = [];
   private pops: Pop[] = [];

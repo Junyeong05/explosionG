@@ -2,8 +2,7 @@ import { Haptics } from '../feedback/Haptics';
 import { Sfx } from '../feedback/Sfx';
 import { SlowMo } from '../feedback/SlowMo';
 import { PointerInput } from '../input/PointerInput';
-import { CHAPTERS } from '../data/chapters';
-import { applyRunResult, buyUpgrade, createDailyRunConfig, createRunConfig, isChapterUnlocked, latestUnlockedChapter } from '../meta/progression';
+import { applyRunResult, createRunConfig } from '../meta/progression';
 import { GAME_SPEEDS, SaveManager } from '../meta/save';
 import { LocalStore } from '../meta/storage';
 import { Renderer } from '../render/Renderer';
@@ -13,9 +12,10 @@ import { loadLook, saveLook, type LookPrefs } from './lookPrefs';
 import type { Offer, RunConfig } from '../sim/types';
 import { World } from '../sim/World';
 import { Overlay, h } from '../ui/dom';
-import { type CardPic, type LookToggleProps, augmentPicker, experimentsScreen, pauseScreen, resultScreen, titleScreen, toggleExperiment, upgradeScreen } from '../ui/screens';
+import { type CardPic, type LookToggleProps, augmentPicker, pauseScreen, resultScreen, titleScreen, wireScreen } from '../ui/screens';
+import { WIRE_CARD } from '../data/wire';
+import { ARMS } from '../data/chaos';
 import { RULE_IDS } from '../sim/types';
-import { getChapter } from '../data/chapters';
 import { GameLoop } from './GameLoop';
 import { allReacts, fuseName, parseFuse, reactName } from '../data/combineV4';
 import { fuseCardText } from '../data/fix-explain';
@@ -54,8 +54,6 @@ export class App {
   private paused = false;
   private shownOffer: Offer | null = null;
   private resultIn = -1;
-  /** 타이틀에서 고른 챕터 */
-  private chapterId: string;
   /** 그림 설정 (lookPrefs.ts): 기본 새 그림 · 적 전부 */
   private look: LookPrefs = loadLook();
 
@@ -74,15 +72,12 @@ export class App {
     this.speedBtn = h('button', { class: 'speed', ariaLabel: '게임 배속', onClick: () => this.cycleSpeed() });
     this.hud = h('div', { class: 'hud' },
       h('button', { class: 'pause', ariaLabel: '일시정지', text: 'II', onClick: () => this.pause() }),
-      // 판 중에 바로 실험실로 (포기 → 타이틀 → 실험 고르기를 한 번에)
-      h('button', { class: 'lab', ariaLabel: '실험실', text: '실험', onClick: () => this.openLabInRun() }),
       this.speedBtn,
     );
     this.showSpeed();
     this.hud.hidden = true;
     ui.append(this.hud);
 
-    this.chapterId = latestUnlockedChapter(this.saves.data);
     this.slowmo.onTrigger = (kills) => this.renderer.edgeFlash(kills);
     this.applySettings();
 
@@ -186,7 +181,7 @@ export class App {
         // 도파민 모드: 합성 카드가 새 합성 무기인지 몸에 더하는지, 레벨 업할 무기가 어느 합친 무기 안에 있는지, 처음 보는 반응인지
         note: (id) => this.cardNote(w, id),
         // 체감 (G): 카드마다 판 화력이 얼마나 오르나 (sim/feelG.ts)
-        chip: (id) => (w.config.fxOld ? null : w.chaos?.feelG.chipInfo(id) ?? null),
+        chip: (id) => (w.config.fxOld || id === WIRE_CARD ? null : w.chaos?.feelG.chipInfo(id) ?? null),
         // 개선 explain: 합성 카드 첫 줄 = 판에서 무기를 누를 때와 같은 틀
         fuseHow: (id) => (w.isOld('explain') ? null : fuseCardText(id)),
         // 개선 bodycard: 합친 무기는 레벨 업 카드 한 장
@@ -198,10 +193,37 @@ export class App {
           return !!p && !this.saves.data.reacts.includes(reactName(p[1]));
         },
         onPick: (index) => {
+          // 배선 테스트: 잇기 카드는 잇기 화면으로 (긋고 나서 sim 에 'wire')
+          if (offer.choices[index] === WIRE_CARD && w.chaos) {
+            this.showWire(w, offer);
+            return;
+          }
           this.input.push({ t: 'choose', index });
           this.overlay.clear();
         },
         onReroll: () => this.input.push({ t: 'reroll' }),
+      }),
+    );
+  }
+
+  /** 배선 테스트 잇기 화면 (ui/screens.ts wireScreen). 카드로 = 카드 고르기로 돌아감 */
+  private showWire(w: World, offer: Offer): void {
+    const c = w.chaos!;
+    const weapons = c
+      .attackOwned()
+      .filter((id) => ARMS[id].cat !== 'hand' || ARMS[id].kind !== 'bomb')
+      .map((id) => ({ id, lv: c.lv(id) }));
+    this.overlay.show(
+      wireScreen({
+        weapons,
+        wires: c.wires(),
+        can: (a, b) => c.canAttach(a, b),
+        pic: (id) => (this.look.art && this.look.brush === 'c11' ? CARD_SRC.get(id) ?? null : null),
+        onWire: (a, b) => {
+          this.input.push({ t: 'wire', a, b });
+          this.overlay.clear();
+        },
+        onBack: () => this.showPicker(w, offer),
       }),
     );
   }
@@ -278,7 +300,6 @@ export class App {
           this.input.clear();
           this.overlay.clear();
         },
-        onLab: () => this.showExperiments(true),
         onQuit: () => {
           this.paused = false;
           this.overlay.clear();
@@ -297,20 +318,14 @@ export class App {
     if (!w) return;
     const summary = w.summary();
     const save = this.saves.data;
-    const lockedBefore = CHAPTERS.filter((c) => !isChapterUnlocked(save, c.id));
     const newReacts = (summary.reacts ?? []).filter((r) => !save.reacts.includes(r));
     applyRunResult(save, summary);
     this.saves.persist();
-    const opened = lockedBefore.find((c) => isChapterUnlocked(save, c.id));
-    if (opened) this.chapterId = opened.id;
     this.overlay.show(
       resultScreen({
         summary,
-        totalParts: save.parts,
-        unlocked: opened?.name,
         reacts: summary.reacts ? { fresh: newReacts, seen: save.reacts.length, total: allReacts().length } : undefined,
         onRetry: () => this.makeConfig && this.startRun(this.makeConfig),
-        onLab: () => this.showExperiments(false),
         onTitle: () => this.showTitle(),
       }),
     );
@@ -323,42 +338,18 @@ export class App {
     this.hud.hidden = true;
     this.renderer.reset();
     const save = this.saves.data;
-    const today = new Date().toISOString().slice(0, 10);
+    // 도파민 모드 한 판 (12-09 유저: "도파민 모드 메인 하나 두고 나머지 싹 정리"). 엔드리스 · 기본 합성 규칙
+    const dopamine = (wire: boolean) => {
+      for (const r of RULE_IDS) save.settings.rules[r] = r === 'chaos';
+      save.settings.fuseRule = 'now';
+      this.saves.persist();
+      this.startRun(() => ({ ...createRunConfig(this.saves.data, 'endless', randomSeed()), ...(wire ? { wire: true } : {}) }));
+    };
     this.overlay.show(
       titleScreen({
         save,
-        today,
-        chapterId: this.chapterId,
-        onExperiments: () => this.showExperiments(false),
-        onDopamine: () => {
-          // 도파민 모드는 엔드리스 (끝없이 무기를 쌓아 가는 맛)
-          for (const r of RULE_IDS) save.settings.rules[r] = r === 'chaos';
-          this.saves.persist();
-          this.startRun(() => createRunConfig(this.saves.data, 'endless', randomSeed()));
-        },
-        onFuseRule: (rule) => {
-          // 합성 문 샘플 고르기 (도파민 모드 판에 걸림)
-          save.settings.fuseRule = rule;
-          this.saves.persist();
-          this.showTitle();
-        },
-        onFusionLab: () => {
-          // 합성 시험판: 도파민 모드 엔드리스 + 무기 여섯 3레벨 + 레벨 업마다 합성 카드 둘
-          for (const r of RULE_IDS) save.settings.rules[r] = r === 'chaos';
-          this.saves.persist();
-          this.startRun(() => ({ ...createRunConfig(this.saves.data, 'endless', randomSeed()), fusionLab: true }));
-        },
-        onSelectChapter: (id) => {
-          this.chapterId = id;
-          this.showTitle();
-        },
-        onChapter: () => {
-          const id = this.chapterId;
-          this.startRun(() => createRunConfig(this.saves.data, 'chapter', randomSeed(), id));
-        },
-        onEndless: () => this.startRun(() => createRunConfig(this.saves.data, 'endless', randomSeed())),
-        onDaily: () => this.startRun(() => createDailyRunConfig(new Date())),
-        onUpgrades: () => this.showUpgrades(),
+        onDopamine: () => dopamine(false),
+        onWire: () => dopamine(true),
         onToggleSound: () => {
           save.settings.sound = !save.settings.sound;
           this.saves.persist();
@@ -373,82 +364,6 @@ export class App {
         },
         onExport: () => this.exportHistory(),
         look: this.lookProps(() => this.showTitle()),
-      }),
-    );
-  }
-
-  /** 판 중 실험 버튼: 멈추고 실험실을 띄운다 (돌아가면 이어서) */
-  private openLabInRun(): void {
-    const w = this.world;
-    if (!w || w.phase === 'ended') return;
-    this.paused = true;
-    this.showExperiments(true);
-  }
-
-  /**
-   * 실험실. inRun 이면 돌아가기 = 이어서 하기, ▶ = 지금 판을 버리고 새로 시작.
-   * 켜고 끄기는 세이브(다음 판)에만 반영된다.
-   */
-  private showExperiments(inRun: boolean): void {
-    const save = this.saves.data;
-    const rules = save.settings.rules;
-    const keep = this.overlayScroll();
-    this.overlay.show(
-      experimentsScreen({
-        rules,
-        inRun,
-        chapterName: getChapter(this.chapterId).name,
-        onToggle: (id) => {
-          toggleExperiment(rules, id);
-          this.saves.persist();
-          this.showExperiments(inRun);
-        },
-        onTry: (ids) => {
-          for (const r of RULE_IDS) rules[r] = ids.includes(r);
-          this.saves.persist();
-          const ch = this.chapterId;
-          // 도파민 모드는 엔드리스, 나머지 실험은 고른 챕터
-          const mode = ids.includes('chaos') ? 'endless' : 'chapter';
-          this.startRun(() => createRunConfig(this.saves.data, mode, randomSeed(), ch));
-        },
-        onClear: () => {
-          for (const r of RULE_IDS) rules[r] = false;
-          this.saves.persist();
-          this.showExperiments(inRun);
-        },
-        onBack: () => {
-          if (!inRun || !this.world || this.world.phase === 'ended') {
-            this.showTitle();
-            return;
-          }
-          this.paused = false;
-          this.input.clear();
-          this.overlay.clear();
-          // 증강 선택 중에 열었으면 선택창을 다시 띄운다
-          this.shownOffer = null;
-        },
-      }),
-    );
-    this.overlayScroll(keep);
-  }
-
-  /** 다시 그려도 목록 스크롤 위치를 유지 (값을 주면 복원, 안 주면 지금 값) */
-  private overlayScroll(top?: number): number {
-    const el = this.overlay.element;
-    if (!el) return 0;
-    if (top !== undefined) el.scrollTop = top;
-    return el.scrollTop;
-  }
-
-  private showUpgrades(): void {
-    this.overlay.show(
-      upgradeScreen({
-        save: this.saves.data,
-        onBuy: (id) => {
-          if (buyUpgrade(this.saves.data, id)) this.saves.persist();
-          this.showUpgrades();
-        },
-        onBack: () => this.showTitle(),
       }),
     );
   }

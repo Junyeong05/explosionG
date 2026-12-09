@@ -570,6 +570,8 @@ export class Renderer {
       this.drawMines(world);
       this.expFx.drawUnder(world);
       this.chaosFx.drawUnder(world);
+      // 배선 테스트 (data/wire.ts): 이은 무기 A → B 선 (받침 위)
+      this.chaosFx.drawWires(world);
       this.chaosFx.drawSpill(world);
       if (world.rules.pairs) this.drawPairLinks(world);
       this.napalmFx.frame(world);

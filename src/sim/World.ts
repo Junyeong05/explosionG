@@ -3,6 +3,7 @@ import { UNIT } from '../data/fix-unit';
 import { UNITW } from '../data/fix-unitw';
 import { earlyHp } from '../data/fix-early';
 import { WALL, WALL_UP } from '../data/wall';
+import { WIRE_CARD } from '../data/wire';
 import { TEMPO, tempoBeat, tempoCap, tempoHp, tempoRate, tempoSize, tempoWalk } from '../data/fix-tempo';
 import { RANKS, rankCost, rankDebut, rankWeights } from '../data/fix-ranks';
 import { TENSION } from '../data/fix-tension';
@@ -285,6 +286,13 @@ export class World implements SimApi {
       case 'choose':
         if (this.phase === 'choosing') this.choose(c.index);
         break;
+      case 'wire':
+        // 배선 테스트: 잇기 카드를 고르고 화면에서 A → B 를 그었다
+        if (this.phase === 'choosing' && this.chaos && this.offer?.choices.includes(WIRE_CARD) && this.chaos.applyWire(c.a, c.b)) {
+          this.offer = null;
+          this.phase = 'playing';
+        }
+        break;
       case 'reroll':
         if (this.phase === 'choosing') this.reroll();
         break;
@@ -399,6 +407,14 @@ export class World implements SimApi {
     if (!id) return;
     // 합성 문 샘플 호흡: 합성 카드를 넘겼는지
     this.chaos?.offerResolved(this.offer!.choices, id);
+    // 잇기 카드를 화면 없이 골랐으면 (봇) 알아서 잇는다
+    if (id === WIRE_CARD && this.chaos) {
+      const p = this.chaos.autoWire();
+      if (p) this.chaos.applyWire(p[0], p[1]);
+      this.offer = null;
+      this.phase = 'playing';
+      return;
+    }
     // 갈래 합성 카드 (도파민 모드)
     if (id.startsWith('fuse:') && this.chaos) {
       this.chaos.applyFuse(id);

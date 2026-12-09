@@ -24,6 +24,7 @@ import { CAT4, OFFER5, V5, fuseId, fuseName, kind4, parseFuse, reactName } from 
 import { FUSEJ } from '../data/fix-fusej';
 import { RAMP } from '../data/fix-early';
 import { GATE, GRADE_MUL, gated, type FuseRule } from '../data/fuseRules';
+import { WIRE, WIRE_CARD, fallbackEvery, wireFallback } from '../data/wire';
 import { HERO } from '../data/fix-hero';
 import { ANGEL_ARROW, SPIRIT, type SpiritAttack } from '../data/fix-spirit';
 import { MHAND } from '../data/fix-mhand';
@@ -375,11 +376,7 @@ export class Chaos {
    * 같은 갈래끼리, 이미 실린 무기, 고리(자기를 실은 무기를 다시 싣기)는 안 된다.
    */
   attach(carrier: string, payload: string): boolean {
-    const A = ARMS[carrier];
-    const B = ARMS[payload];
-    if (!A || !B || carrier === payload || A.cat === B.cat || A.cat === 'passive' || B.cat === 'passive') return false;
-    if (this.parent.has(payload)) return false;
-    for (let c: string | undefined = carrier; c; c = this.parent.get(c)) if (c === payload) return false;
+    if (!this.canAttach(carrier, payload)) return false;
     const kids = this.carried.get(carrier) ?? [];
     kids.push(payload);
     this.carried.set(carrier, kids);
@@ -390,6 +387,101 @@ export class Chaos {
       const a = this.actors[i];
       if (a.src === payload && a.depth === 0 && (a.kind === 'ray' || a.kind === 'drone')) this.actors.splice(i, 1);
     }
+    return true;
+  }
+
+  /**
+   * 이을 수 있나: 둘 다 공격 무기, B 가 아직 안 실림, 고리 없음.
+   * 배선 테스트 (data/wire.ts) 는 같은 갈래도 되고, 깊이 = A 깊이 + 1 + B 아래 높이 ≤ WIRE.maxDepth
+   */
+  canAttach(carrier: string, payload: string): boolean {
+    const A = ARMS[carrier];
+    const B = ARMS[payload];
+    if (!A || !B || carrier === payload || A.cat === 'passive' || B.cat === 'passive') return false;
+    if (this.wireOn && (this.lv(carrier) <= 0 || this.lv(payload) <= 0)) return false;
+    if (!this.wireOn && A.cat === B.cat) return false;
+    const up = this.wireOn ? this.wireParent : this.parent;
+    if (up.has(payload)) return false;
+    for (let c: string | undefined = carrier; c; c = up.get(c)) if (c === payload) return false;
+    if (this.wireOn && this.depthOf(carrier) + 1 + this.heightOf(payload) > WIRE.maxDepth) return false;
+    return true;
+  }
+
+  /**
+   * 배선 테스트: B 를 이은 A (B 하나에 A 하나). 합성 parent 와 따로 둔다 —
+   * 이은 B 는 몸 안에 들지 않고 원래대로 쏘면서, A 가 내보내는 순간 그 자리에서도 더 열린다 (잇기는 늘 이득)
+   */
+  private readonly wireParent = new Map<string, string>();
+
+  /** 배선 테스트 (RunConfig.wire): 합성 카드 대신 잇기 카드 */
+  get wireOn(): boolean {
+    return !!this.w.config.wire;
+  }
+
+  /** 뿌리에서 몇 번째 (뿌리 0) */
+  depthOf(id: string): number {
+    const up = this.wireOn ? this.wireParent : this.parent;
+    let d = 0;
+    for (let p = up.get(id); p; p = up.get(p)) d++;
+    return d;
+  }
+
+  /** 이 무기 아래로 이어진 가장 긴 길 (안 이었으면 0) */
+  heightOf(id: string): number {
+    const kids = this.carried.get(id) ?? [];
+    return kids.length ? 1 + Math.max(...kids.map((k) => this.heightOf(k))) : 0;
+  }
+
+  /** 지금 이을 수 있는 짝 전부 [A, B] */
+  wirePairs(): [string, string][] {
+    const ws = this.attackOwned().filter((id) => ARMS[id].cat !== 'hand' || ARMS[id].kind !== 'bomb');
+    const out: [string, string][] = [];
+    for (const a of ws) for (const b of ws) if (this.canAttach(a, b)) out.push([a, b]);
+    return out;
+  }
+
+  /** 모든 이음 [A, B] (그리기 · 잇기 화면) */
+  wires(): [string, string][] {
+    const out: [string, string][] = [];
+    for (const [a, kids] of this.carried) for (const b of kids) out.push([a, b]);
+    return out;
+  }
+
+  /**
+   * 봇 · 화면 없이 잇기 카드를 골랐을 때: 피해를 가장 많이 낸 뿌리에, 가장 적게 낸 무기를 잇는다.
+   * 같은 값이면 먼저 얻은 무기
+   */
+  autoWire(): [string, string] | null {
+    const pairs = this.wirePairs();
+    if (!pairs.length) return null;
+    const d = (id: string) => this.dmgBy.get(id) ?? 0;
+    let best = pairs[0];
+    let bv = -Infinity;
+    for (const p of pairs) {
+      const v = d(p[0]) - 0.5 * d(p[1]) - 50 * this.depthOf(p[0]);
+      if (v > bv) {
+        bv = v;
+        best = p;
+      }
+    }
+    return best;
+  }
+
+  /** 배선: 갈래 판정이 안 닿는 무기의 맞힌 수 */
+  private readonly wireHits = new Map<string, number>();
+
+  /** 잇기 카드를 쉬는 남은 레벨 업 수 */
+  private wireRest = 0;
+
+  /** 잇기: A 가 내보내는 순간 B 가 그 자리에서 열린다 */
+  applyWire(a: string, b: string): boolean {
+    if (!this.wireOn || !this.canAttach(a, b)) return false;
+    const kids = this.carried.get(a) ?? [];
+    kids.push(b);
+    this.carried.set(a, kids);
+    this.wireParent.set(b, a);
+    this.wireRest = WIRE.rest;
+    this.w.emit({ type: 'wire', a, b });
     return true;
   }
 
@@ -460,17 +552,31 @@ export class Chaos {
    * 나를 때: src 의 CARRY 사건이 하나 일어났다 (x, y 자리). every 번마다 한 번, 실은 것을 돌아가며 연다.
    * 깊이·횟수(cap/rate)·화면 물체 수가 넘치면 덜 연다 (멈추지 않는다)
    */
-  private carry(src: string, x: number, y: number): void {
+  private carry(src: string, x: number, y: number, fallback = false): void {
     const kids = this.carried.get(src);
-    if (!kids || kids.length === 0 || this.curDepth >= LINK.maxDepth) return;
+    if (!kids || kids.length === 0 || this.curDepth >= (this.wireOn ? WIRE.maxDepth : LINK.maxDepth)) return;
     const spec = ARMS[src];
-    const every = spec.cat === 'passive' ? 1 : CARRY[spec.cat].every;
+    // 배선: 갈래 판정이 안 닿는 무기는 맞힌 수로만 센다 (noteHit)
+    if (this.wireOn && wireFallback(spec) !== fallback) return;
+    const every = spec.cat === 'passive' || fallback ? 1 : CARRY[spec.cat].every;
     const c = (this.carryCount.get(src) ?? 0) + 1;
     if (c < every) {
       this.carryCount.set(src, c);
       return;
     }
     this.carryCount.set(src, 0);
+    if (this.wireOn) {
+      // 배선: 이은 것 모두 연다 (갈라지기). 횟수는 이음마다 따로
+      if (this.actors.length >= BALANCE.chaos.maxActors * (this.curDepth > 0 ? 0.55 : 0.8)) return;
+      for (const kid of kids) {
+        const key = `${src}>${kid}`;
+        const t = this.carryTokens.get(key) ?? WIRE.cap;
+        if (t < 1) continue;
+        this.carryTokens.set(key, t - 1);
+        this.open(src, kid, x, y, this.curDepth + 1);
+      }
+      return;
+    }
     const tok = this.carryTokens.get(src) ?? LINK.cap;
     if (tok < 1) return;
     if (this.actors.length >= BALANCE.chaos.maxActors * (this.curDepth > 0 ? 0.55 : 0.8)) return;
@@ -485,11 +591,11 @@ export class Chaos {
     const A = ARMS[carrier];
     const B = ARMS[id];
     if (!B || B.cat === 'passive' || this.lv(id) <= 0) return;
-    const k = this.carryPower(A) * Math.pow(LINK.depthMul, depth - 1);
+    const k = this.carryPower(A) * Math.pow(this.wireOn ? WIRE.depthMul : LINK.depthMul, depth - 1);
     const save = { src: this.curSrc, depth: this.curDepth, mul: this.curMul, range: this.curRange, link: this.link };
     this.curSrc = id;
     this.curDepth = depth;
-    this.curMul = this.dmgMul(B) * LINK.dmg * k;
+    this.curMul = this.dmgMul(B) * (this.wireOn ? WIRE.dmg : LINK.dmg) * k;
     this.link = null;
     const key = `${carrier}>${id}`;
     this.opened.set(key, (this.opened.get(key) ?? 0) + 1);
@@ -853,11 +959,17 @@ export class Chaos {
     // 새 짝(둘 다 아직 안 합친 무기)이 몸에 더하는 것보다 세 배 자주, 맞물리는 짝이 더 자주. 합성을 고른 뒤 레벨 업 두 번은 쉰다
     const lab = !!this.w.config.fusionLab;
     // 합성 문 샘플 (fuseRules.ts): 칸·표·호흡이 열려 있으면 합성 카드 한 장 확정 (추첨·쉼 없음)
-    const gatedCard = gated(this.fuseRule) ? this.gatedFuseCard() : null;
+    const wire = this.wireOn;
+    const gatedCard = !wire && gated(this.fuseRule) ? this.gatedFuseCard() : null;
     if (gatedCard) out.push(gatedCard);
     const resting = !slotsFull && (gated(this.fuseRule) || (kind !== 'start' && this.fuseRest > 0));
     if (resting && !gated(this.fuseRule)) this.fuseRest--;
-    const pairs = resting ? [] : this.fuseCandidates();
+    const pairs = resting || wire ? [] : this.fuseCandidates();
+    // 배선 테스트: 이을 짝이 있으면 잇기 카드 (쉬는 중이 아니면 WIRE.chance)
+    if (wire) {
+      if (this.wireRest > 0) this.wireRest--;
+      else if (this.wirePairs().length > 0 && rng.chance(WIRE.chance)) out.push(WIRE_CARD);
+    }
     if (pairs.length > 0 && (lab || slotsFull || rng.chance(this.hero ? HERO.chance : OFFER5.chance))) {
       const wt = (p: [string, string]) =>
         ({ 반응: 3, 무리: 2, 모양: 2, 보통: 1 })[kind4(ARMS[p[0]].cat as never, ARMS[p[1]].cat as never)] * (this.fusion.kids.has(p[0]) ? OFFER5.growWt : OFFER5.freshWt) * heroWt(p[0]);
@@ -870,7 +982,7 @@ export class Chaos {
       }
     }
     // 융합: 재료 둘이 다 FUSE_LEVEL 이상이면 융합 카드를 꼭 한 장 (첫 칸)
-    const fusable = this.fusable();
+    const fusable = wire ? [] : this.fusable();
     if (fusable.length > 0 && out.length < 2) out.push(rng.pick(fusable));
     while (out.length < 3 && cand.length > 0) {
       const c = rng.weighted(cand, (x) => x.wt);
@@ -1095,6 +1207,13 @@ export class Chaos {
   }
   /** 피해가 났다 (World.hitEnemy): 호흡 쌓기 */
   noteHit(e: Enemy, src: string): void {
+    // 배선: 갈래 판정이 안 닿는 무기는 몇 번 맞힐 때마다 맞은 적 자리에서 (data/wire.ts fallbackEvery)
+    if (this.wireOn && this.carried.has(src) && ARMS[src] && wireFallback(ARMS[src])) {
+      const every = fallbackEvery(ARMS[src]);
+      const n = (this.wireHits.get(src) ?? 0) + 1;
+      this.wireHits.set(src, n % every);
+      if (n >= every) this.carry(src, e.x, e.y, true);
+    }
     if (this.fuseRule !== 'breath' || !ARMS[src] || ARMS[src].cat === 'passive') return;
     const t = this.w.time;
     const prev = this.lastHit.get(e.id);
@@ -1542,7 +1661,8 @@ export class Chaos {
       }
     }
     for (const [id, t] of this.cooldowns) this.cooldowns.set(id, t - dt);
-    for (const [id, t] of this.carryTokens) if (t < LINK.cap) this.carryTokens.set(id, Math.min(LINK.cap, t + dt * LINK.rate));
+    const [cap, rate] = this.wireOn ? [WIRE.cap, WIRE.rate] : [LINK.cap, LINK.rate];
+    for (const [id, t] of this.carryTokens) if (t < cap) this.carryTokens.set(id, Math.min(cap, t + dt * rate));
     this.layoutMounts();
     this.updateCharmed(dt);
     this.updateWeapons();

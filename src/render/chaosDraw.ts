@@ -587,6 +587,70 @@ export class ChaosDraw {
     ctx.restore();
   }
 
+  /** 배선 테스트: 이음마다 지난번 연 수 · 마지막으로 연 시각 (선 번쩍) */
+  private readonly wireSeen = new Map<string, { n: number; t: number }>();
+
+  /** 배선 테스트: A 받침 → B 받침 활 선 (A 색 점선 + 흐르는 점 + 화살촉), 열린 순간 0.3초 밝게 */
+  drawWires(w: World): void {
+    const c = w.chaos;
+    if (!c?.wireOn) return;
+    const ctx = this.ctx;
+    for (const [a, b] of c.wires()) {
+      const ma = c.mountOf(a);
+      const mb = c.mountOf(b);
+      if (!ma || !mb) continue;
+      const key = `${a}>${b}`;
+      const n = c.opened.get(key) ?? 0;
+      const seen = this.wireSeen.get(key) ?? { n: 0, t: -9 };
+      if (n > seen.n) {
+        seen.n = n;
+        seen.t = this.time;
+      }
+      this.wireSeen.set(key, seen);
+      const hot = clamp(1 - (this.time - seen.t) / 0.3, 0, 1);
+      const col = this.srcCol(a, CATEGORY_COLOR[ARMS[a].cat]);
+      const d = Math.hypot(mb.x - ma.x, mb.y - ma.y);
+      const cx = (ma.x + mb.x) / 2;
+      const cy = Math.min(ma.y, mb.y) - 30 - 0.3 * d;
+      const at = (t: number) => ({
+        x: (1 - t) * (1 - t) * ma.x + 2 * (1 - t) * t * cx + t * t * mb.x,
+        y: (1 - t) * (1 - t) * ma.y + 2 * (1 - t) * t * cy + t * t * mb.y,
+      });
+      plain(() => {
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.lineDashOffset = -this.time * 14;
+        ctx.beginPath();
+        ctx.moveTo(ma.x, ma.y);
+        ctx.quadraticCurveTo(cx, cy, mb.x, mb.y);
+        ctx.strokeStyle = rgba(col, 0.75 + 0.25 * hot);
+        ctx.lineWidth = 2 + 1.5 * hot;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // 화살촉: B 받침 바로 앞
+        const p1 = at(0.78);
+        const p2 = at(0.86);
+        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        ctx.translate(p2.x, p2.y);
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.moveTo(3, 0);
+        ctx.lineTo(-5, -4);
+        ctx.lineTo(-5, 4);
+        ctx.closePath();
+        ctx.fillStyle = rgba(col, 0.75 + 0.25 * hot);
+        ctx.fill();
+        ctx.restore();
+        // 흐르는 점
+        const f = at((this.time * 0.7 + (key.length % 7) / 7) % 1);
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 2 + hot, 0, TAU);
+        ctx.fillStyle = rgba(col, 0.9);
+        ctx.fill();
+      });
+    }
+  }
+
   /** 적 아래: 설치물·대포·게이트 */
   drawUnder(w: World): void {
     MOTIF.on = this.motif;

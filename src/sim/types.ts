@@ -186,6 +186,8 @@ export type Command =
   | { t: 'move'; x: number; y: number }
   | { t: 'release'; x: number; y: number }
   | { t: 'choose'; index: number }
+  /** 배선 테스트: 잇기 카드로 A → B 를 잇는다 */
+  | { t: 'wire'; a: string; b: string }
   | { t: 'reroll' };
 
 export type RunMode = 'chapter' | 'endless';
@@ -231,6 +233,8 @@ export interface RunConfig {
   fusionLab?: boolean;
   /** 합성 문 샘플 (도파민 모드, src/data/fuseRules.ts). 없으면 지금 규칙 */
   fuseRule?: FuseRule;
+  /** 배선 테스트 (A1, data/wire.ts): 합성 카드 대신 잇기 카드. A 가 내보내는 순간 B 가 그 자리에서 열린다 */
+  wire?: boolean;
   /**
    * 실험 (11-26 유저: "무기 수 제한이 없으니 언제 합칠지 판단할 거리가 없다"): 받침 자리 = 공격 무기 몸 수 상한.
    * 꽉 차면 새 무기 카드가 안 나오고 합성 카드가 확정, 합치면 자리 하나가 빈다. 합친 몸은 무기 넷까지. 규칙은 '지금 규칙' 위에
