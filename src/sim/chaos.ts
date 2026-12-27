@@ -19,6 +19,7 @@ import { SHOTS, shotClass, shotSpeed } from '../data/fx-shots';
 import { CARRY, LINK } from '../data/links';
 import { V2 } from '../data/combineV2';
 import { Fusion, TAG_BURSTB, TAG_HOP, TAG_HOPTOSS, TAG_ORBIT, TAG_RAMP, TAG_RICO } from './fusion';
+import { TapRoot } from './tapRoot';
 import { V3, keepOf } from '../data/combineV3';
 import { CAT4, OFFER5, V5, fuseId, fuseName, kind4, parseFuse, reactName } from '../data/combineV4';
 import { FUSEJ } from '../data/fix-fusej';
@@ -255,7 +256,11 @@ export class Chaos {
   constructor(readonly w: World) {
     this.cookieTimer = BALANCE.chaos.cookieEverySec;
     this.fusion = new Fusion(this);
+    this.tapRoot = w.config.tap ? new TapRoot(this, w.config.tap) : null;
   }
+
+  /** 탭 시안 (data/tap.ts, RunConfig.tap): 탭 = 배선의 첫 방아쇠. 꺼져 있으면 null */
+  readonly tapRoot: TapRoot | null;
 
   get D(): number {
     return this.w.stats.tapDamage;
@@ -691,10 +696,30 @@ export class Chaos {
 
   /** 실린 것 하나를 (x, y) 에서 연다 */
   private open(carrier: string, id: string, x: number, y: number, depth: number): void {
+    const k = this.carryPower(ARMS[carrier]) * Math.pow(this.wireOn ? WIRE.depthMul : LINK.depthMul, depth - 1);
+    this.openAs(carrier, id, x, y, depth, k);
+  }
+
+  /** 탭 시안: 탭한 자리에서 이은 무기를 연다 (나르는 무기 자리에 제 이름 = 탭이 열었다는 표시) */
+  openTap(id: string, x: number, y: number, k: number): boolean {
+    if (this.lv(id) <= 0 || this.actors.length >= BALANCE.chaos.maxActors * 0.8) return false;
+    this.w.atkScope = this.w.newAttack();
+    this.openAs(id, id, x, y, 1, k);
+    this.w.atkScope = 0;
+    return true;
+  }
+
+  /** 탭 시안: 탭 자체의 터짐 (이은 무기가 열리기 전 바로 보이는 손맛) */
+  tapBlast(x: number, y: number, r: number, dmg: number): void {
+    const w = this.w;
+    w.spawnExplosion({ x, y, radius: r * this.areaMul, damage: dmg * this.D, chainId: w.newChain(1), source: 'tap' });
+    this.tapImpact({ dmg: dmg * 2 }, x, y, r * this.areaMul, false);
+  }
+
+  private openAs(carrier: string, id: string, x: number, y: number, depth: number, k: number): void {
     const A = ARMS[carrier];
     const B = ARMS[id];
     if (!B || B.cat === 'passive' || this.lv(id) <= 0) return;
-    const k = this.carryPower(A) * Math.pow(this.wireOn ? WIRE.depthMul : LINK.depthMul, depth - 1);
     const save = { src: this.curSrc, depth: this.curDepth, mul: this.curMul, range: this.curRange, link: this.link };
     this.curSrc = id;
     this.curDepth = depth;
@@ -1535,7 +1560,7 @@ export class Chaos {
   /** 손공격: 탭한 자리에서 쿨다운이 끝난 손 무기를 전부 쓴다. 하나라도 나갔으면 true */
   onTap(x: number, y: number): boolean {
     const w = this.w;
-    let any = false;
+    let any = !!this.tapRoot?.press(x, y);
     this.fusion.press(x, y);
     for (const id of this.owned('hand')) {
       const spec = ARMS[id];
@@ -1770,6 +1795,7 @@ export class Chaos {
         this.add('cookie', w.rng.range(50, w.field.width - 50), w.rng.range(140, this.LINE - 140), { ttl: C.cookieSec });
       }
     }
+    this.tapRoot?.update(dt);
     for (const [id, t] of this.cooldowns) this.cooldowns.set(id, t - dt);
     const [cap, rate] = this.wireOn ? [WIRE.cap, WIRE.rate] : [LINK.cap, LINK.rate];
     for (const [id, t] of this.carryTokens) if (t < cap) this.carryTokens.set(id, Math.min(cap, t + dt * rate));
@@ -4395,6 +4421,7 @@ export class Chaos {
     let pool = this.inZone(from, range);
     if (minRange > 0 && from) pool = pool.filter((e) => dist2(from.x, from.y, e.x, e.y) >= minRange * minRange);
     if (pool.length === 0) return null;
+    if (this.tapRoot) pool = this.tapRoot.filter(pool);
     // 배선 mark 규칙: 이은 B 는 A 가 표시한 적을 노린다
     if (this.wireMark && this.curSrc) {
       const up = this.wireParent.get(this.curSrc);

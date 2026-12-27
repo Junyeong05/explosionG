@@ -1123,6 +1123,7 @@ export class World implements SimApi {
     if (this.chaos?.wireMark) dmg = this.chaos.wireHitPre(e, this.chainSrc.get(chainId), dmg);
     // 배선 트리거 ◈ 표시 적 (data/wire.ts WIRE_TRIGS)
     if (this.chaos?.wireOn) this.chaos.wirePortHit(e, this.chainSrc.get(chainId));
+    this.chaos?.tapRoot?.onHit(e);
     const hpBefore = e.hp;
     e.hp -= dmg;
     // 어느 무기의 피해인가 (도파민 모드): 숫자 색 · 판 끝 무기별 피해

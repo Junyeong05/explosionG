@@ -1,3 +1,4 @@
+import type { TapMode } from '../data/tap';
 import type { FuseRule } from '../data/fuseRules';
 import type { EnemyDef } from '../data/enemies';
 import type { MetaModifiers } from './stats';
@@ -241,6 +242,8 @@ export interface RunConfig {
    * 표시된 적을 B 가 맞히면 ×2 + 그 적이 터짐 (터진 폭발은 B 몫이라 옆 표시 적도 터지고, B 가 남긴 표시는 C 가 거둠). data/wire.ts WIRE_MARK
    */
   wireRule?: 'relay' | 'mark';
+  /** 탭 시안 (data/tap.ts): 모든 판에 탭 하나. pop 톡톡 · gather 모아서 한 방 · rally 집중. 없으면 지금 (손공격 무기가 있어야 탭이 됨) */
+  tap?: TapMode;
   /**
    * 실험 (11-26 유저: "무기 수 제한이 없으니 언제 합칠지 판단할 거리가 없다"): 받침 자리 = 공격 무기 몸 수 상한.
    * 꽉 차면 새 무기 카드가 안 나오고 합성 카드가 확정, 합치면 자리 하나가 빈다. 합친 몸은 무기 넷까지. 규칙은 '지금 규칙' 위에

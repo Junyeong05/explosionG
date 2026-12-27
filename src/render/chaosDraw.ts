@@ -5,6 +5,7 @@ import { FEEL_G } from '../data/feel-g';
 import { BALANCE } from '../data/balance';
 import { ARMS, CATEGORY_COLOR, chaosEvent, hasRange, type ChaosEventId, type GunLook } from '../data/chaos';
 import { TAU, clamp, easeOutCubic } from '../core/math';
+import { TAP } from '../data/tap';
 import { WIRE_TRIGS, wireIn, wireOut } from '../data/wire';
 import { CAST_SEC, SOUL_BURST, TAG_MINI, TRAP_FLY_SEC, type Actor, type Chaos } from '../sim/chaos';
 import { BEAM, SAW_FX, SAW_SIZE, SPELL, SWARM, SWARM_CRAWL, ZAP, sawModeOf } from '../data/fx-lines';
@@ -344,6 +345,12 @@ export class ChaosDraw {
         if (this.wireReaps.length < 60) this.wireReaps.push({ ...e, t: this.time });
         break;
       case 'wireOpen': {
+        // 탭 시안 (data/tap.ts): 보낸 무기 = 열린 무기면 탭이 열었다 → 받침이 바로 들썩, 받침에서 탭 자리로 줄
+        if (e.a === e.b) {
+          this.wireJolt.set(e.b, this.time);
+          if (this.tapHits.length < 40) this.tapHits.push({ id: e.b, x: e.x, y: e.y, t: this.time });
+          break;
+        }
         const look = this.wireLook;
         if (look !== 'arc' && look !== 'charge' && this.wireHits.length < 80) this.wireHits.push({ ...e, t: this.time, seed: (e.x * 13.7 + e.y * 7.3 + this.time * 100) % 1000 });
         this.wireSent.set(e.a, this.time);
@@ -974,8 +981,111 @@ export class ChaosDraw {
     });
   }
 
+  /** 탭 시안: 탭이 연 자리 */
+  private tapHits: { id: string; x: number; y: number; t: number }[] = [];
+  /** 무기 그림 하나 (받침 그림 그대로) */
+  private weaponPic(id: string, x: number, y: number, size: number, alpha = 1): void {
+    const themed = !!this.theme?.art?.plinth;
+    this.curSrc = themed ? id : null;
+    this.themeMount = themed;
+    this.icon(ARMS[id].emoji, x, y, themed ? size / this.theme!.mount : size, false, 0, alpha);
+    this.themeMount = false;
+    this.curSrc = null;
+  }
+
+  /** 탭 시안 (data/tap.ts): 받침 → 탭 자리 줄 + 톡 튀어나오는 무기 그림 · 집중 표시 */
+  private drawTap(w: World): void {
+    const c = w.chaos;
+    const T = c?.tapRoot;
+    if (!c || !T) return;
+    const ctx = this.ctx;
+    const LIFE = 0.5;
+    this.tapHits = this.tapHits.filter((q) => this.time - q.t < LIFE && this.time >= q.t);
+    plain(() => {
+      if (T.spot) {
+        // 집중: 누른 자리 테 (남은 시간만큼) + 표시된 적 꺾쇠
+        const left = clamp((T.spot.until - w.time) / TAP.rally.ttl, 0, 1);
+        ctx.beginPath();
+        ctx.arc(T.spot.x, T.spot.y, TAP.rally.r, -Math.PI / 2, -Math.PI / 2 + TAU * left);
+        ctx.strokeStyle = rgba('#ffe07a', 0.7);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.strokeStyle = '#ffe07a';
+        ctx.lineWidth = 2;
+        for (const e of w.enemies) {
+          if (e.dead || !T.marked(e)) continue;
+          const r = e.radius + 4;
+          ctx.beginPath();
+          for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+            ctx.moveTo(e.x + sx * r, e.y + sy * (r - 5));
+            ctx.lineTo(e.x + sx * r, e.y + sy * r);
+            ctx.lineTo(e.x + sx * (r - 5), e.y + sy * r);
+          }
+          ctx.stroke();
+        }
+      }
+      for (const q of this.tapHits) {
+        const age = (this.time - q.t) / LIFE;
+        const col = this.srcCol(q.id, CATEGORY_COLOR[ARMS[q.id].cat]);
+        const m = c.mountOf(q.id);
+        if (m && age < 0.5) {
+          const head = clamp(age / 0.18, 0, 1);
+          const tail = clamp((age - 0.14) / 0.36, 0, 1);
+          ctx.beginPath();
+          ctx.moveTo(m.x + (q.x - m.x) * tail, m.y + (q.y - m.y) * tail);
+          ctx.lineTo(m.x + (q.x - m.x) * head, m.y + (q.y - m.y) * head);
+          ctx.strokeStyle = rgba(col, 0.75);
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+        const s = age < 0.2 ? 0.5 + (0.7 * age) / 0.2 : 1.2 - 0.2 * Math.min(1, (age - 0.2) / 0.2);
+        this.weaponPic(q.id, q.x, q.y - 26 - 12 * age, 26 * s, age > 0.6 ? (1 - age) / 0.4 : 1);
+      }
+    });
+  }
+
+  /** 탭 시안: 아래 칸 셋 = 탭에 이은 무기. 톡톡 다음 차례 · 모아서 장전된 만큼 · 집중 다시 누를 수 있기까지 */
+  private drawTapBar(w: World): void {
+    const T = w.chaos?.tapRoot;
+    if (!T) return;
+    const ctx = this.ctx;
+    const y = this.hintY + 14;
+    const n = T.kids.length;
+    const gap = 38;
+    plain(() => {
+      T.kids.forEach((id, i) => {
+        const x = FW / 2 + (i - (n - 1) / 2) * gap;
+        const fill = T.mode === 'gather' ? clamp(T.gauge * TAP.slots - i, 0, 1) : T.mode === 'rally' ? 1 - T.cd / TAP.rally.cd : 1;
+        const on = T.mode === 'pop' ? i === T.next % n : fill >= 1;
+        ctx.beginPath();
+        ctx.arc(x, y, 15, 0, TAU);
+        ctx.fillStyle = on ? '#3a3222' : 'rgba(10, 12, 20, 0.9)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x, y, 15, 0, TAU);
+        ctx.strokeStyle = 'rgba(217, 206, 180, 0.25)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        if (T.mode !== 'pop' || on) {
+          ctx.beginPath();
+          ctx.arc(x, y, 15, -Math.PI / 2, -Math.PI / 2 + TAU * fill);
+          ctx.strokeStyle = on ? '#ffe07a' : '#9a927c';
+          ctx.stroke();
+        }
+        this.weaponPic(id, x, y, 21, on ? 1 : 0.65);
+      });
+      ctx.font = `800 11px ${FONT}`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = COLORS.dim;
+      ctx.fillText('탭', FW / 2 - ((n - 1) / 2) * gap - 21, y);
+    });
+  }
+
   drawWireTop(w: World): void {
     const c = w.chaos;
+    this.drawTap(w);
     if (c?.wireOn) this.drawMarks(c);
     if (!c?.wireOn || !this.wireHits.length) return;
     const look = this.wireLook;
@@ -3053,7 +3163,8 @@ export class ChaosDraw {
       ctx.fillText(String(w.augments.stacks(id)), px + 6, yy + 6);
     });
     // 손공격이 없으면 탭이 아무 일도 안 한다는 안내 (게이지 자리)
-    if (c.owned('hand').length === 0 && w.phase === 'playing') {
+    if (c.tapRoot) this.drawTapBar(w);
+    else if (c.owned('hand').length === 0 && w.phase === 'playing') {
       ctx.font = `800 10px ${FONT}`;
       ctx.textAlign = 'center';
       ctx.fillStyle = COLORS.dim;
